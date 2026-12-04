@@ -10,15 +10,29 @@ ROOT = Path(__file__).resolve().parents[1]
 INLINE = re.compile(r"\[([^\]\n]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60")
 
 LOGO = '<img src="watch/flock-congress-acb-sticker.png" width="320" alt="Flock Congress by Angry Citizens Brigade">'
-SCREENSHOT = re.compile(r"!\[([^\]\n]+)\]\((docs/screenshots/[a-z0-9-]+\.jpg)\)")
+IMAGE = r"!\[([^\]\n]+)\]\((docs/(?:screenshots|promo)/[a-z0-9-]+\.(?:jpg|png))\)"
+VIDEO = r"(docs/promo/[a-z0-9-]+\.mp4)"
+SCREENSHOT = re.compile(IMAGE)
+VIDEO_THUMB = re.compile(r"\[" + IMAGE + r"\]\(" + VIDEO + r"\)")
+VIDEO_LINK = re.compile(r"\[([^\]\n]+)\]\(" + VIDEO + r"\)")
+
+def image(alt, path):
+    return f'<img src="{escape(path, quote=True)}" alt="{escape(alt, quote=True)}" loading="lazy">'
 
 def inline(line):
     if line == LOGO:
         return LOGO.replace('src="watch/', 'src="')
     screenshot = SCREENSHOT.fullmatch(line)
     if screenshot:
-        alt, path = screenshot.groups()
-        return f'<img src="{escape(path, quote=True)}" alt="{escape(alt, quote=True)}" loading="lazy">'
+        return image(*screenshot.groups())
+    thumbnail = VIDEO_THUMB.fullmatch(line)
+    if thumbnail:
+        alt, path, video = thumbnail.groups()
+        return f'<a href="{escape(video, quote=True)}">{image(alt, path)}</a>'
+    video_link = VIDEO_LINK.fullmatch(line)
+    if video_link:
+        label, video = video_link.groups()
+        return f'<a href="{escape(video, quote=True)}">{escape(label)}</a>'
     chunks, pos = [], 0
     for token in INLINE.finditer(line):
         chunks.append(escape(line[pos:token.start()]))
@@ -97,10 +111,12 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 """
         (dest / target).write_text(html, encoding="utf-8")
 
-    for shot in (root / "docs" / "screenshots").glob("*.jpg"):
-        target = dest / "docs" / "screenshots" / shot.name
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(shot.read_bytes())
+    for folder, suffixes in (("screenshots", (".jpg",)), ("promo", (".jpg", ".png", ".mp4"))):
+        for suffix in suffixes:
+            for asset in (root / "docs" / folder).glob(f"*{suffix}"):
+                target = dest / "docs" / folder / asset.name
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(asset.read_bytes())
 
     watch = root / "watch"
     if watch.is_dir():

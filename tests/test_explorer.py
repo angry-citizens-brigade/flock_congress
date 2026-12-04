@@ -436,15 +436,19 @@ class ExplorerTests(unittest.TestCase):
             for name in ("README.md", "AGENTS.md"):
                 (root / name).write_bytes((ROOT / name).read_bytes())
             copytree(ROOT / "watch", root / "watch")
-            copytree(ROOT / "docs" / "screenshots", root / "docs" / "screenshots")
+            copytree(ROOT / "docs" / "promo", root / "docs" / "promo")
             build(root)
             dist = root / "dist"
             homepage = (dist / "index.html").read_text()
             self.assertIn('href="explorer.html"', homepage)
             self.assertIn('<h1><img src="flock-congress-acb-sticker.png"', homepage)
-            for name in ("bill-replay.jpg", "vote-evidence.jpg", "forecast-scenario.jpg"):
-                self.assertIn(f'<img src="docs/screenshots/{name}"', homepage)
-                self.assertTrue((dist / "docs" / "screenshots" / name).is_file())
+            for name in ("bill-replay-cover.jpg", "luna-amendment-node.png", "luna-amendment-panel.png"):
+                self.assertIn(f'<img src="docs/promo/{name}" alt="', homepage)
+                self.assertTrue((dist / "docs" / "promo" / name).is_file())
+            self.assertIn('<a href="docs/promo/bill-replay.mp4"><img', homepage)
+            self.assertIn('>Watch the demo (MP4).</a>', homepage)
+            self.assertEqual((dist / "docs/promo/bill-replay.mp4").read_bytes(),
+                             (ROOT / "docs/promo/bill-replay.mp4").read_bytes())
             explorer = (dist / "explorer.html").read_text()
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
