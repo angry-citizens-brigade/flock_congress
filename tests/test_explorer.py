@@ -336,6 +336,11 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("Bill replay starting marker", js)
         self.assertIn('aria-label="Previous stop" disabled', html)
 
+    def test_signed_letter_hint_is_not_a_link_hub(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("if(id===timeline||id===letterInfo)return [];", js)
+        self.assertIn("if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);", js)
+
     def test_letter_edge_label_counts_documents_not_envelopes(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("const letters=new Map()", js)

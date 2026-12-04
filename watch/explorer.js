@@ -1289,7 +1289,7 @@
     return chain;
   }
   function breadcrumbItems(id,event,bill){
-    if(id===timeline)return [];
+    if(id===timeline||id===letterInfo)return [];
     if(packageRoutes.has(id))return [termCrumb('cr'),{label:packageForecast.bill+' · Forecast'}];
     const hierarchy=hierarchyScope(id);
     if(hierarchy)return provisionCrumbs(hierarchy.id,hierarchy.at);
@@ -1349,6 +1349,7 @@
     stage.textContent=node?'Node '+node.code+' · '+node.title:'';
     const back=inspector.previousElementSibling.querySelector('[data-back]');
     back.disabled=path.length===1;
+    back.hidden=id===letterInfo&&path.length===2;
     back.title=path.length>1?'Back to '+routeName(path[path.length-2]):'You’re at the timeline';
   }
   function closeEvidence(){
@@ -1378,7 +1379,7 @@
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
     const scope=replayNavigation.provision(id)?.id??letterScope(id)?.piece??hierarchyScope(id)?.id;
-    addLegislativeLinks(inspector,id,scope);
+    if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
     if(focus)inspector.focus();
