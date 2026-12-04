@@ -37,6 +37,30 @@
         <span id="board-pan-help" class="flow-path-text">Turn on to drag the board with a mouse. Zoom in first if the board fits on screen.</span>
       </div>
       <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
+      <div class="board-legend-dock">
+        <details class="board-legend" id="bill-hierarchy">
+          <summary>Legend: Bill hierarchy</summary>
+          <p>From the whole proposal to the smallest standard numbered part:</p>
+          <ol class="hierarchy-levels">
+            <li><strong>Bill</strong> <code>H.R. 8800</code></li>
+            <li><strong>Division</strong> <code>Division A</code></li>
+            <li><strong>Title</strong> <code>Title II</code></li>
+            <li><strong>Subtitle</strong> <code>Subtitle B</code></li>
+            <li><strong>Chapter</strong> <code>Chapter 1</code></li>
+            <li><strong>Subchapter</strong> <code>Subchapter A</code></li>
+            <li><strong>Part</strong> <code>Part I</code></li>
+            <li><strong>Subpart</strong> <code>Subpart 1</code></li>
+            <li><strong>Section</strong> <code>§219</code></li>
+            <li><strong>Subsection</strong> <code>(a)</code></li>
+            <li><strong>Paragraph</strong> <code>(1)</code></li>
+            <li><strong>Subparagraph</strong> <code>(A)</code></li>
+            <li><strong>Clause</strong> <code>(i)</code></li>
+            <li><strong>Subclause</strong> <code>(I)</code></li>
+          </ol>
+          <p>Not every bill uses every level. Read <code>§219(a)(1)(A)(i)(I)</code> from left to right, from section to subclause. These labels illustrate the notation, not the actual contents of §219.</p>
+          <a href="https://legcounsel.house.gov/holc-guide-legislative-drafting">House Legislative Counsel’s drafting guide ↗</a>
+        </details>
+      </div>
     </section>
   </details>
   <dialog class="inspector evidence-dialog" id="evidence-dialog" aria-label="Record details">

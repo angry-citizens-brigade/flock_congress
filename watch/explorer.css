@@ -210,3 +210,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .provision-parts dt{font-weight:750}
 .provision-parts dd{margin:0 0 .45rem}
 .replay-heading-meta{display:flex;align-items:center;gap:.65rem;font-size:.82rem}
+
+.board-legend-dock{display:flex;justify-content:flex-end;border-top:1px solid #c7d4c2;background:#f7faf2;padding:.6rem .9rem}
+.board-legend{max-width:min(100%,29rem);border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;font-size:.86rem}
+.board-legend summary{padding:.48rem .7rem;color:var(--deep);font-weight:800}
+.board-legend[open] summary{background:#edf3e9;border-radius:.4rem .4rem 0 0;border-bottom:1px solid var(--line)}
+.board-legend p,.board-legend a{display:block;margin:.55rem .7rem}
+.hierarchy-levels{margin:.45rem .7rem;padding-left:1.6rem}
+.hierarchy-levels li{padding:.1rem .3rem;border-bottom:1px solid #e8ece4}
+.hierarchy-levels code{float:right;margin-left:.5rem}
+.board-legend code{color:#254f43}

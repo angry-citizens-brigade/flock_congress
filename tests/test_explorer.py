@@ -200,6 +200,10 @@ class ExplorerTests(unittest.TestCase):
             replay_module = explorer.split('id="bill-replay"', 1)[1].split('</section>', 1)[0]
             self.assertIn('id="replay-scrubber"', replay_module)
             self.assertIn('id="flow-scroll"', replay_module)
+            self.assertLess(replay_module.index('id="flow-scroll"'), replay_module.index('id="bill-hierarchy"'))
+            legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
+            self.assertEqual(legend.count('<li>'), 14)
+            self.assertIn('§219(a)(1)(A)(i)(I)', legend)
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)
