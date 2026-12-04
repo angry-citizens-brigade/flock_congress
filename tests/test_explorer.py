@@ -66,6 +66,8 @@ class ExplorerTests(unittest.TestCase):
         for action in plan["items"]:
             self.assertTrue(records[action["anchor"]].get("timeline", True))
             self.assertIs(records[action["details"]]["timeline"], False)
+            self.assertTrue(action["summary"])
+            self.assertTrue(all(url.startswith("https://") for _, url in action.get("sources", [])))
 
     def test_president_follows_both_chambers_without_an_invented_date(self):
         edges = {(edge[0], edge[1]) for edge in self.data["edges"]}

@@ -621,7 +621,7 @@
       "actor": "U.S. House and Senate",
       "authorship": "No final votes yet",
       "terms": [],
-      "fact": "Both chambers must pass the same bill with the same wording before it can go to the president. Either chamber can vote first.",
+      "fact": "Each chamber sets its own schedule, so either can vote first. A final vote to pass the bill usually takes a simple majority. The Senate may need 60 votes to end debate before it can reach that final vote.",
       "why": "If one chamber changes the bill, the other must approve the revised wording. Passing two different versions does not send either one to the president.",
       "means": "Check both official vote records and compare the final documents. Then check for the official notice that the bill was sent to the president.",
       "sources": [
@@ -632,6 +632,14 @@
         [
           "House guide: how the chambers resolve different versions",
           "https://www.house.gov/the-house-explained/the-legislative-process/to-the-senate"
+        ],
+        [
+          "House guide: voting on final passage",
+          "https://www.house.gov/the-house-explained/the-legislative-process/house-floor"
+        ],
+        [
+          "Senate guide: passage votes and votes to end debate",
+          "https://www.senate.gov/about/powers-procedures/voting.htm"
         ]
       ]
     },
@@ -991,21 +999,38 @@
         "step": 1,
         "anchor": "next-text",
         "details": "review-window",
-        "label": "Find the new bill wording and any vote dates"
+        "label": "Find the new bill wording and any vote dates",
+        "summary": "Start checking Dec. 5 (rough estimate). Look for the full proposed defense bill and any official House or Senate vote notice, not just a statement that a deal was reached.",
+        "sources": [
+          [
+            "Official defense bill text",
+            "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+          ],
+          [
+            "House vote schedule",
+            "https://docs.house.gov/floor/"
+          ],
+          [
+            "Senate floor schedule",
+            "https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm"
+          ]
+        ]
       },
       {
         "step": 2,
         "branch": 1,
         "anchor": "house-passed",
         "details": "read-technology",
-        "label": "Check what changed in the U.S.–Israel military technology rules"
+        "label": "Check what changed in the U.S.–Israel military technology rules",
+        "summary": "Once the draft is public, compare it with [[sec219|House §219]] and [[sec1217|Senate §1217]]. Check what military technology work the U.S. and Israel could do together, who would run it, and what Congress would be told."
       },
       {
         "step": 2,
         "branch": 2,
         "anchor": "intel-bill",
         "details": "read-intel",
-        "label": "Check what changed in the U.S.–Israel intelligence-sharing rules"
+        "label": "Check what changed in the U.S.–Israel intelligence-sharing rules",
+        "summary": "Once the draft is public, check [[sec618|proposed §618 in the defense bill]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
       }
     ]
   },

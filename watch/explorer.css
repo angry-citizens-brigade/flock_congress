@@ -94,9 +94,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-step[aria-pressed=true]{border-color:#4d7667;background:#e4efe6}
 .flow-link{padding:2px 6px;color:#654821;font-size:.69rem;font-weight:750;white-space:nowrap}
 
-.node-label>.action-badge{position:absolute;display:block;right:7px;top:0;transform:translateY(-84%);white-space:nowrap;padding:1px 6px;border:1px solid #d8c9a6;border-radius:4px 4px 2px 2px;background:#f9efd7;color:#5e451a;font-size:.65rem;font-weight:750;line-height:1.25;box-shadow:0 1px 2px #5e451a1a}
-.action-details{margin:.7rem 0 1rem;padding:.45rem .65rem .6rem;border:1px solid #d8c9a6;border-radius:5px;background:#fbf5e7}
-.action-details h3{margin-top:0}
+.chart>.action-badge{position:absolute;display:block;z-index:3;transform:translate(-100%,-84%);white-space:nowrap;padding:1px 6px;border:1px solid #d8c9a6;border-radius:4px 4px 2px 2px;background:#f9efd7;color:#5e451a;font-size:.65rem;font-weight:750;line-height:1.25;box-shadow:0 1px 2px #5e451a1a}
 
 .decision-wire{fill:none;stroke:#537766;stroke-width:1.8px;stroke-linejoin:round}
 .decision-wire.loop{stroke:#8a5d22;stroke-dasharray:6 4}
@@ -108,3 +106,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-step.outcome{background:#f0f5e9}
 
 .flow-path-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.chart>.action-badge:hover,.chart>.action-badge[aria-pressed=true]{background:#f0dea5;border-color:#977939}

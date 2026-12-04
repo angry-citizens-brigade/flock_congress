@@ -19,13 +19,15 @@
   const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const points=new Map();
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
+  const actionsByDetails=new Map(data.actionPlan.items.map(a=>[a.details,a]));
   const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+' of '+data.actionPlan.steps;
   const actionName=a=>'Action '+actionNumber(a)+': '+a.label;
   function addActionBadge(label,e){
     const a=actionsByAnchor.get(e.id);if(!a)return;
-    const badge=el('span','📝 '+actionNumber(a),'action-badge');
+    const badge=btn('📝 '+actionNumber(a),'event',a.details,'action-badge');
     badge.setAttribute('aria-label',actionName(a));
-    badge.title=actionName(a);label.append(badge);
+    badge.title=actionName(a);
+    placed(badge,label.offsetLeft+label.offsetWidth-8,label.offsetTop+1);
   }
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -66,12 +68,11 @@
         glyph.setAttribute('aria-label',e.title+' · '+when(e));
       }
       const nameBtn=btn('', 'event',e.id,'node-label'+(activity?' activity-label':'')+(e.parent?' child-label':''));
-      addActionBadge(nameBtn,e);
       nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
       if(e.chartAttribution)nameBtn.append(el('small',e.chartAttribution,'auth-tag'));
       const left=activity||e.scheduled?px-308:px+15;
       if(e.scheduled)nameBtn.classList.add('activity-label');
-      placed(nameBtn,left,py-22);
+      placed(nameBtn,left,py-22);addActionBadge(nameBtn,e);
     }
   }
   const forecastY=data.lanes.find(a=>a[0]==='forecast')[3];
@@ -93,10 +94,9 @@
       if(f.fallbackStart)addWindow(f.fallbackStart,f.fallbackEnd,rough(f.fallback)+' if the defense bill moves on its own',12,'later-window');
     }
     const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
-    addActionBadge(label,e);
     label.append(el('span',e.forecastLabel),el('small',dateLabel(f)+(f.condition?' · '+f.condition:'')));
     if(f?.fallback)label.append(el('small',rough(f.fallback)+' if the defense bill moves on its own'));
-    placed(label,px-308,py-26);
+    placed(label,px-308,py-26);addActionBadge(label,e);
   }
   const routePaths=[];
   for(const [i,[from,to,type,name,short]] of data.edges.entries()){
@@ -167,7 +167,7 @@
   const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:610,'aria-hidden':'true'});flow.append(wires);
   const flowNodes=[
     ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
-    ['first',610,250,'next-both','Does the first chamber pass the bill?','Either the House or the Senate can go first.','decision'],
+    ['first',610,250,'next-both','Does the first chamber pass the bill?','Each chamber sets its own schedule. Its members vote on whether to pass the bill.','decision'],
     ['other',985,250,'next-both','What does the other chamber do?','It can pass the same wording, change it, reject it, or not vote.','decision'],
     ['president',1360,250,'next-president','What does the president do?','The bill reaches the president only after both pass identical wording.','decision'],
     ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
@@ -186,15 +186,15 @@
   }
   const paths=[
     ['draft','first','M490 300 H603',null],
-    ['first','other','M865 300 H978','Yes',891,269],
+    ['first','other','M865 300 H978','Yes',874,268],
     ['first','first-stop','M738 350 V439','No or no vote',746,384,'stall'],
     ['other','revise','M1113 250 V195','Changes the wording',1121,218,'loop'],
     ['revise','other','M985 138 H923 V292','Try the revised version',788,153,'loop'],
     ['other','other-stop','M1113 350 V439','Rejects or no vote',1121,384,'stall'],
-    ['other','president','M1240 300 H1353','Same wording',1247,268],
+    ['other','president','M1240 300 H1353','Same wording',1247,256],
     ['president','signed','M1615 287 H1654 V155 H1728','Signs',1662,125],
     ['president','veto','M1615 300 H1728','Vetoes',1650,274],
-    ['president','no-action','M1615 314 H1654 V496 H1728','No action',1662,466],
+    ['president','no-action','M1615 314 H1654 V496 H1728','No action',1662,453],
     ['veto','override','M1990 289 H2032 V225 H2103','Yes',2040,196],
     ['veto','veto-holds','M1990 314 H2032 V375 H2103','No',2040,345,'stall']
   ];
@@ -235,17 +235,6 @@
     if(!e)return;
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
-    const action=actionsByAnchor.get(e.id)??data.actionPlan.items.find(a=>a.details===e.id);
-    if(action){
-      const panel=el('section',null,'action-details'),steps=el('ul');
-      panel.append(el('h3','📝 '+actionNumber(action)+' · '+action.label));
-      if(action.branch)panel.append(el('p','Do this after you find the new text. The two checks in step 2 can run in parallel.'));
-      if(e.id===action.anchor)panel.append(btn('Open the checklist for this action','event',action.details,'plain'));
-      const related=data.actionPlan.items.filter(a=>a.step===(action.branch?2:action.step+1)&&a!==action);
-      for(const item of related){const li=el('li');li.append(btn('📝 '+actionNumber(item)+' · '+item.label,'event',item.anchor,'plain'));steps.append(li);}
-      if(steps.childNodes.length)panel.append(steps);
-      inspector.append(panel);
-    }
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
@@ -266,7 +255,20 @@
       inspector.append(el('h3','Connections and what they mean'),list);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     inspector.append(el('h3','Check the record'),links);
-    for(const b of chart.querySelectorAll('[data-event]')){b.setAttribute('aria-pressed',String(b.dataset.event===e.id));}
+  }
+  function showAction(a){
+    inspector.replaceChildren(el('p','📝 '+actionNumber(a),'eyebrow'),el('h2',a.label),rich(el('p'),a.summary));
+    if(a.sources?.length){
+      const sourceList=el('ul',null,'sources');
+      for(const [title,url] of a.sources){const li=el('li');li.append(link(title,url));sourceList.append(li);}
+      inspector.append(sourceList);
+    }
+    const next=data.actionPlan.items.filter(item=>item.step===a.step+1);
+    if(next.length){
+      const list=el('ul',null,'action-links');
+      for(const item of next){const li=el('li');li.append(btn('📝 '+actionNumber(item)+' · '+item.label,'event',item.details,'plain'));list.append(li);}
+      inspector.append(el('h3','Once the draft is out, do these in either order'),list);
+    }
   }
   function showPerson(id){
     const p=data.people[id];if(!p)return;
@@ -286,7 +288,7 @@
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
   const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)]);
-  const routeName=id=>id===timeline?'Timeline':id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const routeName=id=>id===timeline?'Timeline':actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -313,9 +315,11 @@
     const id=path[path.length-1];
     if(id.startsWith('edge-')){
       association(+id.slice(5));
-      chart.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-pressed','false'));
     }else if(id.startsWith('person-'))showPerson(id.slice(7));
+    else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));
     else record(byId.get(id)||byId.get('next-text'));
+    for(const b of chart.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
+    if(id===timeline)for(const b of chart.querySelectorAll('[data-event=next-text]'))b.setAttribute('aria-pressed','true');
     refreshNavigation();
     if(focus){
       if(id===timeline){scroll.focus();scroll.scrollIntoView({block:'center'});}
