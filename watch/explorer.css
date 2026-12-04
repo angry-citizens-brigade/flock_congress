@@ -376,3 +376,30 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-forecast-ballot{display:flex;align-items:center;justify-content:center;gap:.3rem;width:154px;font-size:.74rem;white-space:nowrap}
 .replay-forecast-ballot[data-edge-dock]{min-width:max-content;padding-inline:.35rem}
 .replay-forecast-ballot .replay-icon-face{flex:none;width:19px;height:19px}
+
+/* On phones, the legend, scrollable bill badges, and navigation have room to breathe. */
+@media(max-width:620px){
+  .board-key-strip{grid-template-columns:44px minmax(0,1fr);row-gap:.45rem}
+  #board-piece-key{display:contents}
+  .board-key-events{grid-column:2}
+  .board-key-bills{grid-column:1/-1;display:grid;grid-template-columns:max-content max-content minmax(0,1fr);width:100%;margin:0;justify-content:start;gap:.4rem .6rem}
+  .board-key-badge-scroll{grid-column:1/-1;width:100%;gap:.65rem;padding:.28rem .18rem}
+  .board-key-bill:not([hidden])~.board-key-bill:not([hidden]){margin-inline-start:0}
+  .replay .board-zoom{
+    display:grid;grid-template-columns:minmax(max-content,1fr) 44px minmax(2.35rem,.75fr) 44px minmax(max-content,1.5fr);
+    grid-template-areas:"replay replay replay wheel wheel" "pan minus scale plus fit";
+    gap:.35rem .22rem;min-width:0;font-size:.81rem
+  }
+  .board-zoom button{padding-inline:.33rem;white-space:nowrap}
+  .board-zoom output{min-width:0}
+  #replay-again{grid-area:replay;justify-self:start}
+  #board-pan{grid-area:pan}
+  #board-minus{grid-area:minus}
+  #board-scale{grid-area:scale}
+  #board-plus{grid-area:plus}
+  #board-fit{grid-area:fit}
+  #board-wheel-zoom{grid-area:wheel;justify-self:end}
+}
+@media(max-width:620px) and (pointer:coarse) and (not (any-pointer:fine)){
+  #board-wheel-zoom{display:none}
+}
