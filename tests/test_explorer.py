@@ -41,11 +41,12 @@ class ExplorerTests(unittest.TestCase):
         for row in future.values():
             self.assertFalse({"date", "start", "end"}.intersection(row))
             self.assertIn("date unknown", row["status"])
-        for a, b, relation, explanation in self.data["edges"]:
+        for a, b, relation, explanation, label in self.data["edges"]:
             for node in (a, b):
                 self.assertIn(node, set(events) | set(future))
             self.assertIn(relation, {"version", "reference", "related", "watch"})
             self.assertTrue(explanation)
+            self.assertTrue(label)
 
     def test_clean_static_build_and_profile(self):
         with tempfile.TemporaryDirectory() as tmp:

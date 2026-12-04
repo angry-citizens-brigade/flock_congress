@@ -5,31 +5,31 @@
       "intel",
       "Senate intelligence bill",
       "Separate bill • S. 4615",
-      148
+      150
     ],
     [
       "senate",
       "Senate defense bill",
       "Committee version • S. 4784",
-      245
+      272
     ],
     [
       "house",
       "House defense bill",
       "House-passed version • H.R. 8800",
-      342
+      394
     ],
     [
       "letter",
       "Public request",
       "Letter to congressional leaders",
-      455
+      580
     ],
     [
       "watch",
       "Our monitoring plan",
       "Not Congress’s schedule",
-      560
+      704
     ]
   ],
   "terms": {
@@ -157,7 +157,7 @@
       "id": "luna-edits",
       "lane": "house",
       "date": "2026-07-22",
-      "offset": 62,
+      "offset": 84,
       "status": "Edits incorporated by House",
       "title": "Luna’s two amendments",
       "actor": "Rep. Anna Paulina Luna",
@@ -259,7 +259,7 @@
       "start": "2026-12-07",
       "end": "2026-12-11",
       "parent": "review-window",
-      "offset": 43,
+      "offset": 72,
       "status": "Our planned check",
       "title": "↳ Compare defense technology",
       "actor": "Flock Congress",
@@ -283,7 +283,7 @@
       "start": "2026-12-07",
       "end": "2026-12-11",
       "parent": "review-window",
-      "offset": 80,
+      "offset": 144,
       "status": "Our planned check",
       "title": "↳ Compare intelligence sharing",
       "actor": "Flock Congress",
@@ -366,55 +366,64 @@
       "house-draft",
       "house-passed",
       "version",
-      "Later public version of the same House bill."
+      "Later public version of the same House bill.",
+      "Later House version"
     ],
     [
       "luna-edits",
       "house-passed",
       "version",
-      "Luna’s two documented amendments are reflected in the House-passed text."
+      "Luna’s two documented amendments are reflected in the House-passed text.",
+      "Edits included"
     ],
     [
       "senate-bill",
       "removal-letter",
       "reference",
-      "The Nov. 10 letter asks leaders to exclude Senate §1217."
+      "The Nov. 10 letter asks leaders to exclude Senate §1217.",
+      "Letter cites §1217"
     ],
     [
       "house-passed",
       "removal-letter",
       "reference",
-      "The Nov. 10 letter asks leaders to exclude House §219."
+      "The Nov. 10 letter asks leaders to exclude House §219.",
+      "Letter cites §219"
     ],
     [
       "house-passed",
       "senate-bill",
       "related",
-      "Related defense technology proposals, not a verified transfer."
+      "Related defense technology proposals, not a verified transfer.",
+      "Related defense text"
     ],
     [
       "intel-bill",
       "removal-letter",
       "related",
-      "The standalone §622 and the letter’s proposed §618 concern related intelligence-sharing language. The letter’s request is about §618, not §622."
+      "The standalone §622 and the letter’s proposed §618 concern related intelligence-sharing language. The letter’s request is about §618, not §622.",
+      "Related intel language"
     ],
     [
       "removal-letter",
       "next-text",
       "watch",
-      "The next public draft is where we can check whether the request changed the text."
+      "The next public draft is where we can check whether the request changed the text.",
+      "Compare next draft"
     ],
     [
       "next-text",
       "next-house",
       "watch",
-      "Watch for a House vote on the agreement after text is available."
+      "Watch for a House vote on the agreement after text is available.",
+      "Possible House vote"
     ],
     [
       "next-text",
       "next-senate",
       "watch",
-      "Watch for a separate Senate vote on the agreement."
+      "Watch for a separate Senate vote on the agreement.",
+      "Possible Senate vote"
     ]
   ]
 }
