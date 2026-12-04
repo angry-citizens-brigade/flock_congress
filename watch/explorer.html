@@ -46,7 +46,6 @@
             </div>
           </div>
         </div>
-        <p id="forecast-date-note" class="forecast-date-note" hidden></p>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>
       <div class="board-key-strip">
@@ -143,7 +142,10 @@
           <span id="board-pan-help" class="flow-path-text">Drag the board with a mouse. If the whole board fits, Pan zooms in first.</span>
         </div>
       </div>
-      <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
+      <div class="flow-viewport">
+        <p id="forecast-date-note" class="forecast-date-note" hidden><strong>Forecast mode:</strong> <span id="forecast-date-disclaimer"></span></p>
+        <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
+      </div>
     </section>
   </section>
   <dialog class="inspector evidence-dialog" id="evidence-dialog" aria-label="Record details">

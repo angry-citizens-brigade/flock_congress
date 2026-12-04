@@ -690,9 +690,12 @@
       prev.disabled=index===0;next.disabled=index===stops.length-1;
       if(pan)status.textContent=description;
       const forecastNote=document.getElementById('forecast-date-note');
-      forecastNote.hidden=!prediction?.votes;
-      forecastNote.textContent=prediction?.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
-        prediction?.votes?'This is a possible vote date, not a scheduled vote.':'';
+      forecastNote.hidden=!prediction;
+      document.getElementById('forecast-date-disclaimer').textContent=!prediction?'':
+        prediction.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
+        prediction.votes?'This is a possible vote date, not a scheduled vote.':
+        prediction.packageRoute?'Possible combined bill. No text transfer, vote date, or chamber order is confirmed.':
+        'Negotiators could release wording. No release date is confirmed.';
       choose.value=prediction?String(index):'';
       clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();

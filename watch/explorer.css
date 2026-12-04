@@ -187,7 +187,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-forecast-tick{position:absolute;top:0;width:2px;height:8px;background:#906322;transform:translateX(-50%)}
 .replay-forecast-tick.is-active{height:12px;width:3px;border-radius:2px;background:#694413}
 @media(max-width:620px){.replay-forecast-tick:not(.is-active){width:1px}}
-.forecast-date-note{margin:.25rem 0 0;text-align:right;color:#654821;font-size:.8rem}
+/* Keep the forecast label anchored to the viewport, outside the panning and zooming canvas. */
+.flow-viewport{position:relative}
+.forecast-date-note{position:absolute;inset:.45rem .8rem auto auto;z-index:12;max-width:min(38rem,calc(100% - 1.6rem));margin:0;padding:.35rem .6rem;border:1px solid #b79765;border-radius:.35rem;background:#fffaf0;color:#654821;font-size:.78rem;line-height:1.35;pointer-events:none}
 #timeline{max-width:none;padding-inline:clamp(.7rem,1.6vw,1.9rem)}
 .replay-navigation-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem .65rem;min-height:40px;margin-top:.25rem}
 .forecast-choice{position:relative;display:flex;align-items:center;width:max-content;max-width:100%;gap:.65rem}

@@ -456,6 +456,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertRegex(explorer, r'explorer\.js\?v=[a-f0-9]{12}')
             self.assertRegex(explorer, r'explorer\.css\?v=[a-f0-9]{12}')
             self.assertIn('id="replay-ticks"', explorer)
+            self.assertRegex(explorer, r'<div class="flow-viewport">\s*<p id="forecast-date-note"[^>]+hidden><strong>Forecast mode:</strong>')
             self.assertNotIn('id="replay-hint"', explorer)
             self.assertNotIn('id="replay-forecast-guide"', explorer)
             self.assertNotIn('id="replay-counter"', explorer)
