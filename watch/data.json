@@ -322,7 +322,7 @@
       "lane": "letter",
       "date": "2026-11-10",
       "status": "Signed a letter",
-      "title": "12 senators sign letter seeking removal of three provisions",
+      "title": "Signed letter: 12 senators asked to remove three provisions",
       "actor": "12 senators signed and sent the letter",
       "authorship": "All signers documented; who drafted the letter is unknown.",
       "terms": [
@@ -384,7 +384,7 @@
         "nodes": [
           "revise"
         ],
-        "caption": "4 · request to change wording",
+        "caption": "4 · written request, not a vote",
         "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
       }
     },
@@ -1197,7 +1197,7 @@
         "removal-letter"
       ],
       "icon": "✉",
-      "label": "Twelve senators ask leaders to remove three provisions",
+      "label": "Signed letter: 12 senators asked leaders to remove three provisions",
       "note": "The letter goes to the wording-exchange node. The bill chips stay in their chambers: the letter did not move or change either bill.",
       "pieceMoves": {
         "sec219": {
