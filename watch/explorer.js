@@ -246,6 +246,7 @@
     // Keep index zero reserved for old provision links, but never make it a visible stop.
     const stops=allStops.slice(1);
     const historyEnd=data.replay.length-1;
+    const evidenceOrder=new Map(data.replay.flatMap(stop=>stop.records).map((id,index)=>[id,index]));
     const stopActs=stop=>new Set(stop.prediction?['NDAA']:stop.records.flatMap(id=>{
       const event=byId.get(id);
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
@@ -716,7 +717,8 @@
       const references=new Map(),edgeEvents=new Map();
       const activeRecordIds=new Set(records.map(record=>record.id));
       for(const id of publishedDrafts.values())carriedRecords.add(id);
-      for(const id of new Set([...carriedRecords,...activeRecordIds])){
+      const evidenceIds=[...new Set([...carriedRecords,...activeRecordIds])].sort((a,b)=>evidenceOrder.get(a)-evidenceOrder.get(b));
+      for(const id of evidenceIds){
         const record=byId.get(id),meta=data.replayEvidence[id];
         for(const piece of (meta?.showIcon===false?[]:meta?.pieces??[])){
           if(!pieceInScope(piece))continue;

@@ -344,6 +344,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("for(const id of publishedDrafts.values())carriedRecords.add(id)", js)
         self.assertIn("if(meta?.carryWithPiece)carriedRecords.add(id)", js)
         self.assertIn("carried:!activeRecordIds.has(id)", js)
+        self.assertIn(".sort((a,b)=>evidenceOrder.get(a)-evidenceOrder.get(b))", js)
 
     def test_signed_letter_hint_is_not_a_link_hub(self):
         js = (ROOT / "watch/explorer.js").read_text()
