@@ -239,6 +239,14 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("allStops.slice(0,+match[1]+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
+    def test_letter_edge_label_counts_documents_not_envelopes(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("const letters=new Map()", js)
+        self.assertIn("data.letterRequests?.[entry.record.id]?.source??entry.record.id", js)
+        self.assertIn("letters.length>1", js)
+        self.assertIn("group.append(icon)", js)
+        self.assertEqual(len(self.data["replayEvidence"]["removal-letter"]["pieces"]), 3)
+
     def test_event_namespace_follows_subject_not_docked_provision(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("'house-passed':'hr8800'", js)

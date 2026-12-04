@@ -482,6 +482,57 @@
       icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
       return icon;
     }
+    const activeLetterLabels=new Map();
+    function clearLetterLabels(){
+      for(const [tag,{text,top}] of activeLetterLabels){
+        tag.textContent=text;
+        tag.style.top=top;
+        tag.classList.remove('flow-letter-label');
+      }
+      activeLetterLabels.clear();
+    }
+    function groupEdgeLetters(entries){
+      const letters=new Map();
+      for(const entry of entries){
+        if(entry.meta.icon!=='letter')continue;
+        const document=data.letterRequests?.[entry.record.id]?.source??entry.record.id;
+        if(!letters.has(document))letters.set(document,[]);
+        letters.get(document).push(entry);
+      }
+      return [...letters.values()];
+    }
+    function showEdgeLetters(edge,tag,letters){
+      const text=tag.textContent,top=tag.style.top,height=tag.offsetHeight;
+      activeLetterLabels.set(tag,{text,top});
+      const hasLetterLabel=/\bletter\b/i.test(text);
+      const heading=hasLetterLabel?(letters.length>1?text.replace(/\bletter\b/i,'letters'):text):
+        letters.length>1?'Signed letters':'Signed letter';
+      const row=el('span',null,'edge-letter-groups');
+      const marks=[];
+      for(const [index,entries] of letters.entries()){
+        const group=el('span',null,'edge-letter-group');
+        group.setAttribute('role','group');
+        group.setAttribute('aria-label',letters.length>1?'Signed letter '+(index+1)+' of '+letters.length:'One signed letter');
+        if(letters.length>1)group.append(el('span',String(index+1),'edge-letter-index'));
+        for(const {record,meta,piece} of entries){
+          const icon=eventIcon(record,meta.icon,piece,meta.actorLabel);
+          icon.classList.add('replay-edge-icon');
+          icon.dataset.edgeDock=edge.code;
+          group.append(icon);marks.push({record,piece,icon});
+        }
+        row.append(group);
+      }
+      tag.replaceChildren(el('span',heading),row);
+      tag.classList.add('flow-letter-label');
+      // Grow away from the wire so the label encloses its envelopes without covering the arrow.
+      tag.style.top=(edge.top+height-tag.offsetHeight)+'px';
+      const board=flow.getBoundingClientRect();
+      for(const {record,piece,icon} of marks){
+        const rect=icon.getBoundingClientRect();
+        currentMarks.set('event:'+record.id+':'+piece,{element:icon,node:edge.to,
+          x:(rect.left-board.left)/scale,y:(rect.top-board.top)/scale,state:record.id});
+      }
+    }
     function show(index,pan,{snap=true}={}){
       if(snap)slider.value=String(offsets[index]);
       if(rendered&&index===selected)return;
@@ -502,6 +553,7 @@
       prev.disabled=index===0;next.disabled=index===stops.length-1;
       if(pan)status.textContent=description;
       choose.value=prediction?String(index):'';
+      clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
       for(const active of flow.querySelectorAll('.replay-active,.replay-projected'))active.classList.remove('replay-active','replay-projected');
       positions.clear();pieces.clear();
@@ -606,12 +658,15 @@
       for(const [code,entries] of edgeEvents){
         const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
         if(!edge||!label)continue;
-        const center=edge.left+label.offsetWidth/2,y=edge.top+label.offsetHeight+7;
-        entries.forEach(({record,meta,piece},i)=>{
+        const letters=groupEdgeLetters(entries);
+        if(letters.length)showEdgeLetters(edge,label,letters);
+        const loose=entries.filter(({meta})=>meta.icon!=='letter');
+        const center=edge.left+label.offsetWidth/2,y=label.offsetTop+label.offsetHeight+7;
+        loose.forEach(({record,meta,piece},i)=>{
           const icon=eventIcon(record,meta.icon,piece,meta.actorLabel);
           icon.classList.add('replay-edge-icon');
           icon.dataset.edgeDock=code;
-          place('event:'+record.id+':'+piece,icon,flowById.get(edge.to),center-15+(i-(entries.length-1)/2)*34,y,record.id);
+          place('event:'+record.id+':'+piece,icon,flowById.get(edge.to),center-15+(i-(loose.length-1)/2)*34,y,record.id);
           flow.append(icon);
         });
       }

@@ -328,3 +328,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .forecast-picker[hidden]{display:none}
 .bill-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;top:-.8rem;z-index:1;background:#fffef9;padding:.18rem 0}
 .bill-guide-heading h3{margin:0}
+
+.flow-letter-label{display:grid;justify-items:center;gap:3px;padding:3px 6px}
+.edge-letter-groups,.edge-letter-group{display:flex;align-items:center;justify-content:center;gap:4px}
+.edge-letter-group + .edge-letter-group{border-inline-start:1px solid #95adbf;padding-inline-start:5px}
+.edge-letter-index{font-size:.64rem;font-weight:750}
+.edge-letter-group .replay-icon{position:relative;left:auto;top:auto}
