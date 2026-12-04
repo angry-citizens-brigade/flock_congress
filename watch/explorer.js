@@ -253,9 +253,10 @@
       event.stopPropagation();
     });
     const legend=document.getElementById('board-piece-key');
+    const billKeyLabels=new Map();
     for(const [key,{label,caption}] of Object.entries(data.billColors)){
       const item=color(el('span',label,'board-key-label'),key);
-      item.title=caption;legend.append(item);
+      item.title=caption;item.hidden=true;legend.append(item);billKeyLabels.set(key,item);
     }
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
@@ -513,6 +514,11 @@
           place('event:'+record.id+':'+piece,icon,flowById.get(edge.to),center-15+(i-(entries.length-1)/2)*34,y,record.id);
           flow.append(icon);
         });
+      }
+      // Match the numbered bill chips drawn for this stop, not the whole dataset.
+      for(const [key,item] of billKeyLabels){
+        const token=chips.get(key);
+        item.hidden=!token||token.hidden||token.dataset.billColor!==key;
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
