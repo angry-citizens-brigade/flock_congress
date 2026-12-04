@@ -170,6 +170,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
             self.assertIn('id="board-fit"', explorer)
+            self.assertIn('id="board-pan" aria-pressed="false" aria-controls="flow-scroll"', explorer)
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)

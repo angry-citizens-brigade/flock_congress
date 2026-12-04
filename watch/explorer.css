@@ -145,7 +145,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(prefers-reduced-motion:reduce){.replay-chip{transition:none}}
 @media(max-width:620px){.replay{padding:.65rem}.replay-heading output{white-space:nowrap}}
 
-.board-zoom{display:flex;align-items:center;justify-content:flex-end;gap:.4rem;margin:0 0 .5rem}
+.board-zoom{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem}
 .board-zoom button{min-width:44px;min-height:40px;border:1px solid #9fb4a3;background:#edf3e9;color:#173d33;border-radius:.35rem;font-weight:750;padding:0 .55rem}
 .board-zoom output{min-width:3rem;text-align:center;color:var(--muted);font-variant-numeric:tabular-nums}
 .board-zoom button:disabled{opacity:.5;cursor:default}
@@ -168,3 +168,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .piece-detail dt{font-weight:750}
 .piece-detail dd{margin:0 0 .35rem}
 .piece-notice{font-weight:700;color:#63491b}
+
+#board-pan[aria-pressed=true]{background:#173d33;color:white;border-color:#173d33}
+.flow-scroll.board-panning .board-space,.flow-scroll.board-panning .board-space *{cursor:grab;user-select:none}
+.flow-scroll.board-dragging,.flow-scroll.board-dragging .board-space *{cursor:grabbing}

@@ -82,6 +82,59 @@
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
   flowAccordion.addEventListener('toggle',()=>{if(flowAccordion.open&&fitMode)zoom(minimumScale(),true);});
   zoom(minimumScale(),true);
+  const panButton=document.getElementById('board-pan');
+  let panEnabled=false,drag=null,suppressClick=false;
+  function endDrag(event){
+    if(!drag||(event&&event.pointerId!==drag.id))return;
+    if(drag.moved)suppressClick=true;
+    if(flowScroll.hasPointerCapture(drag.id))flowScroll.releasePointerCapture(drag.id);
+    flowScroll.classList.remove('board-dragging');
+    drag=null;
+  }
+  function setPan(enabled){
+    endDrag();
+    panEnabled=enabled;
+    panButton.setAttribute('aria-pressed',String(enabled));
+    flowScroll.classList.toggle('board-panning',enabled);
+  }
+  panButton.addEventListener('click',()=>setPan(!panEnabled));
+  addEventListener('keydown',event=>{
+    if(event.key==='Escape'&&panEnabled&&!evidenceDialog.open)setPan(false);
+  });
+  flowScroll.addEventListener('pointerdown',event=>{
+    suppressClick=false;
+    if(!panEnabled||event.pointerType!=='mouse'||event.button!==0||drag)return;
+    const frame=flowScroll.getBoundingClientRect();
+    if(event.clientX>=frame.left+flowScroll.clientLeft+flowScroll.clientWidth||
+       event.clientY>=frame.top+flowScroll.clientTop+flowScroll.clientHeight)return;
+    if(flowScroll.scrollWidth<=flowScroll.clientWidth&&flowScroll.scrollHeight<=flowScroll.clientHeight)return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,
+      left:flowScroll.scrollLeft,top:flowScroll.scrollTop,moved:false};
+  });
+  addEventListener('pointermove',event=>{
+    if(!drag||event.pointerId!==drag.id)return;
+    if(!(event.buttons&1)){endDrag(event);return;}
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.moved){
+      if(Math.hypot(dx,dy)<5)return;
+      drag.moved=true;
+      flowScroll.setPointerCapture(event.pointerId);
+      flowScroll.classList.add('board-dragging');
+    }
+    if(event.cancelable)event.preventDefault();
+    flowScroll.scrollLeft=drag.left-dx;
+    flowScroll.scrollTop=drag.top-dy;
+  },{passive:false});
+  addEventListener('pointerup',endDrag);
+  addEventListener('pointercancel',endDrag);
+  addEventListener('blur',()=>endDrag());
+  flowScroll.addEventListener('lostpointercapture',endDrag);
+  flowScroll.addEventListener('click',event=>{
+    if(!suppressClick||event.detail===0)return;
+    suppressClick=false;
+    event.preventDefault();event.stopImmediatePropagation();
+  },true);
+
   function setupReplay(){
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
@@ -152,7 +205,9 @@
         for(const id of record.processLink.nodes){
           const node=flowById.get(id);
           const icon=el('span',stop.icon,'replay-icon');
-          icon.setAttribute('aria-hidden','true');icon.style.left=(node.left+12)+'px';icon.style.top=(node.top-16)+'px';
+          const hasBillChip=positions.has(id);
+          icon.setAttribute('aria-hidden','true');
+          icon.style.left=(node.left+(hasBillChip?194:232))+'px';icon.style.top=(node.top-29)+'px';
           document.getElementById('flow-'+id).classList.add('replay-active');
           flow.append(icon);
         }
