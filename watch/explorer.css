@@ -83,7 +83,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .chart>.lane-headings{height:var(--dated-height)}
 .chart-jumps{display:flex;flex-wrap:wrap;gap:.55rem}
 .chart-jumps>button{background:var(--deep);color:white;border:0;border-radius:.36rem;padding:.5rem .72rem;font-weight:700}
-.approval-flow{left:0;width:100%;height:610px;background:#f3f5ec;border-top:2px solid #bbc7b6}
+.approval-flow{left:0;width:100%;height:700px;background:#f3f5ec;border-top:2px solid #bbc7b6}
 .flow-heading{position:sticky;left:0;width:min(590px,80vw);padding:1rem 1.1rem}
 .flow-heading p{color:var(--muted);font-size:.83rem;margin-top:.35rem}
 .approval-wires{position:absolute;left:0;top:0;pointer-events:none}

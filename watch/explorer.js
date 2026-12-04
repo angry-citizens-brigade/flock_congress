@@ -6,7 +6,7 @@
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const x0=205,x1=2165,chartWidth=x1+235,dateEndY=999,endY=1609;
+  const x0=205,x1=2165,chartWidth=x1+695,dateEndY=999,endY=1699;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -164,20 +164,21 @@
   const flowTitle=el('h2','How the bill could become law');flowTitle.id='approval-title';
   flowHeader.append(flowTitle,el('p','Start on the left. The House or the Senate can go first. Follow the arrow for what actually happens.'));
   flow.append(flowHeader);
-  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:610,'aria-hidden':'true'});flow.append(wires);
+  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:700,'aria-hidden':'true'});flow.append(wires);
   const flowNodes=[
     ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
-    ['first',610,250,'next-both','First chamber','Each chamber sets its own schedule. Its members vote on whether to pass the bill.','decision'],
+    ['first',610,250,'next-both','First chamber','The House and the Senate each decide when to debate and vote on the bill. Either can vote first.','decision'],
     ['other',985,250,'next-both','Second chamber','It can pass the same wording, change it, reject it, or not vote.','decision'],
     ['president',1360,250,'next-president','President of the United States','The bill reaches the president only after both pass identical wording.','decision'],
     ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
     ['first-stop',610,446,'next-both','The bill doesn’t advance','If there’s no vote, wait. If it fails, lawmakers can try again or drop it.','stall'],
     ['other-stop',985,446,'next-both','The bill stays in Congress','Nothing goes to the president. Lawmakers can try again or drop it.','stall'],
     ['signed',1735,105,'next-president','Becomes law','The president signs the bill.','outcome'],
-    ['veto',1735,250,'next-president','Do both chambers override the veto?','A regular veto takes a two-thirds vote in each chamber to override.','decision'],
-    ['no-action',1735,446,'next-president','No signature or veto','After 10 days, excluding Sundays, it becomes law unless Congress has adjourned in a way that prevents its return.','outcome'],
-    ['override',2110,175,'next-president','Becomes law','Both chambers voted to override the veto.','outcome'],
-    ['veto-holds',2110,325,'next-president','Does not become law','At least one chamber did not override the veto.','stall']
+    ['veto-first',1735,250,'next-president','Override: originating chamber','The chamber where the bill started votes first. It needs two-thirds of those voting.','decision'],
+    ['no-action',1735,446,'next-president','No signature or veto','After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.','outcome'],
+    ['veto-second',2110,250,'next-president','Override: other chamber','Votes only if the originating chamber overrides. It also needs two-thirds of those voting.','decision'],
+    ['override',2485,175,'next-president','Becomes law','Both chambers voted to override. No new signature needed.','outcome'],
+    ['veto-holds',2485,435,'next-president','Veto stands','The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.','stall']
   ];
   for(const [id,left,top,event,title,body,tone=''] of flowNodes){
     const b=btn('','event',event,'flow-step '+tone);
@@ -186,17 +187,20 @@
   }
   const paths=[
     ['draft','first','M490 300 H603',null],
-    ['first','other','M865 300 H978','Yes',874,268],
-    ['first','first-stop','M738 350 V439','No or no vote',746,384,'stall'],
+    ['first','other','M865 300 H978','Votes to pass it',873,252],
+    ['first','first-stop','M738 350 V439','Rejects it or doesn’t vote',746,384,'stall'],
     ['other','revise','M1113 250 V195','Changes the wording',1121,218,'loop'],
     ['revise','other','M985 138 H923 V292','Try the revised version',788,153,'loop'],
-    ['other','other-stop','M1113 350 V439','Rejects or no vote',1121,384,'stall'],
+    ['other','other-stop','M1113 350 V439','Rejects it or doesn’t vote',1121,384,'stall'],
     ['other','president','M1240 300 H1353','Same wording',1247,256],
     ['president','signed','M1615 287 H1654 V155 H1728','Signs',1662,125],
-    ['president','veto','M1615 300 H1728','Vetoes',1650,274],
+    ['president','veto-first','M1615 300 H1728','Regular veto',1624,271],
     ['president','no-action','M1615 314 H1654 V496 H1728','No action',1662,453],
-    ['veto','override','M1990 289 H2032 V225 H2103','Yes',2040,196],
-    ['veto','veto-holds','M1990 314 H2032 V375 H2103','No',2040,345,'stall']
+    ['veto-first','veto-second','M1990 285 H2103','Overrides veto',1998,244],
+    ['veto-first','veto-holds','M1990 320 H2034 V485 H2478','Veto not overridden',2082,450,'stall'],
+    ['veto-second','override','M2365 285 H2413 V225 H2478','Overrides veto',2368,193],
+    ['veto-second','veto-holds','M2365 320 H2413 V477','Veto not overridden',2260,398,'stall'],
+    ['veto-holds','draft','M2612 535 V647 H362 V357','Optional: introduce a new bill and start over',974,614,'loop']
   ];
   for(const [from,to,d,label,left,top,kind='forward'] of paths){
     const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':'watch')+')','data-from':from,'data-to':to});
@@ -211,6 +215,7 @@
   for(const [from,to,,label] of paths)pathText.append(el('li',flowTitles.get(from)+(label?' '+label+'. ':' Then: ')+flowTitles.get(to)));
   flow.append(pathText);
   wires.append(svgEl('circle',{cx:923,cy:300,r:3,fill:'#537766'}));
+  wires.append(svgEl('circle',{cx:2413,cy:485,r:3,fill:'#875653'}));
   document.getElementById('jump-flow').addEventListener('click',()=>{
     scroll.scrollLeft=scroll.clientWidth<620?219:0;
     flowTitle.scrollIntoView({block:'start',inline:'nearest'});

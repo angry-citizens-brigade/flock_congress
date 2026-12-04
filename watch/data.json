@@ -621,7 +621,7 @@
       "actor": "U.S. House and Senate",
       "authorship": "No final votes yet",
       "terms": [],
-      "fact": "Each chamber sets its own schedule, so either can vote first. A final vote to pass the bill usually takes a simple majority. The Senate may need 60 votes to end debate before it can reach that final vote.",
+      "fact": "The House and the Senate each decide when to debate and vote on the bill, so either can vote first. A final vote to pass the bill usually takes a simple majority. The Senate may need 60 votes to end debate before it can reach that final vote.",
       "why": "If one chamber changes the bill, the other must approve the revised wording. Passing two different versions does not send either one to the president.",
       "means": "Check both official vote records and compare the final documents. Then check for the official notice that the bill was sent to the president.",
       "sources": [
@@ -651,7 +651,7 @@
       "authorship": "No presidential action yet",
       "terms": [],
       "fact": "After the bill is delivered, the president has ten days, not counting Sundays, to sign or veto it. Signing makes it law.",
-      "why": "If the president does nothing, the bill normally becomes law after those ten days. If Congress adjourns in a way that prevents the bill from being returned, it does not become law. Congress can also override a regular veto by a two-thirds vote in each chamber.",
+      "why": "If the president sends the bill back with objections, the chamber where the bill was introduced votes first on overriding the veto. The other chamber votes only if the first reaches two-thirds. Both need two-thirds of those voting, with a quorum. If Congress cannot receive a veto because it has adjourned and the president takes no action, the bill dies by pocket veto; there is no regular override vote.",
       "means": "Check the official bill history for when Congress sent it to the president, then check for a signature, veto, or expiration of the constitutional window.",
       "sources": [
         [
@@ -661,6 +661,10 @@
         [
           "U.S. Constitution, Article I, Section 7",
           "https://constitution.congress.gov/static/files/Literal_Print_of_Constitution_MCT_1.9.26.pdf#page=4"
+        ],
+        [
+          "Congressional Research Service: which chamber votes first on an override",
+          "https://www.congress.gov/crs_external_products/RS/PDF/RS22654/RS22654.8.pdf#page=4"
         ]
       ]
     }
