@@ -208,19 +208,20 @@
         tickRow.append(tick);tickButtons.set(day,tick);
       }
     }
-    const tickDays=[...new Set([...tickButtons.keys(),...forecastMarks.keys()])];
-    const tickCenter=tickDays.reduce((sum,day)=>sum+day,0)/(tickDays.length*lastDay);
+    const rail=slider.parentElement.querySelector('.replay-rail'),historyLine=rail.firstElementChild;
     function centerForecastChoice(){
-      if(!tickRow.clientWidth)return;
+      if(!rail.clientWidth)return;
       const head=choice.parentElement,style=getComputedStyle(head);
       const start=head.getBoundingClientRect().left+parseFloat(style.paddingLeft);
       const width=head.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
-      const target=tickRow.getBoundingClientRect().left-start+tickCenter*tickRow.clientWidth;
+      const target=(historyLine.getBoundingClientRect().right+rail.getBoundingClientRect().right)/2-start;
+      // Wrap the label before moving the picker away from the dotted segment’s midpoint.
+      choice.style.setProperty('--forecast-width',Math.max(128,Math.floor(2*Math.min(target,width-target)))+'px');
       const half=choice.offsetWidth/2;
       choice.style.setProperty('--forecast-center',Math.min(width-half,Math.max(half,target))+'px');
     }
     const forecastSize=new ResizeObserver(centerForecastChoice);
-    forecastSize.observe(tickRow);forecastSize.observe(choice);
+    forecastSize.observe(rail);forecastSize.observe(choice);
     choose.addEventListener('change',()=>{
       if(choose.value)show(Number(choose.value),true);
       else show(historyEnd,true);
