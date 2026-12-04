@@ -196,10 +196,18 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["senate-bill"]["nodes"], ["senate"])
         pairs = {(e["from_"], e["to"]) for e in edges}
         self.assertTrue({("draft", "house"), ("draft", "senate"), ("house-pass-version", "senate-edits"),
-                         ("senate-pass-version", "house-edits"), ("house-edits", "revise"), ("senate-edits", "revise"),
-                         ("revise", "agreed-text"), ("revise", "match"), ("agreed-text", "match"),
-                         ("house", "house-pass-version"), ("house-pass-version", "match"), ("senate", "senate-pass-version"), ("senate-pass-version", "match"), ("match", "president")} <= pairs)
-        self.assertNotIn(("house", "senate"), pairs)
+                         ("senate-pass-version", "house-edits"), ("house-edits", "senate-edits"),
+                         ("senate-edits", "house-edits"), ("house-edits", "revise"), ("senate-edits", "revise"),
+                         ("revise", "agreed-text"), ("agreed-text", "revise"),
+                         ("house", "house-pass-version"), ("house-edits", "match"),
+                         ("senate", "senate-pass-version"), ("senate-edits", "match"),
+                         ("match", "enrolled"), ("enrolled", "president"), ("president", "veto-first"),
+                         ("veto-first", "veto-second"), ("veto-second", "override")} <= pairs)
+        coordination = next(e for e in edges if (e["from_"], e["to"]) == ("house", "senate"))
+        self.assertTrue(coordination["bidirectional"])
+        self.assertEqual(coordination["tone"], "coordination")
+        self.assertEqual({source for source, target in pairs if target == "match"}, {"house-edits", "senate-edits"})
+        self.assertEqual({source for source, target in pairs if target == "president"}, {"enrolled"})
         self.assertEqual((nodes["house-edits"]["code"], nodes["senate-edits"]["code"]), ("4H", "4S"))
         self.assertEqual((nodes["outside-house"]["code"], nodes["outside-senate"]["code"], nodes["outside"]["code"]), ("0H", "0S", "0J"))
         self.assertNotIn(("senate", "match"), pairs)

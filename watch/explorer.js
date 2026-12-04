@@ -51,7 +51,7 @@
   const wires=svgEl('svg',{class:'approval-wires',width:flowWidth,height:flowHeight,'aria-hidden':'true'});flow.append(wires);
   const defs=svgEl('defs',{});
   for(const kind of ['version','watch','influence','stall']){
-    const marker=svgEl('marker',{id:'arr-'+kind,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});
+    const marker=svgEl('marker',{id:'arr-'+kind,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto-start-reverse'});
     marker.append(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-'+kind}));defs.append(marker);
   }
   wires.append(defs);
@@ -63,8 +63,10 @@
     b.append(el('strong',code+' · '+title),el('span',body));flow.append(b);
   }
   const paths=data.process.edges,edgeLabels=new Map();
-  for(const {from_:from,to,path:d,code,label,left,top,tone:kind} of paths){
+  for(const {from_:from,to,path:d,code,label,left,top,tone:kind,bidirectional,bridge} of paths){
+    if(bridge)wires.append(svgEl('path',{d,class:'decision-bridge'}));
     const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':kind==='stall'?'stall':'watch')+')','data-from':from,'data-to':to,'data-code':code});
+    if(bidirectional)path.setAttribute('marker-start',path.getAttribute('marker-end'));
     wires.append(path);
     if(label){
       const tag=el('span',label,'flow-link '+kind);
@@ -72,7 +74,7 @@
     }
   }
   const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
-  for(const {from_,to,label} of paths)pathText.append(el('li',flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
+  for(const {from_,to,label,bidirectional} of paths)pathText.append(el('li',flowById.get(from_).title+(bidirectional?' ↔ ':' → ')+flowById.get(to).title+': '+label));
   flow.append(pathText);
   for(const {x,y,color} of data.process.junctions)wires.append(svgEl('circle',{cx:x,cy:y,r:3,fill:color}));
   const minus=document.getElementById('board-minus'),plus=document.getElementById('board-plus');
@@ -364,8 +366,8 @@
         if(node===mark.node)return segments;
       }
       // Only draw a journey on a known edge; never invent intervening legislative actions.
-      const direct=paths.find(e=>e.tone!=='influence'&&e.from_===old.node&&e.to===mark.node);
-      const reverse=direct?null:paths.find(e=>e.tone!=='influence'&&e.from_===mark.node&&e.to===old.node);
+      const direct=paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===old.node&&e.to===mark.node);
+      const reverse=direct?null:paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===mark.node&&e.to===old.node);
       return direct||reverse?[{path:routePaths.get((direct??reverse).code),backwards:!!reverse}]:[];
     }
     function animateMarks(origin){

@@ -311,3 +311,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #flow-agreed-text{height:120px}
 
 .legislative-link{font:inherit;color:#235b4c}
+
+/* Informal exchanges and optional publication are not chamber votes. */
+.decision-wire.coordination{stroke:#8a5d22;stroke-dasharray:2 5}
+.decision-bridge{fill:none;stroke:var(--board-bg,#f1f3e9);stroke-width:7px}
+.flow-link.coordination{background:#fff8eb;border-color:#c3a36b}
