@@ -130,6 +130,20 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("sec622", mapping["requests"])
         self.assertEqual("sec622", mapping["crossReferences"]["sec618"][0]["piece"])
 
+    def test_legislative_panes_disambiguate_versions_and_references(self):
+        terms = self.data["terms"]
+        self.assertNotEqual(terms["sec618"]["url"], terms["sec618-published"]["url"])
+        self.assertIn("sending and receiving objects", terms["sec618-published"]["definition"])
+        self.assertIn("sec622", terms["sec618-published"]["related"])
+        self.assertIn("[[sec618-published|§618]]", self.data["replayPieces"]["sec618"]["namespaceNote"])
+        for term in terms.values():
+            self.assertLessEqual(set(term.get("related", [])), set(terms))
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("addLegislativeLinks(inspector,id,scope)", js)
+        self.assertIn("addLegislativeLinks(guide)", js)
+        self.assertIn("updateBillFilters()", js)
+        self.assertIn("if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute", js)
+
     def test_combined_package_is_forecast_only(self):
         package = self.data["packageForecast"]
         self.assertEqual(package["bill"], "H.R. 2913")

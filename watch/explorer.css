@@ -265,7 +265,15 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
 #board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem .6rem;padding:.15rem .25rem;font-size:.875rem}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750;line-height:1.05}
-.board-key-label:not([hidden])~.board-key-label:not([hidden]){margin-inline-start:-.3rem}
+.board-key-bill{display:inline-flex;align-items:center;gap:.2rem}
+.board-key-bill[hidden],.board-key-toggle-all[hidden]{display:none}
+.board-key-bill:not([hidden])~.board-key-bill:not([hidden]){margin-inline-start:-.25rem}
+.board-key-filter{margin:0;width:1rem;height:1rem;accent-color:var(--deep);cursor:pointer}
+.board-key-filter:focus-visible,.board-key-label:focus-visible,.board-key-toggle-all:focus-visible{outline-offset:1px}
+.board-key-label{text-align:left}
+.board-key-label:hover{box-shadow:inset 0 0 0 1px currentColor}
+.board-key-toggle-all{white-space:nowrap;min-height:24px;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:.75rem;font-weight:700;padding:0 .32rem}
+.approval-flow .bill-filtered{visibility:hidden;pointer-events:none}
 .board-key-act{display:block;text-align:left;font-size:.62rem;line-height:1.15;letter-spacing:.04em}
 .board-key-projected{border-style:dotted;border-width:2px}
 .replay-icon.replay-package{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;width:238px;height:48px;padding:.2rem .35rem;border-color:var(--bill-ink);background:var(--bill-paper);color:var(--bill-ink);line-height:1.1}
@@ -273,6 +281,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-package-line{display:flex;align-items:center;gap:.35rem;font-size:.75rem;white-space:nowrap}
 
 .board-key-event{display:inline-flex;gap:.25rem;align-items:center;white-space:nowrap}
+.board-key-action{display:inline-flex;gap:.25rem;align-items:center;padding:0;border:0;background:transparent;color:inherit}
+.board-key-action:hover{text-decoration:underline;text-underline-offset:2px}
 .board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
 .board-key-info{display:grid;align-items:center;justify-items:start;min-width:24px;min-height:24px;margin-inline-start:-.1rem;padding:0 0 0 1px;border:0;border-radius:50%;background:transparent;color:var(--deep);font-size:.85rem;line-height:1}
 .board-key-info:hover{background:#e4eee3}
@@ -297,3 +307,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-forecast-text .replay-icon-face{flex:none;width:19px;height:19px}
 
 #flow-agreed-text{height:120px}
+
+.legislative-link{font:inherit;color:#235b4c}

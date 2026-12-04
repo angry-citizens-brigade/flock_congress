@@ -257,19 +257,53 @@
       event.stopPropagation();
     });
     const legend=document.getElementById('board-piece-key');
-    const billKeyLabels=new Map();
+    const billKeyLabels=new Map(), hiddenBillKeys=new Set();
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
+    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913'};
+    const filterAll=el('button','Hide all','board-key-toggle-all');
+    filterAll.type='button';
+    function updateBillFilters(){
+      const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
+      for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
+      for(const mark of flow.querySelectorAll('[data-bill-color]'))mark.classList.toggle('bill-filtered',hiddenBillKeys.has(mark.dataset.billColor));
+      filterAll.hidden=!available.length;
+      const allVisible=available.every(([key])=>!hiddenBillKeys.has(key));
+      filterAll.textContent=allVisible?'Hide all':'Show all';
+      filterAll.setAttribute('aria-label',allVisible?'Hide all legend bills on the board':'Show all legend bills on the board');
+    }
+    filterAll.addEventListener('click',()=>{
+      const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
+      const shouldHide=visibleKeys.every(key=>!hiddenBillKeys.has(key));
+      for(const key of visibleKeys)shouldHide?hiddenBillKeys.add(key):hiddenBillKeys.delete(key);
+      updateBillFilters();
+    });
     function addBillKey(key,label,act,caption,projected=false){
-      const item=color(el('span',null,'board-key-label'+(projected?' board-key-projected':'')),key);
+      const group=el('span',null,'board-key-bill');
+      const check=el('input',null,'board-key-filter');
+      check.type='checkbox';check.checked=true;
+      check.setAttribute('aria-label','Show '+label+' on the board');
+      check.addEventListener('change',()=>{
+        if(check.checked)hiddenBillKeys.delete(key);
+        else hiddenBillKeys.add(key);
+        updateBillFilters();
+      });
+      const item=color(btn(null,'event','lex-'+termByColor[key],'board-key-label'+(projected?' board-key-projected':'')),key);
       item.append(el('small',act,'board-key-act'),el('span',label));
       item.title=captions[act]+': '+caption;
-      item.hidden=true;legend.append(item);billKeyLabels.set(key,item);
+      item.setAttribute('aria-haspopup','dialog');
+      group.append(check,item);
+      group.hidden=true;legend.append(group);billKeyLabels.set(key,{group,item,check});
     }
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
+    legend.append(filterAll);
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      item.append(iconFace(key),document.createTextNode(name));
+      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment',vote:'recorded-vote'}[key];
+      const action=btn(null,'event','lex-'+definition,'board-key-action');
+      action.setAttribute('aria-haspopup','dialog');
+      action.append(iconFace(key),document.createTextNode(name));
+      item.append(action);
       if(key==='letter'){
         const info=btn('ⓘ','event',letterInfo,'board-key-info');
         info.setAttribute('aria-label','Why can different-colored envelopes open the same letter?');
@@ -538,10 +572,12 @@
         });
       }
       // Match the numbered bill chips drawn for this stop, not the whole dataset.
-      for(const [key,item] of billKeyLabels){
+      for(const [key,{group,item}] of billKeyLabels){
         const token=chips.get(key);
-        item.hidden=key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
+        group.hidden=key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
+        if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??'lex-hr2913';
       }
+      updateBillFilters();
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
         left:Math.max(0,(active.left+128)*scale-flowScroll.clientWidth/2),
@@ -638,6 +674,109 @@
       parent.append(def?btn(m[2]||def.name,'entity',m[1],'term'):document.createTextNode(m[2]||m[1]));pos=re.lastIndex;}
     parent.append(document.createTextNode(txt.slice(pos)));return parent;
   }
+  const legislativeAliases=new Map();
+  function addAliases(id,...labels){for(const label of labels)legislativeAliases.set(label.toLowerCase(),id);}
+  addAliases('ndaa','FY2027 National Defense Authorization Act (NDAA)','FY2027 National Defense Authorization Act','National Defense Authorization Act','FY2027 defense authorization bill','FY2027 defense bill','FY2027 defense package','NDAA');
+  addAliases('iaa','FY2027 Intelligence Authorization Act (bill number and draft unverified)','FY2027 Intelligence Authorization Act','Intelligence Authorization Act (IAA)','Intelligence Authorization Act','FY2027 intelligence authorization bill','IAA');
+  addAliases('cr','continuing resolution (CR)','continuing resolution','temporary government funding bill','temporary government funding','temporary funding extension','CR');
+  addAliases('stopgap','stopgap funding bill','temporary funding law','funding law');
+  addAliases('fundinglaw','Public Law 119-103','P.L. 119-103','119-103');
+  addAliases('ukraine-support','Ukraine Support Act');
+  for(const key of ['hr8800','s4784','s4615','hr2913'])addAliases(key,data.terms[key].name);
+  addAliases('hr8800','House version of the FY2027 defense bill','House-passed defense bill','House defense bill');
+  addAliases('s4784','Senate defense bill','Senate version of the defense bill');
+  addAliases('s4615','separate Senate intelligence bill','separate intelligence bill','Senate intelligence bill');
+  for(const n of [219,1217,618,622,106])addAliases('sec'+n,'§'+n,'Section '+n,'Sec. '+n);
+  addAliases('sec618','§618?');
+  addAliases('sec219-a','§219(a)','Section 219(a)','§219 → (a)');
+  addAliases('sec219-a1','§219(a)(1)','Section 219(a)(1)','§219 → (a) → (1)');
+  addAliases('amend319','Amendment 319','Amendments 319');
+  addAliases('amend320','Amendment 320');
+  addAliases('published-draft','published draft');
+  addAliases('signed-letter','signed letter');
+  addAliases('recorded-vote','recorded vote');
+  addAliases('amendment','amendment','amendments','proposed amendment');
+  addAliases('substitute','substitute amendment','amendment in the nature of a substitute');
+  addAliases('roll278','roll call 278','roll-call vote 278');
+  addAliases('article1-sec7','U.S. Constitution, Article I, Section 7','Article I, Section 7','Section 7');
+  for(const [level,example] of [['division','A'],['title','II'],['subtitle','B'],['chapter','1'],['subchapter','A'],['part','I'],['subpart','1']]){
+    addAliases(level+'-level',level+' '+example);
+  }
+  addAliases('title-level','Title VI','Title XII','Title unverified');
+  addAliases('bill-level','H.R. #','S. #');
+  const legislativeTermIds=new Set([...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published',...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
+  const escapedAlias=label=>label.replace(/[.*+?{}\u0024()|[\]\\]/g,'\\$&');
+  const legislativePattern=new RegExp(
+    '(?<![\\p{L}\\p{N}-])(?:'+[...legislativeAliases.keys()].sort((a,b)=>b.length-a.length).map(escapedAlias).join('|')+'|(?<=amendments 319 and )320)(?![\\p{L}\\p{N}-])','giu');
+  function legacyContext(route){
+    return letterScope(route)?.id??billVersions.get(route)?.record??replayNavigation.provision(route)?.move.record??route;
+  }
+  function hierarchyReference(label,scope){
+    const piece=scope&&data.replayPieces[scope];
+    const at=piece?.hierarchy.findIndex(([key])=>key.toLowerCase()===label.toLowerCase())??-1;
+    return at>0&&/^(division|title|subtitle|chapter|subchapter|part|subpart)\b/i.test(label)?'hierarchy-'+scope+'-'+at:null;
+  }
+  function addLegislativeLinks(root,route='',scope=null){
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    const nodes=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(!node.parentElement.closest('a,button,script,style,[data-no-enrichment]'))nodes.push(node);
+    }
+    for(const node of nodes){
+      const text=node.data,frag=document.createDocumentFragment();
+      let offset=0;
+      for(const m of text.matchAll(legislativePattern)){
+        const label=m[0];
+        const id=legislativeAliases.get(label.toLowerCase())??'amend320';
+        const routeId=hierarchyReference(label,scope)??legislativeRoute(id,route);
+        if(!routeId||routeId===route)continue;
+        frag.append(text.slice(offset,m.index),btn(label,'event',routeId,'term legislative-link'));
+        offset=m.index+label.length;
+      }
+      if(offset){frag.append(text.slice(offset));node.replaceWith(frag);}
+    }
+  }
+  function legislativeRoute(id,context){
+    return legislativeTermIds.has(id)?replayNavigation.provisionRoute(id,legacyContext(context))??'lex-'+id:null;
+  }
+  function hierarchyScope(route){
+    const m=/^hierarchy-([\w-]+)-(\d+)$/.exec(route);
+    const piece=m&&data.replayPieces[m[1]];
+    const item=piece?.hierarchy[+m[2]];
+    return item?{id:m[1],at:+m[2],piece,item}:null;
+  }
+  function showLegislativeTerm(id){
+    const d=data.terms[id];
+    const billRecords={hr8800:['House-passed version','house-passed'],s4784:['Senate committee version','senate-bill'],s4615:['Senate intelligence committee version','intel-bill']};
+    const relatedDefaults={ndaa:['hr8800','s4784','sec219','sec1217'],hr8800:['ndaa','sec219'],s4784:['ndaa','sec1217'],s4615:['iaa','sec622','sec618-published'],hr2913:['ukraine-support','cr'],stopgap:['cr','fundinglaw','sec106'],sec106:['fundinglaw','cr']};
+    inspector.replaceChildren(el('p','LEGISLATIVE REFERENCE','eyebrow'),el('h2',d.name),rich(el('p'),d.definition));
+    inspector.querySelector('h2').dataset.noEnrichment='';
+    const list=el('ul');
+    for(const key of d.related??relatedDefaults[id]??[]){
+      const li=el('li');li.append(btn(data.terms[key].name,'entity',key,'term'));list.append(li);
+    }
+    if(list.children.length)inspector.append(el('h3','Related references'),list);
+    if(billRecords[id]){
+      const [label,record]=billRecords[id];
+      const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
+    }else if(id==='hr2913'){
+      const row=el('p');row.append(btn('Open the documented Dec. 3 Senate filing','event',packageForecast.procedureRecord,'plain'));inspector.append(row);
+      const bill=el('p');bill.append(link('Read the original House-passed bill ↗',packageForecast.officialText));inspector.append(bill);
+    }
+    if(d.url){const source=el('p');source.append(link('Jump to the official source ↗',d.url));inspector.append(source);}
+  }
+  function showHierarchyReference({id,at,piece,item}){
+    const namespace=el('p',null,'hierarchy-path');
+    if(id!=='sec618')namespace.append(btn(id==='sec622'?'IAA':'NDAA','entity',id==='sec622'?'iaa':'ndaa','term'),document.createTextNode(' → '));
+    for(const [index,[label]] of piece.hierarchy.slice(0,at+1).entries()){
+      if(index)namespace.append(' → ');
+      namespace.append(index===at?el('u',label):index===0?el('span',label):btn(label,'event','hierarchy-'+id+'-'+index,'term'));
+    }
+    namespace.lastChild.dataset.noEnrichment='';
+    inspector.replaceChildren(el('p','BILL HIERARCHY','eyebrow'),el('h2',item[0]),namespace,el('p',item[1]),link('Jump to the source text for this provision ↗',data.terms[id].url));
+    inspector.querySelector('h2').dataset.noEnrichment='';
+  }
   function showProvision({id,move,piece}){
     inspector.replaceChildren(el('p','PROVISION','eyebrow'),
       el('h2',piece.label+' · '+piece.title),el('p',move.status));
@@ -645,7 +784,7 @@
     const parts=el('dl',null,'provision-parts');
     for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
     if(piece.namespaceNote){
-      const note=el('p',piece.namespaceNote,'piece-notice');
+      const note=rich(el('p',null,'piece-notice'),piece.namespaceNote);
       if(piece.relatedPiece){
         const related=piece.relatedPiece;
         note.append(document.createTextNode(' '),btn('Compare '+namespaceText(related),'event',replayNavigation.provisionRoute(related,move.record),'term'));
@@ -837,8 +976,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -864,10 +1003,15 @@
     if(provision){
       const list=el('ol'),root=el('li');
       const home=link('Timeline',routeURL(timeline));home.dataset.crumb='0';root.append(home);list.append(root);
+      const act=provision.id==='sec219'||provision.id==='sec1217'?'ndaa':provision.id==='sec622'?'iaa':null;
+      if(act){
+        const li=el('li');li.append(btn(act.toUpperCase(),'event','lex-'+act,'namespace-ancestor'));list.append(li);
+      }
       for(const [i,[label,meaning]] of provision.piece.hierarchy.entries()){
         const li=el('li'),versionRoute='bill-version-'+provision.move.record;
         const canOpenBill=i===0&&billVersions.get(versionRoute)?.label===label;
-        const entry=canOpenBill?btn(label,'event',versionRoute,'namespace-ancestor'):el('span',label);
+        const route=canOpenBill?versionRoute:hierarchyReference(label,provision.id);
+        const entry=route?btn(label,'event',route,'namespace-ancestor'):el('span',label);
         entry.title=meaning;li.append(entry);list.append(li);
       }
       const leaf=el('li'),focus=el('span',provision.piece.label,'current-pane-crumb');
@@ -900,7 +1044,9 @@
     }
     if(id.startsWith('edge-')){
       association(+id.slice(5));
-    }else if(packageRoutes.has(id))showPackageForecast(packageRoutes.get(id));
+    }else if(id.startsWith('lex-'))showLegislativeTerm(id.slice(4));
+    else if(hierarchyScope(id))showHierarchyReference(hierarchyScope(id));
+    else if(packageRoutes.has(id))showPackageForecast(packageRoutes.get(id));
     else if(id===letterInfo)inspector.replaceChildren(el('h2',letterInfoTitle),el('p',letterInfoText));
     else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
@@ -911,6 +1057,8 @@
     else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
+    const scope=replayNavigation.provision(id)?.id??letterScope(id)?.piece??hierarchyScope(id)?.id;
+    addLegislativeLinks(inspector,id,scope);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
     if(focus)inspector.focus();
@@ -924,8 +1072,9 @@
   function backTo(index){
     if(index<0||index>=path.length-1)return;
     const count=path.length-1-index;
-    if(depth>=count){history.go(-count);return;}
-    path=path.slice(0,index+1);depth=0;save('replaceState');showRoute(true);
+    // Breadcrumbs are app navigation, not a browser Back gesture.
+    // Update synchronously so the parent pane and its context always restore.
+    path=path.slice(0,index+1);depth=Math.max(0,depth-count);save('replaceState');showRoute(true);
   }
   addEventListener('popstate',ev=>{
     const stack=ev.state?.flockPath;
@@ -948,6 +1097,7 @@
     const href = d.page ? d.page+'?from='+encodeURIComponent(path[path.length-1]) : d.url;
     if(d.person&&data.people[d.person])addContact(popup,data.people[d.person]);
     if(href)popup.append(link(d.page?'Open public profile →':'Open the source ↗',href));
+    addLegislativeLinks(popup,path.at(-1));
     if(!popup.open)popup.showModal();
   }
   const comparison=document.getElementById('comparables-list');
@@ -971,19 +1121,33 @@
       backTo(+crumb.dataset.crumb);return;
     }
     const b=ev.target.closest('button');if(!b)return;
-    if(b.dataset.event)navigate(b.dataset.event);
+    if(b.dataset.event){
+      if(b.closest('#definition'))b.closest('#definition').close();
+      navigate(b.dataset.event);
+    }
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
     if(b.dataset.person)navigate('person-'+b.dataset.person);
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity){
       const current=path.at(-1),context=letterScope(current)?.id??billVersions.get(current)?.record??current;
-      const provision=replayNavigation.provisionRoute(b.dataset.entity,context);
-      if(provision)navigate(provision);
+      const next=legislativeRoute(b.dataset.entity,context);
+      if(next&&next!==current)navigate(next);
+      else if(next)return;
       else define(b.dataset.entity,b);
     }
     if(b.dataset.close)b.closest('dialog').close();
     if(b.dataset.closeEvidence)closeEvidence();
     if(b.dataset.back)backTo(path.length-2);
   });
+  const guide=document.querySelector('.board-hierarchy-pane');
+  for(const label of guide.querySelectorAll('.hierarchy-tree li > span > strong')){
+    const id=label.textContent.toLowerCase()+'-level';
+    if(data.terms[id]){
+      const example=label.parentElement.querySelector('code');
+      label.replaceChildren(btn(label.textContent,'event','lex-'+id,'term'));
+      if(example&&['subsection-level','paragraph-level','subparagraph-level','clause-level','subclause-level'].includes(id))example.replaceChildren(btn(example.textContent,'event','lex-'+id,'term'));
+    }
+  }
+  addLegislativeLinks(guide);
   save('replaceState');showRoute();
 })();

@@ -33,6 +33,200 @@
     ]
   ],
   "terms": {
+    "iaa": {
+      "name": "Intelligence Authorization Act (IAA)",
+      "definition": "The bill that sets policy and authorizes intelligence activities. The Senate intelligence bill in this watch is S. 4615. It is separate from the defense authorization bill unless published text shows particular wording was included there.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm",
+      "related": [
+        "s4615",
+        "sec622"
+      ]
+    },
+    "cr": {
+      "name": "Continuing resolution (CR)",
+      "definition": "A bill or law that temporarily keeps government agencies funded. CR is a working label for the possible funding package, not an official title for any forecast combined text.",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm",
+      "related": [
+        "stopgap",
+        "hr2913",
+        "sec106"
+      ]
+    },
+    "fundinglaw": {
+      "name": "Public Law 119-103",
+      "definition": "The enacted law that temporarily funds affected agencies through the deadline in Section 106. It is not the same thing as the unconfirmed H.R. 2913 forecast package.",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/html/PLAW-119publ103.htm",
+      "related": [
+        "sec106",
+        "cr"
+      ]
+    },
+    "ukraine-support": {
+      "name": "Ukraine Support Act",
+      "definition": "The original House-passed title of H.R. 2913. A later funding package could reuse the bill number; that would not make the new funding text part of the original Ukraine Support Act.",
+      "url": "https://www.govinfo.gov/app/details/BILLS-119hr2913eh",
+      "related": [
+        "hr2913",
+        "cr"
+      ]
+    },
+    "sec618-published": {
+      "name": "S. 4615 · §618 (published bill)",
+      "definition": "Section 618 in the published S. 4615 restricts sending and receiving objects using entities controlled by certain foreign persons or governments. It is not the §618 cited in the Nov. 10 letter. The related intelligence-sharing text in S. 4615 is §622. The precise draft cited by the letter is unverified.",
+      "url": "https://www.intelligence.senate.gov/2026/05/20/intelligence-authorization-act-for-fiscal-year-2027-as-reported-on-may-20-2026/#:~:text=SEC.%20618.%20PROHIBITION%20ON%20SENDING",
+      "related": [
+        "s4615",
+        "sec618",
+        "sec622"
+      ]
+    },
+    "sec219-a": {
+      "name": "H.R. 8800 · §219(a)",
+      "definition": "Subsection (a) within Section 219 of the House-passed defense bill describes the U.S.–Israel defense technology initiative. The subsection letter is part of the citation.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=defense%20technology%20cooperation%20initiative",
+      "related": [
+        "sec219",
+        "sec219-a1"
+      ]
+    },
+    "sec219-a1": {
+      "name": "H.R. 8800 · §219(a)(1)",
+      "definition": "Read this as Section 219, subsection (a), paragraph (1). This is the paragraph in the House-passed version that covers technology with operational utility for potential integration into U.S. systems and programs.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=technologies%20with%20operational%20utility%20for%20potential%20integration",
+      "related": [
+        "sec219",
+        "sec219-a"
+      ]
+    },
+    "amend319": {
+      "name": "H.R. 8800 · Amendment 319",
+      "definition": "House Rules Committee amendment 319, sponsored by Rep. Anna Paulina Luna. It replaced a fixed reporting cutoff with reporting while the Pentagon lead remains designated.",
+      "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)",
+      "related": [
+        "hr8800",
+        "sec219",
+        "luna"
+      ]
+    },
+    "amend320": {
+      "name": "H.R. 8800 · Amendment 320",
+      "definition": "House Rules Committee amendment 320, sponsored by Rep. Anna Paulina Luna. It removed some integration references; the House-passed §219 still mentions potential integration.",
+      "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=320.%20Luna%20(FL)",
+      "related": [
+        "hr8800",
+        "sec219",
+        "luna"
+      ]
+    },
+    "amendment": {
+      "name": "Amendment",
+      "definition": "A formal proposal to change bill text. The original text is not changed just because lawmakers file an amendment or sign a letter asking for an edit."
+    },
+    "published-draft": {
+      "name": "Published draft",
+      "definition": "A version of the bill text that has been made public. It records what the bill said at that point. Publication alone is not a vote or enactment."
+    },
+    "signed-letter": {
+      "name": "Signed letter",
+      "definition": "A documented request from its signers. A signed letter can ask lawmakers to add or remove wording, but the letter itself does not amend the bill."
+    },
+    "recorded-vote": {
+      "name": "Recorded vote",
+      "definition": "An official record of how participating members voted on a particular question. A vote on an amendment or a procedural motion is not necessarily a vote on final passage."
+    },
+    "substitute": {
+      "name": "Substitute amendment",
+      "definition": "An amendment that proposes replacing the text under consideration rather than making only a small edit. A bill can keep its number even when its wording is replaced."
+    },
+    "article1-sec7": {
+      "name": "U.S. Constitution · Article I, Section 7",
+      "definition": "The constitutional rules for presenting a bill to the president, vetoes, and how Congress can override one.",
+      "url": "https://constitution.congress.gov/browse/article-1/section-7/"
+    },
+    "roll278": {
+      "name": "House roll call 278",
+      "definition": "The July 22 recorded House vote on the whole H.R. 8800 bill: 216–212. It was not a separate vote on §219.",
+      "url": "https://clerk.house.gov/Votes/2026278",
+      "related": [
+        "hr8800",
+        "sec219"
+      ]
+    },
+    "act-level": {
+      "name": "Act",
+      "definition": "The named legislative effort at the top of this tracking tree. A bill can have “Act” in its title before it is enacted.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "bill-level": {
+      "name": "Bill number",
+      "definition": "H.R. identifies a bill introduced in the House; S. identifies one introduced in the Senate. The number is not a public law number.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "division-level": {
+      "name": "Division",
+      "definition": "A large part of a bill, often labeled with a capital letter and divided into titles.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "title-level": {
+      "name": "Title",
+      "definition": "A major grouping of provisions in a bill, usually numbered with Roman numerals.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subtitle-level": {
+      "name": "Subtitle",
+      "definition": "A group of related provisions within a title.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "chapter-level": {
+      "name": "Chapter",
+      "definition": "A numbered subdivision used to group related provisions, when a bill uses this level.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subchapter-level": {
+      "name": "Subchapter",
+      "definition": "A subdivision within a chapter.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "part-level": {
+      "name": "Part",
+      "definition": "A grouping within a larger subdivision of a bill.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subpart-level": {
+      "name": "Subpart",
+      "definition": "A grouping within a part.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "section-level": {
+      "name": "Section (§)",
+      "definition": "A numbered provision in a bill. The symbol § means section. The same number can mean different things in different bills or versions.",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subsection-level": {
+      "name": "Subsection",
+      "definition": "The first level inside a section, generally shown as a lowercase letter like (a).",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "paragraph-level": {
+      "name": "Paragraph",
+      "definition": "The level inside a subsection, generally shown as a number like (1).",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subparagraph-level": {
+      "name": "Subparagraph",
+      "definition": "The level inside a paragraph, generally shown as a capital letter like (A).",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "clause-level": {
+      "name": "Clause",
+      "definition": "The level inside a subparagraph, generally shown as a lowercase Roman numeral like (i).",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
+    "subclause-level": {
+      "name": "Subclause",
+      "definition": "The level inside a clause, generally shown as an uppercase Roman numeral like (I).",
+      "url": "https://legcounsel.house.gov/holc-guide-legislative-drafting"
+    },
     "ndaa": {
       "name": "NDAA",
       "definition": "National Defense Authorization Act: the annual bill that sets U.S. defense policy and authorizes programs. An authorization is not itself a spending bill."
@@ -54,7 +248,7 @@
     "sec622": {
       "name": "Intelligence bill §622",
       "definition": "Section 622 of the separate Senate intelligence bill (S. 4615). It calls for expanded counterterrorism intelligence sharing with Israel and a written record if sharing is materially limited.",
-      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+      "url": "https://www.intelligence.senate.gov/2026/05/20/intelligence-authorization-act-for-fiscal-year-2027-as-reported-on-may-20-2026/#:~:text=SEC.%20622.%20UNITED%20STATES%2DISRAEL%20INTELLIGENCE%20SHARING%20ENHANCEMENT"
     },
     "sec618": {
       "name": "Proposed §618",
@@ -94,7 +288,7 @@
     },
     "stopgap": {
       "name": "Stopgap funding bill",
-      "definition": "A short-term law that keeps affected agencies funded while lawmakers negotiate longer-term spending. The current funding deadline is not a deadline for the defense authorization bill.",
+      "definition": "A short-term measure that keeps affected agencies funded once enacted while lawmakers negotiate longer-term spending. The current funding deadline is not a deadline for the defense authorization bill.",
       "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
     },
     "vehicle": {
@@ -1847,7 +2041,7 @@
     },
     "sec618": {
       "hierarchy": [["FY2027 Intelligence Authorization Act (bill number and draft unverified)", "The Nov. 10 letter names the Senate Intelligence Committee’s intelligence bill but does not name a bill number or draft date"], ["Title unverified", "The letter does not identify the title containing its §618 reference"]],
-      "namespaceNote": "The letter calls the Israel intelligence-sharing text §618. The published S. 4615 puts related text in Title VI, §622; its §618 is about a different topic. The letter does not identify the exact draft, so the two section numbers are not treated as interchangeable.",
+      "namespaceNote": "The letter calls the Israel intelligence-sharing text §618. The published S. 4615 puts related text in Title VI, §622; its [[sec618-published|§618]] is about a different topic. The letter does not identify the exact draft, so the two section numbers are not treated as interchangeable.",
       "sourceLabel": "Read the §618 reference in the letter ↗",
       "relatedPiece": "sec622",
       "billColor": "proposal",
