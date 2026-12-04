@@ -2096,7 +2096,7 @@
         "path": "M4815 628 H4933",
         "label": "Overrides veto",
         "left": 4820,
-        "top": 556,
+        "top": 601,
         "tone": "forward"
       },
       {
@@ -2115,8 +2115,8 @@
         "to": "override",
         "path": "M5195 628 H5255 V570 H5313",
         "label": "Overrides veto",
-        "left": 5193,
-        "top": 489,
+        "left": 5208,
+        "top": 543,
         "tone": "forward"
       },
       {
