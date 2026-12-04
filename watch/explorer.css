@@ -233,7 +233,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-legend[open] .board-hierarchy-pane{animation:board-guide-reveal 210ms ease-out}
 @keyframes board-guide-reveal{from{clip-path:inset(0 100% 0 0);opacity:.65}to{clip-path:inset(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.board-legend[open] .board-hierarchy-pane{animation:none}}
-.board-hierarchy-pane h3{margin:.6rem .7rem;color:var(--deep)}
+.board-hierarchy-pane h3{margin:.95rem .9rem .5rem;color:var(--deep);font-size:1rem;line-height:1.25}
+.board-hierarchy-pane .bill-guide-objective{margin:.45rem .9rem 1rem;line-height:1.5}
 .board-hierarchy-pane p,.board-hierarchy-pane>a{margin:.55rem .7rem}
 .board-hierarchy-pane>a{display:inline-block}
 .hierarchy-example{margin-block:.7rem}
@@ -241,7 +242,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .hierarchy-notes li+li{margin-top:.2rem}
 .hierarchy-example .hierarchy-path{line-height:1.55;overflow-wrap:anywhere}
 .hierarchy-tree,.hierarchy-tree ul{list-style:none;margin:0;padding:0}
-.hierarchy-tree{margin:.6rem .65rem;--tree-step:clamp(8px,2.4vw,14px)}
+.hierarchy-tree{margin:.6rem .9rem;--tree-step:clamp(8px,2.4vw,14px)}
 .hierarchy-tree ul{padding-inline-start:var(--tree-step)}
 .hierarchy-tree li{position:relative}
 .hierarchy-tree li>span{display:block;padding:.1rem 0;overflow-wrap:anywhere}
@@ -341,7 +342,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #act-filter-note:empty{display:none}
 #act-filter-note{margin:.4rem 0;font-size:.78rem;color:#735324}
 .forecast-picker[hidden]{display:none}
-.bill-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;top:-.8rem;z-index:1;background:#fffef9;padding:.18rem 0}
+.bill-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;top:0;z-index:1;background:#fffef9;padding:.65rem .9rem .3rem}
 .bill-guide-heading h3{margin:0}
 
 .flow-letter-label{display:grid;justify-items:center;gap:3px;padding:3px 6px}

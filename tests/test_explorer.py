@@ -454,6 +454,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<summary aria-label="How to read a bill"', legend)
             self.assertIn('class="board-hierarchy-pane"', legend)
             self.assertIn('id="bill-hierarchy-title">How to read a bill<', legend)
+            self.assertLess(legend.index("<h3>Objective of the game</h3>"), legend.index('id="bill-hierarchy-title"'))
+            self.assertIn("The House and the Senate work together to create and approve the exact same bill", legend)
             self.assertIn('<svg ', legend)
             self.assertNotIn('id="board-piece-key"', legend)
             self.assertEqual(replay_module.count('id="board-piece-key"'), 1)
