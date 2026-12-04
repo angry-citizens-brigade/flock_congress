@@ -2,6 +2,8 @@
 
 An open source pilot app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself.
 
+[Try it out.](https://flock-congress.pages.dev/explorer)
+
 ## Why this matters
 
 A few lines in a long bill can change what the government is allowed to do, what it must tell Congress, or what the public can find out. Those lines can be rewritten, renumbered, or moved into another bill. If people can’t follow how text is moving around before a vote, it’s harder to ask their representatives about it while there’s still time to act, and harder to hold them accountable afterward.
@@ -56,7 +58,7 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## Run it yourself
 
-The repository is currently private. Once you have clone access, you can run the tracker with Git and Python 3.9 or newer. No package install, database or API key is required.
+You can run a local copy of the tracker with Git and Python 3.9 or newer. No package install, database or API key is required.
 
 ```sh
 git clone https://github.com/angry-citizens-brigade/flock_congress.git
