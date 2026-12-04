@@ -52,6 +52,97 @@
   for(const {from_,to,label,code} of paths)pathText.append(el('li',code+' · '+flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
   flow.append(pathText);
   for(const {x,y,color} of data.process.junctions)wires.append(svgEl('circle',{cx:x,cy:y,r:3,fill:color}));
+  function setupReplay(){
+    const replay=document.getElementById('bill-replay');
+    const slider=document.getElementById('replay-scrubber');
+    const counter=document.getElementById('replay-counter');
+    const status=document.getElementById('replay-announcement');
+    const panel=document.getElementById('replay-summary');
+    const prev=document.getElementById('replay-prev'),next=document.getElementById('replay-next');
+    const stops=[{icon:'●',label:'Start of the replay',records:[]},...data.replay];
+    const chips=new Map(), positions=new Map();
+    const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+    slider.max=String(stops.length-1);
+    let selected=stops.length-1;
+    function chip(key,node,label){
+      if(!chips.has(key)){
+        const token=el('span',key==='senate'?'S':'H','replay-chip');token.setAttribute('aria-hidden','true');
+        chips.set(key,token);flow.append(token);
+      }
+      const token=chips.get(key);
+      token.hidden=false;token.title=label;token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
+      token.style.transform='translate('+(node.left+232)+'px,'+(node.top-16)+'px)';
+    }
+    function show(index,pan){
+      selected=index;
+      const stop=stops[index];
+      const records=stop.records.map(id=>byId.get(id));
+      const date=records.length?dates.format(new Date(records[0].date+'T00:00:00Z')):'Before the first recorded stop';
+      const description=date+' · '+stop.label;
+      slider.value=String(index);
+      slider.setAttribute('aria-valuetext','Stop '+(index+1)+' of '+stops.length+': '+description);
+      counter.textContent=(index+1)+' of '+stops.length;
+      prev.disabled=index===0;next.disabled=index===stops.length-1;
+      if(pan)status.textContent=description;
+      const heading=el('h3');
+      const symbol=el('span',stop.icon);symbol.setAttribute('aria-hidden','true');
+      heading.append(symbol,document.createTextNode(description));panel.replaceChildren(heading);
+      for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
+      for(const active of flow.querySelectorAll('.replay-active'))active.classList.remove('replay-active');
+      positions.clear();
+      for(const earlier of stops.slice(0,index+1))for(const [key,value] of Object.entries(earlier.chipStatus??{}))positions.set(key,value);
+      chip('house',flowById.get(index?'house':'draft'),positions.get('house')??'Bill replay starting marker');
+      if(positions.has('senate'))chip('senate',flowById.get('senate'),positions.get('senate'));
+      else if(chips.has('senate'))chips.get('senate').hidden=true;
+      if(!records.length)panel.append(el('p','Drag forward to see when each chamber’s version enters the record.','replay-notes'));
+      for(const record of records){
+        const name=record.id==='luna-edits'?personLabel('luna'):record.actor;
+        const list=el('div',null,'replay-record');
+        list.append(el('p', 'Documented actor: '+name),rich(el('p',null,'replay-notes'),record.means));
+        const people=record.id==='removal-letter'?record.people[0]:null;
+        if(people){
+          const names=el('details'),signers=el('ul');
+          names.append(el('summary','See all 12 senators by name, party and state'));
+          for(const id of people.ids){
+            const li=el('li');li.append(btn(personLabel(id),'person',id,'term'));signers.append(li);
+          }
+          names.append(signers);list.append(names);
+        }
+        list.append(rich(el('p',null,'replay-notes'),'Draft authorship: '+record.authorship.replace(/\.$/,'')+'.'));
+        const actions=el('div',null,'record-actions');
+        actions.append(btn('Open dated record','event',record.id,'plain'),link('Primary source ↗',record.sources[0][1]));
+        list.append(actions);panel.append(list);
+        for(const id of record.processLink.nodes){
+          const node=flowById.get(id);
+          const icon=el('span',stop.icon,'replay-icon');
+          icon.setAttribute('aria-hidden','true');icon.style.left=(node.left+12)+'px';icon.style.top=(node.top-16)+'px';
+          document.getElementById('flow-'+id).classList.add('replay-active');
+          flow.append(icon);
+        }
+      }
+      if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
+      const active=flowById.get(records[0]?.processLink.nodes[0]??'draft');
+      if(pan)flowScroll.scrollTo({
+        left:Math.max(0,active.left+128-flowScroll.clientWidth/2),
+        top:Math.max(0,active.top+50-flowScroll.clientHeight/2),
+        behavior:'instant'
+      });
+    }
+    slider.addEventListener('input',()=>show(Number(slider.value),true));
+    prev.addEventListener('click',()=>show(Math.max(0,selected-1),true));
+    next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
+    replay.hidden=false;
+    show(selected,false);
+    // Frame the latest event without scrolling the page itself.
+    requestAnimationFrame(()=>{
+      if(!flowAccordion.open)return;
+      const latest=flowById.get(byId.get(stops.at(-1).records[0])?.processLink.nodes[0]??'draft');
+      flowScroll.scrollLeft=Math.max(0,latest.left+128-flowScroll.clientWidth/2);
+      flowScroll.scrollTop=Math.max(0,latest.top+50-flowScroll.clientHeight/2);
+    });
+  }
+  setupReplay();
+
   function association(index){
     const row=data.edges[index];if(!row)return;
     const [from,to,type,name,short]=row;

@@ -1118,6 +1118,30 @@
       ]
     }
   },
+  "replay": [
+    {
+      "records": ["senate-bill", "house-draft"],
+      "icon": "📄",
+      "label": "Two committees report their own defense bills",
+      "chipStatus": {"house": "H.R. 8800", "senate": "S. 4784"}
+    },
+    {
+      "records": ["luna-edits"],
+      "icon": "✎",
+      "label": "House incorporates two amendments sponsored by Luna"
+    },
+    {
+      "records": ["house-passed"],
+      "icon": "🗳",
+      "label": "House passes its own version, 216–212"
+    },
+    {
+      "records": ["removal-letter"],
+      "icon": "✉",
+      "label": "Twelve senators ask leaders to remove three provisions",
+      "note": "The letter goes to the wording-exchange node. The bill chips stay in their chambers: the letter did not move or change either bill."
+    }
+  ],
   "process": {
     "nodes": [
       {

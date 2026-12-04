@@ -10,16 +10,28 @@
   <details class="process-accordion" id="process-accordion" open>
     <summary id="approval-title">How the bill could become law</summary>
     <p class="process-intro">House and Senate work runs in parallel. Gold arrows show how wording moves between them. Purple marks where to look for outside influence, not proof it happened. Scroll sideways or down to follow the arrows.</p>
+    <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
+      <div class="replay-heading"><label for="replay-scrubber" id="replay-label">Replay the defense bill</label><output id="replay-counter" for="replay-scrubber"></output></div>
+      <div class="replay-controls">
+        <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
+        <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-describedby="replay-hint">
+        <button id="replay-next" type="button" aria-label="Next stop">→</button>
+      </div>
+      <p class="replay-hint" id="replay-hint">Drag or use the arrow keys. The stops follow the public record, not a fixed amount of time.</p>
+      <p class="replay-key"><span class="replay-key-chip" aria-hidden="true"></span> Bill version · <span aria-hidden="true">✉</span> Request to change wording, not a vote</p>
+      <p id="replay-announcement" class="flow-path-text" role="status"></p>
+      <div id="replay-summary" class="replay-summary"></div>
+    </section>
     <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
   </details>
   <dialog class="inspector evidence-dialog" id="evidence-dialog" aria-label="Record details">
     <div class="inspect-nav"><button type="button" class="back-button" data-back="1">← Back</button><nav class="breadcrumbs" id="inspect-crumbs" aria-label="Evidence breadcrumb"></nav><button type="button" class="close" data-close-evidence="1">Close</button></div>
     <div id="inspector" tabindex="-1"></div>
   </dialog>
-  <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
   <details class="records"><summary>Dated records</summary><ol id="records"></ol></details>
   <p class="fine">Public acts only. Primary records and reporting are linked. Forecasts and planned checks are not legislative outcomes.</p>
   <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
+  <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
 </main>
 <script id="evidence" type="application/json">@@DATA@@</script>
 <script src="explorer.js" defer></script>

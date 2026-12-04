@@ -57,6 +57,23 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
 
+    def test_replay_tracks_only_documented_defense_bill_actions(self):
+        records = {event["id"]: event for event in self.data["events"]}
+        replay = self.data["replay"]
+        dates = []
+        for step in replay:
+            group = [records[key] for key in step["records"]]
+            self.assertEqual(1, len({event["date"] for event in group}))
+            dates.append(group[0]["date"])
+            for event in group:
+                self.assertTrue(event["sources"])
+                self.assertTrue(event["processLink"]["nodes"])
+                self.assertFalse(event.get("scheduled", False))
+        self.assertEqual(dates, sorted(dates))
+        self.assertEqual({"house", "senate"}, set(replay[0]["chipStatus"]))
+        self.assertEqual(["removal-letter"], replay[-1]["records"])
+        self.assertNotIn("chipStatus", replay[-1])
+
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
@@ -142,6 +159,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn('id="process-accordion"', explorer)
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
+            self.assertIn('id="replay-scrubber"', explorer)
+            self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)
             self.assertNotIn("Follow the wording.", explorer)

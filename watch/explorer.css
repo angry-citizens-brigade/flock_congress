@@ -116,3 +116,31 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .evidence-dialog{width:min(calc(100% - 2rem),52rem);max-width:none;max-height:85vh;margin:auto;overflow:auto}
 .evidence-dialog .inspect-nav{position:sticky;top:0;background:var(--surface);z-index:1}
 .evidence-dialog .inspect-nav .close{float:none;margin-left:auto}
+
+/* Replay lives on the decision board, not in a separate timeline. */
+.replay{margin:0 0 .8rem;padding:.75rem .9rem;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9}
+.replay-heading,.replay-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
+.replay-heading label{font-weight:800;color:var(--deep)}
+.replay-heading output,.replay-hint,.replay-key{font-size:.8rem;color:var(--muted)}
+.replay-controls{margin:.35rem 0 .25rem}
+.replay-controls input{flex:1;min-width:0;height:32px;margin:0;accent-color:#28634e;cursor:ew-resize}
+.replay-controls input:focus-visible{outline:3px solid #a94f19;outline-offset:3px}
+.replay-controls button{width:44px;height:40px;border:1px solid #9fb4a3;border-radius:.4rem;background:#edf3e9;color:var(--deep);font-weight:800}
+.replay-controls button:disabled{opacity:.45;cursor:default}
+.replay-key-chip,.replay-chip{background:#e9c37b;border:2px solid #593d16;box-shadow:0 2px 0 #593d16}
+.replay-key-chip{display:inline-block;width:.8rem;height:.8rem;border-radius:50%;vertical-align:-.12rem;margin-right:.1rem}
+.replay-key{margin-top:.22rem}
+.replay-summary{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--line)}
+.replay-summary h3{line-height:1.35;font-size:1rem}
+.replay-summary h3 span{margin-right:.45rem}
+.replay-summary ul{margin:.28rem 0;padding-left:1.15rem}
+.replay-summary .replay-notes{font-size:.84rem;color:var(--muted);margin:.3rem 0}
+.replay-summary details summary{color:var(--deep);font-size:.85rem;font-weight:700}
+.replay-summary .record-actions{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.86rem}
+.flow-step.replay-active{outline:3px solid #926017;outline-offset:3px}
+.replay-chip,.replay-icon{position:absolute;z-index:4;pointer-events:none;display:grid;place-items:center;color:#37280f;font-weight:800}
+.replay-chip{width:39px;height:39px;border-radius:50%;left:0;top:0;font-size:.72rem;transition:transform .36s cubic-bezier(.2,.8,.2,1);border-style:double;border-width:4px}
+.replay-chip[hidden]{display:none}
+.replay-icon{width:31px;height:31px;background:#fff9ec;border:1px solid #9f6c27;border-radius:.38rem;font-size:1.1rem;line-height:1}
+@media(prefers-reduced-motion:reduce){.replay-chip{transition:none}}
+@media(max-width:620px){.replay{padding:.65rem}.replay-heading output{white-space:nowrap}}
