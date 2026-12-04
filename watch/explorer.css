@@ -229,14 +229,14 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-bill-color="house"]{--bill-ink:#254879;--bill-paper:#e3edff}
 [data-bill-color="senate"]{--bill-ink:#176050;--bill-paper:#ddf4e9}
 [data-bill-color="intel"]{--bill-ink:#854016;--bill-paper:#ffead6}
-[data-bill-color="proposal"]{--bill-ink:#674188;--bill-paper:#f2e7fa}
+[data-bill-color="proposal"]{--bill-ink:#444b4c;--bill-paper:#f2f3f3}
 [data-bill-color="neutral"]{--bill-ink:#3d4e47;--bill-paper:#eff3f0}
 .replay-chip,.replay-piece,.replay-piece.proposed,.replay-icon,.board-key-label{
   color:var(--bill-ink);background:var(--bill-paper);border-color:var(--bill-ink)
 }
 .replay-chip{width:75px;height:31px;border-radius:1rem;font-size:.69rem;white-space:nowrap}
 .replay-piece{box-sizing:border-box;width:54px;height:31px;cursor:pointer}
-.replay-piece.proposed{border-style:dotted}
+.replay-piece.proposed{border-style:dotted;width:112px;white-space:nowrap}
 .replay-icon{width:32px;height:31px}
 .replay-icon-face{
   width:23px;height:23px;display:inline-block;background:currentColor;

@@ -1689,10 +1689,6 @@
       "intel": {
         "label": "S. 4615",
         "caption": "Separate Senate intelligence bill"
-      },
-      "proposal": {
-        "label": "Proposal only",
-        "caption": "Proposed amendment, not in a confirmed bill version"
       }
     },
     "replayEvidence": {

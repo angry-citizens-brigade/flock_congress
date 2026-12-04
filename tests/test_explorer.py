@@ -88,6 +88,7 @@ class ExplorerTests(unittest.TestCase):
 
     def test_replay_evidence_clusters_preserve_bill_and_proposal_identity(self):
         colors = self.data["billColors"]
+        self.assertEqual({"house", "senate", "intel"}, set(colors))
         pieces = self.data["replayPieces"]
         evidence = self.data["replayEvidence"]
         board = self.data["replay"]
@@ -107,7 +108,7 @@ class ExplorerTests(unittest.TestCase):
                 refs = evidence[record]
                 self.assertTrue(refs["pieces"])
                 self.assertLessEqual(set(refs["pieces"]), visible)
-                self.assertLessEqual({pieces[part]["billColor"] for part in refs["pieces"]}, set(colors))
+                self.assertLessEqual({pieces[part]["billColor"] for part in refs["pieces"]}, set(colors) | {"proposal"})
         self.assertEqual({ref["icon"] for ref in evidence.values()}, {"letter", "amendment", "vote", "draft"})
 
     def test_process_codes_link_to_dated_evidence(self):

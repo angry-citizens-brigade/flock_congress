@@ -214,6 +214,7 @@
       currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
     const iconNames={draft:'Published draft',amendment:'Amendment',vote:'Recorded vote',letter:'Signed letter'};
+    const proposalLabel='Proposed amendment';
     function color(element,key){element.dataset.billColor=key;return element;}
     const legend=document.getElementById('board-piece-key');
     for(const [key,{label,caption}] of Object.entries(data.billColors)){
@@ -416,18 +417,18 @@
             right-=5;
           }
           for(const {id,move,piece} of group.pieces){
-            right-=54;
-            const badge=color(btn(piece.label,'event','provision-'+index+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
-            const family=data.billColors[key];
+            right-=move.proposal?112:54;
+            const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+index+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
+            const family=data.billColors[key]?.label??proposalLabel;
             badge.dataset.piece=id;
-            badge.setAttribute('aria-label',piece.label+' · '+family.label+' · '+piece.title);
+            badge.setAttribute('aria-label',piece.label+' · '+family+' · '+piece.title);
             badge.setAttribute('aria-haspopup','dialog');
             place('piece:'+id,badge,node,right,y,JSON.stringify(move),move.via);
             flow.append(badge);
             for(const {record,icon:kind} of references.get(id)??[]){
               right-=37;
               const icon=color(btn(null,'event',record.id,'replay-icon'),key);
-              const label=iconNames[kind]+' · '+family.label+' '+piece.label+' · '+record.title;
+              const label=iconNames[kind]+' · '+family+' '+piece.label+' · '+record.title;
               icon.append(iconFace(kind));
               icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
               place('event:'+record.id+':'+id,icon,node,right,y,record.id);
