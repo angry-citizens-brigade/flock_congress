@@ -19,7 +19,7 @@
   const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const points=new Map();
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
-  const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+'/'+data.actionPlan.steps;
+  const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+' of '+data.actionPlan.steps;
   const actionName=a=>'Action '+actionNumber(a)+': '+a.label;
   function addActionBadge(label,e){
     const a=actionsByAnchor.get(e.id);if(!a)return;
@@ -128,7 +128,7 @@
     const b=n.getBoundingClientRect();
     return {left:b.left-bounds.left,top:b.top-bounds.top,right:b.right-bounds.left,bottom:b.bottom-bounds.top};
   }
-  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.forecast-bar')]
+  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.forecast-bar,.action-badge')]
     .map(relativeRect);
   const hit=(a,b)=>!(a.right+7<=b.left||a.left-7>=b.right||a.bottom+6<=b.top||a.top-6>=b.bottom);
   for(const {index,path,short,type,from,to,name} of routePaths){
