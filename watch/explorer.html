@@ -42,50 +42,69 @@
           <summary>Legend: Bill colors, icons, and hierarchy</summary>
           <div id="board-piece-key" aria-label="Bill colors and event icons"></div>
           <p>Matching colors link each bill, section, and event. Action icons sit beneath the matching arrow. Multiple envelopes of different colors can link to the same letter. Only numbered bills have a color. A gray, dotted “Proposal” badge is a proposed amendment, not a separate bill or an adopted provision.</p>
-          <p><strong>Read from left to right:</strong> <code>§219(a)(1)(A)(i)(I)</code></p>
           <ul class="hierarchy-tree">
-            <li><span><code>H.R. #</code> = <strong>House of Representatives bill</strong></span><br><span><code>S. #</code> = <strong>Senate bill</strong></span>
-            <ul>
-            <li><span><code>Division A</code> = <strong>Division</strong></span>
-            <ul>
-            <li><span><code>Title II</code> = <strong>Title</strong></span>
-            <ul>
-            <li><span><code>Subtitle B</code> = <strong>Subtitle</strong></span>
-            <ul>
-            <li><span><code>Chapter 1</code> = <strong>Chapter</strong></span>
-            <ul>
-            <li><span><code>Subchapter A</code> = <strong>Subchapter</strong></span>
-            <ul>
-            <li><span><code>Part I</code> = <strong>Part</strong></span>
-            <ul>
-            <li><span><code>Subpart 1</code> = <strong>Subpart</strong></span>
-            <ul>
-            <li><span><code>§219</code> = <strong>Section</strong></span>
-            <ul>
-            <li><span><code>(a)</code> = <strong>Subsection</strong></span>
-            <ul>
-            <li><span><code>(1)</code> = <strong>Paragraph</strong></span>
-            <ul>
-            <li><span><code>(A)</code> = <strong>Subparagraph</strong></span>
-            <ul>
-            <li><span><code>(i)</code> = <strong>Clause</strong></span>
-            <ul>
-            <li><span><code>(I)</code> = <strong>Subclause</strong></span></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
-            </ul></li>
+            <li><span><strong>Act</strong> = <code>FY2027 National Defense Authorization Act (NDAA)</code></span>
+              <ul>
+                <li><span><strong>House of Representatives bill</strong> = <code>H.R. #</code></span><br><span><strong>Senate bill</strong> = <code>S. #</code></span>
+                  <ul>
+                    <li><span><strong>Division</strong> = <code>Division A</code></span>
+                      <ul>
+                        <li><span><strong>Title</strong> = <code>Title II</code></span>
+                          <ul>
+                            <li><span><strong>Subtitle</strong> = <code>Subtitle B</code></span>
+                              <ul>
+                                <li><span><strong>Chapter</strong> = <code>Chapter 1</code></span>
+                                  <ul>
+                                    <li><span><strong>Subchapter</strong> = <code>Subchapter A</code></span>
+                                      <ul>
+                                        <li><span><strong>Part</strong> = <code>Part I</code></span>
+                                          <ul>
+                                            <li><span><strong>Subpart</strong> = <code>Subpart 1</code></span>
+                                              <ul>
+                                                <li><span><strong>Section</strong> = <code>§219</code></span>
+                                                  <ul>
+                                                    <li><span><strong>Subsection</strong> = <code>(a)</code></span>
+                                                      <ul>
+                                                        <li><span><strong>Paragraph</strong> = <code>(1)</code></span>
+                                                          <ul>
+                                                            <li><span><strong>Subparagraph</strong> = <code>(A)</code></span>
+                                                              <ul>
+                                                                <li><span><strong>Clause</strong> = <code>(i)</code></span>
+                                                                  <ul>
+                                                                    <li><span><strong>Subclause</strong> = <code>(I)</code></span></li>
+                                                                  </ul>
+                                                                </li>
+                                                              </ul>
+                                                            </li>
+                                                          </ul>
+                                                        </li>
+                                                      </ul>
+                                                    </li>
+                                                  </ul>
+                                                </li>
+                                              </ul>
+                                            </li>
+                                          </ul>
+                                        </li>
+                                      </ul>
+                                    </li>
+                                  </ul>
+                                </li>
+                              </ul>
+                            </li>
+                          </ul>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                </li>
+              </ul>
+            </li>
           </ul>
-          <p>The example shows how the notation works; §219 does not necessarily have every level. Not every bill uses every level above a section.</p>
+          <p><strong>Read a full path from left to right:</strong> <code>FY2027 National Defense Authorization Act → H.R. 8800 (House-passed text) → Division A → Title II → Subtitle B → §219 → (a) → (1)</code>. This is <a href="https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=technologies%20with%20operational%20utility%20for%20potential%20integration">paragraph (1) of subsection (a) in the official House text</a>.</p>
+          <p><strong>See all the levels:</strong> <code>Act → Bill → Division A → Title II → Subtitle B → Chapter 1 → Subchapter A → Part I → Subpart 1 → §219 → (a) → (1) → (A) → (i) → (I)</code>. This is an illustration. Not every bill uses every level.</p>
+          <p><strong>Congress often uses shorthand:</strong> When the bill is clear, people skip the levels above the section and write <code>§219(a)(1)</code>, or just <code>§219</code> for the whole section. In the <a href="https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=1">Nov. 10 letter</a>, senators wrote “Section 219 of the House-passed bill,” without spelling out the division, title, or subtitle.</p>
+          <p><strong>Act is the tracking root:</strong> The House and Senate can each have their own numbered bill under it. The name “Act” does not mean either bill is already law.</p>
           <a href="https://legcounsel.house.gov/holc-guide-legislative-drafting">House Legislative Counsel’s drafting guide ↗</a>
         </details>
       </div>
