@@ -17,12 +17,11 @@
           <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
           <div class="replay-date-control">
             <div class="replay-rail" aria-hidden="true"><span></span></div>
-            <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-describedby="replay-hint">
+            <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-keyshortcuts="ArrowLeft ArrowRight">
             <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Documented event dates and forecast marks"></div></div>
           </div>
           <button id="replay-next" type="button" aria-label="Next stop">→</button>
         </div>
-        <p class="replay-hint" id="replay-hint">Solid line: documented events. Dotted line: forecasts, not scheduled votes. Tick spacing shows elapsed time. Use ← and → to step through every event, including events on the same day.</p>
         <div class="replay-forecast-guide" id="replay-forecast-guide" aria-label="Forecasts by date"></div>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>

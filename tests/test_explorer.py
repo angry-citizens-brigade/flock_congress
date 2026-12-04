@@ -213,7 +213,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
             self.assertIn('id="replay-ticks"', explorer)
-            self.assertIn("Solid line: documented events. Dotted line: forecasts, not scheduled votes.", explorer)
+            self.assertNotIn('id="replay-hint"', explorer)
             self.assertIn('id="replay-forecast-guide"', explorer)
             self.assertIn('id="replay-again"', explorer)
             toolbar = explorer.split('class="board-zoom"', 1)[1].split('</div>', 1)[0]
