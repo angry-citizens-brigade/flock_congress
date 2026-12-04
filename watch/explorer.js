@@ -245,6 +245,13 @@
     const iconNames={draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'};
     const proposalLabel='Proposed amendment';
     function color(element,key){element.dataset.billColor=key;return element;}
+    const hierarchyGuide=document.getElementById('bill-hierarchy');
+    hierarchyGuide.addEventListener('keydown',event=>{
+      if(event.key!=='Escape'||!hierarchyGuide.open)return;
+      hierarchyGuide.open=false;
+      hierarchyGuide.querySelector('summary').focus();
+      event.stopPropagation();
+    });
     const legend=document.getElementById('board-piece-key');
     for(const [key,{label,caption}] of Object.entries(data.billColors)){
       const item=color(el('span',label,'board-key-label'),key);

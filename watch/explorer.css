@@ -212,12 +212,19 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .provision-parts dt{font-weight:750}
 .provision-parts dd{margin:0 0 .45rem}
 
-.board-legend-dock{display:flex;justify-content:flex-end;border-top:1px solid #c7d4c2;background:#f7faf2;padding:.6rem .9rem}
-.board-legend{max-width:min(100%,29rem);border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;font-size:.86rem}
-.board-legend summary{padding:.48rem .7rem;color:var(--deep);font-weight:800}
-.board-legend[open] summary{background:#edf3e9;border-radius:.4rem .4rem 0 0;border-bottom:1px solid var(--line)}
-.board-legend p,.board-legend>a{margin:.55rem .7rem}
-.board-legend>a{display:inline-block}
+/* The guide overlays the board so opening it doesn't move the pieces. */
+.board-key-strip{position:relative;z-index:10;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding-inline:.5rem;border-bottom:1px solid #c7d4c2}
+.board-legend summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;color:var(--deep);cursor:pointer;border-radius:.35rem}
+.board-legend summary::-webkit-details-marker{display:none}
+.board-legend summary:hover,.board-legend[open] summary{background:#edf3e9}
+.board-legend summary:focus-visible,.board-hierarchy-pane:focus-visible{outline:3px solid var(--deep);outline-offset:-3px}
+.board-hierarchy-pane{position:absolute;z-index:1;inset-block-start:100%;inset-inline-start:.5rem;width:min(29rem,calc(100% - 1rem));max-height:min(52vh,32rem);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;box-shadow:0 .5rem 1.25rem #173d332b;font-size:.86rem}
+.board-legend[open] .board-hierarchy-pane{animation:board-guide-reveal 210ms ease-out}
+@keyframes board-guide-reveal{from{clip-path:inset(0 0 100% 100%);opacity:.65}to{clip-path:inset(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.board-legend[open] .board-hierarchy-pane{animation:none}}
+.board-hierarchy-pane h3{margin:.6rem .7rem;color:var(--deep)}
+.board-hierarchy-pane p,.board-hierarchy-pane>a{margin:.55rem .7rem}
+.board-hierarchy-pane>a{display:inline-block}
 .hierarchy-example{margin:.7rem;border:1px solid var(--line);border-radius:.35rem;background:#f7faf2}
 .hierarchy-example .hierarchy-path{line-height:1.55;overflow-wrap:anywhere}
 .hierarchy-tree,.hierarchy-tree ul{list-style:none;margin:0;padding:0}
@@ -250,7 +257,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
 [data-icon="vote"]{--silhouette:url("icon-vote.png")}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
-#board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .75rem;padding:.55rem .65rem;border-bottom:1px solid #c7d4c2}
+#board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .75rem;padding:.55rem .35rem}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750}
 .board-key-event{display:inline-flex;gap:.25rem;align-items:center;white-space:nowrap}
 .board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
