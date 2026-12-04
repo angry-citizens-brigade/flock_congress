@@ -6,23 +6,25 @@
 <link rel="stylesheet" href="explorer.css">
 <main id="timeline">
   <details class="process-accordion" id="process-accordion" open>
-    <summary id="approval-title">How the bill could become law</summary>
+    <summary id="approval-title">Flock Congress</summary>
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
       <div class="replay-head">
         <div class="replay-heading">
           <label for="replay-scrubber" id="replay-label">Replay the bills and provisions</label>
-          <span class="replay-heading-meta"><span id="active-forecast-detail"></span><output id="replay-counter" for="replay-scrubber"></output></span>
         </div>
         <div class="replay-controls">
           <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
           <div class="replay-date-control">
             <div class="replay-rail" aria-hidden="true"><span></span></div>
             <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-keyshortcuts="ArrowLeft ArrowRight">
-            <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Documented event dates and forecast marks"></div></div>
+            <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Recorded and forecast dates"></div></div>
           </div>
           <button id="replay-next" type="button" aria-label="Next stop">→</button>
         </div>
-        <div class="replay-forecast-guide" id="replay-forecast-guide" aria-label="Forecasts by date"></div>
+        <div id="forecast-choice" class="forecast-choice" hidden>
+          <label for="forecast-select">Forecast for <span id="forecast-date"></span></label>
+          <select id="forecast-select"></select>
+        </div>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>
       <div class="board-zoom" role="group" aria-label="Flowchart navigation">

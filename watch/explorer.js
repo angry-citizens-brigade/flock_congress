@@ -9,7 +9,7 @@
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll'), flowAccordion=document.getElementById('process-accordion');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const flowWidth=3440,flowHeight=900;
+  const flowWidth=3440,flowHeight=1012;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -140,9 +140,9 @@
   function setupReplay(){
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
-    const counter=document.getElementById('replay-counter');
     const status=document.getElementById('replay-announcement');
-    const forecastDetail=document.getElementById('active-forecast-detail');
+    const choice=document.getElementById('forecast-choice'),choose=document.getElementById('forecast-select');
+    const choiceDate=document.getElementById('forecast-date');
     const prev=document.getElementById('replay-prev'),next=document.getElementById('replay-next');
     const textForecast=byId.get('next-text').forecast;
     const houseForecast=byId.get('next-house').forecast;
@@ -171,37 +171,60 @@
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     const lastDay=Math.max(1,offsets.at(-1));
     slider.max=String(lastDay);
-    const tickButtons=new Map();
-    const forecastButtons=new Map(),forecastGroups=new Map();
-    const guide=document.getElementById('replay-forecast-guide');
+    const dayStops=new Map(),tickButtons=new Map();
     slider.parentElement.style.setProperty('--history-stop',offsets[historyEnd]/lastDay*100+'%');
     for(let i=1;i<stops.length;i++){
-      const day=offsets[i],date=eventDate(stops[i]),forecast=stops[i].prediction;
+      const day=offsets[i];
+      if(!dayStops.has(day))dayStops.set(day,[]);
+      dayStops.get(day).push(i);
+    }
+    for(const [day,indices] of dayStops){
+      const first=indices[0],forecast=!!stops[first].prediction,date=eventDate(stops[first]);
+      const tick=el('button',null,'replay-tick'+(forecast?' forecast':''));
+      tick.type='button';
       if(forecast){
-        if(!forecastGroups.has(day)){
-          const group=el('div',null,'replay-forecast-group');
-          const weekday=new Date(date+'T00:00:00Z').getUTCDay();
-          const dayName=el('abbr',['Sun','Mon','Tue','Wed','Th','Fri','Sat'][weekday]);
-          dayName.title=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][weekday];
-          const title=el('strong');
-          title.append(dayName,document.createTextNode(' · '+pretty(date)+' · forecast'));
-          const dot=el('span',null,'replay-forecast-tick');
-          dot.style.left=day/lastDay*100+'%';dot.setAttribute('aria-hidden','true');
-          tickRow.append(dot);group.append(title);guide.append(group);
-          forecastGroups.set(day,{group,dot});
-        }
-        const option=el('button',forecast.label,'replay-scenario');
-        option.type='button';option.setAttribute('aria-label',forecast.window+' forecast: '+forecast.label);
-        option.addEventListener('click',()=>show(i,true));
-        forecastGroups.get(day).group.append(option);forecastButtons.set(i,option);
-      }else if(!tickButtons.has(day)){
-        const tick=el('button',pretty(date),'replay-tick');
-        tick.type='button';
-        tick.style.left=(day/lastDay*100)+'%';
-        tick.setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z')));
-        tick.addEventListener('click',()=>show(i,true));
-        tickRow.append(tick);tickButtons.set(day,tick);
+        const weekday=['Sun','Mon','Tue','Wed','Th','Fri','Sat'][new Date(date+'T00:00:00Z').getUTCDay()];
+        tick.append(el('span',weekday,'tick-weekday'),document.createTextNode(pretty(date)));
+      }else tick.textContent=pretty(date);
+      tick.setAttribute('aria-label',(forecast?'Forecast for ':'Jump to ')+dates.format(new Date(date+'T00:00:00Z')));
+      if(indices.filter(i=>stops[i].prediction).length>1)tick.setAttribute('aria-controls','forecast-select');
+      tick.addEventListener('click',()=>show(first,true));
+      const stem=el('span',null,'replay-date-stem'+(forecast?' forecast':''));
+      stem.style.left=day/lastDay*100+'%';stem.setAttribute('aria-hidden','true');
+      tickRow.append(stem,tick);tickButtons.set(day,{tick,stem});
+    }
+    // Date stems stay at their exact positions; stagger the hit targets when dates are close.
+    function arrangeTicks(){
+      const width=tickRow.clientWidth;
+      if(!width)return;
+      const occupied=[];
+      for(const [day,{tick,stem}] of tickButtons){
+        const size=tick.offsetWidth,point=day/lastDay*width;
+        const left=Math.max(0,Math.min(width-size,point-size/2));
+        let lane=occupied.findIndex(right=>left>=right+4);
+        if(lane<0)lane=occupied.length;
+        occupied[lane]=left+size;
+        tick.style.left=left+'px';tick.style.top=7+lane*44+'px';
+        stem.style.height=(8+lane*44)+'px';
       }
+      tickRow.style.height=(7+44*occupied.length)+'px';
+    }
+    new ResizeObserver(arrangeTicks).observe(tickRow);
+    let showingForecastDay=null;
+    choose.addEventListener('change',()=>show(Number(choose.value),true));
+    function showChoice(index){
+      const day=offsets[index],alternatives=dayStops.get(day)?.filter(i=>stops[i].prediction)??[];
+      const showMenu=!!stops[index].prediction&&alternatives.length>1;
+      choice.hidden=!showMenu;
+      if(!showMenu){showingForecastDay=null;return;}
+      if(showingForecastDay!==day){
+        showingForecastDay=day;
+        choiceDate.textContent=pretty(eventDate(stops[index]));
+        choose.replaceChildren(...alternatives.map(i=>{
+          const option=el('option',stops[i].prediction.label);option.value=String(i);return option;
+        }));
+      }
+      choose.value=String(index);
     }
     let selected=historyEnd,rendered=false;
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -361,21 +384,18 @@
       const stop=stops[index];
       const records=stop.records.map(id=>byId.get(id));
       const prediction=stop.prediction;
-      const date=prediction?'Forecast window: '+prediction.window:records.length?dates.format(new Date(records[0].date+'T00:00:00Z')):'Before the first recorded stop';
-      const description=date+' · '+stop.label;
-      for(const [day,tick] of tickButtons){
-        if(index&&!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
+      const currentDate=eventDate(stop);
+      const description=currentDate?(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z')):'Before the first recorded stop';
+      for(const [day,{tick,stem}] of tickButtons){
+        const active=index!==0&&day===offsets[index];
+        if(active)tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');
+        stem.classList.toggle('is-active',active);
       }
-      for(const [i,button] of forecastButtons)button.setAttribute('aria-pressed',String(i===index));
-      for(const [day,{dot}] of forecastGroups)dot.classList.toggle('is-active',!!prediction&&day===offsets[index]);
-      const count=prediction?'Forecast '+(index-historyEnd)+' of '+(stops.length-historyEnd-1):(index+1)+' of '+(historyEnd+1);
-      slider.setAttribute('aria-valuetext',count+': '+description);
-      counter.textContent=count;
+      slider.setAttribute('aria-valuetext',description);
       prev.disabled=index===0;next.disabled=index===stops.length-1;
       if(pan)status.textContent=description;
-      forecastDetail.replaceChildren();
-      if(prediction)forecastDetail.append(btn('Forecast details: '+prediction.window,'event',prediction.id,'plain'));
+      showChoice(index);
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
       for(const active of flow.querySelectorAll('.replay-active,.replay-projected'))active.classList.remove('replay-active','replay-projected');
       positions.clear();pieces.clear();
@@ -413,7 +433,19 @@
         }
         for(const node of record.processLink.nodes)document.getElementById('flow-'+node).classList.add('replay-active');
       }
-      if(prediction)document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
+      if(prediction){
+        document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
+        const node=flowById.get(prediction.node);
+        const kind=prediction.node==='draft'?'draft':'vote';
+        const piece=color(btn(null,'event',prediction.id,'replay-icon replay-forecast-piece'),'neutral');
+        piece.append(iconFace(kind));
+        piece.title='Forecast, not scheduled: '+prediction.label;
+        piece.setAttribute('aria-label',piece.title);
+        piece.setAttribute('aria-haspopup','dialog');
+        // Forecast tokens are hypothetical. They never alter or replace a documented chip.
+        place('forecast:'+index,piece,node,node.left+108.5,node.top+105,prediction.label);
+        flow.append(piece);
+      }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       for(const [id,move] of pieces){
         const piece=data.replayPieces[id];
@@ -511,6 +543,7 @@
     const first=findRecord(requested);
     replay.hidden=false;
     zoom(minimumScale(),true);
+    arrangeTicks();
     show(first>=0?first:selected,false);
     if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
