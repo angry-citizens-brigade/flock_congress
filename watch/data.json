@@ -1559,8 +1559,8 @@
         "left": 1500,
         "top": 792,
         "event": "next-both",
-        "title": "House proposes different wording",
-        "body": "The House can pass its changes to the Senate’s version. The Senate still has to agree.",
+        "title": "House considers changes",
+        "body": "The House considers edits to the Senate’s version. Proposed edits alone don’t change the bill.",
         "tone": "revision",
         "related": [
           "senate-pass-version",
@@ -1574,8 +1574,8 @@
         "left": 1500,
         "top": 395,
         "event": "next-both",
-        "title": "Senate proposes different wording",
-        "body": "The Senate can pass its changes to the House’s version. The House still has to agree.",
+        "title": "Senate considers changes",
+        "body": "The Senate considers edits to the House’s version. Proposed edits alone don’t change the bill.",
         "tone": "revision",
         "related": [
           "house-pass-version",
@@ -1831,7 +1831,7 @@
         "from_": "house-pass-version",
         "to": "senate-edits",
         "path": "M1285 309 H1370 V445 H1493",
-        "label": "Senate passes changes",
+        "label": "Senate takes up House text",
         "left": 1290,
         "top": 374,
         "tone": "loop"
@@ -1851,7 +1851,7 @@
         "from_": "senate-pass-version",
         "to": "house-edits",
         "path": "M1285 975 H1370 V842 H1493",
-        "label": "House passes changes",
+        "label": "House takes up Senate text",
         "left": 1290,
         "top": 866,
         "tone": "loop"
@@ -1861,7 +1861,7 @@
         "from_": "senate-edits",
         "to": "revise",
         "path": "M1755 445 H1915 V609 H2013",
-        "label": "Different versions to resolve",
+        "label": "Senate passes changed text",
         "left": 1768,
         "top": 455,
         "tone": "loop"
@@ -1871,7 +1871,7 @@
         "from_": "house-edits",
         "to": "revise",
         "path": "M1755 842 H1976 V650 H2013",
-        "label": "Different versions to resolve",
+        "label": "House passes changed text",
         "left": 1768,
         "top": 803,
         "tone": "loop"
