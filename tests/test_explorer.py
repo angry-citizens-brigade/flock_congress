@@ -239,6 +239,16 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("allStops.slice(0,+match[1]+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
+    def test_event_namespace_follows_subject_not_docked_provision(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("'house-passed':'hr8800'", js)
+        self.assertIn("'luna-edits':'hr8800'", js)
+        self.assertIn("termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800'}", js)
+        self.assertIn("if(eventBill)return [...numberedBillCrumbs(eventBill)", js)
+        self.assertNotIn("eventPieces.length===1", js)
+        self.assertNotIn("Connections and what they mean", js)
+        self.assertNotIn("path.flatMap((id,index)", js)
+
     def test_legislative_breadcrumbs_use_document_roots(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("FY2027 National Defense Authorization Act (NDAA)", js)

@@ -19,6 +19,16 @@
     return pieces.length?pieces.some(pieceInScope):true;
   }
   const packageRoutes=new Map([['package-forecast-house','next-house'],['package-forecast-senate','next-senate']]);
+  // The document an event is about is independent of the provisions it highlights.
+  const eventBillScopes={
+    'intel-bill':'s4615','senate-bill':'s4784','house-draft':'hr8800',
+    'luna-edits':'hr8800','house-passed':'hr8800','senate-procedure':'hr2913'
+  };
+  const eventActScopes={
+    'read-technology':'ndaa','read-intel':'iaa','funding-cliff':'fundinglaw',
+    'next-text':'ndaa','next-house':'ndaa','next-senate':'ndaa','next-both':'ndaa','next-president':'ndaa'
+  };
+  const termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800'};
   const letterInfo='signed-letter-info';
   const letterInfoTitle='Signed letter';
   const letterInfoText='Multiple envelopes of different colors can link to the same letter.';
@@ -464,7 +474,10 @@
       const version=kind==='draft'?billVersions.get('bill-version-'+record.id):null;
       const route=version?'bill-version-'+record.id:Object.hasOwn(data.letterRequests?.[record.id]?.requests??{},pieceId)?letterRoute(record.id,pieceId):record.id;
       const icon=color(btn(null,'event',route,'replay-icon'),key);
-      const label=(actorLabel??iconNames[kind])+' · '+(version?version.label+' · '+version.version:family+' '+piece.label+' · '+record.title);
+      const bill=eventBillScopes[record.id];
+      const subject=version?version.label+' · '+version.version:
+        bill?data.terms[bill].name+' · '+record.title:family+' '+piece.label+' · '+record.title;
+      const label=(actorLabel??iconNames[kind])+' · '+subject;
       icon.append(iconFace(kind));
       icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
       return icon;
@@ -936,10 +949,6 @@
     }
     inspector.append(el('h3','Why it matters'),rich(el('p'),e.why));
     if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
-    const connections=data.edges.filter(([a,b])=>a===e.id||b===e.id);
-    if(connections.length&&!scope){const list=el('ul');for(const [a,b,type,name] of connections){const item=el('li');
-      const other=byId.get(a===e.id?b:a);item.append(btn(other.title,'event',other.id,'plain'),document.createTextNode(' · '));rich(item,name);list.append(item);}
-      inspector.append(el('h3','Connections and what they mean'),list);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     inspector.append(el('h3','Check the record'),links);
   }
@@ -1049,17 +1058,21 @@
     const direct=replayNavigation.provision(id);
     if(direct)return provisionCrumbs(direct.id,Infinity,id);
     const scope=letterScope(id);
-    const evidence=data.replayEvidence[event?.id];
-    const version=event&&evidence?.icon==='draft'?billVersions.get('bill-version-'+event.id):null;
-    if(!bill&&version&&billTerms[version.label])return [...numberedBillCrumbs(billTerms[version.label]),{label:version.version}];
-    const eventPieces=evidence?.pieces??[];
-    const piece=scope?.piece??(!bill&&eventPieces.length===1?eventPieces[0]:null);
-    if(piece)return [...provisionCrumbs(piece,Infinity,replayNavigation.provisionRoute(piece,event?.id)),
-      {label:scope?'Signed letter':event.title}];
+    if(scope){
+      // The letter recipe groups requests by bill; the section badges are links, not parents.
+      const chain=scope.piece==='sec618'?[termCrumb('iaa'),{label:'Bill and draft unverified'}]:
+        numberedBillCrumbs(billTerms[data.replayPieces[scope.piece].hierarchy[0][0]]);
+      return [...chain,{label:'Signed letter'}];
+    }
     if(bill&&billTerms[bill.label])return [...numberedBillCrumbs(billTerms[bill.label]),{label:bill.version}];
+    const eventBill=event&&eventBillScopes[event.id];
+    if(eventBill)return [...numberedBillCrumbs(eventBill),{label:event.title}];
+    const eventAct=event&&eventActScopes[event.id];
+    if(eventAct)return [termCrumb(eventAct),{label:event.title}];
     if(id.startsWith('lex-')){
       const key=id.slice(4);
       if(actByBill[key])return numberedBillCrumbs(key);
+      if(termBillScopes[key])return [...numberedBillCrumbs(termBillScopes[key]),termCrumb(key)];
       if(key==='sec219-a'||key==='sec219-a1'){
         const chain=provisionCrumbs('sec219',Infinity,replayNavigation.provisionRoute('sec219'));
         chain.push(termCrumb('sec219-a','(a)'));
@@ -1071,36 +1084,24 @@
       if(data.replayPieces[key])return provisionCrumbs(key,Infinity,id);
       return [termCrumb(key)];
     }
-    return null;
+    return [{label:routeName(id)}];
   }
   function drawCrumbs(nav,items){
     const list=el('ol');
-    for(const [i,{label,route,meaning,index}] of items.entries()){
+    for(const [i,{label,route,meaning}] of items.entries()){
       const li=el('li'),current=i===items.length-1;
-      let entry;
-      if(current){
-        entry=el('span',label,'current-pane-crumb');
-        entry.setAttribute('aria-current','page');
-      }else if(index!==undefined){
-        entry=link(label,routeURL(route));entry.dataset.crumb=String(index);
-      }else{
-        entry=route?btn(label,'event',route,'namespace-ancestor'):el('span',label);
-      }
+      const entry=current?el('span',label,'current-pane-crumb'):
+        route?btn(label,'event',route,'namespace-ancestor'):el('span',label);
+      if(current)entry.setAttribute('aria-current','page');
       if(meaning)entry.title=meaning;
       li.append(entry);list.append(li);
     }
     nav.replaceChildren(list);
   }
-  function crumbs(nav,extra){
-    const items=path.flatMap((id,index)=>id===timeline?[]:[{label:routeName(id),route:id,index}]);
-    if(extra)items.push({label:extra});
-    drawCrumbs(nav,items);
-  }
   function refreshNavigation(){
     const nav=document.getElementById('inspect-crumbs'),id=path.at(-1);
     const scope=letterScope(id),bill=billVersions.get(id),event=byId.get(scope?.id??id)??byId.get(bill?.record);
-    const items=breadcrumbItems(id,event,bill);
-    if(items)drawCrumbs(nav,items);else crumbs(nav);
+    drawCrumbs(nav,breadcrumbItems(id,event,bill));
     const stage=document.getElementById('inspect-stage');
     const processId=id.startsWith('process-')?id.slice(8):null;
     const fallback=byId.get(packageRoutes.get(id))?.processLink.nodes[0]??(event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null);
@@ -1171,7 +1172,7 @@
       popup.addEventListener('close',()=>origin?.focus());
       document.body.append(popup);
     }
-    const breadcrumb=el('nav',null,'breadcrumbs');breadcrumb.setAttribute('aria-label','Definition breadcrumb');crumbs(breadcrumb,d.name);
+    const breadcrumb=el('nav',null,'breadcrumbs');breadcrumb.setAttribute('aria-label','Definition breadcrumb');drawCrumbs(breadcrumb,[{label:d.name}]);
     const h=el('h2',d.name);h.id='term-name';
     const close=btn('← Back','close','now');close.classList.add('close');
     popup.replaceChildren(close,breadcrumb,el('p','QUICK DEFINITION','eyebrow'),h,el('p',d.definition));
