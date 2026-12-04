@@ -424,29 +424,32 @@
         let row=0;
         for(const [key,group] of groups){
           const y=node.top-16-row++*35;
-          let right=node.left+264;
-          if(group.version||group.start){
-            right-=75;
-            chip(key,node,group.version,right,y);
-            right-=5;
-          }
+          const layout=[];
+          if(group.version||group.start)layout.push({width:75,draw:x=>chip(key,node,group.version,x,y)});
           for(const {id,move,piece} of group.pieces){
-            right-=move.proposal?112:54;
             const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+index+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
             const family=data.billColors[key]?.label??proposalLabel;
             badge.dataset.piece=id;
             badge.setAttribute('aria-label',piece.label+' · '+family+' · '+piece.title);
             badge.setAttribute('aria-haspopup','dialog');
-            place('piece:'+id,badge,node,right,y,JSON.stringify(move),move.via);
-            flow.append(badge);
-            for(const {record,icon:kind} of references.get(id)??[]){
-              right-=37;
-              const icon=eventIcon(record,kind,id);
-              place('event:'+record.id+':'+id,icon,node,right,y,record.id);
-              flow.append(icon);
-            }
-            right-=8;
+            layout.push({width:move.proposal?112:54,draw:x=>{
+              place('piece:'+id,badge,node,x,y,JSON.stringify(move),move.via);
+              flow.append(badge);
+            }});
           }
+          // Stage-local evidence always follows the bill and its sections in reading order.
+          for(const {id} of group.pieces){
+            for(const {record,icon:kind} of references.get(id)??[]){
+              const icon=eventIcon(record,kind,id);
+              layout.push({width:32,draw:x=>{
+                place('event:'+record.id+':'+id,icon,node,x,y,record.id);
+                flow.append(icon);
+              }});
+            }
+          }
+          const gap=5;
+          let left=node.left+264-layout.reduce((width,item)=>width+item.width,0)-gap*(layout.length-1);
+          for(const item of layout){item.draw(left);left+=item.width+gap;}
         }
       }
       for(const [code,entries] of edgeEvents){
