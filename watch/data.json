@@ -1792,8 +1792,8 @@
         "to": "senate-pass-version",
         "path": "M805 1000 H1023",
         "label": "Senate passes this version",
-        "left": 820,
-        "top": 1011,
+        "left": 842,
+        "top": 969,
         "tone": "forward"
       },
       {
