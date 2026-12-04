@@ -265,7 +265,11 @@ class ExplorerTests(unittest.TestCase):
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 15)
             self.assertIn('class="hierarchy-tree"', legend)
-            self.assertIn('id="board-piece-key"', legend)
+            self.assertNotIn('id="board-piece-key"', legend)
+            self.assertEqual(replay_module.count('id="board-piece-key"'), 1)
+            self.assertLess(replay_module.index('id="board-piece-key"'), replay_module.index('id="flow-scroll"'))
+            js = (dist / "explorer.js").read_text()
+            self.assertIn("draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'", js)
             for icon in ("letter", "amendment", "vote", "draft"):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
             self.assertEqual(legend.count('<ul>'), 14)

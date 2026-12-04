@@ -250,9 +250,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
 [data-icon="vote"]{--silhouette:url("icon-vote.png")}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
-#board-piece-key{display:flex;flex-wrap:wrap;gap:.45rem .6rem;margin-top:.6rem}
+#board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .75rem;padding:.55rem .65rem;border-bottom:1px solid #c7d4c2}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750}
-.board-key-event{display:inline-flex;gap:.25rem;align-items:center}
+.board-key-event{display:inline-flex;gap:.25rem;align-items:center;white-space:nowrap}
 .board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
 .replay-chip:focus-visible,.replay-piece:focus-visible,.replay-icon:focus-visible{outline:3px solid #172535;outline-offset:2px;z-index:9}
 

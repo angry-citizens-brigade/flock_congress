@@ -242,7 +242,7 @@
       element.style.left=x+'px';element.style.top=y+'px';
       currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
-    const iconNames={draft:'Published draft',amendment:'Amendment',vote:'Recorded vote',letter:'Signed letter'};
+    const iconNames={draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'};
     const proposalLabel='Proposed amendment';
     function color(element,key){element.dataset.billColor=key;return element;}
     const legend=document.getElementById('board-piece-key');
