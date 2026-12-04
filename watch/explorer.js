@@ -167,7 +167,7 @@
   const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:610,'aria-hidden':'true'});flow.append(wires);
   const flowNodes=[
     ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
-    ['first',610,250,'next-both','Does the first chamber pass the bill?','Each chamber sets its own schedule. Its members vote on whether to pass the bill.','decision'],
+    ['first',610,250,'next-both','First chamber','Each chamber sets its own schedule. Its members vote on whether to pass the bill.','decision'],
     ['other',985,250,'next-both','What does the other chamber do?','It can pass the same wording, change it, reject it, or not vote.','decision'],
     ['president',1360,250,'next-president','What does the president do?','The bill reaches the president only after both pass identical wording.','decision'],
     ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
