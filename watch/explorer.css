@@ -177,7 +177,14 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-tick:first-child::before{margin-left:0}
 .replay-tick:last-of-type::before{margin-right:0}
 .replay-controls .replay-tick[aria-current=date]{color:var(--deep);text-decoration:underline;text-underline-offset:3px}
-@media(max-width:520px){#replay-ticks{height:2.5rem}.replay-tick:nth-child(even):not(:last-of-type)::before{height:1.05rem}}
+@media(max-width:620px){
+  #replay-ticks{height:3.05rem}
+  .replay-tick::before{height:7px;margin-bottom:3px}
+  .replay-tick:nth-child(even):not(:last-of-type)::before{height:26px}
+  /* A long tick can pass behind a neighboring short date, never through its text. */
+  .replay-tick:nth-child(odd),.replay-tick:last-of-type{z-index:1}
+  .replay-tick-label{background:var(--surface);box-shadow:2px 0 var(--surface),-2px 0 var(--surface)}
+}
 
 .replay-in-flight{z-index:8;pointer-events:none;will-change:transform}
 .replay-static-change{outline:2px solid #926017;outline-offset:2px}

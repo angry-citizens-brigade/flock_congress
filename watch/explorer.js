@@ -314,7 +314,8 @@
         option.title=forecast.label;
         choose.append(option);
       }else if(!tickButtons.has(day)){
-        const tick=el('button',pretty(date),'replay-tick');
+        const tick=el('button',null,'replay-tick');
+        tick.append(el('span',pretty(date),'replay-tick-label'));
         tick.type='button';
         tick.style.left=day/lastDay*100+'%';
         const dayStops=historyByDay.get(day);
