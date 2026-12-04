@@ -106,12 +106,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .arrow-influence{fill:#6d4f8a}
 .flow-step.influence,.flow-link.influence{background:#f3edf9;border-color:#b7a2c9;color:#4d3864}
 
-.process-accordion{margin:0 0 .9rem;padding:.8rem 1.15rem 1rem;background:#f7faf2;border:1px solid #c7d4c2;border-radius:.7rem}
+.process-accordion{margin:0 0 .9rem}
 .process-accordion>summary{color:var(--deep);font:600 clamp(1.35rem,3vw,2rem)/1.25 Georgia,serif;cursor:pointer}
 .process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-color:#899c85 #eaece3}
 .flow-scroll .approval-flow{position:relative;border-top:0}
-@media(max-width:620px){.process-accordion{padding:.7rem}.flow-scroll{max-height:57vh}}
+@media(max-width:620px){.flow-scroll{max-height:57vh}}
 
 .evidence-dialog{width:min(calc(100% - 2rem),52rem);max-width:none;max-height:85vh;margin:auto;overflow:auto}
 .evidence-dialog .inspect-nav{position:sticky;top:0;background:var(--surface);z-index:1}
