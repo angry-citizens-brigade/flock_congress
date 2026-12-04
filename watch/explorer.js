@@ -140,7 +140,7 @@
     const slider=document.getElementById('replay-scrubber');
     const counter=document.getElementById('replay-counter');
     const status=document.getElementById('replay-announcement');
-    const panel=document.getElementById('replay-summary');
+    const forecastDetail=document.getElementById('active-forecast-detail');
     const prev=document.getElementById('replay-prev'),next=document.getElementById('replay-next');
     const textForecast=byId.get('next-text').forecast;
     const houseForecast=byId.get('next-house').forecast;
@@ -338,9 +338,8 @@
       counter.textContent=count;
       prev.disabled=index===0;next.disabled=index===stops.length-1;
       if(pan)status.textContent=description;
-      const heading=el('h3');
-      const symbol=el('span',stop.icon);symbol.setAttribute('aria-hidden','true');
-      heading.append(symbol,document.createTextNode(description));panel.replaceChildren(heading);
+      forecastDetail.replaceChildren();
+      if(prediction)forecastDetail.append(btn('Forecast details: '+prediction.window,'event',prediction.id,'plain'));
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
       for(const active of flow.querySelectorAll('.replay-active,.replay-projected'))active.classList.remove('replay-active','replay-projected');
       positions.clear();pieces.clear();
@@ -361,28 +360,8 @@
         }else if(key==='house'&&index===0)chip(key,flowById.get('draft'),'Bill replay starting marker');
         else if(chips.has(key))chips.get(key).hidden=true;
       }
-      if(prediction){
-        document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
-        panel.append(el('p',prediction.note,'forecast-note'),
-          btn('Open forecast and official sources','event',prediction.id,'plain'));
-      }else if(!records.length)panel.append(el('p','Drag forward to see when each chamber’s version enters the record.','replay-notes'));
+      if(prediction)document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
       for(const record of records){
-        const name=record.id==='luna-edits'?personLabel('luna'):record.actor;
-        const list=el('div',null,'replay-record');
-        list.append(el('p', 'Documented actor: '+name),rich(el('p',null,'replay-notes'),record.means));
-        const people=record.id==='removal-letter'?record.people[0]:null;
-        if(people){
-          const names=el('details'),signers=el('ul');
-          names.append(el('summary','See all 12 senators by name, party and state'));
-          for(const id of people.ids){
-            const li=el('li');li.append(btn(personLabel(id),'person',id,'term'));signers.append(li);
-          }
-          names.append(signers);list.append(names);
-        }
-        list.append(rich(el('p',null,'replay-notes'),'Draft authorship: '+record.authorship.replace(/\.$/,'')+'.'));
-        const actions=el('div',null,'record-actions');
-        actions.append(btn('Open dated record','event',record.id,'plain'),link('Primary source ↗',record.sources[0][1]));
-        list.append(actions);panel.append(list);
         for(const id of record.processLink.nodes){
           const node=flowById.get(id);
           const icon=btn(stop.icon,'event',record.id,'replay-icon');
@@ -394,16 +373,12 @@
           flow.append(icon);
         }
       }
-      if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       if(pieces.size){
         const offsets=new Map();
-        const list=el('div',null,'replay-piece-links');
-        list.append(el('span','Provisions:'));
         for(const [id,move] of pieces){
           const piece=data.replayPieces[id],node=flowById.get(move.node);
           const route='provision-'+index+'-'+id;
-          list.append(btn(piece.label,'event',route,'plain'));
           const badge=btn(piece.label,'event',route,'replay-piece'+(move.proposal?' proposed':''));
           badge.dataset.piece=id;
           badge.setAttribute('aria-label',piece.label+' · '+piece.title);
@@ -413,7 +388,6 @@
           offsets.set(node.id,offset+53);
           flow.append(badge);
         }
-        panel.append(list);
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
