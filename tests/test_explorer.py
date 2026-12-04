@@ -239,6 +239,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("allStops.slice(0,+match[1]+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
+    def test_replay_begins_at_first_documented_stop(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        html = (ROOT / "watch/explorer.html").read_text()
+        self.assertIn("allStops.slice(1).filter", js)
+        self.assertIn("let selected=0,rendered=false", js)
+        self.assertIn("prev.disabled=index===0", js)
+        self.assertNotIn("Bill replay starting marker", js)
+        self.assertIn('aria-label="Previous stop" disabled', html)
+
     def test_letter_edge_label_counts_documents_not_envelopes(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("const letters=new Map()", js)

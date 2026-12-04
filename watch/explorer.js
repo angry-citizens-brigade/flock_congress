@@ -207,15 +207,16 @@
     ];
     const allStops=[{label:'Start of the replay',records:[]},...data.replay,
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
-    const stops=allStops.filter((stop,index)=>index===0||
-      (stop.prediction?includesDefense:stop.records.some(id=>recordInScope(byId.get(id)))));
+    // Keep index zero reserved for old provision links, but never make it a visible stop.
+    const stops=allStops.slice(1).filter(stop=>
+      stop.prediction?includesDefense:stop.records.some(id=>recordInScope(byId.get(id))));
     const historyEnd=stops.filter(stop=>!stop.prediction).length-1;
     choose.parentElement.hidden=!includesDefense;
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
     const time=date=>Date.parse(date+'T00:00:00Z')/86400000;
-    const start=time(byId.get(stops[1].records[0]).date);
+    const start=time(byId.get(stops[0].records[0]).date);
     const eventDate=stop=>stop.prediction?.date??(stop.records.length?byId.get(stop.records[0]).date:null);
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     const lastDay=Math.max(1,offsets.at(-1));
@@ -227,7 +228,7 @@
       if(!sameDay.has(day))sameDay.set(day,[]);
       sameDay.get(day).push(i);
     }
-    for(let i=1;i<stops.length;i++){
+    for(let i=0;i<stops.length;i++){
       const day=offsets[i],date=eventDate(stops[i]),forecast=stops[i].prediction;
       if(forecast){
         if(!forecastMarks.has(day)){
@@ -269,7 +270,7 @@
       if(choose.value)show(Number(choose.value),true);
       else show(historyEnd,true);
     });
-    let selected=historyEnd,rendered=false;
+    let selected=0,rendered=false;
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     let previousMarks=new Map(),currentMarks=new Map(),lastOrigin=new Map();
     const again=document.getElementById('replay-again');
@@ -361,20 +362,14 @@
         chips.set(key,token);flow.append(token);
       }
       const token=chips.get(key);
-      const title=version?version.label+' · '+version.version:'Bill replay starting marker';
-      token.hidden=false;token.disabled=!version;
-      token.textContent=version?version.label:'Bill';
-      const family=version?key:'neutral';
-      color(token,family);
-      token.setAttribute('aria-label',version?'Open '+title:title);
-      if(version){
-        token.dataset.event='bill-version-'+version.record;
-        token.setAttribute('aria-haspopup','dialog');
-      }else{
-        delete token.dataset.event;
-        token.removeAttribute('aria-haspopup');
-      }
-      place('bill:'+key,token,node,x,y,version?.record??'start');
+      const title=version.label+' · '+version.version;
+      token.hidden=false;
+      token.textContent=version.label;
+      color(token,key);
+      token.setAttribute('aria-label','Open '+title);
+      token.dataset.event='bill-version-'+version.record;
+      token.setAttribute('aria-haspopup','dialog');
+      place('bill:'+key,token,node,x,y,version.record);
     }
     function route(old,mark){
       if(old.node===mark.node)return [];
@@ -545,7 +540,7 @@
       const currentDate=eventDate(stop);
       const description=currentDate?(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z')):'Before the first recorded stop';
       for(const [day,tick] of tickButtons){
-        if(index&&!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
+        if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');
       }
       for(const [day,dot] of forecastMarks)dot.classList.toggle('is-active',!!prediction&&day===offsets[index]);
@@ -576,8 +571,7 @@
         return groups.get(key);
       }
       for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
-      if(index===0&&includesDefense)cluster('draft','house').start=true;
-      for(const [key,token] of chips)token.hidden=!positions.has(key)&&!(key==='house'&&index===0&&includesDefense);
+      for(const [key,token] of chips)token.hidden=!positions.has(key);
       const references=new Map(),edgeEvents=new Map();
       for(const record of records){
         const meta=data.replayEvidence[record.id];
@@ -628,7 +622,7 @@
         for(const [key,group] of groups){
           const y=node.top-16-row++*35;
           const layout=[];
-          if(group.version||group.start)layout.push({width:75,draw:x=>chip(key,node,group.version,x,y)});
+          if(group.version)layout.push({width:75,draw:x=>chip(key,node,group.version,x,y)});
           for(const {id,move,piece} of group.pieces){
             const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+allStops.indexOf(stop)+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
             const family=data.billColors[key]?.label??proposalLabel;
@@ -690,8 +684,8 @@
     }
     function nearestStop(){
       const day=Number(slider.value);
-      let nearest=selected===0?1:selected;
-      for(let i=1;i<offsets.length;i++)
+      let nearest=selected;
+      for(let i=0;i<offsets.length;i++)
         if(Math.abs(day-offsets[i])<Math.abs(day-offsets[nearest]))nearest=i;
       return stops[nearest].prediction?stops.findIndex((stop,i)=>stop.prediction&&offsets[i]===offsets[nearest]):nearest;
     }
