@@ -5,15 +5,16 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-INLINE = re.compile(r"\[([^\]\n]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60")
+INLINE = re.compile(r'\[([^\]\n]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)(?:[ \t]+"([^"\n]+)")?\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60')
 
 def inline(line):
     chunks, pos = [], 0
     for token in INLINE.finditer(line):
         chunks.append(escape(line[pos:token.start()]))
-        label, url, bold, code = token.groups()
+        label, url, title, bold, code = token.groups()
         if url:
-            chunks.append(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>')
+            tooltip = f' title="{escape(title, quote=True)}"' if title else ""
+            chunks.append(f'<a href="{escape(url, quote=True)}"{tooltip}>{escape(label)}</a>')
         elif bold:
             chunks.append(f"<strong>{escape(bold)}</strong>")
         else:

@@ -16,7 +16,7 @@ python3 -m unittest discover -s tests -v
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-On Windows, use `py -3` if `python3` is unavailable. Open http://127.0.0.1:8000/ and check that the two tracks, source links, and the methodology are visible. The script writes `dist/`, which is generated output and should not be committed.
+On Windows, use `py -3` if `python3` is unavailable. Open [the local Flock Congress preview](http://127.0.0.1:8000/ "Watch Desk and methodology served on your own computer") and check that the two tracks, source links, and the methodology are visible. The script writes `dist/`, which is generated output and should not be committed.
 
 While GitHub visibility is private, the clone requires an account explicitly granted access; knowing the URL is not enough. Once an authorized maintainer deliberately makes it public, cloning will not need a GitHub login.
 
@@ -33,5 +33,6 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 - Compare wording, authority, recipients, limits, and oversight across vehicles. Preserve stable policy IDs through section-number changes; label possible matches as candidates until reviewed. An absent section in one vehicle is not proof it vanished everywhere.
 - Use distinct labels for proposed, requested, signed, incorporated in one chamber, passed, and enacted. Record amendment and procedural votes distinctly. Mark private drafting authorship **unknown** unless public records support a stronger claim.
 - Count one action per actor and event, regardless of how many provisions it affects. Heatmaps show documented action dates, not commit dates or evidence of inactivity. Keep coverage checks separate from lawmaker activity.
+- Use plain-English visible link labels that tell readers what the source shows; keep bill, section and amendment IDs for reference. Add a short Markdown link title for extra context, but never put the only explanation in a hover title.
 - Start with Congress.gov, GovInfo, the official House and Senate vote records, committee pages and dated official letters. A claim about a move should cite both texts; a claim about how an amendment was disposed of should cite the chamber record. Let readers reproduce the conclusion without trusting an AI summary.
 - When correcting a claim, append or commit a visible correction with the reason and the primary source; do not silently backdate or rewrite evidence. Preserve prior versions. Verify generated pages from a fresh clone before pushing, use the project-specific account and a no-reply Git email, and keep unrelated Activate work out of this repo.
