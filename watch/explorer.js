@@ -6,7 +6,7 @@
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const x0=205,x1=2165,chartWidth=x1+95,dateEndY=1410,endY=1870;
+  const x0=205,x1=2165,chartWidth=x1+95,dateEndY=999,endY=1459;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -18,6 +18,15 @@
   function addContact(parent,p){const box=el('div',null,'office-links');box.append(link('D.C. '+p.phone,'tel:+1'+p.phone.replace(/\D/g,'')),link('Official office website ↗',p.site),link('Verify contact ↗',p.contactSource));parent.append(box);}
   const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const points=new Map();
+  const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
+  const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+'/'+data.actionPlan.steps;
+  const actionName=a=>'Action '+actionNumber(a)+': '+a.label;
+  function addActionBadge(label,e){
+    const a=actionsByAnchor.get(e.id);if(!a)return;
+    const badge=el('span','📝 '+actionNumber(a),'action-badge');
+    badge.setAttribute('aria-label',actionName(a));
+    badge.title=actionName(a);label.append(badge);
+  }
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
   chart.style.width=chartWidth+'px';
@@ -45,7 +54,7 @@
     const [label,idForBill]=billTerms[id]??[];
     heading.append(el('strong',name),rich(el('small'),idForBill?sub.replace(label,'[['+idForBill+'|'+label+']]'):sub));
     laneHeadings.append(heading);
-    for(const e of data.events.filter(a=>a.lane===id)){
+    for(const e of data.events.filter(a=>a.timeline!==false&&a.lane===id)){
       const py=y+(e.offset||0),px=x(e.date||e.start);points.set(e.id,[px,py]);
       const activity=Boolean(e.start);
       if(activity){
@@ -57,8 +66,9 @@
         glyph.setAttribute('aria-label',e.title+' · '+when(e));
       }
       const nameBtn=btn('', 'event',e.id,'node-label'+(activity?' activity-label':'')+(e.parent?' child-label':''));
+      addActionBadge(nameBtn,e);
       nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
-      if(!activity)nameBtn.append(el('small',e.authorEntity==='luna'?'Luna (R–FL) sponsored · drafting unknown':e.id==='removal-letter'?'12 signed · drafting unknown':'Line authorship unknown','auth-tag'));
+      if(e.chartAttribution)nameBtn.append(el('small',e.chartAttribution,'auth-tag'));
       const left=activity||e.scheduled?px-308:px+15;
       if(e.scheduled)nameBtn.classList.add('activity-label');
       placed(nameBtn,left,py-22);
@@ -83,7 +93,8 @@
       if(f.fallbackStart)addWindow(f.fallbackStart,f.fallbackEnd,rough(f.fallback)+' if the defense bill moves on its own',12,'later-window');
     }
     const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
-    label.append(el('span',e.forecastLabel),el('small',dateLabel(f)+(f.condition?' if the bills are combined':'')));
+    addActionBadge(label,e);
+    label.append(el('span',e.forecastLabel),el('small',dateLabel(f)+(f.condition?' · '+f.condition:'')));
     if(f?.fallback)label.append(el('small',rough(f.fallback)+' if the defense bill moves on its own'));
     placed(label,px-308,py-26);
   }
@@ -93,10 +104,10 @@
     const [ax,ay]=points.get(from),[bx,by]=points.get(to);
     const dx=bx-ax, sign=dx>=0?1:-1, pad=from==='luna-edits'?0:6;
     let route;
-    if(to==='removal-letter'){
-      // Each reference has its own corridor and its own port on the letter milestone.
-      const lanes={'intel-bill':[480,6,1460],'senate-bill':[506,0,1270],'house-passed':[533,-6,1111]};
-      const [laneY,port,depart]=lanes[from],trunk=bx+port,end=by-(port?8:12);
+    const routing=data.edgeRouting?.[to]?.[from];
+    if(routing){
+      // Optional layout override keeps several edges toward one milestone apart.
+      const [laneY,port,depart]=routing,trunk=bx+port,end=by-(port?8:12);
       route='M'+(ax+8)+' '+ay+' H'+depart+' Q'+(depart+14)+' '+ay+' '+(depart+29)+' '+(ay+20)
         +' L'+(depart+52)+' '+(laneY-10)+' Q'+(depart+62)+' '+laneY+' '+(depart+78)+' '+laneY
         +' H'+(trunk-10)+' Q'+trunk+' '+laneY+' '+trunk+' '+(laneY+10)+' V'+end;
@@ -212,6 +223,17 @@
     if(!e)return;
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
+    const action=actionsByAnchor.get(e.id)??data.actionPlan.items.find(a=>a.details===e.id);
+    if(action){
+      const panel=el('section',null,'action-details'),steps=el('ul');
+      panel.append(el('h3','📝 '+actionNumber(action)+' · '+action.label));
+      if(action.branch)panel.append(el('p','Do this after you find the new text. The two checks in step 2 can run in parallel.'));
+      if(e.id===action.anchor)panel.append(btn('Open the checklist for this action','event',action.details,'plain'));
+      const related=data.actionPlan.items.filter(a=>a.step===(action.branch?2:action.step+1)&&a!==action);
+      for(const item of related){const li=el('li');li.append(btn('📝 '+actionNumber(item)+' · '+item.label,'event',item.anchor,'plain'));steps.append(li);}
+      if(steps.childNodes.length)panel.append(steps);
+      inspector.append(panel);
+    }
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
@@ -335,7 +357,7 @@
   const comparison=document.getElementById('comparables-list');
   for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
   const records=document.getElementById('records');
-  for(const e of all){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+  for(const e of all.filter(e=>e.timeline!==false)){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
   document.addEventListener('click',ev=>{
     const crumb=ev.target.closest('[data-crumb]');
     if(crumb){

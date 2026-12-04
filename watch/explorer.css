@@ -93,3 +93,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-step span{color:var(--muted);font-size:.86rem}
 .flow-step[aria-pressed=true]{border-color:#4d7667;background:#e4efe6}
 .flow-link{padding:2px 6px;color:#654821;font-size:.69rem;font-weight:750;white-space:nowrap}
+
+.node-label>.action-badge{display:table;margin:1px 0 3px;padding:1px 5px;border:1px solid #d8c9a6;border-radius:4px;background:#f9efd7;color:#5e451a;font-size:.65rem;font-weight:750;line-height:1.25}
+.action-details{margin:.7rem 0 1rem;padding:.45rem .65rem .6rem;border:1px solid #d8c9a6;border-radius:5px;background:#fbf5e7}
+.action-details h3{margin-top:0}

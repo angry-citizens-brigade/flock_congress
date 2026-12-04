@@ -28,7 +28,8 @@ class ExplorerTests(unittest.TestCase):
             if "authorEntity" in row:
                 self.assertIn(row["authorEntity"], terms)
         for row in events.values():
-            self.assertIn(row["lane"], lanes)
+            if row.get("timeline", True):
+                self.assertIn(row["lane"], lanes)
             if "date" in row:
                 if row.get("scheduled"):
                     self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
@@ -56,6 +57,16 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
 
+    def test_action_badges_replace_the_reading_plan_lane(self):
+        plan = self.data["actionPlan"]
+        self.assertEqual(plan["steps"], 2)
+        self.assertNotIn("watch", {lane[0] for lane in self.data["lanes"]})
+        records = {e["id"]: e for e in self.data["events"] + self.data["next"]}
+        self.assertEqual([(a["step"], a.get("branch")) for a in plan["items"]], [(1, None), (2, 1), (2, 2)])
+        for action in plan["items"]:
+            self.assertTrue(records[action["anchor"]].get("timeline", True))
+            self.assertIs(records[action["details"]]["timeline"], False)
+
     def test_president_follows_both_chambers_without_an_invented_date(self):
         edges = {(edge[0], edge[1]) for edge in self.data["edges"]}
         for chamber in ("next-house", "next-senate"):
@@ -70,6 +81,8 @@ class ExplorerTests(unittest.TestCase):
     def test_letter_actors_and_actions_have_public_contact_and_means(self):
         events = {row["id"]: row for row in self.data["events"]}
         letter = events["removal-letter"]
+        self.assertEqual(letter["status"], "Signed a letter")
+        self.assertNotIn("voted", letter["status"].lower())
         signers, recipients = [g["ids"] for g in letter["people"]]
         self.assertEqual(len(set(signers)), 12)
         self.assertEqual(len(set(recipients)), 8)

@@ -26,22 +26,10 @@
       580
     ],
     [
-      "watch",
-      "Our reading plan",
-      "Not Congress’s schedule",
-      704
-    ],
-    [
-      "signals",
-      "Official dates",
-      "Floor schedule and funding law",
-      940
-    ],
-    [
       "forecast",
       "What could happen next",
       "Estimated dates to watch",
-      1115
+      704
     ]
   ],
   "terms": {
@@ -182,7 +170,8 @@
         ]
       ],
       "authorEntity": "ssci",
-      "means": "The Senate Intelligence Committee formally reported [[s4615|S. 4615]] and it was placed on the Senate calendar. It did not pass the full Senate at this step."
+      "means": "The Senate Intelligence Committee formally reported [[s4615|S. 4615]] and it was placed on the Senate calendar. It did not pass the full Senate at this step.",
+      "chartAttribution": "Line authorship unknown"
     },
     {
       "id": "senate-bill",
@@ -204,7 +193,8 @@
         ]
       ],
       "authorEntity": "sasc",
-      "means": "The Senate Armed Services Committee formally reported [[s4784|S. 4784]] to the Senate. It did not pass the full Senate at this step."
+      "means": "The Senate Armed Services Committee formally reported [[s4784|S. 4784]] to the Senate. It did not pass the full Senate at this step.",
+      "chartAttribution": "Line authorship unknown"
     },
     {
       "id": "house-draft",
@@ -224,7 +214,8 @@
         ]
       ],
       "authorEntity": "hasc",
-      "means": "The House Armed Services Committee reported [[hr8800|H.R. 8800]] with an amendment and sent it forward for floor consideration."
+      "means": "The House Armed Services Committee reported [[hr8800|H.R. 8800]] with an amendment and sent it forward for floor consideration.",
+      "chartAttribution": "Line authorship unknown"
     },
     {
       "id": "luna-edits",
@@ -261,7 +252,8 @@
             "luna"
           ]
         }
-      ]
+      ],
+      "chartAttribution": "Luna (R–FL) sponsored · drafting unknown"
     },
     {
       "id": "house-passed",
@@ -287,13 +279,14 @@
         ]
       ],
       "authorEntity": "house",
-      "means": "The full House approved the whole bill by recorded roll call 278, 216–212. The record lists how every participating representative voted. There was no separate final vote on [[sec219|§219]]."
+      "means": "The full House approved the whole bill by recorded roll call 278, 216–212. The record lists how every participating representative voted. There was no separate final vote on [[sec219|§219]].",
+      "chartAttribution": "Line authorship unknown"
     },
     {
       "id": "removal-letter",
       "lane": "letter",
       "date": "2026-11-10",
-      "status": "Written request sent",
+      "status": "Signed a letter",
       "title": "12 senators sign letter seeking removal of three provisions",
       "actor": "12 senators signed and sent the letter",
       "authorship": "All signers documented; who drafted the letter is unknown.",
@@ -350,7 +343,8 @@
             "smith-adam"
           ]
         }
-      ]
+      ],
+      "chartAttribution": "Drafting unknown"
     },
     {
       "id": "review-window",
@@ -376,7 +370,8 @@
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ]
       ],
-      "means": "Our editorial plan is to check published committee text and floor notices. This is not a congressional timeline."
+      "means": "Our editorial plan is to check published committee text and floor notices. This is not a congressional timeline.",
+      "timeline": false
     },
     {
       "id": "read-technology",
@@ -401,7 +396,8 @@
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ]
       ],
-      "means": "Our planned check compares published text line by line for differences in who runs the programs, what they can do, and what they report."
+      "means": "Our planned check compares published text line by line for differences in who runs the programs, what they can do, and what they report.",
+      "timeline": false
     },
     {
       "id": "read-intel",
@@ -426,43 +422,48 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
         ]
       ],
-      "means": "Our planned check compares the language in the defense and standalone intelligence bills separately."
+      "means": "Our planned check compares the language in the defense and standalone intelligence bills separately.",
+      "timeline": false
     },
     {
       "id": "senate-procedure",
       "lane": "signals",
-      "date": "2026-12-07",
-      "scheduled": true,
-      "status": "Scheduled • 5:30 p.m. Eastern voting block",
-      "title": "Senate votes on whether to take up a funding bill",
-      "actor": "U.S. Senate",
-      "authorship": "Does not establish who drafted future text",
+      "date": "2026-12-03",
+      "status": "Motion filed • no funding vote date confirmed",
+      "title": "Thune files motion on temporary funding",
+      "actor": "Sen. John Thune (R–SD)",
+      "authorship": "Filing recorded; no defense wording confirmed",
       "terms": [
         "vehicle",
         "stopgap"
       ],
-      "fact": "On Dec. 7 the Senate is scheduled to vote on whether to move toward debating [[hr2913|H.R. 2913]], an existing bill that could carry a [[stopgap|temporary funding extension]]. It is not a vote to pass the funding extension or the [[ndaa|defense bill]].",
-      "why": "Watch for what Congress actually adds to the bill. The Dec. 7 vote does not tell us what words will be in it.",
+      "fact": "On Dec. 3, [[thune]] filed a motion to limit debate on whether to take up [[hr2913|H.R. 2913]], an existing bill that could carry a [[stopgap|temporary funding extension]]. The Senate’s published Dec. 7 vote at 5:30 p.m. Eastern is on a nominations package, not this motion.",
+      "why": "The filing shows a possible route for a funding extension. It does not show that any defense provisions are in it or give us a confirmed vote date on them.",
       "sources": [
         [
-          "Read the Senate floor log",
+          "Read the Dec. 3 filing in the Senate floor log",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "Verify what the Senate scheduled for Dec. 7",
+          "https://www.dailypress.senate.gov/thursday-december-3-2026/"
         ],
         [
           "Read the Dec. 3 reporting",
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ]
       ],
-      "authorEntity": "senate",
-      "means": "On Dec. 3, [[thune]] filed a motion to limit debate on whether to take up the bill. The Senate floor schedule lists the vote in the Dec. 7 voting block.",
+      "authorEntity": "thune",
+      "means": "The Senate press galleries recorded the filing on Dec. 3. The Daily Press Gallery separately identifies the Dec. 7, 5:30 p.m. vote as adoption of the nominations package.",
       "people": [
         {
-          "label": "Filed the procedural motion",
+          "label": "Filed the motion to limit debate",
           "ids": [
             "thune"
           ]
         }
-      ]
+      ],
+      "timeline": false
     },
     {
       "id": "funding-cliff",
@@ -485,7 +486,8 @@
           "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
         ]
       ],
-      "means": "[[sec106|Section 106]] of the temporary spending law sets this expiration date. Congress can pass a new funding bill to avoid a lapse."
+      "means": "[[sec106|Section 106]] of the temporary spending law sets this expiration date. Congress can pass a new funding bill to avoid a lapse.",
+      "timeline": false
     }
   ],
   "next": [
@@ -513,7 +515,7 @@
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate vote on taking up the bill",
+          "Senate log: funding motion filed Dec. 3",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
       ],
@@ -549,7 +551,7 @@
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate vote on taking up the bill",
+          "Senate log: funding motion filed Dec. 3",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ],
         [
@@ -564,7 +566,7 @@
         "caption": "Dec. 9–11",
         "recheck": "If the bills split or text arrives late, Dec. 14–17 is the next House watch window, not a promise.",
         "fallback": "Dec. 14–17",
-        "condition": "If Congress combines the defense and funding bills",
+        "condition": "If Congress combines the defense bill and the temporary government funding bill",
         "fallbackStart": "2026-12-14",
         "fallbackEnd": "2026-12-17"
       },
@@ -593,7 +595,7 @@
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate vote on taking up the bill",
+          "Senate log: funding motion filed Dec. 3",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
       ],
@@ -604,7 +606,7 @@
         "caption": "Dec. 9–11",
         "recheck": "If the bills split or text arrives late, Dec. 15–18 is the next Senate watch window. No chamber order is assumed.",
         "fallback": "Dec. 15–18",
-        "condition": "If Congress combines the defense and funding bills",
+        "condition": "If Congress combines the defense bill and the temporary government funding bill",
         "fallbackStart": "2026-12-15",
         "fallbackEnd": "2026-12-18"
       },
@@ -719,7 +721,7 @@
       "senate-procedure",
       "next-text",
       "watch",
-      "The scheduled Senate procedural vote makes the funding bill a plausible route. It does not establish that the defense text is attached.",
+      "The Dec. 3 filing shows a possible route for a funding extension, not that defense wording is attached or that it has a vote date.",
       "Possible funding route"
     ],
     [
@@ -976,6 +978,50 @@
       "site": "https://luna.house.gov/",
       "contactSource": "https://clerk.house.gov/members/L000596",
       "profile": "luna.html"
+    }
+  },
+  "actionPlan": {
+    "steps": 2,
+    "items": [
+      {
+        "step": 1,
+        "anchor": "next-text",
+        "details": "review-window",
+        "label": "Find the new bill wording and any vote dates"
+      },
+      {
+        "step": 2,
+        "branch": 1,
+        "anchor": "house-passed",
+        "details": "read-technology",
+        "label": "Check what changed in the U.S.–Israel military technology rules"
+      },
+      {
+        "step": 2,
+        "branch": 2,
+        "anchor": "intel-bill",
+        "details": "read-intel",
+        "label": "Check what changed in the U.S.–Israel intelligence-sharing rules"
+      }
+    ]
+  },
+  "edgeRouting": {
+    "removal-letter": {
+      "intel-bill": [
+        480,
+        6,
+        1460
+      ],
+      "senate-bill": [
+        506,
+        0,
+        1270
+      ],
+      "house-passed": [
+        533,
+        -6,
+        1111
+      ]
     }
   }
 }
