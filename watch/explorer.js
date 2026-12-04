@@ -346,6 +346,9 @@
     const legend=document.getElementById('board-piece-key');
     const eventLegend=el('div',null,'board-key-events');
     const billLegend=el('div',null,'board-key-bills');
+    const badgeScroll=el('div',null,'board-key-badge-scroll');
+    badgeScroll.setAttribute('role','group');
+    badgeScroll.setAttribute('aria-label','Scrollable bill badges');
     eventLegend.setAttribute('role','group');eventLegend.setAttribute('aria-label','Event icons');
     billLegend.setAttribute('role','group');billLegend.setAttribute('aria-label','Bill filters');
     legend.append(eventLegend,billLegend);
@@ -357,7 +360,7 @@
     const filterAllText=el('span','Hide all');
     const filterAllWidth=el('span','Show all','board-key-toggle-width');
     filterAllWidth.setAttribute('aria-hidden','true');
-    filterAll.append(filterAllWidth,filterAllText);billLegend.append(filterAll);
+    filterAll.append(filterAllWidth,filterAllText);billLegend.append(filterAll,badgeScroll);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
@@ -388,7 +391,7 @@
       item.title=captions[act]?captions[act]+': '+caption:caption;
       item.setAttribute('aria-haspopup','dialog');
       group.append(check,item);
-      group.hidden=true;billLegend.append(group);billKeyLabels.set(key,{group,item,check});
+      group.hidden=true;badgeScroll.append(group);billKeyLabels.set(key,{group,item,check});
     }
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
@@ -421,7 +424,11 @@
         const [ax,ay,ap]=placements.get(a)??absent,[bx,by,bp]=placements.get(b)??absent;
         return ax-bx||ay-by||ap-bp||0;
       });
-      for(const [,entry] of ordered)billLegend.append(entry.group);
+      const scrollLeft=badgeScroll.scrollLeft;
+      for(const [i,[,entry]] of ordered.entries()){
+        if(badgeScroll.children[i]!==entry.group)badgeScroll.insertBefore(entry.group,badgeScroll.children[i]??null);
+      }
+      badgeScroll.scrollLeft=scrollLeft;
     }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');

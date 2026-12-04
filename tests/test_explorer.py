@@ -276,7 +276,10 @@ class ExplorerTests(unittest.TestCase):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("draft:'Published draft',amendment:'Amendment',letter:'Signed letter',vote:'Recorded vote'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
-        self.assertIn("billLegend.append(filterAll)", js)
+        self.assertIn("billLegend.append(filterAll,badgeScroll)", js)
+        self.assertIn("badgeScroll.append(group)", js)
+        css = (ROOT / "watch/explorer.css").read_text()
+        self.assertRegex(css, r"\.board-key-badge-scroll\{[^}]*overflow-x:auto")
         self.assertIn("placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x])", js)
 
     def test_board_gestures_preserve_normal_scrolling_by_default(self):

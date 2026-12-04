@@ -270,7 +270,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
 #board-piece-key{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .75rem;padding:.15rem .25rem;font-size:.875rem}
 .board-key-events,.board-key-bills{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
-.board-key-bills{justify-content:flex-end;margin-inline-start:auto}
+.board-key-bills{justify-content:flex-end;flex:1 1 13rem;flex-wrap:nowrap;margin-inline-start:auto;max-width:100%}
+.board-key-badge-scroll{display:flex;align-items:center;gap:.6rem;min-width:0;overflow-x:auto;padding:.2rem .15rem;scrollbar-width:thin;scroll-padding-inline:.15rem}
+.board-key-bill,.board-key-toggle-all{flex:none}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750;line-height:1.05}
 .board-key-bill{display:inline-flex;align-items:center;gap:.2rem}
 .board-key-bill[hidden],.board-key-toggle-all[hidden]{display:none}
