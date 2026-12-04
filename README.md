@@ -8,7 +8,7 @@ A few lines in a long bill can change what the government is allowed to do, what
 
 Flock Congress helps you follow those lines without already knowing how Congress works:
 
-- **Follow the wording across drafts and bills.** See where a provision appeared and what changed. A new bill or section number doesn’t break the trail.
+- **Follow verified changes across drafts and bills.** See where wording appeared, what changed, and the sources that connect the two.
 - **Replay the public record.** Move through drafts, amendments, signed letters, and votes by date. The board shows each chamber’s path and where they come together.
 - **Check who did what.** Open an event to see who publicly took the action, how they did it, and the source. If the record doesn’t say who wrote the wording, we leave authorship unknown.
 - **See what to watch out for next.** A separate dotted timeline shows possible next steps and rough dates. Keep an eye on the wording and the next decision without mistaking a forecast for a scheduled vote.
