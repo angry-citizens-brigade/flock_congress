@@ -268,6 +268,15 @@ class ExplorerTests(unittest.TestCase):
         edge = edges[evidence["edge"]]
         self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-edits"))
 
+    def test_house_vote_metadata_matches_clerk_totals(self):
+        vote = next(e["rollCall"] for e in self.data["events"] if e["id"] == "house-passed")
+        self.assertEqual(vote["number"], 278)
+        self.assertEqual(vote["source"], "https://clerk.house.gov/Votes/2026278")
+        for key, total in {"yes": 216, "no": 212, "present": 0, "notVoting": 3}.items():
+            self.assertEqual(sum(party[key] for party in vote["byParty"].values()), total)
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("if(e.rollCall)inspector.append(rollCallSummary(e.rollCall))", js)
+
     def test_same_day_stops_keep_whole_bill_vote_distinct_from_amendments(self):
         records = {e["id"]: e for e in self.data["events"]}
         self.assertEqual(records["luna-edits"]["date"], records["house-passed"]["date"])

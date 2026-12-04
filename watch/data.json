@@ -486,6 +486,15 @@
     {
       "id": "house-passed",
       "timeEastern": "4:37 p.m.",
+      "rollCall": {
+        "number": 278,
+        "source": "https://clerk.house.gov/Votes/2026278",
+        "byParty": {
+          "Republican": {"yes": 209, "no": 7, "present": 0, "notVoting": 2},
+          "Democratic": {"yes": 6, "no": 205, "present": 0, "notVoting": 1},
+          "Independent": {"yes": 1, "no": 0, "present": 0, "notVoting": 0}
+        }
+      },
       "lane": "house",
       "date": "2026-07-22",
       "status": "Passed House • 216–212",

@@ -1114,6 +1114,30 @@
     }
     return panel;
   }
+  function rollCallSummary(vote){
+    const box=el('section',null,'vote-summary');
+    box.setAttribute('aria-label','Recorded vote breakdown');
+    const parties=Object.entries(vote.byParty);
+    const categories=[['yes','Yes'],['no','No'],['present','Present'],['notVoting','Didn’t vote']];
+    const total=key=>parties.reduce((count,[,votes])=>count+votes[key],0);
+    const partyLabels={
+      Republican:['Republican','Republicans'],
+      Democratic:['Democrat','Democrats'],
+      Independent:['independent','independents']
+    };
+    box.append(el('strong',total('yes')+' yes, '+total('no')+' no · '+(total('yes')+total('no'))+' yes/no votes cast'));
+    const list=el('ul');
+    for(const [key,label] of categories){
+      const counts=parties.filter(([,votes])=>votes[key]>0).sort((a,b)=>b[1][key]-a[1][key]);
+      if(!counts.length&&key==='present')continue;
+      const breakdown=counts.map(([party,votes])=>votes[key]+' '+(partyLabels[party]?.[votes[key]===1?0:1]??party)).join(', ');
+      const row=el('li');
+      row.append(el('strong',label+' ('+total(key)+'):'),document.createTextNode(breakdown?' '+breakdown:' None'));
+      list.append(row);
+    }
+    box.append(list,link('House Clerk · Roll call no. '+vote.number,vote.source));
+    return box;
+  }
   function record(e,bill,scope){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
@@ -1127,6 +1151,7 @@
       actions.append(location);heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
+    if(e.rollCall)inspector.append(rollCallSummary(e.rollCall));
     if(data.letterRequests?.[e.id])inspector.append(requestList(e.id,scope?.piece));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     if(e.processLink&&!scope){

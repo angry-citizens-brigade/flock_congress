@@ -209,6 +209,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .record-node-code{color:#53625b;border:1px solid var(--line);border-radius:.3rem;padding:.18rem .38rem;white-space:nowrap;font-size:.73rem;font-weight:760}
 @media(max-width:550px){.record-pane-heading{flex-wrap:wrap}.record-pane-actions{margin-left:auto}}
 
+.vote-summary{padding:.65rem .85rem;margin:0 0 .8rem;border:1px solid #a1b6aa;border-radius:.45rem;background:#edf3e9}
+.vote-summary ul{padding-inline-start:1.25rem;margin:.4rem 0}
+.vote-summary li+li{margin-top:.15rem}
 .provision-parts dt{font-weight:750}
 .provision-parts dd{margin:0 0 .45rem}
 
