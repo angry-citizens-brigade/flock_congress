@@ -443,14 +443,14 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn('<section class="process-panel" aria-labelledby="approval-title">', explorer)
-            self.assertIn('<h1 id="approval-title"><img src="flock-congress-lapel-pin.png?v=', explorer)
-            self.assertIn('alt="Flock Congress"', explorer)
+            self.assertIn('<h1 id="approval-title"><img src="flock-congress-acb-sticker.png?v=', explorer)
+            self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
             self.assertIn('<label for="replay-scrubber" id="replay-label">Track bills and provisions</label>',
                           replay_header)
-            self.assertEqual((dist / "flock-congress-lapel-pin.png").read_bytes(),
-                             (root / "watch" / "flock-congress-lapel-pin.png").read_bytes())
+            self.assertEqual((dist / "flock-congress-acb-sticker.png").read_bytes(),
+                             (root / "watch" / "flock-congress-acb-sticker.png").read_bytes())
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
             self.assertRegex(explorer, r'explorer\.js\?v=[a-f0-9]{12}')
