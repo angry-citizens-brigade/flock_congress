@@ -110,8 +110,11 @@
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
     return Math.min(1,(viewportWidth-1)/flowWidth,(viewportHeight-1)/flowHeight);
   }
-  function zoom(value,isFit){
-    const before={x:(flowScroll.scrollLeft+flowScroll.clientWidth/2)/scale,y:(flowScroll.scrollTop+flowScroll.clientHeight/2)/scale};
+  function zoom(value,isFit,point){
+    const frame=flowScroll.getBoundingClientRect();
+    const anchorX=Number.isFinite(point?.clientX)?Math.max(0,Math.min(flowScroll.clientWidth,point.clientX-frame.left-flowScroll.clientLeft)):flowScroll.clientWidth/2;
+    const anchorY=Number.isFinite(point?.clientY)?Math.max(0,Math.min(flowScroll.clientHeight,point.clientY-frame.top-flowScroll.clientTop)):flowScroll.clientHeight/2;
+    const before={x:(flowScroll.scrollLeft+anchorX)/scale,y:(flowScroll.scrollTop+anchorY)/scale};
     const min=minimumScale();
     scale=Math.max(min,Math.min(value,1.6));fitMode=isFit||scale===min;
     flow.style.transform='scale('+scale+')';
@@ -120,14 +123,45 @@
     scaleText.textContent=Math.round(scale*100)+'%';
     minus.disabled=scale<=min;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
-    flowScroll.scrollLeft=fitMode?0:before.x*scale-flowScroll.clientWidth/2;
-    flowScroll.scrollTop=fitMode?0:before.y*scale-flowScroll.clientHeight/2;
+    flowScroll.scrollLeft=fitMode?0:before.x*scale-anchorX;
+    flowScroll.scrollTop=fitMode?0:before.y*scale-anchorY;
   }
   minus.addEventListener('click',()=>{zoom(scale/1.3,false);if(fitMode)setPan(false);});
   plus.addEventListener('click',()=>zoom(scale*1.3,false));
   fit.addEventListener('click',()=>{setPan(false);zoom(minimumScale(),true);});
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
   zoom(minimumScale(),true);
+  const wheelButton=document.getElementById('board-wheel-zoom');
+  let wheelZoomEnabled=false,gestureStartScale=null;
+  wheelButton.addEventListener('click',()=>{
+    wheelZoomEnabled=!wheelZoomEnabled;
+    wheelButton.setAttribute('aria-pressed',String(wheelZoomEnabled));
+  });
+  flowScroll.addEventListener('wheel',event=>{
+    if(!event.ctrlKey&&!wheelZoomEnabled)return;
+    event.preventDefault();
+    // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
+    if(gestureStartScale!==null)return;
+    const unit=event.deltaMode===1?16:event.deltaMode===2?flowScroll.clientHeight:1;
+    const delta=Math.max(-120,Math.min(120,event.deltaY*unit));
+    if(!delta)return;
+    zoom(scale*Math.exp(-delta*(event.ctrlKey ? .012 : .0035)),false,event);
+  },{passive:false});
+  // Safari offers separate gesture events for a trackpad pinch.
+  flowScroll.addEventListener('gesturestart',event=>{
+    event.preventDefault();
+    gestureStartScale=scale;
+  },{passive:false});
+  flowScroll.addEventListener('gesturechange',event=>{
+    if(gestureStartScale===null)return;
+    event.preventDefault();
+    if(Number.isFinite(event.scale))zoom(gestureStartScale*event.scale,false,event);
+  },{passive:false});
+  flowScroll.addEventListener('gestureend',event=>{
+    if(gestureStartScale===null)return;
+    event.preventDefault();
+    gestureStartScale=null;
+  },{passive:false});
   const panButton=document.getElementById('board-pan');
   let panEnabled=false,drag=null,suppressClick=false;
   function endDrag(event){
@@ -221,7 +255,15 @@
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     const lastDay=Math.max(1,offsets.at(-1));
     slider.max=String(lastDay);
-    const tickButtons=new Map(),forecastMarks=new Map(),sameDay=new Map();
+    const tickButtons=new Map(),forecastMarks=new Map(),sameDay=new Map(),historyByDay=new Map();
+    const dayPicker=document.getElementById('replay-day-choice'),daySelect=document.getElementById('replay-day-select');
+    const dayLabel=document.getElementById('replay-day-label');
+    for(let i=0;i<=historyEnd;i++){
+      const day=offsets[i];
+      if(!historyByDay.has(day))historyByDay.set(day,[]);
+      historyByDay.get(day).push(i);
+    }
+    daySelect.addEventListener('change',()=>show(Number(daySelect.value),true));
     slider.parentElement.style.setProperty('--history-stop',offsets[historyEnd]/lastDay*100+'%');
     for(let i=historyEnd+1;i<stops.length;i++){
       const day=offsets[i];
@@ -247,8 +289,15 @@
         const tick=el('button',pretty(date),'replay-tick');
         tick.type='button';
         tick.style.left=day/lastDay*100+'%';
-        tick.setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z')));
-        tick.addEventListener('click',()=>show(i,true));
+        const dayStops=historyByDay.get(day);
+        const count=dayStops.length;
+        if(count>1){
+          const badge=el('span',String(count),'replay-event-count');
+          badge.setAttribute('aria-hidden','true');
+          tick.append(badge);
+        }
+        tick.setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z'))+(count>1?', '+count+' events':''));
+        tick.addEventListener('click',()=>show(dayStops.includes(selected)?selected:i,true));
         tickRow.append(tick);tickButtons.set(day,tick);
       }
     }
@@ -538,7 +587,26 @@
       const records=stop.records.map(id=>byId.get(id)).filter(recordInScope);
       const prediction=stop.prediction;
       const currentDate=eventDate(stop);
-      const description=currentDate?(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z')):'Before the first recorded stop';
+      const dayEvents=prediction?[]:historyByDay.get(offsets[index]);
+      const multiple=dayEvents.length>1;
+      const description=(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z'))+
+        (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length+': '+stop.label:'');
+      dayPicker.hidden=!multiple;
+      if(multiple){
+        dayLabel.textContent=pretty(currentDate)+' events:';
+        const options=dayEvents.map((stopIndex,order)=>{
+          const entry=stops[stopIndex];
+          const key=entry.records[0];
+          const record=byId.get(key);
+          const label=key==='luna-edits'?'Luna’s amendments 319 and 320':
+            key==='house-passed'?'House passes H.R. 8800 · Roll call 278':entry.label;
+          const option=el('option',(order+1)+'. '+label+(record.timeEastern?' · '+record.timeEastern+' Eastern':''));
+          option.value=String(stopIndex);
+          return option;
+        });
+        daySelect.replaceChildren(...options);
+        daySelect.value=String(index);
+      }
       for(const [day,tick] of tickButtons){
         if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');

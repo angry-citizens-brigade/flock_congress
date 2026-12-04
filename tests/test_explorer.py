@@ -239,6 +239,22 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("allStops.slice(0,+match[1]+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
+    def test_same_day_stops_keep_whole_bill_vote_distinct_from_amendments(self):
+        records = {e["id"]: e for e in self.data["events"]}
+        self.assertEqual(records["luna-edits"]["date"], records["house-passed"]["date"])
+        self.assertEqual(records["house-passed"]["timeEastern"], "4:37 p.m.")
+        self.assertNotIn("timeEastern", records["luna-edits"])
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("historyByDay.get(offsets[index])", js)
+        self.assertIn("daySelect.value=String(index)", js)
+
+    def test_board_gestures_preserve_normal_scrolling_by_default(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("let wheelZoomEnabled=false", js)
+        self.assertIn("if(!event.ctrlKey&&!wheelZoomEnabled)return", js)
+        self.assertIn("addEventListener('gesturechange'", js)
+        self.assertIn("before.x*scale-anchorX", js)
+
     def test_replay_begins_at_first_documented_stop(self):
         js = (ROOT / "watch/explorer.js").read_text()
         html = (ROOT / "watch/explorer.html").read_text()
