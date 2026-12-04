@@ -168,7 +168,7 @@
   const flowNodes=[
     ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
     ['first',610,250,'next-both','First chamber','Each chamber sets its own schedule. Its members vote on whether to pass the bill.','decision'],
-    ['other',985,250,'next-both','What does the other chamber do?','It can pass the same wording, change it, reject it, or not vote.','decision'],
+    ['other',985,250,'next-both','Second chamber','It can pass the same wording, change it, reject it, or not vote.','decision'],
     ['president',1360,250,'next-president','What does the president do?','The bill reaches the president only after both pass identical wording.','decision'],
     ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
     ['first-stop',610,446,'next-both','The bill doesn’t advance','If there’s no vote, wait. If it fails, lawmakers can try again or drop it.','stall'],
