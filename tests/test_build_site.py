@@ -21,6 +21,7 @@ class SiteTests(unittest.TestCase):
         out = render("| Who | Action |\n| --- | --- |\n| Senator | Signed |\n")
         self.assertIn('<th scope="col">Who</th>', out)
         self.assertIn('<td>Signed</td>', out)
+        self.assertEqual(inline("One<br>Two<img>"), "One<br>Two&lt;img&gt;")
 
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
