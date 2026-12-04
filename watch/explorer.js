@@ -456,11 +456,33 @@
     });
     prev.addEventListener('click',()=>show(Math.max(0,selected-1),true));
     next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
+    function findRecord(id){
+      if(!id)return -1;
+      if(stops[selected].prediction?.id===id)return selected;
+      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.id===id);
+    }
+    function focusSlider(){
+      slider.focus({preventScroll:true});
+      slider.scrollIntoView({block:'start'});
+    }
+    const requested=new URLSearchParams(location.search).get('replay');
+    const first=findRecord(requested);
     replay.hidden=false;
     zoom(minimumScale(),true);
-    show(selected,false);
+    show(first>=0?first:selected,false);
+    if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
+    return {
+      hasRecord:id=>findRecord(id)>=0,
+      jump(id){
+        const stop=findRecord(id);
+        if(stop<0)return;
+        flowAccordion.open=true;
+        show(stop,true);
+        focusSlider();
+      }
+    };
   }
-  setupReplay();
+  const replayNavigation=setupReplay();
 
   function association(index){
     const row=data.edges[index];if(!row)return;
@@ -480,7 +502,33 @@
   }
   function record(e){
     if(!e)return;
-    inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
+    const heading=el('div',null,'record-pane-heading');
+    heading.append(el('h2',e.title));
+    if(replayNavigation.hasRecord(e.id)){
+      const url=new URL(location.href);
+      url.searchParams.set('replay',e.id);
+      url.hash='replay-scrubber';
+      const jump=link('Jump to scrubber →',url.href);
+      jump.className='record-replay-jump';
+      jump.dataset.replayRecord=e.id;
+      const actions=el('div',null,'record-pane-actions');
+      const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
+      if(nodes.length){
+        const numbers=nodes.map(n=>n.code);
+        const location=el('span',(numbers.length===1?'Node ':'Nodes ')+numbers.join(', '),'record-node-code');
+        location.title=nodes.map(n=>n.code+' · '+n.title).join('; ');
+        actions.append(location);
+      }
+      const info=el('details',null,'record-jump-info');
+      const toggle=el('summary','ⓘ');
+      toggle.setAttribute('aria-label','What does Jump to scrubber do?');
+      const destination=e.date?when(e):e.forecast?'the matching forecast':'the matching stop';
+      const explanation='Closes this pane and selects '+destination+' in the replay scrubber above the flowchart.'+
+        (nodes.length?' Look for '+(nodes.length===1?'node ':'nodes ')+nodes.map(n=>n.code+' ('+n.title+')').join(', ')+'.':'');
+      info.append(toggle,el('p',explanation));actions.append(jump,info);
+      heading.append(actions);
+    }
+    inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     if(e.processLink){
       const panel=el('div',null,'process-context');
@@ -661,6 +709,14 @@
   const records=document.getElementById('records');
   for(const e of all.filter(e=>e.timeline!==false)){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
   document.addEventListener('click',ev=>{
+    const jump=ev.target.closest('[data-replay-record]');
+    if(jump){
+      if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+      ev.preventDefault();
+      closeEvidence();
+      replayNavigation.jump(jump.dataset.replayRecord);
+      return;
+    }
     const crumb=ev.target.closest('[data-crumb]');
     if(crumb){
       if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
