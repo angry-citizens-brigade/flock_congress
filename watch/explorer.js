@@ -174,9 +174,9 @@
     ['first-stop',610,446,'next-both','The bill doesn’t advance','If there’s no vote, wait. If it fails, lawmakers can try again or drop it.','stall'],
     ['other-stop',985,446,'next-both','The bill stays in Congress','Nothing goes to the president. Lawmakers can try again or drop it.','stall'],
     ['signed',1735,105,'next-president','Becomes law','The president signs the bill.','outcome'],
-    ['veto-first',1735,250,'next-president','Override: originating chamber','The chamber where the bill started votes first. It needs two-thirds of those voting.','decision'],
+    ['veto-first',1735,250,'next-president','Override: originating chamber','Votes first. At least two-thirds of members voting must vote to override the president’s veto.','decision'],
     ['no-action',1735,446,'next-president','No signature or veto','After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.','outcome'],
-    ['veto-second',2110,250,'next-president','Override: other chamber','Votes only if the originating chamber overrides. It also needs two-thirds of those voting.','decision'],
+    ['veto-second',2110,250,'next-president','Override: other chamber','If the first chamber overrides the veto, this chamber votes next. Two-thirds must vote to override for the bill to become law.','decision'],
     ['override',2485,175,'next-president','Becomes law','Both chambers voted to override. No new signature needed.','outcome'],
     ['veto-holds',2485,435,'next-president','Veto stands','The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.','stall']
   ];
