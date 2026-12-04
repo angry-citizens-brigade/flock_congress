@@ -112,3 +112,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-color:#899c85 #eaece3}
 .flow-scroll .approval-flow{position:relative;border-top:0}
 @media(max-width:620px){.process-accordion{padding:.7rem}.flow-scroll{max-height:57vh}}
+
+.evidence-dialog{width:min(calc(100% - 2rem),52rem);max-width:none;max-height:85vh;margin:auto;overflow:auto}
+.evidence-dialog .inspect-nav{position:sticky;top:0;background:var(--surface);z-index:1}
+.evidence-dialog .inspect-nav .close{float:none;margin-left:auto}
