@@ -71,6 +71,13 @@ class ExplorerTests(unittest.TestCase):
                 self.assertFalse(event.get("scheduled", False))
         self.assertEqual(dates, sorted(dates))
         self.assertEqual({"house", "senate"}, set(replay[1]["chipStatus"]))
+        self.assertEqual(replay[1]["chipStatus"]["senate"]["record"], "senate-bill")
+        self.assertEqual(replay[3]["chipStatus"]["house"]["record"], "house-passed")
+        for step in replay:
+            for version in step.get("chipStatus", {}).values():
+                self.assertIn(version["record"], step["records"])
+                expected_node = version.get("node", "senate" if version["label"].startswith("S.") else "house")
+                self.assertIn(expected_node, records[version["record"]]["processLink"]["nodes"])
         self.assertEqual(["removal-letter"], replay[-1]["records"])
         self.assertNotIn("chipStatus", replay[-1])
         self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "intel-track")

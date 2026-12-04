@@ -4,6 +4,8 @@
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
   const flowById=new Map(data.process.nodes.map(n=>[n.id,n]));
+  const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
+    .map(version=>['bill-version-'+version.record,version]));
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll'), flowAccordion=document.getElementById('process-accordion');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
@@ -179,7 +181,7 @@
         if(!forecastGroups.has(day)){
           const group=el('div',null,'replay-forecast-group');
           const weekday=new Date(date+'T00:00:00Z').getUTCDay();
-          const dayName=el('abbr',['Sn','M','T','W','Th','F','S'][weekday]);
+          const dayName=el('abbr',['Sun','Mon','Tue','Wed','Th','Fri','Sat'][weekday]);
           dayName.title=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][weekday];
           const title=el('strong');
           title.append(dayName,document.createTextNode(' · '+pretty(date)+' · forecast'));
@@ -211,18 +213,24 @@
       element.style.left=x+'px';element.style.top=y+'px';
       currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
-    function chip(key,node,label){
+    function chip(key,node,version){
       if(!chips.has(key)){
-        const token=btn(null,'event','process-'+node.id,'replay-chip');
+        const token=btn(null,'event','','replay-chip');
         chips.set(key,token);flow.append(token);
       }
       const token=chips.get(key);
-      token.hidden=false;
-      token.dataset.event='process-'+node.id;
-      token.setAttribute('aria-label','Open '+label+' at node '+node.code);
-      token.setAttribute('aria-haspopup','dialog');
-      token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
-      place('bill:'+key,token,node,node.left+232,node.top-16,label);
+      const title=version?version.label+' · '+version.version:'Bill replay starting marker';
+      token.hidden=false;token.disabled=!version;
+      token.textContent=version?(key==='senate'?'S':'H'):'B';
+      token.setAttribute('aria-label',version?'Open '+title:title);
+      if(version){
+        token.dataset.event='bill-version-'+version.record;
+        token.setAttribute('aria-haspopup','dialog');
+      }else{
+        delete token.dataset.event;
+        token.removeAttribute('aria-haspopup');
+      }
+      place('bill:'+key,token,node,node.left+232,node.top-16,version?.record??'start');
     }
     function route(old,mark){
       if(old.node===mark.node)return [];
@@ -356,8 +364,8 @@
       for(const key of ['house','senate']){
         if(positions.has(key)){
           const position=positions.get(key);
-          chip(key,flowById.get(chipNode(key)),position.label??position);
-        }else if(key==='house'&&index===0)chip(key,flowById.get('draft'),'Bill replay starting marker');
+          chip(key,flowById.get(chipNode(key)),position);
+        }else if(key==='house'&&index===0)chip(key,flowById.get('draft'));
         else if(chips.has(key))chips.get(key).hidden=true;
       }
       if(prediction)document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
@@ -498,10 +506,10 @@
     const jump=link('Jump to scrubber →',url.href);jump.dataset.replayRecord=e.id;
     inspector.append(jump);
   }
-  function record(e){
+  function record(e,bill){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
-    heading.append(el('h2',e.title));
+    heading.append(el('h2',bill?bill.label+' · '+bill.version:e.title));
     if(replayNavigation.hasRecord(e.id)){
       const url=new URL(location.href);
       url.searchParams.set('replay',e.id);
@@ -523,7 +531,7 @@
       actions.append(jump,info);
       heading.append(actions);
     }
-    inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
+    inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     if(e.processLink){
       const panel=el('div',null,'process-context');
@@ -618,8 +626,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>id===timeline?'Timeline':id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -657,6 +665,7 @@
       association(+id.slice(5));
     }else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
+    else if(billVersions.has(id)){const bill=billVersions.get(id);record(byId.get(bill.record),bill);}
     else if(id.startsWith('provision-'))showProvision(replayNavigation.provision(id));
     else if(id.startsWith('jump-info-'))showJumpInfo(byId.get(id.slice(10)));
     else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));

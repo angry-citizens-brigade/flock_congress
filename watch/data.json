@@ -1144,8 +1144,16 @@
       "icon": "📄",
       "label": "Two committees report their own defense bills",
       "chipStatus": {
-        "house": "H.R. 8800",
-        "senate": "S. 4784"
+        "house": {
+          "label": "H.R. 8800",
+          "version": "House committee draft",
+          "record": "house-draft"
+        },
+        "senate": {
+          "label": "S. 4784",
+          "version": "Senate committee draft",
+          "record": "senate-bill"
+        }
       },
       "pieceMoves": {
         "sec219": {
@@ -1176,6 +1184,13 @@
             "Integration": "Amendment 320 removes some references to integration. The revised text still identifies technology for possible integration into U.S. systems."
           }
         }
+      },
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "version": "House amendments",
+          "record": "luna-edits"
+        }
       }
     },
     {
@@ -1194,7 +1209,9 @@
       "chipStatus": {
         "house": {
           "label": "H.R. 8800",
-          "node": "house-pass-version"
+          "node": "house-pass-version",
+          "version": "House-passed version",
+          "record": "house-passed"
         }
       }
     },
