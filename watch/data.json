@@ -1936,8 +1936,8 @@
         "to": "house-pass-version",
         "path": "M805 280 H1023",
         "label": "House passes this version",
-        "left": 820,
-        "top": 248,
+        "left": 836,
+        "top": 254,
         "tone": "forward"
       },
       {

@@ -247,6 +247,11 @@ class ExplorerTests(unittest.TestCase):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("historyByDay.get(offsets[index])", js)
         self.assertIn("daySelect.value=String(index)", js)
+        html = (ROOT / "watch/explorer.html").read_text()
+        row = html.split('class="replay-navigation-row"', 1)[1].split('id="replay-announcement"', 1)[0]
+        self.assertIn('id="replay-day-select"', row)
+        self.assertIn('id="replay-prev"', row)
+        self.assertIn('id="forecast-select"', row)
 
     def test_legend_uses_event_order_and_current_board_positions(self):
         js = (ROOT / "watch/explorer.js").read_text()

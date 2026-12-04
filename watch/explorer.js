@@ -311,7 +311,8 @@
       // Align the picker under the forecast rail without counting the arrows as part of the picker.
       const picker=choose.parentElement;
       const left=picker.hidden?width-choice.offsetWidth:target-picker.offsetLeft-picker.offsetWidth/2;
-      choice.style.setProperty('--forecast-left',Math.max(0,Math.min(width-choice.offsetWidth,left))+'px');
+      const availableLeft=dayPicker.hidden?0:dayPicker.offsetWidth+10;
+      choice.style.setProperty('--forecast-left',Math.max(0,Math.min(width-choice.offsetWidth,Math.max(availableLeft,left)))+'px');
     }
     const forecastSize=new ResizeObserver(centerForecastChoice);
     forecastSize.observe(rail);forecastSize.observe(choice);
@@ -626,6 +627,7 @@
         daySelect.replaceChildren(...options);
         daySelect.value=String(index);
       }
+      centerForecastChoice();
       for(const [day,tick] of tickButtons){
         if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');

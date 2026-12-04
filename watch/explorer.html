@@ -30,18 +30,20 @@
             <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Recorded and forecast dates"></div></div>
           </div>
         </div>
-        <div id="replay-day-choice" class="replay-day-choice" hidden>
-          <label id="replay-day-label" for="replay-day-select">Events on this date:</label>
-          <select id="replay-day-select"></select>
-        </div>
-        <div id="forecast-choice" class="forecast-choice">
-          <div class="replay-arrows" role="group" aria-label="Timeline navigation">
-            <button id="replay-prev" type="button" aria-label="Previous stop" disabled>←</button>
-            <button id="replay-next" type="button" aria-label="Next stop">→</button>
+        <div class="replay-navigation-row">
+          <div id="replay-day-choice" class="replay-day-choice" hidden>
+            <label id="replay-day-label" for="replay-day-select">Events on this date:</label>
+            <select id="replay-day-select"></select>
           </div>
-          <div class="forecast-picker">
-            <label for="forecast-select">Forecasts for:</label>
-            <select id="forecast-select"><option value="">Choose a date</option></select>
+          <div id="forecast-choice" class="forecast-choice">
+            <div class="replay-arrows" role="group" aria-label="Timeline navigation">
+              <button id="replay-prev" type="button" aria-label="Previous stop" disabled>←</button>
+              <button id="replay-next" type="button" aria-label="Next stop">→</button>
+            </div>
+            <div class="forecast-picker">
+              <label for="forecast-select">Forecasts for:</label>
+              <select id="forecast-select"><option value="">Choose a date</option></select>
+            </div>
           </div>
         </div>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
