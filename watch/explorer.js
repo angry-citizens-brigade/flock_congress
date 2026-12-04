@@ -131,11 +131,6 @@
   fit.addEventListener('click',()=>{setPan(false);zoom(minimumScale(),true);});
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
   zoom(minimumScale(),true);
-  const fogButton=document.getElementById('board-fog');
-  fogButton.addEventListener('click',()=>{
-    const hidden=flow.classList.toggle('replay-fog-hidden');
-    fogButton.textContent=hidden?'Show fog':'Hide fog';
-  });
   const wheelButton=document.getElementById('board-wheel-zoom');
   let wheelZoomEnabled=false,gestureStartScale=null;
   wheelButton.addEventListener('click',()=>{
@@ -360,20 +355,32 @@
     const billKeyLabels=new Map(), hiddenBillKeys=new Set();
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
     const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913',proposal:'unverified-proposal'};
-    const filterAll=el('button',null,'board-key-toggle-all');
-    filterAll.type='button';
-    const filterAllText=el('span','Hide all');
-    const filterAllWidth=el('span','Show all','board-key-toggle-width');
-    filterAllWidth.setAttribute('aria-hidden','true');
-    filterAll.append(filterAllWidth,filterAllText);billLegend.append(filterAll,badgeScroll);
+    function legendToggle(label,longestLabel){
+      const button=el('button',null,'board-key-toggle-all');
+      button.type='button';
+      const text=el('span',label);
+      const width=el('span',longestLabel,'board-key-toggle-width');
+      width.setAttribute('aria-hidden','true');
+      button.append(width,text);
+      return [button,text];
+    }
+    const [fogButton,fogText]=legendToggle('Hide fog','Show fog');
+    fogButton.id='board-fog';
+    fogButton.setAttribute('aria-controls','flow-scroll');
+    fogButton.addEventListener('click',()=>{
+      const hidden=flow.classList.toggle('replay-fog-hidden');
+      fogText.textContent=hidden?'Show fog':'Hide fog';
+    });
+    const [filterAll,filterAllText]=legendToggle('Uncheck all','Uncheck all');
+    billLegend.append(fogButton,filterAll,badgeScroll);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
       for(const mark of flow.querySelectorAll('[data-bill-color]'))mark.classList.toggle('bill-filtered',hiddenBillKeys.has(mark.dataset.billColor));
       filterAll.hidden=!available.length;
       const allVisible=available.every(([key])=>!hiddenBillKeys.has(key));
-      filterAllText.textContent=allVisible?'Hide all':'Show all';
-      filterAll.setAttribute('aria-label',allVisible?'Hide all legend bills on the board':'Show all legend bills on the board');
+      filterAllText.textContent=allVisible?'Uncheck all':'Check all';
+      filterAll.setAttribute('aria-label',allVisible?'Uncheck all bill badges':'Check all bill badges');
     }
     filterAll.addEventListener('click',()=>{
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);

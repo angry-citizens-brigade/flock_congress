@@ -359,5 +359,3 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-has-path:not(.replay-fog-hidden) .flow-link:not(.replay-trail){opacity:.43}
 .replay-has-path:not(.replay-fog-hidden) .decision-wire:not(.replay-trail){opacity:.19}
 .replay-has-path:not(.replay-fog-hidden) .decision-bridge{opacity:.19}
-
-#board-fog{min-inline-size:6rem}
