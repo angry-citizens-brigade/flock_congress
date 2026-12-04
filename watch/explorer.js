@@ -19,7 +19,7 @@
   const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
     .map(version=>['bill-version-'+version.record,version]));
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
-  const flowScroll=document.getElementById('flow-scroll'), flowAccordion=document.getElementById('process-accordion');
+  const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
   const flowWidth=3440,flowHeight=1012;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -100,7 +100,6 @@
   plus.addEventListener('click',()=>zoom(scale*1.3,false));
   fit.addEventListener('click',()=>zoom(minimumScale(),true));
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
-  flowAccordion.addEventListener('toggle',()=>{if(flowAccordion.open&&fitMode)zoom(minimumScale(),true);});
   zoom(minimumScale(),true);
   const panButton=document.getElementById('board-pan');
   let panEnabled=false,drag=null,suppressClick=false;
@@ -616,7 +615,6 @@
       jump(id){
         const stop=findRecord(id);
         if(stop<0)return;
-        flowAccordion.open=true;
         show(stop,true);
         focusSlider();
       }
@@ -803,7 +801,6 @@
   function focusFlowItem(target){
     if(!target)return;
     closeEvidence();
-    flowAccordion.open=true;
     const r=target.getBoundingClientRect(),frame=flowScroll.getBoundingClientRect();
     flowScroll.scrollLeft+=r.left-frame.left-Math.min(230,flowScroll.clientWidth*.4);
     target.scrollIntoView({block:'center',inline:'nearest'});
