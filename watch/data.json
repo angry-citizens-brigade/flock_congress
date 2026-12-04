@@ -1972,9 +1972,9 @@
         "from_": "house-edits",
         "to": "senate-edits",
         "path": "M1725 330 V943",
-        "label": "House sends back changes",
-        "left": 1540,
-        "top": 475,
+        "label": "House returns edits",
+        "left": 1585,
+        "top": 505,
         "tone": "forward"
       },
       {
@@ -2003,7 +2003,7 @@
         "from_": "senate-edits",
         "to": "house-edits",
         "path": "M1849 950 V337",
-        "label": "Senate sends back changes",
+        "label": "Senate returns edits",
         "left": 1860,
         "top": 730,
         "tone": "forward"
