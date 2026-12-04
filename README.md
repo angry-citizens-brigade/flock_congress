@@ -4,7 +4,7 @@ An open source pilot app that tracks what Congress proposes, changes, and votes 
 
 ## Why this matters
 
-A few lines in a long bill can change what the government is allowed to do, what it must tell Congress, or what the public can find out. Those lines can be rewritten, renumbered, or moved into another bill. If people can’t follow the wording before a vote, it’s harder to ask their representatives about it while there’s still time to act.
+A few lines in a long bill can change what the government is allowed to do, what it must tell Congress, or what the public can find out. Those lines can be rewritten, renumbered, or moved into another bill. If people can’t follow how text is moving around before a vote, it’s harder to ask their representatives about it while there’s still time to act.
 
 Flock Congress helps you follow those lines without already knowing how Congress works:
 
