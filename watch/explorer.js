@@ -8,11 +8,11 @@
   const savedActs=(new URLSearchParams(location.search).get('acts')??'').split(',');
   const selectedActs=new Set(supportedActs.filter(act=>savedActs.includes(act)));
   if(!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
-  const includesDefense=selectedActs.has('NDAA');
-  const billInScope=key=>selectedActs.has(data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA'));
+  const actForBillColor=key=>data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA');
+  const billInScope=key=>selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
-    if(futureIds.has(e.id)||['senate-procedure','funding-cliff','review-window','read-technology'].includes(e.id))return includesDefense;
+    if(futureIds.has(e.id)||['senate-procedure','funding-cliff','review-window','read-technology'].includes(e.id))return selectedActs.has('NDAA');
     if(e.id==='read-intel')return selectedActs.has('IAA');
     if(data.billColors[e.lane])return billInScope(e.lane);
     const pieces=data.replayEvidence[e.id]?.pieces??[];
@@ -244,10 +244,15 @@
     // Newly researched stops keep chronological order without changing existing provision links.
     const provisionStops=[...allStops.filter(stop=>!stop.addedAfterLegacyRoutes),...allStops.filter(stop=>stop.addedAfterLegacyRoutes)];
     // Keep index zero reserved for old provision links, but never make it a visible stop.
-    const stops=allStops.slice(1).filter(stop=>
-      stop.prediction?includesDefense:stop.records.some(id=>recordInScope(byId.get(id))));
-    const historyEnd=stops.filter(stop=>!stop.prediction).length-1;
-    choose.parentElement.hidden=!includesDefense;
+    const stops=allStops.slice(1);
+    const historyEnd=data.replay.length-1;
+    const stopActs=stop=>new Set(stop.prediction?['NDAA']:stop.records.flatMap(id=>{
+      const event=byId.get(id);
+      if(data.billColors[event.lane])return [actForBillColor(event.lane)];
+      return (data.replayEvidence[id]?.pieces??[]).map(piece=>actForBillColor(data.replayPieces[piece].billColor));
+    }));
+    const stopInScope=stop=>[...stopActs(stop)].some(act=>selectedActs.has(act));
+    const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.id??stop.records[0];
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
@@ -619,13 +624,18 @@
           x:(rect.left-board.left)/scale,y:(rect.top-board.top)/scale,state:record.id});
       }
     }
-    function show(index,pan,{snap=true}={}){
+    function show(index,pan,{snap=true,repaint=false,enforceActs=true}={}){
       if(snap)slider.value=String(offsets[index]);
-      if(rendered&&index===selected)return;
+      const stop=stops[index];
+      const missing=enforceActs?[...stopActs(stop)].filter(act=>!selectedActs.has(act)):[];
+      if(missing.length){
+        for(const act of missing)selectedActs.add(act);
+        reflectActSelection(stopRoute(stop));
+      }
+      if(rendered&&index===selected&&!repaint&&!missing.length)return;
       currentMarks=new Map();
       selected=index;
       rendered=true;
-      const stop=stops[index];
       const records=stop.records.map(id=>byId.get(id)).filter(recordInScope);
       const prediction=stop.prediction;
       const currentDate=eventDate(stop);
@@ -837,7 +847,7 @@
     function findRecord(id){
       if(!id)return -1;
       if(stops[selected].prediction?.id===id)return selected;
-      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.id===id);
+      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.id===id);
     }
     function focusSlider(){
       slider.focus({preventScroll:true});
@@ -848,11 +858,17 @@
     replay.hidden=false;
     centerForecastChoice();
     zoom(minimumScale(),true);
-    show(first>=0?first:selected,false);
+    show(first>=0?first:Math.max(0,stops.findIndex(stopInScope)),false,{enforceActs:first>=0});
     if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
-      currentRecord:()=>stops[selected].prediction?.id??stops[selected].records.find(id=>recordInScope(byId.get(id))),
+      applyActs(acts){
+        selectedActs.clear();
+        for(const act of acts)selectedActs.add(act);
+        const index=stopInScope(stops[selected])?selected:Math.max(0,stops.findIndex(stopInScope));
+        reflectActSelection(index===selected&&[...stopActs(stops[index])].some(act=>!selectedActs.has(act))?null:stopRoute(stops[index]));
+        show(index,false,{repaint:true,enforceActs:false});
+      },
       provisionRoute(id,record){
         if(!data.replayPieces[id])return null;
         const preferred=record?allStops.findIndex(stop=>stop.records.includes(record)||stop.prediction?.id===record):allStops.indexOf(stops[Math.min(selected,historyEnd)]);
@@ -879,32 +895,39 @@
       }
     };
   }
-  const replayNavigation=setupReplay();
   const actForm=document.querySelector('#act-filter form');
   const actInputs=[...actForm.querySelectorAll('input')];
   const actApply=actForm.querySelector('button[type="submit"]');
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
-  document.getElementById('act-selection').textContent=[...selectedActs].join(' + ');
-  for(const input of actInputs)input.checked=selectedActs.has(input.value);
+  const actDetails=actForm.closest('details');
   function syncActPicker(){
     const choice=chosenActs();
-    actApply.disabled=!choice.length||choice.join(',')===[...selectedActs].join(',');
+    actApply.disabled=!choice.length||choice.every(act=>selectedActs.has(act))&&choice.length===selectedActs.size;
     document.getElementById('act-filter-note').textContent=choice.length?'':'Select at least one act.';
+  }
+  function reflectActSelection(route,writeURL=true){
+    const active=supportedActs.filter(act=>selectedActs.has(act));
+    document.getElementById('act-selection').textContent=active.join(' + ');
+    for(const input of actInputs)input.checked=selectedActs.has(input.value);
+    syncActPicker();
+    renderDatedRecords();
+    if(!writeURL)return;
+    const url=new URL(location.href);
+    if(active.length===supportedActs.length)url.searchParams.delete('acts');
+    else url.searchParams.set('acts',active.join(','));
+    if(route)url.searchParams.set('replay',route);
+    else url.searchParams.delete('replay');
+    window.history.replaceState(window.history.state,'',url);
   }
   actForm.addEventListener('change',syncActPicker);
   actForm.addEventListener('submit',event=>{
     event.preventDefault();
     const choice=chosenActs();
     if(!choice.length||actApply.disabled)return;
-    const url=new URL(location.href);
-    if(choice.length===supportedActs.length)url.searchParams.delete('acts');
-    else url.searchParams.set('acts',choice.join(','));
-    const record=replayNavigation.currentRecord();
-    if(record)url.searchParams.set('replay',record);else url.searchParams.delete('replay');
-    url.hash='';
-    location.assign(url);
+    actDetails.open=false;
+    replayNavigation.applyActs(choice);
   });
-  syncActPicker();
+  const replayNavigation=setupReplay();
 
   function association(index){
     const row=data.edges[index];if(!row)return;
@@ -1360,11 +1383,15 @@
     addLegislativeLinks(popup,path.at(-1));
     if(!popup.open)popup.showModal();
   }
-  document.getElementById('defense-comparables').hidden=!includesDefense;
   const comparison=document.getElementById('comparables-list');
   for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
-  const records=document.getElementById('records');
-  for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+  function renderDatedRecords(){
+    document.getElementById('defense-comparables').hidden=!selectedActs.has('NDAA');
+    const records=document.getElementById('records');
+    records.replaceChildren();
+    for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+  }
+  reflectActSelection(null,false);
   document.addEventListener('click',ev=>{
     const jump=ev.target.closest('[data-replay-record]');
     if(jump){
@@ -1406,6 +1433,40 @@
     guideDetails.open=false;
     guideDetails.querySelector('summary').focus();
   });
+  function dismissActPicker(){
+    actDetails.open=false;
+    for(const input of actInputs)input.checked=selectedActs.has(input.value);
+    syncActPicker();
+  }
+  actDetails.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||!actDetails.open)return;
+    dismissActPicker();
+    actDetails.querySelector('summary').focus();
+    event.stopPropagation();
+  });
+  // Clicking another control still performs that action; just dismiss the open popovers.
+  document.addEventListener('click',event=>{
+    if(actDetails.open&&!actDetails.contains(event.target))dismissActPicker();
+    if(guideDetails.open&&!guideDetails.contains(event.target))guideDetails.open=false;
+  },true);
+  function dialogBackdrop(event){
+    const dialog=event.target.closest?.('dialog[open]');
+    if(!dialog)return null;
+    const {left,right,top,bottom}=dialog.getBoundingClientRect();
+    return event.clientX<left||event.clientX>right||event.clientY<top||event.clientY>bottom?dialog:null;
+  }
+  let backdropPressed=null;
+  document.addEventListener('pointerdown',event=>{
+    backdropPressed=event.button===0?dialogBackdrop(event):null;
+  },true);
+  document.addEventListener('pointercancel',()=>{backdropPressed=null;},true);
+  document.addEventListener('click',event=>{
+    const dialog=backdropPressed;
+    backdropPressed=null;
+    if(!dialog||dialog!==dialogBackdrop(event))return;
+    if(dialog===evidenceDialog)closeEvidence();
+    else dialog.close();
+  },true);
   for(const label of guide.querySelectorAll('.hierarchy-tree li > span > strong')){
     const id=label.textContent.toLowerCase()+'-level';
     if(data.terms[id]){

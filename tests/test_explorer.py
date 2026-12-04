@@ -234,10 +234,20 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn('value="NDAA" checked', html)
         self.assertIn('value="IAA" checked', html)
         self.assertIn('id="bill-guide-close"', html)
-        self.assertIn("stop.prediction?includesDefense", js)
+        self.assertIn("stop.prediction?['NDAA']", js)
+        self.assertIn("for(const act of missing)selectedActs.add(act)", js)
+        self.assertIn("show(index,false,{repaint:true,enforceActs:false})", js)
+        self.assertIn("const stops=allStops.slice(1);", js)
         self.assertIn("provisionStops.indexOf(stop)", js)
         self.assertIn("allStops.slice(0,allStops.indexOf(provisionStops[+match[1]])+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
+
+    def test_ephemeral_panes_dismiss_on_outside_click(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("actDetails.open&&!actDetails.contains(event.target)", js)
+        self.assertIn("guideDetails.open&&!guideDetails.contains(event.target)", js)
+        self.assertIn("dialog!==dialogBackdrop(event)", js)
+        self.assertIn("if(dialog===evidenceDialog)closeEvidence()", js)
 
     def test_house_handoff_uses_the_same_text_on_a_later_stop(self):
         records = {event["id"]: event for event in self.data["events"]}
@@ -302,7 +312,7 @@ class ExplorerTests(unittest.TestCase):
     def test_replay_begins_at_first_documented_stop(self):
         js = (ROOT / "watch/explorer.js").read_text()
         html = (ROOT / "watch/explorer.html").read_text()
-        self.assertIn("allStops.slice(1).filter", js)
+        self.assertIn("const stops=allStops.slice(1);", js)
         self.assertIn("let selected=0,rendered=false", js)
         self.assertIn("prev.disabled=index===0", js)
         self.assertNotIn("Bill replay starting marker", js)
