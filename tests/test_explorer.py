@@ -142,6 +142,8 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("addLegislativeLinks(inspector,id,scope)", js)
         self.assertIn("addLegislativeLinks(guide)", js)
         self.assertIn("updateBillFilters()", js)
+        self.assertIn("group.hidden=key==='proposal'?false", js)
+        self.assertIn("addBillKey('proposal','§618?','UNVERIFIED'", js)
         self.assertIn("if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute", js)
 
     def test_combined_package_is_forecast_only(self):

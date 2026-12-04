@@ -259,7 +259,7 @@
     const legend=document.getElementById('board-piece-key');
     const billKeyLabels=new Map(), hiddenBillKeys=new Set();
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
-    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913'};
+    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913',proposal:'unverified-proposal'};
     const filterAll=el('button','Hide all','board-key-toggle-all');
     filterAll.type='button';
     function updateBillFilters(){
@@ -289,13 +289,14 @@
       });
       const item=color(btn(null,'event','lex-'+termByColor[key],'board-key-label'+(projected?' board-key-projected':'')),key);
       item.append(el('small',act,'board-key-act'),el('span',label));
-      item.title=captions[act]+': '+caption;
+      item.title=captions[act]?captions[act]+': '+caption:caption;
       item.setAttribute('aria-haspopup','dialog');
       group.append(check,item);
       group.hidden=true;legend.append(group);billKeyLabels.set(key,{group,item,check});
     }
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
+    addBillKey('proposal','§618?','UNVERIFIED','Proposal cited in the Nov. 10 letter; exact bill or draft unverified',true);
     legend.append(filterAll);
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
@@ -574,7 +575,7 @@
       // Match the numbered bill chips drawn for this stop, not the whole dataset.
       for(const [key,{group,item}] of billKeyLabels){
         const token=chips.get(key);
-        group.hidden=key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
+        group.hidden=key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??'lex-hr2913';
       }
       updateBillFilters();
@@ -692,6 +693,7 @@
   addAliases('sec219-a1','§219(a)(1)','Section 219(a)(1)','§219 → (a) → (1)');
   addAliases('amend319','Amendment 319','Amendments 319');
   addAliases('amend320','Amendment 320');
+  addAliases('unverified-proposal','unverified draft');
   addAliases('published-draft','published draft');
   addAliases('signed-letter','signed letter');
   addAliases('recorded-vote','recorded vote');

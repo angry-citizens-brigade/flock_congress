@@ -122,6 +122,12 @@
       "name": "Amendment",
       "definition": "A formal proposal to change bill text. The original text is not changed just because lawmakers file an amendment or sign a letter asking for an edit."
     },
+    "unverified-proposal": {
+      "name": "Gray badge: unverified draft",
+      "definition": "Gray means the record cites proposed wording, but we cannot verify the exact bill number or draft. For §618?, the Nov. 10 letter names the provision without identifying the specific draft. Gray does not mean this is another bill or that the wording was adopted.",
+      "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=2",
+      "related": ["sec618", "sec618-published", "sec622"]
+    },
     "published-draft": {
       "name": "Published draft",
       "definition": "A version of the bill text that has been made public. It records what the bill said at that point. Publication alone is not a vote or enactment."
