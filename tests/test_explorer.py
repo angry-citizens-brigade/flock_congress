@@ -248,6 +248,13 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("historyByDay.get(offsets[index])", js)
         self.assertIn("daySelect.value=String(index)", js)
 
+    def test_legend_uses_event_order_and_current_board_positions(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("draft:'Published draft',amendment:'Amendment',letter:'Signed letter',vote:'Recorded vote'", js)
+        self.assertIn("legend.append(eventLegend,billLegend)", js)
+        self.assertIn("billLegend.append(filterAll)", js)
+        self.assertIn("placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x])", js)
+
     def test_board_gestures_preserve_normal_scrolling_by_default(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("let wheelZoomEnabled=false", js)
@@ -399,7 +406,6 @@ class ExplorerTests(unittest.TestCase):
             js = (dist / "explorer.js").read_text()
             self.assertIn("btn('ⓘ','event',letterInfo,'board-key-info')", js)
             self.assertIn('Multiple envelopes of different colors can link to the same letter.', js)
-            self.assertIn("draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'", js)
             for icon in ("letter", "amendment", "vote", "draft"):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
             self.assertEqual(tree.count('<ul>'), 14)

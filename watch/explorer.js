@@ -329,7 +329,7 @@
       element.style.left=x+'px';element.style.top=y+'px';
       currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
-    const iconNames={draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'};
+    const iconNames={draft:'Published draft',amendment:'Amendment',letter:'Signed letter',vote:'Recorded vote'};
     const proposalLabel='Proposed amendment';
     function color(element,key){element.dataset.billColor=key;return element;}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -340,6 +340,11 @@
       event.stopPropagation();
     });
     const legend=document.getElementById('board-piece-key');
+    const eventLegend=el('div',null,'board-key-events');
+    const billLegend=el('div',null,'board-key-bills');
+    eventLegend.setAttribute('role','group');eventLegend.setAttribute('aria-label','Event icons');
+    billLegend.setAttribute('role','group');billLegend.setAttribute('aria-label','Bill filters');
+    legend.append(eventLegend,billLegend);
     const billKeyLabels=new Map(), hiddenBillKeys=new Set();
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
     const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913',proposal:'unverified-proposal'};
@@ -348,7 +353,7 @@
     const filterAllText=el('span','Hide all');
     const filterAllWidth=el('span','Show all','board-key-toggle-width');
     filterAllWidth.setAttribute('aria-hidden','true');
-    filterAll.append(filterAllWidth,filterAllText);
+    filterAll.append(filterAllWidth,filterAllText);billLegend.append(filterAll);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
@@ -379,12 +384,11 @@
       item.title=captions[act]?captions[act]+': '+caption:caption;
       item.setAttribute('aria-haspopup','dialog');
       group.append(check,item);
-      group.hidden=true;legend.append(group);billKeyLabels.set(key,{group,item,check});
+      group.hidden=true;billLegend.append(group);billKeyLabels.set(key,{group,item,check});
     }
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
     addBillKey('proposal','§618?','UNVERIFIED','Proposal cited in the Nov. 10 letter; exact bill or draft unverified',true);
-    legend.append(filterAll);
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
       const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment',vote:'recorded-vote'}[key];
@@ -398,7 +402,22 @@
         info.setAttribute('aria-haspopup','dialog');
         item.append(info);
       }
-      legend.append(item);
+      eventLegend.append(item);
+    }
+    function orderBillLegend(){
+      const placements=new Map();
+      for(const [id,mark] of currentMarks){
+        const key=mark.element.dataset.billColor;
+        if(!billKeyLabels.has(key)||!(id.startsWith('bill:')||key==='proposal'&&id.startsWith('piece:')||
+          key===packageForecast.color&&id.startsWith('forecast:')))continue;
+        placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x]);
+      }
+      const absent=[Infinity,Infinity,Infinity];
+      const ordered=[...billKeyLabels].sort(([a],[b])=>{
+        const [ax,ay,ap]=placements.get(a)??absent,[bx,by,bp]=placements.get(b)??absent;
+        return ax-bx||ay-by||ap-bp||0;
+      });
+      for(const [,entry] of ordered)billLegend.append(entry.group);
     }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');
@@ -738,6 +757,7 @@
         group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key);
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??'lex-hr2913';
       }
+      orderBillLegend();
       updateBillFilters();
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
