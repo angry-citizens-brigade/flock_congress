@@ -858,26 +858,13 @@
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
     heading.append(el('h2',scope?'Signed letter · '+data.replayPieces[scope.piece].label:bill?bill.label+' · '+bill.version:e.title));
-    if(replayNavigation.hasRecord(e.id)){
-      const url=new URL(location.href);
-      url.searchParams.set('replay',e.id);
-      url.hash='replay-scrubber';
-      const jump=link('Jump to scrubber →',url.href);
-      jump.className='record-replay-jump';
-      jump.dataset.replayRecord=e.id;
+    const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
+    if(replayNavigation.hasRecord(e.id)&&nodes.length){
+      const numbers=nodes.map(n=>n.code);
+      const location=el('span',(numbers.length===1?'Node ':'Nodes ')+numbers.join(', '),'record-node-code');
+      location.title=nodes.map(n=>n.code+' · '+n.title).join('; ');
       const actions=el('div',null,'record-pane-actions');
-      const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
-      if(nodes.length){
-        const numbers=nodes.map(n=>n.code);
-        const location=el('span',(numbers.length===1?'Node ':'Nodes ')+numbers.join(', '),'record-node-code');
-        location.title=nodes.map(n=>n.code+' · '+n.title).join('; ');
-        actions.append(location);
-      }
-      const info=btn('ⓘ','event','jump-info-'+e.id,'record-jump-info');
-      info.setAttribute('aria-label','What does Jump to scrubber do?');
-      info.setAttribute('aria-haspopup','dialog');
-      actions.append(jump,info);
-      heading.append(actions);
+      actions.append(location);heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
     if(data.letterRequests?.[e.id])inspector.append(requestList(e.id,scope?.piece));

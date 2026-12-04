@@ -200,16 +200,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .record-pane-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;margin:.35rem 0 .8rem}
 .record-pane-heading h2{min-width:0;margin:0;overflow-wrap:anywhere}
-.record-pane-heading .record-replay-jump{flex:none;white-space:nowrap;margin:0;padding:.35rem .58rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:var(--deep);font-size:.82rem;font-weight:770;text-underline-offset:3px}
-.record-pane-heading .record-replay-jump:hover{background:#dfece0}
 #replay-scrubber{scroll-margin-top:1rem}
-@media(max-width:400px){.record-pane-heading .record-replay-jump{font-size:.72rem;white-space:normal}}
 
 .record-pane-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.28rem .38rem}
 .record-node-code{color:#53625b;border:1px solid var(--line);border-radius:.3rem;padding:.18rem .38rem;white-space:nowrap;font-size:.73rem;font-weight:760}
 @media(max-width:550px){.record-pane-heading{flex-wrap:wrap}.record-pane-actions{margin-left:auto}}
 
-.record-jump-info{display:grid;place-items:center;min-width:32px;min-height:32px;border:1px solid #9fb4a3;border-radius:.35rem;color:var(--deep);background:#fffef9;font-weight:770;padding:0}
 .provision-parts dt{font-weight:750}
 .provision-parts dd{margin:0 0 .45rem}
 
