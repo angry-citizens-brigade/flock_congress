@@ -3,8 +3,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rep. Anna Paulina Luna | Flock Congress</title>
 <link rel="stylesheet" href="explorer.css">
-<header class="mast"><nav aria-label="Site"><a href="explorer.html">← Legislative Watch</a> <a href="methodology.html">Methodology</a></nav><p class="eyebrow">PEOPLE ON THE RECORD</p><h1>Anna Paulina Luna</h1><p class="intro">U.S. representative for Florida’s 13th congressional district</p></header>
-<main><article class="profile">
+<header class="mast"><nav aria-label="Site"><a href="explorer.html">← Legislative Watch</a> <a href="methodology.html">Methodology</a></nav><p class="eyebrow">PEOPLE ON THE RECORD</p><h1>Anna Paulina Luna</h1><p class="intro">Republican · Florida’s 13th congressional district (R–FL)</p></header>
+<main><div class="inspect-nav"><a class="back-button" id="profile-back" href="explorer.html#luna-edits">← Back</a>
+<nav class="breadcrumbs" aria-label="Profile breadcrumb"><ol><li><a href="explorer.html">Timeline</a></li><li><a href="explorer.html#luna-edits">Luna’s amendments</a></li><li><span aria-current="page">Anna Paulina Luna</span></li></ol></nav></div><article class="profile">
 <p class="eyebrow">DOCUMENTED ACTIONS IN THIS TRACKER</p>
 <h2>Two changes to the House defense bill</h2>
 <ul>
@@ -17,3 +18,15 @@
 <address>Washington, DC office: <a href="tel:+12022255961">(202) 225-5961</a></address>
 <p><a href="https://luna.house.gov/contact/">Official contact form</a> · <a href="https://luna.house.gov/office-locations">Official office directory</a></p>
 </article></main></html>
+
+<script>
+(() => {
+  const a=document.getElementById('profile-back'), from=new URLSearchParams(location.search).get('from');
+  if(from && /^[a-z0-9-]+$/.test(from)) a.href='explorer.html'+(from==='timeline'?'':'#'+from);
+  a.addEventListener('click', ev=>{
+    if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||!document.referrer)return;
+    const ref=new URL(document.referrer);
+    if(ref.origin===location.origin && ref.pathname.endsWith('/explorer.html')){ev.preventDefault();history.back();}
+  });
+})();
+</script>

@@ -4,28 +4,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flock Congress | Legislative Watch</title>
 <link rel="stylesheet" href="explorer.css">
-<header class="mast">
-  <nav aria-label="Site"><a href="index.html">FLOCK CONGRESS</a><span> / </span><a href="methodology.html">Methodology</a></nav>
-  <p class="eyebrow">LEGISLATIVE WATCH / 001</p>
-  <h1>Follow the wording.</h1>
-  <p class="intro">Two U.S.–Israel policy tracks. One timeline showing who acted, where the text appeared, and what to watch next.</p>
-  <p class="scope" id="baseline">DEC. 3, 2026 BASELINE · A reviewed snapshot, not a live feed</p>
-</header>
-<main>
-  <section class="lead" aria-labelledby="watch-next">
-    <div><p class="eyebrow">NEXT THING TO WATCH</p><h2 id="watch-next">The first public agreement text</h2><p>Dec. 5–9 is our estimated release window. The Dec. 7 Senate vote is on taking up a funding vehicle, not final passage. Watch whether the published text keeps or changes either policy.</p><button type="button" class="plain" data-event="next-text">Inspect next milestone →</button></div>
-    <div><p class="eyebrow">WHO GETS CREDIT OR BLAME?</p><h2>Actions are public. Drafting often isn’t.</h2><p>Every event names the public actor and separately tells you whether the wording can be attributed. Unknown means unknown, even when we know who voted.</p><button type="button" class="plain" data-entity="luna">Example: Rep. Anna Paulina Luna →</button></div>
+<header class="compact-nav"><nav aria-label="Site"><a href="index.html">Flock Congress</a> · <a href="methodology.html">Methodology</a></nav></header>
+<main id="timeline">
+  <nav class="breadcrumbs top-crumbs" aria-label="Browse path" id="top-crumbs"></nav>
+  <section class="forecast-board" aria-labelledby="forecast-heading">
+    <p class="eyebrow">DECEMBER · LAST CHECKED DEC. 3, 2026</p>
+    <h2 id="forecast-heading">Dates to watch</h2>
+    <div id="forecast-cards" class="forecast-cards"></div>
+    <p class="forecast-foot">On Dec. 7 the Senate is scheduled to vote on whether to move forward with a temporary funding bill, not whether to pass it. Dec. 11 is when temporary funding runs out, not a deadline for the defense bill.</p>
   </section>
   <section class="chart-card" aria-labelledby="chart-title">
-    <div class="chart-head"><div><p class="eyebrow">MAY–DEC 2026 / LEFT TO RIGHT</p><h2 id="chart-title">The legislative trail</h2><p>Read across for time. Follow a line to see how entries relate.</p></div><button id="jump" type="button">Jump to December →</button></div>
-    <details class="chart-key" open><summary>How to read the graph</summary><ul><li><span class="symbol diamond"></span> Dated milestone</li><li><span class="symbol bar"></span> Activity</li><li><span class="symbol bar dotted"></span> Planned activity. Indented bars are sub-tasks.</li><li><span class="symbol diamond dotted"></span> Possible milestone. Not officially scheduled.</li><li><span class="symbol bar dotted"></span> Date range is our estimate</li><li><span class="line-key"></span> Same bill or documented action</li><li><span class="line-key dashed"></span> Reference or related text, not proof it moved</li></ul></details>
+    <div class="chart-head"><div><p class="eyebrow">MAY–DEC 2026 / LEFT TO RIGHT</p><h1 id="chart-title">The legislative trail</h1><p>Read across for time. Follow a line to see how entries relate.</p></div><button id="jump" type="button">Jump to December →</button></div>
+    <details class="chart-key" open><summary>How to read the graph</summary><ul><li><span class="symbol diamond"></span> Dated milestone</li><li><span class="symbol bar"></span> Activity</li><li><span class="symbol bar dotted"></span> Our planned work. Indented bars show the two checks we’ll do.</li><li><span class="symbol diamond dotted"></span> Possible milestone. Not officially scheduled.</li><li><span class="symbol bar dotted"></span> Date range is our estimate</li><li><span class="line-key"></span> Same bill or documented action</li><li><span class="line-key dashed"></span> Reference or related text, not proof it moved</li></ul></details>
     <div class="chart-scroll" id="scroll" tabindex="0" role="region" aria-label="Scrollable timeline, May to December 2026"><div id="chart" class="chart"></div></div>
-    <p class="chart-caption">Equal horizontal distances mean equal time. The right-hand dependency area is outside the date scale; the dotted forecast bars below it show estimated windows, not scheduled votes.</p>
+    <p class="chart-caption">Equal horizontal distances mean equal time. Dotted bars show rough estimates. The two steps without dates show what has to happen next, not when it will happen.</p>
   </section>
-  <section id="inspector" class="inspector" aria-label="Selected evidence" tabindex="-1"></section>
-  <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, public agreement text came out Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
+  <section class="inspector" aria-label="Selected evidence"><div class="inspect-nav"><button type="button" class="back-button" data-back="1">← Back</button><nav class="breadcrumbs" id="inspect-crumbs" aria-label="Evidence breadcrumb"></nav></div><div id="inspector" tabindex="-1"></div></section>
+  <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
   <details class="records"><summary>Read all events as a list</summary><ol id="records"></ol></details>
-  <p class="fine">Public acts only. Sources are official. Dotted predictions and planned checks are not legislative outcomes.</p>
+  <p class="fine">Public acts only. Primary records and reporting are linked. Dotted predictions and planned checks are not legislative outcomes.</p>
   <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
 </main>
 <script id="evidence" type="application/json">@@DATA@@</script>

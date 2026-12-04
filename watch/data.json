@@ -27,7 +27,7 @@
     ],
     [
       "watch",
-      "Our monitoring plan",
+      "Our reading plan",
       "Not Congress’s schedule",
       704
     ],
@@ -39,8 +39,8 @@
     ],
     [
       "forecast",
-      "Flock forecast",
-      "Estimates, not scheduled votes",
+      "What could happen next",
+      "Estimated dates and steps to watch",
       1115
     ]
   ],
@@ -50,8 +50,8 @@
       "definition": "National Defense Authorization Act: the annual bill that sets U.S. defense policy and authorizes programs. An authorization is not itself a spending bill."
     },
     "compromise": {
-      "name": "Compromise text",
-      "definition": "One version of the bill that House and Senate negotiators agree to put forward. It is not yet law."
+      "name": "Agreed bill wording",
+      "definition": "The version House and Senate negotiators agree to put forward. They can publish it before either chamber votes; it can still change and is not law."
     },
     "sec219": {
       "name": "House §219",
@@ -74,9 +74,10 @@
       "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
     },
     "luna": {
-      "name": "Rep. Anna Paulina Luna",
+      "name": "Rep. Anna Paulina Luna (R–FL)",
       "definition": "The House Rules Committee identifies Luna as the named sponsor of amendments 319 and 320. Sponsorship identifies who put the amendments forward, not everyone who drafted them.",
-      "page": "luna.html"
+      "page": "luna.html",
+      "person": "luna"
     },
     "exec": {
       "name": "Executive agent",
@@ -98,8 +99,9 @@
       "url": "https://www.intelligence.senate.gov/"
     },
     "vanhollen": {
-      "name": "Sen. Chris Van Hollen and co-signers",
-      "definition": "Van Hollen and other senators signed a Nov. 10 request to leave three provisions out of the defense agreement. Signing the letter did not amend or remove anything.",
+      "name": "Sen. Chris Van Hollen (D–MD)",
+      "person": "vanhollen",
+      "definition": "Van Hollen led the Nov. 10 letter to congressional leaders. He signed it with 11 other senators. This letter requested a change but did not amend the bill.",
       "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
     },
     "stopgap": {
@@ -108,8 +110,54 @@
       "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
     },
     "vehicle": {
-      "name": "Legislative vehicle",
-      "definition": "A measure Congress uses to carry other legislation. Its existing name may be unrelated to the new text. A vote to begin considering it is not final passage of whatever eventually goes inside it.",
+      "name": "Bill used to carry new wording",
+      "definition": "Congress can add new wording to an existing bill and vote on the result under the existing bill number.",
+      "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+    },
+    "hr8800": {
+      "name": "H.R. 8800",
+      "definition": "The House version of the FY2027 defense authorization bill. The House passed it on July 22. H.R. is a House bill number, not a law number.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+    },
+    "s4784": {
+      "name": "S. 4784",
+      "definition": "The Senate Armed Services Committee’s FY2027 defense authorization bill. S. is a Senate bill number; a committee-reported version has not necessarily passed the full chamber.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+    },
+    "s4615": {
+      "name": "S. 4615",
+      "definition": "The separate Senate FY2027 intelligence authorization bill. Its Section 622 is a parallel place to track the intelligence-sharing policy.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+    },
+    "hr2913": {
+      "name": "H.R. 2913",
+      "definition": "The House bill the Senate floor log identifies as the vehicle for considering a temporary funding bill. Its bill number does not tell you what new provisions will be attached.",
+      "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+    },
+    "house": {
+      "name": "U.S. House of Representatives",
+      "definition": "One of the two chambers of Congress. The House Clerk publishes who voted on recorded House votes.",
+      "url": "https://clerk.house.gov/Votes"
+    },
+    "senate": {
+      "name": "U.S. Senate",
+      "definition": "The other chamber of Congress. The Senate publishes its schedule and recorded votes separately from the House.",
+      "url": "https://www.senate.gov/legislative/votes_new.htm"
+    },
+    "negotiators": {
+      "name": "House and Senate negotiators",
+      "definition": "Lawmakers who work out a shared version acceptable to both chambers. That version still needs approval from both the House and the Senate.",
+      "url": "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+    },
+    "sec106": {
+      "name": "Section 106",
+      "definition": "The part of the current temporary funding law that sets Dec. 11, 2026 as its latest expiration date. It is not a deadline for passing the defense bill.",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
+    },
+    "thune": {
+      "name": "Sen. John Thune (R–SD)",
+      "person": "thune",
+      "definition": "Thune filed a procedural motion on Dec. 3 to move toward consideration of the temporary funding vehicle. The motion was not final passage.",
       "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
     }
   },
@@ -133,7 +181,8 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
         ]
       ],
-      "authorEntity": "ssci"
+      "authorEntity": "ssci",
+      "means": "The Senate Intelligence Committee formally reported [[s4615|S. 4615]] and it was placed on the Senate calendar. It did not pass the full Senate at this step."
     },
     {
       "id": "senate-bill",
@@ -154,7 +203,8 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
         ]
       ],
-      "authorEntity": "sasc"
+      "authorEntity": "sasc",
+      "means": "The Senate Armed Services Committee formally reported [[s4784|S. 4784]] to the Senate. It did not pass the full Senate at this step."
     },
     {
       "id": "house-draft",
@@ -165,7 +215,7 @@
       "actor": "House Armed Services Committee",
       "authorship": "Unknown for individual lines",
       "terms": [],
-      "fact": "The House Armed Services Committee reported its version of H.R. 8800, the [[ndaa]].",
+      "fact": "The House Armed Services Committee reported its version of [[hr8800|H.R. 8800]], the [[ndaa]].",
       "why": "This is the earlier House draft to compare with the July version.",
       "sources": [
         [
@@ -173,7 +223,8 @@
           "https://www.govinfo.gov/app/details/BILLS-119hr8800rh"
         ]
       ],
-      "authorEntity": "hasc"
+      "authorEntity": "hasc",
+      "means": "The House Armed Services Committee reported [[hr8800|H.R. 8800]] with an amendment and sent it forward for floor consideration."
     },
     {
       "id": "luna-edits",
@@ -182,7 +233,7 @@
       "offset": 84,
       "status": "Edits incorporated by House",
       "title": "Luna’s two amendments",
-      "actor": "Rep. Anna Paulina Luna",
+      "actor": "Rep. Anna Paulina Luna (R–FL)",
       "authorEntity": "luna",
       "authorship": "Named sponsor; private drafting unknown",
       "terms": [
@@ -201,6 +252,15 @@
           "Read the House-passed text",
           "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
         ]
+      ],
+      "means": "[[luna]] offered two numbered amendments. The House-passed wording reflects both changes; that does not show a separate roll-call vote on either amendment.",
+      "people": [
+        {
+          "label": "Amendment sponsor",
+          "ids": [
+            "luna"
+          ]
+        }
       ]
     },
     {
@@ -214,27 +274,29 @@
       "terms": [
         "sec219"
       ],
-      "fact": "The House passed H.R. 8800, including [[sec219]], 216–212. This was a vote on the bill, not a standalone vote on that section.",
+      "fact": "The House passed [[hr8800|H.R. 8800]], including [[sec219]], 216–212. This was a vote on the bill, not a standalone vote on that section.",
       "why": "A House vote tells us what cleared that chamber. It does not tell us what will survive in a final agreement.",
       "sources": [
         [
-          "See who voted how",
+          "See every representative’s recorded vote, party and state",
           "https://clerk.house.gov/Votes/2026278"
         ],
         [
           "Read the House-passed text",
           "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
         ]
-      ]
+      ],
+      "authorEntity": "house",
+      "means": "The full House approved the whole bill by recorded roll call 278, 216–212. The record lists how every participating representative voted. There was no separate final vote on [[sec219|§219]]."
     },
     {
       "id": "removal-letter",
       "lane": "letter",
       "date": "2026-11-10",
-      "status": "Removal requested",
-      "title": "Senators ask to drop three provisions",
-      "actor": "Sen. Chris Van Hollen and co-signers",
-      "authorship": "Signers documented; draft authors unknown",
+      "status": "Written request sent",
+      "title": "12 senators sign letter seeking removal of three provisions",
+      "actor": "12 senators signed and sent the letter",
+      "authorship": "All signers documented; who drafted the letter is unknown.",
       "terms": [
         "sec219",
         "sec1217",
@@ -244,11 +306,51 @@
       "why": "The letter gives us a specific request to check against the next public text.",
       "sources": [
         [
-          "Read the signed letter",
+          "Read the signatures",
+          "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=3"
+        ],
+        [
+          "Read the letter and recipients",
           "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+        ],
+        [
+          "Official release listing all signers and recipients",
+          "https://www.vanhollen.senate.gov/news/press-releases/van-hollen-leads-push-for-senate-house-leadership-to-strip-provisions-in-ndaa-that-mandate-us-israel-defense-intelligence-cooperation"
         ]
       ],
-      "authorEntity": "vanhollen"
+      "means": "Twelve senators signed a letter dated Nov. 10 and sent it to eight congressional leaders. This was a written request, not an amendment, roll call, or decision to remove anything.",
+      "people": [
+        {
+          "label": "All 12 signers",
+          "ids": [
+            "vanhollen",
+            "warren",
+            "welch",
+            "markey",
+            "merkley",
+            "sanders",
+            "schatz",
+            "murray",
+            "smith-tina",
+            "wyden",
+            "kim",
+            "duckworth"
+          ]
+        },
+        {
+          "label": "All 8 recipients (not signers)",
+          "ids": [
+            "thune",
+            "schumer",
+            "johnson",
+            "jeffries",
+            "wicker",
+            "reed",
+            "rogers",
+            "smith-adam"
+          ]
+        }
+      ]
     },
     {
       "id": "review-window",
@@ -256,7 +358,7 @@
       "start": "2026-12-07",
       "end": "2026-12-11",
       "status": "Our planned check",
-      "title": "Check new text and vote notices",
+      "title": "Our plan: check for new wording and vote dates",
       "actor": "Flock Congress",
       "authorship": "No congressional action implied",
       "terms": [
@@ -273,7 +375,8 @@
           "House Armed Services bill hub",
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ]
-      ]
+      ],
+      "means": "Our editorial plan is to check published committee text and floor notices. This is not a congressional timeline."
     },
     {
       "id": "read-technology",
@@ -283,7 +386,7 @@
       "parent": "review-window",
       "offset": 72,
       "status": "Our planned check",
-      "title": "↳ Compare defense technology",
+      "title": "↳ Check changes to U.S.–Israel military technology rules",
       "actor": "Flock Congress",
       "authorship": "No congressional action implied",
       "terms": [
@@ -297,7 +400,8 @@
           "Check the defense bill hub",
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ]
-      ]
+      ],
+      "means": "Our planned check compares published text line by line for differences in who runs the programs, what they can do, and what they report."
     },
     {
       "id": "read-intel",
@@ -307,7 +411,7 @@
       "parent": "review-window",
       "offset": 144,
       "status": "Our planned check",
-      "title": "↳ Compare intelligence sharing",
+      "title": "↳ Check changes to U.S.–Israel intelligence sharing",
       "actor": "Flock Congress",
       "authorship": "No congressional action implied",
       "terms": [
@@ -321,23 +425,24 @@
           "Check the standalone intelligence bill",
           "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
         ]
-      ]
+      ],
+      "means": "Our planned check compares the language in the defense and standalone intelligence bills separately."
     },
     {
       "id": "senate-procedure",
       "lane": "signals",
       "date": "2026-12-07",
       "scheduled": true,
-      "status": "Scheduled procedural vote • 5:30 p.m. ET voting block",
-      "title": "Senate: take up funding vehicle?",
+      "status": "Scheduled • 5:30 p.m. Eastern voting block",
+      "title": "Senate votes on whether to take up a funding bill",
       "actor": "U.S. Senate",
       "authorship": "Does not establish who drafted future text",
       "terms": [
         "vehicle",
         "stopgap"
       ],
-      "fact": "The Senate floor log lists a vote on taking up H.R. 2913 in the Dec. 7 voting block beginning at 5:30 p.m. Eastern. The existing bill is a [[vehicle]] for a [[stopgap]]. This is not a vote on the final NDAA or proof it will be attached.",
-      "why": "This is the first concrete procedural checkpoint. Watch for the exact text filed onto the bill and for any change in the floor schedule.",
+      "fact": "On Dec. 7 the Senate is scheduled to vote on whether to move toward debating [[hr2913|H.R. 2913]], an existing bill that could carry a [[stopgap|temporary funding extension]]. It is not a vote to pass the funding extension or the [[ndaa|defense bill]].",
+      "why": "Watch for what Congress actually adds to the bill. The Dec. 7 vote does not tell us what words will be in it.",
       "sources": [
         [
           "Read the Senate floor log",
@@ -347,6 +452,16 @@
           "Read the Dec. 3 reporting",
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ]
+      ],
+      "authorEntity": "senate",
+      "means": "On Dec. 3, [[thune]] filed a motion to limit debate on whether to take up the bill. The Senate floor schedule lists the vote in the Dec. 7 voting block.",
+      "people": [
+        {
+          "label": "Filed the procedural motion",
+          "ids": [
+            "thune"
+          ]
+        }
       ]
     },
     {
@@ -358,25 +473,26 @@
       "status": "Statutory funding deadline",
       "title": "Temporary funding expires",
       "actor": "Congress and the president enacted the current funding law",
-      "authorship": "Published law, Section 106",
+      "authorship": "Published law, [[sec106|Section 106]]",
       "terms": [
         "stopgap"
       ],
-      "fact": "Dec. 11 is the expiration date for the current [[stopgap]] under Section 106. It is not an NDAA deadline or a standalone vote date.",
-      "why": "If leaders combine defense authorization with the funding deal, this date creates pressure for votes that week. If they split the bills, the NDAA can move later.",
+      "fact": "Dec. 11 is the expiration date for the current [[stopgap]] under [[sec106|Section 106]]. It is not an [[ndaa|NDAA]] deadline or a standalone vote date.",
+      "why": "If leaders combine defense authorization with the funding deal, this date creates pressure for votes that week. If they split the bills, the [[ndaa|NDAA]] can move later.",
       "sources": [
         [
           "Read Section 106",
           "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
         ]
-      ]
+      ],
+      "means": "[[sec106|Section 106]] of the temporary spending law sets this expiration date. Congress can pass a new funding bill to avoid a lapse."
     }
   ],
   "next": [
     {
       "id": "next-text",
       "status": "Forecast only • no official date",
-      "title": "Public agreement text",
+      "title": "Negotiators release the wording they agreed on",
       "actor": "House and Senate negotiators",
       "authorship": "Unknown until there’s a public record",
       "terms": [
@@ -385,19 +501,19 @@
         "sec1217",
         "sec618"
       ],
-      "fact": "Dec. 5–9 is our estimate for publication of the [[compromise]]. Thune said a combined bill would need text over the weekend to move before Dec. 11. The floor log confirms a procedural step, not an agreement. The past four defense agreements became public Dec. 6–7, but negotiators can miss that pattern.",
-      "why": "Compare wording and classify each provision: kept, narrowed, removed, or moved. Do not infer a transfer from a matching number.",
+      "fact": "We estimate Dec. 5–9 for the public release of the [[compromise|wording House and Senate negotiators agreed on]]. [[thune]] said the wording would need to be ready over the weekend to pass a combined bill before Dec. 11. In the past four years, negotiators released the agreed defense-bill wording on Dec. 6 or 7.",
+      "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. Negotiators may agree on wording before votes begin; that does not lock it down as law.",
       "sources": [
         [
           "Check the bill hub",
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ],
         [
-          "Dec. 3 reporting on possible bundle",
+          "Dec. 3 reporting on combining the bills",
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate procedure",
+          "Dec. 7 Senate vote on taking up the bill",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
       ],
@@ -408,30 +524,32 @@
         "caption": "Dec. 5–9",
         "recheck": "Start watching on Dec. 5. If no text appears by Dec. 9, widen the release window and stop treating a combined bill by Dec. 11 as the leading path."
       },
-      "forecastLabel": "Agreement text"
+      "forecastLabel": "Negotiators release the wording they agreed on",
+      "authorEntity": "negotiators",
+      "means": "Look for the full bill wording released by the negotiators, not just a statement that leaders reached a deal."
     },
     {
       "id": "next-house",
       "status": "Forecast only • no official date",
-      "title": "House vote on the agreement",
+      "title": "House votes on whether to pass the bill",
       "actor": "U.S. House of Representatives",
-      "authorship": "Vote not yet on the record at baseline",
+      "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
         "compromise"
       ],
-      "fact": "Dec. 9–11 is a low-confidence estimate for final House passage only if defense authorization is included in the funding deal. The posted House floor list did not yet show the agreement when checked. No vote is confirmed.",
-      "why": "A roll call lets us show what members voted on and how they voted.",
+      "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 14–17. No final vote is scheduled.",
+      "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
           "Check House floor documents",
           "https://docs.house.gov/floor/"
         ],
         [
-          "Dec. 3 reporting on possible bundle",
+          "Dec. 3 reporting on combining the bills",
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate procedure",
+          "Dec. 7 Senate vote on taking up the bill",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ],
         [
@@ -442,45 +560,95 @@
       "forecast": {
         "start": "2026-12-09",
         "end": "2026-12-11",
-        "confidence": "Low confidence; if bundled",
-        "caption": "Dec. 9–11 if bundled",
-        "recheck": "If the bills split or text arrives late, Dec. 14–17 is the next House watch window, not a promise."
+        "confidence": "Low confidence",
+        "caption": "Dec. 9–11",
+        "recheck": "If the bills split or text arrives late, Dec. 14–17 is the next House watch window, not a promise.",
+        "fallback": "Dec. 14–17",
+        "condition": "If Congress combines the defense and funding bills",
+        "fallbackStart": "2026-12-14",
+        "fallbackEnd": "2026-12-17"
       },
-      "forecastLabel": "House passage vote"
+      "forecastLabel": "House vote to pass the bill",
+      "authorEntity": "house",
+      "means": "Look for the official House schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it."
     },
     {
       "id": "next-senate",
       "status": "Forecast only • no official date",
-      "title": "Senate vote on the agreement",
+      "title": "Senate votes on whether to pass the bill",
       "actor": "U.S. Senate",
-      "authorship": "Vote not yet on the record at baseline",
+      "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
         "compromise"
       ],
-      "fact": "Dec. 9–11 is a low-confidence estimate for final Senate passage only if the combined bill holds together. The Dec. 7 procedural vote on H.R. 2913 is separate. No final vote is confirmed.",
-      "why": "Both chambers must agree to the same text before it can be sent to the president.",
+      "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 15–18. No final vote is scheduled.",
+      "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
           "Check Senate floor activity",
           "https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm"
         ],
         [
-          "Dec. 3 reporting on possible bundle",
+          "Dec. 3 reporting on combining the bills",
           "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
         ],
         [
-          "Dec. 7 Senate procedure",
+          "Dec. 7 Senate vote on taking up the bill",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
       ],
       "forecast": {
         "start": "2026-12-09",
         "end": "2026-12-11",
-        "confidence": "Low confidence; if bundled",
-        "caption": "Dec. 9–11 if bundled",
-        "recheck": "If the bills split or text arrives late, Dec. 15–18 is the next Senate watch window. No chamber order is assumed."
+        "confidence": "Low confidence",
+        "caption": "Dec. 9–11",
+        "recheck": "If the bills split or text arrives late, Dec. 15–18 is the next Senate watch window. No chamber order is assumed.",
+        "fallback": "Dec. 15–18",
+        "condition": "If Congress combines the defense and funding bills",
+        "fallbackStart": "2026-12-15",
+        "fallbackEnd": "2026-12-18"
       },
-      "forecastLabel": "Senate passage vote"
+      "forecastLabel": "Senate vote to pass the bill",
+      "authorEntity": "senate",
+      "means": "Look for the official Senate schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it."
+    },
+    {
+      "id": "next-both",
+      "status": "What comes next • no official date",
+      "title": "Both chambers pass identical wording",
+      "actor": "U.S. House and Senate",
+      "authorship": "No final votes yet",
+      "terms": [],
+      "fact": "Both chambers must pass the same bill with the same wording before it can go to the president. Either chamber can vote first.",
+      "why": "If one chamber changes the bill, the other must approve the revised wording. Passing two different versions does not send either one to the president.",
+      "means": "Check both official vote records and compare the final documents. Then check for the official notice that the bill was sent to the president.",
+      "sources": [
+        [
+          "House Legislative Counsel: both chambers must pass the same bill",
+          "https://legcounsel.house.gov/before-drafting/understanding-legislative-process"
+        ]
+      ]
+    },
+    {
+      "id": "next-president",
+      "status": "What comes next • no official date",
+      "title": "President: sign, veto, or take no action",
+      "actor": "President of the United States",
+      "authorship": "No presidential action yet",
+      "terms": [],
+      "fact": "After the bill is delivered, the president has ten days, not counting Sundays, to sign or veto it. Signing makes it law.",
+      "why": "If the president does nothing, the bill normally becomes law after those ten days. If Congress adjourns in a way that prevents the bill from being returned, it does not become law. Congress can also override a regular veto by a two-thirds vote in each chamber.",
+      "means": "Check the official bill history for when Congress sent it to the president, then check for a signature, veto, or expiration of the constitutional window.",
+      "sources": [
+        [
+          "House guide: what the president can do",
+          "https://www.house.gov/the-house-explained/the-legislative-process/to-the-president"
+        ],
+        [
+          "U.S. Constitution, Article I, Section 7",
+          "https://constitution.congress.gov/static/files/Literal_Print_of_Constitution_MCT_1.9.26.pdf#page=4"
+        ]
+      ]
     }
   ],
   "edges": [
@@ -502,14 +670,14 @@
       "senate-bill",
       "removal-letter",
       "reference",
-      "The Nov. 10 letter asks leaders to exclude Senate §1217.",
+      "The Nov. 10 letter asks leaders to exclude Senate [[sec1217|§1217]].",
       "Letter cites §1217"
     ],
     [
       "house-passed",
       "removal-letter",
       "reference",
-      "The Nov. 10 letter asks leaders to exclude House §219.",
+      "The Nov. 10 letter asks leaders to exclude House [[sec219|§219]].",
       "Letter cites §219"
     ],
     [
@@ -523,7 +691,7 @@
       "intel-bill",
       "removal-letter",
       "related",
-      "The standalone §622 and the letter’s proposed §618 concern related intelligence-sharing language. The letter’s request is about §618, not §622.",
+      "The standalone [[sec622|§622]] and the letter’s proposed [[sec618|§618]] concern related intelligence-sharing language. The letter’s request is about [[sec618|§618]], not [[sec622|§622]].",
       "Related intel language"
     ],
     [
@@ -537,14 +705,14 @@
       "next-text",
       "next-house",
       "watch",
-      "Watch for a House vote on the agreement after text is available.",
+      "Watch for the House vote on whether to pass the bill once the proposed wording is public.",
       "Possible House vote"
     ],
     [
       "next-text",
       "next-senate",
       "watch",
-      "Watch for a separate Senate vote on the agreement.",
+      "Watch for the Senate’s own vote on whether to pass the bill; either chamber may vote first.",
       "Possible Senate vote"
     ],
     [
@@ -558,8 +726,29 @@
       "funding-cliff",
       "next-house",
       "watch",
-      "Dec. 11 informs the bundled scenario only. The date does not bind the defense bill if it moves separately.",
-      "Only if bundled"
+      "Dec. 11 matters for the defense bill only if Congress puts it in the same bill that extends government funding.",
+      "If the bills are combined"
+    ],
+    [
+      "next-house",
+      "next-both",
+      "watch",
+      "The House must pass the same bill with the same wording as the Senate.",
+      "House approval required"
+    ],
+    [
+      "next-senate",
+      "next-both",
+      "watch",
+      "The Senate must pass the same bill with the same wording as the House.",
+      "Senate approval required"
+    ],
+    [
+      "next-both",
+      "next-president",
+      "watch",
+      "Only after both chambers approve the same bill can Congress send it to the president.",
+      "Then sent to the president"
     ]
   ],
   "comparables": [
@@ -591,5 +780,202 @@
       "senate": "Dec. 17, 2025",
       "source": "https://www.nationalguard.mil/Portals/31/Documents/PersonalStaff/LegislativeLiaison/FY26/FY26%20NDAA%20Summary.pdf?ver=NCKriQ2G9tBO4sFalUTqVg%3D%3D#page=1"
     }
-  ]
+  ],
+  "people": {
+    "vanhollen": {
+      "name": "Chris Van Hollen",
+      "title": "Sen.",
+      "party": "D",
+      "state": "MD",
+      "phone": "202-224-4654",
+      "site": "https://www.vanhollen.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "warren": {
+      "name": "Elizabeth Warren",
+      "title": "Sen.",
+      "party": "D",
+      "state": "MA",
+      "phone": "202-224-4543",
+      "site": "https://www.warren.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "welch": {
+      "name": "Peter Welch",
+      "title": "Sen.",
+      "party": "D",
+      "state": "VT",
+      "phone": "202-224-4242",
+      "site": "https://www.welch.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "markey": {
+      "name": "Ed Markey",
+      "title": "Sen.",
+      "party": "D",
+      "state": "MA",
+      "phone": "202-224-2742",
+      "site": "https://www.markey.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "merkley": {
+      "name": "Jeff Merkley",
+      "title": "Sen.",
+      "party": "D",
+      "state": "OR",
+      "phone": "202-224-3753",
+      "site": "https://www.merkley.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "sanders": {
+      "name": "Bernie Sanders",
+      "title": "Sen.",
+      "party": "I",
+      "state": "VT",
+      "phone": "202-224-5141",
+      "site": "https://www.sanders.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "schatz": {
+      "name": "Brian Schatz",
+      "title": "Sen.",
+      "party": "D",
+      "state": "HI",
+      "phone": "202-224-3934",
+      "site": "https://www.schatz.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "murray": {
+      "name": "Patty Murray",
+      "title": "Sen.",
+      "party": "D",
+      "state": "WA",
+      "phone": "202-224-2621",
+      "site": "https://www.murray.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "smith-tina": {
+      "name": "Tina Smith",
+      "title": "Sen.",
+      "party": "D",
+      "state": "MN",
+      "phone": "202-224-5641",
+      "site": "https://www.smith.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "wyden": {
+      "name": "Ron Wyden",
+      "title": "Sen.",
+      "party": "D",
+      "state": "OR",
+      "phone": "202-224-5244",
+      "site": "https://www.wyden.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "kim": {
+      "name": "Andy Kim",
+      "title": "Sen.",
+      "party": "D",
+      "state": "NJ",
+      "phone": "202-224-4744",
+      "site": "https://www.kim.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "duckworth": {
+      "name": "Tammy Duckworth",
+      "title": "Sen.",
+      "party": "D",
+      "state": "IL",
+      "phone": "202-224-2854",
+      "site": "https://www.duckworth.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "thune": {
+      "name": "John Thune",
+      "title": "Sen.",
+      "party": "R",
+      "state": "SD",
+      "phone": "202-224-2321",
+      "site": "https://www.thune.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "schumer": {
+      "name": "Chuck Schumer",
+      "title": "Sen.",
+      "party": "D",
+      "state": "NY",
+      "phone": "202-224-6542",
+      "site": "https://www.schumer.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "wicker": {
+      "name": "Roger Wicker",
+      "title": "Sen.",
+      "party": "R",
+      "state": "MS",
+      "phone": "202-224-6253",
+      "site": "https://www.wicker.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "reed": {
+      "name": "Jack Reed",
+      "title": "Sen.",
+      "party": "D",
+      "state": "RI",
+      "phone": "202-224-4642",
+      "site": "https://www.reed.senate.gov/",
+      "contactSource": "https://www.senate.gov/senators/"
+    },
+    "johnson": {
+      "name": "Mike Johnson",
+      "title": "Rep.",
+      "party": "R",
+      "state": "LA",
+      "district": "04",
+      "phone": "202-225-2777",
+      "site": "https://mikejohnson.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/J000299"
+    },
+    "jeffries": {
+      "name": "Hakeem Jeffries",
+      "title": "Rep.",
+      "party": "D",
+      "state": "NY",
+      "district": "08",
+      "phone": "202-225-5936",
+      "site": "https://jeffries.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/J000294"
+    },
+    "rogers": {
+      "name": "Mike Rogers",
+      "title": "Rep.",
+      "party": "R",
+      "state": "AL",
+      "district": "03",
+      "phone": "202-225-3261",
+      "site": "https://mikerogers.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/R000575"
+    },
+    "smith-adam": {
+      "name": "Adam Smith",
+      "title": "Rep.",
+      "party": "D",
+      "state": "WA",
+      "district": "09",
+      "phone": "202-225-8901",
+      "site": "https://adamsmith.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/S000510"
+    },
+    "luna": {
+      "name": "Anna Paulina Luna",
+      "title": "Rep.",
+      "party": "R",
+      "state": "FL",
+      "district": "13",
+      "phone": "202-225-5961",
+      "site": "https://luna.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/L000596",
+      "profile": "luna.html"
+    }
+  }
 }

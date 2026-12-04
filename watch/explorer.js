@@ -5,7 +5,8 @@
   const byId=new Map(all.map(e=>[e.id,e]));
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
-  const x0=205,x1=2165,chartWidth=x1+805,endY=1400;
+  const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
+  const x0=205,x1=2165,chartWidth=x1+95,endY=1555;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -13,7 +14,9 @@
   const placed=(a,left,top)=>{a.style.left=left+'px';a.style.top=top+'px';chart.append(a);return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
   const link=(label,href)=>{const a=el('a',label);a.href=href;return a;};
-  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?e.forecast.caption:'Date unknown';
+  const personLabel=id=>{const p=data.people[id];return p.title+' '+p.name+' ('+p.party+'–'+p.state+')';};
+  function addContact(parent,p){const box=el('div',null,'office-links');box.append(link('D.C. '+p.phone,'tel:+1'+p.phone.replace(/\D/g,'')),link('Official office website ↗',p.site),link('Verify contact ↗',p.contactSource));parent.append(box);}
+  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const points=new Map();
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -27,9 +30,8 @@
   ['05','06','07','08','09','10','11','12'].forEach(m=>{
     const date='2026-'+m+'-01';placed(el('div',new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',timeZone:'UTC'}),'tick'),x(date),8);
   });
-  placed(el('div','DATE UNKNOWN','undated'),x1,0);
-  const line=placed(el('div','Baseline','today'),x(data.asOf),43);
-  line.title='Reviewed through December 3, 2026';
+  const line=placed(el('div','Last checked: '+pretty(data.asOf),'today'),x(data.asOf),43);
+  line.title='Records reviewed through '+pretty(data.asOf);
   for(const [index,[id,name,sub,y]] of data.lanes.entries()){
     const lane=placed(el('div',null,'lane'),0,y-49);
     lane.style.height=((data.lanes[index+1]?.[3]??(endY+49))-y)+'px';
@@ -47,51 +49,55 @@
       }
       const nameBtn=btn('', 'event',e.id,'node-label'+(activity?' activity-label':'')+(e.parent?' child-label':''));
       nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
-      if(!activity)nameBtn.append(el('small',e.authorEntity==='luna'?'Luna sponsored · drafting unknown':e.id==='removal-letter'?'Signers known · drafting unknown':'Line authorship unknown','auth-tag'));
+      if(!activity)nameBtn.append(el('small',e.authorEntity==='luna'?'Luna (R–FL) sponsored · drafting unknown':e.id==='removal-letter'?'12 signed · drafting unknown':'Line authorship unknown','auth-tag'));
       const left=activity||e.scheduled?px-308:px+15;
       if(e.scheduled)nameBtn.classList.add('activity-label');
       placed(nameBtn,left,py-22);
     }
   }
   const forecastY=data.lanes.find(a=>a[0]==='forecast')[3];
+  const rough=caption=>caption+' (rough estimate)';
+  const dateLabel=f=>rough(f.caption);
+  const futureIds=new Set(data.next.map(e=>e.id));
   for(const [i,e] of data.next.entries()){
-    if(!e.forecast)continue;
-    const f=e.forecast, px=x(f.start),py=forecastY+i*78;
-    const bar=placed(btn('', 'event',e.id,'forecast-bar dotted'),px,py-8);
-    bar.style.width=(x(f.end)-px+8)+'px';bar.setAttribute('aria-label',e.forecastLabel+' · '+f.caption+' · '+f.confidence);
+    const f=e.forecast, px=f?x(f.start):x('2026-12-22'),py=forecastY+i*88;
+    points.set(e.id,[px,py]);
+    const glyph=placed(btn('', 'event',e.id,'milestone planned-milestone'),px-7,py-7);
+    glyph.setAttribute('aria-label',e.title+' · '+(f?dateLabel(f):'No date'));
+    if(f){
+      const addWindow=(start,end,caption,offset,cls='')=>{
+        const left=x(start),bar=placed(btn('', 'event',e.id,'forecast-bar dotted '+cls),left,py+offset);
+        bar.style.width=(x(end)-left+8)+'px';
+        bar.setAttribute('aria-label',e.title+' · '+caption);
+      };
+      addWindow(f.start,f.end,dateLabel(f),12);
+      if(f.fallbackStart)addWindow(f.fallbackStart,f.fallbackEnd,rough(f.fallback)+' if the defense bill moves on its own',12,'later-window');
+    }
     const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
-    label.append(el('span',e.forecastLabel),el('small',f.caption+' · '+f.confidence));
-    placed(label,px-308,py-19);
-  }
-  const rail=placed(el('div',null,'rail'),x1+26,78);
-  rail.append(el('small','DEPENDENCIES ONLY · NO DATES OR CHAMBER ORDER'));
-  const flow=el('div',null,'future-flow');rail.append(flow);
-  const cards=new Map();
-  for(const e of data.next){
-    const b=btn(e.title,'event',e.id,'future');
-    b.classList.add(e.id==='next-text'?'future-start':e.id==='next-house'?'future-house':'future-senate');
-    b.prepend(el('span',null,'symbol diamond dotted'));if(e.forecast){const label=el('span',e.title);label.append(el('small',e.forecast.caption));b.lastChild.remove();b.append(label);}flow.append(b);cards.set(e.id,b);
-  }
-  const routeBounds=chart.getBoundingClientRect();
-  function cardPort(id, side){
-    const r=cards.get(id).getBoundingClientRect();
-    return [(side==='out'?r.right:r.left)-routeBounds.left, (r.top+r.bottom)/2-routeBounds.top];
+    label.append(el('span',e.forecastLabel??e.title),el('small',f?dateLabel(f)+(f.condition?' if the bills are combined':''):i===3?'After both votes · no date':'After Congress sends the bill · no date'));
+    if(f?.fallback)label.append(el('small',rough(f.fallback)+' if the defense bill moves on its own'));
+    placed(label,px-308,py-26);
   }
   const routePaths=[];
   for(const [i,[from,to,type,name,short]] of data.edges.entries()){
-    const fromFuture=cards.has(from),toFuture=cards.has(to);
-    const [ax,ay]=fromFuture?cardPort(from,'out'):points.get(from);
-    const [bx,by]=toFuture?cardPort(to,'in'):points.get(to);
+    const fromFuture=futureIds.has(from),toFuture=futureIds.has(to);
+    const [ax,ay]=points.get(from),[bx,by]=points.get(to);
     const dx=bx-ax, sign=dx>=0?1:-1, pad=from==='luna-edits'?0:6;
     let route;
-    if(fromFuture){
-      const entry=ax+4,trunk=(ax+bx)/2-29, approach=bx-7;
-      const turn=by>ay?1:-1;
-      route='M'+entry+' '+ay+' H'+(trunk-12)+' Q'+trunk+' '+ay+' '+trunk+' '+(ay+turn*12)
-       +' V'+(by-turn*12)+' Q'+trunk+' '+by+' '+(trunk+12)+' '+by+' H'+approach;
+    if(to==='removal-letter'){
+      // Each reference has its own corridor and its own port on the letter milestone.
+      const lanes={'intel-bill':[480,6,1460],'senate-bill':[506,0,1270],'house-passed':[533,-6,1111]};
+      const [laneY,port,depart]=lanes[from],trunk=bx+port,end=by-(port?8:12);
+      route='M'+(ax+8)+' '+ay+' H'+depart+' Q'+(depart+14)+' '+ay+' '+(depart+29)+' '+(ay+20)
+        +' L'+(depart+52)+' '+(laneY-10)+' Q'+(depart+62)+' '+laneY+' '+(depart+78)+' '+laneY
+        +' H'+(trunk-10)+' Q'+trunk+' '+laneY+' '+trunk+' '+(laneY+10)+' V'+end;
     }else if(toFuture){
-      const railEntry=bx-18;
-      route='M'+(ax+9)+' '+ay+' C'+(ax+dx*.58)+' '+ay+' '+(railEntry-95)+' '+by+' '+railEntry+' '+by+' H'+(bx-7);
+      // Separate vertical tracks to the right of the date markers; enter each diamond from the right.
+      const turn=by>ay?1:-1, track=x1+14+(i%7)*10;
+      const offset=to==='next-both'?(from==='next-house'?-4:4):to==='next-house'?(fromFuture?-4:4):0;
+      const dest=by+offset, source=ay+(from==='next-text'?(to==='next-house'?-4:4):0);
+      route='M'+(ax+9)+' '+source+' H'+(track-9)+' Q'+track+' '+source+' '+track+' '+(source+turn*9)
+       +' V'+(dest-turn*9)+' Q'+track+' '+dest+' '+(track-9)+' '+dest+' H'+(bx+10);
     }else if(Math.abs(ay-by)<1){
       route='M'+ax+' '+ay+' Q'+((ax+bx)/2)+' '+(ay+72)+' '+(bx-7)+' '+by;
     }else{
@@ -100,7 +106,7 @@
     const attrs={d:route,class:'edge '+type};
     if(type!=='related') attrs['marker-end']='url(#arr-'+type+')';
     const p=svgEl('path',attrs);
-    const tip=svgEl('title',{});tip.textContent=name;p.append(tip);svg.append(p);
+    const tip=svgEl('title',{});tip.textContent=stripMarkup(name);p.append(tip);svg.append(p);
     routePaths.push({index:i,path:p,short,type,from,to,name});
   }
   // Keep the date positions fixed; move only edge captions into observed free space.
@@ -109,20 +115,14 @@
     const b=n.getBoundingClientRect();
     return {left:b.left-bounds.left,top:b.top-bounds.top,right:b.right-bounds.left,bottom:b.bottom-bounds.top};
   }
-  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.forecast-bar,.future')]
+  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.forecast-bar')]
     .map(relativeRect);
   const hit=(a,b)=>!(a.right+7<=b.left||a.left-7>=b.right||a.bottom+6<=b.top||a.top-6>=b.bottom);
   for(const {index,path,short,type,from,to,name} of routePaths){
     const chip=placed(btn(short,'association',String(index),'edge-label '+type),-900,0);
-    chip.setAttribute('aria-label',short+': '+name);
+    chip.setAttribute('aria-label',short+': '+stripMarkup(name));
     const size=chip.getBoundingClientRect(),len=path.getTotalLength();
-    const futureEdge=cards.has(from);
     let spot=null;
-    if(futureEdge){
-      const [ax]=cardPort(from,'out'),[bx,by]=cardPort(to,'in');
-      const left=(ax+bx-size.width)/2-2,top=by-size.height-8;
-      spot={rect:{left,top,right:left+size.width,bottom:top+size.height},p:{x:left+size.width/2,y:by}};
-    }
     if(!spot)for(const shift of [0,-17,17,-33,33,-52,52,-76,76,-105,105,-135,135]){
       for(const t of [.52,.64,.38,.76,.25,.87,.14,.96,.07]){
         const p=path.getPointAtLength(len*t);
@@ -142,16 +142,15 @@
     if(!spot){chip.remove();continue;}
     const {rect,p}=spot;chip.style.left=rect.left+'px';chip.style.top=rect.top+'px';occupied.push(rect);
     const dx=p.x-(rect.left+rect.right)/2,dy=p.y-(rect.top+rect.bottom)/2;
-    if(!futureEdge&&Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
+    if(Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
   }
-  function association(index,focus=true){
+  function association(index){
     const row=data.edges[index];if(!row)return;
     const [from,to,type,name,short]=row;
-    inspector.replaceChildren(el('p','CONNECTION BETWEEN RECORDS','eyebrow'),el('h2',short),el('p',name));
+    inspector.replaceChildren(el('p','CONNECTION BETWEEN RECORDS','eyebrow'),el('h2',short),rich(el('p'),name));
     const list=el('ul');for(const id of [from,to]){
       const item=el('li');item.append(btn(byId.get(id).title,'event',id,'plain'));list.append(item);
     }inspector.append(el('h3','Inspect either record'),list);
-    if(focus){history.replaceState(null,'','#edge-'+index);inspector.focus();}
   }
   function rich(parent,txt){
     const re=/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g;
@@ -161,25 +160,103 @@
       parent.append(def?btn(m[2]||def.name,'entity',m[1],'term'):document.createTextNode(m[2]||m[1]));pos=re.lastIndex;}
     parent.append(document.createTextNode(txt.slice(pos)));return parent;
   }
-  function record(e,focus=false){
+  function record(e){
     if(!e)return;
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
-    if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',e.forecast.caption+' · '+e.forecast.confidence+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
+    if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
-      const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):el('strong',val));role.append(box);
-    }inspector.append(role,rich(el('p'),e.fact),el('h3','Why it matters'),rich(el('p'),e.why));
+      const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
+    }inspector.append(role,el('h3',futureIds.has(e.id)?'How to verify it':e.id==='senate-procedure'?'How the vote got scheduled':'How it happened'),rich(el('p'),e.means),rich(el('p'),e.fact));
+    for(const group of e.people??[]){
+      const list=el('ul',null,'person-list');
+      for(const id of group.ids){
+        const p=data.people[id],card=el('li',null,'person-card');
+        card.append(btn(personLabel(id),'person',id,'term'));addContact(card,p);list.append(card);
+      }
+      inspector.append(el('h3',group.label),list);
+    }
+    inspector.append(el('h3','Why it matters'),rich(el('p'),e.why));
     if(e.terms.length){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
     const connections=data.edges.filter(([a,b])=>a===e.id||b===e.id);
     if(connections.length){const list=el('ul');for(const [a,b,type,name] of connections){const item=el('li');
-      const other=byId.get(a===e.id?b:a);item.append(btn(other.title,'event',other.id,'plain'),document.createTextNode(' · '+name));list.append(item);}
+      const other=byId.get(a===e.id?b:a);item.append(btn(other.title,'event',other.id,'plain'),document.createTextNode(' · '));rich(item,name);list.append(item);}
       inspector.append(el('h3','Connections and what they mean'),list);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     inspector.append(el('h3','Check the record'),links);
     for(const b of chart.querySelectorAll('[data-event]')){b.setAttribute('aria-pressed',String(b.dataset.event===e.id));}
-    if(focus){history.replaceState(null,'','#'+e.id);inspector.focus();}
+  }
+  function showPerson(id){
+    const p=data.people[id];if(!p)return;
+    const party={D:'Democratic',R:'Republican',I:'Independent'}[p.party];
+    inspector.replaceChildren(el('p','PUBLIC OFFICE PROFILE','eyebrow'),el('h2',personLabel(id)),
+      el('p',party+' · '+p.state+(p.district?' · District '+p.district:'')),
+      el('h3','Official office contacts'));
+    addContact(inspector,p);
+    if(p.profile)inspector.append(link('Open full profile →',p.profile+'?from='+encodeURIComponent(path.at(-2)??timeline)));
+    const list=el('ul');
+    for(const e of all)for(const participation of e.people??[])if(participation.ids.includes(id)){
+      const li=el('li');li.append(btn(e.title,'event',e.id,'plain'),document.createTextNode(' · '+participation.label));
+      list.append(li);
+    }
+    if(list.childNodes.length)inspector.append(el('h3','Where they appear in the record'),list);
   }
   let origin=null;
+  const timeline='timeline', startHash=location.hash.slice(1);
+  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)]);
+  const routeName=id=>id===timeline?'Timeline':id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
+  const logged=history.state?.flockPath;
+  let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
+    validRoute(startHash)&&startHash!==timeline?[timeline,startHash]:[timeline];
+  let depth=Number(history.state?.flockDepth)||0;
+  function crumbs(nav,extra){
+    const list=el('ol');
+    path.forEach((id,i)=>{
+      const li=el('li');
+      if(i===path.length-1&&!extra){const label=el('span',routeName(id));label.setAttribute('aria-current','page');li.append(label);}
+      else{const a=link(routeName(id),routeURL(id));a.dataset.crumb=String(i);li.append(a);}
+      list.append(li);
+    });
+    if(extra){const li=el('li'),label=el('span',extra);label.setAttribute('aria-current','page');li.append(label);list.append(li);}
+    nav.replaceChildren(list);
+  }
+  function refreshNavigation(){
+    crumbs(document.getElementById('top-crumbs'));crumbs(document.getElementById('inspect-crumbs'));
+    const back=inspector.previousElementSibling.querySelector('[data-back]');
+    back.disabled=path.length===1;
+    back.title=path.length>1?'Back to '+routeName(path[path.length-2]):'You’re at the timeline';
+  }
+  function showRoute(focus=false){
+    const id=path[path.length-1];
+    if(id.startsWith('edge-')){
+      association(+id.slice(5));
+      chart.querySelectorAll('[data-event]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    }else if(id.startsWith('person-'))showPerson(id.slice(7));
+    else record(byId.get(id)||byId.get('next-text'));
+    refreshNavigation();
+    if(focus){
+      if(id===timeline){scroll.focus();scroll.scrollIntoView({block:'center'});}
+      else inspector.focus();
+    }
+  }
+  const save=(kind)=>history[kind]({flockPath:path,flockDepth:depth},'',routeURL(path[path.length-1]));
+  function navigate(id){
+    if(!validRoute(id))return;
+    if(id===path[path.length-1]){showRoute(true);return;}
+    path=[...path,id];depth++;save('pushState');showRoute(true);
+  }
+  function backTo(index){
+    if(index<0||index>=path.length-1)return;
+    const count=path.length-1-index;
+    if(depth>=count){history.go(-count);return;}
+    path=path.slice(0,index+1);depth=0;save('replaceState');showRoute(true);
+  }
+  addEventListener('popstate',ev=>{
+    const stack=ev.state?.flockPath;
+    if(!Array.isArray(stack)||!stack.length||!stack.every(validRoute))return;
+    path=stack;depth=Number(ev.state.flockDepth)||0;showRoute(true);
+  });
   function define(id,trigger){
     const d=data.terms[id];if(!d)return;
     origin=trigger;
@@ -189,25 +266,44 @@
       popup.addEventListener('close',()=>origin?.focus());
       document.body.append(popup);
     }
+    const breadcrumb=el('nav',null,'breadcrumbs');breadcrumb.setAttribute('aria-label','Definition breadcrumb');crumbs(breadcrumb,d.name);
     const h=el('h2',d.name);h.id='term-name';
-    const close=btn('Close','close','now');close.classList.add('close');
-    popup.replaceChildren(close,el('p','QUICK DEFINITION','eyebrow'),h,el('p',d.definition));
-    if(d.url||d.page)popup.append(link(d.page?'Open public profile →':'Read the official text ↗',d.page||d.url));
+    const close=btn('← Back','close','now');close.classList.add('close');
+    popup.replaceChildren(close,breadcrumb,el('p','QUICK DEFINITION','eyebrow'),h,el('p',d.definition));
+    const href = d.page ? d.page+'?from='+encodeURIComponent(path[path.length-1]) : d.url;
+    if(d.person&&data.people[d.person])addContact(popup,data.people[d.person]);
+    if(href)popup.append(link(d.page?'Open public profile →':'Open the source ↗',href));
     if(!popup.open)popup.showModal();
   }
+  const forecasts=document.getElementById('forecast-cards');
+  for(const e of data.next){
+    const f=e.forecast;if(!f)continue;
+    const card=btn('', 'event',e.id,'forecast-card');
+    card.append(el('small',e.forecastLabel),el('strong',dateLabel(f)));
+    if(f.condition)card.append(el('span',f.condition));
+    if(f.fallback)card.append(el('span',rough(f.fallback)+' if the defense bill moves on its own','fallback'));
+    forecasts.append(card);
+  }
   const comparison=document.getElementById('comparables-list');
-  for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Text '+item.text+' · House '+item.house+' · Senate '+item.senate));comparison.append(row);}
+  for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
   const records=document.getElementById('records');
-  for(const e of all){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+e.authorship));records.append(li);}
+  for(const e of all){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
   document.addEventListener('click',ev=>{
+    const crumb=ev.target.closest('[data-crumb]');
+    if(crumb){
+      if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;
+      ev.preventDefault();
+      const modal=crumb.closest('dialog');if(modal)modal.close();
+      backTo(+crumb.dataset.crumb);return;
+    }
     const b=ev.target.closest('button');if(!b)return;
-    if(b.dataset.event)record(byId.get(b.dataset.event),true);
-    if(b.dataset.association!==undefined)association(Number(b.dataset.association));
+    if(b.dataset.event)navigate(b.dataset.event);
+    if(b.dataset.person)navigate('person-'+b.dataset.person);
+    if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity)define(b.dataset.entity,b);
     if(b.dataset.close)b.closest('dialog').close();
+    if(b.dataset.back)backTo(path.length-2);
   });
   document.getElementById('jump').addEventListener('click',()=>{scroll.scrollLeft=scroll.clientWidth>700?scroll.scrollWidth:x('2026-12-01')-scroll.clientWidth*.38;scroll.focus();});
-  const hash=location.hash.slice(1);
-  if(/^edge-\d+$/.test(hash)&&data.edges[Number(hash.slice(5))])association(Number(hash.slice(5)),false);
-  else record(byId.get(hash)||byId.get('next-text'));
+  save('replaceState');showRoute();
 })();

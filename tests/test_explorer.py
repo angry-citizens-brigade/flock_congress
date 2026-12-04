@@ -24,7 +24,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertTrue(row["actor"] and row["authorship"])
             self.assertTrue(all(url.startswith("https://") for _, url in row["sources"]))
             self.assertLessEqual(set(row["terms"]), terms)
-            self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", row["fact"])), terms)
+            self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", " ".join(row[key] for key in ("fact", "why", "means", "authorship")))), terms)
             if "authorEntity" in row:
                 self.assertIn(row["authorEntity"], terms)
         for row in events.values():
@@ -45,14 +45,45 @@ class ExplorerTests(unittest.TestCase):
         for row in future.values():
             self.assertFalse({"date", "start", "end"}.intersection(row))
             self.assertIn("no official date", row["status"])
-            self.assertLess(date.fromisoformat(row["forecast"]["start"]), date.fromisoformat(row["forecast"]["end"]))
-            self.assertTrue(row["forecast"]["recheck"])
+            if "forecast" in row:
+                self.assertLess(date.fromisoformat(row["forecast"]["start"]), date.fromisoformat(row["forecast"]["end"]))
+                self.assertTrue(row["forecast"]["recheck"])
         for a, b, relation, explanation, label in self.data["edges"]:
             for node in (a, b):
                 self.assertIn(node, set(events) | set(future))
             self.assertIn(relation, {"version", "reference", "related", "watch"})
             self.assertTrue(explanation)
+            self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
+
+    def test_president_follows_both_chambers_without_an_invented_date(self):
+        edges = {(edge[0], edge[1]) for edge in self.data["edges"]}
+        for chamber in ("next-house", "next-senate"):
+            self.assertIn((chamber, "next-both"), edges)
+        self.assertIn(("next-both", "next-president"), edges)
+        self.assertNotIn(("next-house", "next-senate"), edges)
+        self.assertNotIn(("next-senate", "next-house"), edges)
+        for row in self.data["next"]:
+            if row["id"] in {"next-both", "next-president"}:
+                self.assertNotIn("forecast", row)
+
+    def test_letter_actors_and_actions_have_public_contact_and_means(self):
+        events = {row["id"]: row for row in self.data["events"]}
+        letter = events["removal-letter"]
+        signers, recipients = [g["ids"] for g in letter["people"]]
+        self.assertEqual(len(set(signers)), 12)
+        self.assertEqual(len(set(recipients)), 8)
+        self.assertFalse(set(signers) & set(recipients))
+        for row in [*self.data["events"], *self.data["next"]]:
+            self.assertTrue(row["means"])
+            for group in row.get("people", []):
+                for id_ in group["ids"]:
+                    person = self.data["people"][id_]
+                    self.assertRegex(person["party"], "^[DIR]$")
+                    self.assertRegex(person["state"], "^[A-Z]{2}$")
+                    self.assertRegex(person["phone"], r"^202-22[45]-[0-9]{4}$")
+                    self.assertRegex(person["site"], r"^https://[^/]+\.(house|senate)\.gov/")
+                    self.assertTrue(person["contactSource"].startswith("https://"))
 
     def test_clean_static_build_and_profile(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -67,6 +98,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn("Not officially scheduled", explorer)
+            self.assertNotIn("Follow the wording.", explorer)
+            self.assertNotIn("if bundled", explorer.lower())
             profile = (dist / "luna.html").read_text()
             self.assertIn('href="tel:+12022255961"', profile)
             self.assertIn('https://luna.house.gov/contact/', profile)
