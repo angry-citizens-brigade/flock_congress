@@ -3,6 +3,9 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  const letterInfo='signed-letter-info';
+  const letterInfoTitle='Signed letter';
+  const letterInfoText='Multiple envelopes of different colors can link to the same letter.';
   const letterRoute=(event,piece)=>'letter--'+event+'--'+piece;
   function letterScope(route){
     const match=/^letter--([\w-]+)--([\w-]+)$/.exec(route);
@@ -260,7 +263,14 @@
     }
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      item.append(iconFace(key),document.createTextNode(name));legend.append(item);
+      item.append(iconFace(key),document.createTextNode(name));
+      if(key==='letter'){
+        const info=btn('ⓘ','event',letterInfo,'board-key-info');
+        info.setAttribute('aria-label','Why can different-colored envelopes open the same letter?');
+        info.setAttribute('aria-haspopup','dialog');
+        item.append(info);
+      }
+      legend.append(item);
     }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');
@@ -799,8 +809,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -862,7 +872,8 @@
     }
     if(id.startsWith('edge-')){
       association(+id.slice(5));
-    }else if(id.startsWith('person-'))showPerson(id.slice(7));
+    }else if(id===letterInfo)inspector.replaceChildren(el('h2',letterInfoTitle),el('p',letterInfoText));
+    else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
     else if(letterScope(id)){const scope=letterScope(id);record(byId.get(scope.id),null,scope);}
     else if(billVersions.has(id)){const bill=billVersions.get(id);record(byId.get(bill.record),bill);}

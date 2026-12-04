@@ -275,7 +275,10 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('id="board-piece-key"', legend)
             self.assertEqual(replay_module.count('id="board-piece-key"'), 1)
             self.assertLess(replay_module.index('id="board-piece-key"'), replay_module.index('id="flow-scroll"'))
+            self.assertNotIn('Matching colors link each bill', legend)
             js = (dist / "explorer.js").read_text()
+            self.assertIn("btn('ⓘ','event',letterInfo,'board-key-info')", js)
+            self.assertIn('Multiple envelopes of different colors can link to the same letter.', js)
             self.assertIn("draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'", js)
             for icon in ("letter", "amendment", "vote", "draft"):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
