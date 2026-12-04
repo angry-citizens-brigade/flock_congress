@@ -2075,7 +2075,7 @@
         "to": "veto-first",
         "path": "M4255 640 H4553",
         "label": "Vetoes and returns bill",
-        "left": 4325,
+        "left": 4382,
         "top": 610,
         "tone": "forward"
       },
