@@ -10,18 +10,10 @@ class SiteTests(unittest.TestCase):
         self.assertIn('&lt;script&gt;', out)
         self.assertNotIn('href="javascript:', inline('[not a link](javascript:alert(1))'))
 
-    def test_titled_links_keep_the_plain_english_label(self):
-        out = inline('[Annual reporting (§219(e))](https://example.gov/(e) "Oversight & reporting <text>")')
-        self.assertIn('href="https://example.gov/(e)"', out)
-        self.assertIn('title="Oversight &amp; reporting &lt;text&gt;"', out)
-        self.assertIn('>Annual reporting (§219(e))</a>', out)
-        self.assertIn('href="http://127.0.0.1:8000/"', inline('[Preview](http://127.0.0.1:8000/ "Local preview")'))
-
     def test_table(self):
         out = render("| Who | Action |\n| --- | --- |\n| Senator | Signed |\n")
         self.assertIn('<th scope="col">Who</th>', out)
         self.assertIn('<td>Signed</td>', out)
-        self.assertEqual(inline("One<br>Two<img>"), "One<br>Two&lt;img&gt;")
 
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

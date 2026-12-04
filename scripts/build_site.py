@@ -5,18 +5,15 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-INLINE = re.compile(r'\[([^\]\n]+)\]\((https?://(?:[^()\s]|\([^()\s]*\))+)(?:[ \t]+"([^"\n]+)")?\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60|(<br>)')
+INLINE = re.compile(r"\[([^\]\n]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60")
 
 def inline(line):
     chunks, pos = [], 0
     for token in INLINE.finditer(line):
         chunks.append(escape(line[pos:token.start()]))
-        label, url, title, bold, code, linebreak = token.groups()
+        label, url, bold, code = token.groups()
         if url:
-            tooltip = f' title="{escape(title, quote=True)}"' if title else ""
-            chunks.append(f'<a href="{escape(url, quote=True)}"{tooltip}>{escape(label)}</a>')
-        elif linebreak:
-            chunks.append("<br>")
+            chunks.append(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>')
         elif bold:
             chunks.append(f"<strong>{escape(bold)}</strong>")
         else:
@@ -77,7 +74,7 @@ body{{font:1rem/1.6 system-ui,sans-serif;margin:0;background:#f4f6f9;color:#1820
 nav,main{{max-width:60rem;margin:auto;padding:1rem 1.2rem}}
 nav a{{margin-right:1rem}} a{{color:#164f99}} a:focus-visible{{outline:3px solid #a43100;outline-offset:3px}}
 li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:auto}}
-.table{{overflow:auto}}table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;vertical-align:top;vertical-align:top;padding:.6rem;border:1px solid #aab4c6}}
+.table{{overflow:auto}}table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;vertical-align:top;padding:.6rem;border:1px solid #aab4c6}}
 </style>
 <nav aria-label="Site"><a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a></nav>
 <main>{body}</main>
