@@ -513,7 +513,7 @@
         "nodes": [
           "house-pass-version"
         ],
-        "caption": "3 · passed an earlier version",
+        "caption": "3H · passed an earlier version",
         "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
       }
     },
@@ -1475,13 +1475,25 @@
       },
       {
         "id": "house-pass-version",
-        "code": 3,
+        "code": "3H",
         "left": 1220,
         "top": 198,
         "event": "house-passed",
         "title": "House passes a version",
-        "body": "The House approves this version. The Senate still has to approve the same wording before the bill can go to the president.",
-        "tone": "decision"
+        "body": "The House approves this version. The Senate can approve it as-is or send back changes.",
+        "tone": "decision",
+        "related": ["revise", "agreed-text", "match"]
+      },
+      {
+        "id": "senate-pass-version",
+        "code": "3S",
+        "left": 1220,
+        "top": 707,
+        "event": "next-senate",
+        "title": "Senate passes a version",
+        "body": "The Senate approves this version. The House can approve it as-is or send back changes.",
+        "tone": "decision",
+        "related": ["revise", "agreed-text", "match"]
       },
       {
         "id": "revise",
@@ -1500,7 +1512,7 @@
         "top": 385,
         "event": "next-text",
         "title": "House and Senate negotiators release agreed text",
-        "body": "This makes the negotiated text public. The House and Senate still have to vote on it.",
+        "body": "Optional compromise route. Releasing text makes it public; both chambers still have to approve it.",
         "tone": "revision"
       },
       {
@@ -1585,7 +1597,7 @@
       },
       {
         "id": "house-stop",
-        "code": 14,
+        "code": "14H",
         "left": 1120,
         "top": 80,
         "event": "next-both",
@@ -1595,7 +1607,7 @@
       },
       {
         "id": "senate-stop",
-        "code": 15,
+        "code": "14S",
         "left": 1120,
         "top": 809,
         "event": "next-both",
@@ -1605,7 +1617,7 @@
       },
       {
         "id": "intel-track",
-        "code": 16,
+        "code": 15,
         "left": 85,
         "top": 665,
         "event": "intel-bill",
@@ -1615,7 +1627,7 @@
       },
       {
         "id": "outside",
-        "code": 17,
+        "code": 16,
         "left": 1100,
         "top": 572,
         "event": "next-text",
@@ -1694,11 +1706,11 @@
       {
         "code": "2S.1",
         "from_": "senate",
-        "to": "match",
-        "path": "M965 757 H1506 V453 H1578",
+        "to": "senate-pass-version",
+        "path": "M965 757 H1213",
         "label": "Senate passes this text",
-        "left": 1200,
-        "top": 722,
+        "left": 982,
+        "top": 763,
         "tone": "forward"
       },
       {
@@ -1732,13 +1744,23 @@
         "tone": "loop"
       },
       {
-        "code": "3.1",
+        "code": "3H.1",
         "from_": "house-pass-version",
         "to": "match",
         "path": "M1475 248 H1530 V416 H1578",
         "label": "If Senate passes the same wording",
         "left": 1543,
         "top": 307,
+        "tone": "forward"
+      },
+      {
+        "code": "3S.1",
+        "from_": "senate-pass-version",
+        "to": "match",
+        "path": "M1475 757 H1506 V453 H1578",
+        "label": "If House passes the same wording",
+        "left": 1518,
+        "top": 635,
         "tone": "forward"
       },
       {
@@ -1766,7 +1788,7 @@
         "from_": "revise",
         "to": "agreed-text",
         "path": "M965 415 H1113",
-        "label": "Agree on text",
+        "label": "Publish compromise",
         "left": 977,
         "top": 391,
         "tone": "loop"
@@ -1872,7 +1894,7 @@
         "tone": "loop"
       },
       {
-        "code": "17.1",
+        "code": "16.1",
         "from_": "outside",
         "to": "house",
         "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
@@ -1882,7 +1904,7 @@
         "tone": "influence"
       },
       {
-        "code": "17.2",
+        "code": "16.2",
         "from_": "outside",
         "to": "senate",
         "path": "M1100 648 H1003 V735 H972",
@@ -1892,7 +1914,7 @@
         "tone": "influence"
       },
       {
-        "code": "17.3",
+        "code": "16.3",
         "from_": "outside",
         "to": "revise",
         "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",

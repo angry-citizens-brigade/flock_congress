@@ -941,7 +941,7 @@
       inspector.append(list);
     }
     inspector.append(btn('Show node '+n.code+' in the flow ↓','flowJump',n.id,'plain'));
-    if(n.tone!=='influence')inspector.append(document.createTextNode(' · '),btn('Open supporting record','event',n.event,'plain'));
+    if(n.tone!=='influence')inspector.append(document.createTextNode(' · '),btn(n.id==='senate-pass-version'?'Open the Senate vote forecast':'Open supporting record','event',n.event,'plain'));
   }
   function focusFlowItem(target){
     if(!target)return;

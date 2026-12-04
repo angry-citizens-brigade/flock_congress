@@ -161,8 +161,8 @@ class ExplorerTests(unittest.TestCase):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
-        main = ("draft", "house", "senate", "house-pass-version", "revise", "agreed-text", "match", "president")
-        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", 3, 4, 5, 6, 7])
+        main = ("draft", "house", "senate", "house-pass-version", "senate-pass-version", "revise", "agreed-text", "match", "president")
+        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", "3H", "3S", 4, 5, 6, 7])
         self.assertEqual(nodes["intel-track"]["title"], "Separate bill")
         for node in nodes.values():
             self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
@@ -194,11 +194,13 @@ class ExplorerTests(unittest.TestCase):
         self.assertTrue({("draft", "house"), ("draft", "senate"), ("house", "revise"),
                          ("senate", "revise"), ("revise", "house"), ("revise", "senate"),
                          ("revise", "agreed-text"), ("agreed-text", "match"),
-                         ("house", "house-pass-version"), ("house-pass-version", "match"), ("senate", "match"), ("match", "president")} <= pairs)
+                         ("house", "house-pass-version"), ("house-pass-version", "match"), ("senate", "senate-pass-version"), ("senate-pass-version", "match"), ("match", "president")} <= pairs)
         self.assertNotIn(("house", "senate"), pairs)
+        self.assertNotIn(("senate", "match"), pairs)
+        self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("14H", "14S"))
         outside = [e for e in edges if e["from_"] == "outside"]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
-        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(1, len(nodes))))
+        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(1, 17)))
         for key, node in nodes.items():
             outgoing = [e["code"] for e in edges if e["from_"] == key]
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])
