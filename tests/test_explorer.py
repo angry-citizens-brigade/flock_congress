@@ -225,6 +225,15 @@ class ExplorerTests(unittest.TestCase):
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])
         self.assertTrue(all(e["tone"] == "influence" for e in outside))
 
+    def test_legislative_breadcrumbs_use_document_roots(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("FY2027 National Defense Authorization Act (NDAA)", js)
+        self.assertIn("FY2027 Intelligence Authorization Act (IAA)", js)
+        self.assertIn("if(actByBill[key])return numberedBillCrumbs(key)", js)
+        self.assertIn("Bill and draft unverified", js)
+        self.assertNotIn("'Related references'", js)
+        self.assertNotIn("link('Timeline'", js)
+
     def test_action_badges_replace_the_reading_plan_lane(self):
         plan = self.data["actionPlan"]
         self.assertEqual(plan["steps"], 2)

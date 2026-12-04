@@ -761,14 +761,8 @@
   function showLegislativeTerm(id){
     const d=data.terms[id];
     const billRecords={hr8800:['House-passed version','house-passed'],s4784:['Senate committee version','senate-bill'],s4615:['Senate intelligence committee version','intel-bill']};
-    const relatedDefaults={ndaa:['hr8800','s4784','sec219','sec1217'],hr8800:['ndaa','sec219'],s4784:['ndaa','sec1217'],s4615:['iaa','sec622','sec618-published'],hr2913:['ukraine-support','cr'],stopgap:['cr','fundinglaw','sec106'],sec106:['fundinglaw','cr']};
-    inspector.replaceChildren(el('p','LEGISLATIVE REFERENCE','eyebrow'),el('h2',d.name),rich(el('p'),d.definition));
+    inspector.replaceChildren(el('p','LEGISLATIVE REFERENCE','eyebrow'),el('h2',actNames[id]??d.name),rich(el('p'),d.definition));
     inspector.querySelector('h2').dataset.noEnrichment='';
-    const list=el('ul');
-    for(const key of d.related??relatedDefaults[id]??[]){
-      const li=el('li');li.append(btn(data.terms[key].name,'entity',key,'term'));list.append(li);
-    }
-    if(list.children.length)inspector.append(el('h3','Related references'),list);
     if(billRecords[id]){
       const [label,record]=billRecords[id];
       const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
@@ -778,15 +772,8 @@
     }
     if(d.url){const source=el('p');source.append(link('Jump to the official source ↗',d.url));inspector.append(source);}
   }
-  function showHierarchyReference({id,at,piece,item}){
-    const namespace=el('p',null,'hierarchy-path');
-    if(id!=='sec618')namespace.append(btn(id==='sec622'?'IAA':'NDAA','entity',id==='sec622'?'iaa':'ndaa','term'),document.createTextNode(' → '));
-    for(const [index,[label]] of piece.hierarchy.slice(0,at+1).entries()){
-      if(index)namespace.append(' → ');
-      namespace.append(index===at?el('u',label):index===0?el('span',label):btn(label,'event','hierarchy-'+id+'-'+index,'term'));
-    }
-    namespace.lastChild.dataset.noEnrichment='';
-    inspector.replaceChildren(el('p','BILL HIERARCHY','eyebrow'),el('h2',item[0]),namespace,el('p',item[1]),link('Jump to the source text for this provision ↗',data.terms[id].url));
+  function showHierarchyReference({id,item}){
+    inspector.replaceChildren(el('p','BILL HIERARCHY','eyebrow'),el('h2',item[0]),el('p',item[1]),link('Jump to the source text for this provision ↗',data.terms[id].url));
     inspector.querySelector('h2').dataset.noEnrichment='';
   }
   function showProvision({id,move,piece}){
@@ -995,43 +982,89 @@
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
     validRoute(startHash)&&startHash!==timeline?[timeline,startHash]:[timeline];
   let depth=Number(history.state?.flockDepth)||0;
-  function crumbs(nav,extra){
+  const actNames={
+    ndaa:'FY2027 National Defense Authorization Act (NDAA)',
+    iaa:'FY2027 Intelligence Authorization Act (IAA)',
+    cr:'Continuing Resolution (CR)',
+    'ukraine-support':'Ukraine Support Act'
+  };
+  const billTerms={'H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913'};
+  const actByBill={hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support'};
+  function termCrumb(key,label){
+    return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};
+  }
+  function numberedBillCrumbs(key){
+    return [termCrumb(actByBill[key]),termCrumb(key)];
+  }
+  function provisionCrumbs(id,at,route){
+    const piece=data.replayPieces[id];
+    // The letter names the intelligence act, but does not identify the bill or draft for its §618.
+    const chain=id==='sec618'?[termCrumb('iaa')]:numberedBillCrumbs(billTerms[piece.hierarchy[0][0]]);
+    if(id==='sec618')chain.push({label:'Bill and draft unverified'});
+    for(const [index,[label,meaning]] of piece.hierarchy.entries()){
+      if(index===0||index>at)continue;
+      chain.push({label,meaning,route:hierarchyReference(label,id)});
+    }
+    if(at===Infinity)chain.push({label:piece.label,route});
+    return chain;
+  }
+  function breadcrumbItems(id,event,bill){
+    if(id===timeline)return [];
+    if(packageRoutes.has(id))return [termCrumb('cr'),{label:packageForecast.bill+' · Forecast'}];
+    const hierarchy=hierarchyScope(id);
+    if(hierarchy)return provisionCrumbs(hierarchy.id,hierarchy.at);
+    const direct=replayNavigation.provision(id);
+    if(direct)return provisionCrumbs(direct.id,Infinity,id);
+    const scope=letterScope(id);
+    const eventPieces=data.replayEvidence[event?.id]?.pieces??[];
+    const piece=scope?.piece??(!bill&&eventPieces.length===1?eventPieces[0]:null);
+    if(piece)return [...provisionCrumbs(piece,Infinity,replayNavigation.provisionRoute(piece,event?.id)),
+      {label:scope?'Signed letter':event.title}];
+    if(bill&&billTerms[bill.label])return [...numberedBillCrumbs(billTerms[bill.label]),{label:bill.version}];
+    if(id.startsWith('lex-')){
+      const key=id.slice(4);
+      if(actByBill[key])return numberedBillCrumbs(key);
+      if(key==='sec219-a'||key==='sec219-a1'){
+        const chain=provisionCrumbs('sec219',Infinity,replayNavigation.provisionRoute('sec219'));
+        chain.push(termCrumb('sec219-a','(a)'));
+        if(key==='sec219-a1')chain.push(termCrumb(key,'(1)'));
+        return chain;
+      }
+      if(key==='sec618-published')return [...numberedBillCrumbs('s4615'),{label:'Title VI'},termCrumb(key,'§618')];
+      if(key==='sec106')return [termCrumb('fundinglaw'),termCrumb(key,'§106')];
+      if(data.replayPieces[key])return provisionCrumbs(key,Infinity,id);
+      return [termCrumb(key)];
+    }
+    return null;
+  }
+  function drawCrumbs(nav,items){
     const list=el('ol');
-    path.forEach((id,i)=>{
-      const li=el('li');
-      if(i===path.length-1&&!extra){const label=el('span',routeName(id));label.setAttribute('aria-current','page');li.append(label);}
-      else{const a=link(routeName(id),routeURL(id));a.dataset.crumb=String(i);li.append(a);}
-      list.append(li);
-    });
-    if(extra){const li=el('li'),label=el('span',extra);label.setAttribute('aria-current','page');li.append(label);list.append(li);}
+    for(const [i,{label,route,meaning,index}] of items.entries()){
+      const li=el('li'),current=i===items.length-1;
+      let entry;
+      if(current){
+        entry=el('span',label,'current-pane-crumb');
+        entry.setAttribute('aria-current','page');
+      }else if(index!==undefined){
+        entry=link(label,routeURL(route));entry.dataset.crumb=String(index);
+      }else{
+        entry=route?btn(label,'event',route,'namespace-ancestor'):el('span',label);
+      }
+      if(meaning)entry.title=meaning;
+      li.append(entry);list.append(li);
+    }
     nav.replaceChildren(list);
+  }
+  function crumbs(nav,extra){
+    const items=path.flatMap((id,index)=>id===timeline?[]:[{label:routeName(id),route:id,index}]);
+    if(extra)items.push({label:extra});
+    drawCrumbs(nav,items);
   }
   function refreshNavigation(){
     const nav=document.getElementById('inspect-crumbs'),id=path.at(-1);
     const scope=letterScope(id),bill=billVersions.get(id),event=byId.get(scope?.id??id)??byId.get(bill?.record);
-    const eventPieces=data.replayEvidence[event?.id]?.pieces??[];
-    const pieceId=scope?.piece??(!bill&&eventPieces.length===1?eventPieces[0]:null);
-    const provision=replayNavigation.provision(id)??(pieceId?replayNavigation.provision(replayNavigation.provisionRoute(pieceId,event?.id)):null);
-    if(provision){
-      const list=el('ol'),root=el('li');
-      const home=link('Timeline',routeURL(timeline));home.dataset.crumb='0';root.append(home);list.append(root);
-      const act=provision.id==='sec219'||provision.id==='sec1217'?'ndaa':provision.id==='sec622'?'iaa':null;
-      if(act){
-        const li=el('li');li.append(btn(act.toUpperCase(),'event','lex-'+act,'namespace-ancestor'));list.append(li);
-      }
-      for(const [i,[label,meaning]] of provision.piece.hierarchy.entries()){
-        const li=el('li'),versionRoute='bill-version-'+provision.move.record;
-        const canOpenBill=i===0&&billVersions.get(versionRoute)?.label===label;
-        const route=canOpenBill?versionRoute:hierarchyReference(label,provision.id);
-        const entry=route?btn(label,'event',route,'namespace-ancestor'):el('span',label);
-        entry.title=meaning;li.append(entry);list.append(li);
-      }
-      const leaf=el('li'),focus=el('span',provision.piece.label,'current-pane-crumb');
-      focus.setAttribute('aria-current','page');leaf.append(focus);list.append(leaf);nav.replaceChildren(list);
-    }else{
-      crumbs(nav);
-      if(id!==timeline)nav.querySelector('[aria-current]')?.classList.add('current-pane-crumb');
-    }
+    const items=breadcrumbItems(id,event,bill);
+    if(items)drawCrumbs(nav,items);else crumbs(nav);
     const stage=document.getElementById('inspect-stage');
     const processId=id.startsWith('process-')?id.slice(8):null;
     const fallback=byId.get(packageRoutes.get(id))?.processLink.nodes[0]??(event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null);
