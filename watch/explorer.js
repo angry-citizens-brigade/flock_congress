@@ -43,13 +43,13 @@
     b.dataset.flowNode=id;b.id='flow-'+id;b.style.left=left+'px';b.style.top=top+'px';
     b.append(el('strong',code+' · '+title),el('span',body));flow.append(b);
   }
-  const paths=data.process.edges;
+  const paths=data.process.edges,edgeLabels=new Map();
   for(const {from_:from,to,path:d,code,label,left,top,tone:kind} of paths){
     const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':kind==='stall'?'stall':'watch')+')','data-from':from,'data-to':to,'data-code':code});
     wires.append(path);
     if(label){
       const tag=el('span',code+' · '+label,'flow-link '+kind);
-      tag.style.left=left+'px';tag.style.top=top+'px';flow.append(tag);
+      tag.style.left=left+'px';tag.style.top=top+'px';tag.dataset.edgeCode=code;edgeLabels.set(code,tag);flow.append(tag);
     }
   }
   const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
@@ -343,6 +343,15 @@
       again.disabled=!canReplay||reducedMotion.matches;
       again.title=reducedMotion.matches?'Off while Reduce Motion is enabled':canReplay?'Replay this move without changing dates':'There was no movement at this stop';
     }
+    function eventIcon(record,kind,pieceId,actorLabel){
+      const piece=data.replayPieces[pieceId],key=piece.billColor;
+      const family=data.billColors[key]?.label??proposalLabel;
+      const icon=color(btn(null,'event',record.id,'replay-icon'),key);
+      const label=(actorLabel??iconNames[kind])+' · '+family+' '+piece.label+' · '+record.title;
+      icon.append(iconFace(kind));
+      icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
+      return icon;
+    }
     function show(index,pan,{snap=true}={}){
       if(snap)slider.value=String(offsets[index]);
       if(rendered&&index===selected)return;
@@ -390,12 +399,17 @@
       for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
       if(index===0)cluster('draft','house').start=true;
       for(const [key,token] of chips)token.hidden=!positions.has(key)&&!(key==='house'&&index===0);
-      const references=new Map();
+      const references=new Map(),edgeEvents=new Map();
       for(const record of records){
         const meta=data.replayEvidence[record.id];
         for(const piece of meta?.pieces??[]){
-          if(!references.has(piece))references.set(piece,[]);
-          references.get(piece).push({record,icon:meta.icon});
+          if(meta.edge){
+            if(!edgeEvents.has(meta.edge))edgeEvents.set(meta.edge,[]);
+            edgeEvents.get(meta.edge).push({record,meta,piece});
+          }else{
+            if(!references.has(piece))references.set(piece,[]);
+            references.get(piece).push({record,icon:meta.icon});
+          }
         }
         for(const node of record.processLink.nodes)document.getElementById('flow-'+node).classList.add('replay-active');
       }
@@ -427,16 +441,25 @@
             flow.append(badge);
             for(const {record,icon:kind} of references.get(id)??[]){
               right-=37;
-              const icon=color(btn(null,'event',record.id,'replay-icon'),key);
-              const label=iconNames[kind]+' · '+family+' '+piece.label+' · '+record.title;
-              icon.append(iconFace(kind));
-              icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
+              const icon=eventIcon(record,kind,id);
               place('event:'+record.id+':'+id,icon,node,right,y,record.id);
               flow.append(icon);
             }
             right-=8;
           }
         }
+      }
+      for(const [code,entries] of edgeEvents){
+        const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
+        if(!edge||!label)continue;
+        const center=edge.left+label.offsetWidth/2,y=edge.top+label.offsetHeight+7;
+        entries.forEach(({record,meta,piece},i)=>{
+          const icon=eventIcon(record,meta.icon,piece,meta.actorLabel);
+          icon.classList.add('replay-edge-icon');
+          icon.dataset.edgeDock=code;
+          place('event:'+record.id+':'+piece,icon,flowById.get(edge.to),center-15+(i-(entries.length-1)/2)*34,y,record.id);
+          flow.append(icon);
+        });
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({

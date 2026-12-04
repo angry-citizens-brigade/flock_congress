@@ -98,6 +98,12 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(["S. 4615", "Title VI"], [crumb[0] for crumb in pieces["sec622"]["hierarchy"]])
         self.assertNotEqual("S. 4615", pieces["sec618"]["hierarchy"][0][0])
         self.assertEqual("letter", evidence["removal-letter"]["icon"])
+        arrows = {edge["code"]: edge for edge in self.data["process"]["edges"]}
+        letter_edge = arrows[evidence["removal-letter"]["edge"]]
+        self.assertEqual(("senate", "revise", "Ask for edits"),
+                         (letter_edge["from_"], letter_edge["to"], letter_edge["label"]))
+        vote_edge = arrows[evidence["house-passed"]["edge"]]
+        self.assertEqual(("house", "house-pass-version"), (vote_edge["from_"], vote_edge["to"]))
         self.assertEqual({"sec219", "sec1217", "sec618"}, set(evidence["removal-letter"]["pieces"]))
         visible = set()
         for stop in board:

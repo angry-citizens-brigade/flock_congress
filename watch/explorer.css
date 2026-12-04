@@ -256,3 +256,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #inspect-stage{border:1px solid #b5c5b9;border-radius:1rem;background:#edf3e9;padding:.3rem .5rem;font-size:.78rem;font-weight:750;line-height:1.2}
 .current-pane-crumb{text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){.inspect-nav-actions{flex-shrink:0}.evidence-dialog .inspect-nav .breadcrumbs{order:2;width:100%}}
+
+.replay-edge-icon{height:27px;width:30px}
+.replay-edge-icon .replay-icon-face{width:20px;height:20px}

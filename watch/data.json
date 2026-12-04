@@ -1512,6 +1512,16 @@
         "tone": "stall"
       },
       {
+        "code": "3.4",
+        "from_": "senate",
+        "to": "revise",
+        "path": "M832 595 V492",
+        "label": "Ask for edits",
+        "left": 780,
+        "top": 538,
+        "tone": "loop"
+      },
+      {
         "code": "4.1",
         "from_": "revise",
         "to": "house",
@@ -1556,7 +1566,7 @@
         "from_": "outside",
         "to": "revise",
         "path": "M1100 435 H972",
-        "label": "Ask for edits",
+        "label": "Urge edits",
         "left": 968,
         "top": 400,
         "tone": "influence"
@@ -1718,12 +1728,15 @@
       },
       "house-passed": {
         "icon": "vote",
+        "edge": "2.1",
         "pieces": [
           "sec219"
         ]
       },
       "removal-letter": {
         "icon": "letter",
+        "edge": "3.4",
+        "actorLabel": "Letter from 12 senators, not a Senate vote",
         "pieces": [
           "sec219",
           "sec1217",
