@@ -179,7 +179,11 @@
       if(forecast){
         if(!forecastGroups.has(day)){
           const group=el('div',null,'replay-forecast-group');
-          const title=el('strong',pretty(date)+' · forecast');
+          const weekday=new Date(date+'T00:00:00Z').getUTCDay();
+          const dayName=el('abbr',['Sn','M','T','W','Th','F','S'][weekday]);
+          dayName.title=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][weekday];
+          const title=el('strong');
+          title.append(dayName,document.createTextNode(' · '+pretty(date)+' · forecast'));
           const dot=el('span',null,'replay-forecast-tick');
           dot.style.left=day/lastDay*100+'%';dot.setAttribute('aria-hidden','true');
           tickRow.append(dot);group.append(title);guide.append(group);
