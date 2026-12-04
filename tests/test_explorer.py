@@ -70,9 +70,13 @@ class ExplorerTests(unittest.TestCase):
                 self.assertTrue(event["processLink"]["nodes"])
                 self.assertFalse(event.get("scheduled", False))
         self.assertEqual(dates, sorted(dates))
-        self.assertEqual({"house", "senate"}, set(replay[0]["chipStatus"]))
+        self.assertEqual({"house", "senate"}, set(replay[1]["chipStatus"]))
         self.assertEqual(["removal-letter"], replay[-1]["records"])
         self.assertNotIn("chipStatus", replay[-1])
+        self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "intel-track")
+        self.assertNotIn("node", replay[-1]["pieceMoves"]["sec219"])
+        self.assertTrue(replay[-1]["pieceMoves"]["sec618"]["proposal"])
+        self.assertIn("Annual reporting", replay[2]["pieceMoves"]["sec219"]["changes"])
 
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
@@ -90,7 +94,8 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-senate"]["nodes"], ["senate"])
         self.assertIn("earlier", links["house-passed"]["caption"])
-        self.assertEqual(links["intel-bill"]["nodes"], [])
+        self.assertEqual(links["intel-bill"]["nodes"], ["intel-track"])
+        self.assertFalse(any("intel-track" in pair for pair in ((e["from_"],e["to"]) for e in edges)))
         self.assertEqual(links["house-draft"]["nodes"], ["house"])
         self.assertEqual(links["senate-bill"]["nodes"], ["senate"])
         pairs = {(e["from_"], e["to"]) for e in edges}
@@ -99,7 +104,11 @@ class ExplorerTests(unittest.TestCase):
                          ("house", "match"), ("senate", "match"), ("match", "president")} <= pairs)
         self.assertNotIn(("house", "senate"), pairs)
         outside = [e for e in edges if e["from_"] == "outside"]
-        self.assertEqual(len(outside), 3)
+        self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
+        self.assertEqual(sorted(n["code"] for n in nodes.values()), list(range(1, len(nodes)+1)))
+        for key, node in nodes.items():
+            outgoing = [e["code"] for e in edges if e["from_"] == key]
+            self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])
         self.assertTrue(all(e["tone"] == "influence" for e in outside))
 
     def test_action_badges_replace_the_reading_plan_lane(self):
@@ -160,6 +169,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="process-accordion"', explorer)
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
+            self.assertIn('id="board-fit"', explorer)
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)

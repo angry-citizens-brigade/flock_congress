@@ -173,7 +173,9 @@
       "means": "The Senate Intelligence Committee formally reported [[s4615|S. 4615]] and it was placed on the Senate calendar. It did not pass the full Senate at this step.",
       "chartAttribution": "Line authorship unknown",
       "processLink": {
-        "nodes": [],
+        "nodes": [
+          "intel-track"
+        ],
         "caption": "Separate bill",
         "explanation": "This Senate intelligence bill is a separate track. Related wording does not make it part of this defense bill’s approval flow."
       }
@@ -1120,26 +1122,97 @@
   },
   "replay": [
     {
-      "records": ["senate-bill", "house-draft"],
+      "records": [
+        "intel-bill"
+      ],
+      "icon": "📄",
+      "label": "Senate committee reports a separate intelligence bill",
+      "note": "This is a separate bill, not a stop on the defense bill’s route.",
+      "pieceMoves": {
+        "sec622": {
+          "node": "intel-track",
+          "status": "In the separate committee-reported bill",
+          "record": "intel-bill"
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-bill",
+        "house-draft"
+      ],
       "icon": "📄",
       "label": "Two committees report their own defense bills",
-      "chipStatus": {"house": "H.R. 8800", "senate": "S. 4784"}
+      "chipStatus": {
+        "house": "H.R. 8800",
+        "senate": "S. 4784"
+      },
+      "pieceMoves": {
+        "sec219": {
+          "node": "house",
+          "status": "In the House committee draft",
+          "record": "house-draft"
+        },
+        "sec1217": {
+          "node": "senate",
+          "status": "In the Senate committee draft",
+          "record": "senate-bill"
+        }
+      }
     },
     {
-      "records": ["luna-edits"],
+      "records": [
+        "luna-edits"
+      ],
       "icon": "✎",
-      "label": "House incorporates two amendments sponsored by Luna"
+      "label": "House incorporates two amendments sponsored by Luna",
+      "pieceMoves": {
+        "sec219": {
+          "node": "house",
+          "status": "House edits sponsored by Rep. Anna Paulina Luna (R–FL)",
+          "record": "luna-edits",
+          "changes": {
+            "Annual reporting": "Amendment 319 replaces the 2030 cutoff with reporting while the Pentagon lead remains designated.",
+            "Integration": "Amendment 320 removes some references to integration. The revised text still identifies technology for possible integration into U.S. systems."
+          }
+        }
+      }
     },
     {
-      "records": ["house-passed"],
+      "records": [
+        "house-passed"
+      ],
       "icon": "🗳",
-      "label": "House passes its own version, 216–212"
+      "label": "House passes its own version, 216–212",
+      "pieceMoves": {
+        "sec219": {
+          "node": "house",
+          "status": "Retained in the House-passed bill, 216–212",
+          "record": "house-passed"
+        }
+      }
     },
     {
-      "records": ["removal-letter"],
+      "records": [
+        "removal-letter"
+      ],
       "icon": "✉",
       "label": "Twelve senators ask leaders to remove three provisions",
-      "note": "The letter goes to the wording-exchange node. The bill chips stay in their chambers: the letter did not move or change either bill."
+      "note": "The letter goes to the wording-exchange node. The bill chips stay in their chambers: the letter did not move or change either bill.",
+      "pieceMoves": {
+        "sec219": {
+          "notice": "Removal requested. Not removed by the letter."
+        },
+        "sec1217": {
+          "notice": "Removal requested. Not removed by the letter."
+        },
+        "sec618": {
+          "node": "revise",
+          "status": "Proposal mentioned in letter; not confirmed adopted",
+          "record": "removal-letter",
+          "proposal": true
+        }
+      }
     }
   ],
   "process": {
@@ -1158,7 +1231,7 @@
         "id": "house",
         "code": 2,
         "left": 710,
-        "top": 220,
+        "top": 175,
         "event": "next-house",
         "title": "House of Representatives",
         "body": "House representatives draft, debate and vote on their own schedule.",
@@ -1168,7 +1241,7 @@
         "id": "senate",
         "code": 3,
         "left": 710,
-        "top": 550,
+        "top": 595,
         "event": "next-senate",
         "title": "Senate",
         "body": "Senators draft, debate and vote on their own schedule. They can send wording to the House.",
@@ -1185,9 +1258,35 @@
         "tone": "revision"
       },
       {
-        "id": "match",
+        "id": "outside",
         "code": 5,
-        "left": 1270,
+        "left": 1100,
+        "top": 385,
+        "event": "next-text",
+        "title": "Lobbyists and outside groups",
+        "body": "Can suggest wording or urge a vote. Only lawmakers can change or pass the bill.",
+        "tone": "influence",
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ],
+        "context": "During drafting, outside groups can suggest language to either chamber. Before floor votes, they can urge support or opposition. When the House and Senate reconcile wording, they can ask to keep, remove, or rewrite provisions. These arrows show opportunities, not proof of influence on this bill. Lobbying filings are quarterly, not a meeting-by-meeting record.",
+        "related": [
+          "house",
+          "senate",
+          "revise"
+        ]
+      },
+      {
+        "id": "match",
+        "code": 6,
+        "left": 1585,
         "top": 385,
         "event": "next-both",
         "title": "Both approve the same bill and wording",
@@ -1196,28 +1295,28 @@
       },
       {
         "id": "house-stop",
-        "code": 6,
+        "code": 7,
         "left": 1120,
         "top": 80,
         "event": "next-both",
-        "title": "House bill stalls",
-        "body": "If the House rejects it or doesn’t hold a final vote, the bill cannot advance.",
+        "title": "This version stalls in the House",
+        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
         "tone": "stall"
       },
       {
         "id": "senate-stop",
-        "code": 7,
+        "code": 8,
         "left": 1120,
         "top": 697,
         "event": "next-both",
-        "title": "Senate bill stalls",
-        "body": "If the Senate rejects it or doesn’t hold a final vote, the bill cannot advance.",
+        "title": "This version stalls in the Senate",
+        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
         "tone": "stall"
       },
       {
         "id": "president",
-        "code": 8,
-        "left": 1670,
+        "code": 9,
+        "left": 1985,
         "top": 385,
         "event": "next-president",
         "title": "President of the United States",
@@ -1226,8 +1325,8 @@
       },
       {
         "id": "signed",
-        "code": 9,
-        "left": 2050,
+        "code": 10,
+        "left": 2365,
         "top": 210,
         "event": "next-president",
         "title": "Becomes law",
@@ -1236,8 +1335,8 @@
       },
       {
         "id": "veto-first",
-        "code": 10,
-        "left": 2050,
+        "code": 11,
+        "left": 2365,
         "top": 385,
         "event": "next-president",
         "title": "Originating chamber",
@@ -1246,8 +1345,8 @@
       },
       {
         "id": "veto-second",
-        "code": 11,
-        "left": 2430,
+        "code": 12,
+        "left": 2745,
         "top": 385,
         "event": "next-president",
         "title": "Other chamber",
@@ -1256,8 +1355,8 @@
       },
       {
         "id": "override",
-        "code": 12,
-        "left": 2810,
+        "code": 13,
+        "left": 3125,
         "top": 315,
         "event": "next-president",
         "title": "Becomes law",
@@ -1266,8 +1365,8 @@
       },
       {
         "id": "veto-holds",
-        "code": 13,
-        "left": 2810,
+        "code": 14,
+        "left": 3125,
         "top": 545,
         "event": "next-president",
         "title": "Veto stands",
@@ -1276,8 +1375,8 @@
       },
       {
         "id": "no-action",
-        "code": 14,
-        "left": 2050,
+        "code": 15,
+        "left": 2365,
         "top": 630,
         "event": "next-president",
         "title": "No signature or veto",
@@ -1285,98 +1384,14 @@
         "tone": "outcome"
       },
       {
-        "id": "outside",
-        "code": 15,
-        "left": 235,
-        "top": 970,
-        "event": "next-text",
-        "title": "Lobbyists and outside groups",
-        "body": "Lobbyists, companies, unions and advocates can urge changes. They do not vote on the bill.",
-        "tone": "influence",
-        "sources": [
-          [
-            "Search public lobbying reports",
-            "https://lda.gov/filings/public/filing/search/"
-          ],
-          [
-            "House guide: quarterly lobbying disclosures",
-            "https://lobbyingdisclosure.house.gov/report.html"
-          ]
-        ],
-        "context": "These are places to look for influence, not evidence that any group shaped this bill. Filings are quarterly and are not a meeting-by-meeting record."
-      },
-      {
-        "id": "outside-draft",
+        "id": "intel-track",
         "code": 16,
-        "left": 770,
-        "top": 970,
-        "event": "next-text",
-        "title": "While drafts can change",
-        "body": "Watch for suggested wording before committees finalize their versions or negotiators publish a deal.",
-        "tone": "influence",
-        "related": [
-          "house",
-          "senate",
-          "revise"
-        ],
-        "sources": [
-          [
-            "Search public lobbying reports",
-            "https://lda.gov/filings/public/filing/search/"
-          ],
-          [
-            "House guide: quarterly lobbying disclosures",
-            "https://lobbyingdisclosure.house.gov/report.html"
-          ]
-        ]
-      },
-      {
-        "id": "outside-vote",
-        "code": 17,
-        "left": 1300,
-        "top": 970,
-        "event": "next-text",
-        "title": "Before floor votes",
-        "body": "Watch for groups urging lawmakers to support, oppose or offer changes to the bill.",
-        "tone": "influence",
-        "related": [
-          "house",
-          "senate"
-        ],
-        "sources": [
-          [
-            "Search public lobbying reports",
-            "https://lda.gov/filings/public/filing/search/"
-          ],
-          [
-            "House guide: quarterly lobbying disclosures",
-            "https://lobbyingdisclosure.house.gov/report.html"
-          ]
-        ]
-      },
-      {
-        "id": "outside-revise",
-        "code": 18,
-        "left": 1830,
-        "top": 970,
-        "event": "next-text",
-        "title": "When chambers reconcile",
-        "body": "Watch what groups ask House and Senate negotiators to keep, rewrite or drop.",
-        "tone": "influence",
-        "related": [
-          "revise",
-          "match"
-        ],
-        "sources": [
-          [
-            "Search public lobbying reports",
-            "https://lda.gov/filings/public/filing/search/"
-          ],
-          [
-            "House guide: quarterly lobbying disclosures",
-            "https://lobbyingdisclosure.house.gov/report.html"
-          ]
-        ]
+        "left": 235,
+        "top": 665,
+        "event": "intel-bill",
+        "title": "Separate Senate intelligence bill",
+        "body": "S. 4615 has its own path. Related language does not make it part of the defense bill.",
+        "tone": "separate"
       }
     ],
     "edges": [
@@ -1384,221 +1399,221 @@
         "code": "1.1",
         "from_": "draft",
         "to": "house",
-        "path": "M490 435 H590 V270 H703",
+        "path": "M490 435 H590 V225 H703",
         "label": "House considers text",
         "left": 590,
-        "top": 184,
+        "top": 139,
         "tone": "forward"
       },
       {
         "code": "1.2",
         "from_": "draft",
         "to": "senate",
-        "path": "M590 435 V600 H703",
+        "path": "M590 435 V645 H703",
         "label": "Senate considers text",
         "left": 428,
-        "top": 555,
+        "top": 600,
         "tone": "forward"
       },
       {
         "code": "2.1",
         "from_": "house",
         "to": "match",
-        "path": "M965 270 H1138 V416 H1263",
+        "path": "M965 225 H1460 V416 H1578",
         "label": "House passes this text",
-        "left": 973,
-        "top": 235,
+        "left": 1180,
+        "top": 193,
         "tone": "forward"
       },
       {
         "code": "2.2",
         "from_": "house",
         "to": "revise",
-        "path": "M775 320 V378",
+        "path": "M775 275 V378",
         "label": "House sends wording",
         "left": 641,
-        "top": 339,
+        "top": 309,
         "tone": "loop"
       },
       {
         "code": "2.3",
         "from_": "house",
         "to": "house-stop",
-        "path": "M965 246 H1040 V130 H1113",
-        "label": "Rejects it or no final vote",
-        "left": 952,
-        "top": 52,
+        "path": "M965 196 H1040 V130 H1113",
+        "label": "No House passage",
+        "left": 909,
+        "top": 106,
         "tone": "stall"
       },
       {
         "code": "3.1",
         "from_": "senate",
         "to": "match",
-        "path": "M965 600 H1191 V453 H1263",
+        "path": "M965 645 H1506 V453 H1578",
         "label": "Senate passes this text",
-        "left": 981,
-        "top": 566,
+        "left": 1200,
+        "top": 610,
         "tone": "forward"
       },
       {
         "code": "3.2",
         "from_": "senate",
         "to": "revise",
-        "path": "M889 550 V492",
+        "path": "M889 595 V492",
         "label": "Senate sends wording",
-        "left": 897,
-        "top": 519,
+        "left": 899,
+        "top": 517,
         "tone": "loop"
       },
       {
         "code": "3.3",
         "from_": "senate",
         "to": "senate-stop",
-        "path": "M965 624 H1040 V747 H1113",
-        "label": "Rejects it or no final vote",
-        "left": 945,
-        "top": 669,
+        "path": "M965 670 H1040 V747 H1113",
+        "label": "No Senate passage",
+        "left": 899,
+        "top": 724,
         "tone": "stall"
       },
       {
         "code": "4.1",
         "from_": "revise",
         "to": "house",
-        "path": "M889 385 V327",
+        "path": "M889 385 V282",
         "label": "To House",
         "left": 897,
-        "top": 343,
+        "top": 319,
         "tone": "loop"
       },
       {
         "code": "4.2",
         "from_": "revise",
         "to": "senate",
-        "path": "M775 485 V543",
+        "path": "M775 485 V588",
         "label": "To Senate",
         "left": 700,
-        "top": 492,
+        "top": 535,
         "tone": "loop"
       },
       {
         "code": "5.1",
+        "from_": "outside",
+        "to": "house",
+        "path": "M1145 385 V303 H1003 V247 H972",
+        "label": "Suggest wording or urge a vote",
+        "left": 1020,
+        "top": 273,
+        "tone": "influence"
+      },
+      {
+        "code": "5.2",
+        "from_": "outside",
+        "to": "senate",
+        "path": "M1145 485 V556 H1003 V623 H972",
+        "label": "Suggest wording or urge a vote",
+        "left": 1110,
+        "top": 570,
+        "tone": "influence"
+      },
+      {
+        "code": "5.3",
+        "from_": "outside",
+        "to": "revise",
+        "path": "M1100 435 H972",
+        "label": "Ask for edits",
+        "left": 968,
+        "top": 400,
+        "tone": "influence"
+      },
+      {
+        "code": "6.1",
         "from_": "match",
         "to": "president",
-        "path": "M1525 435 H1663",
+        "path": "M1840 435 H1978",
         "label": "Sends approved bill",
-        "left": 1535,
+        "left": 1850,
         "top": 355,
         "tone": "forward"
       },
       {
-        "code": "8.1",
+        "code": "9.1",
         "from_": "president",
         "to": "signed",
-        "path": "M1925 421 H1965 V260 H2043",
+        "path": "M2240 421 H2280 V260 H2358",
         "label": "Signs",
-        "left": 1974,
+        "left": 2289,
         "top": 196,
         "tone": "forward"
       },
       {
-        "code": "8.2",
+        "code": "9.2",
         "from_": "president",
         "to": "veto-first",
-        "path": "M1925 435 H2043",
+        "path": "M2240 435 H2358",
         "label": "Regular veto",
-        "left": 1937,
+        "left": 2252,
         "top": 351,
         "tone": "forward"
       },
       {
-        "code": "8.3",
+        "code": "9.3",
         "from_": "president",
         "to": "no-action",
-        "path": "M1925 448 H1965 V680 H2043",
+        "path": "M2240 448 H2280 V680 H2358",
         "label": "No action",
-        "left": 1971,
+        "left": 2286,
         "top": 600,
         "tone": "forward"
       },
       {
-        "code": "10.1",
+        "code": "11.1",
         "from_": "veto-first",
         "to": "veto-second",
-        "path": "M2305 423 H2423",
+        "path": "M2620 423 H2738",
         "label": "Overrides veto",
-        "left": 2310,
+        "left": 2625,
         "top": 351,
         "tone": "forward"
       },
       {
-        "code": "10.2",
+        "code": "11.2",
         "from_": "veto-first",
         "to": "veto-holds",
-        "path": "M2305 452 H2355 V595 H2803",
+        "path": "M2620 452 H2670 V595 H3118",
         "label": "Veto not overridden",
-        "left": 2390,
+        "left": 2705,
         "top": 563,
         "tone": "stall"
       },
       {
-        "code": "11.1",
+        "code": "12.1",
         "from_": "veto-second",
         "to": "override",
-        "path": "M2685 423 H2745 V365 H2803",
+        "path": "M3000 423 H3060 V365 H3118",
         "label": "Overrides veto",
-        "left": 2683,
+        "left": 2998,
         "top": 284,
         "tone": "forward"
       },
       {
-        "code": "11.2",
+        "code": "12.2",
         "from_": "veto-second",
         "to": "veto-holds",
-        "path": "M2685 450 H2745 V587",
+        "path": "M3000 450 H3060 V587",
         "label": "Veto not overridden",
-        "left": 2670,
+        "left": 2985,
         "top": 511,
         "tone": "stall"
       },
       {
-        "code": "13.1",
+        "code": "14.1",
         "from_": "veto-holds",
         "to": "draft",
-        "path": "M2937 645 V830 H362 V492",
+        "path": "M3252 645 V830 H362 V492",
         "label": "Optional: introduce a new bill and start over",
         "left": 970,
         "top": 798,
         "tone": "loop"
-      },
-      {
-        "code": "15.1",
-        "from_": "outside",
-        "to": "outside-draft",
-        "path": "M490 1044 H638 V1020 H763",
-        "label": "Suggest wording",
-        "left": 645,
-        "top": 938,
-        "tone": "influence"
-      },
-      {
-        "code": "15.2",
-        "from_": "outside",
-        "to": "outside-vote",
-        "path": "M490 1020 H547 V927 H1427 V963",
-        "label": "Urge a vote",
-        "left": 1040,
-        "top": 896,
-        "tone": "influence"
-      },
-      {
-        "code": "15.3",
-        "from_": "outside",
-        "to": "outside-revise",
-        "path": "M490 1000 H520 V895 H1957 V963",
-        "label": "Press for changes",
-        "left": 1655,
-        "top": 864,
-        "tone": "influence"
       }
     ],
     "current": "draft",
@@ -1610,10 +1625,76 @@
         "color": "#537766"
       },
       {
-        "x": 2745,
+        "x": 3060,
         "y": 595,
         "color": "#875653"
       }
     ]
+  },
+  "replayPieces": {
+    "sec219": {
+      "label": "§219",
+      "title": "House defense technology initiative",
+      "parts": [
+        [
+          "Pentagon lead",
+          "Designates a Pentagon official or organization to coordinate the work."
+        ],
+        [
+          "Integration",
+          "Identifies technology for possible integration into U.S. systems."
+        ],
+        [
+          "Annual reporting",
+          "The committee draft had a 2030 cutoff."
+        ]
+      ]
+    },
+    "sec1217": {
+      "label": "§1217",
+      "title": "Senate defense technology initiative",
+      "parts": [
+        [
+          "Technology integration",
+          "Identifies technology for use in U.S. systems and programs."
+        ],
+        [
+          "Research and production",
+          "Supports joint research, routes to procurement, and co-production."
+        ],
+        [
+          "Oversight",
+          "Calls for an interim update, annual reports, and periodic public updates when practicable."
+        ]
+      ]
+    },
+    "sec618": {
+      "label": "§618?",
+      "title": "Proposed Senate intelligence-sharing amendment",
+      "parts": [
+        [
+          "Intelligence sharing",
+          "The senators’ letter describes a proposal to expand intelligence sharing with Israel."
+        ],
+        [
+          "Status",
+          "The letter asks leaders to exclude it. No adoption or removal is shown in this record."
+        ]
+      ]
+    },
+    "sec622": {
+      "label": "§622",
+      "title": "Separate intelligence bill: intelligence sharing",
+      "parts": [
+        [
+          "Counterterrorism",
+          "Calls for deeper intelligence sharing with Israel on counterterrorism and other threats."
+        ],
+        [
+          "Limits on sharing",
+          "Requires a written explanation if the U.S. materially limits sharing."
+        ]
+      ]
+    }
   }
 }

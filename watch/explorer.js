@@ -7,7 +7,7 @@
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll'), flowAccordion=document.getElementById('process-accordion');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const flowWidth=3120;
+  const flowWidth=3440,flowHeight=900;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -23,11 +23,13 @@
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
   const flow=el('section',null,'approval-flow');
+  const boardSpace=el('div',null,'board-space');
   flow.style.width=flowWidth+'px';
-  flow.setAttribute('aria-labelledby','approval-title');flowScroll.append(flow);
-  const wires=svgEl('svg',{class:'approval-wires',width:flowWidth,height:1120,'aria-hidden':'true'});flow.append(wires);
+  flow.style.height=flowHeight+'px';
+  flow.setAttribute('aria-labelledby','approval-title');boardSpace.append(flow);flowScroll.append(boardSpace);
+  const wires=svgEl('svg',{class:'approval-wires',width:flowWidth,height:flowHeight,'aria-hidden':'true'});flow.append(wires);
   const defs=svgEl('defs',{});
-  for(const kind of ['version','watch','influence']){
+  for(const kind of ['version','watch','influence','stall']){
     const marker=svgEl('marker',{id:'arr-'+kind,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});
     marker.append(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-'+kind}));defs.append(marker);
   }
@@ -41,7 +43,7 @@
   }
   const paths=data.process.edges;
   for(const {from_:from,to,path:d,code,label,left,top,tone:kind} of paths){
-    const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':'watch')+')','data-from':from,'data-to':to,'data-code':code});
+    const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':kind==='stall'?'stall':'watch')+')','data-from':from,'data-to':to,'data-code':code});
     wires.append(path);
     if(label){
       const tag=el('span',code+' · '+label,'flow-link '+kind);
@@ -52,6 +54,34 @@
   for(const {from_,to,label,code} of paths)pathText.append(el('li',code+' · '+flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
   flow.append(pathText);
   for(const {x,y,color} of data.process.junctions)wires.append(svgEl('circle',{cx:x,cy:y,r:3,fill:color}));
+  const minus=document.getElementById('board-minus'),plus=document.getElementById('board-plus');
+  const fit=document.getElementById('board-fit'),scaleText=document.getElementById('board-scale');
+  let scale=1,fitMode=true;
+  function minimumScale(){
+    return Math.min(1,Math.min(
+      (flowScroll.clientWidth||flowWidth)/flowWidth,
+      parseFloat(getComputedStyle(flowScroll).maxHeight)/flowHeight||1
+    ));
+  }
+  function zoom(value,isFit){
+    const before={x:(flowScroll.scrollLeft+flowScroll.clientWidth/2)/scale,y:(flowScroll.scrollTop+flowScroll.clientHeight/2)/scale};
+    const min=minimumScale();
+    scale=Math.max(min,Math.min(value,1.6));fitMode=isFit||scale===min;
+    flow.style.transform='scale('+scale+')';
+    boardSpace.style.width=(flowWidth*scale)+'px';
+    boardSpace.style.height=(flowHeight*scale)+'px';
+    scaleText.textContent=Math.round(scale*100)+'%';
+    minus.disabled=scale<=min;plus.disabled=scale>=1.6;
+    fit.setAttribute('aria-pressed',String(fitMode));
+    flowScroll.scrollLeft=fitMode?0:before.x*scale-flowScroll.clientWidth/2;
+    flowScroll.scrollTop=fitMode?0:before.y*scale-flowScroll.clientHeight/2;
+  }
+  minus.addEventListener('click',()=>zoom(scale/1.3,false));
+  plus.addEventListener('click',()=>zoom(scale*1.3,false));
+  fit.addEventListener('click',()=>zoom(minimumScale(),true));
+  new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
+  flowAccordion.addEventListener('toggle',()=>{if(flowAccordion.open&&fitMode)zoom(minimumScale(),true);});
+  zoom(minimumScale(),true);
   function setupReplay(){
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
@@ -60,7 +90,8 @@
     const panel=document.getElementById('replay-summary');
     const prev=document.getElementById('replay-prev'),next=document.getElementById('replay-next');
     const stops=[{icon:'●',label:'Start of the replay',records:[]},...data.replay];
-    const chips=new Map(), positions=new Map();
+    const chips=new Map(), positions=new Map(), pieces=new Map();
+    let openPiece=null;
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     slider.max=String(stops.length-1);
     let selected=stops.length-1;
@@ -89,9 +120,15 @@
       heading.append(symbol,document.createTextNode(description));panel.replaceChildren(heading);
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
       for(const active of flow.querySelectorAll('.replay-active'))active.classList.remove('replay-active');
-      positions.clear();
-      for(const earlier of stops.slice(0,index+1))for(const [key,value] of Object.entries(earlier.chipStatus??{}))positions.set(key,value);
-      chip('house',flowById.get(index?'house':'draft'),positions.get('house')??'Bill replay starting marker');
+      positions.clear();pieces.clear();
+      for(const earlier of stops.slice(0,index+1)){
+        for(const [key,value] of Object.entries(earlier.chipStatus??{}))positions.set(key,value);
+        for(const [id,move] of Object.entries(earlier.pieceMoves??{})){
+          pieces.set(id,{...pieces.get(id),...move,changes:{...pieces.get(id)?.changes,...move.changes}});
+        }
+      }
+      if(positions.has('house')||index===0)chip('house',flowById.get(positions.has('house')?'house':'draft'),positions.get('house')??'Bill replay starting marker');
+      else if(chips.has('house'))chips.get('house').hidden=true;
       if(positions.has('senate'))chip('senate',flowById.get('senate'),positions.get('senate'));
       else if(chips.has('senate'))chips.get('senate').hidden=true;
       if(!records.length)panel.append(el('p','Drag forward to see when each chamber’s version enters the record.','replay-notes'));
@@ -121,10 +158,43 @@
         }
       }
       if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
+      for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
+      if(pieces.size){
+        const piecePane=el('details',null,'replay-piece-pane');
+        piecePane.append(el('summary','Provisions on the board and what’s inside them'));
+        if(openPiece&&pieces.has(openPiece))piecePane.open=true;
+        else openPiece=null;
+        const offsets=new Map();
+        for(const [id,move] of pieces){
+          const piece=data.replayPieces[id],node=flowById.get(move.node);
+          const label=piece.label+' · '+piece.title;
+          const details=el('details',null,'piece-detail');
+          details.id='piece-'+id;details.open=openPiece===id;
+          details.append(el('summary',label),el('p',move.status));
+          if(move.notice)details.append(el('p',move.notice,'piece-notice'));
+          const parts=el('dl');
+          for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
+          const evidence=byId.get(move.record);
+          details.append(parts,btn('Open evidence for this version','event',evidence.id,'plain'),document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
+          piecePane.append(details);
+          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':''));
+          badge.type='button';badge.title=label+' · '+move.status;badge.setAttribute('aria-label',label);badge.setAttribute('aria-controls',details.id);
+          const offset=offsets.get(node.id)??0;
+          badge.style.left=(node.left+51+offset)+'px';badge.style.top=(node.top-17)+'px';
+          offsets.set(node.id,offset+53);
+          badge.addEventListener('click',()=>{
+            openPiece=id;piecePane.open=true;details.open=true;
+            details.firstElementChild.focus({preventScroll:true});
+            details.firstElementChild.scrollIntoView({block:'nearest'});
+          });
+          flow.append(badge);
+        }
+        panel.append(piecePane);
+      }
       const active=flowById.get(records[0]?.processLink.nodes[0]??'draft');
-      if(pan)flowScroll.scrollTo({
-        left:Math.max(0,active.left+128-flowScroll.clientWidth/2),
-        top:Math.max(0,active.top+50-flowScroll.clientHeight/2),
+      if(pan&&!fitMode)flowScroll.scrollTo({
+        left:Math.max(0,(active.left+128)*scale-flowScroll.clientWidth/2),
+        top:Math.max(0,(active.top+50)*scale-flowScroll.clientHeight/2),
         behavior:'instant'
       });
     }
@@ -133,13 +203,6 @@
     next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
     replay.hidden=false;
     show(selected,false);
-    // Frame the latest event without scrolling the page itself.
-    requestAnimationFrame(()=>{
-      if(!flowAccordion.open)return;
-      const latest=flowById.get(byId.get(stops.at(-1).records[0])?.processLink.nodes[0]??'draft');
-      flowScroll.scrollLeft=Math.max(0,latest.left+128-flowScroll.clientWidth/2);
-      flowScroll.scrollTop=Math.max(0,latest.top+50-flowScroll.clientHeight/2);
-    });
   }
   setupReplay();
 
