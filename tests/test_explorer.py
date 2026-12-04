@@ -98,6 +98,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn("Not officially scheduled", explorer)
+            self.assertIn('id="jump-flow"', explorer)
             self.assertNotIn("Follow the wording.", explorer)
             self.assertNotIn("if bundled", explorer.lower())
             profile = (dist / "luna.html").read_text()

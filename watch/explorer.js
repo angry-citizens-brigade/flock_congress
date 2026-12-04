@@ -6,7 +6,7 @@
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const x0=205,x1=2165,chartWidth=x1+95,endY=1555;
+  const x0=205,x1=2165,chartWidth=x1+95,dateEndY=1410,endY=1870;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -22,6 +22,7 @@
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
   chart.style.width=chartWidth+'px';
   chart.style.setProperty('--chart-height',endY+'px');
+  chart.style.setProperty('--dated-height',dateEndY+'px');
   const svg=svgEl('svg',{class:'edges',width:chartWidth,height:endY,'aria-hidden':'true'});
   const defs=svgEl('defs',{});for(const type of ['version','reference','related','watch']){
     const m=svgEl('marker',{id:'arr-'+type,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});
@@ -37,7 +38,7 @@
   chart.append(laneHeadings);
   for(const [index,[id,name,sub,y]] of data.lanes.entries()){
     const lane=placed(el('div',null,'lane'),0,y-49);
-    lane.style.height=((data.lanes[index+1]?.[3]??(endY+49))-y)+'px';
+    lane.style.height=((data.lanes[index+1]?.[3]??(dateEndY+49))-y)+'px';
     const heading=el('div',null,'lane-heading');
     heading.style.top=lane.style.top;heading.style.height=lane.style.height;
     const billTerms={intel:['S. 4615','s4615'],senate:['S. 4784','s4784'],house:['H.R. 8800','hr8800']};
@@ -67,11 +68,11 @@
   const rough=caption=>caption+' (rough estimate)';
   const dateLabel=f=>rough(f.caption);
   const futureIds=new Set(data.next.map(e=>e.id));
-  for(const [i,e] of data.next.entries()){
-    const f=e.forecast, px=f?x(f.start):x('2026-12-22'),py=forecastY+i*88;
+  for(const [i,e] of data.next.filter(e=>e.forecast).entries()){
+    const f=e.forecast, px=x(f.start),py=forecastY+i*94;
     points.set(e.id,[px,py]);
     const glyph=placed(btn('', 'event',e.id,'milestone planned-milestone'),px-7,py-7);
-    glyph.setAttribute('aria-label',e.title+' · '+(f?dateLabel(f):'No date'));
+    glyph.setAttribute('aria-label',e.title+' · '+dateLabel(f));
     if(f){
       const addWindow=(start,end,caption,offset,cls='')=>{
         const left=x(start),bar=placed(btn('', 'event',e.id,'forecast-bar dotted '+cls),left,py+offset);
@@ -82,13 +83,13 @@
       if(f.fallbackStart)addWindow(f.fallbackStart,f.fallbackEnd,rough(f.fallback)+' if the defense bill moves on its own',12,'later-window');
     }
     const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
-    label.append(el('span',e.forecastLabel??e.title),el('small',f?dateLabel(f)+(f.condition?' if the bills are combined':''):i===3?'After both votes · no date':'After Congress sends the bill · no date'));
+    label.append(el('span',e.forecastLabel),el('small',dateLabel(f)+(f.condition?' if the bills are combined':'')));
     if(f?.fallback)label.append(el('small',rough(f.fallback)+' if the defense bill moves on its own'));
     placed(label,px-308,py-26);
   }
   const routePaths=[];
   for(const [i,[from,to,type,name,short]] of data.edges.entries()){
-    const fromFuture=futureIds.has(from),toFuture=futureIds.has(to);
+    if(futureIds.has(from)||futureIds.has(to))continue; // Sequencing is shown separately below the dated rows.
     const [ax,ay]=points.get(from),[bx,by]=points.get(to);
     const dx=bx-ax, sign=dx>=0?1:-1, pad=from==='luna-edits'?0:6;
     let route;
@@ -99,13 +100,6 @@
       route='M'+(ax+8)+' '+ay+' H'+depart+' Q'+(depart+14)+' '+ay+' '+(depart+29)+' '+(ay+20)
         +' L'+(depart+52)+' '+(laneY-10)+' Q'+(depart+62)+' '+laneY+' '+(depart+78)+' '+laneY
         +' H'+(trunk-10)+' Q'+trunk+' '+laneY+' '+trunk+' '+(laneY+10)+' V'+end;
-    }else if(toFuture){
-      // Separate vertical tracks to the right of the date markers; enter each diamond from the right.
-      const turn=by>ay?1:-1, track=x1+14+(i%7)*10;
-      const offset=to==='next-both'?(from==='next-house'?-4:4):to==='next-house'?(fromFuture?-4:4):0;
-      const dest=by+offset, source=ay+(from==='next-text'?(to==='next-house'?-4:4):0);
-      route='M'+(ax+9)+' '+source+' H'+(track-9)+' Q'+track+' '+source+' '+track+' '+(source+turn*9)
-       +' V'+(dest-turn*9)+' Q'+track+' '+dest+' '+(track-9)+' '+dest+' H'+(bx+10);
     }else if(Math.abs(ay-by)<1){
       route='M'+ax+' '+ay+' Q'+((ax+bx)/2)+' '+(ay+72)+' '+(bx-7)+' '+by;
     }else{
@@ -136,13 +130,13 @@
         const p=path.getPointAtLength(len*t);
         const rect={left:p.x-size.width/2,top:p.y+shift-size.height/2,
           right:p.x+size.width/2,bottom:p.y+shift+size.height/2};
-        if(rect.left<x0+8||rect.right>x1-8||rect.top<50||rect.bottom>endY-15||occupied.some(b=>hit(rect,b)))continue;
+        if(rect.left<x0+8||rect.right>x1-8||rect.top<50||rect.bottom>dateEndY-15||occupied.some(b=>hit(rect,b)))continue;
         spot={rect,p};break;
       }
       if(spot)break;
     }
     if(!spot){
-      for(let y=50;y<endY-35&&!spot;y+=34){
+      for(let y=50;y<dateEndY-35&&!spot;y+=34){
         const rect={left:x1-size.width-25,top:y,right:x1-25,bottom:y+size.height};
         if(!occupied.some(b=>hit(rect,b)))spot={rect,p:path.getPointAtLength(len*.5)};
       }
@@ -152,6 +146,52 @@
     const dx=p.x-(rect.left+rect.right)/2,dy=p.y-(rect.top+rect.bottom)/2;
     if(Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
   }
+  // The forecast bars above retain their calendar positions. This band shows order, not dates.
+  const flow=placed(el('section',null,'approval-flow'),0,dateEndY);
+  flow.setAttribute('aria-labelledby','approval-title');
+  const flowHeader=el('div',null,'flow-heading');
+  const flowTitle=el('h2','How the bill could become law');flowTitle.id='approval-title';
+  flowHeader.append(flowTitle,el('p','Either chamber can vote first. This diagram shows what depends on what, not dates.'));
+  flow.append(flowHeader);
+  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:430,'aria-hidden':'true'});flow.append(wires);
+  const drawWire=(d,arrow=false)=>{
+    const attrs={d,class:'edge watch'};
+    if(arrow)attrs['marker-end']='url(#arr-watch)';
+    wires.append(svgEl('path',attrs));
+  };
+  drawWire('M565 235 H652 M652 142 V328');
+  drawWire('M652 142 H743',true);
+  drawWire('M652 328 H743',true);
+  drawWire('M1050 142 H1137 V328 M1050 328 H1137');
+  drawWire('M1137 235 H1218',true);
+  drawWire('M1525 235 H1693',true);
+  const flowSteps=[
+    ['next-text',265,185,'This is the draft to read before either chamber votes.'],
+    ['next-house',750,92,'The House can vote first or second.'],
+    ['next-senate',750,278,'The Senate can vote first or second.'],
+    ['next-both',1225,185,'If one chamber changes the wording, the other must approve it again.'],
+    ['next-president',1700,185,'Congress sends the bill to the president only after both chambers approve.']
+  ];
+  for(const [id,left,top,body] of flowSteps){
+    const e=byId.get(id),b=btn('','event',id,'flow-step');
+    b.style.left=left+'px';b.style.top=top+'px';
+    b.append(el('strong',e.title),el('span',body));flow.append(b);
+  }
+  const flowLinks=[
+    ['next-text','next-house',573,108,'House vote'],
+    ['next-text','next-senate',573,294,'Senate vote'],
+    ['next-house','next-both',1057,108,'House yes'],
+    ['next-senate','next-both',1057,294,'Senate yes'],
+    ['next-both','next-president',1534,202,'Sent to president']
+  ];
+  for(const [from,to,left,top,label] of flowLinks){
+    const id=data.edges.findIndex(([a,b])=>a===from&&b===to);
+    const b=btn(label,'association',String(id),'flow-link');b.style.left=left+'px';b.style.top=top+'px';flow.append(b);
+  }
+  document.getElementById('jump-flow').addEventListener('click',()=>{
+    scroll.scrollLeft=scroll.clientWidth<620?248:0;
+    flowTitle.scrollIntoView({block:'start',inline:'nearest'});
+  });
   function association(index){
     const row=data.edges[index];if(!row)return;
     const [from,to,type,name,short]=row;
