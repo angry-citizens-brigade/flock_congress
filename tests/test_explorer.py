@@ -175,6 +175,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn("Solid line: documented events. Dotted line: forecasts, not scheduled votes.", explorer)
             self.assertIn('id="replay-forecast-guide"', explorer)
             self.assertIn('id="replay-again"', explorer)
+            toolbar = explorer.split('class="board-zoom"', 1)[1].split('</div>', 1)[0]
+            self.assertLess(toolbar.index('id="replay-again"'), toolbar.index('id="board-pan"'))
             self.assertIn("<summary>Dated records</summary><p class=\"fine\">Sources are linked in each record.</p>", explorer)
             self.assertNotIn('id="top-crumbs"', explorer)
             self.assertNotIn('class="compact-nav"', explorer)

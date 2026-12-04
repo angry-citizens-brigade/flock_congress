@@ -14,10 +14,7 @@
         <div id="replay-summary" class="replay-summary"></div>
         <div class="replay-heading">
           <label for="replay-scrubber" id="replay-label">Replay the bills and provisions</label>
-          <div class="replay-heading-actions">
-            <button type="button" id="replay-again">↻ Replay animation</button>
-            <output id="replay-counter" for="replay-scrubber"></output>
-          </div>
+          <output id="replay-counter" for="replay-scrubber"></output>
         </div>
         <div class="replay-controls">
           <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
@@ -33,6 +30,7 @@
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>
       <div class="board-zoom" role="group" aria-label="Flowchart navigation">
+        <button type="button" id="replay-again">↻ Replay animation</button>
         <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
         <button type="button" id="board-minus" aria-label="Zoom out">−</button>
         <output id="board-scale" aria-live="polite"></output>

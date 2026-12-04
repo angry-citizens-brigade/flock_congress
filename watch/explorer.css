@@ -209,9 +209,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-step.replay-projected{outline:3px dotted #926017;outline-offset:3px}
 
 .replay-heading{flex-wrap:wrap}
-.replay-heading-actions{display:flex;align-items:center;gap:.6rem}
-#replay-again{min-height:36px;padding:.2rem .5rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font-size:.8rem;font-weight:750}
-#replay-again:disabled{opacity:.55;cursor:default}
 
 .record-pane-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;margin:.35rem 0 .8rem}
 .record-pane-heading h2{min-width:0;margin:0;overflow-wrap:anywhere}
