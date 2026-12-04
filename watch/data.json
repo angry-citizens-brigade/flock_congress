@@ -1820,8 +1820,23 @@
         "top": 55,
         "event": "next-both",
         "title": "This version stalls in the House",
-        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
+        "body": "The House voted it down, or the full House never got to vote on it.",
+        "tone": "stall",
+        "context": "Introducing a bill does not guarantee a vote. A committee can leave it sitting without sending it to the full House, or House leaders can leave it off the voting schedule. One way around committee or leadership inaction is a discharge petition, which usually takes 218 signatures and follows House rules. No vote is not a recorded “no.”",
+        "sources": [
+          [
+            "House explainer: What happens in committee",
+            "https://www.house.gov/the-house-explained/the-legislative-process/in-committee"
+          ],
+          [
+            "House explainer: How bills reach the floor",
+            "https://www.house.gov/the-house-explained/the-legislative-process/house-floor"
+          ],
+          [
+            "House rules: Discharge petitions",
+            "https://clerk.house.gov/legislative/house-rules.pdf#page=32"
+          ]
+        ]
       },
       {
         "id": "senate-stop",
@@ -1830,8 +1845,37 @@
         "top": 1120,
         "event": "next-both",
         "title": "This version stalls in the Senate",
-        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
+        "body": "The Senate voted it down or never got to a final vote. A filibuster is one possible reason.",
+        "tone": "stall",
+        "related": [
+          "senate-filibuster"
+        ]
+      },
+      {
+        "id": "senate-filibuster",
+        "code": "15F",
+        "left": 1660,
+        "top": 1120,
+        "event": "next-senate",
+        "title": "Senate filibuster can block a vote",
+        "body": "Senators can delay taking up a bill or keep it from reaching a final vote.",
+        "tone": "stall",
+        "context": "A filibuster doesn’t require a marathon speech. For most bills, the Senate can limit debate with a separate vote called cloture. That usually takes 60 votes in a full Senate. Those are votes to limit debate, not votes to pass the bill. Some measures have special rules. This branch shows what can happen, not a filibuster recorded for this bill.",
+        "sources": [
+          [
+            "U.S. Senate: Filibusters and cloture",
+            "https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm"
+          ],
+          [
+            "Senate rules on ending debate (Rule XXII)",
+            "https://www.rules.senate.gov/rules-of-the-senate"
+          ]
+        ],
+        "related": [
+          "senate",
+          "senate-edits",
+          "senate-stop"
+        ]
       }
     ],
     "edges": [
@@ -2030,6 +2074,16 @@
         "tone": "forward"
       },
       {
+        "code": "4S.4",
+        "from_": "senate-edits",
+        "to": "senate-filibuster",
+        "path": "M1820 1050 V1113",
+        "label": "Debate can block a vote",
+        "left": 1835,
+        "top": 1077,
+        "tone": "stall"
+      },
+      {
         "code": "5.1",
         "from_": "revise",
         "to": "agreed-text",
@@ -2138,6 +2192,16 @@
         "left": 1190,
         "top": 1242,
         "tone": "loop"
+      },
+      {
+        "code": "15S.1",
+        "from_": "senate-stop",
+        "to": "senate-filibuster",
+        "path": "M1285 1170 H1653",
+        "label": "One possible cause",
+        "left": 1375,
+        "top": 1140,
+        "tone": "stall"
       }
     ],
     "current": "revise",

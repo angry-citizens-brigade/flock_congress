@@ -216,6 +216,9 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual((nodes["house-edits"]["code"], nodes["senate-edits"]["code"]), ("4H", "4S"))
         self.assertEqual((nodes["outside-house"]["code"], nodes["outside-senate"]["code"], nodes["outside"]["code"]), ("0H", "0S", "0J"))
         self.assertNotIn(("senate", "match"), pairs)
+        self.assertEqual({source for source, target in pairs if target == "senate-filibuster"}, {"senate-stop", "senate-edits"})
+        self.assertIn("votes to limit debate, not votes to pass", nodes["senate-filibuster"]["context"])
+        self.assertIn("discharge petition", nodes["house-stop"]["context"])
         self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("15H", "15S"))
         outside = [e for e in edges if e["from_"].startswith("outside")]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
