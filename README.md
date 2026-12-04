@@ -23,3 +23,7 @@ A private Activate pilot that tracks what Congress proposed, what changed in pub
 - Record proposed, signed, incorporated, voted, and enacted separately. Unknown authorship stays unknown. Mere similarity flags a review, not a confirmed move.
 - Build Neo4j and the member heatmaps from the same reviewed records. Count one documented action per lawmaker per event on its action date, not one per affected provision and not on import date. A blank square means no recorded activity in this tracker, not inactivity.
 - The dashboard should show confirmed decisions and deadlines, open questions, and resolved changes. An unknown date gets a next trigger to watch, not a guess.
+
+## Reproduce or audit this project
+
+See [AGENTS.md: setup, deployment and provenance](https://github.com/angry-citizens-brigade/flock_congress/blob/main/AGENTS.md) for a clean-machine runbook and the public rules for how statements, votes, edits and unknown authorship are recorded.
