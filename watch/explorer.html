@@ -27,15 +27,6 @@
         </div>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>
-      <div class="board-zoom" role="group" aria-label="Flowchart navigation">
-        <button type="button" id="replay-again">↻ Replay animation</button>
-        <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
-        <button type="button" id="board-minus" aria-label="Zoom out">−</button>
-        <output id="board-scale" aria-live="polite"></output>
-        <button type="button" id="board-plus" aria-label="Zoom in">+</button>
-        <button type="button" id="board-fit">Fit to view</button>
-        <span id="board-pan-help" class="flow-path-text">Turn on to drag the board with a mouse. Zoom in first if the board fits on screen.</span>
-      </div>
       <div class="board-key-strip">
         <details class="board-legend" id="bill-hierarchy">
           <summary aria-label="Bill hierarchy guide" title="Bill hierarchy guide">
@@ -111,6 +102,15 @@
           </div>
         </details>
         <div id="board-piece-key" role="group" aria-label="Bill colors and event icons"></div>
+        <div class="board-zoom" role="group" aria-label="Flowchart navigation">
+          <button type="button" id="replay-again">↻ Replay animation</button>
+          <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
+          <button type="button" id="board-minus" aria-label="Zoom out">−</button>
+          <output id="board-scale" aria-live="polite"></output>
+          <button type="button" id="board-plus" aria-label="Zoom in">+</button>
+          <button type="button" id="board-fit">Fit to view</button>
+          <span id="board-pan-help" class="flow-path-text">Turn on to drag the board with a mouse. Zoom in first if the board fits on screen.</span>
+        </div>
       </div>
       <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
     </section>

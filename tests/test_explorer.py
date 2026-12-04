@@ -261,6 +261,9 @@ class ExplorerTests(unittest.TestCase):
             replay_module = explorer.split('id="bill-replay"', 1)[1].split('</section>', 1)[0]
             self.assertIn('id="replay-scrubber"', replay_module)
             self.assertIn('id="flow-scroll"', replay_module)
+            strip = replay_module.split('class="board-key-strip"', 1)[1].split('class="flow-scroll"', 1)[0]
+            self.assertLess(strip.index('id="board-piece-key"'), strip.index('class="board-zoom"'))
+            self.assertIn('id="board-fit"', strip)
             self.assertLess(replay_module.index('id="bill-hierarchy"'), replay_module.index('id="board-piece-key"'))
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 15)

@@ -120,7 +120,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* Replay lives on the decision board, not in a separate timeline. */
 .replay{margin:0;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9;overflow:clip}
 .replay-head{padding:.75rem .9rem .55rem}
-.replay .board-zoom{margin:0;padding:.4rem .9rem;border-block:1px solid #c7d4c2;background:#f7faf2}
+.replay .board-zoom{margin:0;flex-wrap:nowrap;font-size:.875rem}
 .replay .flow-scroll{border:0;border-radius:0}
 .replay-heading,.replay-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .replay-heading label{font-weight:800;color:var(--deep)}
@@ -135,7 +135,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-chip{width:39px;height:39px;border-radius:50%;left:0;top:0;font-size:.72rem;border-style:double;border-width:4px}
 .replay-chip[hidden]{display:none}
 .replay-icon{width:31px;height:31px;background:#fff9ec;border:1px solid #9f6c27;border-radius:.38rem;font-size:1.1rem;line-height:1}
-@media(max-width:620px){.replay-head{padding:.65rem}.replay .board-zoom{padding:.4rem .65rem}.replay-heading output{white-space:nowrap}}
+@media(max-width:620px){.replay-head{padding:.65rem}.replay-heading output{white-space:nowrap}}
 
 .board-zoom{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem}
 .board-zoom button{min-width:44px;min-height:40px;border:1px solid #9fb4a3;background:#edf3e9;color:#173d33;border-radius:.35rem;font-weight:750;padding:0 .55rem}
@@ -213,7 +213,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .provision-parts dd{margin:0 0 .45rem}
 
 /* The guide overlays the board so opening it doesn't move the pieces. */
-.board-key-strip{position:relative;z-index:10;display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding-inline:.5rem;border-bottom:1px solid #c7d4c2}
+.board-key-strip{position:relative;z-index:10;display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:.35rem;padding:.3rem .5rem;border-block:1px solid #c7d4c2;background:#f7faf2}
+@media(max-width:740px){
+  .board-key-strip{grid-template-columns:44px minmax(0,1fr) 44px}
+  .replay .board-zoom{grid-column:1/-1;justify-content:center;flex-wrap:wrap}
+}
 .board-legend summary{list-style:none;display:grid;place-items:center;width:44px;height:44px;color:var(--deep);cursor:pointer;border-radius:.35rem}
 .board-legend summary::-webkit-details-marker{display:none}
 .board-legend summary:hover,.board-legend[open] summary{background:#edf3e9}
@@ -257,7 +261,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
 [data-icon="vote"]{--silhouette:url("icon-vote.png")}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
-#board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.45rem .75rem;padding:.55rem .35rem}
+#board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem .6rem;padding:.15rem .25rem;font-size:.875rem}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750}
 .board-key-event{display:inline-flex;gap:.25rem;align-items:center;white-space:nowrap}
 .board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
