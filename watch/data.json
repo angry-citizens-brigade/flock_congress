@@ -519,6 +519,45 @@
       }
     },
     {
+      "id": "senate-received-house",
+      "timeEastern": "3:03 p.m.",
+      "lane": "house",
+      "date": "2026-09-14",
+      "status": "Received by Senate",
+      "title": "Senate receives the House-passed defense bill",
+      "actor": "U.S. House reading clerk delivers the House message to the U.S. Senate",
+      "authorship": "No new wording or line authorship recorded",
+      "terms": [
+        "sec219"
+      ],
+      "fact": "The Senate formally received [[hr8800|H.R. 8800]], the version the House passed July 22.",
+      "why": "This is a handoff, not a Senate vote, a new draft, or proof that Senate debate began.",
+      "sources": [
+        [
+          "Congressional Record: House message delivered to the Senate at 3:03 p.m.",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-09-14/html/CREC-2026-09-14-pt1-PgS4655-2.htm"
+        ],
+        [
+          "Official bill history: July 22 passage and September 14 Senate receipt",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-09-16/html/CCAL-119hcal-2026-09-16-pt9.htm"
+        ],
+        [
+          "Read the same House-passed text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+        ]
+      ],
+      "authorEntity": "house",
+      "means": "A House reading clerk delivered a message asking the Senate to agree to the House-passed bill. The Senate received that text; this record does not show the Senate voting on it.",
+      "chartAttribution": "U.S. House reading clerk delivered the message · Senate received it",
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "4S · Senate receives House wording",
+        "explanation": "The House-passed bill arrived on the Senate side. Receipt does not tell us when or whether senators began reviewing it."
+      }
+    },
+    {
       "id": "removal-letter",
       "lane": "letter",
       "date": "2026-11-10",
@@ -1422,6 +1461,30 @@
     },
     {
       "records": [
+        "senate-received-house"
+      ],
+      "label": "Senate receives H.R. 8800 from the House",
+      "note": "Same House-passed version, now on the Senate side. No Senate vote or revised text at this stop.",
+      "addedAfterLegacyRoutes": true,
+      "pieceMoves": {
+        "sec219": {
+          "node": "senate-edits",
+          "status": "In the House-passed wording received by the Senate",
+          "record": "senate-received-house"
+        }
+      },
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "node": "senate-edits",
+          "version": "House-passed version",
+          "record": "senate-received-house",
+          "textRecord": "house-passed"
+        }
+      }
+    },
+    {
+      "records": [
         "removal-letter"
       ],
       "label": "Signed letter: 12 senators asked leaders to remove three provisions",
@@ -2274,6 +2337,14 @@
       "house-passed": {
         "icon": "vote",
         "edge": "2H.1",
+        "pieces": [
+          "sec219"
+        ]
+      },
+      "senate-received-house": {
+        "icon": "handoff",
+        "edge": "3H.1",
+        "actorLabel": "Formal handoff to the Senate",
         "pieces": [
           "sec219"
         ]

@@ -117,7 +117,7 @@ class ExplorerTests(unittest.TestCase):
                 self.assertTrue(refs["pieces"])
                 self.assertLessEqual(set(refs["pieces"]), visible)
                 self.assertLessEqual({pieces[part]["billColor"] for part in refs["pieces"]}, set(colors) | {"proposal"})
-        self.assertEqual({ref["icon"] for ref in evidence.values()}, {"letter", "amendment", "vote", "draft"})
+        self.assertEqual({ref["icon"] for ref in evidence.values()}, {"letter", "amendment", "vote", "draft", "handoff"})
 
     def test_letter_scopes_share_a_source_and_preserve_distinct_provisions(self):
         mapping = self.data["letterRequests"]["removal-letter"]
@@ -235,9 +235,26 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn('value="IAA" checked', html)
         self.assertIn('id="bill-guide-close"', html)
         self.assertIn("stop.prediction?includesDefense", js)
-        self.assertIn("allStops.indexOf(stop)", js)
-        self.assertIn("allStops.slice(0,+match[1]+1)", js)
+        self.assertIn("provisionStops.indexOf(stop)", js)
+        self.assertIn("allStops.slice(0,allStops.indexOf(provisionStops[+match[1]])+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
+
+    def test_house_handoff_uses_the_same_text_on_a_later_stop(self):
+        records = {event["id"]: event for event in self.data["events"]}
+        replay = self.data["replay"]
+        passage, receipt, letter = replay[3:6]
+        self.assertEqual(passage["records"], ["house-passed"])
+        self.assertEqual(letter["records"], ["removal-letter"])
+        event = records[receipt["records"][0]]
+        self.assertEqual(event["date"], "2026-09-14")
+        self.assertEqual(event["timeEastern"], "3:03 p.m.")
+        chip = receipt["chipStatus"]["house"]
+        self.assertEqual(chip["textRecord"], "house-passed")
+        self.assertEqual(chip["node"], "senate-edits")
+        self.assertEqual(receipt["pieceMoves"]["sec219"]["node"], "senate-edits")
+        edges = {edge["code"]: edge for edge in self.data["process"]["edges"]}
+        edge = edges[self.data["replayEvidence"][event["id"]]["edge"]]
+        self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-edits"))
 
     def test_same_day_stops_keep_whole_bill_vote_distinct_from_amendments(self):
         records = {e["id"]: e for e in self.data["events"]}

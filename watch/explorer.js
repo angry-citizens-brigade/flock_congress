@@ -22,7 +22,7 @@
   // The document an event is about is independent of the provisions it highlights.
   const eventBillScopes={
     'intel-bill':'s4615','senate-bill':'s4784','house-draft':'hr8800',
-    'luna-edits':'hr8800','house-passed':'hr8800','senate-procedure':'hr2913'
+    'luna-edits':'hr8800','house-passed':'hr8800','senate-received-house':'hr8800','senate-procedure':'hr2913'
   };
   const eventActScopes={
     'read-technology':'ndaa','read-intel':'iaa','funding-cliff':'fundinglaw',
@@ -42,7 +42,7 @@
   const flowById=new Map(data.process.nodes.map(n=>[n.id,n]));
   flowById.set('intel-track',flowById.get('senate')); // Preserve existing links to the former parking node.
   const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
-    .map(version=>['bill-version-'+version.record,version]));
+    .filter(version=>!version.textRecord).map(version=>['bill-version-'+version.record,version]));
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
@@ -241,6 +241,8 @@
     ];
     const allStops=[{label:'Start of the replay',records:[]},...data.replay,
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
+    // Newly researched stops keep chronological order without changing existing provision links.
+    const provisionStops=[...allStops.filter(stop=>!stop.addedAfterLegacyRoutes),...allStops.filter(stop=>stop.addedAfterLegacyRoutes)];
     // Keep index zero reserved for old provision links, but never make it a visible stop.
     const stops=allStops.slice(1).filter(stop=>
       stop.prediction?includesDefense:stop.records.some(id=>recordInScope(byId.get(id))));
@@ -306,16 +308,17 @@
       if(!rail.clientWidth)return;
       const head=choice.parentElement,style=getComputedStyle(head);
       const start=head.getBoundingClientRect().left+parseFloat(style.paddingLeft);
-      const width=head.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+      const width=head.clientWidth-parseFloat(style.paddingLeft);
       const target=(historyLine.getBoundingClientRect().right+rail.getBoundingClientRect().right)/2-start;
       // Align the picker under the forecast rail without counting the arrows as part of the picker.
       const picker=choose.parentElement;
       const left=picker.hidden?width-choice.offsetWidth:target-picker.offsetLeft-picker.offsetWidth/2;
-      const availableLeft=dayPicker.hidden?0:dayPicker.offsetWidth+10;
-      choice.style.setProperty('--forecast-left',Math.max(0,Math.min(width-choice.offsetWidth,Math.max(availableLeft,left)))+'px');
+      const groupWidth=choice.offsetWidth+(dayPicker.hidden?0:dayPicker.offsetWidth+10);
+      const inset=Math.max(0,Math.min(width-groupWidth,width-choice.offsetWidth-left));
+      head.style.setProperty('--forecast-inset',inset+'px');
     }
     const forecastSize=new ResizeObserver(centerForecastChoice);
-    forecastSize.observe(rail);forecastSize.observe(choice);
+    forecastSize.observe(rail);forecastSize.observe(choice);forecastSize.observe(dayPicker);
     choose.addEventListener('change',()=>{
       if(choose.value)show(Number(choose.value),true);
       else show(historyEnd,true);
@@ -421,7 +424,7 @@
       for(const [,entry] of ordered)billLegend.append(entry.group);
     }
     function iconFace(key){
-      const icon=el('span',null,'replay-icon-face');
+      const icon=el('span',key==='handoff'?'⇥':null,'replay-icon-face');
       icon.dataset.icon=key;icon.setAttribute('aria-hidden','true');
       return icon;
     }
@@ -436,7 +439,7 @@
       token.textContent=version.label;
       color(token,key);
       token.setAttribute('aria-label','Open '+title);
-      token.dataset.event='bill-version-'+version.record;
+      token.dataset.event='bill-version-'+(version.textRecord??version.record);
       token.setAttribute('aria-haspopup','dialog');
       place('bill:'+key,token,node,x,y,version.record);
     }
@@ -610,7 +613,7 @@
       const dayEvents=prediction?[]:historyByDay.get(offsets[index]);
       const multiple=dayEvents.length>1;
       const description=(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z'))+
-        (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length+': '+stop.label:'');
+        (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length:'')+': '+stop.label;
       dayPicker.hidden=!multiple;
       if(multiple){
         dayLabel.textContent=pretty(currentDate)+' events:';
@@ -639,9 +642,24 @@
       choose.value=prediction?String(index):'';
       clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
-      for(const active of flow.querySelectorAll('.replay-active,.replay-projected'))active.classList.remove('replay-active','replay-projected');
+      for(const active of flow.querySelectorAll('.replay-active,.replay-projected,.replay-trail')){
+        active.classList.remove('replay-active','replay-projected','replay-trail');
+      }
+      const markTrailEdge=code=>{
+        if(!code)return;
+        routePaths.get(code)?.classList.add('replay-trail');
+        edgeLabels.get(code)?.classList.add('replay-trail');
+      };
+      flow.classList.add('replay-has-path');
       positions.clear();pieces.clear();
       for(const earlier of stops.slice(0,index+1)){
+        // Show documented edges, never a guessed path to a forecast or a vote.
+        for(const id of earlier.records){
+          const event=byId.get(id),meta=data.replayEvidence[id];
+          if(!recordInScope(event)||meta?.icon==='letter')continue;
+          for(const node of event.processLink.nodes)document.getElementById('flow-'+node)?.classList.add('replay-trail');
+          markTrailEdge(meta?.edge);
+        }
         for(const [key,value] of Object.entries(earlier.chipStatus??{}))if(billInScope(key))positions.set(key,value);
         for(const [id,move] of Object.entries(earlier.pieceMoves??{})){
           if(!pieceInScope(id))continue;
@@ -713,7 +731,7 @@
           const layout=[];
           if(group.version)layout.push({width:75,draw:x=>chip(key,node,group.version,x,y)});
           for(const {id,move,piece} of group.pieces){
-            const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+allStops.indexOf(stop)+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
+            const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+provisionStops.indexOf(stop)+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
             const family=data.billColors[key]?.label??proposalLabel;
             badge.dataset.piece=id;
             badge.setAttribute('aria-label',piece.label+' · '+family+' · '+piece.title);
@@ -741,6 +759,7 @@
       for(const [code,entries] of edgeEvents){
         const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
         if(!edge||!label)continue;
+        markTrailEdge(code);
         const letters=groupEdgeLetters(entries);
         if(letters.length)showEdgeLetters(edge,label,letters);
         const loose=entries.filter(({meta})=>meta.icon!=='letter');
@@ -759,6 +778,7 @@
         group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key);
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??'lex-hr2913';
       }
+      for(const id of clusters.keys())document.getElementById('flow-'+id)?.classList.add('replay-trail');
       orderBillLegend();
       updateBillFilters();
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
@@ -819,14 +839,14 @@
         const preferred=record?allStops.findIndex(stop=>stop.records.includes(record)||stop.prediction?.id===record):allStops.indexOf(stops[Math.min(selected,historyEnd)]);
         const introduced=allStops.findIndex(stop=>stop.pieceMoves?.[id]?.node);
         if(introduced<0)return null;
-        return 'provision-'+Math.max(introduced,preferred)+'-'+id;
+        return 'provision-'+provisionStops.indexOf(allStops[Math.max(introduced,preferred)])+'-'+id;
       },
       provision(route){
         const match=/^provision-(\d+)-([\w-]+)$/.exec(route);
-        if(!match||!data.replayPieces[match[2]]||!allStops[+match[1]])return null;
+        if(!match||!data.replayPieces[match[2]]||!provisionStops[+match[1]])return null;
         const id=match[2];
         let move;
-        for(const step of allStops.slice(0,+match[1]+1)){
+        for(const step of allStops.slice(0,allStops.indexOf(provisionStops[+match[1]])+1)){
           const next=step.pieceMoves?.[id];
           if(next)move={...move,...next,changes:{...move?.changes,...next.changes}};
         }
