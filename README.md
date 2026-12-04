@@ -66,3 +66,7 @@ python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
 Open [Track bills and provisions](http://127.0.0.1:8000/explorer.html) after starting the server. A push to GitHub does not publish the site. For testing and hosting instructions, see [AGENTS.md](AGENTS.md).
+
+## License
+
+The project’s code and documentation are available under the [MIT License](LICENSE). The Flock Congress and Angry Citizens Brigade names, logos, wordmarks, and branding artwork are not covered by that license. This includes the logo artwork in `watch/flock-congress-*.png` and branding visible in screenshots. Third-party source materials retain their own terms.
