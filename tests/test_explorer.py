@@ -162,7 +162,7 @@ class ExplorerTests(unittest.TestCase):
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
         main = ("draft", "house", "senate", "house-pass-version", "revise", "agreed-text", "match", "president")
-        self.assertEqual([nodes[id_]["code"] for id_ in main], list(range(1, len(main)+1)))
+        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", 3, 4, 5, 6, 7])
         self.assertEqual(nodes["intel-track"]["title"], "Separate bill")
         for node in nodes.values():
             self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
@@ -177,8 +177,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(ref["nodes"]), set(nodes))
             if len(ref["nodes"]) == 1 and " · " in ref["caption"]:
                 prefix = ref["caption"].split(" · ", 1)[0]
-                if prefix.isdigit():
-                    self.assertEqual(nodes[ref["nodes"][0]]["code"], int(prefix))
+                if re.fullmatch(r"\d+[HS]?", prefix):
+                    self.assertEqual(str(nodes[ref["nodes"][0]]["code"]), prefix)
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "agreed-text")
@@ -198,7 +198,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn(("house", "senate"), pairs)
         outside = [e for e in edges if e["from_"] == "outside"]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
-        self.assertEqual(sorted(n["code"] for n in nodes.values()), list(range(1, len(nodes)+1)))
+        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(1, len(nodes))))
         for key, node in nodes.items():
             outgoing = [e["code"] for e in edges if e["from_"] == key]
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])

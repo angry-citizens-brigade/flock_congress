@@ -406,7 +406,7 @@
         "nodes": [
           "senate"
         ],
-        "caption": "3 · earlier Senate draft",
+        "caption": "2S · earlier Senate draft",
         "explanation": "This is one chamber’s earlier draft. The House and Senate can develop their versions in parallel; this draft alone does not show that they reached an agreement."
       }
     },
@@ -434,7 +434,7 @@
         "nodes": [
           "house"
         ],
-        "caption": "2 · earlier House draft",
+        "caption": "2H · earlier House draft",
         "explanation": "This is one chamber’s earlier draft. The House and Senate can develop their versions in parallel; this draft alone does not show that they reached an agreement."
       }
     },
@@ -479,7 +479,7 @@
         "nodes": [
           "house"
         ],
-        "caption": "2 · earlier House amendments",
+        "caption": "2H · earlier House amendments",
         "explanation": "The House included these amendments in its earlier version. Step 1 shows what survives in the proposed final bill."
       }
     },
@@ -513,7 +513,7 @@
         "nodes": [
           "house-pass-version"
         ],
-        "caption": "4 · passed an earlier version",
+        "caption": "3 · passed an earlier version",
         "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
       }
     },
@@ -584,7 +584,7 @@
         "nodes": [
           "revise"
         ],
-        "caption": "5 · written request, not a vote",
+        "caption": "4 · written request, not a vote",
         "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
       }
     },
@@ -775,7 +775,7 @@
         "nodes": [
           "agreed-text"
         ],
-        "caption": "6 · after negotiations",
+        "caption": "5 · after negotiations",
         "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
       }
     },
@@ -826,7 +826,7 @@
         "nodes": [
           "house"
         ],
-        "caption": "2 · House vote forecast",
+        "caption": "2H · House vote forecast",
         "explanation": "This is the rough forecast for a House vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },
@@ -873,7 +873,7 @@
         "nodes": [
           "senate"
         ],
-        "caption": "3 · Senate vote forecast",
+        "caption": "2S · Senate vote forecast",
         "explanation": "This is the rough forecast for a Senate vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },
@@ -1455,27 +1455,27 @@
       },
       {
         "id": "house",
-        "code": 2,
+        "code": "2H",
         "left": 710,
         "top": 175,
         "event": "next-house",
         "title": "House of Representatives",
-        "body": "House representatives draft, debate and vote on their own schedule.",
+        "body": "Drafts, debates and votes on its own schedule, in parallel with the Senate.",
         "tone": "decision"
       },
       {
         "id": "senate",
-        "code": 3,
+        "code": "2S",
         "left": 710,
         "top": 707,
         "event": "next-senate",
         "title": "Senate",
-        "body": "Senators draft, debate and vote on their own schedule. They can send wording to the House.",
+        "body": "Drafts, debates and votes on its own schedule, in parallel with the House.",
         "tone": "decision"
       },
       {
         "id": "house-pass-version",
-        "code": 4,
+        "code": 3,
         "left": 1220,
         "top": 198,
         "event": "house-passed",
@@ -1485,7 +1485,7 @@
       },
       {
         "id": "revise",
-        "code": 5,
+        "code": 4,
         "left": 710,
         "top": 385,
         "event": "next-both",
@@ -1495,7 +1495,7 @@
       },
       {
         "id": "agreed-text",
-        "code": 6,
+        "code": 5,
         "left": 1120,
         "top": 385,
         "event": "next-text",
@@ -1505,7 +1505,7 @@
       },
       {
         "id": "match",
-        "code": 7,
+        "code": 6,
         "left": 1585,
         "top": 385,
         "event": "next-both",
@@ -1515,7 +1515,7 @@
       },
       {
         "id": "president",
-        "code": 8,
+        "code": 7,
         "left": 1985,
         "top": 385,
         "event": "next-president",
@@ -1525,7 +1525,7 @@
       },
       {
         "id": "signed",
-        "code": 9,
+        "code": 8,
         "left": 2365,
         "top": 210,
         "event": "next-president",
@@ -1535,7 +1535,7 @@
       },
       {
         "id": "no-action",
-        "code": 10,
+        "code": 9,
         "left": 2365,
         "top": 630,
         "event": "next-president",
@@ -1545,7 +1545,7 @@
       },
       {
         "id": "veto-first",
-        "code": 11,
+        "code": 10,
         "left": 2365,
         "top": 385,
         "event": "next-president",
@@ -1555,7 +1555,7 @@
       },
       {
         "id": "veto-second",
-        "code": 12,
+        "code": 11,
         "left": 2745,
         "top": 385,
         "event": "next-president",
@@ -1565,7 +1565,7 @@
       },
       {
         "id": "override",
-        "code": 13,
+        "code": 12,
         "left": 3125,
         "top": 315,
         "event": "next-president",
@@ -1575,7 +1575,7 @@
       },
       {
         "id": "veto-holds",
-        "code": 14,
+        "code": 13,
         "left": 3125,
         "top": 545,
         "event": "next-president",
@@ -1585,7 +1585,7 @@
       },
       {
         "id": "house-stop",
-        "code": 15,
+        "code": 14,
         "left": 1120,
         "top": 80,
         "event": "next-both",
@@ -1595,7 +1595,7 @@
       },
       {
         "id": "senate-stop",
-        "code": 16,
+        "code": 15,
         "left": 1120,
         "top": 809,
         "event": "next-both",
@@ -1605,7 +1605,7 @@
       },
       {
         "id": "intel-track",
-        "code": 17,
+        "code": 16,
         "left": 85,
         "top": 665,
         "event": "intel-bill",
@@ -1615,7 +1615,7 @@
       },
       {
         "id": "outside",
-        "code": 18,
+        "code": 17,
         "left": 1100,
         "top": 572,
         "event": "next-text",
@@ -1662,7 +1662,7 @@
         "tone": "forward"
       },
       {
-        "code": "2.1",
+        "code": "2H.1",
         "from_": "house",
         "to": "house-pass-version",
         "path": "M965 225 H1213",
@@ -1672,7 +1672,7 @@
         "tone": "forward"
       },
       {
-        "code": "2.2",
+        "code": "2H.2",
         "from_": "house",
         "to": "revise",
         "path": "M775 275 V378",
@@ -1682,7 +1682,7 @@
         "tone": "loop"
       },
       {
-        "code": "2.3",
+        "code": "2H.3",
         "from_": "house",
         "to": "house-stop",
         "path": "M965 196 H1040 V130 H1113",
@@ -1692,7 +1692,7 @@
         "tone": "stall"
       },
       {
-        "code": "3.1",
+        "code": "2S.1",
         "from_": "senate",
         "to": "match",
         "path": "M965 757 H1506 V453 H1578",
@@ -1702,7 +1702,7 @@
         "tone": "forward"
       },
       {
-        "code": "3.2",
+        "code": "2S.2",
         "from_": "senate",
         "to": "revise",
         "path": "M889 707 V492",
@@ -1712,7 +1712,7 @@
         "tone": "loop"
       },
       {
-        "code": "3.3",
+        "code": "2S.3",
         "from_": "senate",
         "to": "senate-stop",
         "path": "M965 782 H1040 V859 H1113",
@@ -1722,7 +1722,7 @@
         "tone": "stall"
       },
       {
-        "code": "3.4",
+        "code": "2S.4",
         "from_": "senate",
         "to": "revise",
         "path": "M832 707 V492",
@@ -1732,7 +1732,7 @@
         "tone": "loop"
       },
       {
-        "code": "4.1",
+        "code": "3.1",
         "from_": "house-pass-version",
         "to": "match",
         "path": "M1475 248 H1530 V416 H1578",
@@ -1742,7 +1742,7 @@
         "tone": "forward"
       },
       {
-        "code": "5.1",
+        "code": "4.1",
         "from_": "revise",
         "to": "house",
         "path": "M889 385 V282",
@@ -1752,7 +1752,7 @@
         "tone": "loop"
       },
       {
-        "code": "5.2",
+        "code": "4.2",
         "from_": "revise",
         "to": "senate",
         "path": "M775 485 V700",
@@ -1762,7 +1762,7 @@
         "tone": "loop"
       },
       {
-        "code": "5.3",
+        "code": "4.3",
         "from_": "revise",
         "to": "agreed-text",
         "path": "M965 415 H1113",
@@ -1772,7 +1772,7 @@
         "tone": "loop"
       },
       {
-        "code": "6.1",
+        "code": "5.1",
         "from_": "agreed-text",
         "to": "match",
         "path": "M1375 435 H1578",
@@ -1782,7 +1782,7 @@
         "tone": "forward"
       },
       {
-        "code": "7.1",
+        "code": "6.1",
         "from_": "match",
         "to": "president",
         "path": "M1840 435 H1978",
@@ -1792,7 +1792,7 @@
         "tone": "forward"
       },
       {
-        "code": "8.1",
+        "code": "7.1",
         "from_": "president",
         "to": "signed",
         "path": "M2240 421 H2280 V260 H2358",
@@ -1802,7 +1802,7 @@
         "tone": "forward"
       },
       {
-        "code": "8.2",
+        "code": "7.2",
         "from_": "president",
         "to": "veto-first",
         "path": "M2240 435 H2358",
@@ -1812,7 +1812,7 @@
         "tone": "forward"
       },
       {
-        "code": "8.3",
+        "code": "7.3",
         "from_": "president",
         "to": "no-action",
         "path": "M2240 448 H2280 V680 H2358",
@@ -1822,7 +1822,7 @@
         "tone": "forward"
       },
       {
-        "code": "11.1",
+        "code": "10.1",
         "from_": "veto-first",
         "to": "veto-second",
         "path": "M2620 423 H2738",
@@ -1832,7 +1832,7 @@
         "tone": "forward"
       },
       {
-        "code": "11.2",
+        "code": "10.2",
         "from_": "veto-first",
         "to": "veto-holds",
         "path": "M2620 452 H2670 V595 H3118",
@@ -1842,7 +1842,7 @@
         "tone": "stall"
       },
       {
-        "code": "12.1",
+        "code": "11.1",
         "from_": "veto-second",
         "to": "override",
         "path": "M3000 423 H3060 V365 H3118",
@@ -1852,7 +1852,7 @@
         "tone": "forward"
       },
       {
-        "code": "12.2",
+        "code": "11.2",
         "from_": "veto-second",
         "to": "veto-holds",
         "path": "M3000 450 H3060 V587",
@@ -1862,7 +1862,7 @@
         "tone": "stall"
       },
       {
-        "code": "14.1",
+        "code": "13.1",
         "from_": "veto-holds",
         "to": "draft",
         "path": "M3252 645 V942 H362 V492",
@@ -1872,7 +1872,7 @@
         "tone": "loop"
       },
       {
-        "code": "18.1",
+        "code": "17.1",
         "from_": "outside",
         "to": "house",
         "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
@@ -1882,7 +1882,7 @@
         "tone": "influence"
       },
       {
-        "code": "18.2",
+        "code": "17.2",
         "from_": "outside",
         "to": "senate",
         "path": "M1100 648 H1003 V735 H972",
@@ -1892,7 +1892,7 @@
         "tone": "influence"
       },
       {
-        "code": "18.3",
+        "code": "17.3",
         "from_": "outside",
         "to": "revise",
         "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",
@@ -1903,7 +1903,7 @@
       }
     ],
     "current": "agreed-text",
-    "position": "Waiting for step 6: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "position": "Waiting for step 5: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
     "junctions": [
       {
         "x": 590,
@@ -1970,14 +1970,14 @@
       },
       "house-passed": {
         "icon": "vote",
-        "edge": "2.1",
+        "edge": "2H.1",
         "pieces": [
           "sec219"
         ]
       },
       "removal-letter": {
         "icon": "letter",
-        "edge": "3.4",
+        "edge": "2S.4",
         "actorLabel": "Letter from 12 senators, not a Senate vote",
         "pieces": [
           "sec219",
