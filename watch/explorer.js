@@ -695,7 +695,7 @@
         prediction.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
         prediction.votes?'This is a possible vote date, not a scheduled vote.':
         prediction.packageRoute?'Possible combined bill. No text transfer, vote date, or chamber order is confirmed.':
-        'Negotiators could release wording. No release date is confirmed.';
+        'House and Senate negotiators could make their proposed bill text public. No release date is confirmed.';
       choose.value=prediction?String(index):'';
       clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
