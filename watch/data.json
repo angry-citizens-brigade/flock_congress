@@ -30,6 +30,18 @@
       "Our monitoring plan",
       "Not Congress’s schedule",
       704
+    ],
+    [
+      "signals",
+      "Official dates",
+      "Floor schedule and funding law",
+      940
+    ],
+    [
+      "forecast",
+      "Flock forecast",
+      "Estimates, not scheduled votes",
+      1115
     ]
   ],
   "terms": {
@@ -89,6 +101,16 @@
       "name": "Sen. Chris Van Hollen and co-signers",
       "definition": "Van Hollen and other senators signed a Nov. 10 request to leave three provisions out of the defense agreement. Signing the letter did not amend or remove anything.",
       "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+    },
+    "stopgap": {
+      "name": "Stopgap funding bill",
+      "definition": "A short-term law that keeps affected agencies funded while lawmakers negotiate longer-term spending. The current funding deadline is not a deadline for the defense authorization bill.",
+      "url": "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
+    },
+    "vehicle": {
+      "name": "Legislative vehicle",
+      "definition": "A measure Congress uses to carry other legislation. Its existing name may be unrelated to the new text. A vote to begin considering it is not final passage of whatever eventually goes inside it.",
+      "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
     }
   },
   "events": [
@@ -300,12 +322,60 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
         ]
       ]
+    },
+    {
+      "id": "senate-procedure",
+      "lane": "signals",
+      "date": "2026-12-07",
+      "scheduled": true,
+      "status": "Scheduled procedural vote • 5:30 p.m. ET voting block",
+      "title": "Senate: take up funding vehicle?",
+      "actor": "U.S. Senate",
+      "authorship": "Does not establish who drafted future text",
+      "terms": [
+        "vehicle",
+        "stopgap"
+      ],
+      "fact": "The Senate floor log lists a vote on taking up H.R. 2913 in the Dec. 7 voting block beginning at 5:30 p.m. Eastern. The existing bill is a [[vehicle]] for a [[stopgap]]. This is not a vote on the final NDAA or proof it will be attached.",
+      "why": "This is the first concrete procedural checkpoint. Watch for the exact text filed onto the bill and for any change in the floor schedule.",
+      "sources": [
+        [
+          "Read the Senate floor log",
+          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "Read the Dec. 3 reporting",
+          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+        ]
+      ]
+    },
+    {
+      "id": "funding-cliff",
+      "lane": "signals",
+      "date": "2026-12-11",
+      "scheduled": true,
+      "offset": 75,
+      "status": "Statutory funding deadline",
+      "title": "Temporary funding expires",
+      "actor": "Congress and the president enacted the current funding law",
+      "authorship": "Published law, Section 106",
+      "terms": [
+        "stopgap"
+      ],
+      "fact": "Dec. 11 is the expiration date for the current [[stopgap]] under Section 106. It is not an NDAA deadline or a standalone vote date.",
+      "why": "If leaders combine defense authorization with the funding deal, this date creates pressure for votes that week. If they split the bills, the NDAA can move later.",
+      "sources": [
+        [
+          "Read Section 106",
+          "https://www.govinfo.gov/content/pkg/PLAW-119publ103/pdf/PLAW-119publ103.pdf#page=3"
+        ]
+      ]
     }
   ],
   "next": [
     {
       "id": "next-text",
-      "status": "Expected milestone • date unknown",
+      "status": "Forecast only • no official date",
       "title": "Public agreement text",
       "actor": "House and Senate negotiators",
       "authorship": "Unknown until there’s a public record",
@@ -315,50 +385,102 @@
         "sec1217",
         "sec618"
       ],
-      "fact": "Watch for publication of the [[compromise]]. No release date was established at the baseline check.",
+      "fact": "Dec. 5–9 is our estimate for publication of the [[compromise]]. Thune said a combined bill would need text over the weekend to move before Dec. 11. The floor log confirms a procedural step, not an agreement. The past four defense agreements became public Dec. 6–7, but negotiators can miss that pattern.",
       "why": "Compare wording and classify each provision: kept, narrowed, removed, or moved. Do not infer a transfer from a matching number.",
       "sources": [
         [
           "Check the bill hub",
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+        ],
+        [
+          "Dec. 3 reporting on possible bundle",
+          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+        ],
+        [
+          "Dec. 7 Senate procedure",
+          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
-      ]
+      ],
+      "forecast": {
+        "start": "2026-12-05",
+        "end": "2026-12-09",
+        "confidence": "Moderate confidence",
+        "caption": "Dec. 5–9",
+        "recheck": "Start watching on Dec. 5. If no text appears by Dec. 9, widen the release window and stop treating a combined bill by Dec. 11 as the leading path."
+      },
+      "forecastLabel": "Agreement text"
     },
     {
       "id": "next-house",
-      "status": "Possible milestone • date unknown",
+      "status": "Forecast only • no official date",
       "title": "House vote on the agreement",
       "actor": "U.S. House of Representatives",
       "authorship": "Vote not yet on the record at baseline",
       "terms": [
         "compromise"
       ],
-      "fact": "Wait for the House schedule and the exact text before treating a vote as scheduled.",
+      "fact": "Dec. 9–11 is a low-confidence estimate for final House passage only if defense authorization is included in the funding deal. The posted House floor list did not yet show the agreement when checked. No vote is confirmed.",
       "why": "A roll call lets us show what members voted on and how they voted.",
       "sources": [
         [
           "Check House floor documents",
           "https://docs.house.gov/floor/"
+        ],
+        [
+          "Dec. 3 reporting on possible bundle",
+          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+        ],
+        [
+          "Dec. 7 Senate procedure",
+          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "House floor list for the week of Dec. 7",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ]
-      ]
+      ],
+      "forecast": {
+        "start": "2026-12-09",
+        "end": "2026-12-11",
+        "confidence": "Low confidence; if bundled",
+        "caption": "Dec. 9–11 if bundled",
+        "recheck": "If the bills split or text arrives late, Dec. 14–17 is the next House watch window, not a promise."
+      },
+      "forecastLabel": "House passage vote"
     },
     {
       "id": "next-senate",
-      "status": "Possible milestone • date unknown",
+      "status": "Forecast only • no official date",
       "title": "Senate vote on the agreement",
       "actor": "U.S. Senate",
       "authorship": "Vote not yet on the record at baseline",
       "terms": [
         "compromise"
       ],
-      "fact": "A Senate vote is a separate event. The chart does not predict which chamber would go first.",
+      "fact": "Dec. 9–11 is a low-confidence estimate for final Senate passage only if the combined bill holds together. The Dec. 7 procedural vote on H.R. 2913 is separate. No final vote is confirmed.",
       "why": "Both chambers must agree to the same text before it can be sent to the president.",
       "sources": [
         [
           "Check Senate floor activity",
           "https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm"
+        ],
+        [
+          "Dec. 3 reporting on possible bundle",
+          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+        ],
+        [
+          "Dec. 7 Senate procedure",
+          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
         ]
-      ]
+      ],
+      "forecast": {
+        "start": "2026-12-09",
+        "end": "2026-12-11",
+        "confidence": "Low confidence; if bundled",
+        "caption": "Dec. 9–11 if bundled",
+        "recheck": "If the bills split or text arrives late, Dec. 15–18 is the next Senate watch window. No chamber order is assumed."
+      },
+      "forecastLabel": "Senate passage vote"
     }
   ],
   "edges": [
@@ -424,6 +546,50 @@
       "watch",
       "Watch for a separate Senate vote on the agreement.",
       "Possible Senate vote"
+    ],
+    [
+      "senate-procedure",
+      "next-text",
+      "watch",
+      "The scheduled Senate procedural vote makes the funding bill a plausible route. It does not establish that the defense text is attached.",
+      "Possible funding route"
+    ],
+    [
+      "funding-cliff",
+      "next-house",
+      "watch",
+      "Dec. 11 informs the bundled scenario only. The date does not bind the defense bill if it moves separately.",
+      "Only if bundled"
     ]
+  ],
+  "comparables": [
+    {
+      "year": "FY2023",
+      "text": "Dec. 6, 2022",
+      "house": "Dec. 8, 2022",
+      "senate": "Dec. 15, 2022",
+      "source": "https://www.everycrsreport.com/files/2022-12-29_IN11985_1d72ba8e5df99f557e1d067f1c914e187674d553.html"
+    },
+    {
+      "year": "FY2024",
+      "text": "Dec. 6, 2023",
+      "house": "Dec. 14, 2023",
+      "senate": "Dec. 13, 2023",
+      "source": "https://www.congress.gov/crs_external_products/R/PDF/R48057/R48057.3.pdf#page=15"
+    },
+    {
+      "year": "FY2025",
+      "text": "Dec. 7, 2024",
+      "house": "Dec. 11, 2024",
+      "senate": "Dec. 18, 2024",
+      "source": "https://www.nationalguard.mil/Portals/31/Documents/PersonalStaff/LegislativeLiaison/FY25/NGB-LL-FY25-NDAA-Enrolled%20Bill-Summary.pdf#page=1"
+    },
+    {
+      "year": "FY2026",
+      "text": "Dec. 7, 2025",
+      "house": "Dec. 10, 2025",
+      "senate": "Dec. 17, 2025",
+      "source": "https://www.nationalguard.mil/Portals/31/Documents/PersonalStaff/LegislativeLiaison/FY26/FY26%20NDAA%20Summary.pdf?ver=NCKriQ2G9tBO4sFalUTqVg%3D%3D#page=1"
+    }
   ]
 }

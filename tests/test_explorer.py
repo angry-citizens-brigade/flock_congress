@@ -30,7 +30,11 @@ class ExplorerTests(unittest.TestCase):
         for row in events.values():
             self.assertIn(row["lane"], lanes)
             if "date" in row:
-                self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
+                if row.get("scheduled"):
+                    self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
+                    self.assertTrue("Scheduled" in row["status"] or "Statutory" in row["status"])
+                else:
+                    self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
             else:
                 self.assertLess(date.fromisoformat(row["start"]), date.fromisoformat(row["end"]))
                 self.assertEqual(row["actor"], "Flock Congress")
@@ -40,7 +44,9 @@ class ExplorerTests(unittest.TestCase):
                     self.assertGreaterEqual(parent["end"], row["end"])
         for row in future.values():
             self.assertFalse({"date", "start", "end"}.intersection(row))
-            self.assertIn("date unknown", row["status"])
+            self.assertIn("no official date", row["status"])
+            self.assertLess(date.fromisoformat(row["forecast"]["start"]), date.fromisoformat(row["forecast"]["end"]))
+            self.assertTrue(row["forecast"]["recheck"])
         for a, b, relation, explanation, label in self.data["edges"]:
             for node in (a, b):
                 self.assertIn(node, set(events) | set(future))
@@ -60,7 +66,7 @@ class ExplorerTests(unittest.TestCase):
             explorer = (dist / "explorer.html").read_text()
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
-            self.assertIn("No date assumed", explorer)
+            self.assertIn("Not officially scheduled", explorer)
             profile = (dist / "luna.html").read_text()
             self.assertIn('href="tel:+12022255961"', profile)
             self.assertIn('https://luna.house.gov/contact/', profile)

@@ -5,7 +5,7 @@
   const byId=new Map(all.map(e=>[e.id,e]));
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
-  const x0=205,x1=2165,chartWidth=x1+270,endY=930;
+  const x0=205,x1=2165,chartWidth=x1+805,endY=1400;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -13,7 +13,7 @@
   const placed=(a,left,top)=>{a.style.left=left+'px';a.style.top=top+'px';chart.append(a);return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
   const link=(label,href)=>{const a=el('a',label);a.href=href;return a;};
-  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):'Date unknown';
+  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?e.forecast.caption:'Date unknown';
   const points=new Map();
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -48,23 +48,55 @@
       const nameBtn=btn('', 'event',e.id,'node-label'+(activity?' activity-label':'')+(e.parent?' child-label':''));
       nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
       if(!activity)nameBtn.append(el('small',e.authorEntity==='luna'?'Luna sponsored · drafting unknown':e.id==='removal-letter'?'Signers known · drafting unknown':'Line authorship unknown','auth-tag'));
-      const left=activity?px-308:px+15;
+      const left=activity||e.scheduled?px-308:px+15;
+      if(e.scheduled)nameBtn.classList.add('activity-label');
       placed(nameBtn,left,py-22);
     }
   }
-  const rail=placed(el('div',null,'rail'),x1+16,68);rail.append(el('small','DO NOT READ AS A SCHEDULE'));
+  const forecastY=data.lanes.find(a=>a[0]==='forecast')[3];
+  for(const [i,e] of data.next.entries()){
+    if(!e.forecast)continue;
+    const f=e.forecast, px=x(f.start),py=forecastY+i*78;
+    const bar=placed(btn('', 'event',e.id,'forecast-bar dotted'),px,py-8);
+    bar.style.width=(x(f.end)-px+8)+'px';bar.setAttribute('aria-label',e.forecastLabel+' · '+f.caption+' · '+f.confidence);
+    const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
+    label.append(el('span',e.forecastLabel),el('small',f.caption+' · '+f.confidence));
+    placed(label,px-308,py-19);
+  }
+  const rail=placed(el('div',null,'rail'),x1+26,78);
+  rail.append(el('small','DEPENDENCIES ONLY · NO DATES OR CHAMBER ORDER'));
+  const flow=el('div',null,'future-flow');rail.append(flow);
+  const cards=new Map();
   for(const e of data.next){
-    const b=btn(e.title,'event',e.id,'future');b.prepend(el('span',null,'symbol diamond dotted'));
-    rail.append(b);points.set(e.id,[x1+17,105+58*data.next.indexOf(e)]);
+    const b=btn(e.title,'event',e.id,'future');
+    b.classList.add(e.id==='next-text'?'future-start':e.id==='next-house'?'future-house':'future-senate');
+    b.prepend(el('span',null,'symbol diamond dotted'));if(e.forecast){const label=el('span',e.title);label.append(el('small',e.forecast.caption));b.lastChild.remove();b.append(label);}flow.append(b);cards.set(e.id,b);
+  }
+  const routeBounds=chart.getBoundingClientRect();
+  function cardPort(id, side){
+    const r=cards.get(id).getBoundingClientRect();
+    return [(side==='out'?r.right:r.left)-routeBounds.left, (r.top+r.bottom)/2-routeBounds.top];
   }
   const routePaths=[];
   for(const [i,[from,to,type,name,short]] of data.edges.entries()){
-    const [ax,ay]=points.get(from),[bx,by]=points.get(to);
+    const fromFuture=cards.has(from),toFuture=cards.has(to);
+    const [ax,ay]=fromFuture?cardPort(from,'out'):points.get(from);
+    const [bx,by]=toFuture?cardPort(to,'in'):points.get(to);
     const dx=bx-ax, sign=dx>=0?1:-1, pad=from==='luna-edits'?0:6;
     let route;
-    if(Math.abs(ay-by)<1) route='M'+ax+' '+ay+' Q'+((ax+bx)/2)+' '+(ay+72)+' '+(bx-7)+' '+by;
-    else if(from.startsWith('next-')) route='M'+ax+' '+ay+' C'+(ax-125)+' '+ay+' '+(bx-125)+' '+by+' '+(bx-5)+' '+by;
-    else route='M'+(ax+sign*pad)+' '+ay+' C'+(ax+dx*.45)+' '+ay+' '+(bx-dx*.45)+' '+by+' '+(bx-sign*8)+' '+by;
+    if(fromFuture){
+      const entry=ax+4,trunk=(ax+bx)/2-29, approach=bx-7;
+      const turn=by>ay?1:-1;
+      route='M'+entry+' '+ay+' H'+(trunk-12)+' Q'+trunk+' '+ay+' '+trunk+' '+(ay+turn*12)
+       +' V'+(by-turn*12)+' Q'+trunk+' '+by+' '+(trunk+12)+' '+by+' H'+approach;
+    }else if(toFuture){
+      const railEntry=bx-18;
+      route='M'+(ax+9)+' '+ay+' C'+(ax+dx*.58)+' '+ay+' '+(railEntry-95)+' '+by+' '+railEntry+' '+by+' H'+(bx-7);
+    }else if(Math.abs(ay-by)<1){
+      route='M'+ax+' '+ay+' Q'+((ax+bx)/2)+' '+(ay+72)+' '+(bx-7)+' '+by;
+    }else{
+      route='M'+(ax+sign*pad)+' '+ay+' C'+(ax+dx*.45)+' '+ay+' '+(bx-dx*.45)+' '+by+' '+(bx-sign*8)+' '+by;
+    }
     const attrs={d:route,class:'edge '+type};
     if(type!=='related') attrs['marker-end']='url(#arr-'+type+')';
     const p=svgEl('path',attrs);
@@ -77,15 +109,21 @@
     const b=n.getBoundingClientRect();
     return {left:b.left-bounds.left,top:b.top-bounds.top,right:b.right-bounds.left,bottom:b.bottom-bounds.top};
   }
-  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.future')]
+  const occupied=[...chart.querySelectorAll('.node-label,.milestone,.activity,.forecast-bar,.future')]
     .map(relativeRect);
   const hit=(a,b)=>!(a.right+7<=b.left||a.left-7>=b.right||a.bottom+6<=b.top||a.top-6>=b.bottom);
   for(const {index,path,short,type,from,to,name} of routePaths){
     const chip=placed(btn(short,'association',String(index),'edge-label '+type),-900,0);
     chip.setAttribute('aria-label',short+': '+name);
     const size=chip.getBoundingClientRect(),len=path.getTotalLength();
+    const futureEdge=cards.has(from);
     let spot=null;
-    for(const shift of [0,-17,17,-33,33,-52,52,-76,76,-105,105,-135,135]){
+    if(futureEdge){
+      const [ax]=cardPort(from,'out'),[bx,by]=cardPort(to,'in');
+      const left=(ax+bx-size.width)/2-2,top=by-size.height-8;
+      spot={rect:{left,top,right:left+size.width,bottom:top+size.height},p:{x:left+size.width/2,y:by}};
+    }
+    if(!spot)for(const shift of [0,-17,17,-33,33,-52,52,-76,76,-105,105,-135,135]){
       for(const t of [.52,.64,.38,.76,.25,.87,.14,.96,.07]){
         const p=path.getPointAtLength(len*t);
         const rect={left:p.x-size.width/2,top:p.y+shift-size.height/2,
@@ -104,7 +142,7 @@
     if(!spot){chip.remove();continue;}
     const {rect,p}=spot;chip.style.left=rect.left+'px';chip.style.top=rect.top+'px';occupied.push(rect);
     const dx=p.x-(rect.left+rect.right)/2,dy=p.y-(rect.top+rect.bottom)/2;
-    if(Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
+    if(!futureEdge&&Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
   }
   function association(index,focus=true){
     const row=data.edges[index];if(!row)return;
@@ -126,6 +164,7 @@
   function record(e,focus=false){
     if(!e)return;
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
+    if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',e.forecast.caption+' · '+e.forecast.confidence+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):el('strong',val));role.append(box);
@@ -156,6 +195,8 @@
     if(d.url||d.page)popup.append(link(d.page?'Open public profile →':'Read the official text ↗',d.page||d.url));
     if(!popup.open)popup.showModal();
   }
+  const comparison=document.getElementById('comparables-list');
+  for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Text '+item.text+' · House '+item.house+' · Senate '+item.senate));comparison.append(row);}
   const records=document.getElementById('records');
   for(const e of all){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+e.authorship));records.append(li);}
   document.addEventListener('click',ev=>{
