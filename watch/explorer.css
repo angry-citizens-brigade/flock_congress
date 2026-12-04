@@ -350,7 +350,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-day-choice label{font-size:.8rem;font-weight:750;color:var(--muted)}
 .replay-day-choice select{min-height:40px;max-width:100%;min-width:0;padding:.3rem .45rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:var(--deep);font:inherit}
 
-.replay-icon-face[data-icon=handoff]{font-size:1.3rem;font-weight:800;line-height:1}
 
 /* Keep the route reached by the selected date clear without adding a frame to the nodes. */
 .replay-has-path .flow-step:not(.replay-trail,.replay-active,.replay-projected,:hover,:focus-visible){opacity:.69}

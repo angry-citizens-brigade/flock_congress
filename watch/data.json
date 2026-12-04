@@ -2344,7 +2344,7 @@
       "senate-received-house": {
         "icon": "handoff",
         "edge": "3H.1",
-        "actorLabel": "Formal handoff to the Senate",
+        "showIcon": false,
         "pieces": [
           "sec219"
         ]

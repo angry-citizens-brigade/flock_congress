@@ -253,7 +253,9 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(chip["node"], "senate-edits")
         self.assertEqual(receipt["pieceMoves"]["sec219"]["node"], "senate-edits")
         edges = {edge["code"]: edge for edge in self.data["process"]["edges"]}
-        edge = edges[self.data["replayEvidence"][event["id"]]["edge"]]
+        evidence = self.data["replayEvidence"][event["id"]]
+        self.assertFalse(evidence["showIcon"])
+        edge = edges[evidence["edge"]]
         self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-edits"))
 
     def test_same_day_stops_keep_whole_bill_vote_distinct_from_amendments(self):

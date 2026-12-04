@@ -424,7 +424,7 @@
       for(const [,entry] of ordered)billLegend.append(entry.group);
     }
     function iconFace(key){
-      const icon=el('span',key==='handoff'?'⇥':null,'replay-icon-face');
+      const icon=el('span',null,'replay-icon-face');
       icon.dataset.icon=key;icon.setAttribute('aria-hidden','true');
       return icon;
     }
@@ -682,7 +682,7 @@
       const references=new Map(),edgeEvents=new Map();
       for(const record of records){
         const meta=data.replayEvidence[record.id];
-        for(const piece of meta?.pieces??[]){
+        for(const piece of (meta?.showIcon===false?[]:meta?.pieces??[])){
           if(!pieceInScope(piece))continue;
           if(meta.edge){
             if(!edgeEvents.has(meta.edge))edgeEvents.set(meta.edge,[]);
