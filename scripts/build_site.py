@@ -2,6 +2,7 @@
 """Render the checked-in brief and methodology as a dependency-free static site."""
 from html import escape
 from pathlib import Path
+import json
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,6 +67,9 @@ def build(root=ROOT):
     dest.mkdir(exist_ok=True)
     for source, target, title in (("README.md", "index.html", "Flock Congress"), ("AGENTS.md", "methodology.html", "Flock Congress · Methodology")):
         body = render((root / source).read_text(encoding="utf-8"))
+        explorer = '<a href="explorer.html">Legislative Watch</a>' if (root / "watch").is_dir() else ""
+        if explorer and target == "index.html":
+            body = body.replace("</h1>", '</h1><p><a href="explorer.html"><strong>Open the interactive legislative trail →</strong></a></p>', 1)
         html = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
@@ -76,11 +80,20 @@ nav a{{margin-right:1rem}} a{{color:#164f99}} a:focus-visible{{outline:3px solid
 li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:auto}}
 .table{{overflow:auto}}table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;vertical-align:top;padding:.6rem;border:1px solid #aab4c6}}
 </style>
-<nav aria-label="Site"><a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a></nav>
+<nav aria-label="Site"><a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a>{explorer}</nav>
 <main>{body}</main>
 </html>
 """
         (dest / target).write_text(html, encoding="utf-8")
+
+    watch = root / "watch"
+    if watch.is_dir():
+        dataset = json.loads((watch / "data.json").read_text(encoding="utf-8"))
+        evidence = json.dumps(dataset, ensure_ascii=True).replace("<", r"\u003c")
+        page = (watch / "explorer.html").read_text(encoding="utf-8")
+        (dest / "explorer.html").write_text(page.replace("@@DATA@@", evidence), encoding="utf-8")
+        for asset in ("explorer.css", "explorer.js", "luna.html"):
+            (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":
     build()

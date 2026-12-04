@@ -1,0 +1,118 @@
+(() => {
+  'use strict';
+  const data=JSON.parse(document.getElementById('evidence').textContent);
+  const all=[...data.events,...data.next];
+  const byId=new Map(all.map(e=>[e.id,e]));
+  const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
+  const scroll=document.getElementById('scroll');
+  const x0=195,x1=1315,chartWidth=1570,endY=693;
+  const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
+  const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
+  const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
+  const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
+  const placed=(a,left,top)=>{a.style.left=left+'px';a.style.top=top+'px';chart.append(a);return a;};
+  const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
+  const link=(label,href)=>{const a=el('a',label);a.href=href;return a;};
+  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):'Date unknown';
+  const points=new Map();
+  const svgNS='http://www.w3.org/2000/svg';
+  const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
+  chart.style.width=chartWidth+'px';
+  const svg=svgEl('svg',{class:'edges',width:chartWidth,height:endY,'aria-hidden':'true'});
+  const defs=svgEl('defs',{});for(const type of ['version','reference','related','watch']){
+    const m=svgEl('marker',{id:'arr-'+type,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});
+    m.append(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-'+type}));defs.append(m);
+  }svg.append(defs);chart.append(svg);
+  ['05','06','07','08','09','10','11','12'].forEach(m=>{
+    const date='2026-'+m+'-01';placed(el('div',new Date(date+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',timeZone:'UTC'}),'tick'),x(date),8);
+  });
+  placed(el('div','DATE UNKNOWN','undated'),x1,0);
+  const line=placed(el('div','Baseline','today'),x(data.asOf),43);
+  line.title='Reviewed through December 3, 2026';
+  for(const [id,name,sub,y] of data.lanes){
+    const lane=placed(el('div',null,'lane'),0,y-41);lane.append(el('strong',name),el('small',sub));
+    for(const e of data.events.filter(a=>a.lane===id)){
+      const py=y+(e.offset||0),px=x(e.date||e.start);points.set(e.id,[px,py]);
+      const activity=Boolean(e.start);
+      if(activity){
+        const bar=placed(btn('', 'event',e.id,'activity dotted'+(e.parent?' child':'')),px,py-7);
+        bar.style.width=Math.max(24,x(e.end)-px+5)+'px';
+        bar.setAttribute('aria-label',e.title+' · '+when(e));
+      }else{
+        const glyph=placed(btn('','event',e.id,'milestone'),px-7,py-7);
+        glyph.setAttribute('aria-label',e.title+' · '+when(e));
+      }
+      const nameBtn=btn('', 'event',e.id,'node-label'+(e.parent?' child-label':''));
+      nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
+      if(!activity)nameBtn.append(el('small',e.authorEntity==='luna'?'Luna sponsored · drafting unknown':e.id==='removal-letter'?'Signers known · drafting unknown':'Line authorship unknown','auth-tag'));
+      const left=activity?px-228:px+9;
+      placed(nameBtn,left,py-22);
+    }
+  }
+  const rail=placed(el('div',null,'rail'),x1+16,68);rail.append(el('small','DO NOT READ AS A SCHEDULE'));
+  for(const e of data.next){
+    const b=btn(e.title,'event',e.id,'future');b.prepend(el('span',null,'symbol diamond dotted'));
+    rail.append(b);points.set(e.id,[x1+17,105+58*data.next.indexOf(e)]);
+  }
+  for(const [from,to,type,name] of data.edges){
+    const [ax,ay]=points.get(from),[bx,by]=points.get(to);
+    if(Math.abs(ay-by)<1){
+      const p=svgEl('path',{d:'M'+ax+' '+ay+' Q'+((ax+bx)/2)+' '+(ay+46)+' '+(bx-7)+' '+by,class:'edge '+type,'marker-end':'url(#arr-'+type+')'});
+      p.append(svgEl('title',{}));p.lastChild.textContent=name;svg.append(p);continue;
+    }
+    const dx=bx-ax, sign=dx>=0?1:-1, pad=from==='luna-edits'?0:6;
+    const p=svgEl('path',{d:'M'+(ax+sign*pad)+' '+ay+' C'+(ax+dx*.45)+' '+ay+' '+(bx-dx*.45)+' '+by+' '+(bx-sign*8)+' '+by,class:'edge '+type,'marker-end':'url(#arr-'+type+')'});
+    p.append(svgEl('title',{}));p.lastChild.textContent=name;svg.append(p);
+  }
+  function rich(parent,txt){
+    const re=/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g;
+    let m,pos=0;
+    while((m=re.exec(txt))){parent.append(document.createTextNode(txt.slice(pos,m.index)));
+      const def=data.terms[m[1]];
+      parent.append(def?btn(m[2]||def.name,'entity',m[1],'term'):document.createTextNode(m[2]||m[1]));pos=re.lastIndex;}
+    parent.append(document.createTextNode(txt.slice(pos)));return parent;
+  }
+  function record(e,focus=false){
+    if(!e)return;
+    inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
+    const role=el('div',null,'attribution');
+    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
+      const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):el('strong',val));role.append(box);
+    }inspector.append(role,rich(el('p'),e.fact),el('h3','Why it matters'),rich(el('p'),e.why));
+    if(e.terms.length){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
+    const connections=data.edges.filter(([a,b])=>a===e.id||b===e.id);
+    if(connections.length){const list=el('ul');for(const [a,b,type,name] of connections){const item=el('li');
+      const other=byId.get(a===e.id?b:a);item.append(btn(other.title,'event',other.id,'plain'),document.createTextNode(' · '+name));list.append(item);}
+      inspector.append(el('h3','Connections and what they mean'),list);}
+    const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
+    inspector.append(el('h3','Check the record'),links);
+    for(const b of chart.querySelectorAll('[data-event]')){b.setAttribute('aria-pressed',String(b.dataset.event===e.id));}
+    if(focus){history.replaceState(null,'','#'+e.id);inspector.focus();}
+  }
+  let origin=null;
+  function define(id,trigger){
+    const d=data.terms[id];if(!d)return;
+    origin=trigger;
+    let popup=document.getElementById('definition');
+    if(!popup){
+      popup=el('dialog');popup.id='definition';popup.setAttribute('aria-labelledby','term-name');
+      popup.addEventListener('close',()=>origin?.focus());
+      document.body.append(popup);
+    }
+    const h=el('h2',d.name);h.id='term-name';
+    const close=btn('Close','close','now');close.classList.add('close');
+    popup.replaceChildren(close,el('p','QUICK DEFINITION','eyebrow'),h,el('p',d.definition));
+    if(d.url||d.page)popup.append(link(d.page?'Open public profile →':'Read the official text ↗',d.page||d.url));
+    if(!popup.open)popup.showModal();
+  }
+  const records=document.getElementById('records');
+  for(const e of all){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+e.authorship));records.append(li);}
+  document.addEventListener('click',ev=>{
+    const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.event)record(byId.get(b.dataset.event),true);
+    if(b.dataset.entity)define(b.dataset.entity,b);
+    if(b.dataset.close)b.closest('dialog').close();
+  });
+  document.getElementById('jump').addEventListener('click',()=>{scroll.scrollLeft=scroll.clientWidth>700?scroll.scrollWidth:x('2026-12-01')-scroll.clientWidth*.38;scroll.focus();});
+  record(byId.get(location.hash.slice(1))||byId.get('next-text'));
+})();

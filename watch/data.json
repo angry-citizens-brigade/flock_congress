@@ -1,0 +1,420 @@
+{
+  "asOf": "2026-12-03",
+  "lanes": [
+    [
+      "intel",
+      "Senate intelligence bill",
+      "Separate bill • S. 4615",
+      148
+    ],
+    [
+      "senate",
+      "Senate defense bill",
+      "Committee version • S. 4784",
+      245
+    ],
+    [
+      "house",
+      "House defense bill",
+      "House-passed version • H.R. 8800",
+      342
+    ],
+    [
+      "letter",
+      "Public request",
+      "Letter to congressional leaders",
+      455
+    ],
+    [
+      "watch",
+      "Our monitoring plan",
+      "Not Congress’s schedule",
+      560
+    ]
+  ],
+  "terms": {
+    "ndaa": {
+      "name": "NDAA",
+      "definition": "National Defense Authorization Act: the annual bill that sets U.S. defense policy and authorizes programs. An authorization is not itself a spending bill."
+    },
+    "compromise": {
+      "name": "Compromise text",
+      "definition": "One version of the bill that House and Senate negotiators agree to put forward. It is not yet law."
+    },
+    "sec219": {
+      "name": "House §219",
+      "definition": "Section 219 of the House-passed FY2027 defense bill (H.R. 8800). It would create a U.S.–Israel defense technology initiative, including development for potential integration into U.S. systems.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=UNITED%20STATES%2DISRAEL%20DEFENSE%20TECHNOLOGY%20COOPERATION%20INITIATIVE"
+    },
+    "sec1217": {
+      "name": "Senate §1217",
+      "definition": "Section 1217 of the Senate Armed Services Committee’s version of the FY2027 defense bill (S. 4784). A related U.S.–Israel technology, security, and defense proposal, not necessarily identical to House §219.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm#:~:text=SEC.%201217."
+    },
+    "sec622": {
+      "name": "Intelligence bill §622",
+      "definition": "Section 622 of the separate Senate intelligence bill (S. 4615). It calls for expanded counterterrorism intelligence sharing with Israel and a written record if sharing is materially limited.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+    },
+    "sec618": {
+      "name": "Proposed §618",
+      "definition": "A proposed Senate defense-bill amendment on intelligence sharing with Israel. The Nov. 10 letter describes it and asks leaders to exclude it; the letter does not make it adopted text.",
+      "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+    },
+    "luna": {
+      "name": "Rep. Anna Paulina Luna",
+      "definition": "The House Rules Committee identifies Luna as the named sponsor of amendments 319 and 320. Sponsorship identifies who put the amendments forward, not everyone who drafted them.",
+      "page": "luna.html"
+    },
+    "exec": {
+      "name": "Executive agent",
+      "definition": "The Pentagon official or organization designated to lead the work for the department. Here, the designation determines how long the annual reports continue."
+    },
+    "sasc": {
+      "name": "Senate Armed Services Committee",
+      "definition": "The Senate panel responsible for military and defense policy. It publishes and recommends its version of the defense bill; that is not a full Senate vote.",
+      "url": "https://www.armed-services.senate.gov/"
+    },
+    "hasc": {
+      "name": "House Armed Services Committee",
+      "definition": "The House panel responsible for defense policy. It reports a version of the defense bill to the full House.",
+      "url": "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+    },
+    "ssci": {
+      "name": "Senate Intelligence Committee",
+      "definition": "The Senate panel that oversees U.S. intelligence agencies. In this timeline it reported a separate intelligence authorization bill.",
+      "url": "https://www.intelligence.senate.gov/"
+    },
+    "vanhollen": {
+      "name": "Sen. Chris Van Hollen and co-signers",
+      "definition": "Van Hollen and other senators signed a Nov. 10 request to leave three provisions out of the defense agreement. Signing the letter did not amend or remove anything.",
+      "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+    }
+  },
+  "events": [
+    {
+      "id": "intel-bill",
+      "lane": "intel",
+      "date": "2026-05-20",
+      "status": "Reported by committee",
+      "title": "Intelligence-sharing text",
+      "actor": "Senate Intelligence Committee",
+      "authorship": "Unknown for individual lines",
+      "terms": [
+        "sec622"
+      ],
+      "fact": "The committee reported a separate intelligence bill containing [[sec622]]. This is not a Senate passage vote.",
+      "why": "Intelligence-sharing language could remain alive here even if it disappears from a defense bill.",
+      "sources": [
+        [
+          "Read the official text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+        ]
+      ],
+      "authorEntity": "ssci"
+    },
+    {
+      "id": "senate-bill",
+      "lane": "senate",
+      "date": "2026-06-15",
+      "status": "Reported by committee",
+      "title": "Senate defense draft",
+      "actor": "Senate Armed Services Committee",
+      "authorship": "Unknown for individual lines",
+      "terms": [
+        "sec1217"
+      ],
+      "fact": "The Senate committee reported its defense bill containing [[sec1217]]. This does not mean the full Senate passed it.",
+      "why": "This is a second place to check for U.S.–Israel defense technology language.",
+      "sources": [
+        [
+          "Read the official text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+        ]
+      ],
+      "authorEntity": "sasc"
+    },
+    {
+      "id": "house-draft",
+      "lane": "house",
+      "date": "2026-06-15",
+      "status": "Reported by committee",
+      "title": "House defense draft",
+      "actor": "House Armed Services Committee",
+      "authorship": "Unknown for individual lines",
+      "terms": [],
+      "fact": "The House Armed Services Committee reported its version of H.R. 8800, the [[ndaa]].",
+      "why": "This is the earlier House draft to compare with the July version.",
+      "sources": [
+        [
+          "Read the reported bill",
+          "https://www.govinfo.gov/app/details/BILLS-119hr8800rh"
+        ]
+      ],
+      "authorEntity": "hasc"
+    },
+    {
+      "id": "luna-edits",
+      "lane": "house",
+      "date": "2026-07-22",
+      "offset": 62,
+      "status": "Edits incorporated by House",
+      "title": "Luna’s two amendments",
+      "actor": "Rep. Anna Paulina Luna",
+      "authorEntity": "luna",
+      "authorship": "Named sponsor; private drafting unknown",
+      "terms": [
+        "luna",
+        "sec219",
+        "exec"
+      ],
+      "fact": "Amendment 319 replaced a fixed 2030 reporting cutoff with reporting while an [[exec]] is designated. Amendment 320 removed selected references to integration, but the House-passed [[sec219]] still mentions potential integration into U.S. systems.",
+      "why": "The fixed cutoff disappeared, not the reporting requirement. Some integration wording changed, but not all of it.",
+      "sources": [
+        [
+          "Read amendments 319 and 320",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)"
+        ],
+        [
+          "Read the House-passed text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+        ]
+      ]
+    },
+    {
+      "id": "house-passed",
+      "lane": "house",
+      "date": "2026-07-22",
+      "status": "Passed House • 216–212",
+      "title": "House passes defense bill",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Unknown for individual lines",
+      "terms": [
+        "sec219"
+      ],
+      "fact": "The House passed H.R. 8800, including [[sec219]], 216–212. This was a vote on the bill, not a standalone vote on that section.",
+      "why": "A House vote tells us what cleared that chamber. It does not tell us what will survive in a final agreement.",
+      "sources": [
+        [
+          "See who voted how",
+          "https://clerk.house.gov/Votes/2026278"
+        ],
+        [
+          "Read the House-passed text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+        ]
+      ]
+    },
+    {
+      "id": "removal-letter",
+      "lane": "letter",
+      "date": "2026-11-10",
+      "status": "Removal requested",
+      "title": "Senators ask to drop three provisions",
+      "actor": "Sen. Chris Van Hollen and co-signers",
+      "authorship": "Signers documented; draft authors unknown",
+      "terms": [
+        "sec219",
+        "sec1217",
+        "sec618"
+      ],
+      "fact": "The signers asked leaders to exclude [[sec219]], [[sec1217]], and [[sec618]]. They did not vote those provisions down.",
+      "why": "The letter gives us a specific request to check against the next public text.",
+      "sources": [
+        [
+          "Read the signed letter",
+          "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+        ]
+      ],
+      "authorEntity": "vanhollen"
+    },
+    {
+      "id": "review-window",
+      "lane": "watch",
+      "start": "2026-12-07",
+      "end": "2026-12-11",
+      "status": "Our planned check",
+      "title": "Check new text and vote notices",
+      "actor": "Flock Congress",
+      "authorship": "No congressional action implied",
+      "terms": [
+        "compromise"
+      ],
+      "fact": "Dec. 7–11 is our next monitoring window. It is not a deadline, vote date, or forecast that Congress will release the [[compromise]] that week.",
+      "why": "Look for official new text and floor notices. If there’s no release, keep the eventual dates marked unknown.",
+      "sources": [
+        [
+          "House floor documents for the week",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "House Armed Services bill hub",
+          "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+        ]
+      ]
+    },
+    {
+      "id": "read-technology",
+      "lane": "watch",
+      "start": "2026-12-07",
+      "end": "2026-12-11",
+      "parent": "review-window",
+      "offset": 43,
+      "status": "Our planned check",
+      "title": "↳ Compare defense technology",
+      "actor": "Flock Congress",
+      "authorship": "No congressional action implied",
+      "terms": [
+        "sec219",
+        "sec1217"
+      ],
+      "fact": "Watch for the substance of [[sec219]] and [[sec1217]], even if the final version uses a different section number.",
+      "why": "Compare who runs the program, what it can do, and what it must report.",
+      "sources": [
+        [
+          "Check the defense bill hub",
+          "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+        ]
+      ]
+    },
+    {
+      "id": "read-intel",
+      "lane": "watch",
+      "start": "2026-12-07",
+      "end": "2026-12-11",
+      "parent": "review-window",
+      "offset": 80,
+      "status": "Our planned check",
+      "title": "↳ Compare intelligence sharing",
+      "actor": "Flock Congress",
+      "authorship": "No congressional action implied",
+      "terms": [
+        "sec618",
+        "sec622"
+      ],
+      "fact": "Check [[sec618]] and [[sec622]] separately. Record any changes to sharing and to the requirement to document a decision to limit it.",
+      "why": "Removal from one version does not resolve the other bill.",
+      "sources": [
+        [
+          "Check the standalone intelligence bill",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+        ]
+      ]
+    }
+  ],
+  "next": [
+    {
+      "id": "next-text",
+      "status": "Expected milestone • date unknown",
+      "title": "Public agreement text",
+      "actor": "House and Senate negotiators",
+      "authorship": "Unknown until there’s a public record",
+      "terms": [
+        "compromise",
+        "sec219",
+        "sec1217",
+        "sec618"
+      ],
+      "fact": "Watch for publication of the [[compromise]]. No release date was established at the baseline check.",
+      "why": "Compare wording and classify each provision: kept, narrowed, removed, or moved. Do not infer a transfer from a matching number.",
+      "sources": [
+        [
+          "Check the bill hub",
+          "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+        ]
+      ]
+    },
+    {
+      "id": "next-house",
+      "status": "Possible milestone • date unknown",
+      "title": "House vote on the agreement",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Vote not yet on the record at baseline",
+      "terms": [
+        "compromise"
+      ],
+      "fact": "Wait for the House schedule and the exact text before treating a vote as scheduled.",
+      "why": "A roll call lets us show what members voted on and how they voted.",
+      "sources": [
+        [
+          "Check House floor documents",
+          "https://docs.house.gov/floor/"
+        ]
+      ]
+    },
+    {
+      "id": "next-senate",
+      "status": "Possible milestone • date unknown",
+      "title": "Senate vote on the agreement",
+      "actor": "U.S. Senate",
+      "authorship": "Vote not yet on the record at baseline",
+      "terms": [
+        "compromise"
+      ],
+      "fact": "A Senate vote is a separate event. The chart does not predict which chamber would go first.",
+      "why": "Both chambers must agree to the same text before it can be sent to the president.",
+      "sources": [
+        [
+          "Check Senate floor activity",
+          "https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm"
+        ]
+      ]
+    }
+  ],
+  "edges": [
+    [
+      "house-draft",
+      "house-passed",
+      "version",
+      "Later public version of the same House bill."
+    ],
+    [
+      "luna-edits",
+      "house-passed",
+      "version",
+      "Luna’s two documented amendments are reflected in the House-passed text."
+    ],
+    [
+      "senate-bill",
+      "removal-letter",
+      "reference",
+      "The Nov. 10 letter asks leaders to exclude Senate §1217."
+    ],
+    [
+      "house-passed",
+      "removal-letter",
+      "reference",
+      "The Nov. 10 letter asks leaders to exclude House §219."
+    ],
+    [
+      "house-passed",
+      "senate-bill",
+      "related",
+      "Related defense technology proposals, not a verified transfer."
+    ],
+    [
+      "intel-bill",
+      "removal-letter",
+      "related",
+      "The standalone §622 and the letter’s proposed §618 concern related intelligence-sharing language. The letter’s request is about §618, not §622."
+    ],
+    [
+      "removal-letter",
+      "next-text",
+      "watch",
+      "The next public draft is where we can check whether the request changed the text."
+    ],
+    [
+      "next-text",
+      "next-house",
+      "watch",
+      "Watch for a House vote on the agreement after text is available."
+    ],
+    [
+      "next-text",
+      "next-senate",
+      "watch",
+      "Watch for a separate Senate vote on the agreement."
+    ]
+  ]
+}

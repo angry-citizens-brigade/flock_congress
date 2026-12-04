@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Flock Congress | Legislative Watch</title>
+<link rel="stylesheet" href="explorer.css">
+<header class="mast">
+  <nav aria-label="Site"><a href="index.html">FLOCK CONGRESS</a><span> / </span><a href="methodology.html">Methodology</a></nav>
+  <p class="eyebrow">LEGISLATIVE WATCH / 001</p>
+  <h1>Follow the wording.</h1>
+  <p class="intro">Two U.S.–Israel policy tracks. One timeline showing who acted, where the text appeared, and what to watch next.</p>
+  <p class="scope" id="baseline">DEC. 3, 2026 BASELINE · A reviewed snapshot, not a live feed</p>
+</header>
+<main>
+  <section class="lead" aria-labelledby="watch-next">
+    <div><p class="eyebrow">NEXT THING TO WATCH</p><h2 id="watch-next">The first public agreement text</h2><p>Will it keep the defense technology and intelligence-sharing language, narrow it, or drop it? No publication or vote date was verified in this snapshot.</p><button type="button" class="plain" data-event="next-text">Inspect next milestone →</button></div>
+    <div><p class="eyebrow">WHO GETS CREDIT OR BLAME?</p><h2>Actions are public. Drafting often isn’t.</h2><p>Every event names the public actor and separately tells you whether the wording can be attributed. Unknown means unknown, even when we know who voted.</p><button type="button" class="plain" data-entity="luna">Example: Rep. Anna Paulina Luna →</button></div>
+  </section>
+  <section class="chart-card" aria-labelledby="chart-title">
+    <div class="chart-head"><div><p class="eyebrow">MAY–DEC 2026 / LEFT TO RIGHT</p><h2 id="chart-title">The legislative trail</h2><p>Read across for time. Follow a line to see how entries relate.</p></div><button id="jump" type="button">Jump to December →</button></div>
+    <details class="chart-key" open><summary>How to read the graph</summary><ul><li><span class="symbol diamond"></span> Dated milestone</li><li><span class="symbol bar"></span> Activity</li><li><span class="symbol bar dotted"></span> Planned activity. Indented bars are sub-tasks.</li><li><span class="symbol diamond dotted"></span> Possible milestone. No date assumed.</li><li><span class="line-key"></span> Same bill or documented action</li><li><span class="line-key dashed"></span> Reference or related text, not proof it moved</li></ul></details>
+    <div class="chart-scroll" id="scroll" tabindex="0" role="region" aria-label="Scrollable timeline, May to December 2026"><div id="chart" class="chart"></div></div>
+    <p class="chart-caption">Equal horizontal distances mean equal time. The undated area on the right is deliberately outside the date scale.</p>
+  </section>
+  <section id="inspector" class="inspector" aria-label="Selected evidence" tabindex="-1"></section>
+  <details class="records"><summary>Read all events as a list</summary><ol id="records"></ol></details>
+  <p class="fine">Public acts only. Sources are official. Dotted predictions and planned checks are not legislative outcomes.</p>
+  <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
+</main>
+<script id="evidence" type="application/json">@@DATA@@</script>
+<script src="explorer.js" defer></script>
+</html>
