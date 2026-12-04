@@ -268,8 +268,9 @@ class ExplorerTests(unittest.TestCase):
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 15)
             self.assertIn('class="hierarchy-tree"', legend)
-            self.assertIn('<summary aria-label="Bill hierarchy guide"', legend)
+            self.assertIn('<summary aria-label="How to read a bill"', legend)
             self.assertIn('class="board-hierarchy-pane"', legend)
+            self.assertIn('id="bill-hierarchy-title">How to read a bill<', legend)
             self.assertIn('<svg ', legend)
             self.assertNotIn('id="board-piece-key"', legend)
             self.assertEqual(replay_module.count('id="board-piece-key"'), 1)
