@@ -227,6 +227,29 @@
     const textForecast=byId.get('next-text').forecast;
     const houseForecast=byId.get('next-house').forecast;
     const senateForecast=byId.get('next-senate').forecast;
+    const standaloneVotes=[
+      {forecast:houseForecast,chamber:'House',id:'next-house',node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote'},
+      {forecast:senateForecast,chamber:'Senate',id:'next-senate',node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote'}
+    ];
+    const standaloneByDate=new Map();
+    for(const vote of standaloneVotes){
+      const {fallbackStart,fallbackEnd}=vote.forecast;
+      const end=Date.parse(fallbackEnd+'T00:00:00Z');
+      for(let day=Date.parse(fallbackStart+'T00:00:00Z');day<=end;day+=86400000){
+        const date=new Date(day).toISOString().slice(0,10);
+        if(!standaloneByDate.has(date))standaloneByDate.set(date,[]);
+        standaloneByDate.get(date).push(vote);
+      }
+    }
+    const standaloneStops=[...standaloneByDate].sort(([a],[b])=>a.localeCompare(b)).map(([date,votes])=>{
+      const chambers=votes.map(vote=>vote.chamber).join(' + ');
+      return {date,votes,node:votes[0].node,
+        replayKey:'separate-votes-'+date,
+        replayAliases:votes.filter(vote=>vote.forecast.fallbackStart===date).map(vote=>vote.replayKey),
+        menuLabel:'Possible '+chambers,
+        label:votes.length>1?'Separate defense bill: House and Senate vote windows overlap. Neither vote is scheduled; either chamber could go first.':
+          'Separate defense bill: possible '+chambers+' vote. This date is not scheduled.'};
+    });
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Possible publication of compromise',id:'next-text',node:'agreed-text',icon:'draft',
         note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
@@ -234,10 +257,7 @@
         note:'Requires Congress to combine the defense bill with temporary government funding. House first is the default view, based on three of the last four defense bills. Neither the vote date nor chamber order is confirmed.'},
       {date:senateForecast.start,window:senateForecast.caption,label:'Combined bill: Senate first',id:'next-senate',node:'senate-edits',edge:'4S.3',packageRoute:'package-forecast-senate',
         note:'Same low-confidence window, but the Senate votes first. Either chamber can go first, and no combined bill or vote is confirmed.'},
-      {date:houseForecast.fallbackStart,window:houseForecast.fallback,label:'Separate defense bill: possible House vote on compromise text',id:'next-house',node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote',
-        note:'If the defense bill proceeds by itself or the text arrives late, this is the later House watch window, not a scheduled vote.'},
-      {date:senateForecast.fallbackStart,window:senateForecast.fallback,label:'Separate defense bill: possible Senate vote on compromise text',id:'next-senate',node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote',
-        note:'If the defense bill proceeds by itself or the text arrives late, this is the later Senate watch window. The schedules can overlap; no vote order is assumed.'}
+      ...standaloneStops
     ];
     const allStops=[{label:'Start of the replay',records:[]},...data.replay,
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
@@ -289,7 +309,7 @@
         const same=sameDay.get(day);
         const weekday=['Sun','Mon','Tue','Wed','Th','Fri','Sat'][new Date(date+'T00:00:00Z').getUTCDay()];
         const suffix=same.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
-        const option=el('option',weekday+' '+pretty(date)+suffix);
+        const option=el('option',weekday+' '+pretty(date)+suffix+(forecast.menuLabel?' · '+forecast.menuLabel:''));
         option.value=String(i);
         option.title=forecast.label;
         choose.append(option);
@@ -669,6 +689,10 @@
       slider.setAttribute('aria-valuetext',description);
       prev.disabled=index===0;next.disabled=index===stops.length-1;
       if(pan)status.textContent=description;
+      const forecastNote=document.getElementById('forecast-date-note');
+      forecastNote.hidden=!prediction?.votes;
+      forecastNote.textContent=prediction?.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
+        prediction?.votes?'This is a possible vote date, not a scheduled vote.':'';
       choose.value=prediction?String(index):'';
       clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
@@ -734,13 +758,13 @@
       for(const record of records)for(const node of record.processLink.nodes){
         document.getElementById('flow-'+node).classList.add('replay-active');
       }
-      if(prediction){
-        const stage=document.getElementById('flow-'+prediction.node);
+      for(const marker of prediction?(prediction.votes??[prediction]):[]){
+        const stage=document.getElementById('flow-'+marker.node);
         stage.classList.add('replay-projected');
-        const node=flowById.get(prediction.node);
-        const kind=prediction.icon??'vote';
-        const vehicle=prediction.packageRoute?packageForecast:null;
-        const piece=color(btn(null,'event',prediction.packageRoute??prediction.id,'replay-icon replay-forecast-piece'),vehicle?.color??'neutral');
+        const node=flowById.get(marker.node);
+        const kind=marker.icon??'vote';
+        const vehicle=marker.packageRoute?packageForecast:null;
+        const piece=color(btn(null,'event',marker.packageRoute??marker.id,'replay-icon replay-forecast-piece'),vehicle?.color??'neutral');
         if(vehicle){
           piece.classList.add('replay-package');
           const line=el('span',null,'replay-package-line');
@@ -753,21 +777,21 @@
         }
         if(kind==='vote'&&!vehicle){
           piece.classList.add('replay-forecast-ballot');
-          piece.append(el('span','Forecast: '+(prediction.id==='next-house'?'House':'Senate')+' vote'));
+          piece.append(el('span','Forecast: '+(marker.id==='next-house'?'House':'Senate')+' vote'));
         }
-        piece.title='Forecast, not scheduled: '+prediction.label+(vehicle?' via '+vehicle.bill:'');
+        piece.title='Forecast, not scheduled: '+(marker.chamber?'Possible '+marker.chamber+' vote on '+pretty(currentDate)+'. '+prediction.label:prediction.label)+(vehicle?' via '+vehicle.bill:'');
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
         flow.append(piece);
-        const dock=prediction.edge?edgeLabels.get(prediction.edge):null;
+        const dock=marker.edge?edgeLabels.get(marker.edge):null;
         if(dock){
-          routePaths.get(prediction.edge)?.classList.add('replay-forecast-edge');
+          routePaths.get(marker.edge)?.classList.add('replay-forecast-edge');
           dock.classList.add('replay-forecast-edge');
-          piece.dataset.edgeDock=prediction.edge;
-          place('forecast:'+index,piece,node,dock.offsetLeft+(dock.offsetWidth-piece.offsetWidth)/2,
+          piece.dataset.edgeDock=marker.edge;
+          place('forecast:'+(prediction.votes?marker.id:index),piece,node,dock.offsetLeft+(dock.offsetWidth-piece.offsetWidth)/2,
             dock.offsetTop+dock.offsetHeight+8,prediction.label);
-        }else place('forecast:'+index,piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
+        }else place('forecast:'+(prediction.votes?marker.id:index),piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       for(const [id,move] of pieces){
@@ -833,10 +857,12 @@
       orderBillLegend();
       updateBillFilters();
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
-      const forecastDock=prediction?.edge?edgeLabels.get(prediction.edge):null;
+      const forecastDocks=(prediction?.votes??[prediction]).map(marker=>edgeLabels.get(marker?.edge)).filter(Boolean);
+      const centerX=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetLeft+dock.offsetWidth/2,0)/forecastDocks.length:active.left+128;
+      const centerY=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetTop+25,0)/forecastDocks.length:active.top+50;
       if(pan&&!fitMode)flowScroll.scrollTo({
-        left:Math.max(0,(forecastDock?forecastDock.offsetLeft+forecastDock.offsetWidth/2:active.left+128)*scale-flowScroll.clientWidth/2),
-        top:Math.max(0,(forecastDock?forecastDock.offsetTop+25:active.top+50)*scale-flowScroll.clientHeight/2),
+        left:Math.max(0,centerX*scale-flowScroll.clientWidth/2),
+        top:Math.max(0,centerY*scale-flowScroll.clientHeight/2),
         behavior:'instant'
       });
       for(const token of chips.values())token.classList.remove('replay-static-change');
@@ -869,8 +895,8 @@
     next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
     function findRecord(id){
       if(!id)return -1;
-      if(stops[selected].prediction?.id===id)return selected;
-      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.id===id);
+      if(stops[selected].prediction?.id===id||stops[selected].prediction?.votes?.some(vote=>vote.id===id))return selected;
+      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.replayAliases?.includes(id)||stop.prediction?.id===id);
     }
     function focusSlider(){
       slider.focus({preventScroll:true});

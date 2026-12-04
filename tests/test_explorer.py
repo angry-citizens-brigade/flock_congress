@@ -276,6 +276,11 @@ class ExplorerTests(unittest.TestCase):
         for code in ("4H.3", "4S.3"):
             self.assertEqual(edges[code]["to"], "match")
         self.assertIn("const piece=data.replayPieces[pieceId],key=piece.billColor;", js)
+        self.assertIn("day<=end;day+=86400000", js)
+        self.assertIn("standaloneByDate.get(date).push(vote)", js)
+        self.assertIn("prediction.votes??[prediction]", js)
+        self.assertIn("forecastMarks.has(day)", js)
+
 
     def test_house_vote_metadata_matches_clerk_totals(self):
         vote = next(e["rollCall"] for e in self.data["events"] if e["id"] == "house-passed")
