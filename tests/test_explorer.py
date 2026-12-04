@@ -293,6 +293,9 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('id="active-forecast-detail"', explorer)
             self.assertIn('<select id="forecast-select">', explorer)
             self.assertIn('<label for="forecast-select">Forecasts for:</label>', explorer)
+            controls = explorer.split('id="forecast-choice"', 1)[1].split('id="replay-announcement"', 1)[0]
+            self.assertLess(controls.index('id="replay-prev"'), controls.index('id="replay-next"'))
+            self.assertLess(controls.index('id="replay-next"'), controls.index('id="forecast-select"'))
             self.assertIn('id="replay-again"', explorer)
             toolbar = explorer.split('class="board-zoom"', 1)[1].split('</div>', 1)[0]
             self.assertLess(toolbar.index('id="replay-again"'), toolbar.index('id="board-pan"'))

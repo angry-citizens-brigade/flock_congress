@@ -13,17 +13,21 @@
           <label for="replay-scrubber" id="replay-label">Replay the bills and provisions</label>
         </div>
         <div class="replay-controls">
-          <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
           <div class="replay-date-control">
             <div class="replay-rail" aria-hidden="true"><span></span></div>
             <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-keyshortcuts="ArrowLeft ArrowRight">
             <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Recorded and forecast dates"></div></div>
           </div>
-          <button id="replay-next" type="button" aria-label="Next stop">→</button>
         </div>
         <div id="forecast-choice" class="forecast-choice">
-          <label for="forecast-select">Forecasts for:</label>
-          <select id="forecast-select"><option value="">Choose a date</option></select>
+          <div class="replay-arrows" role="group" aria-label="Timeline navigation">
+            <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
+            <button id="replay-next" type="button" aria-label="Next stop">→</button>
+          </div>
+          <div class="forecast-picker">
+            <label for="forecast-select">Forecasts for:</label>
+            <select id="forecast-select"><option value="">Choose a date</option></select>
+          </div>
         </div>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>

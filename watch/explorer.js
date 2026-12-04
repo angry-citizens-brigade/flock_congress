@@ -231,10 +231,10 @@
       const start=head.getBoundingClientRect().left+parseFloat(style.paddingLeft);
       const width=head.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
       const target=(historyLine.getBoundingClientRect().right+rail.getBoundingClientRect().right)/2-start;
-      // Wrap the label before moving the picker away from the dotted segment’s midpoint.
-      choice.style.setProperty('--forecast-width',Math.max(128,Math.floor(2*Math.min(target,width-target)))+'px');
-      const half=choice.offsetWidth/2;
-      choice.style.setProperty('--forecast-center',Math.min(width-half,Math.max(half,target))+'px');
+      // Align the picker under the forecast rail without counting the arrows as part of the picker.
+      const picker=choose.parentElement;
+      const left=target-picker.offsetLeft-picker.offsetWidth/2;
+      choice.style.setProperty('--forecast-left',Math.max(0,Math.min(width-choice.offsetWidth,left))+'px');
     }
     const forecastSize=new ResizeObserver(centerForecastChoice);
     forecastSize.observe(rail);forecastSize.observe(choice);
