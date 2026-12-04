@@ -120,10 +120,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .evidence-dialog .inspect-nav .close{float:none;margin-left:auto}
 
 /* Replay lives on the decision board, not in a separate timeline. */
-.replay{margin:0;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9;overflow:clip}
+/* Leave the reading-guide overlay free to extend below a short, fitted board. */
+.replay{margin:0;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9}
 .replay-head{padding:.75rem .9rem .55rem}
 .replay .board-zoom{margin:0;flex-wrap:nowrap;font-size:.875rem}
-.replay .flow-scroll{border:0;border-radius:0}
+.replay .flow-scroll{border:0;border-radius:0 0 .5rem .5rem}
 .replay-heading,.replay-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .replay-heading label{font-weight:800;color:var(--deep)}
 .replay-heading output,.replay-hint{font-size:.8rem;color:var(--muted)}
@@ -235,7 +236,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-legend summary::-webkit-details-marker{display:none}
 .board-legend summary:hover,.board-legend[open] summary{background:#edf3e9}
 .board-legend summary:focus-visible,.board-hierarchy-pane:focus-visible{outline:3px solid var(--deep);outline-offset:-3px}
-.board-hierarchy-pane{position:absolute;z-index:1;inset-block-start:100%;inset-inline-start:.5rem;width:min(29rem,calc(100% - 1rem));max-height:min(52vh,32rem);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;box-shadow:0 .5rem 1.25rem #173d332b;font-size:.86rem}
+.board-hierarchy-pane{position:absolute;z-index:1;inset-block-start:100%;inset-inline-start:.5rem;width:min(29rem,calc(100% - 1rem));max-height:min(52vh,32rem);overflow:auto;scrollbar-gutter:stable;overscroll-behavior:contain;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;box-shadow:0 .5rem 1.25rem #173d332b;font-size:.86rem}
 .board-legend[open] .board-hierarchy-pane{animation:board-guide-reveal 210ms ease-out}
 @keyframes board-guide-reveal{from{clip-path:inset(0 100% 0 0);opacity:.65}to{clip-path:inset(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.board-legend[open] .board-hierarchy-pane{animation:none}}

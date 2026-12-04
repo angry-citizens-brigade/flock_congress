@@ -1518,6 +1518,9 @@
   });
   const guide=document.querySelector('.board-hierarchy-pane');
   const guideDetails=document.getElementById('bill-hierarchy');
+  guideDetails.addEventListener('toggle',()=>{
+    if(guideDetails.open)guide.scrollIntoView({block:'nearest',inline:'nearest'});
+  });
   document.getElementById('bill-guide-close').addEventListener('click',()=>{
     guideDetails.open=false;
     guideDetails.querySelector('summary').focus();
