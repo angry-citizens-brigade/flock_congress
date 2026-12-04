@@ -149,6 +149,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "agreed-text")
+        self.assertEqual(nodes["agreed-text"]["title"], "House and Senate negotiators release agreed text")
         self.assertEqual(links["next-senate"]["nodes"], ["senate"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])

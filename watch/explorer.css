@@ -273,3 +273,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .replay-icon.replay-forecast-text{display:flex;align-items:center;justify-content:center;gap:.3rem;width:162px;font-size:.74rem}
 .replay-forecast-text .replay-icon-face{flex:none;width:19px;height:19px}
+
+#flow-agreed-text{height:120px}

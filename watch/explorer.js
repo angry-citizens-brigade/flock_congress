@@ -440,7 +440,8 @@
         for(const node of record.processLink.nodes)document.getElementById('flow-'+node).classList.add('replay-active');
       }
       if(prediction){
-        document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
+        const stage=document.getElementById('flow-'+prediction.node);
+        stage.classList.add('replay-projected');
         const node=flowById.get(prediction.node);
         const kind=prediction.icon??'vote';
         const piece=color(btn(null,'event',prediction.id,'replay-icon replay-forecast-piece'),'neutral');
@@ -453,7 +454,7 @@
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
-        place('forecast:'+index,piece,node,node.left+(kind==='draft'?46.5:108.5),node.top+105,prediction.label);
+        place('forecast:'+index,piece,node,node.left+(kind==='draft'?46.5:108.5),node.top+stage.offsetHeight+5,prediction.label);
         flow.append(piece);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
