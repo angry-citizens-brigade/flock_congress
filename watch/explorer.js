@@ -32,10 +32,18 @@
   });
   const line=placed(el('div','Last checked: '+pretty(data.asOf),'today'),x(data.asOf),43);
   line.title='Records reviewed through '+pretty(data.asOf);
+  const laneHeadings=el('div',null,'lane-headings');
+  laneHeadings.setAttribute('role','group');laneHeadings.setAttribute('aria-label','Timeline tracks');
+  chart.append(laneHeadings);
   for(const [index,[id,name,sub,y]] of data.lanes.entries()){
     const lane=placed(el('div',null,'lane'),0,y-49);
     lane.style.height=((data.lanes[index+1]?.[3]??(endY+49))-y)+'px';
-    lane.append(el('strong',name),el('small',sub));
+    const heading=el('div',null,'lane-heading');
+    heading.style.top=lane.style.top;heading.style.height=lane.style.height;
+    const billTerms={intel:['S. 4615','s4615'],senate:['S. 4784','s4784'],house:['H.R. 8800','hr8800']};
+    const [label,idForBill]=billTerms[id]??[];
+    heading.append(el('strong',name),rich(el('small'),idForBill?sub.replace(label,'[['+idForBill+'|'+label+']]'):sub));
+    laneHeadings.append(heading);
     for(const e of data.events.filter(a=>a.lane===id)){
       const py=y+(e.offset||0),px=x(e.date||e.start);points.set(e.id,[px,py]);
       const activity=Boolean(e.start);
@@ -304,6 +312,6 @@
     if(b.dataset.close)b.closest('dialog').close();
     if(b.dataset.back)backTo(path.length-2);
   });
-  document.getElementById('jump').addEventListener('click',()=>{scroll.scrollLeft=scroll.clientWidth>700?scroll.scrollWidth:x('2026-12-01')-scroll.clientWidth*.38;scroll.focus();});
+  document.getElementById('jump').addEventListener('click',()=>{scroll.scrollLeft=x('2026-12-01')-laneHeadings.offsetWidth-12;scroll.focus();});
   save('replaceState');showRoute();
 })();

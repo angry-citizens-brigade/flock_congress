@@ -65,3 +65,16 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .planned-milestone{border-style:dotted;border-color:var(--gold);background:#fffaf0}
 .later-window{background:#fffaf0}
 .chart .today{white-space:nowrap}
+
+/* Solid boxes frame annotations. Stroke patterns belong to the data marks and arrows. */
+.chart .node-label,.chart .edge-label,.forecast-card{border:1px solid #cfd5c8}
+.chart .node-label[aria-pressed=true]{border-color:#4d7667}
+
+/* Freeze the row headings without fixing or clipping the timeline itself. */
+.chart>.lane-headings{position:sticky;left:0;z-index:6;width:205px;height:var(--chart-height);background:#f8f9f1;border-right:1px solid #cfd5c8}
+.lane-heading{position:absolute;inset-inline:0;padding:11px 10px;border-top:1px solid #e2e6d9}
+.lane-heading:nth-child(odd){background:#73865c07}
+.lane-heading strong,.lane-heading small{display:block;overflow-wrap:anywhere}
+.lane-heading strong{font-size:.94rem;line-height:1.27}
+.lane-heading small{color:var(--muted);font-size:.7rem;margin-top:.2rem}
+@media(max-width:620px){.chart>.lane-headings{width:clamp(86px,28vw,132px)}.lane-heading{padding:8px 5px}.lane-heading strong{font-size:.76rem}.lane-heading small{font-size:.65rem}}
