@@ -108,7 +108,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .process-panel{margin:0 0 .9rem}
 .process-panel>h1{margin:0 0 .55rem;color:var(--deep)}
-#approval-title img{display:block;width:min(100%,20rem);height:auto;margin-inline:auto}
+#approval-title img{display:block;width:min(100%,20rem);height:auto;margin-inline:0 auto}
 .process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-color:#899c85 #eaece3}
 .flow-scroll .approval-flow{position:relative;border-top:0}
