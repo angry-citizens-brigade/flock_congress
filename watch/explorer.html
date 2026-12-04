@@ -11,6 +11,17 @@
       <div class="replay-head">
         <div class="replay-heading">
           <label for="replay-scrubber" id="replay-label">Replay the bills and provisions</label>
+          <details class="act-filter" id="act-filter">
+            <summary>Act: <span id="act-selection">NDAA + IAA</span></summary>
+            <form>
+              <fieldset><legend>Select acts to show</legend>
+                <label><input type="checkbox" value="NDAA" checked> National Defense Authorization Act (NDAA)</label>
+                <label><input type="checkbox" value="IAA" checked> Intelligence Authorization Act (IAA)</label>
+              </fieldset>
+              <p role="status" id="act-filter-note"></p>
+              <button type="submit">Apply</button>
+            </form>
+          </details>
         </div>
         <div class="replay-controls">
           <div class="replay-date-control">
@@ -37,7 +48,10 @@
             <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3 1 9l11 6 8-4.36V17h2V9.55L23 9 12 3Zm-7 9.28V17c0 1.5 3.13 3 7 3s7-1.5 7-3v-4.72L12 16.1l-7-3.82Z"/></svg>
           </summary>
           <div class="board-hierarchy-pane" role="region" aria-labelledby="bill-hierarchy-title" tabindex="0">
-            <h3 id="bill-hierarchy-title">How to read a bill</h3>
+            <div class="bill-guide-heading">
+              <h3 id="bill-hierarchy-title">How to read a bill</h3>
+              <button id="bill-guide-close" type="button">Close</button>
+            </div>
             <p><strong>Objective:</strong> Get the House and Senate to approve the exact same wording in one bill so Congress can send it to the president. The House and Senate can each write their own version, send it to the other for review, and work out their differences. If one side changes the wording, the other has to agree to those changes too.</p>
 
           <ul class="hierarchy-tree">
@@ -129,7 +143,7 @@
   </dialog>
   <details class="records"><summary>Dated records</summary><p class="fine">Sources are linked in each record.</p><ol id="records"></ol></details>
   <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
-  <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
+  <details class="records" id="defense-comparables"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
 </main>
 <script id="evidence" type="application/json">@@DATA@@</script>
 <script src="explorer.js" defer></script>

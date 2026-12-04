@@ -4,6 +4,20 @@
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
   const packageForecast=data.packageForecast;
+  const supportedActs=['NDAA','IAA'];
+  const savedActs=(new URLSearchParams(location.search).get('acts')??'').split(',');
+  const selectedActs=new Set(supportedActs.filter(act=>savedActs.includes(act)));
+  if(!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
+  const includesDefense=selectedActs.has('NDAA');
+  const billInScope=key=>selectedActs.has(data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA'));
+  const pieceInScope=id=>billInScope(data.replayPieces[id].billColor);
+  function recordInScope(e){
+    if(futureIds.has(e.id)||['senate-procedure','funding-cliff','review-window','read-technology'].includes(e.id))return includesDefense;
+    if(e.id==='read-intel')return selectedActs.has('IAA');
+    if(data.billColors[e.lane])return billInScope(e.lane);
+    const pieces=data.replayEvidence[e.id]?.pieces??[];
+    return pieces.length?pieces.some(pieceInScope):true;
+  }
   const packageRoutes=new Map([['package-forecast-house','next-house'],['package-forecast-senate','next-senate']]);
   const letterInfo='signed-letter-info';
   const letterInfoTitle='Signed letter';
@@ -181,9 +195,12 @@
       {date:senateForecast.fallbackStart,window:senateForecast.fallback,label:'Separate defense bill: Senate vote',id:'next-senate',node:'senate',
         note:'If the defense bill proceeds by itself or the text arrives late, this is the later Senate watch window. The schedules can overlap; no vote order is assumed.'}
     ];
-    const historyEnd=data.replay.length;
-    const stops=[{label:'Start of the replay',records:[]},...data.replay,
+    const allStops=[{label:'Start of the replay',records:[]},...data.replay,
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
+    const stops=allStops.filter((stop,index)=>index===0||
+      (stop.prediction?includesDefense:stop.records.some(id=>recordInScope(byId.get(id)))));
+    const historyEnd=stops.filter(stop=>!stop.prediction).length-1;
+    choose.parentElement.hidden=!includesDefense;
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
@@ -233,7 +250,7 @@
       const target=(historyLine.getBoundingClientRect().right+rail.getBoundingClientRect().right)/2-start;
       // Align the picker under the forecast rail without counting the arrows as part of the picker.
       const picker=choose.parentElement;
-      const left=target-picker.offsetLeft-picker.offsetWidth/2;
+      const left=picker.hidden?width-choice.offsetWidth:target-picker.offsetLeft-picker.offsetWidth/2;
       choice.style.setProperty('--forecast-left',Math.max(0,Math.min(width-choice.offsetWidth,left))+'px');
     }
     const forecastSize=new ResizeObserver(centerForecastChoice);
@@ -444,9 +461,10 @@
     function eventIcon(record,kind,pieceId,actorLabel){
       const piece=data.replayPieces[pieceId],key=piece.billColor;
       const family=data.billColors[key]?.label??proposalLabel;
-      const route=Object.hasOwn(data.letterRequests?.[record.id]?.requests??{},pieceId)?letterRoute(record.id,pieceId):record.id;
+      const version=kind==='draft'?billVersions.get('bill-version-'+record.id):null;
+      const route=version?'bill-version-'+record.id:Object.hasOwn(data.letterRequests?.[record.id]?.requests??{},pieceId)?letterRoute(record.id,pieceId):record.id;
       const icon=color(btn(null,'event',route,'replay-icon'),key);
-      const label=(actorLabel??iconNames[kind])+' · '+family+' '+piece.label+' · '+record.title;
+      const label=(actorLabel??iconNames[kind])+' · '+(version?version.label+' · '+version.version:family+' '+piece.label+' · '+record.title);
       icon.append(iconFace(kind));
       icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
       return icon;
@@ -458,7 +476,7 @@
       selected=index;
       rendered=true;
       const stop=stops[index];
-      const records=stop.records.map(id=>byId.get(id));
+      const records=stop.records.map(id=>byId.get(id)).filter(recordInScope);
       const prediction=stop.prediction;
       const currentDate=eventDate(stop);
       const description=currentDate?(prediction?'Forecast for ':'')+dates.format(new Date(currentDate+'T00:00:00Z')):'Before the first recorded stop';
@@ -475,8 +493,9 @@
       for(const active of flow.querySelectorAll('.replay-active,.replay-projected'))active.classList.remove('replay-active','replay-projected');
       positions.clear();pieces.clear();
       for(const earlier of stops.slice(0,index+1)){
-        for(const [key,value] of Object.entries(earlier.chipStatus??{}))positions.set(key,value);
+        for(const [key,value] of Object.entries(earlier.chipStatus??{}))if(billInScope(key))positions.set(key,value);
         for(const [id,move] of Object.entries(earlier.pieceMoves??{})){
+          if(!pieceInScope(id))continue;
           pieces.set(id,{...pieces.get(id),...move,changes:{...pieces.get(id)?.changes,...move.changes}});
         }
       }
@@ -492,12 +511,13 @@
         return groups.get(key);
       }
       for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
-      if(index===0)cluster('draft','house').start=true;
-      for(const [key,token] of chips)token.hidden=!positions.has(key)&&!(key==='house'&&index===0);
+      if(index===0&&includesDefense)cluster('draft','house').start=true;
+      for(const [key,token] of chips)token.hidden=!positions.has(key)&&!(key==='house'&&index===0&&includesDefense);
       const references=new Map(),edgeEvents=new Map();
       for(const record of records){
         const meta=data.replayEvidence[record.id];
         for(const piece of meta?.pieces??[]){
+          if(!pieceInScope(piece))continue;
           if(meta.edge){
             if(!edgeEvents.has(meta.edge))edgeEvents.set(meta.edge,[]);
             edgeEvents.get(meta.edge).push({record,meta,piece});
@@ -545,7 +565,7 @@
           const layout=[];
           if(group.version||group.start)layout.push({width:75,draw:x=>chip(key,node,group.version,x,y)});
           for(const {id,move,piece} of group.pieces){
-            const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+index+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
+            const badge=color(btn(move.proposal?'Proposal · '+piece.label:piece.label,'event','provision-'+allStops.indexOf(stop)+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
             const family=data.billColors[key]?.label??proposalLabel;
             badge.dataset.piece=id;
             badge.setAttribute('aria-label',piece.label+' · '+family+' · '+piece.title);
@@ -585,7 +605,7 @@
       // Match the numbered bill chips drawn for this stop, not the whole dataset.
       for(const [key,{group,item}] of billKeyLabels){
         const token=chips.get(key);
-        group.hidden=key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
+        group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key);
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??'lex-hr2913';
       }
       updateBillFilters();
@@ -641,19 +661,20 @@
     if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
+      currentRecord:()=>stops[selected].prediction?.id??stops[selected].records.find(id=>recordInScope(byId.get(id))),
       provisionRoute(id,record){
         if(!data.replayPieces[id])return null;
-        const preferred=record?findRecord(record):Math.min(selected,historyEnd);
-        const introduced=stops.findIndex(stop=>stop.pieceMoves?.[id]?.node);
+        const preferred=record?allStops.findIndex(stop=>stop.records.includes(record)||stop.prediction?.id===record):allStops.indexOf(stops[Math.min(selected,historyEnd)]);
+        const introduced=allStops.findIndex(stop=>stop.pieceMoves?.[id]?.node);
         if(introduced<0)return null;
         return 'provision-'+Math.max(introduced,preferred)+'-'+id;
       },
       provision(route){
         const match=/^provision-(\d+)-([\w-]+)$/.exec(route);
-        if(!match||!data.replayPieces[match[2]]||!stops[+match[1]])return null;
+        if(!match||!data.replayPieces[match[2]]||!allStops[+match[1]])return null;
         const id=match[2];
         let move;
-        for(const step of stops.slice(0,+match[1]+1)){
+        for(const step of allStops.slice(0,+match[1]+1)){
           const next=step.pieceMoves?.[id];
           if(next)move={...move,...next,changes:{...move?.changes,...next.changes}};
         }
@@ -668,6 +689,31 @@
     };
   }
   const replayNavigation=setupReplay();
+  const actForm=document.querySelector('#act-filter form');
+  const actInputs=[...actForm.querySelectorAll('input')];
+  const actApply=actForm.querySelector('button[type="submit"]');
+  const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
+  document.getElementById('act-selection').textContent=[...selectedActs].join(' + ');
+  for(const input of actInputs)input.checked=selectedActs.has(input.value);
+  function syncActPicker(){
+    const choice=chosenActs();
+    actApply.disabled=!choice.length||choice.join(',')===[...selectedActs].join(',');
+    document.getElementById('act-filter-note').textContent=choice.length?'':'Select at least one act.';
+  }
+  actForm.addEventListener('change',syncActPicker);
+  actForm.addEventListener('submit',event=>{
+    event.preventDefault();
+    const choice=chosenActs();
+    if(!choice.length||actApply.disabled)return;
+    const url=new URL(location.href);
+    if(choice.length===supportedActs.length)url.searchParams.delete('acts');
+    else url.searchParams.set('acts',choice.join(','));
+    const record=replayNavigation.currentRecord();
+    if(record)url.searchParams.set('replay',record);else url.searchParams.delete('replay');
+    url.hash='';
+    location.assign(url);
+  });
+  syncActPicker();
 
   function association(index){
     const row=data.edges[index];if(!row)return;
@@ -900,7 +946,7 @@
   function showProcess(n){
     inspector.replaceChildren(el('p','FLOW NODE '+n.code,'eyebrow'),el('h2',n.title),el('p',n.body));
     if(n.id===data.process.current)inspector.append(el('p',data.process.position));
-    const dated=all.filter(e=>e.processLink?.nodes.includes(n.id));
+    const dated=all.filter(e=>recordInScope(e)&&e.processLink?.nodes.includes(n.id));
     if(dated.length){
       const ul=el('ul');for(const e of dated){
         const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),el('small',' · '+e.processLink.caption));
@@ -1003,7 +1049,10 @@
     const direct=replayNavigation.provision(id);
     if(direct)return provisionCrumbs(direct.id,Infinity,id);
     const scope=letterScope(id);
-    const eventPieces=data.replayEvidence[event?.id]?.pieces??[];
+    const evidence=data.replayEvidence[event?.id];
+    const version=event&&evidence?.icon==='draft'?billVersions.get('bill-version-'+event.id):null;
+    if(!bill&&version&&billTerms[version.label])return [...numberedBillCrumbs(billTerms[version.label]),{label:version.version}];
+    const eventPieces=evidence?.pieces??[];
     const piece=scope?.piece??(!bill&&eventPieces.length===1?eventPieces[0]:null);
     if(piece)return [...provisionCrumbs(piece,Infinity,replayNavigation.provisionRoute(piece,event?.id)),
       {label:scope?'Signed letter':event.title}];
@@ -1132,10 +1181,11 @@
     addLegislativeLinks(popup,path.at(-1));
     if(!popup.open)popup.showModal();
   }
+  document.getElementById('defense-comparables').hidden=!includesDefense;
   const comparison=document.getElementById('comparables-list');
   for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
   const records=document.getElementById('records');
-  for(const e of all.filter(e=>e.timeline!==false)){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+  for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
   document.addEventListener('click',ev=>{
     const jump=ev.target.closest('[data-replay-record]');
     if(jump){
@@ -1172,6 +1222,11 @@
     if(b.dataset.back)backTo(path.length-2);
   });
   const guide=document.querySelector('.board-hierarchy-pane');
+  const guideDetails=document.getElementById('bill-hierarchy');
+  document.getElementById('bill-guide-close').addEventListener('click',()=>{
+    guideDetails.open=false;
+    guideDetails.querySelector('summary').focus();
+  });
   for(const label of guide.querySelectorAll('.hierarchy-tree li > span > strong')){
     const id=label.textContent.toLowerCase()+'-level';
     if(data.terms[id]){

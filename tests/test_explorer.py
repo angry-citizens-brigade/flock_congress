@@ -142,7 +142,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("addLegislativeLinks(inspector,id,scope)", js)
         self.assertIn("addLegislativeLinks(guide)", js)
         self.assertIn("updateBillFilters()", js)
-        self.assertIn("group.hidden=key==='proposal'?false", js)
+        self.assertIn("group.hidden=!billInScope(key)", js)
         self.assertIn("addBillKey('proposal','§618?','UNVERIFIED'", js)
         self.assertIn("if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute", js)
 
@@ -227,6 +227,17 @@ class ExplorerTests(unittest.TestCase):
             outgoing = [e["code"] for e in edges if e["from_"] == key]
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])
         self.assertTrue(all(e["tone"] == "influence" for e in outside))
+
+    def test_act_filter_and_draft_routes_preserve_evidence_identity(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        html = (ROOT / "watch/explorer.html").read_text()
+        self.assertIn('value="NDAA" checked', html)
+        self.assertIn('value="IAA" checked', html)
+        self.assertIn('id="bill-guide-close"', html)
+        self.assertIn("stop.prediction?includesDefense", js)
+        self.assertIn("allStops.indexOf(stop)", js)
+        self.assertIn("allStops.slice(0,+match[1]+1)", js)
+        self.assertIn("version?'bill-version-'+record.id", js)
 
     def test_legislative_breadcrumbs_use_document_roots(self):
         js = (ROOT / "watch/explorer.js").read_text()

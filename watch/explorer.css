@@ -314,3 +314,17 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .decision-wire.coordination{stroke:#8a5d22;stroke-dasharray:2 5}
 .decision-bridge{fill:none;stroke:var(--board-bg,#f1f3e9);stroke-width:7px}
 .flow-link.coordination{background:#fff8eb;border-color:#c3a36b}
+
+.act-filter{position:relative;margin-left:auto;z-index:12;font-size:.84rem}
+.act-filter summary,.act-filter button,#bill-guide-close{border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:var(--deep);font-weight:750;padding:.5rem .7rem;cursor:pointer}
+.act-filter form{position:absolute;right:0;top:calc(100% + .3rem);width:min(19rem,calc(100vw - 2.8rem));padding:.7rem;background:#fffef9;border:1px solid #9fb4a3;border-radius:.4rem;box-shadow:0 4px 14px #233a2629}
+.act-filter fieldset{border:0;margin:0;padding:0;min-width:0}
+.act-filter legend{font-weight:750;margin-bottom:.35rem}
+.act-filter fieldset label{display:flex;align-items:baseline;gap:.45rem;padding:.35rem 0;font-weight:normal}
+.act-filter input{accent-color:#28634e}
+.act-filter button:disabled{opacity:.5;cursor:default}
+#act-filter-note:empty{display:none}
+#act-filter-note{margin:.4rem 0;font-size:.78rem;color:#735324}
+.forecast-picker[hidden]{display:none}
+.bill-guide-heading{display:flex;align-items:center;justify-content:space-between;gap:.6rem;position:sticky;top:-.8rem;z-index:1;background:#fffef9;padding:.18rem 0}
+.bill-guide-heading h3{margin:0}
