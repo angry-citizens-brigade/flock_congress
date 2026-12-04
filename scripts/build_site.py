@@ -14,7 +14,7 @@ def inline(line):
         chunks.append(escape(line[pos:token.start()]))
         label, url, bold, code = token.groups()
         if url:
-            chunks.append(f'<a href="{escape(url, quote=True)}">{escape(label)}</a>')
+            chunks.append(f'<a href="{escape(url, quote=True)}" target="_blank" rel="noopener noreferrer">{escape(label)}</a>')
         elif bold:
             chunks.append(f"<strong>{escape(bold)}</strong>")
         else:
