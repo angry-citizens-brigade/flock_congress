@@ -107,8 +107,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-step.influence,.flow-link.influence{background:#f3edf9;border-color:#b7a2c9;color:#4d3864}
 
 .process-panel{margin:0 0 .9rem}
-.replay-head>h1{margin:0 0 .55rem;color:var(--deep)}
-#approval-title img{display:block;width:min(100%,20rem);height:auto;margin-inline:0 auto}
+/* Trim the transparent top and bottom of the logo without changing the source artwork. */
+.replay-head>h1{position:relative;margin:0 0 .35rem;width:min(100%,17rem);aspect-ratio:1665/853;overflow:clip;color:var(--deep)}
+#approval-title img{position:absolute;inset:0 auto auto 0;display:block;width:100%;height:auto;transform:translateY(-4.8%)}
 .process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-color:#899c85 #eaece3}
 .flow-scroll .approval-flow{position:relative;border-top:0}
