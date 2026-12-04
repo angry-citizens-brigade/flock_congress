@@ -216,7 +216,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-legend summary{padding:.48rem .7rem;color:var(--deep);font-weight:800}
 .board-legend[open] summary{background:#edf3e9;border-radius:.4rem .4rem 0 0;border-bottom:1px solid var(--line)}
 .board-legend p,.board-legend a{display:block;margin:.55rem .7rem}
-.hierarchy-levels{margin:.45rem .7rem;padding-left:1.6rem}
-.hierarchy-levels li{padding:.1rem .3rem;border-bottom:1px solid #e8ece4}
-.hierarchy-levels code{display:inline-block;min-width:6.5rem}
+.hierarchy-tree,.hierarchy-tree ul{list-style:none;margin:0;padding:0}
+.hierarchy-tree{margin:.6rem .65rem;--tree-step:clamp(8px,2.4vw,14px)}
+.hierarchy-tree ul{padding-inline-start:var(--tree-step)}
+.hierarchy-tree li{position:relative}
+.hierarchy-tree li>span{display:block;padding:.1rem 0;overflow-wrap:anywhere}
+.hierarchy-tree ul>li::before{content:"";position:absolute;inset-inline-start:calc(-.62 * var(--tree-step));top:0;width:calc(.5 * var(--tree-step));height:.72rem;border-inline-start:1px solid #779589;border-bottom:1px solid #779589;pointer-events:none}
+.hierarchy-tree code{font-weight:760}
 .board-legend code{color:#254f43}

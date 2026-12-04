@@ -203,6 +203,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertLess(replay_module.index('id="flow-scroll"'), replay_module.index('id="bill-hierarchy"'))
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 14)
+            self.assertIn('class="hierarchy-tree"', legend)
+            self.assertEqual(legend.count('<ul>'), 13)
             self.assertIn('§219(a)(1)(A)(i)(I)', legend)
             self.assertIn('<code>§219</code> = <strong>Section</strong>', legend)
             self.assertIn('<code>(a)</code> = <strong>Subsection</strong>', legend)
