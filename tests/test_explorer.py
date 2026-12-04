@@ -83,6 +83,9 @@ class ExplorerTests(unittest.TestCase):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
+        self.assertEqual(nodes["intel-track"]["title"], "Separate bill")
+        for node in nodes.values():
+            self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
         self.assertEqual(len(set(n["code"] for n in nodes.values())), len(nodes))
         edges = process["edges"]
         self.assertEqual(len(set(edge["code"] for edge in edges)), len(edges))

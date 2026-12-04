@@ -177,7 +177,7 @@
           "intel-track"
         ],
         "caption": "Separate bill",
-        "explanation": "This Senate intelligence bill is a separate track. Related wording does not make it part of this defense bill’s approval flow."
+        "explanation": "S. 4615 is a separate Senate bill. Congress can vote on it without voting on the defense bill."
       }
     },
     {
@@ -1127,7 +1127,7 @@
       ],
       "icon": "📄",
       "label": "Senate committee reports a separate intelligence bill",
-      "note": "This is a separate bill, not a stop on the defense bill’s route.",
+      "note": "This is a separate bill. A vote on it would not be a vote on the defense bill.",
       "pieceMoves": {
         "sec622": {
           "node": "intel-track",
@@ -1392,11 +1392,11 @@
       {
         "id": "intel-track",
         "code": 16,
-        "left": 235,
+        "left": 85,
         "top": 665,
         "event": "intel-bill",
-        "title": "Separate Senate intelligence bill",
-        "body": "S. 4615 has its own path. Related language does not make it part of the defense bill.",
+        "title": "Separate bill",
+        "body": "Congress can debate and vote on this bill separately. A vote on one bill is not a vote on the other.",
         "tone": "separate"
       },
       {
@@ -1405,8 +1405,8 @@
         "left": 1220,
         "top": 198,
         "event": "house-passed",
-        "title": "House passes its version",
-        "body": "This version cleared the House. The Senate has not agreed to the same wording at this step.",
+        "title": "House passes a version",
+        "body": "The House approves this version. The Senate still has to approve the same wording before the bill can go to the president.",
         "tone": "decision"
       }
     ],

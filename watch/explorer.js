@@ -161,7 +161,6 @@
     const stops=[{icon:'●',label:'Start of the replay',records:[]},...data.replay,
       ...projectedStops.map(prediction=>({icon:'◇',label:prediction.label,records:[],prediction}))];
     const chips=new Map(), positions=new Map(), pieces=new Map();
-    let openPiece=null;
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
     const time=date=>Date.parse(date+'T00:00:00Z')/86400000;
@@ -214,11 +213,14 @@
     }
     function chip(key,node,label){
       if(!chips.has(key)){
-        const token=el('span',null,'replay-chip');token.setAttribute('aria-hidden','true');
+        const token=btn(null,'event','process-'+node.id,'replay-chip');
         chips.set(key,token);flow.append(token);
       }
       const token=chips.get(key);
-      token.hidden=false;token.title=label;
+      token.hidden=false;
+      token.dataset.event='process-'+node.id;
+      token.setAttribute('aria-label','Open '+label+' at node '+node.code);
+      token.setAttribute('aria-haspopup','dialog');
       token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
       place('bill:'+key,token,node,node.left+232,node.top-16,label);
     }
@@ -383,9 +385,10 @@
         list.append(actions);panel.append(list);
         for(const id of record.processLink.nodes){
           const node=flowById.get(id);
-          const icon=el('span',stop.icon,'replay-icon');
+          const icon=btn(stop.icon,'event',record.id,'replay-icon');
           const hasBillChip=hasChipAt(id);
-          icon.setAttribute('aria-hidden','true');
+          icon.setAttribute('aria-label','Open event: '+record.title);
+          icon.setAttribute('aria-haspopup','dialog');
           place('event:'+id,icon,node,node.left+(hasBillChip?194:232),node.top-29,record.id);
           document.getElementById('flow-'+id).classList.add('replay-active');
           flow.append(icon);
@@ -394,37 +397,23 @@
       if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       if(pieces.size){
-        const piecePane=el('details',null,'replay-piece-pane');
-        piecePane.append(el('summary','Provisions on the board and what’s inside them'));
-        if(openPiece&&pieces.has(openPiece))piecePane.open=true;
-        else openPiece=null;
         const offsets=new Map();
+        const list=el('div',null,'replay-piece-links');
+        list.append(el('span','Provisions:'));
         for(const [id,move] of pieces){
           const piece=data.replayPieces[id],node=flowById.get(move.node);
-          const label=piece.label+' · '+piece.title;
-          const details=el('details',null,'piece-detail');
-          details.id='piece-'+id;details.open=openPiece===id;
-          details.append(el('summary',label),el('p',move.status));
-          if(move.notice)details.append(el('p',move.notice,'piece-notice'));
-          const parts=el('dl');
-          for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
-          const evidence=byId.get(move.record);
-          details.append(parts,btn('Open evidence for this version','event',evidence.id,'plain'),document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
-          piecePane.append(details);
-          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':''));
+          const route='provision-'+index+'-'+id;
+          list.append(btn(piece.label,'event',route,'plain'));
+          const badge=btn(piece.label,'event',route,'replay-piece'+(move.proposal?' proposed':''));
           badge.dataset.piece=id;
-          badge.type='button';badge.title=label+' · '+move.status;badge.setAttribute('aria-label',label);badge.setAttribute('aria-controls',details.id);
+          badge.setAttribute('aria-label',piece.label+' · '+piece.title);
+          badge.setAttribute('aria-haspopup','dialog');
           const offset=offsets.get(node.id)??0;
           place('piece:'+id,badge,node,node.left+(hasChipAt(node.id)?141:180)-offset,node.top-17,JSON.stringify(move),move.via);
           offsets.set(node.id,offset+53);
-          badge.addEventListener('click',()=>{
-            openPiece=id;piecePane.open=true;details.open=true;
-            details.firstElementChild.focus({preventScroll:true});
-            details.firstElementChild.scrollIntoView({block:'nearest'});
-          });
           flow.append(badge);
         }
-        panel.append(piecePane);
+        panel.append(list);
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
@@ -477,6 +466,17 @@
     if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
+      provision(route){
+        const match=/^provision-(\d+)-([\w-]+)$/.exec(route);
+        if(!match||!data.replayPieces[match[2]]||!stops[+match[1]])return null;
+        const id=match[2];
+        let move;
+        for(const step of stops.slice(0,+match[1]+1)){
+          const next=step.pieceMoves?.[id];
+          if(next)move={...move,...next,changes:{...move?.changes,...next.changes}};
+        }
+        return move?{id,move,piece:data.replayPieces[id]}:null;
+      },
       jump(id){
         const stop=findRecord(id);
         if(stop<0)return;
@@ -504,6 +504,26 @@
       parent.append(def?btn(m[2]||def.name,'entity',m[1],'term'):document.createTextNode(m[2]||m[1]));pos=re.lastIndex;}
     parent.append(document.createTextNode(txt.slice(pos)));return parent;
   }
+  function showProvision({id,move,piece}){
+    const n=flowById.get(move.node);
+    inspector.replaceChildren(el('p','PROVISION · NODE '+n.code,'eyebrow'),
+      el('h2',piece.label+' · '+piece.title),el('p',move.status));
+    if(move.notice)inspector.append(el('p',move.notice,'piece-notice'));
+    const parts=el('dl',null,'provision-parts');
+    for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
+    inspector.append(parts,btn('Open evidence for this version','event',move.record,'plain'),
+      document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
+  }
+  function showJumpInfo(e){
+    const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
+    const destination=e.date?when(e):e.forecast?'the matching forecast':'the matching stop';
+    const explanation='Closes this pane and selects '+destination+' in the replay scrubber above the flowchart.'+
+      (nodes.length?' Look for '+(nodes.length===1?'node ':'nodes ')+nodes.map(n=>n.code+' ('+n.title+')').join(', ')+'.':'');
+    inspector.replaceChildren(el('p','TIMELINE HELP','eyebrow'),el('h2','Jump to scrubber'),el('p',explanation));
+    const url=new URL(location.href);url.searchParams.set('replay',e.id);url.hash='replay-scrubber';
+    const jump=link('Jump to scrubber →',url.href);jump.dataset.replayRecord=e.id;
+    inspector.append(jump);
+  }
   function record(e){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
@@ -523,13 +543,10 @@
         location.title=nodes.map(n=>n.code+' · '+n.title).join('; ');
         actions.append(location);
       }
-      const info=el('details',null,'record-jump-info');
-      const toggle=el('summary','ⓘ');
-      toggle.setAttribute('aria-label','What does Jump to scrubber do?');
-      const destination=e.date?when(e):e.forecast?'the matching forecast':'the matching stop';
-      const explanation='Closes this pane and selects '+destination+' in the replay scrubber above the flowchart.'+
-        (nodes.length?' Look for '+(nodes.length===1?'node ':'nodes ')+nodes.map(n=>n.code+' ('+n.title+')').join(', ')+'.':'');
-      info.append(toggle,el('p',explanation));actions.append(jump,info);
+      const info=btn('ⓘ','event','jump-info-'+e.id,'record-jump-info');
+      info.setAttribute('aria-label','What does Jump to scrubber do?');
+      info.setAttribute('aria-haspopup','dialog');
+      actions.append(jump,info);
       heading.append(actions);
     }
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
@@ -627,8 +644,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)]);
-  const routeName=id=>id===timeline?'Timeline':id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>id===timeline?'Timeline':id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -666,6 +683,8 @@
       association(+id.slice(5));
     }else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
+    else if(id.startsWith('provision-'))showProvision(replayNavigation.provision(id));
+    else if(id.startsWith('jump-info-'))showJumpInfo(byId.get(id.slice(10)));
     else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
