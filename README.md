@@ -1,6 +1,6 @@
 # <img src="watch/flock-congress-acb-sticker.png" width="320" alt="Flock Congress by Angry Citizens Brigade">
 
-An app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself. Flock Congress is a private pilot by Angry Citizens Brigade, built for an open-source release.
+An open source pilot app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself.
 
 ## Why this matters
 
