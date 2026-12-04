@@ -236,6 +236,8 @@ class ExplorerTests(unittest.TestCase):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
             self.assertEqual(legend.count('<ul>'), 13)
             self.assertIn('§219(a)(1)(A)(i)(I)', legend)
+            self.assertIn('<code>H.R. #</code> = <strong>House of Representatives bill</strong>', legend)
+            self.assertIn('<code>S. #</code> = <strong>Senate bill</strong>', legend)
             self.assertIn('<code>§219</code> = <strong>Section</strong>', legend)
             self.assertIn('<code>(a)</code> = <strong>Subsection</strong>', legend)
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
