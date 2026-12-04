@@ -261,3 +261,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .replay-edge-icon{height:27px;width:30px}
 .replay-edge-icon .replay-icon-face{width:20px;height:20px}
+
+.namespace-ancestor{border:0;padding:0;background:transparent;color:var(--deep);font:inherit}
+.namespace-ancestor:hover,.namespace-ancestor:focus-visible{text-decoration:underline;text-underline-offset:3px}
+.letter-requests{margin:.7rem 0;padding:.65rem .85rem;border:1px solid #c7d4c2;border-radius:.5rem;background:#f7faf2}
+.letter-namespace-list li{padding-block:.2rem}
+.letter-namespace-list .term{text-align:left}
+.letter-related{padding-left:.65rem;border-left:2px solid #b5c5b9}

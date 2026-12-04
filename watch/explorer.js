@@ -3,6 +3,13 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  const letterRoute=(event,piece)=>'letter--'+event+'--'+piece;
+  function letterScope(route){
+    const match=/^letter--([\w-]+)--([\w-]+)$/.exec(route);
+    if(!match)return null;
+    const [,id,piece]=match,letter=data.letterRequests?.[id];
+    return letter&&Object.hasOwn(letter.requests,piece)?{id,piece,letter}:null;
+  }
   const flowById=new Map(data.process.nodes.map(n=>[n.id,n]));
   const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
     .map(version=>['bill-version-'+version.record,version]));
@@ -369,7 +376,8 @@
     function eventIcon(record,kind,pieceId,actorLabel){
       const piece=data.replayPieces[pieceId],key=piece.billColor;
       const family=data.billColors[key]?.label??proposalLabel;
-      const icon=color(btn(null,'event',record.id,'replay-icon'),key);
+      const route=Object.hasOwn(data.letterRequests?.[record.id]?.requests??{},pieceId)?letterRoute(record.id,pieceId):record.id;
+      const icon=color(btn(null,'event',route,'replay-icon'),key);
       const label=(actorLabel??iconNames[kind])+' · '+family+' '+piece.label+' · '+record.title;
       icon.append(iconFace(kind));
       icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
@@ -548,6 +556,13 @@
     if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
+      provisionRoute(id,record){
+        if(!data.replayPieces[id])return null;
+        const preferred=record?findRecord(record):Math.min(selected,historyEnd);
+        const introduced=stops.findIndex(stop=>stop.pieceMoves?.[id]?.node);
+        if(introduced<0)return null;
+        return 'provision-'+Math.max(introduced,preferred)+'-'+id;
+      },
       provision(route){
         const match=/^provision-(\d+)-([\w-]+)$/.exec(route);
         if(!match||!data.replayPieces[match[2]]||!stops[+match[1]])return null;
@@ -604,10 +619,44 @@
     const jump=link('Jump to scrubber →',url.href);jump.dataset.replayRecord=e.id;
     inspector.append(jump);
   }
-  function record(e,bill){
+  function namespaceText(id){
+    const piece=data.replayPieces[id];
+    return [...piece.hierarchy.map(([label])=>label),piece.label].join(' / ');
+  }
+  function requestList(id,selected){
+    const {source,requests,crossReferences}=data.letterRequests[id];
+    const group=selected?data.replayPieces[selected].billColor:null;
+    const pairs=Object.entries(requests);
+    const panel=el('section',null,'letter-requests');
+    panel.append(el('h3',group?'What the letter asked for in this text':'What the letter asked for'));
+    function list(entries,other){
+      const rows=el('ul',null,'letter-namespace-list');
+      for(const [piece,request] of entries){
+        const li=el('li');
+        const namespace=btn(namespaceText(piece),'event',other?letterRoute(id,piece):replayNavigation.provisionRoute(piece,id),'term');
+        li.append(namespace,el('p',request));
+        for(const ref of crossReferences?.[piece]??[]){
+          const related=el('p',null,'letter-related');
+          related.append(btn(namespaceText(ref.piece),'event',replayNavigation.provisionRoute(ref.piece,id),'term'),document.createTextNode(' · '+ref.note));
+          li.append(related);
+        }
+        rows.append(li);
+      }
+      return rows;
+    }
+    panel.append(list(pairs.filter(([id])=>!group||data.replayPieces[id].billColor===group),!group));
+    panel.append(el('p','This was a request to exclude the listed language, not a vote or an instruction to move it to another bill.'));
+    panel.append(link('Read the request in the signed letter ↗',source));
+    if(group){
+      const others=pairs.filter(([id])=>data.replayPieces[id].billColor!==group);
+      if(others.length)panel.append(el('h3','Other requests in the same letter'),list(others,true));
+    }
+    return panel;
+  }
+  function record(e,bill,scope){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
-    heading.append(el('h2',bill?bill.label+' · '+bill.version:e.title));
+    heading.append(el('h2',scope?'Signed letter · '+data.replayPieces[scope.piece].label:bill?bill.label+' · '+bill.version:e.title));
     if(replayNavigation.hasRecord(e.id)){
       const url=new URL(location.href);
       url.searchParams.set('replay',e.id);
@@ -630,8 +679,9 @@
       heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
+    if(data.letterRequests?.[e.id])inspector.append(requestList(e.id,scope?.piece));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
-    if(e.processLink){
+    if(e.processLink&&!scope){
       const panel=el('div',null,'process-context');
       panel.append(el('strong',e.processLink.caption),el('p',e.processLink.explanation));
       for(const id of e.processLink.nodes){const n=flowById.get(id);panel.append(btn('Flow '+n.code+': '+n.title,'event','process-'+id,'plain'));}
@@ -640,7 +690,8 @@
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
-    }inspector.append(role,el('h3',futureIds.has(e.id)?'How to verify it':e.id==='senate-procedure'?'How the vote got scheduled':'How it happened'),rich(el('p'),e.means),rich(el('p'),e.fact));
+    }inspector.append(role,el('h3',futureIds.has(e.id)?'How to verify it':e.id==='senate-procedure'?'How the vote got scheduled':'How it happened'),rich(el('p'),e.means));
+    if(!data.letterRequests?.[e.id])inspector.append(rich(el('p'),e.fact));
     for(const group of e.people??[]){
       const list=el('ul',null,'person-list');
       for(const id of group.ids){
@@ -650,9 +701,9 @@
       inspector.append(el('h3',group.label),list);
     }
     inspector.append(el('h3','Why it matters'),rich(el('p'),e.why));
-    if(e.terms.length){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
+    if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
     const connections=data.edges.filter(([a,b])=>a===e.id||b===e.id);
-    if(connections.length){const list=el('ul');for(const [a,b,type,name] of connections){const item=el('li');
+    if(connections.length&&!scope){const list=el('ul');for(const [a,b,type,name] of connections){const item=el('li');
       const other=byId.get(a===e.id?b:a);item.append(btn(other.title,'event',other.id,'plain'),document.createTextNode(' · '));rich(item,name);list.append(item);}
       inspector.append(el('h3','Connections and what they mean'),list);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
@@ -724,8 +775,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -744,25 +795,30 @@
   }
   function refreshNavigation(){
     const nav=document.getElementById('inspect-crumbs'),id=path.at(-1);
-    const provision=replayNavigation.provision(id);
-    crumbs(nav);
-    const current=nav.querySelector('[aria-current]');
-    if(current&&id!==timeline)current.classList.add('current-pane-crumb');
+    const scope=letterScope(id),bill=billVersions.get(id),event=byId.get(scope?.id??id)??byId.get(bill?.record);
+    const eventPieces=data.replayEvidence[event?.id]?.pieces??[];
+    const pieceId=scope?.piece??(!bill&&eventPieces.length===1?eventPieces[0]:null);
+    const provision=replayNavigation.provision(id)??(pieceId?replayNavigation.provision(replayNavigation.provisionRoute(pieceId,event?.id)):null);
     if(provision){
-      const list=nav.querySelector('ol'),leaf=list.lastElementChild;
+      const list=el('ol'),root=el('li');
+      const home=link('Timeline',routeURL(timeline));home.dataset.crumb='0';root.append(home);list.append(root);
       for(const [i,[label,meaning]] of provision.piece.hierarchy.entries()){
-        const li=el('li');
-        const versionRoute='bill-version-'+provision.move.record;
+        const li=el('li'),versionRoute='bill-version-'+provision.move.record;
         const canOpenBill=i===0&&billVersions.get(versionRoute)?.label===label;
-        const entry=canOpenBill?btn(label,'event',versionRoute,'plain'):el('span',label);
-        entry.title=meaning;li.append(entry);list.insertBefore(li,leaf);
+        const entry=canOpenBill?btn(label,'event',versionRoute,'namespace-ancestor'):el('span',label);
+        entry.title=meaning;li.append(entry);list.append(li);
       }
+      const leaf=el('li'),focus=el('span',provision.piece.label,'current-pane-crumb');
+      focus.setAttribute('aria-current','page');leaf.append(focus);list.append(leaf);nav.replaceChildren(list);
+    }else{
+      crumbs(nav);
+      if(id!==timeline)nav.querySelector('[aria-current]')?.classList.add('current-pane-crumb');
     }
     const stage=document.getElementById('inspect-stage');
-    const bill=billVersions.get(id),event=byId.get(id)??byId.get(bill?.record);
     const processId=id.startsWith('process-')?id.slice(8):null;
     const fallback=event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null;
-    const node=flowById.get(provision?.move.node??bill?.node??processId??fallback);
+    const directProvision=replayNavigation.provision(id);
+    const node=flowById.get(directProvision?.move.node??bill?.node??processId??fallback);
     stage.hidden=!node;
     stage.textContent=node?'Node '+node.code+' · '+node.title:'';
     const back=inspector.previousElementSibling.querySelector('[data-back]');
@@ -784,6 +840,7 @@
       association(+id.slice(5));
     }else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
+    else if(letterScope(id)){const scope=letterScope(id);record(byId.get(scope.id),null,scope);}
     else if(billVersions.has(id)){const bill=billVersions.get(id);record(byId.get(bill.record),bill);}
     else if(id.startsWith('provision-'))showProvision(replayNavigation.provision(id));
     else if(id.startsWith('jump-info-'))showJumpInfo(byId.get(id.slice(10)));
@@ -854,7 +911,12 @@
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
     if(b.dataset.person)navigate('person-'+b.dataset.person);
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
-    if(b.dataset.entity)define(b.dataset.entity,b);
+    if(b.dataset.entity){
+      const current=path.at(-1),context=letterScope(current)?.id??billVersions.get(current)?.record??current;
+      const provision=replayNavigation.provisionRoute(b.dataset.entity,context);
+      if(provision)navigate(provision);
+      else define(b.dataset.entity,b);
+    }
     if(b.dataset.close)b.closest('dialog').close();
     if(b.dataset.closeEvidence)closeEvidence();
     if(b.dataset.back)backTo(path.length-2);

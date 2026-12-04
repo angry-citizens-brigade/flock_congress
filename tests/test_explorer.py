@@ -117,6 +117,17 @@ class ExplorerTests(unittest.TestCase):
                 self.assertLessEqual({pieces[part]["billColor"] for part in refs["pieces"]}, set(colors) | {"proposal"})
         self.assertEqual({ref["icon"] for ref in evidence.values()}, {"letter", "amendment", "vote", "draft"})
 
+    def test_letter_scopes_share_a_source_and_preserve_distinct_provisions(self):
+        mapping = self.data["letterRequests"]["removal-letter"]
+        pieces = self.data["replayPieces"]
+        evidence = self.data["replayEvidence"]["removal-letter"]
+        self.assertEqual(set(evidence["pieces"]), set(mapping["requests"]))
+        self.assertTrue(mapping["source"].endswith("#page=2"))
+        self.assertTrue(all("out of the final FY2027 defense bill" in text for text in mapping["requests"].values()))
+        self.assertEqual(3, len({pieces[id_]["billColor"] for id_ in mapping["requests"]}))
+        self.assertNotIn("sec622", mapping["requests"])
+        self.assertEqual("sec622", mapping["crossReferences"]["sec618"][0]["piece"])
+
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}

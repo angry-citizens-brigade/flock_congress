@@ -58,7 +58,7 @@
     },
     "sec618": {
       "name": "Proposed §618",
-      "definition": "A proposed Senate defense-bill amendment on intelligence sharing with Israel. The Nov. 10 letter describes it and asks leaders to exclude it; the letter does not make it adopted text.",
+      "definition": "The Nov. 10 letter identifies this as §618 of the Senate Intelligence Committee’s FY2027 intelligence draft and asks negotiators to leave it out of the final defense bill. It does not establish that the provision was included.",
       "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
     },
     "luna": {
@@ -1097,7 +1097,7 @@
         "anchor": "intel-bill",
         "details": "read-intel",
         "label": "Check what changed in the U.S.–Israel intelligence-sharing rules",
-        "summary": "Read the earlier wording now. When the new draft is public, compare it with [[sec618|proposed §618 in the defense bill]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
+        "summary": "Read the earlier wording now. When the new draft is public, compare it with [[sec618|§618 cited in the letter]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
       }
     ]
   },
@@ -1744,6 +1744,24 @@
         ]
       }
     },
+  "letterRequests": {
+    "removal-letter": {
+      "source": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=2",
+      "requests": {
+        "sec219": "Leave the House-passed defense technology provision out of the final FY2027 defense bill.",
+        "sec1217": "Leave the Senate Armed Services Committee’s defense technology provision out of the final FY2027 defense bill.",
+        "sec618": "Leave the intelligence-sharing language the letter calls §618 out of the final FY2027 defense bill."
+      },
+      "crossReferences": {
+        "sec618": [
+          {
+            "piece": "sec622",
+            "note": "The published S. 4615 has related language at §622. The letter does not name that section or ask to transfer the provision into that bill."
+          }
+        ]
+      }
+    }
+  },
   "replayPieces": {
     "sec219": {
       "hierarchy": [["H.R. 8800", "House defense bill"], ["Division A", "Department of Defense Authorizations"], ["Title II", "Research, Development, Test, and Evaluation"], ["Subtitle B", "Program Requirements, Restrictions, and Limitations"]],
@@ -1786,14 +1804,14 @@
       ]
     },
     "sec618": {
-      "hierarchy": [["Proposed Senate amendment", "Placement in a published bill not confirmed"]],
+      "hierarchy": [["Senate Intelligence Committee draft (as cited in the letter)", "The cited draft’s exact bill number and version are not confirmed by the letter"]],
       "billColor": "proposal",
       "label": "§618?",
-      "title": "Proposed Senate intelligence-sharing amendment",
+      "title": "Intelligence-sharing language cited in the letter",
       "parts": [
         [
           "Intelligence sharing",
-          "The senators’ letter describes a proposal to expand intelligence sharing with Israel."
+          "The letter describes language to expand intelligence sharing with Israel and restrict the executive branch’s ability to reduce that sharing."
         ],
         [
           "Status",
