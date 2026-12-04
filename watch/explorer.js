@@ -383,18 +383,6 @@
     if(href)popup.append(link(d.page?'Open public profile →':'Open the source ↗',href));
     if(!popup.open)popup.showModal();
   }
-  const tracker=document.getElementById('process-status'), current=flowById.get(data.process.current);
-  const jumpToCurrent=btn('See flow '+current.code+' ↓','event','process-'+current.id,'plain');jumpToCurrent.dataset.flowJump=current.id;
-  tracker.append(el('strong','Where we are: '),document.createTextNode(data.process.position+' '),jumpToCurrent);
-  const forecasts=document.getElementById('forecast-cards');
-  for(const e of data.next){
-    const f=e.forecast;if(!f)continue;
-    const card=btn('', 'event',e.id,'forecast-card');
-    card.append(el('small',e.forecastLabel),el('strong',dateLabel(f)));
-    if(f.condition)card.append(el('span',f.condition));
-    if(f.fallback)card.append(el('span',rough(f.fallback)+' if the defense bill moves on its own','fallback'));
-    forecasts.append(card);
-  }
   const comparison=document.getElementById('comparables-list');
   for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
   const records=document.getElementById('records');
