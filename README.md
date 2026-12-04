@@ -31,17 +31,19 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## See the app
 
-**Replay a bill.** Choose a date or a specific event on that date, then follow the bill and its provisions through the House and Senate.
+**Watch a six-second bill replay.** As you move from July 22 to September 14, the board shows H.R. 8800 going from House passage to Senate review.
 
-![July 22 replay with the House vote selected, a timeline of documented dates, event icons, bill filters, and the House and Senate flowchart.](docs/screenshots/bill-replay.jpg)
+[![Play the Flock Congress demo: H.R. 8800 follows the highlighted path from House passage to Senate review.](docs/promo/bill-replay-cover.jpg)](docs/promo/bill-replay.mp4)
 
-**Open the evidence.** The July 22 vote pane shows the result, the count by party, who didn’t vote, and a direct link to the official roll call.
+[Watch the demo (MP4).](docs/promo/bill-replay.mp4)
 
-![Evidence pane for House Roll Call 278 showing 216 yes votes, 212 no votes, three members not voting, and a link to the House Clerk.](docs/screenshots/vote-evidence.jpg)
+**Find the amendment.** On July 22, the amendment icon beside H.R. 8800 and Section 219 at the House node opens Rep. Anna Paulina Luna’s two amendments.
 
-**Compare a forecast.** The dotted timeline shows possible dates. For the combined-package scenarios, the purple sticker marks a possible text transfer at negotiations; the separate marker shows which chamber might vote first.
+![July 22 replay highlighting the House node and the amendment icon beside H.R. 8800 and Section 219.](docs/promo/luna-amendment-node.png)
 
-![Forecast board with the Dec. 9 Senate-first scenario selected, the purple H.R. 2913 transfer at negotiations, and a separate possible Senate vote.](docs/screenshots/forecast-scenario.jpg)
+**Read what changed.** The panel explains that amendment 319 replaced the fixed 2030 reporting cutoff and amendment 320 removed some, but not all, references to integration. It links to the amendments and the House-passed text.
+
+![Luna’s amendment panel shows the sponsor, what changed in amendments 319 and 320, and links to the official records.](docs/promo/luna-amendment-panel.png)
 
 ## Try it: follow one change
 
