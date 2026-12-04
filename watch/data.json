@@ -573,10 +573,10 @@
       "means": "Look for the full bill wording released by House and Senate negotiators, not just a statement that leaders reached a deal.",
       "processLink": {
         "nodes": [
-          "draft"
+          "agreed-text"
         ],
-        "caption": "1 · next to watch",
-        "explanation": "We are waiting for the wording House and Senate negotiators agree to put forward."
+        "caption": "18 · after negotiations",
+        "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
       }
     },
     {
@@ -1250,7 +1250,7 @@
         "top": 385,
         "event": "next-text",
         "title": "Bill text to consider",
-        "body": "House and Senate negotiators may publish common wording; either chamber can also start with its own version.",
+        "body": "Either chamber can start with its own version of the bill.",
         "tone": ""
       },
       {
@@ -1287,7 +1287,7 @@
         "id": "outside",
         "code": 5,
         "left": 1100,
-        "top": 385,
+        "top": 572,
         "event": "next-text",
         "title": "Lobbyists and outside groups",
         "body": "Can suggest wording or urge a vote. Only lawmakers can change or pass the bill.",
@@ -1428,6 +1428,16 @@
         "title": "House passes a version",
         "body": "The House approves this version. The Senate still has to approve the same wording before the bill can go to the president.",
         "tone": "decision"
+      },
+      {
+        "id": "agreed-text",
+        "code": 18,
+        "left": 1120,
+        "top": 385,
+        "event": "next-text",
+        "title": "Negotiators release agreed text",
+        "body": "This makes the negotiated text public. The House and Senate still have to vote on it.",
+        "tone": "revision"
       }
     ],
     "edges": [
@@ -1497,8 +1507,8 @@
         "to": "revise",
         "path": "M889 707 V492",
         "label": "Senate sends wording",
-        "left": 915,
-        "top": 568,
+        "left": 898,
+        "top": 516,
         "tone": "loop"
       },
       {
@@ -1542,10 +1552,20 @@
         "tone": "loop"
       },
       {
+        "code": "4.3",
+        "from_": "revise",
+        "to": "agreed-text",
+        "path": "M965 415 H1113",
+        "label": "Agree on text",
+        "left": 977,
+        "top": 391,
+        "tone": "loop"
+      },
+      {
         "code": "5.1",
         "from_": "outside",
         "to": "house",
-        "path": "M1145 385 V303 H1003 V247 H972",
+        "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
         "label": "Suggest edits or urge a vote",
         "left": 1020,
         "top": 273,
@@ -1555,20 +1575,20 @@
         "code": "5.2",
         "from_": "outside",
         "to": "senate",
-        "path": "M1145 485 V556 H1003 V735 H972",
+        "path": "M1100 648 H1003 V735 H972",
         "label": "Suggest edits or urge a vote",
-        "left": 1110,
-        "top": 570,
+        "left": 1104,
+        "top": 684,
         "tone": "influence"
       },
       {
         "code": "5.3",
         "from_": "outside",
         "to": "revise",
-        "path": "M1100 435 H972",
+        "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",
         "label": "Urge edits",
-        "left": 968,
-        "top": 400,
+        "left": 975,
+        "top": 441,
         "tone": "influence"
       },
       {
@@ -1670,10 +1690,20 @@
         "left": 1543,
         "top": 307,
         "tone": "forward"
+      },
+      {
+        "code": "18.1",
+        "from_": "agreed-text",
+        "to": "match",
+        "path": "M1375 435 H1578",
+        "label": "Both chambers pass it",
+        "left": 1392,
+        "top": 407,
+        "tone": "forward"
       }
     ],
-    "current": "draft",
-    "position": "Waiting for step 1: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "current": "agreed-text",
+    "position": "Waiting for step 18: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
     "junctions": [
       {
         "x": 590,

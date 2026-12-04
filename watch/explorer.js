@@ -160,7 +160,7 @@
     const houseForecast=byId.get('next-house').forecast;
     const senateForecast=byId.get('next-senate').forecast;
     const projectedStops=[
-      {date:textForecast.start,window:textForecast.caption,label:'Agreed wording released',id:'next-text',node:'draft',
+      {date:textForecast.start,window:textForecast.caption,label:'Agreed wording released',id:'next-text',node:'agreed-text',icon:'draft',
         note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
       {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house',
         note:'Requires Congress to combine the defense bill with temporary government funding. House first is the default view, based on three of the last four defense bills. Neither the vote date nor chamber order is confirmed.'},
@@ -442,14 +442,18 @@
       if(prediction){
         document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
         const node=flowById.get(prediction.node);
-        const kind=prediction.node==='draft'?'draft':'vote';
+        const kind=prediction.icon??'vote';
         const piece=color(btn(null,'event',prediction.id,'replay-icon replay-forecast-piece'),'neutral');
         piece.append(iconFace(kind));
+        if(kind==='draft'){
+          piece.classList.add('replay-forecast-text');
+          piece.append(el('span','Forecast: agreed text'));
+        }
         piece.title='Forecast, not scheduled: '+prediction.label;
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
-        place('forecast:'+index,piece,node,node.left+108.5,node.top+105,prediction.label);
+        place('forecast:'+index,piece,node,node.left+(kind==='draft'?46.5:108.5),node.top+105,prediction.label);
         flow.append(piece);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();

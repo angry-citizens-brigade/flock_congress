@@ -270,3 +270,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .letter-namespace-list li{padding-block:.2rem}
 .letter-namespace-list .term{text-align:left}
 .letter-related{padding-left:.65rem;border-left:2px solid #b5c5b9}
+
+.replay-icon.replay-forecast-text{display:flex;align-items:center;justify-content:center;gap:.3rem;width:162px;font-size:.74rem}
+.replay-forecast-text .replay-icon-face{flex:none;width:19px;height:19px}
