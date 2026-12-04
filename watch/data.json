@@ -311,9 +311,9 @@
       "chartAttribution": "Line authorship unknown",
       "processLink": {
         "nodes": [
-          "house"
+          "house-pass-version"
         ],
-        "caption": "2 · passed an earlier version",
+        "caption": "17 · passed an earlier version",
         "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
       }
     },
@@ -1186,9 +1186,15 @@
       "label": "House passes its own version, 216–212",
       "pieceMoves": {
         "sec219": {
-          "node": "house",
+          "node": "house-pass-version",
           "status": "Retained in the House-passed bill, 216–212",
           "record": "house-passed"
+        }
+      },
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "node": "house-pass-version"
         }
       }
     },
@@ -1392,6 +1398,16 @@
         "title": "Separate Senate intelligence bill",
         "body": "S. 4615 has its own path. Related language does not make it part of the defense bill.",
         "tone": "separate"
+      },
+      {
+        "id": "house-pass-version",
+        "code": 17,
+        "left": 1220,
+        "top": 198,
+        "event": "house-passed",
+        "title": "House passes its version",
+        "body": "This version cleared the House. The Senate has not agreed to the same wording at this step.",
+        "tone": "decision"
       }
     ],
     "edges": [
@@ -1418,11 +1434,11 @@
       {
         "code": "2.1",
         "from_": "house",
-        "to": "match",
-        "path": "M965 225 H1460 V416 H1578",
+        "to": "house-pass-version",
+        "path": "M965 225 H1213",
         "label": "House passes this text",
-        "left": 1180,
-        "top": 193,
+        "left": 997,
+        "top": 199,
         "tone": "forward"
       },
       {
@@ -1500,7 +1516,7 @@
         "from_": "outside",
         "to": "house",
         "path": "M1145 385 V303 H1003 V247 H972",
-        "label": "Suggest wording or urge a vote",
+        "label": "Suggest edits or urge a vote",
         "left": 1020,
         "top": 273,
         "tone": "influence"
@@ -1510,7 +1526,7 @@
         "from_": "outside",
         "to": "senate",
         "path": "M1145 485 V556 H1003 V623 H972",
-        "label": "Suggest wording or urge a vote",
+        "label": "Suggest edits or urge a vote",
         "left": 1110,
         "top": 570,
         "tone": "influence"
@@ -1614,6 +1630,16 @@
         "left": 970,
         "top": 798,
         "tone": "loop"
+      },
+      {
+        "code": "17.1",
+        "from_": "house-pass-version",
+        "to": "match",
+        "path": "M1475 248 H1530 V416 H1578",
+        "label": "If Senate passes the same wording",
+        "left": 1543,
+        "top": 307,
+        "tone": "forward"
       }
     ],
     "current": "draft",

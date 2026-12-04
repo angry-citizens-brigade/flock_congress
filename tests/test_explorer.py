@@ -77,6 +77,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("node", replay[-1]["pieceMoves"]["sec219"])
         self.assertTrue(replay[-1]["pieceMoves"]["sec618"]["proposal"])
         self.assertIn("Annual reporting", replay[2]["pieceMoves"]["sec219"]["changes"])
+        self.assertEqual(replay[3]["pieceMoves"]["sec219"]["node"], "house-pass-version")
 
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
@@ -94,6 +95,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-senate"]["nodes"], ["senate"])
         self.assertIn("earlier", links["house-passed"]["caption"])
+        self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
         self.assertEqual(links["intel-bill"]["nodes"], ["intel-track"])
         self.assertFalse(any("intel-track" in pair for pair in ((e["from_"],e["to"]) for e in edges)))
         self.assertEqual(links["house-draft"]["nodes"], ["house"])
@@ -101,7 +103,7 @@ class ExplorerTests(unittest.TestCase):
         pairs = {(e["from_"], e["to"]) for e in edges}
         self.assertTrue({("draft", "house"), ("draft", "senate"), ("house", "revise"),
                          ("senate", "revise"), ("revise", "house"), ("revise", "senate"),
-                         ("house", "match"), ("senate", "match"), ("match", "president")} <= pairs)
+                         ("house", "house-pass-version"), ("house-pass-version", "match"), ("senate", "match"), ("match", "president")} <= pairs)
         self.assertNotIn(("house", "senate"), pairs)
         outside = [e for e in edges if e["from_"] == "outside"]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
@@ -170,6 +172,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
             self.assertIn('id="replay-ticks"', explorer)
+            self.assertIn("Only documented events appear on the replay.", explorer)
+            self.assertIn("<summary>Dated records</summary><p class=\"fine\">Sources are linked in each record.</p>", explorer)
             self.assertNotIn('id="top-crumbs"', explorer)
             self.assertNotIn('class="compact-nav"', explorer)
             self.assertIn('id="inspect-crumbs"', explorer)

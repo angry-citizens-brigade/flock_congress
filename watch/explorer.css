@@ -142,10 +142,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-summary .record-actions{display:flex;flex-wrap:wrap;gap:.2rem .8rem;font-size:.86rem}
 .flow-step.replay-active{outline:3px solid #926017;outline-offset:3px}
 .replay-chip,.replay-icon{position:absolute;z-index:4;pointer-events:none;display:grid;place-items:center;color:#37280f;font-weight:800}
-.replay-chip{width:39px;height:39px;border-radius:50%;left:0;top:0;font-size:.72rem;transition:transform .36s cubic-bezier(.2,.8,.2,1);border-style:double;border-width:4px}
+.replay-chip{width:39px;height:39px;border-radius:50%;left:0;top:0;font-size:.72rem;border-style:double;border-width:4px}
 .replay-chip[hidden]{display:none}
 .replay-icon{width:31px;height:31px;background:#fff9ec;border:1px solid #9f6c27;border-radius:.38rem;font-size:1.1rem;line-height:1}
-@media(prefers-reduced-motion:reduce){.replay-chip{transition:none}}
 @media(max-width:620px){.replay-head{padding:.65rem}.replay .board-zoom{padding:.4rem .65rem}.replay-heading output{white-space:nowrap}}
 
 .board-zoom{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem}
@@ -193,15 +192,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-controls .replay-tick[aria-current=date]{color:var(--deep);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){#replay-ticks{height:2.5rem}.replay-tick:nth-child(even):not(:last-child)::before{height:1.05rem}}
 
-.replay-changed{animation:replay-pop 470ms cubic-bezier(.18,.7,.25,1) both}
-@keyframes replay-pop{
-  0%{opacity:.25;transform:scale(.76)}
-  58%{opacity:1;transform:scale(1.16)}
-  100%{opacity:1;transform:scale(1)}
-}
-.replay-exiting{pointer-events:none;animation:replay-fade-out 220ms ease-in both}
-@keyframes replay-fade-out{to{opacity:0;transform:scale(.78)}}
-@media(prefers-reduced-motion:reduce){
-  .replay-changed{animation:none;outline:2px solid #926017;outline-offset:2px}
-  .replay-exiting{display:none}
-}
+.replay-in-flight{z-index:8;pointer-events:none;will-change:transform}
+.replay-static-change{outline:2px solid #926017;outline-offset:2px}

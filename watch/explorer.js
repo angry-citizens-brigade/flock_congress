@@ -18,7 +18,7 @@
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
   const actionsByDetails=new Map(data.actionPlan.items.map(a=>[a.details,a]));
   const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+' of '+data.actionPlan.steps;
-  const dateLabel=f=>f.caption+' (rough estimate)';
+  const dateLabel=f=>'Forecast: '+f.caption+' (rough estimate)';
   const futureIds=new Set(data.next.map(e=>e.id));
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -166,30 +166,114 @@
     }
     let selected=stops.length-1,rendered=false;
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-    const chipPulses=new WeakMap();
-    function pulseChip(token){
-      if(reducedMotion.matches)return;
-      chipPulses.get(token)?.cancel();
-      chipPulses.set(token,token.animate([
-        {opacity:.55,scale:'.82'},{opacity:1,scale:'1.2',offset:.55},{opacity:1,scale:'1'}
-      ],{duration:430,easing:'ease-out'}));
+    let previousMarks=new Map(),currentMarks=new Map();
+    const routePaths=new Map([...wires.querySelectorAll('path[data-code]')].map(path=>[path.dataset.code,path]));
+    function place(key,element,node,x,y,state,via){
+      element.style.left=x+'px';element.style.top=y+'px';
+      currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
     function chip(key,node,label){
       if(!chips.has(key)){
-        const token=el('span',key==='senate'?'S':'H','replay-chip');token.setAttribute('aria-hidden','true');
+        const token=el('span',null,'replay-chip');token.setAttribute('aria-hidden','true');
         chips.set(key,token);flow.append(token);
       }
       const token=chips.get(key);
-      token.hidden=false;token.title=label;token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
-      token.style.transform='translate('+(node.left+232)+'px,'+(node.top-16)+'px)';
+      token.hidden=false;token.title=label;
+      token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
+      place('bill:'+key,token,node,node.left+232,node.top-16,label);
+    }
+    function route(old,mark){
+      if(old.node===mark.node)return [];
+      const explicit=mark.via?.length?mark.via:old.via?.length?[...old.via].reverse():null;
+      if(explicit){
+        let node=old.node;
+        const segments=[];
+        for(const code of explicit){
+          const p=routePaths.get(code);
+          if(!p)return [];
+          const backwards=p.dataset.to===node;
+          if(!backwards&&p.dataset.from!==node)return [];
+          segments.push({path:p,backwards});
+          node=backwards?p.dataset.from:p.dataset.to;
+        }
+        if(node===mark.node)return segments;
+      }
+      // Only draw a journey on a known edge; never invent intervening legislative actions.
+      const direct=paths.find(e=>e.tone!=='influence'&&e.from_===old.node&&e.to===mark.node);
+      const reverse=direct?null:paths.find(e=>e.tone!=='influence'&&e.from_===mark.node&&e.to===old.node);
+      return direct||reverse?[{path:routePaths.get((direct??reverse).code),backwards:!!reverse}]:[];
+    }
+    function animateMarks(){
+      const viewport=flowScroll.getBoundingClientRect();
+      const board=flow.getBoundingClientRect();
+      const center={
+        x:(viewport.left+flowScroll.clientWidth/2-board.left)/scale,
+        y:((Math.max(0,viewport.top)+Math.min(innerHeight,viewport.bottom))/2-board.top)/scale
+      };
+      if(viewport.top>=innerHeight||viewport.bottom<=0)center.y=(flowScroll.scrollTop+flowScroll.clientHeight/2)/scale;
+      const arrivals=[...currentMarks.keys()].filter(key=>!previousMarks.has(key));
+      const trains=new Map();
+      for(const [key,mark] of currentMarks){
+        mark.element.getAnimations().forEach(animation=>animation.cancel());
+        delete mark.element.dataset.motion;
+        const old=previousMarks.get(key);
+        if(old?.node===mark.node&&old.state===mark.state)continue;
+        const frame=(x,y,size=1,offset)=>({
+          transform:'translate('+(x-mark.x)+'px,'+(y-mark.y)+'px) scale('+size+')',offset
+        });
+        let frames,options,kind;
+        if(!old){
+          const i=arrivals.indexOf(key),count=arrivals.length;
+          const cols=Math.min(count,4),rows=Math.ceil(count/cols);
+          const step=Math.min(48,flowScroll.clientWidth/(cols+1));
+          const x=center.x+((i%cols)-(cols-1)/2)*step/scale-mark.element.offsetWidth/2;
+          const y=center.y+(Math.floor(i/cols)-(rows-1)/2)*step/scale-mark.element.offsetHeight/2;
+          const size=Math.max(2.4,Math.min(6,44/(scale*mark.element.offsetHeight)));
+          frames=[frame(x,y,size,0),frame(x,y,size,.23),frame(mark.x,mark.y,1,1)];
+          options={duration:790,easing:'cubic-bezier(.35,0,.24,1)'};
+          kind='arrival';
+        }else{
+          const segments=route(old,mark);
+          if(segments.length){
+            const halfWidth=mark.element.offsetWidth/2,halfHeight=mark.element.offsetHeight/2;
+            const start={x:old.x+halfWidth,y:old.y+halfHeight};
+            const finish={x:mark.x+halfWidth,y:mark.y+halfHeight};
+            const track=[start];
+            for(const {path,backwards} of segments){
+              const length=path.getTotalLength(),steps=Math.max(2,Math.ceil(length/10));
+              for(let i=0;i<=steps;i++)track.push(path.getPointAtLength(length*(backwards?1-i/steps:i/steps)));
+            }
+            track.push(finish);
+            let travel=0;
+            const distance=track.map((p,i)=>i?(travel+=Math.hypot(p.x-track[i-1].x,p.y-track[i-1].y)):0);
+            frames=[frame(old.x,old.y,1,0),frame(old.x,old.y,1.38,.14),frame(old.x,old.y,1,.25),
+              ...track.slice(1,-1).map((p,i)=>frame(p.x-halfWidth,p.y-halfHeight,1,.25+.74*distance[i+1]/travel)),
+              frame(mark.x,mark.y,1,1)];
+            const line=old.node+'>'+mark.node;
+            const carriage=trains.get(line)??0;
+            trains.set(line,carriage+1);
+            options={duration:Math.max(820,Math.min(1500,460+travel*scale*2))+carriage*180,easing:'linear'};
+            kind='route';
+          }else if(old.node===mark.node){
+            // A changed status at the same node is not a transfer.
+            frames=[frame(mark.x,mark.y,1,0),frame(mark.x,mark.y,1.38,.38),frame(mark.x,mark.y,1,1)];
+            options={duration:390,easing:'ease-in-out'};
+            kind='in-place';
+          }else continue;
+        }
+        mark.element.dataset.motion=kind;
+        if(!reducedMotion.matches){
+          const animation=mark.element.animate(frames,options);
+          mark.element.classList.add('replay-in-flight');
+          animation.onfinish=animation.oncancel=()=>mark.element.classList.remove('replay-in-flight');
+        }else mark.element.classList.add('replay-static-change');
+      }
+      previousMarks=currentMarks;
     }
     function show(index,pan,{snap=true}={}){
       if(snap)slider.value=String(offsets[index]);
       if(rendered&&index===selected)return;
-      const changed=rendered;
-      const previousPieces=new Map(pieces);
-      const oldBadges=[...flow.querySelectorAll('.replay-piece:not(.replay-exiting)')];
-      for(const ghost of flow.querySelectorAll('.replay-exiting'))ghost.remove();
+      currentMarks=new Map();
       selected=index;
       rendered=true;
       const stop=stops[index];
@@ -216,10 +300,17 @@
           pieces.set(id,{...pieces.get(id),...move,changes:{...pieces.get(id)?.changes,...move.changes}});
         }
       }
-      if(positions.has('house')||index===0)chip('house',flowById.get(positions.has('house')?'house':'draft'),positions.get('house')??'Bill replay starting marker');
-      else if(chips.has('house'))chips.get('house').hidden=true;
-      if(positions.has('senate'))chip('senate',flowById.get('senate'),positions.get('senate'));
-      else if(chips.has('senate'))chips.get('senate').hidden=true;
+      function chipNode(key){
+        return positions.get(key)?.node??key;
+      }
+      const hasChipAt=id=>[...positions.keys()].some(key=>chipNode(key)===id);
+      for(const key of ['house','senate']){
+        if(positions.has(key)){
+          const position=positions.get(key);
+          chip(key,flowById.get(chipNode(key)),position.label??position);
+        }else if(key==='house'&&index===0)chip(key,flowById.get('draft'),'Bill replay starting marker');
+        else if(chips.has(key))chips.get(key).hidden=true;
+      }
       if(!records.length)panel.append(el('p','Drag forward to see when each chamber’s version enters the record.','replay-notes'));
       for(const record of records){
         const name=record.id==='luna-edits'?personLabel('luna'):record.actor;
@@ -240,26 +331,16 @@
         list.append(actions);panel.append(list);
         for(const id of record.processLink.nodes){
           const node=flowById.get(id);
-          const icon=el('span',stop.icon,'replay-icon'+(changed?' replay-changed':''));
-          if(changed&&positions.has(id))pulseChip(chips.get(id));
-          const hasBillChip=positions.has(id);
+          const icon=el('span',stop.icon,'replay-icon');
+          const hasBillChip=hasChipAt(id);
           icon.setAttribute('aria-hidden','true');
-          icon.style.left=(node.left+(hasBillChip?194:232))+'px';icon.style.top=(node.top-29)+'px';
+          place('event:'+id,icon,node,node.left+(hasBillChip?194:232),node.top-29,record.id);
           document.getElementById('flow-'+id).classList.add('replay-active');
           flow.append(icon);
         }
       }
       if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
-      for(const old of oldBadges){
-        if(changed&&!reducedMotion.matches&&!pieces.has(old.dataset.piece)){
-          const ghost=el('span',old.textContent,'replay-piece replay-exiting');
-          ghost.style.left=old.style.left;ghost.style.top=old.style.top;
-          ghost.setAttribute('aria-hidden','true');
-          ghost.addEventListener('animationend',()=>ghost.remove(),{once:true});
-          flow.append(ghost);
-        }
-        old.remove();
-      }
+      for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       if(pieces.size){
         const piecePane=el('details',null,'replay-piece-pane');
         piecePane.append(el('summary','Provisions on the board and what’s inside them'));
@@ -278,12 +359,11 @@
           const evidence=byId.get(move.record);
           details.append(parts,btn('Open evidence for this version','event',evidence.id,'plain'),document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
           piecePane.append(details);
-          const pieceChanged=changed&&JSON.stringify(previousPieces.get(id))!==JSON.stringify(move);
-          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':'')+(pieceChanged?' replay-changed':''));
+          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':''));
           badge.dataset.piece=id;
           badge.type='button';badge.title=label+' · '+move.status;badge.setAttribute('aria-label',label);badge.setAttribute('aria-controls',details.id);
           const offset=offsets.get(node.id)??0;
-          badge.style.left=(node.left+51+offset)+'px';badge.style.top=(node.top-17)+'px';
+          place('piece:'+id,badge,node,node.left+(hasChipAt(node.id)?141:180)-offset,node.top-17,JSON.stringify(move),move.via);
           offsets.set(node.id,offset+53);
           badge.addEventListener('click',()=>{
             openPiece=id;piecePane.open=true;details.open=true;
@@ -300,6 +380,8 @@
         top:Math.max(0,(active.top+50)*scale-flowScroll.clientHeight/2),
         behavior:'instant'
       });
+      for(const token of chips.values())token.classList.remove('replay-static-change');
+      animateMarks();
     }
     function nearestStop(){
       const day=Number(slider.value);
@@ -325,6 +407,7 @@
     prev.addEventListener('click',()=>show(Math.max(0,selected-1),true));
     next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
     replay.hidden=false;
+    zoom(minimumScale(),true);
     show(selected,false);
   }
   setupReplay();

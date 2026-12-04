@@ -21,7 +21,7 @@
           </div>
           <button id="replay-next" type="button" aria-label="Next stop">→</button>
         </div>
-        <p class="replay-hint" id="replay-hint">Spacing shows time between event dates. Use ← and → to step through every event, including events on the same day.</p>
+        <p class="replay-hint" id="replay-hint">Only documented events appear on the replay. Tick spacing shows elapsed time. Use ← and → to step through every event, including events on the same day.</p>
         <p id="replay-announcement" class="flow-path-text" role="status"></p>
       </div>
       <div class="board-zoom" role="group" aria-label="Flowchart navigation">
@@ -39,8 +39,7 @@
     <div class="inspect-nav"><button type="button" class="back-button" data-back="1">← Back</button><nav class="breadcrumbs" id="inspect-crumbs" aria-label="Evidence breadcrumb"></nav><button type="button" class="close" data-close-evidence="1">Close</button></div>
     <div id="inspector" tabindex="-1"></div>
   </dialog>
-  <details class="records"><summary>Dated records</summary><ol id="records"></ol></details>
-  <p class="fine">Public acts only. Primary records and reporting are linked. Forecasts and planned checks are not legislative outcomes.</p>
+  <details class="records"><summary>Dated records</summary><p class="fine">Sources are linked in each record.</p><ol id="records"></ol></details>
   <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
   <details class="records"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
 </main>
