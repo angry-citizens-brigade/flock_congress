@@ -59,7 +59,7 @@
     "sec618": {
       "name": "Proposed §618",
       "definition": "The Nov. 10 letter identifies this as §618 of the Senate Intelligence Committee’s FY2027 intelligence draft and asks negotiators to leave it out of the final defense bill. It does not establish that the provision was included.",
-      "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf"
+      "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=2"
     },
     "luna": {
       "name": "Rep. Anna Paulina Luna (R–FL)",
@@ -1804,7 +1804,10 @@
       ]
     },
     "sec618": {
-      "hierarchy": [["Senate Intelligence Committee draft (as cited in the letter)", "The cited draft’s exact bill number and version are not confirmed by the letter"]],
+      "hierarchy": [["FY2027 Intelligence Authorization Act (bill number and draft unverified)", "The Nov. 10 letter names the Senate Intelligence Committee’s intelligence bill but does not name a bill number or draft date"], ["Title unverified", "The letter does not identify the title containing its §618 reference"]],
+      "namespaceNote": "The letter calls the Israel intelligence-sharing text §618. The published S. 4615 puts related text in Title VI, §622; its §618 is about a different topic. The letter does not identify the exact draft, so the two section numbers are not treated as interchangeable.",
+      "sourceLabel": "Read the §618 reference in the letter ↗",
+      "relatedPiece": "sec622",
       "billColor": "proposal",
       "label": "§618?",
       "title": "Intelligence-sharing language cited in the letter",

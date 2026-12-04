@@ -598,7 +598,15 @@
     if(move.notice)inspector.append(el('p',move.notice,'piece-notice'));
     const parts=el('dl',null,'provision-parts');
     for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
-    inspector.append(parts,link('Read the provision ↗',data.terms[id].url));
+    if(piece.namespaceNote){
+      const note=el('p',piece.namespaceNote,'piece-notice');
+      if(piece.relatedPiece){
+        const related=piece.relatedPiece;
+        note.append(document.createTextNode(' '),btn('Compare '+namespaceText(related),'event',replayNavigation.provisionRoute(related,move.record),'term'));
+      }
+      inspector.append(note);
+    }
+    inspector.append(parts,link(piece.sourceLabel??'Read the provision ↗',data.terms[id].url));
   }
   function showJumpInfo(e){
     const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];

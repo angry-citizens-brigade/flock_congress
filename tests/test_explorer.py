@@ -96,7 +96,9 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual("intel", pieces["sec622"]["billColor"])
         self.assertEqual("proposal", pieces["sec618"]["billColor"])
         self.assertEqual(["S. 4615", "Title VI"], [crumb[0] for crumb in pieces["sec622"]["hierarchy"]])
-        self.assertNotEqual("S. 4615", pieces["sec618"]["hierarchy"][0][0])
+        self.assertIn("bill number and draft unverified", pieces["sec618"]["hierarchy"][0][0])
+        self.assertEqual("Title unverified", pieces["sec618"]["hierarchy"][1][0])
+        self.assertEqual("sec622", pieces["sec618"]["relatedPiece"])
         self.assertEqual("letter", evidence["removal-letter"]["icon"])
         arrows = {edge["code"]: edge for edge in self.data["process"]["edges"]}
         letter_edge = arrows[evidence["removal-letter"]["edge"]]
