@@ -130,6 +130,17 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("sec622", mapping["requests"])
         self.assertEqual("sec622", mapping["crossReferences"]["sec618"][0]["piece"])
 
+    def test_combined_package_is_forecast_only(self):
+        package = self.data["packageForecast"]
+        self.assertEqual(package["bill"], "H.R. 2913")
+        self.assertEqual((package["originAct"], package["destinationAct"]), ("NDAA", "CR"))
+        self.assertIn(package["procedureRecord"], {record["id"] for record in self.data["events"]})
+        self.assertNotIn(package["color"], self.data["billColors"])
+        self.assertNotIn(package["color"], {key for stop in self.data["replay"] for key in stop.get("chipStatus", {})})
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertEqual(js.count("packageRoute:'package-forecast-"), 2)
+        self.assertIn("!prediction?.packageRoute", js)
+
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}

@@ -3,6 +3,8 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  const packageForecast=data.packageForecast;
+  const packageRoutes=new Map([['package-forecast-house','next-house'],['package-forecast-senate','next-senate']]);
   const letterInfo='signed-letter-info';
   const letterInfoTitle='Signed letter';
   const letterInfoText='Multiple envelopes of different colors can link to the same letter.';
@@ -165,9 +167,9 @@
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Agreed wording released',id:'next-text',node:'agreed-text',icon:'draft',
         note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
-      {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house',
+      {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house',packageRoute:'package-forecast-house',
         note:'Requires Congress to combine the defense bill with temporary government funding. House first is the default view, based on three of the last four defense bills. Neither the vote date nor chamber order is confirmed.'},
-      {date:senateForecast.start,window:senateForecast.caption,label:'Combined bill: Senate first',id:'next-senate',node:'senate',
+      {date:senateForecast.start,window:senateForecast.caption,label:'Combined bill: Senate first',id:'next-senate',node:'senate',packageRoute:'package-forecast-senate',
         note:'Same low-confidence window, but the Senate votes first. Either chamber can go first, and no combined bill or vote is confirmed.'},
       {date:houseForecast.fallbackStart,window:houseForecast.fallback,label:'Separate defense bill: House vote',id:'next-house',node:'house',
         note:'If the defense bill proceeds by itself or the text arrives late, this is the later House watch window, not a scheduled vote.'},
@@ -257,10 +259,15 @@
     });
     const legend=document.getElementById('board-piece-key');
     const billKeyLabels=new Map();
-    for(const [key,{label,caption}] of Object.entries(data.billColors)){
-      const item=color(el('span',label,'board-key-label'),key);
-      item.title=caption;item.hidden=true;legend.append(item);billKeyLabels.set(key,item);
+    const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
+    function addBillKey(key,label,act,caption,projected=false){
+      const item=color(el('span',null,'board-key-label'+(projected?' board-key-projected':'')),key);
+      item.append(el('small',act,'board-key-act'),el('span',label));
+      item.title=captions[act]+': '+caption;
+      item.hidden=true;legend.append(item);billKeyLabels.set(key,item);
     }
+    for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
+    addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
       item.append(iconFace(key),document.createTextNode(name));
@@ -462,17 +469,23 @@
         stage.classList.add('replay-projected');
         const node=flowById.get(prediction.node);
         const kind=prediction.icon??'vote';
-        const piece=color(btn(null,'event',prediction.id,'replay-icon replay-forecast-piece'),'neutral');
-        piece.append(iconFace(kind));
+        const vehicle=prediction.packageRoute?packageForecast:null;
+        const piece=color(btn(null,'event',prediction.packageRoute??prediction.id,'replay-icon replay-forecast-piece'),vehicle?.color??'neutral');
+        if(vehicle){
+          piece.classList.add('replay-package');
+          const line=el('span',null,'replay-package-line');
+          line.append(el('span',vehicle.originAct+' text'),el('span','⇢'),el('strong',vehicle.destinationAct+' · '+vehicle.bill));
+          piece.append(el('span','Forecast: possible text transfer','replay-package-caption'),line);
+        }else piece.append(iconFace(kind));
         if(kind==='draft'){
           piece.classList.add('replay-forecast-text');
           piece.append(el('span','Forecast: agreed text'));
         }
-        piece.title='Forecast, not scheduled: '+prediction.label;
+        piece.title='Forecast, not scheduled: '+prediction.label+(vehicle?' via '+vehicle.bill:'');
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
-        place('forecast:'+index,piece,node,node.left+(kind==='draft'?46.5:108.5),node.top+stage.offsetHeight+5,prediction.label);
+        place('forecast:'+index,piece,node,node.left+(vehicle?13:kind==='draft'?46.5:108.5),node.top+stage.offsetHeight+5,prediction.label);
         flow.append(piece);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
@@ -528,7 +541,7 @@
       // Match the numbered bill chips drawn for this stop, not the whole dataset.
       for(const [key,item] of billKeyLabels){
         const token=chips.get(key);
-        item.hidden=!token||token.hidden||token.dataset.billColor!==key;
+        item.hidden=key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key;
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
       if(pan&&!fitMode)flowScroll.scrollTo({
@@ -642,6 +655,24 @@
       inspector.append(note);
     }
     inspector.append(parts,link(piece.sourceLabel??'Read the provision ↗',data.terms[id].url));
+  }
+  function showPackageForecast(id){
+    const event=byId.get(id),source=byId.get(packageForecast.procedureRecord);
+    inspector.replaceChildren(
+      el('p','FORECAST ONLY · NO COMBINED TEXT CONFIRMED','eyebrow'),
+      el('h2','CR · '+packageForecast.bill+' · Possible combined package'),
+      el('p',event.forecast.caption+' (rough estimate) · '+(id==='next-house'?'House votes first':'Senate votes first')+' in this scenario.'),
+      el('h3','NDAA text → CR: what might move'),
+      el('p','Agreed defense wording could go into the same bill as a temporary funding extension. This would move wording, not absorb H.R. 8800 or S. 4784 wholesale. Which sections would be included is unknown.'),
+      el('p','The Intelligence Authorization Act bill, S. 4615, stays separate unless published text shows an intelligence provision was included.'),
+      el('h3','What actually happened'),
+      el('p',packageForecast.bill+' already existed as the '+packageForecast.originalTitle+'. On Dec. 3, Senator John Thune filed to limit debate on whether to take it up. That filing did not change the text. “CR” labels the possible funding package, not an official title for the combined text.'),
+    );
+    const sources=el('ul');
+    for(const [label,url] of [['Read the original '+packageForecast.bill,packageForecast.officialText],source.sources[0]]){
+      const li=el('li');li.append(link(label+' ↗',url));sources.append(li);
+    }
+    inspector.append(sources,btn('Open the chamber vote forecast','event',id,'plain'));
   }
   function showJumpInfo(e){
     const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
@@ -809,8 +840,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -850,7 +881,7 @@
     }
     const stage=document.getElementById('inspect-stage');
     const processId=id.startsWith('process-')?id.slice(8):null;
-    const fallback=event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null;
+    const fallback=byId.get(packageRoutes.get(id))?.processLink.nodes[0]??(event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null);
     const directProvision=replayNavigation.provision(id);
     const node=flowById.get(directProvision?.move.node??bill?.node??processId??fallback);
     stage.hidden=!node;
@@ -872,7 +903,8 @@
     }
     if(id.startsWith('edge-')){
       association(+id.slice(5));
-    }else if(id===letterInfo)inspector.replaceChildren(el('h2',letterInfoTitle),el('p',letterInfoText));
+    }else if(packageRoutes.has(id))showPackageForecast(packageRoutes.get(id));
+    else if(id===letterInfo)inspector.replaceChildren(el('h2',letterInfoTitle),el('p',letterInfoText));
     else if(id.startsWith('person-'))showPerson(id.slice(7));
     else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
     else if(letterScope(id)){const scope=letterScope(id);record(byId.get(scope.id),null,scope);}

@@ -1719,17 +1719,29 @@
   },
     "billColors": {
       "house": {
+        "act": "NDAA",
         "label": "H.R. 8800",
         "caption": "House defense bill"
       },
       "senate": {
+        "act": "NDAA",
         "label": "S. 4784",
         "caption": "Senate defense bill"
       },
       "intel": {
+        "act": "IAA",
         "label": "S. 4615",
         "caption": "Separate Senate intelligence bill"
       }
+    },
+    "packageForecast": {
+      "bill": "H.R. 2913",
+      "color": "package",
+      "originAct": "NDAA",
+      "destinationAct": "CR",
+      "originalTitle": "Ukraine Support Act",
+      "officialText": "https://www.govinfo.gov/app/details/BILLS-119hr2913eh",
+      "procedureRecord": "senate-procedure"
     },
     "replayEvidence": {
       "intel-bill": {
