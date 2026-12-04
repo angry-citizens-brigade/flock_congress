@@ -185,8 +185,8 @@ class ExplorerTests(unittest.TestCase):
                     self.assertEqual(str(nodes[ref["nodes"][0]]["code"]), prefix)
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
-        self.assertEqual(process["current"], "agreed-text")
-        self.assertEqual(nodes["agreed-text"]["title"], "Negotiators publish proposed compromise")
+        self.assertEqual(process["current"], "revise")
+        self.assertEqual(nodes["agreed-text"]["title"], "Published compromise")
         self.assertEqual(links["next-senate"]["nodes"], ["senate"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
@@ -198,11 +198,16 @@ class ExplorerTests(unittest.TestCase):
         self.assertTrue({("draft", "house"), ("draft", "senate"), ("house-pass-version", "senate-edits"),
                          ("senate-pass-version", "house-edits"), ("house-edits", "senate-edits"),
                          ("senate-edits", "house-edits"), ("house-edits", "revise"), ("senate-edits", "revise"),
-                         ("revise", "agreed-text"), ("agreed-text", "revise"),
+                         ("revise", "agreed-text"),
                          ("house", "house-pass-version"), ("house-edits", "match"),
                          ("senate", "senate-pass-version"), ("senate-edits", "match"),
                          ("match", "enrolled"), ("enrolled", "president"), ("president", "veto-first"),
                          ("veto-first", "veto-second"), ("veto-second", "override")} <= pairs)
+        self.assertEqual({source for source, target in pairs if target == "agreed-text"}, {"revise"})
+        self.assertFalse(any(source == "agreed-text" for source, _ in pairs))
+        publication = next(e for e in edges if e["to"] == "agreed-text")
+        self.assertEqual(publication["tone"], "coordination")
+        self.assertFalse(publication.get("bidirectional"))
         coordination = next(e for e in edges if (e["from_"], e["to"]) == ("house", "senate"))
         self.assertTrue(coordination["bidirectional"])
         self.assertEqual(coordination["tone"], "coordination")

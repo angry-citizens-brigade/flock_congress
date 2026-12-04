@@ -170,7 +170,7 @@
     const houseForecast=byId.get('next-house').forecast;
     const senateForecast=byId.get('next-senate').forecast;
     const projectedStops=[
-      {date:textForecast.start,window:textForecast.caption,label:'Agreed wording released',id:'next-text',node:'agreed-text',icon:'draft',
+      {date:textForecast.start,window:textForecast.caption,label:'Possible publication of compromise',id:'next-text',node:'agreed-text',icon:'draft',
         note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
       {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house',packageRoute:'package-forecast-house',
         note:'Requires Congress to combine the defense bill with temporary government funding. House first is the default view, based on three of the last four defense bills. Neither the vote date nor chamber order is confirmed.'},

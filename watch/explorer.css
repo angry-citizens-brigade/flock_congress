@@ -308,7 +308,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-forecast-text{display:flex;align-items:center;justify-content:center;gap:.3rem;width:162px;font-size:.74rem}
 .replay-forecast-text .replay-icon-face{flex:none;width:19px;height:19px}
 
-#flow-agreed-text{height:120px}
+.flow-step.publication{height:120px;background:#fff8eb;border:2px dotted #ac8649}
 
 .legislative-link{font:inherit;color:#235b4c}
 

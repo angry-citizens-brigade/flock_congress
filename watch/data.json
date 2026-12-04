@@ -1644,7 +1644,7 @@
         "top": 590,
         "event": "next-both",
         "title": "Negotiate a compromise",
-        "body": "Optional route. Negotiators can propose wording; each chamber still has to approve it.",
+        "body": "Optional route. Negotiators can propose wording. Each chamber still has to approve it.",
         "tone": "revision",
         "related": [
           "house-edits",
@@ -1663,16 +1663,14 @@
       {
         "id": "agreed-text",
         "code": 6,
-        "left": 2700,
-        "top": 590,
+        "left": 2670,
+        "top": 386,
         "event": "next-text",
-        "title": "Negotiators publish proposed compromise",
-        "body": "Optional public release before approval. Both chambers can then take up the proposed text.",
-        "tone": "revision",
+        "title": "Published compromise",
+        "body": "Optional public release of the wording negotiators propose. It does not approve or move the bill.",
+        "tone": "publication",
         "related": [
-          "revise",
-          "house-edits",
-          "senate-edits"
+          "revise"
         ],
         "sources": [
           [
@@ -2035,20 +2033,10 @@
         "code": "5.1",
         "from_": "revise",
         "to": "agreed-text",
-        "path": "M2415 622 H2693",
-        "label": "Can publish draft before votes",
-        "left": 2435,
-        "top": 592,
-        "tone": "coordination"
-      },
-      {
-        "code": "6.1",
-        "from_": "agreed-text",
-        "to": "revise",
-        "path": "M2700 659 H2422",
-        "label": "Back to both chambers for review",
-        "left": 2430,
-        "top": 675,
+        "path": "M2415 622 H2535 V440 H2663",
+        "label": "May release proposed wording",
+        "left": 2547,
+        "top": 529,
         "tone": "coordination"
       },
       {
@@ -2152,8 +2140,8 @@
         "tone": "loop"
       }
     ],
-    "current": "agreed-text",
-    "position": "Waiting for step 6: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "current": "revise",
+    "position": "In this snapshot, the House passed an earlier version. Neither chamber has a recorded vote on final wording. A public compromise draft would be a separate milestone, not a vote.",
     "junctions": [
       {
         "x": 435,
