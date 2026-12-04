@@ -118,7 +118,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .evidence-dialog .inspect-nav .close{float:none;margin-left:auto}
 
 /* Replay lives on the decision board, not in a separate timeline. */
-.replay{margin:0 0 .8rem;padding:.75rem .9rem;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9}
+.replay{margin:0;border:1px solid #c7d4c2;border-radius:.55rem;background:#fffef9;overflow:clip}
+.replay-head{padding:.75rem .9rem .55rem}
+.replay .board-zoom{margin:0;padding:.4rem .9rem;border-block:1px solid #c7d4c2;background:#f7faf2}
+.replay .flow-scroll{border:0;border-radius:0}
 .replay-heading,.replay-controls{display:flex;align-items:center;justify-content:space-between;gap:.6rem}
 .replay-heading label{font-weight:800;color:var(--deep)}
 .replay-heading output,.replay-hint,.replay-key{font-size:.8rem;color:var(--muted)}
@@ -143,7 +146,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-chip[hidden]{display:none}
 .replay-icon{width:31px;height:31px;background:#fff9ec;border:1px solid #9f6c27;border-radius:.38rem;font-size:1.1rem;line-height:1}
 @media(prefers-reduced-motion:reduce){.replay-chip{transition:none}}
-@media(max-width:620px){.replay{padding:.65rem}.replay-heading output{white-space:nowrap}}
+@media(max-width:620px){.replay-head{padding:.65rem}.replay .board-zoom{padding:.4rem .65rem}.replay-heading output{white-space:nowrap}}
 
 .board-zoom{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.4rem;margin:0 0 .5rem}
 .board-zoom button{min-width:44px;min-height:40px;border:1px solid #9fb4a3;background:#edf3e9;color:#173d33;border-radius:.35rem;font-weight:750;padding:0 .55rem}
