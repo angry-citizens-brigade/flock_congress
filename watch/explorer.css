@@ -360,6 +360,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 /* Keep the route reached by the selected date clear without adding a frame to the nodes. */
 .replay-has-path:not(.replay-fog-hidden) .flow-step:not(.replay-trail,.replay-active,.replay-projected,:hover,:focus-visible){opacity:.36}
-.replay-has-path:not(.replay-fog-hidden) .flow-link:not(.replay-trail){opacity:.43}
-.replay-has-path:not(.replay-fog-hidden) .decision-wire:not(.replay-trail){opacity:.19}
+.replay-has-path:not(.replay-fog-hidden) .flow-link:not(.replay-trail,.replay-forecast-edge){opacity:.43}
+.replay-has-path:not(.replay-fog-hidden) .decision-wire:not(.replay-trail,.replay-forecast-edge){opacity:.19}
 .replay-has-path:not(.replay-fog-hidden) .decision-bridge{opacity:.19}
+
+.decision-wire.replay-forecast-edge{stroke:#906322;stroke-dasharray:3 4}
+.flow-link.replay-forecast-edge{border-style:dotted;border-color:#906322}
+.replay-icon.replay-forecast-ballot{display:flex;align-items:center;justify-content:center;gap:.3rem;width:154px;font-size:.74rem;white-space:nowrap}
+.replay-forecast-ballot .replay-icon-face{flex:none;width:19px;height:19px}

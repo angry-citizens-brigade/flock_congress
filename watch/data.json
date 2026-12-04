@@ -831,7 +831,7 @@
     {
       "id": "next-house",
       "status": "Forecast only • no official date",
-      "title": "House votes on whether to pass the bill",
+      "title": "Forecast: House vote on compromise wording",
       "actor": "U.S. House of Representatives",
       "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
@@ -873,16 +873,16 @@
       "means": "Look for the official House schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it.",
       "processLink": {
         "nodes": [
-          "house"
+          "house-edits"
         ],
-        "caption": "2H · House vote forecast",
+        "caption": "4H → 7 · Possible House approval",
         "explanation": "This is the rough forecast for a House vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },
     {
       "id": "next-senate",
       "status": "Forecast only • no official date",
-      "title": "Senate votes on whether to pass the bill",
+      "title": "Forecast: Senate vote on compromise wording",
       "actor": "U.S. Senate",
       "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
@@ -920,9 +920,9 @@
       "means": "Look for the official Senate schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it.",
       "processLink": {
         "nodes": [
-          "senate"
+          "senate-edits"
         ],
-        "caption": "2S · Senate vote forecast",
+        "caption": "4S → 7 · Possible Senate approval",
         "explanation": "This is the rough forecast for a Senate vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },

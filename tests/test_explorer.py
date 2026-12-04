@@ -183,11 +183,11 @@ class ExplorerTests(unittest.TestCase):
                 prefix = ref["caption"].split(" · ", 1)[0]
                 if re.fullmatch(r"\d+[HSJ]?", prefix):
                     self.assertEqual(str(nodes[ref["nodes"][0]]["code"]), prefix)
-        self.assertEqual(links["next-house"]["nodes"], ["house"])
+        self.assertEqual(links["next-house"]["nodes"], ["house-edits"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "revise")
         self.assertEqual(nodes["agreed-text"]["title"], "Published compromise")
-        self.assertEqual(links["next-senate"]["nodes"], ["senate"])
+        self.assertEqual(links["next-senate"]["nodes"], ["senate-edits"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
         self.assertEqual(links["intel-bill"]["nodes"], ["senate"])
@@ -267,6 +267,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertFalse(evidence["showIcon"])
         edge = edges[evidence["edge"]]
         self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-edits"))
+
+    def test_forecast_votes_follow_approval_edges_not_drafting_nodes(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote'", js)
+        self.assertIn("node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote'", js)
+        edges = {edge["code"]: edge for edge in self.data["process"]["edges"]}
+        for code in ("4H.3", "4S.3"):
+            self.assertEqual(edges[code]["to"], "match")
+        self.assertIn("const piece=data.replayPieces[pieceId],key=piece.billColor;", js)
 
     def test_house_vote_metadata_matches_clerk_totals(self):
         vote = next(e["rollCall"] for e in self.data["events"] if e["id"] == "house-passed")

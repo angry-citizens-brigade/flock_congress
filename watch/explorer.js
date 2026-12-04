@@ -230,13 +230,13 @@
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Possible publication of compromise',id:'next-text',node:'agreed-text',icon:'draft',
         note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
-      {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house',packageRoute:'package-forecast-house',
+      {date:houseForecast.start,window:houseForecast.caption,label:'Combined bill: House first',id:'next-house',node:'house-edits',edge:'4H.3',packageRoute:'package-forecast-house',
         note:'Requires Congress to combine the defense bill with temporary government funding. House first is the default view, based on three of the last four defense bills. Neither the vote date nor chamber order is confirmed.'},
-      {date:senateForecast.start,window:senateForecast.caption,label:'Combined bill: Senate first',id:'next-senate',node:'senate',packageRoute:'package-forecast-senate',
+      {date:senateForecast.start,window:senateForecast.caption,label:'Combined bill: Senate first',id:'next-senate',node:'senate-edits',edge:'4S.3',packageRoute:'package-forecast-senate',
         note:'Same low-confidence window, but the Senate votes first. Either chamber can go first, and no combined bill or vote is confirmed.'},
-      {date:houseForecast.fallbackStart,window:houseForecast.fallback,label:'Separate defense bill: House vote',id:'next-house',node:'house',
+      {date:houseForecast.fallbackStart,window:houseForecast.fallback,label:'Separate defense bill: possible House vote on compromise text',id:'next-house',node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote',
         note:'If the defense bill proceeds by itself or the text arrives late, this is the later House watch window, not a scheduled vote.'},
-      {date:senateForecast.fallbackStart,window:senateForecast.fallback,label:'Separate defense bill: Senate vote',id:'next-senate',node:'senate',
+      {date:senateForecast.fallbackStart,window:senateForecast.fallback,label:'Separate defense bill: possible Senate vote on compromise text',id:'next-senate',node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote',
         note:'If the defense bill proceeds by itself or the text arrives late, this is the later Senate watch window. The schedules can overlap; no vote order is assumed.'}
     ];
     const allStops=[{label:'Start of the replay',records:[]},...data.replay,
@@ -252,7 +252,7 @@
       return (data.replayEvidence[id]?.pieces??[]).map(piece=>actForBillColor(data.replayPieces[piece].billColor));
     }));
     const stopInScope=stop=>[...stopActs(stop)].some(act=>selectedActs.has(act));
-    const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.id??stop.records[0];
+    const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.replayKey??stop.prediction?.id??stop.records[0];
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
@@ -671,8 +671,8 @@
       choose.value=prediction?String(index):'';
       clearLetterLabels();
       for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
-      for(const active of flow.querySelectorAll('.replay-active,.replay-projected,.replay-trail')){
-        active.classList.remove('replay-active','replay-projected','replay-trail');
+      for(const active of flow.querySelectorAll('.replay-active,.replay-projected,.replay-trail,.replay-forecast-edge')){
+        active.classList.remove('replay-active','replay-projected','replay-trail','replay-forecast-edge');
       }
       const markTrailEdge=code=>{
         if(!code)return;
@@ -740,12 +740,23 @@
           piece.classList.add('replay-forecast-text');
           piece.append(el('span','Forecast: agreed text'));
         }
+        if(kind==='vote'&&!vehicle){
+          piece.classList.add('replay-forecast-ballot');
+          piece.append(el('span','Forecast: '+(prediction.id==='next-house'?'House':'Senate')+' vote'));
+        }
         piece.title='Forecast, not scheduled: '+prediction.label+(vehicle?' via '+vehicle.bill:'');
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
-        place('forecast:'+index,piece,node,node.left+(vehicle?13:kind==='draft'?46.5:108.5),node.top+stage.offsetHeight+5,prediction.label);
         flow.append(piece);
+        const dock=prediction.edge?edgeLabels.get(prediction.edge):null;
+        if(dock){
+          routePaths.get(prediction.edge)?.classList.add('replay-forecast-edge');
+          dock.classList.add('replay-forecast-edge');
+          piece.dataset.edgeDock=prediction.edge;
+          place('forecast:'+index,piece,node,dock.offsetLeft+(dock.offsetWidth-piece.offsetWidth)/2,
+            dock.offsetTop+dock.offsetHeight+8,prediction.label);
+        }else place('forecast:'+index,piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       for(const [id,move] of pieces){
@@ -811,9 +822,10 @@
       orderBillLegend();
       updateBillFilters();
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
+      const forecastDock=prediction?.edge?edgeLabels.get(prediction.edge):null;
       if(pan&&!fitMode)flowScroll.scrollTo({
-        left:Math.max(0,(active.left+128)*scale-flowScroll.clientWidth/2),
-        top:Math.max(0,(active.top+50)*scale-flowScroll.clientHeight/2),
+        left:Math.max(0,(forecastDock?forecastDock.offsetLeft+forecastDock.offsetWidth/2:active.left+128)*scale-flowScroll.clientWidth/2),
+        top:Math.max(0,(forecastDock?forecastDock.offsetTop+25:active.top+50)*scale-flowScroll.clientHeight/2),
         behavior:'instant'
       });
       for(const token of chips.values())token.classList.remove('replay-static-change');
@@ -847,7 +859,7 @@
     function findRecord(id){
       if(!id)return -1;
       if(stops[selected].prediction?.id===id)return selected;
-      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.id===id);
+      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.id===id);
     }
     function focusSlider(){
       slider.focus({preventScroll:true});
