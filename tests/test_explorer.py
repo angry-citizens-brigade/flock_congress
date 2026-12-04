@@ -156,6 +156,10 @@ class ExplorerTests(unittest.TestCase):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertEqual(js.count("packageRoute:'package-forecast-"), 2)
         self.assertIn("!prediction?.packageRoute", js)
+        self.assertIn("{node:'revise',icon:'transfer',packageRoute:prediction.packageRoute}", js)
+        self.assertIn("place('forecast:package-transfer'", js)
+        self.assertIn("packageRoutes.has(id)?'revise'", js)
+
 
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]

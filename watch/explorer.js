@@ -758,7 +758,12 @@
       for(const record of records)for(const node of record.processLink.nodes){
         document.getElementById('flow-'+node).classList.add('replay-active');
       }
-      for(const marker of prediction?(prediction.votes??[prediction]):[]){
+      // A possible change of bill text belongs at negotiations, not at either chamber's vote.
+      const forecastPieces=prediction?.packageRoute?[
+        {node:'revise',icon:'transfer',packageRoute:prediction.packageRoute},
+        {...prediction,packageRoute:null,chamber:prediction.id==='next-house'?'House':'Senate',first:true}
+      ]:(prediction?(prediction.votes??[prediction]):[]);
+      for(const marker of forecastPieces){
         const stage=document.getElementById('flow-'+marker.node);
         stage.classList.add('replay-projected');
         const node=flowById.get(marker.node);
@@ -777,9 +782,11 @@
         }
         if(kind==='vote'&&!vehicle){
           piece.classList.add('replay-forecast-ballot');
-          piece.append(el('span','Forecast: '+(marker.id==='next-house'?'House':'Senate')+' vote'));
+          piece.append(el('span','Forecast: '+(marker.id==='next-house'?'House':'Senate')+(marker.first?' votes first':' vote')));
         }
-        piece.title='Forecast, not scheduled: '+(marker.chamber?'Possible '+marker.chamber+' vote on '+pretty(currentDate)+'. '+prediction.label:prediction.label)+(vehicle?' via '+vehicle.bill:'');
+        piece.title=vehicle?'Forecast only: defense wording could move into '+vehicle.bill+'. No transfer confirmed.':
+          'Forecast, not scheduled: '+(marker.first?marker.chamber+' votes first in this scenario':
+            marker.chamber?'Possible '+marker.chamber+' vote on '+pretty(currentDate)+'. '+prediction.label:prediction.label);
         piece.setAttribute('aria-label',piece.title);
         piece.setAttribute('aria-haspopup','dialog');
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
@@ -791,7 +798,11 @@
           piece.dataset.edgeDock=marker.edge;
           place('forecast:'+(prediction.votes?marker.id:index),piece,node,dock.offsetLeft+(dock.offsetWidth-piece.offsetWidth)/2,
             dock.offsetTop+dock.offsetHeight+8,prediction.label);
-        }else place('forecast:'+(prediction.votes?marker.id:index),piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
+        }else if(vehicle){
+          piece.dataset.transferNode=node.id;
+          place('forecast:package-transfer',piece,node,node.left+(stage.offsetWidth-piece.offsetWidth)/2,
+            node.top+stage.offsetHeight+8,'possible-text-transfer');
+        }else place('forecast:'+index,piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       for(const [id,move] of pieces){
@@ -1106,7 +1117,7 @@
     inspector.replaceChildren(
       el('p','FORECAST ONLY · NO COMBINED TEXT CONFIRMED','eyebrow'),
       el('h2','CR · '+packageForecast.bill+' · Possible combined package'),
-      el('p',event.forecast.caption+' (rough estimate) · '+(id==='next-house'?'House votes first':'Senate votes first')+' in this scenario.'),
+      el('p',event.forecast.caption+' (rough estimate). This is a possible change to the wording under negotiation, not a vote or a transfer to either chamber.'),
       el('h3','NDAA text → CR: what might move'),
       el('p','Agreed defense wording could go into the same bill as a temporary funding extension. This would move wording, not absorb H.R. 8800 or S. 4784 wholesale. Which sections would be included is unknown.'),
       el('p','The Intelligence Authorization Act bill, S. 4615, stays separate unless published text shows an intelligence provision was included.'),
@@ -1379,7 +1390,7 @@
     drawCrumbs(nav,breadcrumbItems(id,event,bill));
     const stage=document.getElementById('inspect-stage');
     const processId=id.startsWith('process-')?id.slice(8):null;
-    const fallback=byId.get(packageRoutes.get(id))?.processLink.nodes[0]??(event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null);
+    const fallback=packageRoutes.has(id)?'revise':(event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null);
     const directProvision=replayNavigation.provision(id);
     const node=flowById.get(directProvision?.move.node??bill?.node??processId??fallback);
     stage.hidden=!node;

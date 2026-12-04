@@ -371,4 +371,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .decision-wire.replay-forecast-edge{stroke:#906322;stroke-dasharray:3 4}
 .flow-link.replay-forecast-edge{border-style:dotted;border-color:#906322}
 .replay-icon.replay-forecast-ballot{display:flex;align-items:center;justify-content:center;gap:.3rem;width:154px;font-size:.74rem;white-space:nowrap}
+.replay-forecast-ballot[data-edge-dock]{min-width:max-content;padding-inline:.35rem}
 .replay-forecast-ballot .replay-icon-face{flex:none;width:19px;height:19px}
