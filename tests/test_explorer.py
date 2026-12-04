@@ -282,7 +282,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertEqual(legend.count('<ul>'), 14)
             self.assertIn('→ §219 → (a) → (1) → (A) → (i) → (I)', legend)
             self.assertIn('Congress often uses shorthand:', legend)
-            self.assertIn('Jump to §219(a)(1) in the official House text', legend)
+            self.assertIn('Example: jump to §219(a)(1) in the official House text', legend)
             self.assertRegex(legend, r'<a href="https://www\.govinfo\.gov/[^"]+#:~:text=[^"]+" target="_blank" rel="noopener noreferrer">')
             self.assertNotIn('<a href="explorer.html" target="_blank"', (dist / "luna.html").read_text())
             self.assertIn('H.R. 8800 (House-passed text) → Division A → Title II → Subtitle B → §219 → (a) → (1)', legend)
