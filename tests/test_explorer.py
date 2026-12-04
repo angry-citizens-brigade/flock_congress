@@ -57,6 +57,34 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
 
+    def test_process_codes_link_to_dated_evidence(self):
+        process = self.data["process"]
+        nodes = {n["id"]: n for n in process["nodes"]}
+        self.assertIn(process["current"], nodes)
+        self.assertEqual(len(set(n["code"] for n in nodes.values())), len(nodes))
+        edges = process["edges"]
+        self.assertEqual(len(set(edge["code"] for edge in edges)), len(edges))
+        for edge in edges:
+            self.assertIn(edge["to"], nodes)
+            self.assertRegex(edge["code"], r"^" + str(nodes[edge["from_"]]["code"]) + r"\.[1-9][0-9]*$")
+        links = {e["id"]: e["processLink"] for e in self.data["events"] + self.data["next"] if e.get("processLink")}
+        for ref in links.values():
+            self.assertLessEqual(set(ref["nodes"]), set(nodes))
+        self.assertEqual(links["next-house"]["nodes"], ["house"])
+        self.assertEqual(links["next-senate"]["nodes"], ["senate"])
+        self.assertIn("earlier", links["house-passed"]["caption"])
+        self.assertEqual(links["intel-bill"]["nodes"], [])
+        self.assertEqual(links["house-draft"]["nodes"], ["house"])
+        self.assertEqual(links["senate-bill"]["nodes"], ["senate"])
+        pairs = {(e["from_"], e["to"]) for e in edges}
+        self.assertTrue({("draft", "house"), ("draft", "senate"), ("house", "revise"),
+                         ("senate", "revise"), ("revise", "house"), ("revise", "senate"),
+                         ("house", "match"), ("senate", "match"), ("match", "president")} <= pairs)
+        self.assertNotIn(("house", "senate"), pairs)
+        outside = [e for e in edges if e["from_"] == "outside"]
+        self.assertEqual(len(outside), 3)
+        self.assertTrue(all(e["tone"] == "influence" for e in outside))
+
     def test_action_badges_replace_the_reading_plan_lane(self):
         plan = self.data["actionPlan"]
         self.assertEqual(plan["steps"], 2)

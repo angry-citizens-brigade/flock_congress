@@ -3,10 +3,13 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  const flowById=new Map(data.process.nodes.map(n=>[n.id,n]));
+  const milestoneLabels=new Map();
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
+  const flowScroll=document.getElementById('flow-scroll'), flowAccordion=document.getElementById('process-accordion');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const x0=205,x1=2165,chartWidth=x1+695,dateEndY=999,endY=1699;
+  const x0=205,x1=2165,chartWidth=x1+95,dateEndY=999,endY=dateEndY,flowWidth=x1+955;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -35,7 +38,7 @@
   chart.style.setProperty('--chart-height',endY+'px');
   chart.style.setProperty('--dated-height',dateEndY+'px');
   const svg=svgEl('svg',{class:'edges',width:chartWidth,height:endY,'aria-hidden':'true'});
-  const defs=svgEl('defs',{});for(const type of ['version','reference','related','watch']){
+  const defs=svgEl('defs',{});for(const type of ['version','reference','related','watch','influence']){
     const m=svgEl('marker',{id:'arr-'+type,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto'});
     m.append(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-'+type}));defs.append(m);
   }svg.append(defs);chart.append(svg);
@@ -70,12 +73,17 @@
       const nameBtn=btn('', 'event',e.id,'node-label'+(activity?' activity-label':'')+(e.parent?' child-label':''));
       nameBtn.append(el('span',e.title),el('small',activity?when(e):when(e)+' · '+e.status));
       if(e.chartAttribution)nameBtn.append(el('small',e.chartAttribution,'auth-tag'));
+      addProcessCaption(nameBtn,e);
       const left=activity||e.scheduled?px-308:px+15;
       if(e.scheduled)nameBtn.classList.add('activity-label');
       placed(nameBtn,left,py-22);addActionBadge(nameBtn,e);
     }
   }
   const forecastY=data.lanes.find(a=>a[0]==='forecast')[3];
+  function addProcessCaption(label,e){
+    if(e.processLink)label.append(el('small',e.processLink.caption,'process-caption'));
+    milestoneLabels.set(e.id,label);
+  }
   const rough=caption=>caption+' (rough estimate)';
   const dateLabel=f=>rough(f.caption);
   const futureIds=new Set(data.next.map(e=>e.id));
@@ -96,6 +104,7 @@
     const label=btn('', 'event',e.id,'node-label activity-label forecast-label');
     label.append(el('span',e.forecastLabel),el('small',dateLabel(f)+(f.condition?' · '+f.condition:'')));
     if(f?.fallback)label.append(el('small',rough(f.fallback)+' if the defense bill moves on its own'));
+    addProcessCaption(label,e);
     placed(label,px-308,py-26);addActionBadge(label,e);
   }
   const routePaths=[];
@@ -158,67 +167,34 @@
     if(Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
   }
   // Calendar positions above are dated; this band is a map of possible decisions.
-  const flow=placed(el('section',null,'approval-flow'),0,dateEndY);
-  flow.setAttribute('aria-labelledby','approval-title');
-  const flowHeader=el('div',null,'flow-heading');
-  const flowTitle=el('h2','How the bill could become law');flowTitle.id='approval-title';
-  flowHeader.append(flowTitle,el('p','Start on the left. The House or the Senate can go first. Follow the arrow for what actually happens.'));
-  flow.append(flowHeader);
-  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:700,'aria-hidden':'true'});flow.append(wires);
-  const flowNodes=[
-    ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
-    ['first',610,250,'next-both','First chamber','The House and the Senate each decide when to debate and vote on the bill. Either can vote first.','decision'],
-    ['other',985,250,'next-both','Second chamber','It can pass the same wording, change it, reject it, or not vote.','decision'],
-    ['president',1360,250,'next-president','President of the United States','The bill reaches the president only after both pass identical wording.','decision'],
-    ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
-    ['first-stop',610,446,'next-both','The bill doesn’t advance','If there’s no vote, wait. If it fails, lawmakers can try again or drop it.','stall'],
-    ['other-stop',985,446,'next-both','The bill stays in Congress','Nothing goes to the president. Lawmakers can try again or drop it.','stall'],
-    ['signed',1735,105,'next-president','Becomes law','The president signs the bill.','outcome'],
-    ['veto-first',1735,250,'next-president','Originating chamber','Votes first. At least two-thirds of members voting must vote to override the president’s veto.','decision'],
-    ['no-action',1735,446,'next-president','No signature or veto','After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.','outcome'],
-    ['veto-second',2110,250,'next-president','Other chamber','If the first chamber overrides the veto, this chamber votes next. Two-thirds must vote to override for the bill to become law.','decision'],
-    ['override',2485,175,'next-president','Becomes law','Both chambers voted to override. No new signature needed.','outcome'],
-    ['veto-holds',2485,435,'next-president','Veto stands','The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.','stall']
-  ];
-  for(const [id,left,top,event,title,body,tone=''] of flowNodes){
-    const b=btn('','event',event,'flow-step '+tone);
+  const flow=el('section',null,'approval-flow');
+  flow.style.width=flowWidth+'px';
+  flow.setAttribute('aria-labelledby','approval-title');flowScroll.append(flow);
+  const wires=svgEl('svg',{class:'approval-wires',width:flowWidth,height:1120,'aria-hidden':'true'});flow.append(wires);
+  const flowNodes=data.process.nodes;
+  for(const {id,code,left,top,title,body,tone} of flowNodes){
+    const b=btn('','event','process-'+id,'flow-step '+tone);
     b.dataset.flowNode=id;b.id='flow-'+id;b.style.left=left+'px';b.style.top=top+'px';
-    b.append(el('strong',title),el('span',body));flow.append(b);
+    b.append(el('strong',code+' · '+title),el('span',body));flow.append(b);
   }
-  const paths=[
-    ['draft','first','M490 300 H603',null],
-    ['first','other','M865 300 H978','Votes to pass it',873,252],
-    ['first','first-stop','M738 350 V439','Rejects it or doesn’t vote',746,384,'stall'],
-    ['other','revise','M1113 250 V195','Changes the wording',1121,218,'loop'],
-    ['revise','other','M985 138 H923 V292','Try the revised version',788,153,'loop'],
-    ['other','other-stop','M1113 350 V439','Rejects it or doesn’t vote',1121,384,'stall'],
-    ['other','president','M1240 300 H1353','Same wording',1247,256],
-    ['president','signed','M1615 287 H1654 V155 H1728','Signs',1662,125],
-    ['president','veto-first','M1615 300 H1728','Regular veto',1624,271],
-    ['president','no-action','M1615 314 H1654 V496 H1728','No action',1662,453],
-    ['veto-first','veto-second','M1990 285 H2103','Overrides veto',1998,244],
-    ['veto-first','veto-holds','M1990 320 H2034 V485 H2478','Veto not overridden',2082,450,'stall'],
-    ['veto-second','override','M2365 285 H2413 V225 H2478','Overrides veto',2368,193],
-    ['veto-second','veto-holds','M2365 320 H2413 V477','Veto not overridden',2260,398,'stall'],
-    ['veto-holds','draft','M2612 535 V647 H362 V357','Optional: introduce a new bill and start over',974,614,'loop']
-  ];
-  for(const [from,to,d,label,left,top,kind='forward'] of paths){
-    const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':'watch')+')','data-from':from,'data-to':to});
+  const paths=data.process.edges;
+  for(const {from_:from,to,path:d,code,label,left,top,tone:kind} of paths){
+    const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':'watch')+')','data-from':from,'data-to':to,'data-code':code});
     wires.append(path);
     if(label){
-      const tag=el('span',label,'flow-link '+kind);
+      const tag=el('span',code+' · '+label,'flow-link '+kind);
       tag.style.left=left+'px';tag.style.top=top+'px';flow.append(tag);
     }
   }
   const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
-  const flowTitles=new Map(flowNodes.map(([id,,,,title])=>[id,title]));
-  for(const [from,to,,label] of paths)pathText.append(el('li',flowTitles.get(from)+(label?' '+label+'. ':' Then: ')+flowTitles.get(to)));
+  for(const {from_,to,label,code} of paths)pathText.append(el('li',code+' · '+flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
   flow.append(pathText);
-  wires.append(svgEl('circle',{cx:923,cy:300,r:3,fill:'#537766'}));
-  wires.append(svgEl('circle',{cx:2413,cy:485,r:3,fill:'#875653'}));
+  for(const {x,y,color} of data.process.junctions)wires.append(svgEl('circle',{cx:x,cy:y,r:3,fill:color}));
   document.getElementById('jump-flow').addEventListener('click',()=>{
-    scroll.scrollLeft=scroll.clientWidth<620?219:0;
-    flowTitle.scrollIntoView({block:'start',inline:'nearest'});
+    flowAccordion.open=true;
+    flowScroll.scrollLeft=flowScroll.clientWidth<620?219:0;
+    flowScroll.scrollTop=0;
+    flowAccordion.scrollIntoView({block:'start',inline:'nearest'});
   });
   function association(index){
     const row=data.edges[index];if(!row)return;
@@ -240,6 +216,12 @@
     if(!e)return;
     inspector.replaceChildren(el('p',(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),el('h2',e.title));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
+    if(e.processLink){
+      const panel=el('div',null,'process-context');
+      panel.append(el('strong',e.processLink.caption),el('p',e.processLink.explanation));
+      for(const id of e.processLink.nodes){const n=flowById.get(id);const jump=btn('Flow '+n.code+': '+n.title+' ↓','event','process-'+id,'plain');jump.dataset.flowJump=id;panel.append(jump);}
+      inspector.append(panel);
+    }
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
@@ -261,6 +243,40 @@
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     inspector.append(el('h3','Check the record'),links);
   }
+  function showProcess(n){
+    inspector.replaceChildren(el('p','FLOW NODE '+n.code,'eyebrow'),el('h2',n.title),el('p',n.body));
+    if(n.id===data.process.current)inspector.append(el('p',data.process.position));
+    const dated=all.filter(e=>e.processLink?.nodes.includes(n.id));
+    if(dated.length){
+      const ul=el('ul');for(const e of dated){
+        const li=el('li');li.append(btn(when(e)+' · '+e.title,'timeJump',e.id,'plain'),el('small',' · '+e.processLink.caption));
+        ul.append(li);
+      }
+      inspector.append(el('h3','Related dated records'),ul);
+    }
+    if(n.context)inspector.append(el('p',n.context));
+    if(n.related?.length){
+      const list=el('ul');for(const id of n.related){
+        const related=flowById.get(id),item=el('li'),b=btn('Flow '+related.code+' · '+related.title,'event','process-'+id,'plain');
+        b.dataset.flowJump=id;item.append(b);list.append(item);
+      }inspector.append(el('h3','Related formal steps'),list);
+    }
+    if(n.sources?.length){
+      const list=el('ul');for(const [name,url] of n.sources){const item=el('li');item.append(link(name,url));list.append(item);}
+      inspector.append(list);
+    }
+    inspector.append(btn('Show node '+n.code+' in the flow ↓','flowJump',n.id,'plain'));
+    if(n.tone!=='influence')inspector.append(document.createTextNode(' · '),btn('Open supporting record','event',n.event,'plain'));
+  }
+  function focusChartItem(target){
+    if(!target)return;
+    const isFlow=flow.contains(target),scroller=isFlow?flowScroll:scroll;
+    if(isFlow)flowAccordion.open=true;
+    const r=target.getBoundingClientRect(),frame=scroller.getBoundingClientRect();
+    scroller.scrollLeft+=r.left-frame.left-Math.min(230,scroller.clientWidth*.4);
+    target.scrollIntoView({block:'center',inline:'nearest'});
+    target.focus({preventScroll:true});
+  }
   function showAction(a){
     inspector.replaceChildren(el('p','📝 '+actionNumber(a),'eyebrow'),el('h2',a.label),rich(el('p'),a.summary));
     if(a.sources?.length){
@@ -272,7 +288,7 @@
     if(next.length){
       const list=el('ul',null,'action-links');
       for(const item of next){const li=el('li');li.append(btn('📝 '+actionNumber(item)+' · '+item.label,'event',item.details,'plain'));list.append(li);}
-      inspector.append(el('h3','Once the draft is out, do these in either order'),list);
+      inspector.append(el('h3','Read the older drafts now; compare in either order once the new wording is out'),list);
     }
   }
   function showPerson(id){
@@ -292,8 +308,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)]);
-  const routeName=id=>id===timeline?'Timeline':actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===timeline||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)]);
+  const routeName=id=>id===timeline?'Timeline':id.startsWith('process-')?'Flow '+flowById.get(id.slice(8)).code:actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -321,6 +337,7 @@
     if(id.startsWith('edge-')){
       association(+id.slice(5));
     }else if(id.startsWith('person-'))showPerson(id.slice(7));
+    else if(id.startsWith('process-'))showProcess(flowById.get(id.slice(8)));
     else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of chart.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
@@ -366,6 +383,9 @@
     if(href)popup.append(link(d.page?'Open public profile →':'Open the source ↗',href));
     if(!popup.open)popup.showModal();
   }
+  const tracker=document.getElementById('process-status'), current=flowById.get(data.process.current);
+  const jumpToCurrent=btn('See flow '+current.code+' ↓','event','process-'+current.id,'plain');jumpToCurrent.dataset.flowJump=current.id;
+  tracker.append(el('strong','Where we are: '),document.createTextNode(data.process.position+' '),jumpToCurrent);
   const forecasts=document.getElementById('forecast-cards');
   for(const e of data.next){
     const f=e.forecast;if(!f)continue;
@@ -388,7 +408,9 @@
       backTo(+crumb.dataset.crumb);return;
     }
     const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.timeJump){navigate(b.dataset.timeJump);focusChartItem(milestoneLabels.get(b.dataset.timeJump));}
     if(b.dataset.event)navigate(b.dataset.event);
+    if(b.dataset.flowJump)focusChartItem(document.getElementById('flow-'+b.dataset.flowJump));
     if(b.dataset.person)navigate('person-'+b.dataset.person);
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity)define(b.dataset.entity,b);

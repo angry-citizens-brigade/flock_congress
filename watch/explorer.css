@@ -83,7 +83,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .chart>.lane-headings{height:var(--dated-height)}
 .chart-jumps{display:flex;flex-wrap:wrap;gap:.55rem}
 .chart-jumps>button{background:var(--deep);color:white;border:0;border-radius:.36rem;padding:.5rem .72rem;font-weight:700}
-.approval-flow{left:0;width:100%;height:700px;background:#f3f5ec;border-top:2px solid #bbc7b6}
+.approval-flow{left:0;width:100%;height:1120px;background:#f3f5ec;border-top:2px solid #bbc7b6}
 .flow-heading{position:sticky;left:0;width:min(590px,80vw);padding:1rem 1.1rem}
 .flow-heading p{color:var(--muted);font-size:.83rem;margin-top:.35rem}
 .approval-wires{position:absolute;left:0;top:0;pointer-events:none}
@@ -108,3 +108,18 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-path-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .chart>.action-badge:hover,.chart>.action-badge[aria-pressed=true]{background:#f0dea5;border-color:#977939}
+
+.process-status,.process-context{background:#eef4ea;border:1px solid #c7d4c2;border-radius:5px;padding:.5rem .7rem;margin:0 0 .65rem}
+.process-context .plain{margin-right:.65rem}
+.node-label>.process-caption{color:#28604e;font-weight:750}
+
+.decision-wire.influence{stroke:#6d4f8a;stroke-dasharray:3 4}
+.arrow-influence{fill:#6d4f8a}
+.flow-step.influence,.flow-link.influence{background:#f3edf9;border-color:#b7a2c9;color:#4d3864}
+
+.process-accordion{margin:0 0 .9rem;padding:.8rem 1.15rem 1rem;background:#f7faf2;border:1px solid #c7d4c2;border-radius:.7rem}
+.process-accordion>summary{color:var(--deep);font:600 clamp(1.35rem,3vw,2rem)/1.25 Georgia,serif;cursor:pointer}
+.process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
+.flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-color:#899c85 #eaece3}
+.flow-scroll .approval-flow{position:relative;border-top:0}
+@media(max-width:620px){.process-accordion{padding:.7rem}.flow-scroll{max-height:57vh}}

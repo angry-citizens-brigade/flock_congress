@@ -171,7 +171,12 @@
       ],
       "authorEntity": "ssci",
       "means": "The Senate Intelligence Committee formally reported [[s4615|S. 4615]] and it was placed on the Senate calendar. It did not pass the full Senate at this step.",
-      "chartAttribution": "Line authorship unknown"
+      "chartAttribution": "Line authorship unknown",
+      "processLink": {
+        "nodes": [],
+        "caption": "Separate bill",
+        "explanation": "This Senate intelligence bill is a separate track. Related wording does not make it part of this defense bill’s approval flow."
+      }
     },
     {
       "id": "senate-bill",
@@ -194,7 +199,14 @@
       ],
       "authorEntity": "sasc",
       "means": "The Senate Armed Services Committee formally reported [[s4784|S. 4784]] to the Senate. It did not pass the full Senate at this step.",
-      "chartAttribution": "Line authorship unknown"
+      "chartAttribution": "Line authorship unknown",
+      "processLink": {
+        "nodes": [
+          "senate"
+        ],
+        "caption": "3 · earlier Senate draft",
+        "explanation": "This is one chamber’s earlier draft. The House and Senate can develop their versions in parallel; this draft alone does not show that they reached an agreement."
+      }
     },
     {
       "id": "house-draft",
@@ -215,7 +227,14 @@
       ],
       "authorEntity": "hasc",
       "means": "The House Armed Services Committee reported [[hr8800|H.R. 8800]] with an amendment and sent it forward for floor consideration.",
-      "chartAttribution": "Line authorship unknown"
+      "chartAttribution": "Line authorship unknown",
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "2 · earlier House draft",
+        "explanation": "This is one chamber’s earlier draft. The House and Senate can develop their versions in parallel; this draft alone does not show that they reached an agreement."
+      }
     },
     {
       "id": "luna-edits",
@@ -253,7 +272,14 @@
           ]
         }
       ],
-      "chartAttribution": "Luna (R–FL) sponsored · drafting unknown"
+      "chartAttribution": "Luna (R–FL) sponsored · drafting unknown",
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "2 · earlier House amendments",
+        "explanation": "The House included these amendments in its earlier version. Step 1 shows what survives in the proposed final bill."
+      }
     },
     {
       "id": "house-passed",
@@ -280,7 +306,14 @@
       ],
       "authorEntity": "house",
       "means": "The full House approved the whole bill by recorded roll call 278, 216–212. The record lists how every participating representative voted. There was no separate final vote on [[sec219|§219]].",
-      "chartAttribution": "Line authorship unknown"
+      "chartAttribution": "Line authorship unknown",
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "2 · passed an earlier version",
+        "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
+      }
     },
     {
       "id": "removal-letter",
@@ -344,7 +377,14 @@
           ]
         }
       ],
-      "chartAttribution": "Drafting unknown"
+      "chartAttribution": "Drafting unknown",
+      "processLink": {
+        "nodes": [
+          "revise"
+        ],
+        "caption": "4 · request to change wording",
+        "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
+      }
     },
     {
       "id": "review-window",
@@ -494,7 +534,7 @@
     {
       "id": "next-text",
       "status": "Forecast only • no official date",
-      "title": "Negotiators release the wording they agreed on",
+      "title": "House and Senate negotiators release agreed wording",
       "actor": "House and Senate negotiators",
       "authorship": "Unknown until there’s a public record",
       "terms": [
@@ -503,8 +543,8 @@
         "sec1217",
         "sec618"
       ],
-      "fact": "We estimate Dec. 5–9 for the public release of the [[compromise|wording House and Senate negotiators agreed on]]. [[thune]] said the wording would need to be ready over the weekend to pass a combined bill before Dec. 11. In the past four years, negotiators released the agreed defense-bill wording on Dec. 6 or 7.",
-      "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. Negotiators may agree on wording before votes begin; that does not lock it down as law.",
+      "fact": "We estimate Dec. 5–9 for the public release of the [[compromise|wording House and Senate negotiators agreed on]]. [[thune]] said the wording would need to be ready over the weekend to pass a combined bill before Dec. 11. In the past four years, House and Senate negotiators released the agreed defense-bill wording on Dec. 6 or 7.",
+      "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. House representatives and senators may agree on wording before votes begin; that does not lock it down as law.",
       "sources": [
         [
           "Check the bill hub",
@@ -526,9 +566,16 @@
         "caption": "Dec. 5–9",
         "recheck": "Start watching on Dec. 5. If no text appears by Dec. 9, widen the release window and stop treating a combined bill by Dec. 11 as the leading path."
       },
-      "forecastLabel": "Negotiators release the wording they agreed on",
+      "forecastLabel": "House and Senate negotiators release agreed wording",
       "authorEntity": "negotiators",
-      "means": "Look for the full bill wording released by the negotiators, not just a statement that leaders reached a deal."
+      "means": "Look for the full bill wording released by House and Senate negotiators, not just a statement that leaders reached a deal.",
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "1 · next to watch",
+        "explanation": "We are waiting for the wording House and Senate negotiators agree to put forward."
+      }
     },
     {
       "id": "next-house",
@@ -572,7 +619,14 @@
       },
       "forecastLabel": "House vote to pass the bill",
       "authorEntity": "house",
-      "means": "Look for the official House schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it."
+      "means": "Look for the official House schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it.",
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "2 · House vote forecast",
+        "explanation": "This is the rough forecast for a House vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
+      }
     },
     {
       "id": "next-senate",
@@ -612,7 +666,14 @@
       },
       "forecastLabel": "Senate vote to pass the bill",
       "authorEntity": "senate",
-      "means": "Look for the official Senate schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it."
+      "means": "Look for the official Senate schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it.",
+      "processLink": {
+        "nodes": [
+          "senate"
+        ],
+        "caption": "3 · Senate vote forecast",
+        "explanation": "This is the rough forecast for a Senate vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
+      }
     },
     {
       "id": "next-both",
@@ -1026,7 +1087,7 @@
         "anchor": "house-passed",
         "details": "read-technology",
         "label": "Check what changed in the U.S.–Israel military technology rules",
-        "summary": "Once the draft is public, compare it with [[sec219|House §219]] and [[sec1217|Senate §1217]]. Check what military technology work the U.S. and Israel could do together, who would run it, and what Congress would be told."
+        "summary": "You can read these older drafts now. Once the new wording is public, compare it with [[sec219|House §219]] and [[sec1217|Senate §1217]]. Check what military technology work the U.S. and Israel could do together, who would run it, and what Congress would be told."
       },
       {
         "step": 2,
@@ -1034,7 +1095,7 @@
         "anchor": "intel-bill",
         "details": "read-intel",
         "label": "Check what changed in the U.S.–Israel intelligence-sharing rules",
-        "summary": "Once the draft is public, check [[sec618|proposed §618 in the defense bill]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
+        "summary": "Read the earlier wording now. When the new draft is public, compare it with [[sec618|proposed §618 in the defense bill]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
       }
     ]
   },
@@ -1056,5 +1117,479 @@
         1111
       ]
     }
+  },
+  "process": {
+    "nodes": [
+      {
+        "id": "draft",
+        "code": 1,
+        "left": 235,
+        "top": 385,
+        "event": "next-text",
+        "title": "Bill text to consider",
+        "body": "House and Senate negotiators may publish common wording; either chamber can also start with its own version.",
+        "tone": ""
+      },
+      {
+        "id": "house",
+        "code": 2,
+        "left": 710,
+        "top": 220,
+        "event": "next-house",
+        "title": "House of Representatives",
+        "body": "House representatives draft, debate and vote on their own schedule.",
+        "tone": "decision"
+      },
+      {
+        "id": "senate",
+        "code": 3,
+        "left": 710,
+        "top": 550,
+        "event": "next-senate",
+        "title": "Senate",
+        "body": "Senators draft, debate and vote on their own schedule. They can send wording to the House.",
+        "tone": "decision"
+      },
+      {
+        "id": "revise",
+        "code": 4,
+        "left": 710,
+        "top": 385,
+        "event": "next-both",
+        "title": "House and Senate exchange wording",
+        "body": "They send changes back and forth until the House and Senate agree to the same wording.",
+        "tone": "revision"
+      },
+      {
+        "id": "match",
+        "code": 5,
+        "left": 1270,
+        "top": 385,
+        "event": "next-both",
+        "title": "Both approve the same bill and wording",
+        "body": "Only then does Congress send the bill to the president.",
+        "tone": "decision"
+      },
+      {
+        "id": "house-stop",
+        "code": 6,
+        "left": 1120,
+        "top": 80,
+        "event": "next-both",
+        "title": "House bill stalls",
+        "body": "If the House rejects it or doesn’t hold a final vote, the bill cannot advance.",
+        "tone": "stall"
+      },
+      {
+        "id": "senate-stop",
+        "code": 7,
+        "left": 1120,
+        "top": 697,
+        "event": "next-both",
+        "title": "Senate bill stalls",
+        "body": "If the Senate rejects it or doesn’t hold a final vote, the bill cannot advance.",
+        "tone": "stall"
+      },
+      {
+        "id": "president",
+        "code": 8,
+        "left": 1670,
+        "top": 385,
+        "event": "next-president",
+        "title": "President of the United States",
+        "body": "Receives the version both chambers approved.",
+        "tone": "decision"
+      },
+      {
+        "id": "signed",
+        "code": 9,
+        "left": 2050,
+        "top": 210,
+        "event": "next-president",
+        "title": "Becomes law",
+        "body": "The president signs the bill.",
+        "tone": "outcome"
+      },
+      {
+        "id": "veto-first",
+        "code": 10,
+        "left": 2050,
+        "top": 385,
+        "event": "next-president",
+        "title": "Originating chamber",
+        "body": "Votes first. At least two-thirds of members voting must vote to override the president’s veto.",
+        "tone": "decision"
+      },
+      {
+        "id": "veto-second",
+        "code": 11,
+        "left": 2430,
+        "top": 385,
+        "event": "next-president",
+        "title": "Other chamber",
+        "body": "If the first chamber overrides the veto, this chamber votes next. Two-thirds must vote to override for the bill to become law.",
+        "tone": "decision"
+      },
+      {
+        "id": "override",
+        "code": 12,
+        "left": 2810,
+        "top": 315,
+        "event": "next-president",
+        "title": "Becomes law",
+        "body": "Both chambers voted to override. No new signature needed.",
+        "tone": "outcome"
+      },
+      {
+        "id": "veto-holds",
+        "code": 13,
+        "left": 2810,
+        "top": 545,
+        "event": "next-president",
+        "title": "Veto stands",
+        "body": "The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.",
+        "tone": "stall"
+      },
+      {
+        "id": "no-action",
+        "code": 14,
+        "left": 2050,
+        "top": 630,
+        "event": "next-president",
+        "title": "No signature or veto",
+        "body": "After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.",
+        "tone": "outcome"
+      },
+      {
+        "id": "outside",
+        "code": 15,
+        "left": 235,
+        "top": 970,
+        "event": "next-text",
+        "title": "Lobbyists and outside groups",
+        "body": "Lobbyists, companies, unions and advocates can urge changes. They do not vote on the bill.",
+        "tone": "influence",
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ],
+        "context": "These are places to look for influence, not evidence that any group shaped this bill. Filings are quarterly and are not a meeting-by-meeting record."
+      },
+      {
+        "id": "outside-draft",
+        "code": 16,
+        "left": 770,
+        "top": 970,
+        "event": "next-text",
+        "title": "While drafts can change",
+        "body": "Watch for suggested wording before committees finalize their versions or negotiators publish a deal.",
+        "tone": "influence",
+        "related": [
+          "house",
+          "senate",
+          "revise"
+        ],
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ]
+      },
+      {
+        "id": "outside-vote",
+        "code": 17,
+        "left": 1300,
+        "top": 970,
+        "event": "next-text",
+        "title": "Before floor votes",
+        "body": "Watch for groups urging lawmakers to support, oppose or offer changes to the bill.",
+        "tone": "influence",
+        "related": [
+          "house",
+          "senate"
+        ],
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ]
+      },
+      {
+        "id": "outside-revise",
+        "code": 18,
+        "left": 1830,
+        "top": 970,
+        "event": "next-text",
+        "title": "When chambers reconcile",
+        "body": "Watch what groups ask House and Senate negotiators to keep, rewrite or drop.",
+        "tone": "influence",
+        "related": [
+          "revise",
+          "match"
+        ],
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "code": "1.1",
+        "from_": "draft",
+        "to": "house",
+        "path": "M490 435 H590 V270 H703",
+        "label": "House considers text",
+        "left": 590,
+        "top": 184,
+        "tone": "forward"
+      },
+      {
+        "code": "1.2",
+        "from_": "draft",
+        "to": "senate",
+        "path": "M590 435 V600 H703",
+        "label": "Senate considers text",
+        "left": 428,
+        "top": 555,
+        "tone": "forward"
+      },
+      {
+        "code": "2.1",
+        "from_": "house",
+        "to": "match",
+        "path": "M965 270 H1138 V416 H1263",
+        "label": "House passes this text",
+        "left": 973,
+        "top": 235,
+        "tone": "forward"
+      },
+      {
+        "code": "2.2",
+        "from_": "house",
+        "to": "revise",
+        "path": "M775 320 V378",
+        "label": "House sends wording",
+        "left": 641,
+        "top": 339,
+        "tone": "loop"
+      },
+      {
+        "code": "2.3",
+        "from_": "house",
+        "to": "house-stop",
+        "path": "M965 246 H1040 V130 H1113",
+        "label": "Rejects it or no final vote",
+        "left": 952,
+        "top": 52,
+        "tone": "stall"
+      },
+      {
+        "code": "3.1",
+        "from_": "senate",
+        "to": "match",
+        "path": "M965 600 H1191 V453 H1263",
+        "label": "Senate passes this text",
+        "left": 981,
+        "top": 566,
+        "tone": "forward"
+      },
+      {
+        "code": "3.2",
+        "from_": "senate",
+        "to": "revise",
+        "path": "M889 550 V492",
+        "label": "Senate sends wording",
+        "left": 897,
+        "top": 519,
+        "tone": "loop"
+      },
+      {
+        "code": "3.3",
+        "from_": "senate",
+        "to": "senate-stop",
+        "path": "M965 624 H1040 V747 H1113",
+        "label": "Rejects it or no final vote",
+        "left": 945,
+        "top": 669,
+        "tone": "stall"
+      },
+      {
+        "code": "4.1",
+        "from_": "revise",
+        "to": "house",
+        "path": "M889 385 V327",
+        "label": "To House",
+        "left": 897,
+        "top": 343,
+        "tone": "loop"
+      },
+      {
+        "code": "4.2",
+        "from_": "revise",
+        "to": "senate",
+        "path": "M775 485 V543",
+        "label": "To Senate",
+        "left": 700,
+        "top": 492,
+        "tone": "loop"
+      },
+      {
+        "code": "5.1",
+        "from_": "match",
+        "to": "president",
+        "path": "M1525 435 H1663",
+        "label": "Sends approved bill",
+        "left": 1535,
+        "top": 355,
+        "tone": "forward"
+      },
+      {
+        "code": "8.1",
+        "from_": "president",
+        "to": "signed",
+        "path": "M1925 421 H1965 V260 H2043",
+        "label": "Signs",
+        "left": 1974,
+        "top": 196,
+        "tone": "forward"
+      },
+      {
+        "code": "8.2",
+        "from_": "president",
+        "to": "veto-first",
+        "path": "M1925 435 H2043",
+        "label": "Regular veto",
+        "left": 1937,
+        "top": 351,
+        "tone": "forward"
+      },
+      {
+        "code": "8.3",
+        "from_": "president",
+        "to": "no-action",
+        "path": "M1925 448 H1965 V680 H2043",
+        "label": "No action",
+        "left": 1971,
+        "top": 600,
+        "tone": "forward"
+      },
+      {
+        "code": "10.1",
+        "from_": "veto-first",
+        "to": "veto-second",
+        "path": "M2305 423 H2423",
+        "label": "Overrides veto",
+        "left": 2310,
+        "top": 351,
+        "tone": "forward"
+      },
+      {
+        "code": "10.2",
+        "from_": "veto-first",
+        "to": "veto-holds",
+        "path": "M2305 452 H2355 V595 H2803",
+        "label": "Veto not overridden",
+        "left": 2390,
+        "top": 563,
+        "tone": "stall"
+      },
+      {
+        "code": "11.1",
+        "from_": "veto-second",
+        "to": "override",
+        "path": "M2685 423 H2745 V365 H2803",
+        "label": "Overrides veto",
+        "left": 2683,
+        "top": 284,
+        "tone": "forward"
+      },
+      {
+        "code": "11.2",
+        "from_": "veto-second",
+        "to": "veto-holds",
+        "path": "M2685 450 H2745 V587",
+        "label": "Veto not overridden",
+        "left": 2670,
+        "top": 511,
+        "tone": "stall"
+      },
+      {
+        "code": "13.1",
+        "from_": "veto-holds",
+        "to": "draft",
+        "path": "M2937 645 V830 H362 V492",
+        "label": "Optional: introduce a new bill and start over",
+        "left": 970,
+        "top": 798,
+        "tone": "loop"
+      },
+      {
+        "code": "15.1",
+        "from_": "outside",
+        "to": "outside-draft",
+        "path": "M490 1044 H638 V1020 H763",
+        "label": "Suggest wording",
+        "left": 645,
+        "top": 938,
+        "tone": "influence"
+      },
+      {
+        "code": "15.2",
+        "from_": "outside",
+        "to": "outside-vote",
+        "path": "M490 1020 H547 V927 H1427 V963",
+        "label": "Urge a vote",
+        "left": 1040,
+        "top": 896,
+        "tone": "influence"
+      },
+      {
+        "code": "15.3",
+        "from_": "outside",
+        "to": "outside-revise",
+        "path": "M490 1000 H520 V895 H1957 V963",
+        "label": "Press for changes",
+        "left": 1655,
+        "top": 864,
+        "tone": "influence"
+      }
+    ],
+    "current": "draft",
+    "position": "Waiting for step 1: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "junctions": [
+      {
+        "x": 590,
+        "y": 435,
+        "color": "#537766"
+      },
+      {
+        "x": 2745,
+        "y": 595,
+        "color": "#875653"
+      }
+    ]
   }
 }
