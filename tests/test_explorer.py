@@ -134,6 +134,8 @@ class ExplorerTests(unittest.TestCase):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
+        main = ("draft", "house", "senate", "house-pass-version", "revise", "agreed-text", "match", "president")
+        self.assertEqual([nodes[id_]["code"] for id_ in main], list(range(1, len(main)+1)))
         self.assertEqual(nodes["intel-track"]["title"], "Separate bill")
         for node in nodes.values():
             self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
@@ -146,6 +148,10 @@ class ExplorerTests(unittest.TestCase):
         links = {e["id"]: e["processLink"] for e in self.data["events"] + self.data["next"] if e.get("processLink")}
         for ref in links.values():
             self.assertLessEqual(set(ref["nodes"]), set(nodes))
+            if len(ref["nodes"]) == 1 and " · " in ref["caption"]:
+                prefix = ref["caption"].split(" · ", 1)[0]
+                if prefix.isdigit():
+                    self.assertEqual(nodes[ref["nodes"][0]]["code"], int(prefix))
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "agreed-text")

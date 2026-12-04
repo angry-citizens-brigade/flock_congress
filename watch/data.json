@@ -313,7 +313,7 @@
         "nodes": [
           "house-pass-version"
         ],
-        "caption": "17 · passed an earlier version",
+        "caption": "4 · passed an earlier version",
         "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
       }
     },
@@ -384,7 +384,7 @@
         "nodes": [
           "revise"
         ],
-        "caption": "4 · written request, not a vote",
+        "caption": "5 · written request, not a vote",
         "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
       }
     },
@@ -575,7 +575,7 @@
         "nodes": [
           "agreed-text"
         ],
-        "caption": "18 · after negotiations",
+        "caption": "6 · after negotiations",
         "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
       }
     },
@@ -1274,8 +1274,18 @@
         "tone": "decision"
       },
       {
-        "id": "revise",
+        "id": "house-pass-version",
         "code": 4,
+        "left": 1220,
+        "top": 198,
+        "event": "house-passed",
+        "title": "House passes a version",
+        "body": "The House approves this version. The Senate still has to approve the same wording before the bill can go to the president.",
+        "tone": "decision"
+      },
+      {
+        "id": "revise",
+        "code": 5,
         "left": 710,
         "top": 385,
         "event": "next-both",
@@ -1284,34 +1294,18 @@
         "tone": "revision"
       },
       {
-        "id": "outside",
-        "code": 5,
-        "left": 1100,
-        "top": 572,
+        "id": "agreed-text",
+        "code": 6,
+        "left": 1120,
+        "top": 385,
         "event": "next-text",
-        "title": "Lobbyists and outside groups",
-        "body": "Can suggest wording or urge a vote. Only lawmakers can change or pass the bill.",
-        "tone": "influence",
-        "sources": [
-          [
-            "Search public lobbying reports",
-            "https://lda.gov/filings/public/filing/search/"
-          ],
-          [
-            "House guide: quarterly lobbying disclosures",
-            "https://lobbyingdisclosure.house.gov/report.html"
-          ]
-        ],
-        "context": "During drafting, outside groups can suggest language to either chamber. Before floor votes, they can urge support or opposition. When the House and Senate reconcile wording, they can ask to keep, remove, or rewrite provisions. These arrows show opportunities, not proof of influence on this bill. Lobbying filings are quarterly, not a meeting-by-meeting record.",
-        "related": [
-          "house",
-          "senate",
-          "revise"
-        ]
+        "title": "House and Senate negotiators release agreed text",
+        "body": "This makes the negotiated text public. The House and Senate still have to vote on it.",
+        "tone": "revision"
       },
       {
         "id": "match",
-        "code": 6,
+        "code": 7,
         "left": 1585,
         "top": 385,
         "event": "next-both",
@@ -1320,28 +1314,8 @@
         "tone": "decision"
       },
       {
-        "id": "house-stop",
-        "code": 7,
-        "left": 1120,
-        "top": 80,
-        "event": "next-both",
-        "title": "This version stalls in the House",
-        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
-      },
-      {
-        "id": "senate-stop",
-        "code": 8,
-        "left": 1120,
-        "top": 809,
-        "event": "next-both",
-        "title": "This version stalls in the Senate",
-        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
-      },
-      {
         "id": "president",
-        "code": 9,
+        "code": 8,
         "left": 1985,
         "top": 385,
         "event": "next-president",
@@ -1351,12 +1325,22 @@
       },
       {
         "id": "signed",
-        "code": 10,
+        "code": 9,
         "left": 2365,
         "top": 210,
         "event": "next-president",
         "title": "Becomes law",
         "body": "The president signs the bill.",
+        "tone": "outcome"
+      },
+      {
+        "id": "no-action",
+        "code": 10,
+        "left": 2365,
+        "top": 630,
+        "event": "next-president",
+        "title": "No signature or veto",
+        "body": "After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.",
         "tone": "outcome"
       },
       {
@@ -1400,18 +1384,28 @@
         "tone": "stall"
       },
       {
-        "id": "no-action",
+        "id": "house-stop",
         "code": 15,
-        "left": 2365,
-        "top": 630,
-        "event": "next-president",
-        "title": "No signature or veto",
-        "body": "After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.",
-        "tone": "outcome"
+        "left": 1120,
+        "top": 80,
+        "event": "next-both",
+        "title": "This version stalls in the House",
+        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
+        "tone": "stall"
+      },
+      {
+        "id": "senate-stop",
+        "code": 16,
+        "left": 1120,
+        "top": 809,
+        "event": "next-both",
+        "title": "This version stalls in the Senate",
+        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
+        "tone": "stall"
       },
       {
         "id": "intel-track",
-        "code": 16,
+        "code": 17,
         "left": 85,
         "top": 665,
         "event": "intel-bill",
@@ -1420,24 +1414,30 @@
         "tone": "separate"
       },
       {
-        "id": "house-pass-version",
-        "code": 17,
-        "left": 1220,
-        "top": 198,
-        "event": "house-passed",
-        "title": "House passes a version",
-        "body": "The House approves this version. The Senate still has to approve the same wording before the bill can go to the president.",
-        "tone": "decision"
-      },
-      {
-        "id": "agreed-text",
+        "id": "outside",
         "code": 18,
-        "left": 1120,
-        "top": 385,
+        "left": 1100,
+        "top": 572,
         "event": "next-text",
-        "title": "House and Senate negotiators release agreed text",
-        "body": "This makes the negotiated text public. The House and Senate still have to vote on it.",
-        "tone": "revision"
+        "title": "Lobbyists and outside groups",
+        "body": "Can suggest wording or urge a vote. Only lawmakers can change or pass the bill.",
+        "tone": "influence",
+        "sources": [
+          [
+            "Search public lobbying reports",
+            "https://lda.gov/filings/public/filing/search/"
+          ],
+          [
+            "House guide: quarterly lobbying disclosures",
+            "https://lobbyingdisclosure.house.gov/report.html"
+          ]
+        ],
+        "context": "During drafting, outside groups can suggest language to either chamber. Before floor votes, they can urge support or opposition. When the House and Senate reconcile wording, they can ask to keep, remove, or rewrite provisions. These arrows show opportunities, not proof of influence on this bill. Lobbying filings are quarterly, not a meeting-by-meeting record.",
+        "related": [
+          "house",
+          "senate",
+          "revise"
+        ]
       }
     ],
     "edges": [
@@ -1533,6 +1533,16 @@
       },
       {
         "code": "4.1",
+        "from_": "house-pass-version",
+        "to": "match",
+        "path": "M1475 248 H1530 V416 H1578",
+        "label": "If Senate passes the same wording",
+        "left": 1543,
+        "top": 307,
+        "tone": "forward"
+      },
+      {
+        "code": "5.1",
         "from_": "revise",
         "to": "house",
         "path": "M889 385 V282",
@@ -1542,7 +1552,7 @@
         "tone": "loop"
       },
       {
-        "code": "4.2",
+        "code": "5.2",
         "from_": "revise",
         "to": "senate",
         "path": "M775 485 V700",
@@ -1552,7 +1562,7 @@
         "tone": "loop"
       },
       {
-        "code": "4.3",
+        "code": "5.3",
         "from_": "revise",
         "to": "agreed-text",
         "path": "M965 415 H1113",
@@ -1562,37 +1572,17 @@
         "tone": "loop"
       },
       {
-        "code": "5.1",
-        "from_": "outside",
-        "to": "house",
-        "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
-        "label": "Suggest edits or urge a vote",
-        "left": 1020,
-        "top": 273,
-        "tone": "influence"
-      },
-      {
-        "code": "5.2",
-        "from_": "outside",
-        "to": "senate",
-        "path": "M1100 648 H1003 V735 H972",
-        "label": "Suggest edits or urge a vote",
-        "left": 1104,
-        "top": 684,
-        "tone": "influence"
-      },
-      {
-        "code": "5.3",
-        "from_": "outside",
-        "to": "revise",
-        "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",
-        "label": "Urge edits",
-        "left": 975,
-        "top": 441,
-        "tone": "influence"
-      },
-      {
         "code": "6.1",
+        "from_": "agreed-text",
+        "to": "match",
+        "path": "M1375 435 H1578",
+        "label": "Both chambers pass it",
+        "left": 1392,
+        "top": 407,
+        "tone": "forward"
+      },
+      {
+        "code": "7.1",
         "from_": "match",
         "to": "president",
         "path": "M1840 435 H1978",
@@ -1602,7 +1592,7 @@
         "tone": "forward"
       },
       {
-        "code": "9.1",
+        "code": "8.1",
         "from_": "president",
         "to": "signed",
         "path": "M2240 421 H2280 V260 H2358",
@@ -1612,7 +1602,7 @@
         "tone": "forward"
       },
       {
-        "code": "9.2",
+        "code": "8.2",
         "from_": "president",
         "to": "veto-first",
         "path": "M2240 435 H2358",
@@ -1622,7 +1612,7 @@
         "tone": "forward"
       },
       {
-        "code": "9.3",
+        "code": "8.3",
         "from_": "president",
         "to": "no-action",
         "path": "M2240 448 H2280 V680 H2358",
@@ -1682,28 +1672,38 @@
         "tone": "loop"
       },
       {
-        "code": "17.1",
-        "from_": "house-pass-version",
-        "to": "match",
-        "path": "M1475 248 H1530 V416 H1578",
-        "label": "If Senate passes the same wording",
-        "left": 1543,
-        "top": 307,
-        "tone": "forward"
+        "code": "18.1",
+        "from_": "outside",
+        "to": "house",
+        "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
+        "label": "Suggest edits or urge a vote",
+        "left": 1020,
+        "top": 273,
+        "tone": "influence"
       },
       {
-        "code": "18.1",
-        "from_": "agreed-text",
-        "to": "match",
-        "path": "M1375 435 H1578",
-        "label": "Both chambers pass it",
-        "left": 1392,
-        "top": 407,
-        "tone": "forward"
+        "code": "18.2",
+        "from_": "outside",
+        "to": "senate",
+        "path": "M1100 648 H1003 V735 H972",
+        "label": "Suggest edits or urge a vote",
+        "left": 1104,
+        "top": 684,
+        "tone": "influence"
+      },
+      {
+        "code": "18.3",
+        "from_": "outside",
+        "to": "revise",
+        "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",
+        "label": "Urge edits",
+        "left": 975,
+        "top": 441,
+        "tone": "influence"
       }
     ],
     "current": "agreed-text",
-    "position": "Waiting for step 18: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "position": "Waiting for step 6: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
     "junctions": [
       {
         "x": 590,
