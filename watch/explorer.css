@@ -228,7 +228,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-hierarchy-pane h3{margin:.6rem .7rem;color:var(--deep)}
 .board-hierarchy-pane p,.board-hierarchy-pane>a{margin:.55rem .7rem}
 .board-hierarchy-pane>a{display:inline-block}
-.hierarchy-example{margin:.7rem;border:1px solid var(--line);border-radius:.35rem;background:#f7faf2}
+.hierarchy-example{margin-block:.7rem}
+.hierarchy-notes{margin:.4rem .7rem .7rem;padding-inline-start:1.4rem}
+.hierarchy-notes li+li{margin-top:.2rem}
 .hierarchy-example .hierarchy-path{line-height:1.55;overflow-wrap:anywhere}
 .hierarchy-tree,.hierarchy-tree ul{list-style:none;margin:0;padding:0}
 .hierarchy-tree{margin:.6rem .65rem;--tree-step:clamp(8px,2.4vw,14px)}

@@ -266,7 +266,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="board-fit"', strip)
             self.assertLess(replay_module.index('id="bill-hierarchy"'), replay_module.index('id="board-piece-key"'))
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
-            self.assertEqual(legend.count('<li>'), 15)
+            tree = legend.split('class="hierarchy-tree"', 1)[1].split('class="hierarchy-example"', 1)[0]
+            self.assertEqual(tree.count('<li>'), 15)
             self.assertIn('class="hierarchy-tree"', legend)
             self.assertIn('<summary aria-label="How to read a bill"', legend)
             self.assertIn('class="board-hierarchy-pane"', legend)
@@ -282,9 +283,11 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn("draft:'Published draft',letter:'Signed letter',amendment:'Amendment',vote:'Recorded vote'", js)
             for icon in ("letter", "amendment", "vote", "draft"):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
-            self.assertEqual(legend.count('<ul>'), 14)
-            self.assertIn('→ §219 → (a) → (1) → (A) → (i) → (I)', legend)
-            self.assertIn('Congress often uses shorthand:', legend)
+            self.assertEqual(tree.count('<ul>'), 14)
+            self.assertNotIn('See all the levels:', legend)
+            self.assertIn('<p>Note:</p>', legend)
+            self.assertIn('<li>Not every bill uses every level.</li>', legend)
+            self.assertIn('<li>Congress often uses shorthand:', legend)
             self.assertIn('Example: jump to §219(a)(1) in the official House text', legend)
             self.assertRegex(legend, r'<a href="https://www\.govinfo\.gov/[^"]+#:~:text=[^"]+" target="_blank" rel="noopener noreferrer">')
             self.assertNotIn('<a href="explorer.html" target="_blank"', (dist / "luna.html").read_text())
