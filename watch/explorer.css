@@ -83,13 +83,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .chart>.lane-headings{height:var(--dated-height)}
 .chart-jumps{display:flex;flex-wrap:wrap;gap:.55rem}
 .chart-jumps>button{background:var(--deep);color:white;border:0;border-radius:.36rem;padding:.5rem .72rem;font-weight:700}
-.approval-flow{left:0;width:100%;height:460px;background:#f3f5ec;border-top:2px solid #bbc7b6}
+.approval-flow{left:0;width:100%;height:610px;background:#f3f5ec;border-top:2px solid #bbc7b6}
 .flow-heading{position:sticky;left:0;width:min(590px,80vw);padding:1rem 1.1rem}
 .flow-heading p{color:var(--muted);font-size:.83rem;margin-top:.35rem}
 .approval-wires{position:absolute;left:0;top:0;pointer-events:none}
 .approval-wires .edge{stroke-width:2}
 .flow-step,.flow-link{position:absolute;border:1px solid #cfd5c8;border-radius:6px;background:var(--surface);color:var(--ink);text-align:left}
-.flow-step{width:300px;height:100px;padding:.65rem .8rem;display:flex;flex-direction:column;justify-content:center;gap:.28rem;line-height:1.25}
+.flow-step{width:255px;height:100px;padding:.65rem .8rem;display:flex;flex-direction:column;justify-content:center;gap:.28rem;line-height:1.25}
 .flow-step span{color:var(--muted);font-size:.86rem}
 .flow-step[aria-pressed=true]{border-color:#4d7667;background:#e4efe6}
 .flow-link{padding:2px 6px;color:#654821;font-size:.69rem;font-weight:750;white-space:nowrap}
@@ -97,3 +97,14 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .node-label>.action-badge{position:absolute;display:block;right:7px;top:0;transform:translateY(-84%);white-space:nowrap;padding:1px 6px;border:1px solid #d8c9a6;border-radius:4px 4px 2px 2px;background:#f9efd7;color:#5e451a;font-size:.65rem;font-weight:750;line-height:1.25;box-shadow:0 1px 2px #5e451a1a}
 .action-details{margin:.7rem 0 1rem;padding:.45rem .65rem .6rem;border:1px solid #d8c9a6;border-radius:5px;background:#fbf5e7}
 .action-details h3{margin-top:0}
+
+.decision-wire{fill:none;stroke:#537766;stroke-width:1.8px;stroke-linejoin:round}
+.decision-wire.loop{stroke:#8a5d22;stroke-dasharray:6 4}
+.decision-wire.stall{stroke:#875653;stroke-dasharray:3 4}
+.flow-step.decision{background:#edf5ed;border-color:#729281}
+.flow-step.decision strong::before{content:"◇ ";color:#306252}
+.flow-step.revision,.flow-link.loop{background:#fcf1db;border-color:#c3a36b}
+.flow-step.stall,.flow-link.stall{background:#f9eeea;border-color:#ccada6}
+.flow-step.outcome{background:#f0f5e9}
+
+.flow-path-text{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

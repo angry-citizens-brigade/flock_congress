@@ -6,7 +6,7 @@
   const chart=document.getElementById('chart'), inspector=document.getElementById('inspector');
   const scroll=document.getElementById('scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const x0=205,x1=2165,chartWidth=x1+95,dateEndY=999,endY=1459;
+  const x0=205,x1=2165,chartWidth=x1+235,dateEndY=999,endY=1609;
   const day=s=>Date.parse(s+'T00:00:00Z')/86400000, start=day('2026-05-01'),end=day('2027-01-01');
   const x=s=>x0+(day(s)-start)*(x1-x0)/(end-start);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
@@ -157,50 +157,62 @@
     const dx=p.x-(rect.left+rect.right)/2,dy=p.y-(rect.top+rect.bottom)/2;
     if(Math.hypot(dx,dy)>12) svg.append(svgEl('path',{d:'M'+p.x+' '+p.y+' L'+((rect.left+rect.right)/2)+' '+((rect.top+rect.bottom)/2),class:'edge-leader'}));
   }
-  // The forecast bars above retain their calendar positions. This band shows order, not dates.
+  // Calendar positions above are dated; this band is a map of possible decisions.
   const flow=placed(el('section',null,'approval-flow'),0,dateEndY);
   flow.setAttribute('aria-labelledby','approval-title');
   const flowHeader=el('div',null,'flow-heading');
   const flowTitle=el('h2','How the bill could become law');flowTitle.id='approval-title';
-  flowHeader.append(flowTitle,el('p','Either chamber can vote first. This diagram shows what depends on what, not dates.'));
+  flowHeader.append(flowTitle,el('p','Start on the left. The House or the Senate can go first. Follow the arrow for what actually happens.'));
   flow.append(flowHeader);
-  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:430,'aria-hidden':'true'});flow.append(wires);
-  const drawWire=(d,arrow=false)=>{
-    const attrs={d,class:'edge watch'};
-    if(arrow)attrs['marker-end']='url(#arr-watch)';
-    wires.append(svgEl('path',attrs));
-  };
-  drawWire('M565 235 H652 M652 142 V328');
-  drawWire('M652 142 H743',true);
-  drawWire('M652 328 H743',true);
-  drawWire('M1050 142 H1137 V328 M1050 328 H1137');
-  drawWire('M1137 235 H1218',true);
-  drawWire('M1525 235 H1693',true);
-  const flowSteps=[
-    ['next-text',265,185,'This is the draft to read before either chamber votes.'],
-    ['next-house',750,92,'The House can vote first or second.'],
-    ['next-senate',750,278,'The Senate can vote first or second.'],
-    ['next-both',1225,185,'If one chamber changes the wording, the other must approve it again.'],
-    ['next-president',1700,185,'Congress sends the bill to the president only after both chambers approve.']
+  const wires=svgEl('svg',{class:'approval-wires',width:chartWidth,height:610,'aria-hidden':'true'});flow.append(wires);
+  const flowNodes=[
+    ['draft',235,250,'next-text','Negotiators publish a draft','Read the wording before the votes.'],
+    ['first',610,250,'next-both','Does the first chamber pass the bill?','Either the House or the Senate can go first.','decision'],
+    ['other',985,250,'next-both','What does the other chamber do?','It can pass the same wording, change it, reject it, or not vote.','decision'],
+    ['president',1360,250,'next-president','What does the president do?','The bill reaches the president only after both pass identical wording.','decision'],
+    ['revise',985,88,'next-both','Send the revised wording back','The chamber that didn’t approve this version gets it next. Repeat if it makes more changes.','revision'],
+    ['first-stop',610,446,'next-both','The bill doesn’t advance','If there’s no vote, wait. If it fails, lawmakers can try again or drop it.','stall'],
+    ['other-stop',985,446,'next-both','The bill stays in Congress','Nothing goes to the president. Lawmakers can try again or drop it.','stall'],
+    ['signed',1735,105,'next-president','Becomes law','The president signs the bill.','outcome'],
+    ['veto',1735,250,'next-president','Do both chambers override the veto?','A regular veto takes a two-thirds vote in each chamber to override.','decision'],
+    ['no-action',1735,446,'next-president','No signature or veto','After 10 days, excluding Sundays, it becomes law unless Congress has adjourned in a way that prevents its return.','outcome'],
+    ['override',2110,175,'next-president','Becomes law','Both chambers voted to override the veto.','outcome'],
+    ['veto-holds',2110,325,'next-president','Does not become law','At least one chamber did not override the veto.','stall']
   ];
-  for(const [id,left,top,body] of flowSteps){
-    const e=byId.get(id),b=btn('','event',id,'flow-step');
-    b.style.left=left+'px';b.style.top=top+'px';
-    b.append(el('strong',e.title),el('span',body));flow.append(b);
+  for(const [id,left,top,event,title,body,tone=''] of flowNodes){
+    const b=btn('','event',event,'flow-step '+tone);
+    b.dataset.flowNode=id;b.id='flow-'+id;b.style.left=left+'px';b.style.top=top+'px';
+    b.append(el('strong',title),el('span',body));flow.append(b);
   }
-  const flowLinks=[
-    ['next-text','next-house',573,108,'House vote'],
-    ['next-text','next-senate',573,294,'Senate vote'],
-    ['next-house','next-both',1057,108,'House yes'],
-    ['next-senate','next-both',1057,294,'Senate yes'],
-    ['next-both','next-president',1534,202,'Sent to president']
+  const paths=[
+    ['draft','first','M490 300 H603',null],
+    ['first','other','M865 300 H978','Yes',891,269],
+    ['first','first-stop','M738 350 V439','No or no vote',746,384,'stall'],
+    ['other','revise','M1113 250 V195','Changes the wording',1121,218,'loop'],
+    ['revise','other','M985 138 H923 V292','Try the revised version',788,153,'loop'],
+    ['other','other-stop','M1113 350 V439','Rejects or no vote',1121,384,'stall'],
+    ['other','president','M1240 300 H1353','Same wording',1247,268],
+    ['president','signed','M1615 287 H1654 V155 H1728','Signs',1662,125],
+    ['president','veto','M1615 300 H1728','Vetoes',1650,274],
+    ['president','no-action','M1615 314 H1654 V496 H1728','No action',1662,466],
+    ['veto','override','M1990 289 H2032 V225 H2103','Yes',2040,196],
+    ['veto','veto-holds','M1990 314 H2032 V375 H2103','No',2040,345,'stall']
   ];
-  for(const [from,to,left,top,label] of flowLinks){
-    const id=data.edges.findIndex(([a,b])=>a===from&&b===to);
-    const b=btn(label,'association',String(id),'flow-link');b.style.left=left+'px';b.style.top=top+'px';flow.append(b);
+  for(const [from,to,d,label,left,top,kind='forward'] of paths){
+    const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':'watch')+')','data-from':from,'data-to':to});
+    wires.append(path);
+    if(label){
+      const tag=el('span',label,'flow-link '+kind);
+      tag.style.left=left+'px';tag.style.top=top+'px';flow.append(tag);
+    }
   }
+  const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
+  const flowTitles=new Map(flowNodes.map(([id,,,,title])=>[id,title]));
+  for(const [from,to,,label] of paths)pathText.append(el('li',flowTitles.get(from)+(label?' '+label+'. ':' Then: ')+flowTitles.get(to)));
+  flow.append(pathText);
+  wires.append(svgEl('circle',{cx:923,cy:300,r:3,fill:'#537766'}));
   document.getElementById('jump-flow').addEventListener('click',()=>{
-    scroll.scrollLeft=scroll.clientWidth<620?248:0;
+    scroll.scrollLeft=scroll.clientWidth<620?219:0;
     flowTitle.scrollIntoView({block:'start',inline:'nearest'});
   });
   function association(index){
