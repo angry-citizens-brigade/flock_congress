@@ -80,7 +80,7 @@ class ExplorerTests(unittest.TestCase):
                 self.assertIn(expected_node, records[version["record"]]["processLink"]["nodes"])
         self.assertEqual(["removal-letter"], replay[-1]["records"])
         self.assertNotIn("chipStatus", replay[-1])
-        self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "intel-track")
+        self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "senate")
         self.assertNotIn("node", replay[-1]["pieceMoves"]["sec219"])
         self.assertTrue(replay[-1]["pieceMoves"]["sec618"]["proposal"])
         self.assertIn("Annual reporting", replay[2]["pieceMoves"]["sec219"]["changes"])
@@ -102,7 +102,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual("letter", evidence["removal-letter"]["icon"])
         arrows = {edge["code"]: edge for edge in self.data["process"]["edges"]}
         letter_edge = arrows[evidence["removal-letter"]["edge"]]
-        self.assertEqual(("senate", "revise", "Ask for edits"),
+        self.assertEqual(("senate", "revise", "Senators’ letter: ask for edits"),
                          (letter_edge["from_"], letter_edge["to"], letter_edge["label"]))
         vote_edge = arrows[evidence["house-passed"]["edge"]]
         self.assertEqual(("house", "house-pass-version"), (vote_edge["from_"], vote_edge["to"]))
@@ -162,11 +162,14 @@ class ExplorerTests(unittest.TestCase):
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
         main = ("draft", "house", "senate", "house-pass-version", "senate-pass-version", "revise", "agreed-text", "match", "president")
-        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", "3H", "3S", 4, 5, 6, 7])
-        self.assertEqual(nodes["intel-track"]["title"], "Separate bill")
+        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", "3H", "3S", 5, 6, 7, 8])
+        self.assertNotIn("intel-track", nodes)
         for node in nodes.values():
             self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
         self.assertEqual(len(set(n["code"] for n in nodes.values())), len(nodes))
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("el('span',label,'flow-link '+kind)", js)
+        self.assertNotIn("el('span',code+' · '+label,'flow-link '+kind)", js)
         edges = process["edges"]
         self.assertEqual(len(set(edge["code"] for edge in edges)), len(edges))
         for edge in edges:
@@ -177,30 +180,32 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(ref["nodes"]), set(nodes))
             if len(ref["nodes"]) == 1 and " · " in ref["caption"]:
                 prefix = ref["caption"].split(" · ", 1)[0]
-                if re.fullmatch(r"\d+[HS]?", prefix):
+                if re.fullmatch(r"\d+[HSJ]?", prefix):
                     self.assertEqual(str(nodes[ref["nodes"][0]]["code"]), prefix)
         self.assertEqual(links["next-house"]["nodes"], ["house"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "agreed-text")
-        self.assertEqual(nodes["agreed-text"]["title"], "House and Senate negotiators release agreed text")
+        self.assertEqual(nodes["agreed-text"]["title"], "Negotiators publish proposed compromise")
         self.assertEqual(links["next-senate"]["nodes"], ["senate"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
-        self.assertEqual(links["intel-bill"]["nodes"], ["intel-track"])
+        self.assertEqual(links["intel-bill"]["nodes"], ["senate"])
         self.assertFalse(any("intel-track" in pair for pair in ((e["from_"],e["to"]) for e in edges)))
         self.assertEqual(links["house-draft"]["nodes"], ["house"])
         self.assertEqual(links["senate-bill"]["nodes"], ["senate"])
         pairs = {(e["from_"], e["to"]) for e in edges}
-        self.assertTrue({("draft", "house"), ("draft", "senate"), ("house", "revise"),
-                         ("senate", "revise"), ("revise", "house"), ("revise", "senate"),
-                         ("revise", "agreed-text"), ("agreed-text", "match"),
+        self.assertTrue({("draft", "house"), ("draft", "senate"), ("house-pass-version", "senate-edits"),
+                         ("senate-pass-version", "house-edits"), ("house-edits", "revise"), ("senate-edits", "revise"),
+                         ("revise", "agreed-text"), ("revise", "match"), ("agreed-text", "match"),
                          ("house", "house-pass-version"), ("house-pass-version", "match"), ("senate", "senate-pass-version"), ("senate-pass-version", "match"), ("match", "president")} <= pairs)
         self.assertNotIn(("house", "senate"), pairs)
+        self.assertEqual((nodes["house-edits"]["code"], nodes["senate-edits"]["code"]), ("4H", "4S"))
+        self.assertEqual((nodes["outside-house"]["code"], nodes["outside-senate"]["code"], nodes["outside"]["code"]), ("0H", "0S", "0J"))
         self.assertNotIn(("senate", "match"), pairs)
-        self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("14H", "14S"))
-        outside = [e for e in edges if e["from_"] == "outside"]
+        self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("15H", "15S"))
+        outside = [e for e in edges if e["from_"].startswith("outside")]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
-        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(1, 17)))
+        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(16)))
         for key, node in nodes.items():
             outgoing = [e["code"] for e in edges if e["from_"] == key]
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])

@@ -374,9 +374,9 @@
       "chartAttribution": "Line authorship unknown",
       "processLink": {
         "nodes": [
-          "intel-track"
+          "senate"
         ],
-        "caption": "Separate bill",
+        "caption": "2S · committee draft of a separate bill",
         "explanation": "S. 4615 is a separate Senate bill. Congress can vote on it without voting on the defense bill."
       }
     },
@@ -584,7 +584,7 @@
         "nodes": [
           "revise"
         ],
-        "caption": "4 · written request, not a vote",
+        "caption": "5 · written request, not a vote",
         "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
       }
     },
@@ -775,7 +775,7 @@
         "nodes": [
           "agreed-text"
         ],
-        "caption": "5 · after negotiations",
+        "caption": "6 · optional publication of proposed compromise",
         "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
       }
     },
@@ -1331,13 +1331,13 @@
         "intel": {
           "label": "S. 4615",
           "version": "Senate committee draft",
-          "node": "intel-track",
+          "node": "senate",
           "record": "intel-bill"
         }
       },
       "pieceMoves": {
         "sec622": {
-          "node": "intel-track",
+          "node": "senate",
           "status": "In the separate committee-reported bill",
           "record": "intel-bill"
         }
@@ -1444,195 +1444,33 @@
   "process": {
     "nodes": [
       {
-        "id": "draft",
-        "code": 1,
-        "left": 235,
-        "top": 385,
-        "event": "next-text",
-        "title": "Bill text to consider",
-        "body": "Either chamber can start with its own version of the bill.",
-        "tone": ""
-      },
-      {
-        "id": "house",
-        "code": "2H",
-        "left": 710,
-        "top": 175,
+        "id": "outside-house",
+        "code": "0H",
+        "left": 550,
+        "top": 27,
         "event": "next-house",
-        "title": "House of Representatives",
-        "body": "Drafts, debates and votes on its own schedule, in parallel with the Senate.",
-        "tone": "decision"
+        "title": "Outside input to the House",
+        "body": "Lobbyists and other groups can suggest wording or urge a vote.",
+        "tone": "influence"
       },
       {
-        "id": "senate",
-        "code": "2S",
-        "left": 710,
-        "top": 707,
+        "id": "outside-senate",
+        "code": "0S",
+        "left": 550,
+        "top": 1120,
         "event": "next-senate",
-        "title": "Senate",
-        "body": "Drafts, debates and votes on its own schedule, in parallel with the House.",
-        "tone": "decision"
-      },
-      {
-        "id": "house-pass-version",
-        "code": "3H",
-        "left": 1220,
-        "top": 198,
-        "event": "house-passed",
-        "title": "House passes a version",
-        "body": "The House approves this version. The Senate can approve it as-is or send back changes.",
-        "tone": "decision",
-        "related": ["revise", "agreed-text", "match"]
-      },
-      {
-        "id": "senate-pass-version",
-        "code": "3S",
-        "left": 1220,
-        "top": 707,
-        "event": "next-senate",
-        "title": "Senate passes a version",
-        "body": "The Senate approves this version. The House can approve it as-is or send back changes.",
-        "tone": "decision",
-        "related": ["revise", "agreed-text", "match"]
-      },
-      {
-        "id": "revise",
-        "code": 4,
-        "left": 710,
-        "top": 385,
-        "event": "next-both",
-        "title": "House and Senate exchange wording",
-        "body": "They send changes back and forth until the House and Senate agree to the same wording.",
-        "tone": "revision"
-      },
-      {
-        "id": "agreed-text",
-        "code": 5,
-        "left": 1120,
-        "top": 385,
-        "event": "next-text",
-        "title": "House and Senate negotiators release agreed text",
-        "body": "Optional compromise route. Releasing text makes it public; both chambers still have to approve it.",
-        "tone": "revision"
-      },
-      {
-        "id": "match",
-        "code": 6,
-        "left": 1585,
-        "top": 385,
-        "event": "next-both",
-        "title": "Both approve the same bill and wording",
-        "body": "Only then does Congress send the bill to the president.",
-        "tone": "decision"
-      },
-      {
-        "id": "president",
-        "code": 7,
-        "left": 1985,
-        "top": 385,
-        "event": "next-president",
-        "title": "President of the United States",
-        "body": "Receives the version both chambers approved.",
-        "tone": "decision"
-      },
-      {
-        "id": "signed",
-        "code": 8,
-        "left": 2365,
-        "top": 210,
-        "event": "next-president",
-        "title": "Becomes law",
-        "body": "The president signs the bill.",
-        "tone": "outcome"
-      },
-      {
-        "id": "no-action",
-        "code": 9,
-        "left": 2365,
-        "top": 630,
-        "event": "next-president",
-        "title": "No signature or veto",
-        "body": "After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.",
-        "tone": "outcome"
-      },
-      {
-        "id": "veto-first",
-        "code": 10,
-        "left": 2365,
-        "top": 385,
-        "event": "next-president",
-        "title": "Originating chamber",
-        "body": "Votes first. At least two-thirds of members voting must vote to override the president’s veto.",
-        "tone": "decision"
-      },
-      {
-        "id": "veto-second",
-        "code": 11,
-        "left": 2745,
-        "top": 385,
-        "event": "next-president",
-        "title": "Other chamber",
-        "body": "If the first chamber overrides the veto, this chamber votes next. Two-thirds must vote to override for the bill to become law.",
-        "tone": "decision"
-      },
-      {
-        "id": "override",
-        "code": 12,
-        "left": 3125,
-        "top": 315,
-        "event": "next-president",
-        "title": "Becomes law",
-        "body": "Both chambers voted to override. No new signature needed.",
-        "tone": "outcome"
-      },
-      {
-        "id": "veto-holds",
-        "code": 13,
-        "left": 3125,
-        "top": 545,
-        "event": "next-president",
-        "title": "Veto stands",
-        "body": "The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.",
-        "tone": "stall"
-      },
-      {
-        "id": "house-stop",
-        "code": "14H",
-        "left": 1120,
-        "top": 80,
-        "event": "next-both",
-        "title": "This version stalls in the House",
-        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
-      },
-      {
-        "id": "senate-stop",
-        "code": "14S",
-        "left": 1120,
-        "top": 809,
-        "event": "next-both",
-        "title": "This version stalls in the Senate",
-        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
-        "tone": "stall"
-      },
-      {
-        "id": "intel-track",
-        "code": 15,
-        "left": 85,
-        "top": 665,
-        "event": "intel-bill",
-        "title": "Separate bill",
-        "body": "Congress can debate and vote on this bill separately. A vote on one bill is not a vote on the other.",
-        "tone": "separate"
+        "title": "Outside input to the Senate",
+        "body": "Lobbyists and other groups can suggest wording or urge a vote.",
+        "tone": "influence"
       },
       {
         "id": "outside",
-        "code": 16,
-        "left": 1100,
-        "top": 572,
+        "code": "0J",
+        "left": 2020,
+        "top": 300,
         "event": "next-text",
-        "title": "Lobbyists and outside groups",
-        "body": "Can suggest wording or urge a vote. Only lawmakers can change or pass the bill.",
+        "title": "Outside input to negotiators",
+        "body": "Groups can urge negotiators to keep, change or drop wording. They do not control the text.",
         "tone": "influence",
         "sources": [
           [
@@ -1646,295 +1484,528 @@
         ],
         "context": "During drafting, outside groups can suggest language to either chamber. Before floor votes, they can urge support or opposition. When the House and Senate reconcile wording, they can ask to keep, remove, or rewrite provisions. These arrows show opportunities, not proof of influence on this bill. Lobbying filings are quarterly, not a meeting-by-meeting record.",
         "related": [
-          "house",
-          "senate",
+          "outside-house",
+          "outside-senate",
           "revise"
         ]
+      },
+      {
+        "id": "draft",
+        "code": 1,
+        "left": 95,
+        "top": 590,
+        "event": "next-text",
+        "title": "Bill text to consider",
+        "body": "Either chamber can start with its own version of the bill.",
+        "tone": ""
+      },
+      {
+        "id": "house",
+        "code": "2H",
+        "left": 550,
+        "top": 230,
+        "event": "next-house",
+        "title": "House of Representatives",
+        "body": "Drafts, debates and votes on its own schedule, in parallel with the Senate.",
+        "tone": "decision"
+      },
+      {
+        "id": "senate",
+        "code": "2S",
+        "left": 550,
+        "top": 950,
+        "event": "next-senate",
+        "title": "Senate",
+        "body": "Works on its own schedule. A committee can report a draft before the full Senate votes.",
+        "tone": "decision"
+      },
+      {
+        "id": "house-pass-version",
+        "code": "3H",
+        "left": 1030,
+        "top": 230,
+        "event": "house-passed",
+        "title": "House passes a version",
+        "body": "The House approves this version. The Senate can approve it as-is or send back changes.",
+        "tone": "decision",
+        "related": [
+          "senate-edits",
+          "revise",
+          "agreed-text",
+          "match"
+        ]
+      },
+      {
+        "id": "senate-pass-version",
+        "code": "3S",
+        "left": 1030,
+        "top": 950,
+        "event": "next-senate",
+        "title": "Senate passes a version",
+        "body": "The Senate approves this version. The House can approve it as-is or send back changes.",
+        "tone": "decision",
+        "related": [
+          "house-edits",
+          "revise",
+          "agreed-text",
+          "match"
+        ]
+      },
+      {
+        "id": "house-edits",
+        "code": "4H",
+        "left": 1500,
+        "top": 792,
+        "event": "next-both",
+        "title": "House proposes different wording",
+        "body": "The House can pass its changes to the Senate’s version. The Senate still has to agree.",
+        "tone": "revision",
+        "related": [
+          "senate-pass-version",
+          "revise",
+          "match"
+        ]
+      },
+      {
+        "id": "senate-edits",
+        "code": "4S",
+        "left": 1500,
+        "top": 395,
+        "event": "next-both",
+        "title": "Senate proposes different wording",
+        "body": "The Senate can pass its changes to the House’s version. The House still has to agree.",
+        "tone": "revision",
+        "related": [
+          "house-pass-version",
+          "revise",
+          "match"
+        ]
+      },
+      {
+        "id": "revise",
+        "code": 5,
+        "left": 2020,
+        "top": 590,
+        "event": "next-both",
+        "title": "House and Senate resolve differences",
+        "body": "They can exchange amendments or negotiate a compromise. This is not final approval.",
+        "tone": "revision",
+        "related": [
+          "house-edits",
+          "senate-edits",
+          "agreed-text",
+          "match"
+        ],
+        "context": "Talks can start before either chamber votes. If the chambers pass different wording, they must resolve the differences before sending a bill to the president."
+      },
+      {
+        "id": "agreed-text",
+        "code": 6,
+        "left": 2490,
+        "top": 590,
+        "event": "next-text",
+        "title": "Negotiators publish proposed compromise",
+        "body": "Optional. A public draft shows what negotiators agreed to propose, not what Congress has passed.",
+        "tone": "revision",
+        "related": [
+          "revise",
+          "match"
+        ]
+      },
+      {
+        "id": "match",
+        "code": 7,
+        "left": 3030,
+        "top": 590,
+        "event": "next-both",
+        "title": "Both chambers approve identical wording",
+        "body": "Both chambers have to approve the same text in one numbered bill before it goes to the president.",
+        "tone": "decision"
+      },
+      {
+        "id": "president",
+        "code": 8,
+        "left": 3430,
+        "top": 590,
+        "event": "next-president",
+        "title": "President of the United States",
+        "body": "Receives the version both chambers approved.",
+        "tone": "decision"
+      },
+      {
+        "id": "signed",
+        "code": 9,
+        "left": 3810,
+        "top": 415,
+        "event": "next-president",
+        "title": "Becomes law",
+        "body": "The president signs the bill.",
+        "tone": "outcome"
+      },
+      {
+        "id": "no-action",
+        "code": 10,
+        "left": 3810,
+        "top": 835,
+        "event": "next-president",
+        "title": "No signature or veto",
+        "body": "After 10 days, excluding Sundays, it becomes law unless Congress cannot receive a veto because it adjourned.",
+        "tone": "outcome"
+      },
+      {
+        "id": "veto-first",
+        "code": 11,
+        "left": 3810,
+        "top": 590,
+        "event": "next-president",
+        "title": "Originating chamber",
+        "body": "Votes first. At least two-thirds of members voting must vote to override the president’s veto.",
+        "tone": "decision"
+      },
+      {
+        "id": "veto-second",
+        "code": 12,
+        "left": 4190,
+        "top": 590,
+        "event": "next-president",
+        "title": "Other chamber",
+        "body": "If the first chamber overrides the veto, this chamber votes next. Two-thirds must vote to override for the bill to become law.",
+        "tone": "decision"
+      },
+      {
+        "id": "override",
+        "code": 13,
+        "left": 4570,
+        "top": 520,
+        "event": "next-president",
+        "title": "Becomes law",
+        "body": "Both chambers voted to override. No new signature needed.",
+        "tone": "outcome"
+      },
+      {
+        "id": "veto-holds",
+        "code": 14,
+        "left": 4570,
+        "top": 750,
+        "event": "next-president",
+        "title": "Veto stands",
+        "body": "The bill does not become law. Congress can try the policy in a new bill, but this bill does not restart automatically.",
+        "tone": "stall"
+      },
+      {
+        "id": "house-stop",
+        "code": "15H",
+        "left": 1030,
+        "top": 55,
+        "event": "next-both",
+        "title": "This version stalls in the House",
+        "body": "The House rejects it or never votes on it. Lawmakers can still try a revised bill.",
+        "tone": "stall"
+      },
+      {
+        "id": "senate-stop",
+        "code": "15S",
+        "left": 1030,
+        "top": 1120,
+        "event": "next-both",
+        "title": "This version stalls in the Senate",
+        "body": "The Senate rejects it or never votes on it. Lawmakers can still try a revised bill.",
+        "tone": "stall"
       }
     ],
     "edges": [
       {
+        "code": "0H.1",
+        "from_": "outside-house",
+        "to": "house",
+        "path": "M675 127 V223",
+        "label": "Can urge edits or a vote",
+        "left": 695,
+        "top": 166,
+        "tone": "influence"
+      },
+      {
+        "code": "0S.1",
+        "from_": "outside-senate",
+        "to": "senate",
+        "path": "M675 1120 V1057",
+        "label": "Can urge edits or a vote",
+        "left": 695,
+        "top": 1080,
+        "tone": "influence"
+      },
+      {
+        "code": "0J.1",
+        "from_": "outside",
+        "to": "revise",
+        "path": "M2147 400 V583",
+        "label": "Can urge negotiators to change text",
+        "left": 2160,
+        "top": 441,
+        "tone": "influence"
+      },
+      {
         "code": "1.1",
         "from_": "draft",
         "to": "house",
-        "path": "M490 435 H590 V225 H703",
+        "path": "M350 640 H435 V280 H543",
         "label": "House considers text",
-        "left": 590,
-        "top": 139,
+        "left": 367,
+        "top": 251,
         "tone": "forward"
       },
       {
         "code": "1.2",
         "from_": "draft",
         "to": "senate",
-        "path": "M590 435 V757 H703",
+        "path": "M350 640 H435 V1000 H543",
         "label": "Senate considers text",
-        "left": 428,
-        "top": 712,
+        "left": 367,
+        "top": 1014,
         "tone": "forward"
       },
       {
         "code": "2H.1",
         "from_": "house",
         "to": "house-pass-version",
-        "path": "M965 225 H1213",
-        "label": "House passes this text",
-        "left": 997,
-        "top": 199,
+        "path": "M805 280 H1023",
+        "label": "House passes this version",
+        "left": 820,
+        "top": 248,
         "tone": "forward"
       },
       {
         "code": "2H.2",
         "from_": "house",
-        "to": "revise",
-        "path": "M775 275 V378",
-        "label": "House sends wording",
-        "left": 641,
-        "top": 309,
-        "tone": "loop"
-      },
-      {
-        "code": "2H.3",
-        "from_": "house",
         "to": "house-stop",
-        "path": "M965 196 H1040 V130 H1113",
+        "path": "M805 248 H915 V105 H1023",
         "label": "No House passage",
-        "left": 909,
-        "top": 106,
+        "left": 835,
+        "top": 113,
         "tone": "stall"
       },
       {
         "code": "2S.1",
         "from_": "senate",
         "to": "senate-pass-version",
-        "path": "M965 757 H1213",
-        "label": "Senate passes this text",
-        "left": 982,
-        "top": 763,
+        "path": "M805 1000 H1023",
+        "label": "Senate passes this version",
+        "left": 820,
+        "top": 1011,
         "tone": "forward"
       },
       {
         "code": "2S.2",
         "from_": "senate",
-        "to": "revise",
-        "path": "M889 707 V492",
-        "label": "Senate sends wording",
-        "left": 898,
-        "top": 516,
-        "tone": "loop"
+        "to": "senate-stop",
+        "path": "M805 1031 H915 V1170 H1023",
+        "label": "No Senate passage",
+        "left": 835,
+        "top": 1153,
+        "tone": "stall"
       },
       {
         "code": "2S.3",
         "from_": "senate",
-        "to": "senate-stop",
-        "path": "M965 782 H1040 V859 H1113",
-        "label": "No Senate passage",
-        "left": 899,
-        "top": 836,
-        "tone": "stall"
-      },
-      {
-        "code": "2S.4",
-        "from_": "senate",
         "to": "revise",
-        "path": "M832 707 V492",
-        "label": "Ask for edits",
-        "left": 780,
-        "top": 516,
-        "tone": "loop"
+        "path": "M805 965 H860 V675 H2013",
+        "label": "Senators’ letter: ask for edits",
+        "left": 1090,
+        "top": 642,
+        "tone": "influence"
       },
       {
         "code": "3H.1",
         "from_": "house-pass-version",
         "to": "match",
-        "path": "M1475 248 H1530 V416 H1578",
-        "label": "If Senate passes the same wording",
-        "left": 1543,
-        "top": 307,
+        "path": "M1285 258 H2950 V608 H3023",
+        "label": "Senate passes the same wording",
+        "left": 2210,
+        "top": 222,
         "tone": "forward"
+      },
+      {
+        "code": "3H.2",
+        "from_": "house-pass-version",
+        "to": "senate-edits",
+        "path": "M1285 309 H1370 V445 H1493",
+        "label": "Senate passes changes",
+        "left": 1290,
+        "top": 374,
+        "tone": "loop"
       },
       {
         "code": "3S.1",
         "from_": "senate-pass-version",
         "to": "match",
-        "path": "M1475 757 H1506 V453 H1578",
-        "label": "If House passes the same wording",
-        "left": 1518,
-        "top": 635,
+        "path": "M1285 1022 H2968 V674 H3023",
+        "label": "House passes the same wording",
+        "left": 2210,
+        "top": 1033,
         "tone": "forward"
       },
       {
-        "code": "4.1",
-        "from_": "revise",
-        "to": "house",
-        "path": "M889 385 V282",
-        "label": "To House",
-        "left": 897,
-        "top": 319,
+        "code": "3S.2",
+        "from_": "senate-pass-version",
+        "to": "house-edits",
+        "path": "M1285 975 H1370 V842 H1493",
+        "label": "House passes changes",
+        "left": 1290,
+        "top": 866,
         "tone": "loop"
       },
       {
-        "code": "4.2",
-        "from_": "revise",
-        "to": "senate",
-        "path": "M775 485 V700",
-        "label": "To Senate",
-        "left": 646,
-        "top": 594,
+        "code": "4S.1",
+        "from_": "senate-edits",
+        "to": "revise",
+        "path": "M1755 445 H1915 V609 H2013",
+        "label": "Different versions to resolve",
+        "left": 1768,
+        "top": 455,
         "tone": "loop"
       },
       {
-        "code": "4.3",
-        "from_": "revise",
-        "to": "agreed-text",
-        "path": "M965 415 H1113",
-        "label": "Publish compromise",
-        "left": 977,
-        "top": 391,
+        "code": "4H.1",
+        "from_": "house-edits",
+        "to": "revise",
+        "path": "M1755 842 H1976 V650 H2013",
+        "label": "Different versions to resolve",
+        "left": 1768,
+        "top": 803,
         "tone": "loop"
       },
       {
         "code": "5.1",
-        "from_": "agreed-text",
+        "from_": "revise",
+        "to": "agreed-text",
+        "path": "M2275 636 H2483",
+        "label": "Publish a compromise",
+        "left": 2281,
+        "top": 606,
+        "tone": "loop"
+      },
+      {
+        "code": "5.2",
+        "from_": "revise",
         "to": "match",
-        "path": "M1375 435 H1578",
-        "label": "Both chambers pass it",
-        "left": 1392,
-        "top": 407,
+        "path": "M2190 690 V760 H2880 V655 H3023",
+        "label": "Both approve identical text without a separate release",
+        "left": 2328,
+        "top": 773,
         "tone": "forward"
       },
       {
         "code": "6.1",
-        "from_": "match",
-        "to": "president",
-        "path": "M1840 435 H1978",
-        "label": "Sends approved bill",
-        "left": 1850,
-        "top": 355,
-        "tone": "forward"
-      },
-      {
-        "code": "7.1",
-        "from_": "president",
-        "to": "signed",
-        "path": "M2240 421 H2280 V260 H2358",
-        "label": "Signs",
-        "left": 2289,
-        "top": 196,
-        "tone": "forward"
-      },
-      {
-        "code": "7.2",
-        "from_": "president",
-        "to": "veto-first",
-        "path": "M2240 435 H2358",
-        "label": "Regular veto",
-        "left": 2252,
-        "top": 351,
-        "tone": "forward"
-      },
-      {
-        "code": "7.3",
-        "from_": "president",
-        "to": "no-action",
-        "path": "M2240 448 H2280 V680 H2358",
-        "label": "No action",
-        "left": 2286,
+        "from_": "agreed-text",
+        "to": "match",
+        "path": "M2745 636 H3023",
+        "label": "Both approve the published wording",
+        "left": 2756,
         "top": 600,
         "tone": "forward"
       },
       {
-        "code": "10.1",
-        "from_": "veto-first",
-        "to": "veto-second",
-        "path": "M2620 423 H2738",
-        "label": "Overrides veto",
-        "left": 2625,
-        "top": 351,
+        "code": "7.1",
+        "from_": "match",
+        "to": "president",
+        "path": "M3285 640 H3423",
+        "label": "Sends approved bill",
+        "left": 3295,
+        "top": 560,
         "tone": "forward"
       },
       {
-        "code": "10.2",
-        "from_": "veto-first",
-        "to": "veto-holds",
-        "path": "M2620 452 H2670 V595 H3118",
-        "label": "Veto not overridden",
-        "left": 2705,
-        "top": 563,
-        "tone": "stall"
+        "code": "8.1",
+        "from_": "president",
+        "to": "signed",
+        "path": "M3685 626 H3725 V465 H3803",
+        "label": "Signs",
+        "left": 3734,
+        "top": 401,
+        "tone": "forward"
+      },
+      {
+        "code": "8.2",
+        "from_": "president",
+        "to": "veto-first",
+        "path": "M3685 640 H3803",
+        "label": "Regular veto",
+        "left": 3697,
+        "top": 556,
+        "tone": "forward"
+      },
+      {
+        "code": "8.3",
+        "from_": "president",
+        "to": "no-action",
+        "path": "M3685 653 H3725 V885 H3803",
+        "label": "No action",
+        "left": 3731,
+        "top": 805,
+        "tone": "forward"
       },
       {
         "code": "11.1",
-        "from_": "veto-second",
-        "to": "override",
-        "path": "M3000 423 H3060 V365 H3118",
+        "from_": "veto-first",
+        "to": "veto-second",
+        "path": "M4065 628 H4183",
         "label": "Overrides veto",
-        "left": 2998,
-        "top": 284,
+        "left": 4070,
+        "top": 556,
         "tone": "forward"
       },
       {
         "code": "11.2",
-        "from_": "veto-second",
+        "from_": "veto-first",
         "to": "veto-holds",
-        "path": "M3000 450 H3060 V587",
+        "path": "M4065 657 H4115 V800 H4563",
         "label": "Veto not overridden",
-        "left": 2985,
-        "top": 511,
+        "left": 4150,
+        "top": 768,
         "tone": "stall"
       },
       {
-        "code": "13.1",
+        "code": "12.1",
+        "from_": "veto-second",
+        "to": "override",
+        "path": "M4445 628 H4505 V570 H4563",
+        "label": "Overrides veto",
+        "left": 4443,
+        "top": 489,
+        "tone": "forward"
+      },
+      {
+        "code": "12.2",
+        "from_": "veto-second",
+        "to": "veto-holds",
+        "path": "M4445 655 H4505 V792",
+        "label": "Veto not overridden",
+        "left": 4430,
+        "top": 716,
+        "tone": "stall"
+      },
+      {
+        "code": "14.1",
         "from_": "veto-holds",
         "to": "draft",
-        "path": "M3252 645 V942 H362 V492",
+        "path": "M4697 850 V1275 H223 V697",
         "label": "Optional: introduce a new bill and start over",
-        "left": 970,
-        "top": 910,
+        "left": 1190,
+        "top": 1242,
         "tone": "loop"
-      },
-      {
-        "code": "16.1",
-        "from_": "outside",
-        "to": "house",
-        "path": "M1100 590 H1017 V423 M1017 407 V303 H1003 V247 H972",
-        "label": "Suggest edits or urge a vote",
-        "left": 1020,
-        "top": 273,
-        "tone": "influence"
-      },
-      {
-        "code": "16.2",
-        "from_": "outside",
-        "to": "senate",
-        "path": "M1100 648 H1003 V735 H972",
-        "label": "Suggest edits or urge a vote",
-        "left": 1104,
-        "top": 684,
-        "tone": "influence"
-      },
-      {
-        "code": "16.3",
-        "from_": "outside",
-        "to": "revise",
-        "path": "M1100 622 H1070 V466 H1025 M1009 466 H972",
-        "label": "Urge edits",
-        "left": 975,
-        "top": 441,
-        "tone": "influence"
       }
     ],
     "current": "agreed-text",
-    "position": "Waiting for step 5: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
+    "position": "Waiting for step 6: the defense bill text agreed by House and Senate negotiators. The House already passed an earlier version; neither chamber has a recorded vote on the final wording in this snapshot.",
     "junctions": [
       {
-        "x": 590,
-        "y": 435,
+        "x": 435,
+        "y": 640,
         "color": "#537766"
       },
       {
-        "x": 3060,
-        "y": 595,
+        "x": 4505,
+        "y": 800,
         "color": "#875653"
       }
     ]
@@ -1999,7 +2070,7 @@
       },
       "removal-letter": {
         "icon": "letter",
-        "edge": "2S.4",
+        "edge": "2S.3",
         "actorLabel": "Letter from 12 senators, not a Senate vote",
         "pieces": [
           "sec219",

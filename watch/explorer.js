@@ -16,12 +16,13 @@
     return letter&&Object.hasOwn(letter.requests,piece)?{id,piece,letter}:null;
   }
   const flowById=new Map(data.process.nodes.map(n=>[n.id,n]));
+  flowById.set('intel-track',flowById.get('senate')); // Preserve existing links to the former parking node.
   const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
     .map(version=>['bill-version-'+version.record,version]));
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const flowWidth=3440,flowHeight=1012;
+  const flowWidth=4900,flowHeight=1310;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -66,12 +67,12 @@
     const path=svgEl('path',{d,class:'decision-wire '+kind,'marker-end':'url(#arr-'+(kind==='forward'?'version':kind==='influence'?'influence':kind==='stall'?'stall':'watch')+')','data-from':from,'data-to':to,'data-code':code});
     wires.append(path);
     if(label){
-      const tag=el('span',code+' · '+label,'flow-link '+kind);
+      const tag=el('span',label,'flow-link '+kind);
       tag.style.left=left+'px';tag.style.top=top+'px';tag.dataset.edgeCode=code;edgeLabels.set(code,tag);flow.append(tag);
     }
   }
   const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
-  for(const {from_,to,label,code} of paths)pathText.append(el('li',code+' · '+flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
+  for(const {from_,to,label} of paths)pathText.append(el('li',flowById.get(from_).title+' → '+flowById.get(to).title+': '+label));
   flow.append(pathText);
   for(const {x,y,color} of data.process.junctions)wires.append(svgEl('circle',{cx:x,cy:y,r:3,fill:color}));
   const minus=document.getElementById('board-minus'),plus=document.getElementById('board-plus');
