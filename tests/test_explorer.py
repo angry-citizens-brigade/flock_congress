@@ -161,6 +161,7 @@ class ExplorerTests(unittest.TestCase):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
+        self.assertTrue(all(n["left"] + 255 <= process["width"] and n["top"] + 120 <= process["height"] for n in nodes.values()))
         main = ("draft", "house", "senate", "house-pass-version", "senate-pass-version", "revise", "agreed-text", "match", "president")
         self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", "3H", "3S", 5, 6, 7, 8])
         self.assertNotIn("intel-track", nodes)
@@ -270,6 +271,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<h1 id="approval-title">Flock Congress</h1>', explorer)
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
+            self.assertRegex(explorer, r'explorer\.js\?v=[a-f0-9]{12}')
+            self.assertRegex(explorer, r'explorer\.css\?v=[a-f0-9]{12}')
             self.assertIn('id="replay-ticks"', explorer)
             self.assertNotIn('id="replay-hint"', explorer)
             self.assertNotIn('id="replay-forecast-guide"', explorer)

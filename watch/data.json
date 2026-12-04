@@ -1442,6 +1442,8 @@
     }
   ],
   "process": {
+    "width": 4900,
+    "height": 1310,
     "nodes": [
       {
         "id": "outside-house",

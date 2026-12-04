@@ -22,7 +22,7 @@
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
   const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
-  const flowWidth=4900,flowHeight=1310;
+  const {width:flowWidth,height:flowHeight}=data.process;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -79,10 +79,10 @@
   const fit=document.getElementById('board-fit'),scaleText=document.getElementById('board-scale');
   let scale=1,fitMode=true;
   function minimumScale(){
-    return Math.min(1,Math.min(
-      (flowScroll.clientWidth||flowWidth)/flowWidth,
-      parseFloat(getComputedStyle(flowScroll).maxHeight)/flowHeight||1
-    ));
+    const viewportWidth=flowScroll.clientWidth||flowWidth;
+    const viewportHeight=parseFloat(getComputedStyle(flowScroll).maxHeight)||flowHeight;
+    // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
+    return Math.min(1,(viewportWidth-1)/flowWidth,(viewportHeight-1)/flowHeight);
   }
   function zoom(value,isFit){
     const before={x:(flowScroll.scrollLeft+flowScroll.clientWidth/2)/scale,y:(flowScroll.scrollTop+flowScroll.clientHeight/2)/scale};
@@ -97,9 +97,9 @@
     flowScroll.scrollLeft=fitMode?0:before.x*scale-flowScroll.clientWidth/2;
     flowScroll.scrollTop=fitMode?0:before.y*scale-flowScroll.clientHeight/2;
   }
-  minus.addEventListener('click',()=>zoom(scale/1.3,false));
+  minus.addEventListener('click',()=>{zoom(scale/1.3,false);if(fitMode)setPan(false);});
   plus.addEventListener('click',()=>zoom(scale*1.3,false));
-  fit.addEventListener('click',()=>zoom(minimumScale(),true));
+  fit.addEventListener('click',()=>{setPan(false);zoom(minimumScale(),true);});
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
   zoom(minimumScale(),true);
   const panButton=document.getElementById('board-pan');
@@ -116,6 +116,9 @@
     panEnabled=enabled;
     panButton.setAttribute('aria-pressed',String(enabled));
     flowScroll.classList.toggle('board-panning',enabled);
+    if(enabled&&flowScroll.scrollWidth<=flowScroll.clientWidth&&flowScroll.scrollHeight<=flowScroll.clientHeight){
+      zoom(scale*1.65,false);
+    }
   }
   panButton.addEventListener('click',()=>setPan(!panEnabled));
   addEventListener('keydown',event=>{
