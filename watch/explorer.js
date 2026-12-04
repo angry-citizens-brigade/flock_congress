@@ -307,7 +307,7 @@
           forecastMarks.set(day,dot);tickRow.append(dot);
         }
         const same=sameDay.get(day);
-        const weekday=['Sun','Mon','Tue','Wed','Th','Fri','Sat'][new Date(date+'T00:00:00Z').getUTCDay()];
+        const weekday=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(date+'T00:00:00Z').getUTCDay()];
         const suffix=same.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
         const option=el('option',weekday+' '+pretty(date)+suffix+(forecast.menuLabel?' · '+forecast.menuLabel:''));
         option.value=String(i);
