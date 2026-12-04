@@ -1,6 +1,6 @@
 # Flock Congress
 
-A pilot app by Angry Citizens Brigade that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself.
+An app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself. Flock Congress is a private pilot by Angry Citizens Brigade, built for an open-source release.
 
 ## Why this matters
 
