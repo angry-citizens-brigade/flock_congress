@@ -265,6 +265,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
 #board-piece-key{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:.3rem .6rem;padding:.15rem .25rem;font-size:.875rem}
 .board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750}
+.board-key-label:not([hidden])~.board-key-label:not([hidden]){margin-inline-start:-.3rem}
 .board-key-act{display:block;text-align:left;font-size:.62rem;line-height:1.15;letter-spacing:.04em}
 .board-key-projected{border-style:dotted;border-width:2px}
 .replay-icon.replay-package{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;width:238px;height:48px;padding:.2rem .35rem;border-color:var(--bill-ink);background:var(--bill-paper);color:var(--bill-ink);line-height:1.1}
