@@ -272,7 +272,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-key-filter:focus-visible,.board-key-label:focus-visible,.board-key-toggle-all:focus-visible{outline-offset:1px}
 .board-key-label{text-align:left}
 .board-key-label:hover{box-shadow:inset 0 0 0 1px currentColor}
-.board-key-toggle-all{white-space:nowrap;min-height:24px;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:.75rem;font-weight:700;padding:0 .32rem}
+.board-key-toggle-all{display:inline-grid;place-items:center;white-space:nowrap;min-height:24px;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:.75rem;font-weight:700;padding:0 .32rem}
+.board-key-toggle-all>span{grid-area:1/1}
+.board-key-toggle-width{visibility:hidden}
 .approval-flow .bill-filtered{visibility:hidden;pointer-events:none}
 .board-key-act{display:block;text-align:left;font-size:.62rem;line-height:1.15;letter-spacing:.04em}
 .board-key-projected{border-style:dotted;border-width:2px}

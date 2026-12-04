@@ -260,15 +260,19 @@
     const billKeyLabels=new Map(), hiddenBillKeys=new Set();
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
     const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913',proposal:'unverified-proposal'};
-    const filterAll=el('button','Hide all','board-key-toggle-all');
+    const filterAll=el('button',null,'board-key-toggle-all');
     filterAll.type='button';
+    const filterAllText=el('span','Hide all');
+    const filterAllWidth=el('span','Show all','board-key-toggle-width');
+    filterAllWidth.setAttribute('aria-hidden','true');
+    filterAll.append(filterAllWidth,filterAllText);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
       for(const mark of flow.querySelectorAll('[data-bill-color]'))mark.classList.toggle('bill-filtered',hiddenBillKeys.has(mark.dataset.billColor));
       filterAll.hidden=!available.length;
       const allVisible=available.every(([key])=>!hiddenBillKeys.has(key));
-      filterAll.textContent=allVisible?'Hide all':'Show all';
+      filterAllText.textContent=allVisible?'Hide all':'Show all';
       filterAll.setAttribute('aria-label',allVisible?'Hide all legend bills on the board':'Show all legend bills on the board');
     }
     filterAll.addEventListener('click',()=>{
