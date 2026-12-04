@@ -336,6 +336,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("Bill replay starting marker", js)
         self.assertIn('aria-label="Previous stop" disabled', html)
 
+    def test_replay_carries_current_drafts_and_lunas_amendments(self):
+        self.assertTrue(self.data["replayEvidence"]["luna-edits"]["carryWithPiece"])
+        self.assertNotIn("carryWithPiece", self.data["replayEvidence"]["house-passed"])
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("publishedDrafts.set(data.replayPieces[piece].billColor,id)", js)
+        self.assertIn("for(const id of publishedDrafts.values())carriedRecords.add(id)", js)
+        self.assertIn("if(meta?.carryWithPiece)carriedRecords.add(id)", js)
+        self.assertIn("carried:!activeRecordIds.has(id)", js)
+
     def test_signed_letter_hint_is_not_a_link_hub(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("if(id===timeline||id===letterInfo)return [];", js)

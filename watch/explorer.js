@@ -559,7 +559,7 @@
       again.disabled=!canReplay||reducedMotion.matches;
       again.title=reducedMotion.matches?'Off while Reduce Motion is enabled':canReplay?'Replay this move without changing dates':'There was no movement at this stop';
     }
-    function eventIcon(record,kind,pieceId,actorLabel){
+    function eventIcon(record,kind,pieceId,actorLabel,carried=false){
       const piece=data.replayPieces[pieceId],key=piece.billColor;
       const family=data.billColors[key]?.label??proposalLabel;
       const version=kind==='draft'?billVersions.get('bill-version-'+record.id):null;
@@ -568,7 +568,7 @@
       const bill=eventBillScopes[record.id];
       const subject=version?version.label+' · '+version.version:
         bill?data.terms[bill].name+' · '+record.title:family+' '+piece.label+' · '+record.title;
-      const label=(actorLabel??iconNames[kind])+' · '+subject;
+      const label=(carried?'Earlier record · ':'')+(actorLabel??iconNames[kind])+' · '+subject;
       icon.append(iconFace(kind));
       icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
       return icon;
@@ -681,11 +681,16 @@
       };
       flow.classList.add('replay-has-path');
       positions.clear();pieces.clear();
+      const carriedRecords=new Set(), publishedDrafts=new Map();
       for(const earlier of stops.slice(0,index+1)){
         // Show documented edges, never a guessed path to a forecast or a vote.
         for(const id of earlier.records){
           const event=byId.get(id),meta=data.replayEvidence[id];
           if(!recordInScope(event)||meta?.icon==='letter')continue;
+          if(meta?.carryWithPiece)carriedRecords.add(id);
+          if(meta?.icon==='draft')for(const piece of meta.pieces){
+            if(pieceInScope(piece))publishedDrafts.set(data.replayPieces[piece].billColor,id);
+          }
           for(const node of event.processLink.nodes)document.getElementById('flow-'+node)?.classList.add('replay-trail');
           markTrailEdge(meta?.edge);
         }
@@ -709,8 +714,10 @@
       for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
       for(const [key,token] of chips)token.hidden=!positions.has(key);
       const references=new Map(),edgeEvents=new Map();
-      for(const record of records){
-        const meta=data.replayEvidence[record.id];
+      const activeRecordIds=new Set(records.map(record=>record.id));
+      for(const id of publishedDrafts.values())carriedRecords.add(id);
+      for(const id of new Set([...carriedRecords,...activeRecordIds])){
+        const record=byId.get(id),meta=data.replayEvidence[id];
         for(const piece of (meta?.showIcon===false?[]:meta?.pieces??[])){
           if(!pieceInScope(piece))continue;
           if(meta.edge){
@@ -718,10 +725,12 @@
             edgeEvents.get(meta.edge).push({record,meta,piece});
           }else{
             if(!references.has(piece))references.set(piece,[]);
-            references.get(piece).push({record,icon:meta.icon});
+            references.get(piece).push({record,icon:meta.icon,carried:!activeRecordIds.has(id)});
           }
         }
-        for(const node of record.processLink.nodes)document.getElementById('flow-'+node).classList.add('replay-active');
+      }
+      for(const record of records)for(const node of record.processLink.nodes){
+        document.getElementById('flow-'+node).classList.add('replay-active');
       }
       if(prediction){
         const stage=document.getElementById('flow-'+prediction.node);
@@ -781,10 +790,10 @@
               flow.append(badge);
             }});
           }
-          // Stage-local evidence always follows the bill and its sections in reading order.
+          // Evidence that follows a section stays at the tail of its train.
           for(const {id} of group.pieces){
-            for(const {record,icon:kind} of references.get(id)??[]){
-              const icon=eventIcon(record,kind,id);
+            for(const {record,icon:kind,carried} of references.get(id)??[]){
+              const icon=eventIcon(record,kind,id,null,carried);
               layout.push({width:32,draw:x=>{
                 place('event:'+record.id+':'+id,icon,node,x,y,record.id);
                 flow.append(icon);

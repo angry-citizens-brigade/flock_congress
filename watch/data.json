@@ -2339,6 +2339,7 @@
       },
       "luna-edits": {
         "icon": "amendment",
+        "carryWithPiece": true,
         "pieces": [
           "sec219"
         ]
