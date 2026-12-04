@@ -146,7 +146,24 @@
     const chips=new Map(), positions=new Map(), pieces=new Map();
     let openPiece=null;
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-    slider.max=String(stops.length-1);
+    const tickRow=document.getElementById('replay-ticks');
+    const time=date=>Date.parse(date+'T00:00:00Z')/86400000;
+    const start=time(byId.get(stops[1].records[0]).date);
+    const offsets=stops.map(stop=>stop.records.length?time(byId.get(stop.records[0]).date)-start:0);
+    const lastDay=Math.max(1,offsets.at(-1));
+    slider.max=String(lastDay);
+    const tickButtons=new Map();
+    for(let i=1;i<stops.length;i++){
+      const day=offsets[i];
+      if(tickButtons.has(day))continue;
+      const record=byId.get(stops[i].records[0]);
+      const tick=el('button',pretty(record.date),'replay-tick');
+      tick.type='button';
+      tick.style.left=(day/lastDay*100)+'%';
+      tick.setAttribute('aria-label','Jump to '+dates.format(new Date(record.date+'T00:00:00Z')));
+      tick.addEventListener('click',()=>show(i,true));
+      tickRow.append(tick);tickButtons.set(day,tick);
+    }
     let selected=stops.length-1;
     function chip(key,node,label){
       if(!chips.has(key)){
@@ -157,13 +174,17 @@
       token.hidden=false;token.title=label;token.textContent=node.id==='draft'?'B':key==='senate'?'S':'H';
       token.style.transform='translate('+(node.left+232)+'px,'+(node.top-16)+'px)';
     }
-    function show(index,pan){
+    function show(index,pan,{snap=true}={}){
       selected=index;
       const stop=stops[index];
       const records=stop.records.map(id=>byId.get(id));
       const date=records.length?dates.format(new Date(records[0].date+'T00:00:00Z')):'Before the first recorded stop';
       const description=date+' · '+stop.label;
-      slider.value=String(index);
+      if(snap)slider.value=String(offsets[index]);
+      for(const [day,tick] of tickButtons){
+        if(index&&day===offsets[index])tick.setAttribute('aria-current','date');
+        else tick.removeAttribute('aria-current');
+      }
       slider.setAttribute('aria-valuetext','Stop '+(index+1)+' of '+stops.length+': '+description);
       counter.textContent=(index+1)+' of '+stops.length;
       prev.disabled=index===0;next.disabled=index===stops.length-1;
@@ -253,7 +274,27 @@
         behavior:'instant'
       });
     }
-    slider.addEventListener('input',()=>show(Number(slider.value),true));
+    function nearestStop(){
+      const day=Number(slider.value);
+      let nearest=selected===0?1:selected;
+      for(let i=1;i<offsets.length;i++)
+        if(Math.abs(day-offsets[i])<Math.abs(day-offsets[nearest]))nearest=i;
+      return nearest;
+    }
+    slider.addEventListener('input',()=>{
+      const index=nearestStop();
+      if(index!==selected)show(index,true,{snap:false});
+    });
+    slider.addEventListener('change',()=>show(nearestStop(),true));
+    slider.addEventListener('keydown',event=>{
+      const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
+      let index;
+      if(event.key==='Home')index=0;
+      else if(event.key==='End')index=stops.length-1;
+      else if(event.key in direction)index=Math.min(stops.length-1,Math.max(0,selected+direction[event.key]));
+      else return;
+      event.preventDefault();show(index,true);
+    });
     prev.addEventListener('click',()=>show(Math.max(0,selected-1),true));
     next.addEventListener('click',()=>show(Math.min(stops.length-1,selected+1),true));
     replay.hidden=false;
@@ -393,7 +434,7 @@
     nav.replaceChildren(list);
   }
   function refreshNavigation(){
-    crumbs(document.getElementById('top-crumbs'));crumbs(document.getElementById('inspect-crumbs'));
+    crumbs(document.getElementById('inspect-crumbs'));
     const back=inspector.previousElementSibling.querySelector('[data-back]');
     back.disabled=path.length===1;
     back.title=path.length>1?'Back to '+routeName(path[path.length-2]):'You’re at the timeline';

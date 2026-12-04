@@ -4,23 +4,24 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flock Congress | Legislative Watch</title>
 <link rel="stylesheet" href="explorer.css">
-<header class="compact-nav"><nav aria-label="Site"><a href="index.html">Flock Congress</a> · <a href="methodology.html">Methodology</a></nav></header>
 <main id="timeline">
-  <nav class="breadcrumbs top-crumbs" aria-label="Browse path" id="top-crumbs"></nav>
   <details class="process-accordion" id="process-accordion" open>
     <summary id="approval-title">How the bill could become law</summary>
     <p class="process-intro">House and Senate work runs in parallel. Gold arrows show how wording moves between them. Dashed blue arrows show where outside groups can press for changes or votes, not proof they did. Scroll sideways or down to follow the arrows.</p>
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
+      <p class="replay-key"><span class="replay-key-chip" aria-hidden="true"></span> Bill version · <span aria-hidden="true">✉</span> Request, not a vote · <span class="replay-key-piece">§</span> Provision · Dotted = proposal, not adopted</p>
+      <div id="replay-summary" class="replay-summary"></div>
       <div class="replay-heading"><label for="replay-scrubber" id="replay-label">Replay the bills and provisions</label><output id="replay-counter" for="replay-scrubber"></output></div>
       <div class="replay-controls">
         <button id="replay-prev" type="button" aria-label="Previous stop">←</button>
-        <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-describedby="replay-hint">
+        <div class="replay-date-control">
+          <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-describedby="replay-hint">
+          <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Dates with recorded events"></div></div>
+        </div>
         <button id="replay-next" type="button" aria-label="Next stop">→</button>
       </div>
-      <p class="replay-hint" id="replay-hint">Drag or use the arrow keys. The stops follow the public record, not a fixed amount of time.</p>
-      <p class="replay-key"><span class="replay-key-chip" aria-hidden="true"></span> Bill version · <span aria-hidden="true">✉</span> Request, not a vote · <span class="replay-key-piece">§</span> Provision · Dotted = proposal, not adopted</p>
+      <p class="replay-hint" id="replay-hint">Spacing shows time between event dates. Use ← and → to step through every event, including events on the same day.</p>
       <p id="replay-announcement" class="flow-path-text" role="status"></p>
-      <div id="replay-summary" class="replay-summary"></div>
     </section>
     <div class="board-zoom" role="group" aria-label="Flowchart navigation">
       <button type="button" id="board-minus" aria-label="Zoom out">−</button>
