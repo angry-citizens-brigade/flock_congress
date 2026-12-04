@@ -176,6 +176,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertLess(explorer.index('id="replay-summary"'), explorer.index('id="replay-scrubber"'))
             self.assertIn('id="board-fit"', explorer)
             self.assertIn('id="board-pan" aria-pressed="false" aria-controls="flow-scroll"', explorer)
+            self.assertLess(explorer.index('id="board-pan"'), explorer.index('id="board-fit"'))
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)

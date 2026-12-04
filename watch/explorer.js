@@ -164,7 +164,16 @@
       tick.addEventListener('click',()=>show(i,true));
       tickRow.append(tick);tickButtons.set(day,tick);
     }
-    let selected=stops.length-1;
+    let selected=stops.length-1,rendered=false;
+    const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
+    const chipPulses=new WeakMap();
+    function pulseChip(token){
+      if(reducedMotion.matches)return;
+      chipPulses.get(token)?.cancel();
+      chipPulses.set(token,token.animate([
+        {opacity:.55,scale:'.82'},{opacity:1,scale:'1.2',offset:.55},{opacity:1,scale:'1'}
+      ],{duration:430,easing:'ease-out'}));
+    }
     function chip(key,node,label){
       if(!chips.has(key)){
         const token=el('span',key==='senate'?'S':'H','replay-chip');token.setAttribute('aria-hidden','true');
@@ -175,12 +184,18 @@
       token.style.transform='translate('+(node.left+232)+'px,'+(node.top-16)+'px)';
     }
     function show(index,pan,{snap=true}={}){
+      if(snap)slider.value=String(offsets[index]);
+      if(rendered&&index===selected)return;
+      const changed=rendered;
+      const previousPieces=new Map(pieces);
+      const oldBadges=[...flow.querySelectorAll('.replay-piece:not(.replay-exiting)')];
+      for(const ghost of flow.querySelectorAll('.replay-exiting'))ghost.remove();
       selected=index;
+      rendered=true;
       const stop=stops[index];
       const records=stop.records.map(id=>byId.get(id));
       const date=records.length?dates.format(new Date(records[0].date+'T00:00:00Z')):'Before the first recorded stop';
       const description=date+' · '+stop.label;
-      if(snap)slider.value=String(offsets[index]);
       for(const [day,tick] of tickButtons){
         if(index&&day===offsets[index])tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');
@@ -225,7 +240,8 @@
         list.append(actions);panel.append(list);
         for(const id of record.processLink.nodes){
           const node=flowById.get(id);
-          const icon=el('span',stop.icon,'replay-icon');
+          const icon=el('span',stop.icon,'replay-icon'+(changed?' replay-changed':''));
+          if(changed&&positions.has(id))pulseChip(chips.get(id));
           const hasBillChip=positions.has(id);
           icon.setAttribute('aria-hidden','true');
           icon.style.left=(node.left+(hasBillChip?194:232))+'px';icon.style.top=(node.top-29)+'px';
@@ -234,7 +250,16 @@
         }
       }
       if(stop.note)panel.append(el('p',stop.note,'replay-notes'));
-      for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
+      for(const old of oldBadges){
+        if(changed&&!reducedMotion.matches&&!pieces.has(old.dataset.piece)){
+          const ghost=el('span',old.textContent,'replay-piece replay-exiting');
+          ghost.style.left=old.style.left;ghost.style.top=old.style.top;
+          ghost.setAttribute('aria-hidden','true');
+          ghost.addEventListener('animationend',()=>ghost.remove(),{once:true});
+          flow.append(ghost);
+        }
+        old.remove();
+      }
       if(pieces.size){
         const piecePane=el('details',null,'replay-piece-pane');
         piecePane.append(el('summary','Provisions on the board and what’s inside them'));
@@ -253,7 +278,9 @@
           const evidence=byId.get(move.record);
           details.append(parts,btn('Open evidence for this version','event',evidence.id,'plain'),document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
           piecePane.append(details);
-          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':''));
+          const pieceChanged=changed&&JSON.stringify(previousPieces.get(id))!==JSON.stringify(move);
+          const badge=el('button',piece.label,'replay-piece'+(move.proposal?' proposed':'')+(pieceChanged?' replay-changed':''));
+          badge.dataset.piece=id;
           badge.type='button';badge.title=label+' · '+move.status;badge.setAttribute('aria-label',label);badge.setAttribute('aria-controls',details.id);
           const offset=offsets.get(node.id)??0;
           badge.style.left=(node.left+51+offset)+'px';badge.style.top=(node.top-17)+'px';

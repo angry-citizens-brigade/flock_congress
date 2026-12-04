@@ -189,3 +189,16 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-tick:last-child::before{margin-right:0}
 .replay-controls .replay-tick[aria-current=date]{color:var(--deep);text-decoration:underline;text-underline-offset:3px}
 @media(max-width:520px){#replay-ticks{height:2.5rem}.replay-tick:nth-child(even):not(:last-child)::before{height:1.05rem}}
+
+.replay-changed{animation:replay-pop 470ms cubic-bezier(.18,.7,.25,1) both}
+@keyframes replay-pop{
+  0%{opacity:.25;transform:scale(.76)}
+  58%{opacity:1;transform:scale(1.16)}
+  100%{opacity:1;transform:scale(1)}
+}
+.replay-exiting{pointer-events:none;animation:replay-fade-out 220ms ease-in both}
+@keyframes replay-fade-out{to{opacity:0;transform:scale(.78)}}
+@media(prefers-reduced-motion:reduce){
+  .replay-changed{animation:none;outline:2px solid #926017;outline-offset:2px}
+  .replay-exiting{display:none}
+}
