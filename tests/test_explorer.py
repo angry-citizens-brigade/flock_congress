@@ -204,6 +204,8 @@ class ExplorerTests(unittest.TestCase):
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 14)
             self.assertIn('§219(a)(1)(A)(i)(I)', legend)
+            self.assertIn('<code>§219</code> = <strong>Section</strong>', legend)
+            self.assertIn('<code>(a)</code> = <strong>Subsection</strong>', legend)
             self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)

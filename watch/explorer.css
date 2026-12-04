@@ -218,5 +218,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-legend p,.board-legend a{display:block;margin:.55rem .7rem}
 .hierarchy-levels{margin:.45rem .7rem;padding-left:1.6rem}
 .hierarchy-levels li{padding:.1rem .3rem;border-bottom:1px solid #e8ece4}
-.hierarchy-levels code{float:right;margin-left:.5rem}
+.hierarchy-levels code{display:inline-block;min-width:6.5rem}
 .board-legend code{color:#254f43}
