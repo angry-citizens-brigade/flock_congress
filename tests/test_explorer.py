@@ -433,7 +433,10 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn('<section class="process-panel" aria-labelledby="approval-title">', explorer)
-            self.assertIn('<h1 id="approval-title">Flock Congress</h1>', explorer)
+            self.assertIn('<h1 id="approval-title"><img src="flock-congress-lapel-pin.png?v=', explorer)
+            self.assertIn('alt="Flock Congress"', explorer)
+            self.assertEqual((dist / "flock-congress-lapel-pin.png").read_bytes(),
+                             (root / "watch" / "flock-congress-lapel-pin.png").read_bytes())
             self.assertIn('<dialog class="inspector evidence-dialog"', explorer)
             self.assertIn('id="replay-scrubber"', explorer)
             self.assertRegex(explorer, r'explorer\.js\?v=[a-f0-9]{12}')
