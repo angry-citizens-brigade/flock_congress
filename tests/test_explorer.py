@@ -86,6 +86,30 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("Annual reporting", replay[2]["pieceMoves"]["sec219"]["changes"])
         self.assertEqual(replay[3]["pieceMoves"]["sec219"]["node"], "house-pass-version")
 
+    def test_replay_evidence_clusters_preserve_bill_and_proposal_identity(self):
+        colors = self.data["billColors"]
+        pieces = self.data["replayPieces"]
+        evidence = self.data["replayEvidence"]
+        board = self.data["replay"]
+        self.assertEqual("S. 4615", board[0]["chipStatus"]["intel"]["label"])
+        self.assertEqual("intel", pieces["sec622"]["billColor"])
+        self.assertEqual("proposal", pieces["sec618"]["billColor"])
+        self.assertEqual(["S. 4615", "Title VI"], [crumb[0] for crumb in pieces["sec622"]["hierarchy"]])
+        self.assertNotEqual("S. 4615", pieces["sec618"]["hierarchy"][0][0])
+        self.assertEqual("letter", evidence["removal-letter"]["icon"])
+        self.assertEqual({"sec219", "sec1217", "sec618"}, set(evidence["removal-letter"]["pieces"]))
+        visible = set()
+        for stop in board:
+            visible.update(stop.get("pieceMoves", {}))
+            for color, version in stop.get("chipStatus", {}).items():
+                self.assertEqual(colors[color]["label"], version["label"])
+            for record in stop["records"]:
+                refs = evidence[record]
+                self.assertTrue(refs["pieces"])
+                self.assertLessEqual(set(refs["pieces"]), visible)
+                self.assertLessEqual({pieces[part]["billColor"] for part in refs["pieces"]}, set(colors))
+        self.assertEqual({ref["icon"] for ref in evidence.values()}, {"letter", "amendment", "vote", "draft"})
+
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
@@ -191,6 +215,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('id="top-crumbs"', explorer)
             self.assertNotIn('class="compact-nav"', explorer)
             self.assertIn('id="inspect-crumbs"', explorer)
+            self.assertLess(explorer.index('id="inspect-stage"'), explorer.index('data-close-evidence="1"'))
+            self.assertNotIn("House and Senate work runs in parallel.", explorer)
             self.assertNotIn('id="replay-summary"', explorer)
             self.assertNotIn('class="replay-key"', explorer)
             self.assertIn('id="board-fit"', explorer)
@@ -204,6 +230,9 @@ class ExplorerTests(unittest.TestCase):
             legend = replay_module.split('id="bill-hierarchy"', 1)[1].split('</details>', 1)[0]
             self.assertEqual(legend.count('<li>'), 14)
             self.assertIn('class="hierarchy-tree"', legend)
+            self.assertIn('id="board-piece-key"', legend)
+            for icon in ("letter", "amendment", "vote", "draft"):
+                self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
             self.assertEqual(legend.count('<ul>'), 13)
             self.assertIn('§219(a)(1)(A)(i)(I)', legend)
             self.assertIn('<code>§219</code> = <strong>Section</strong>', legend)

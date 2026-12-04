@@ -160,8 +160,8 @@
         note:'If the defense bill proceeds by itself or the text arrives late, this is the later Senate watch window. The schedules can overlap; no vote order is assumed.'}
     ];
     const historyEnd=data.replay.length;
-    const stops=[{icon:'●',label:'Start of the replay',records:[]},...data.replay,
-      ...projectedStops.map(prediction=>({icon:'◇',label:prediction.label,records:[],prediction}))];
+    const stops=[{label:'Start of the replay',records:[]},...data.replay,
+      ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
@@ -213,7 +213,23 @@
       element.style.left=x+'px';element.style.top=y+'px';
       currentMarks.set(key,{element,node:node.id,x,y,state,via});
     }
-    function chip(key,node,version){
+    const iconNames={draft:'Published draft',amendment:'Amendment',vote:'Recorded vote',letter:'Signed letter'};
+    function color(element,key){element.dataset.billColor=key;return element;}
+    const legend=document.getElementById('board-piece-key');
+    for(const [key,{label,caption}] of Object.entries(data.billColors)){
+      const item=color(el('span',label,'board-key-label'),key);
+      item.title=caption;legend.append(item);
+    }
+    for(const [key,name] of Object.entries(iconNames)){
+      const item=el('span',null,'board-key-event');
+      item.append(iconFace(key),document.createTextNode(name));legend.append(item);
+    }
+    function iconFace(key){
+      const icon=el('span',null,'replay-icon-face');
+      icon.dataset.icon=key;icon.setAttribute('aria-hidden','true');
+      return icon;
+    }
+    function chip(key,node,version,x,y){
       if(!chips.has(key)){
         const token=btn(null,'event','','replay-chip');
         chips.set(key,token);flow.append(token);
@@ -221,7 +237,9 @@
       const token=chips.get(key);
       const title=version?version.label+' · '+version.version:'Bill replay starting marker';
       token.hidden=false;token.disabled=!version;
-      token.textContent=version?(key==='senate'?'S':'H'):'B';
+      token.textContent=version?version.label:'Bill';
+      const family=version?key:'neutral';
+      color(token,family);
       token.setAttribute('aria-label',version?'Open '+title:title);
       if(version){
         token.dataset.event='bill-version-'+version.record;
@@ -230,7 +248,7 @@
         delete token.dataset.event;
         token.removeAttribute('aria-haspopup');
       }
-      place('bill:'+key,token,node,node.left+232,node.top-16,version?.record??'start');
+      place('bill:'+key,token,node,x,y,version?.record??'start');
     }
     function route(old,mark){
       if(old.node===mark.node)return [];
@@ -360,41 +378,63 @@
       function chipNode(key){
         return positions.get(key)?.node??key;
       }
-      const hasChipAt=id=>[...positions.keys()].some(key=>chipNode(key)===id);
-      for(const key of ['house','senate']){
-        if(positions.has(key)){
-          const position=positions.get(key);
-          chip(key,flowById.get(chipNode(key)),position);
-        }else if(key==='house'&&index===0)chip(key,flowById.get('draft'));
-        else if(chips.has(key))chips.get(key).hidden=true;
+      // A reference can sit beside a provision without moving it or relocating the official event.
+      const clusters=new Map();
+      function cluster(node,key){
+        if(!clusters.has(node))clusters.set(node,new Map());
+        const groups=clusters.get(node);
+        if(!groups.has(key))groups.set(key,{pieces:[]});
+        return groups.get(key);
+      }
+      for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
+      if(index===0)cluster('draft','house').start=true;
+      for(const [key,token] of chips)token.hidden=!positions.has(key)&&!(key==='house'&&index===0);
+      const references=new Map();
+      for(const record of records){
+        const meta=data.replayEvidence[record.id];
+        for(const piece of meta?.pieces??[]){
+          if(!references.has(piece))references.set(piece,[]);
+          references.get(piece).push({record,icon:meta.icon});
+        }
+        for(const node of record.processLink.nodes)document.getElementById('flow-'+node).classList.add('replay-active');
       }
       if(prediction)document.getElementById('flow-'+prediction.node).classList.add('replay-projected');
-      for(const record of records){
-        for(const id of record.processLink.nodes){
-          const node=flowById.get(id);
-          const icon=btn(stop.icon,'event',record.id,'replay-icon');
-          const hasBillChip=hasChipAt(id);
-          icon.setAttribute('aria-label','Open event: '+record.title);
-          icon.setAttribute('aria-haspopup','dialog');
-          place('event:'+id,icon,node,node.left+(hasBillChip?194:232),node.top-29,record.id);
-          document.getElementById('flow-'+id).classList.add('replay-active');
-          flow.append(icon);
-        }
-      }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
-      if(pieces.size){
-        const offsets=new Map();
-        for(const [id,move] of pieces){
-          const piece=data.replayPieces[id],node=flowById.get(move.node);
-          const route='provision-'+index+'-'+id;
-          const badge=btn(piece.label,'event',route,'replay-piece'+(move.proposal?' proposed':''));
-          badge.dataset.piece=id;
-          badge.setAttribute('aria-label',piece.label+' · '+piece.title);
-          badge.setAttribute('aria-haspopup','dialog');
-          const offset=offsets.get(node.id)??0;
-          place('piece:'+id,badge,node,node.left+(hasChipAt(node.id)?141:180)-offset,node.top-17,JSON.stringify(move),move.via);
-          offsets.set(node.id,offset+53);
-          flow.append(badge);
+      for(const [id,move] of pieces){
+        const piece=data.replayPieces[id];
+        cluster(move.node,piece.billColor).pieces.push({id,move,piece});
+      }
+      for(const [nodeId,groups] of clusters){
+        const node=flowById.get(nodeId);
+        let row=0;
+        for(const [key,group] of groups){
+          const y=node.top-16-row++*35;
+          let right=node.left+264;
+          if(group.version||group.start){
+            right-=75;
+            chip(key,node,group.version,right,y);
+            right-=5;
+          }
+          for(const {id,move,piece} of group.pieces){
+            right-=54;
+            const badge=color(btn(piece.label,'event','provision-'+index+'-'+id,'replay-piece'+(move.proposal?' proposed':'')),key);
+            const family=data.billColors[key];
+            badge.dataset.piece=id;
+            badge.setAttribute('aria-label',piece.label+' · '+family.label+' · '+piece.title);
+            badge.setAttribute('aria-haspopup','dialog');
+            place('piece:'+id,badge,node,right,y,JSON.stringify(move),move.via);
+            flow.append(badge);
+            for(const {record,icon:kind} of references.get(id)??[]){
+              right-=37;
+              const icon=color(btn(null,'event',record.id,'replay-icon'),key);
+              const label=iconNames[kind]+' · '+family.label+' '+piece.label+' · '+record.title;
+              icon.append(iconFace(kind));
+              icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
+              place('event:'+record.id+':'+id,icon,node,right,y,record.id);
+              flow.append(icon);
+            }
+            right-=8;
+          }
         }
       }
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
@@ -487,14 +527,12 @@
     parent.append(document.createTextNode(txt.slice(pos)));return parent;
   }
   function showProvision({id,move,piece}){
-    const n=flowById.get(move.node);
-    inspector.replaceChildren(el('p','PROVISION · NODE '+n.code,'eyebrow'),
+    inspector.replaceChildren(el('p','PROVISION','eyebrow'),
       el('h2',piece.label+' · '+piece.title),el('p',move.status));
     if(move.notice)inspector.append(el('p',move.notice,'piece-notice'));
     const parts=el('dl',null,'provision-parts');
     for(const [name,description] of piece.parts)parts.append(el('dt',name),el('dd',move.changes[name]??description));
-    inspector.append(parts,btn('Open evidence for this version','event',move.record,'plain'),
-      document.createTextNode(' · '),link('Read the provision ↗',data.terms[id].url));
+    inspector.append(parts,link('Read the provision ↗',data.terms[id].url));
   }
   function showJumpInfo(e){
     const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
@@ -645,7 +683,28 @@
     nav.replaceChildren(list);
   }
   function refreshNavigation(){
-    crumbs(document.getElementById('inspect-crumbs'));
+    const nav=document.getElementById('inspect-crumbs'),id=path.at(-1);
+    const provision=replayNavigation.provision(id);
+    crumbs(nav);
+    const current=nav.querySelector('[aria-current]');
+    if(current&&id!==timeline)current.classList.add('current-pane-crumb');
+    if(provision){
+      const list=nav.querySelector('ol'),leaf=list.lastElementChild;
+      for(const [i,[label,meaning]] of provision.piece.hierarchy.entries()){
+        const li=el('li');
+        const versionRoute='bill-version-'+provision.move.record;
+        const canOpenBill=i===0&&billVersions.get(versionRoute)?.label===label;
+        const entry=canOpenBill?btn(label,'event',versionRoute,'plain'):el('span',label);
+        entry.title=meaning;li.append(entry);list.insertBefore(li,leaf);
+      }
+    }
+    const stage=document.getElementById('inspect-stage');
+    const bill=billVersions.get(id),event=byId.get(id)??byId.get(bill?.record);
+    const processId=id.startsWith('process-')?id.slice(8):null;
+    const fallback=event?.processLink?.nodes?.length===1?event.processLink.nodes[0]:null;
+    const node=flowById.get(provision?.move.node??bill?.node??processId??fallback);
+    stage.hidden=!node;
+    stage.textContent=node?'Node '+node.code+' · '+node.title:'';
     const back=inspector.previousElementSibling.querySelector('[data-back]');
     back.disabled=path.length===1;
     back.title=path.length>1?'Back to '+routeName(path[path.length-2]):'You’re at the timeline';

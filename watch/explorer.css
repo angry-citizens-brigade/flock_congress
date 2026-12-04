@@ -224,3 +224,35 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .hierarchy-tree ul>li::before{content:"";position:absolute;inset-inline-start:calc(-.62 * var(--tree-step));top:0;width:calc(.5 * var(--tree-step));height:.72rem;border-inline-start:1px solid #779589;border-bottom:1px solid #779589;pointer-events:none}
 .hierarchy-tree code{font-weight:760}
 .board-legend code{color:#254f43}
+
+/* The bill determines the color; the silhouette and accessible label identify the event. */
+[data-bill-color="house"]{--bill-ink:#254879;--bill-paper:#e3edff}
+[data-bill-color="senate"]{--bill-ink:#176050;--bill-paper:#ddf4e9}
+[data-bill-color="intel"]{--bill-ink:#854016;--bill-paper:#ffead6}
+[data-bill-color="proposal"]{--bill-ink:#674188;--bill-paper:#f2e7fa}
+[data-bill-color="neutral"]{--bill-ink:#3d4e47;--bill-paper:#eff3f0}
+.replay-chip,.replay-piece,.replay-piece.proposed,.replay-icon,.board-key-label{
+  color:var(--bill-ink);background:var(--bill-paper);border-color:var(--bill-ink)
+}
+.replay-chip{width:75px;height:31px;border-radius:1rem;font-size:.69rem;white-space:nowrap}
+.replay-piece{box-sizing:border-box;width:54px;height:31px;cursor:pointer}
+.replay-piece.proposed{border-style:dotted}
+.replay-icon{width:32px;height:31px}
+.replay-icon-face{
+  width:23px;height:23px;display:inline-block;background:currentColor;
+  -webkit-mask:var(--silhouette) center/contain no-repeat;mask:var(--silhouette) center/contain no-repeat
+}
+[data-icon="letter"]{--silhouette:url("icon-letter.png")}
+[data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
+[data-icon="vote"]{--silhouette:url("icon-vote.png")}
+[data-icon="draft"]{--silhouette:url("icon-draft.png")}
+#board-piece-key{display:flex;flex-wrap:wrap;gap:.45rem .6rem;margin-top:.6rem}
+.board-key-label{border:1px solid var(--bill-ink);border-radius:1rem;padding:.15rem .45rem;font-weight:750}
+.board-key-event{display:inline-flex;gap:.25rem;align-items:center}
+.board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
+.replay-chip:focus-visible,.replay-piece:focus-visible,.replay-icon:focus-visible{outline:3px solid #172535;outline-offset:2px;z-index:9}
+
+.inspect-nav-actions{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:.45rem}
+#inspect-stage{border:1px solid #b5c5b9;border-radius:1rem;background:#edf3e9;padding:.3rem .5rem;font-size:.78rem;font-weight:750;line-height:1.2}
+.current-pane-crumb{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:520px){.inspect-nav-actions{flex-shrink:0}.evidence-dialog .inspect-nav .breadcrumbs{order:2;width:100%}}

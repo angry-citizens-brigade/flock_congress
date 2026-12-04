@@ -92,7 +92,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         evidence = json.dumps(dataset, ensure_ascii=True).replace("<", r"\u003c")
         page = (watch / "explorer.html").read_text(encoding="utf-8")
         (dest / "explorer.html").write_text(page.replace("@@DATA@@", evidence), encoding="utf-8")
-        for asset in ("explorer.css", "explorer.js", "luna.html"):
+        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":

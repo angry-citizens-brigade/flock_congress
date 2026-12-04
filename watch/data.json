@@ -1125,9 +1125,16 @@
       "records": [
         "intel-bill"
       ],
-      "icon": "📄",
       "label": "Senate committee reports a separate intelligence bill",
       "note": "This is a separate bill. A vote on it would not be a vote on the defense bill.",
+      "chipStatus": {
+        "intel": {
+          "label": "S. 4615",
+          "version": "Senate committee draft",
+          "node": "intel-track",
+          "record": "intel-bill"
+        }
+      },
       "pieceMoves": {
         "sec622": {
           "node": "intel-track",
@@ -1141,7 +1148,6 @@
         "senate-bill",
         "house-draft"
       ],
-      "icon": "📄",
       "label": "Two committees report their own defense bills",
       "chipStatus": {
         "house": {
@@ -1172,7 +1178,6 @@
       "records": [
         "luna-edits"
       ],
-      "icon": "✎",
       "label": "House incorporates two amendments sponsored by Luna",
       "pieceMoves": {
         "sec219": {
@@ -1197,7 +1202,6 @@
       "records": [
         "house-passed"
       ],
-      "icon": "🗳",
       "label": "House passes its own version, 216–212",
       "pieceMoves": {
         "sec219": {
@@ -1219,9 +1223,8 @@
       "records": [
         "removal-letter"
       ],
-      "icon": "✉",
       "label": "Signed letter: 12 senators asked leaders to remove three provisions",
-      "note": "The letter goes to the wording-exchange node. The bill chips stay in their chambers: the letter did not move or change either bill.",
+      "note": "The envelopes point to the same signed letter. It asked negotiators to remove three provisions but did not move or change a bill.",
       "pieceMoves": {
         "sec219": {
           "notice": "Removal requested. Not removed by the letter."
@@ -1674,8 +1677,68 @@
       }
     ]
   },
+    "billColors": {
+      "house": {
+        "label": "H.R. 8800",
+        "caption": "House defense bill"
+      },
+      "senate": {
+        "label": "S. 4784",
+        "caption": "Senate defense bill"
+      },
+      "intel": {
+        "label": "S. 4615",
+        "caption": "Separate Senate intelligence bill"
+      },
+      "proposal": {
+        "label": "Proposal only",
+        "caption": "Proposed amendment, not in a confirmed bill version"
+      }
+    },
+    "replayEvidence": {
+      "intel-bill": {
+        "icon": "draft",
+        "pieces": [
+          "sec622"
+        ]
+      },
+      "senate-bill": {
+        "icon": "draft",
+        "pieces": [
+          "sec1217"
+        ]
+      },
+      "house-draft": {
+        "icon": "draft",
+        "pieces": [
+          "sec219"
+        ]
+      },
+      "luna-edits": {
+        "icon": "amendment",
+        "pieces": [
+          "sec219"
+        ]
+      },
+      "house-passed": {
+        "icon": "vote",
+        "pieces": [
+          "sec219"
+        ]
+      },
+      "removal-letter": {
+        "icon": "letter",
+        "pieces": [
+          "sec219",
+          "sec1217",
+          "sec618"
+        ]
+      }
+    },
   "replayPieces": {
     "sec219": {
+      "hierarchy": [["H.R. 8800", "House defense bill"], ["Division A", "Department of Defense Authorizations"], ["Title II", "Research, Development, Test, and Evaluation"], ["Subtitle B", "Program Requirements, Restrictions, and Limitations"]],
+      "billColor": "house",
       "label": "§219",
       "title": "House defense technology initiative",
       "parts": [
@@ -1694,6 +1757,8 @@
       ]
     },
     "sec1217": {
+      "hierarchy": [["S. 4784", "Senate defense bill"], ["Division A", "Department of Defense Authorizations"], ["Title XII", "Matters Relating to Foreign Nations"], ["Subtitle B", "Matters Relating to the Middle East"]],
+      "billColor": "senate",
       "label": "§1217",
       "title": "Senate defense technology initiative",
       "parts": [
@@ -1712,6 +1777,8 @@
       ]
     },
     "sec618": {
+      "hierarchy": [["Proposed Senate amendment", "Placement in a published bill not confirmed"]],
+      "billColor": "proposal",
       "label": "§618?",
       "title": "Proposed Senate intelligence-sharing amendment",
       "parts": [
@@ -1726,6 +1793,8 @@
       ]
     },
     "sec622": {
+      "hierarchy": [["S. 4615", "Senate intelligence bill"], ["Title VI", "General Intelligence Community Matters"]],
+      "billColor": "intel",
       "label": "§622",
       "title": "Separate intelligence bill: intelligence sharing",
       "parts": [

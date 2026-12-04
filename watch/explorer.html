@@ -7,7 +7,6 @@
 <main id="timeline">
   <details class="process-accordion" id="process-accordion" open>
     <summary id="approval-title">How the bill could become law</summary>
-    <p class="process-intro">House and Senate work runs in parallel. Gold arrows show how wording moves between them. Dashed blue arrows show where outside groups can press for changes or votes, not proof they did. Scroll sideways or down to follow the arrows.</p>
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
       <div class="replay-head">
         <div class="replay-heading">
@@ -39,7 +38,9 @@
       <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
       <div class="board-legend-dock">
         <details class="board-legend" id="bill-hierarchy">
-          <summary>Legend: Bill hierarchy</summary>
+          <summary>Legend: Bill colors, icons, and hierarchy</summary>
+          <div id="board-piece-key" aria-label="Bill colors and event icons"></div>
+          <p>Matching colors link each bill, section, and event. When an envelope appears beside several sections, it links to the same letter. A dotted section badge means the proposal was not confirmed adopted.</p>
           <p><strong>Read from left to right:</strong> <code>§219(a)(1)(A)(i)(I)</code></p>
           <ul class="hierarchy-tree">
             <li><span><code>H.R. 8800</code> = <strong>Bill</strong></span>
@@ -90,7 +91,7 @@
     </section>
   </details>
   <dialog class="inspector evidence-dialog" id="evidence-dialog" aria-label="Record details">
-    <div class="inspect-nav"><button type="button" class="back-button" data-back="1">← Back</button><nav class="breadcrumbs" id="inspect-crumbs" aria-label="Evidence breadcrumb"></nav><button type="button" class="close" data-close-evidence="1">Close</button></div>
+    <div class="inspect-nav"><button type="button" class="back-button" data-back="1">← Back</button><nav class="breadcrumbs" id="inspect-crumbs" aria-label="Evidence breadcrumb"></nav><div class="inspect-nav-actions"><span id="inspect-stage" hidden></span><button type="button" class="close" data-close-evidence="1">Close</button></div></div>
     <div id="inspector" tabindex="-1"></div>
   </dialog>
   <details class="records"><summary>Dated records</summary><p class="fine">Sources are linked in each record.</p><ol id="records"></ol></details>
