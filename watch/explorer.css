@@ -268,8 +268,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
 [data-icon="vote"]{--silhouette:url("icon-vote.png")}
 [data-icon="draft"]{--silhouette:url("icon-draft.png")}
-#board-piece-key{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .75rem;padding:.15rem .25rem;font-size:.875rem}
+#board-piece-key{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .75rem;padding:.15rem 0;font-size:.875rem}
 .board-key-events,.board-key-bills{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
+.board-key-events{column-gap:.32rem}
 .board-key-bills{justify-content:flex-end;flex:1 1 13rem;flex-wrap:nowrap;margin-inline-start:auto;max-width:100%}
 .board-key-badge-scroll{display:flex;align-items:center;gap:.6rem;min-width:0;overflow-x:auto;padding:.2rem .15rem;scrollbar-width:thin;scroll-padding-inline:.15rem}
 .board-key-bill,.board-key-toggle-all{flex:none}
@@ -291,8 +292,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-package-caption{font-size:.65rem;font-weight:700}
 .replay-package-line{display:flex;align-items:center;gap:.35rem;font-size:.75rem;white-space:nowrap}
 
-.board-key-event{display:inline-flex;gap:.25rem;align-items:center;white-space:nowrap}
-.board-key-action{display:inline-flex;gap:.25rem;align-items:center;padding:0;border:0;background:transparent;color:inherit}
+.board-key-event{display:inline-flex;gap:.12rem;align-items:center;white-space:nowrap}
+.board-key-action{display:inline-flex;gap:.17rem;align-items:center;padding:0;border:0;background:transparent;color:inherit}
 .board-key-action:hover{text-decoration:underline;text-underline-offset:2px}
 .board-key-event .replay-icon-face{width:1.05rem;height:1.05rem}
 .board-key-info{display:grid;align-items:center;justify-items:start;min-width:24px;min-height:24px;margin-inline-start:-.1rem;padding:0 0 0 1px;border:0;border-radius:50%;background:transparent;color:var(--deep);font-size:.85rem;line-height:1}
@@ -354,7 +355,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 
 /* Keep the route reached by the selected date clear without adding a frame to the nodes. */
-.replay-has-path .flow-step:not(.replay-trail,.replay-active,.replay-projected,:hover,:focus-visible){opacity:.69}
-.replay-has-path .flow-link:not(.replay-trail){opacity:.7}
-.replay-has-path .decision-wire:not(.replay-trail){opacity:.42}
-.replay-has-path .decision-bridge{opacity:.42}
+.replay-has-path:not(.replay-fog-hidden) .flow-step:not(.replay-trail,.replay-active,.replay-projected,:hover,:focus-visible){opacity:.36}
+.replay-has-path:not(.replay-fog-hidden) .flow-link:not(.replay-trail){opacity:.43}
+.replay-has-path:not(.replay-fog-hidden) .decision-wire:not(.replay-trail){opacity:.19}
+.replay-has-path:not(.replay-fog-hidden) .decision-bridge{opacity:.19}
+
+#board-fog{min-inline-size:6rem}

@@ -131,6 +131,11 @@
   fit.addEventListener('click',()=>{setPan(false);zoom(minimumScale(),true);});
   new ResizeObserver(()=>{if(fitMode&&flowScroll.clientWidth)zoom(minimumScale(),true);}).observe(flowScroll);
   zoom(minimumScale(),true);
+  const fogButton=document.getElementById('board-fog');
+  fogButton.addEventListener('click',()=>{
+    const hidden=flow.classList.toggle('replay-fog-hidden');
+    fogButton.textContent=hidden?'Show fog':'Hide fog';
+  });
   const wheelButton=document.getElementById('board-wheel-zoom');
   let wheelZoomEnabled=false,gestureStartScale=null;
   wheelButton.addEventListener('click',()=>{

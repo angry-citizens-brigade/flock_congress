@@ -282,6 +282,14 @@ class ExplorerTests(unittest.TestCase):
         self.assertRegex(css, r"\.board-key-badge-scroll\{[^}]*overflow-x:auto")
         self.assertIn("placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x])", js)
 
+    def test_fog_can_be_hidden_without_clearing_the_replay_path(self):
+        html = (ROOT / "watch/explorer.html").read_text()
+        js = (ROOT / "watch/explorer.js").read_text()
+        css = (ROOT / "watch/explorer.css").read_text()
+        self.assertIn('id="board-fog" aria-controls="flow-scroll">Hide fog', html)
+        self.assertIn("flow.classList.toggle('replay-fog-hidden')", js)
+        self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden)"), 4)
+
     def test_board_gestures_preserve_normal_scrolling_by_default(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("let wheelZoomEnabled=false", js)
