@@ -4,6 +4,12 @@
 
 Flock Congress is an independent, source-linked record of public legislative actions. Git records our evidence; lawmakers do not use this repository, and its commits do not establish who wrote legislation. Scope the initial watch to the FY2027 defense technology and intelligence-sharing tracks named in the README. Track public acts in an official capacity only. Do not collect private contact details, speculate about motives, impersonate lawmakers, or infer authorship from sponsorship, a vote, or a Git commit.
 
+## Editorial and visual standards
+
+- Start each evidence pane with why it matters, then a plain-English cheat sheet. Explain the sequence to someone new to Congress. Link named lawmakers inline using role, surname, party and state. Link provisions to the exact document version.
+- For each tracked policy, include every verified record that fits the board’s badge vocabulary. Distinguish a published version, submitted amendment, signed request, recorded vote, scheduled action, and forecast. Attach exact sources. Combine two representations only when they refer to the same record.
+- Keep relevant sections visible and flag the specific issues readers should watch. A count for other sections in a document is not a count of sections that changed. List additional changes only when verified against the preceding version.
+
 ## Start on a clean machine
 
 Prerequisites: Git and Python 3.9 or newer. No package install, API key, GitHub CLI, database, or account-specific configuration is needed to build the static site. Use any working directory; cloning inside Activate is optional, never required.
@@ -21,6 +27,8 @@ On Windows, use `py -3` if `python3` is unavailable. Open http://127.0.0.1:8000/
 While GitHub visibility is private, the clone requires an account explicitly granted access; knowing the URL is not enough. Once an authorized maintainer deliberately makes it public, cloning will not need a GitHub login.
 
 ## Deploy or recover
+
+Push to production through staging first. Build from the source commit, test, deploy the exact bundle to staging, and verify desktop and mobile behavior before promoting the same bundle to production. Check the production result before recording a release. Put significant user-facing changes in [CHANGE.log](CHANGE.log), using the v.0.0.0 version format; leave unpublished work under Unreleased.
 
 Build from a known commit SHA, run the tests and open the local preview. Deploy only the generated `dist/` directory to an approved static host. It needs no server process, browser secrets or writable database. Use an access-controlled host or deployment while the repo is private; an unlisted URL is not access control. Do not turn on public deployment or flip repository visibility without the owner or authorized successor's decision. Before public launch, review the **complete Git history**, including commit author and committer emails, along with any existing GitHub Actions logs and artifacts, before publishing. Remove sensitive material from the intended public distribution and do not assume deleting it from the current checkout removes it from history. No public host, schedule, or domain is required to recover the archive.
 

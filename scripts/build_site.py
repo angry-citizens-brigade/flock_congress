@@ -20,6 +20,9 @@ def image(alt, path):
     return f'<img src="{escape(path, quote=True)}" alt="{escape(alt, quote=True)}" loading="lazy">'
 
 def inline(line):
+    if "[Release log](CHANGE.log)" in line:
+        before, after = line.split("[Release log](CHANGE.log)", 1)
+        return inline(before) + '<a href="CHANGE.log">Release log</a>' + inline(after)
     if line == LOGO:
         return LOGO.replace('src="watch/', 'src="')
     screenshot = SCREENSHOT.fullmatch(line)
@@ -89,6 +92,9 @@ def render(markdown):
 def build(root=ROOT):
     dest = root / "dist"
     dest.mkdir(exist_ok=True)
+    changelog = root / "CHANGE.log"
+    if changelog.is_file():
+        (dest / "CHANGE.log").write_bytes(changelog.read_bytes())
     for source, target, title in (("README.md", "index.html", "Flock Congress"), ("AGENTS.md", "methodology.html", "Flock Congress · Methodology")):
         body = render((root / source).read_text(encoding="utf-8"))
         explorer = '<a href="explorer.html">Legislative Watch</a>' if (root / "watch").is_dir() else ""

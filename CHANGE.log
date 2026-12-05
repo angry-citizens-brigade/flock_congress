@@ -1,0 +1,7 @@
+# Flock Congress release log
+
+## Unreleased
+
+- Add the July 13 submission of S.Amdt. 6574 and the exact §618 source. Keep it separate from the November letter and distinguish submission from adoption.
+- Combine the book icon with the bill number for the same published version. Preserve distinct earlier versions, section watch flags, and the amendment’s expandable section list.
+- Improve the timeline, badge navigation, responsive graph controls, and source-linked plain-English panes. Document supported device widths.
