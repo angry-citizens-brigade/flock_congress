@@ -1,0 +1,96 @@
+"""Stamp one Flock build and verify that a deployed copy matches it."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+import time
+from urllib.parse import quote
+from urllib.request import Request, urlopen
+
+MANIFEST = "release.json"
+PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css"}
+REPO = "angry-citizens-brigade/flock_congress"
+
+
+def digest(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def files(root):
+    found = {}
+    for path in sorted(root.rglob("*")):
+        entry = path.relative_to(root)
+        if (path.is_symlink() or any(part.startswith(".") for part in entry.parts)
+                or any("tutorial" in part.lower() for part in entry.parts)):
+            raise ValueError(f"Not allowed in public artifact: {entry}")
+        if path.is_file() and entry.as_posix() != MANIFEST:
+            found[entry.as_posix()] = digest(path.read_bytes())
+    if not PUBLIC_FILES.issubset(found):
+        raise ValueError("The public entry points are missing")
+    for name in ("explorer.js", "explorer.html"):
+        data = (root / name).read_bytes()
+        if any(marker in data for marker in (b"FlockTutorialPreview", b"tutorial-studio.js", b"restoreTutorialStop")):
+            raise ValueError(f"Tutorial code found in {name}")
+    return found
+
+
+def expected(root, commit):
+    if re.fullmatch(r"[a-f0-9]{40}", commit) is None:
+        raise ValueError("Expected a full Git commit SHA")
+    data = {"commit": commit, "source": f"https://github.com/{REPO}/commit/{commit}", "files": files(root)}
+    return (json.dumps(data, indent=2, sort_keys=True) + "\n").encode()
+
+
+def verify(root, commit, fetch=None):
+    manifest = expected(root, commit)
+    if (root / MANIFEST).read_bytes() != manifest:
+        raise ValueError("Local artifact does not match its source manifest")
+    if fetch is None:
+        return
+    if fetch(MANIFEST) != manifest:
+        raise ValueError("Hosted release.json differs from the tested artifact")
+    for name, sha in json.loads(manifest)["files"].items():
+        if digest(fetch(name)) != sha:
+            raise ValueError(f"Hosted file differs from the tested artifact: {name}")
+
+
+def live_fetch(origin, commit):
+    def fetch(name):
+        if name == "index.html":
+            name = ""
+        elif name.endswith(".html"):
+            name = name[:-5]  # Cloudflare Pages clean URLs
+        url = origin.rstrip("/") + "/" + quote(name, safe="/") + "?release=" + commit
+        req = Request(url, headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
+        with urlopen(req, timeout=15) as response:
+            return response.read()
+    return fetch
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("command", choices=("stamp", "verify"))
+    p.add_argument("directory", type=Path)
+    p.add_argument("commit")
+    p.add_argument("--origin")
+    args = p.parse_args()
+    if args.command == "stamp":
+        (args.directory / MANIFEST).write_bytes(expected(args.directory, args.commit))
+        return
+    if args.origin and args.origin not in ("https://staging.flock-congress.pages.dev", "https://flock-congress.pages.dev"):
+        p.error("origin must be the approved Flock staging or production site")
+    fetch = live_fetch(args.origin, args.commit) if args.origin else None
+    for attempt in range(6 if fetch else 1):
+        try:
+            verify(args.directory, args.commit, fetch)
+            print(f"Verified {args.origin or args.directory} at {args.commit}")
+            return
+        except (OSError, ValueError) as error:
+            if not fetch or attempt == 5:
+                p.exit(1, f"{error}\n")
+            time.sleep(8)
+
+
+if __name__ == "__main__":
+    main()

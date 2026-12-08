@@ -66,6 +66,8 @@ While GitHub visibility is private, the clone requires an account explicitly gra
 
 ## Deploy or recover
 
+The [release procedure](docs/release.md) is mandatory. No Cloudflare upload from a dirty or local-only checkout: build in CI from verified public GitHub source and promote the exact staged artifact. If a requested push fails, inform the owner immediately and stop the release.
+
 Push to production through staging first. Build from the source commit, test, deploy the exact bundle to staging, and verify desktop and mobile behavior before promoting the same bundle to production. Check the production result before recording a release. Put significant user-facing changes in [CHANGE.log](CHANGE.log), using the v.0.0.0 version format; leave unpublished work under Unreleased.
 
 Build from a known commit SHA, run the tests and open the local preview. Deploy only the generated `dist/` directory to an approved static host. It needs no server process, browser secrets or writable database. Use an access-controlled host or deployment while the repo is private; an unlisted URL is not access control. Do not turn on public deployment or flip repository visibility without the owner or authorized successor's decision. Before public launch, review the **complete Git history**, including commit author and committer emails, along with any existing GitHub Actions logs and artifacts, before publishing. Remove sensitive material from the intended public distribution and do not assume deleting it from the current checkout removes it from history. No public host, schedule, or domain is required to recover the archive.

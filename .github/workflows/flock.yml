@@ -1,0 +1,80 @@
+name: Flock CI and Pages release
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: flock-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test-build:
+    name: Test and build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test the board including desktop and phone widths
+        run: |
+          command -v google-chrome
+          FLOCK_CHROME="$(command -v google-chrome)" python3 -m unittest discover -s tests -v
+      - name: Build and stamp the exact checked-out commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 scripts/build_site.py
+          node --check dist/explorer.js
+          python3 scripts/release_site.py stamp dist "$GITHUB_SHA"
+          python3 scripts/release_site.py verify dist "$GITHUB_SHA"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: flock-${{ github.sha }}
+          path: dist/
+          if-no-files-found: error
+          overwrite: true
+  staging:
+    name: Verify on staging
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress'
+    needs: test-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: staging
+      url: https://staging.flock-congress.pages.dev
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: flock-${{ github.sha }}
+          path: dist/
+      - name: Deploy and compare the staged files with the build
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash scripts/deploy_pages.sh staging
+  production:
+    name: Promote the verified artifact
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress'
+    needs: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://flock-congress.pages.dev
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: flock-${{ github.sha }}
+          path: dist/
+      - name: Promote the same files and verify production
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: bash scripts/deploy_pages.sh production
