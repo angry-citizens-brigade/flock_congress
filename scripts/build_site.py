@@ -133,7 +133,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             version = sha256((watch / asset).read_bytes()).hexdigest()[:12]
             page = page.replace(f'{attr}="{asset}"', f'{attr}="{asset}?v={version}"')
         (dest / "explorer.html").write_text(page.replace("@@DATA@@", evidence), encoding="utf-8")
-        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "flock-congress-acb-sticker.png"):
+        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-debate-rules.svg", "flock-congress-acb-sticker.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":

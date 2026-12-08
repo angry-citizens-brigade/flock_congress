@@ -13,18 +13,20 @@
         <div class="replay-heading">
           <strong id="replay-label">Track bills and provisions</strong>
           <div class="replay-clock">
-            <button id="replay-today" type="button">Today</button>
+            <button id="replay-today" type="button">Jump to today</button>
           </div>
           <details class="act-filter" id="act-filter">
-            <summary>Act: <span id="act-selection">NDAA + IAA</span></summary>
+            <summary>Act: <span id="act-selection">NDAA + IAA + Ukraine</span></summary>
             <form>
+              <button type="button" id="act-filter-close" aria-label="Close Act filters" title="Close Act filters">×</button>
               <fieldset><legend>Select acts to show</legend>
-                <label><input type="checkbox" value="NDAA" checked> National Defense Authorization Act (NDAA): Military integration with Israel</label>
-                <label><input type="checkbox" value="IAA" checked> Intelligence Authorization Act (IAA): Intelligence sharing with Israel</label>
+                <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span> National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</label>
+                <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span> Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</label>
+                <label><span class="act-check"><input type="checkbox" value="Ukraine" checked><span class="act-check-face" aria-hidden="true"></span></span> Ukraine Support Act (H.R. 2913)</label>
+                <p class="act-filter-description">The Senate could repurpose this bill to extend government funding. Congress could also use it to cut off funding for offensive military operations against Iran, add language from the defense or intelligence bills (NDAA or IAA), or do both. If Congress misses the funding deadline, federal workers could see their paychecks delayed right before the holidays. The <a href="https://www.gao.gov/federal-budgeting" target="_blank" rel="noopener noreferrer">2018–19 holiday shutdown</a> affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?</p>
               </fieldset>
-              <small class="act-filter-scope">Topics tracked in these acts, not summaries of the full bills.</small>
+              <small class="act-filter-scope">NDAA groups the House and Senate defense bills. IAA groups the intelligence legislation. Ukraine follows H.R. 2913’s original text and its possible use for temporary funding. The Israel provisions are not confirmed in H.R. 2913.</small>
               <p role="status" id="act-filter-note"></p>
-              <button type="submit">Apply</button>
             </form>
           </details>
         </div>
@@ -38,28 +40,24 @@
             <div class="replay-date-control">
               <div class="replay-weekday-strip"><div id="replay-weekdays" role="group" aria-label="Today through the next fourteen days, Eastern time"></div></div>
               <div class="replay-axis">
-                <div class="replay-rail" aria-hidden="true"><span></span><div id="replay-future-dots"></div><div id="replay-scheduled-bars"></div><i id="replay-today-mark"></i><i id="replay-scale-break"></i></div>
+                <div class="replay-rail" aria-hidden="true"><span></span><div id="replay-future-dots"></div><div id="replay-scheduled-bars"></div><i id="replay-today-mark"></i><div id="replay-date-breaks"></div></div>
                 <input id="replay-scrubber" type="range" min="0" max="10000" step="any" value="0" aria-labelledby="replay-label" aria-keyshortcuts="ArrowLeft ArrowRight">
               </div>
-              <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Recorded and forecast dates"></div></div>
+              <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Timeline dates and activity"></div></div>
             </div>
             </div>
           </div>
         </div>
-        <small id="replay-scroll-hint" hidden>Scroll sideways to see all dates.</small>
+        <small id="replay-scroll-hint" hidden>Click and hold the timeline, then drag to pan.</small>
         <div class="replay-navigation-row">
-          <div id="replay-day-choice" class="replay-day-choice" hidden>
-            <label id="replay-day-label" for="replay-day-select">Events on this date:</label>
-            <select id="replay-day-select"></select>
-          </div>
           <div id="forecast-choice" class="forecast-choice">
             <div class="forecast-picker">
               <label for="forecast-select">Jump to:</label>
               <select id="forecast-select"></select>
             </div>
             <div class="replay-arrows" role="group" aria-label="Timeline navigation">
-              <button id="replay-prev" type="button" aria-label="Previous stop" disabled>←</button>
-              <button id="replay-next" type="button" aria-label="Next stop">→</button>
+              <button id="replay-prev" type="button" aria-label="Previous action" disabled>←</button>
+              <button id="replay-next" type="button" aria-label="Next action">→</button>
             </div>
           </div>
         </div>
@@ -79,6 +77,7 @@
               <button id="bill-guide-close" type="button">Close</button>
             </div>
             <p class="bill-guide-objective">The House and the Senate work together to create and approve the exact same bill to then send it to the president to sign off on.</p>
+            <p><button type="button" class="term" data-event="glossary">Open the legislative glossary</button></p>
             <h3 id="bill-hierarchy-title">How to read a bill</h3>
 
           <ul class="hierarchy-tree">
@@ -154,18 +153,21 @@
         <div class="board-tools">
           <div class="board-zoom" role="group" aria-label="Flowchart navigation">
             <button type="button" id="replay-again">↻ Replay animation</button>
+            <button type="button" id="board-badge-visibility" aria-controls="flow-scroll">Hide badges</button>
             <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
             <button type="button" id="board-minus" aria-label="Zoom out">−</button>
             <output id="board-scale" aria-live="polite"></output>
             <button type="button" id="board-plus" aria-label="Zoom in">+</button>
             <button type="button" id="board-fit">Fit to view</button>
-            <button type="button" id="board-wheel-zoom" aria-pressed="false" aria-controls="flow-scroll" title="Turn on mouse-wheel zoom over the chart. Trackpad pinch is always available.">Wheel zoom</button>
-            <span id="board-pan-help" class="flow-path-text">Drag the board with a mouse. If the whole board fits, Pan zooms in first.</span>
+            <button type="button" id="board-wheel-zoom" aria-pressed="true" aria-controls="flow-scroll" title="Toggle mouse-wheel zoom over the graph. Trackpad pinch is always available.">Wheel zoom</button>
+            <span id="board-pan-help" class="flow-path-text">Drag the board with a mouse. Pan works at Fit to view and at any zoom. On touchscreens, swipe the board.</span>
           </div>
         </div>
       </div>
       <div class="board-day-picker">
-        <button type="button" class="board-badge-toggle" aria-controls="replay-day-entity-list" aria-expanded="false" id="replay-day-entity">Bill components on this day:</button>
+        <div class="board-day-controls">
+          <button type="button" class="board-badge-toggle" aria-controls="replay-day-entity-list" aria-expanded="false" id="replay-day-entity"><span>New activity on this day</span><span class="board-activity-count" id="replay-day-entity-count" aria-hidden="true" hidden></span></button>
+        </div>
         <div id="replay-day-entity-list" class="board-badge-panel" hidden></div>
         <span id="replay-day-entity-status" class="flow-path-text" role="status"></span>
       </div>

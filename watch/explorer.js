@@ -3,17 +3,24 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
+    ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
-  const supportedActs=['NDAA','IAA'];
-  const savedActs=(new URLSearchParams(location.search).get('acts')??'').split(',');
-  const selectedActs=new Set(supportedActs.filter(act=>savedActs.includes(act)));
-  if(!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
+  const supportedActs=['NDAA','IAA','Ukraine'];
+  const scheduledUkraine='senate-2913-cloture';
+  const savedFilter=new URLSearchParams(location.search).get('acts');
+  const savedActs=(savedFilter??'').split(',');
+  const selectedActs=new Set(savedFilter===''?[]:supportedActs.filter(act=>savedActs.includes(act)));
+  if(savedFilter!==''&&!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
   const actForBillColor=key=>data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA');
-  const billInScope=key=>selectedActs.has(actForBillColor(key));
-  const pieceInScope=id=>billInScope(data.replayPieces[id].billColor);
+  const billInScope=key=>key==='proposal'?selectedActs.has('IAA')||selectedActs.has('NDAA'):
+    key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
+  const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
-    if(e.track==='Iran funding')return true; // Shared context, not part of either act.
-    if(futureIds.has(e.id)||['senate-procedure','senate-2913-cloture','funding-cliff','review-window','read-technology'].includes(e.id))return selectedActs.has('NDAA');
+    if(!selectedActs.size)return false;
+    if(e.track==='Iran funding')return selectedActs.has('Ukraine')||selectedActs.has('NDAA'); // Related context, not attached.
+    if(e.ukraineBadge)return selectedActs.has('Ukraine');
+    if(futureIds.has(e.id)||['funding-cliff','review-window','read-technology'].includes(e.id))return selectedActs.has('NDAA');
     if(e.id==='read-intel')return selectedActs.has('IAA');
     if(data.billColors[e.lane])return billInScope(e.lane);
     const pieces=data.replayEvidence[e.id]?.pieces??[];
@@ -26,30 +33,74 @@
   ]);
   // The document an event is about is independent of the provisions it highlights.
   const eventBillScopes={
-    'senate-6574':'s4784',
+    'senate-6574':'s4784','senate-6691':'s4784',
     'intel-bill':'s4615','senate-bill':'s4784','house-draft':'hr8800',
+    'luna-submitted-1393':'hr8800','luna-submitted-1394':'hr8800','luna-floor-319':'hr8800','luna-floor-320':'hr8800',
     'luna-edits':'hr8800','house-passed':'hr8800','senate-received-house':'hr8800','senate-procedure':'hr2913','senate-2913-cloture':'hr2913'
   };
+  for(const event of data.events){
+    if(event.ukraineBadge)eventBillScopes[event.id]='hr2913';
+    else if(event.stageBadge||event.id.endsWith('-original')||event.id.startsWith('house-ndaa-'))
+      eventBillScopes[event.id]={house:'hr8800',senate:'s4784',intel:'s4615'}[event.lane];
+  }
   const eventActScopes={
     'read-technology':'ndaa','read-intel':'iaa','funding-cliff':'fundinglaw',
     'iran-funding-draft':'iran-funding',
     'iran-draft-added-to-board':'iran-funding',
     'next-text':'ndaa','next-house':'ndaa','next-senate':'ndaa','next-both':'ndaa','next-president':'ndaa'
   };
-  const termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800'};
+  const termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800','sec618-amdt6691':'s4784'};
   const letterInfo='signed-letter-info';
   const letterInfoTitle='Signed letter';
-  const letterInfoText='Multiple envelopes of different colors can link to the same letter.';
+  const letterInfoText='Multiple envelope badges can open the same letter. An Act color identifies the cited bill, not the letter’s author or a confirmed change to the bill.';
   const letterRoute=(event,piece)=>'letter--'+event+'--'+piece;
+  function scopedLetterSections(letterId,key){
+    const letter=data.letterRequests?.[letterId];
+    const ids=Object.keys(letter?.requests??{}).filter(id=>data.replayPieces[id]?.billColor===key);
+    const featured=letter?.featuredSections??ids;
+    const shown=ids.filter(id=>featured.includes(id)),more=ids.filter(id=>!featured.includes(id));
+    return {ids,shown,more,codes:shown.map(id=>data.replayPieces[id].label).join(', ')};
+  }
   function letterScope(route){
     const match=/^letter--([\w-]+)--([\w-]+)$/.exec(route);
     if(!match)return null;
     const [,id,piece]=match,letter=data.letterRequests?.[id];
     return letter&&Object.hasOwn(letter.requests,piece)?{id,piece,letter}:null;
   }
+  // Color identifies the source bill's Act, not the subject of the provision.
+  const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine'};
+  const actByTerm={ndaa:'NDAA',iaa:'IAA',ukraine:'Ukraine'};
+  const actsForBill=key=>data.billColors[key]?.act?[data.billColors[key].act]:[];
+  const actsForLetter=id=>Object.values(data.letterRequests?.[id]?.boardQueries??{})
+    .flatMap(query=>query.targets.flatMap(target=>actsForBill(target.billKey)));
+  const actsForPiece=id=>id==='sec618'?actsForLetter('removal-letter'):actsForBill(data.replayPieces[id]?.billColor);
+  const actsForTerm=id=>actByTerm[id]?[actByTerm[id]]:data.replayPieces[id]?actsForPiece(id):
+    actsForBill(billKeyByTerm[termBillScopes[id]??id]);
+  function actsForRecord(record){
+    if(!record)return [];
+    if(data.letterRequests?.[record.id])return actsForLetter(record.id);
+    const law=enactedPublicLaw(record);
+    if(law)return actsForBill(law.billKey);
+    return actsForBill(billKeyByTerm[eventBillScopes[record.id]]??record.lane)
+      .concat(actsForTerm(eventActScopes[record.id]));
+  }
+  const actsForPackage=scenario=>scenario==='funding'?['Ukraine']:['NDAA','Ukraine'];
+  const uniqueActs=acts=>supportedActs.filter(act=>acts.includes(act));
+  const scopeOf=element=>element?.dataset.actScope?.split(' ').filter(Boolean)??[];
+  function tagActs(element,acts){
+    const scope=uniqueActs(acts);
+    element.dataset.actScope=scope.join(' ');
+    element.dataset.actColor=scope.length===1?scope[0]:'neutral';
+    return element;
+  }
+  function actPills(acts){
+    const row=el('span',null,'act-tags');
+    for(const act of uniqueActs(acts))row.append(tagActs(el('span',act,'act-pill'),[act]));
+    return row;
+  }
   const flowNodes=data.process.nodes.map(node=>({...node}));
   const flowById=new Map(flowNodes.map(n=>[n.id,n]));
-  flowById.set('intel-track',flowById.get('senate')); // Preserve existing links to the former parking node.
+  flowById.set('intel-track',flowById.get('senate-floor-access')); // Preserve existing links to the former parking node.
   const billVersions=new Map(data.replay.flatMap(stop=>Object.values(stop.chipStatus??{}))
     .filter(version=>!version.textRecord).map(version=>['bill-version-'+version.record,version]));
   const inspector=document.getElementById('inspector'), evidenceDialog=document.getElementById('evidence-dialog');
@@ -109,12 +160,27 @@
     }
   }
   function addContact(parent,p){const box=el('div',null,'office-links');box.append(link('D.C. '+p.phone,'tel:+1'+p.phone.replace(/\D/g,'')),link('Official office website ↗',p.site),link('Verify contact ↗',p.contactSource));parent.append(box);}
-  const when=e=>e.date?pretty(e.date):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
+  const when=e=>e.date?pretty(e.date)+(e.ukraineBadge?', '+e.date.slice(0,4):''):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
   const actionsByDetails=new Map(data.actionPlan.items.map(a=>[a.details,a]));
   const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+' of '+data.actionPlan.steps;
   const dateLabel=f=>'Forecast: '+f.caption+' (rough estimate)';
   const futureIds=new Set(data.next.map(e=>e.id));
+  const easternDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
+  const realToday=()=>{
+    const parts=Object.fromEntries(easternDay.formatToParts(new Date()).map(({type,value})=>[type,value]));
+    return parts.year+'-'+parts.month+'-'+parts.day;
+  };
+  const lawOutcomeNodes=new Set(['signed','no-action','override']);
+  function enactedPublicLaw(record){
+    const law=record.enactment;
+    if(!law||futureIds.has(record.id)||record.forecast||record.scheduled||!record.date||record.date>realToday())return null;
+    if(!lawOutcomeNodes.has(law.node)||!record.processLink?.nodes.includes(law.node)||!data.billColors[law.billKey])return null;
+    const match=/^(\d+)-(\d+)$/.exec(law.publicLaw);
+    if(!match)return null;
+    const root='https://www.govinfo.gov/content/pkg/PLAW-'+match[1]+'publ'+match[2]+'/';
+    return typeof law.source==='string'&&law.source.startsWith(root)?law:null;
+  }
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
   const flow=el('section',null,'approval-flow');
@@ -124,12 +190,17 @@
   flow.setAttribute('aria-labelledby','approval-title');boardSpace.append(flow);flowScroll.append(boardSpace);
   const wires=svgEl('svg',{class:'approval-wires',width:flowWidth,height:flowHeight,'aria-hidden':'true'});flow.append(wires);
   const defs=svgEl('defs',{});
-  for(const kind of ['version','watch','influence','stall']){
+  for(const kind of ['version','watch','influence','stall','forecast']){
     const marker=svgEl('marker',{id:'arr-'+kind,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto-start-reverse'});
     marker.append(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-'+kind}));defs.append(marker);
   }
   wires.append(defs);
 
+  for(const act of supportedActs){
+    const marker=svgEl('marker',{id:'arr-forecast-'+act,markerWidth:7,markerHeight:7,refX:6,refY:3.5,orient:'auto-start-reverse'});
+    marker.append(tagActs(svgEl('path',{d:'M0,0 L7,3.5 L0,7 z',class:'arrow-forecast'}),[act]));
+    defs.append(marker);
+  }
   const flowLabel=n=>n.displayNumber===false?n.title:n.code+' · '+n.title;
   for(const node of flowNodes){
     const {id,left,top,body,tone}=node;
@@ -152,7 +223,10 @@
     }
   }
   const pathText=el('ul',null,'flow-path-text');pathText.id='approval-paths';
-  for(const {from_,to,label,bidirectional} of paths)pathText.append(el('li',flowById.get(from_).title+(bidirectional?' ↔ ':' → ')+flowById.get(to).title+': '+label));
+  for(const {from_,to,label,bidirectional} of paths){
+    const row=el('li',flowById.get(from_).title+(bidirectional?' ↔ ':' → ')+flowById.get(to).title+': '+label);
+    pathText.append(row);
+  }
   flow.append(pathText);
   const junctions=data.process.junctions.map(({x,y,color})=>{
     const circle=svgEl('circle',{cx:x,cy:y,r:3,fill:color});
@@ -172,8 +246,8 @@
         const tag=edgeLabels.get(edge.code);
         if(!tag)continue;
         const width=tag.offsetWidth;
-        const replayWidth=(edge.code==='2S.3'?260:0);
-        const hasForecastDock=edge.code==='4H.3'||edge.code==='4S.3';
+        const replayWidth=(edge.code==='4S.3'?260:0);
+        const hasForecastDock=edge.code==='6H.3'||edge.code==='6S.3';
         const dockOverhang=hasForecastDock?Math.max(0,(170-width)/2):0;
         occupied.push([edge.left-dockOverhang-12,edge.left+Math.max(width+dockOverhang,replayWidth)+12]);
       }
@@ -209,15 +283,19 @@
   const minus=document.getElementById('board-minus'),plus=document.getElementById('board-plus');
   const fit=document.getElementById('board-fit'),scaleText=document.getElementById('board-scale');
   let scale=1,fitMode=true,boardPadX=0,boardPadY=0;
-  const desktopPanning=matchMedia('(min-width:761px)');
+  let panEnabled=false,drag=null,suppressClick=false;
+  function boardHeightCap(){
+    return parseFloat(getComputedStyle(flowScroll).maxHeight)||
+      (matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650));
+  }
   function panningRoom(){
-    if(fitMode||!desktopPanning.matches)return [0,0];
-    const heightCap=parseFloat(getComputedStyle(flowScroll).maxHeight)||Math.min(innerHeight*.64,650);
-    return [Math.ceil(flowScroll.clientWidth/2)+2,Math.ceil(heightCap/2)+2];
+    // Reserve room from the first render so turning Pan on never changes layout.
+    // A half viewport on every side lets even the outermost entity reach the center.
+    return [Math.ceil(flowScroll.clientWidth/2)+2,Math.ceil(boardHeightCap()/2)+2];
   }
   function minimumScale(){
     const viewportWidth=flowScroll.clientWidth||flowWidth;
-    const viewportHeight=parseFloat(getComputedStyle(flowScroll).maxHeight)||flowHeight;
+    const viewportHeight=boardHeightCap();
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
     return Math.min(1,(viewportWidth-1)/flowWidth,(viewportHeight-1)/flowHeight);
   }
@@ -232,42 +310,60 @@
     // Keep the markers prominent in an overview, but let the bill text lead when zoomed in.
     const watchSize=Math.max(21,Math.min(26,24*Math.sqrt(.35/scale)));
     flow.style.setProperty('--board-watch-size',(watchSize/scale)+'px');
+    flow.style.setProperty('--board-letter-count-min',(14/scale)+'px');
+    flow.style.setProperty('--board-letter-digit-min',(9/scale)+'px');
     [boardPadX,boardPadY]=panningRoom();
     flow.style.left=boardPadX+'px';
     flow.style.top=boardPadY+'px';
     boardSpace.classList.toggle('board-padded',boardPadX>0);
     boardSpace.style.width=(flowWidth*scale+2*boardPadX)+'px';
     boardSpace.style.height=(flowHeight*scale+2*boardPadY)+'px';
+    // Zoom the canvas inside its fitted frame; the page below must not move.
+    flowScroll.style.height=Math.ceil(flowHeight*min)+'px';
     scaleText.textContent=Math.round(scale*100)+'%';
     minus.disabled=scale<=min;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
-    flowScroll.scrollLeft=fitMode?0:before.x*scale+boardPadX-anchorX;
-    flowScroll.scrollTop=fitMode?0:before.y*scale+boardPadY-anchorY;
+    const recenter=isFit;
+    flowScroll.scrollLeft=recenter?boardPadX+(flowWidth*scale-flowScroll.clientWidth)/2:
+      before.x*scale+boardPadX-anchorX;
+    flowScroll.scrollTop=recenter?boardPadY+(flowHeight*scale-flowScroll.clientHeight)/2:
+      before.y*scale+boardPadY-anchorY;
   }
-  minus.addEventListener('click',()=>{zoom(scale/1.3,false);if(fitMode)setPan(false);});
+  minus.addEventListener('click',()=>zoom(scale/1.3,false));
   plus.addEventListener('click',()=>zoom(scale*1.3,false));
-  fit.addEventListener('click',()=>{setPan(false);zoom(minimumScale(),true);});
-  new ResizeObserver(()=>{
+  flowScroll.addEventListener('dblclick',event=>{
+    if(event.button!==0||event.shiftKey||event.metaKey||event.ctrlKey||event.altKey||
+       event.target.closest?.('button,a,input,select,textarea,[role="button"]'))return;
+    event.preventDefault();
+    if(!plus.disabled)plus.click();
+  });
+  const fitBoardView=()=>zoom(minimumScale(),true);
+  fit.addEventListener('click',fitBoardView);
+  function resizeBoardViewport(){
     if(!flowScroll.clientWidth)return;
-    if(fitMode){zoom(minimumScale(),true);return;}
     const [x,y]=panningRoom();
-    if(x!==boardPadX||y!==boardPadY)zoom(scale,false);
-  }).observe(flowScroll);
+    if(fitMode&&(Math.abs(scale-minimumScale())>1e-6||x!==boardPadX||y!==boardPadY)){
+      zoom(minimumScale(),true);
+    }else if(x!==boardPadX||y!==boardPadY)zoom(scale,false);
+  }
+  new ResizeObserver(resizeBoardViewport).observe(flowScroll);
+  addEventListener('resize',resizeBoardViewport);
   zoom(minimumScale(),true);
   const wheelButton=document.getElementById('board-wheel-zoom');
-  let wheelZoomEnabled=false,gestureStartScale=null;
+  let wheelZoomEnabled=true,gestureStartScale=null;
   wheelButton.addEventListener('click',()=>{
     wheelZoomEnabled=!wheelZoomEnabled;
     wheelButton.setAttribute('aria-pressed',String(wheelZoomEnabled));
   });
   flowScroll.addEventListener('wheel',event=>{
-    if(!event.ctrlKey&&!wheelZoomEnabled)return;
-    event.preventDefault();
+    // Keep horizontal gestures and Shift-scroll available for panning.
     // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
+    if(!event.ctrlKey&&(!wheelZoomEnabled||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
+    if(!event.deltaY)return;
+    event.preventDefault();
     if(gestureStartScale!==null)return;
     const unit=event.deltaMode===1?16:event.deltaMode===2?flowScroll.clientHeight:1;
     const delta=Math.max(-120,Math.min(120,event.deltaY*unit));
-    if(!delta)return;
     zoom(scale*Math.exp(-delta*(event.ctrlKey ? .012 : .0035)),false,event);
   },{passive:false});
   // Safari offers separate gesture events for a trackpad pinch.
@@ -286,12 +382,11 @@
     gestureStartScale=null;
   },{passive:false});
   const panButton=document.getElementById('board-pan');
-  let panEnabled=false,drag=null,suppressClick=false;
   function endDrag(event){
     if(!drag||(event&&event.pointerId!==drag.id))return;
     if(drag.moved)suppressClick=true;
     if(flowScroll.hasPointerCapture(drag.id))flowScroll.releasePointerCapture(drag.id);
-    flowScroll.classList.remove('board-dragging');
+    flowScroll.classList.remove('board-pressing','board-dragging');
     drag=null;
   }
   function setPan(enabled){
@@ -299,9 +394,6 @@
     panEnabled=enabled;
     panButton.setAttribute('aria-pressed',String(enabled));
     flowScroll.classList.toggle('board-panning',enabled);
-    if(enabled&&flowScroll.scrollWidth<=flowScroll.clientWidth&&flowScroll.scrollHeight<=flowScroll.clientHeight){
-      zoom(scale*1.65,false);
-    }
   }
   panButton.addEventListener('click',()=>setPan(!panEnabled));
   addEventListener('keydown',event=>{
@@ -309,13 +401,15 @@
   });
   flowScroll.addEventListener('pointerdown',event=>{
     suppressClick=false;
-    if(!panEnabled||event.pointerType!=='mouse'||event.button!==0||drag)return;
+    if(event.pointerType!=='mouse'||event.button!==0||drag||
+       event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return;
     const frame=flowScroll.getBoundingClientRect();
     if(event.clientX>=frame.left+flowScroll.clientLeft+flowScroll.clientWidth||
        event.clientY>=frame.top+flowScroll.clientTop+flowScroll.clientHeight)return;
     if(flowScroll.scrollWidth<=flowScroll.clientWidth&&flowScroll.scrollHeight<=flowScroll.clientHeight)return;
     drag={id:event.pointerId,x:event.clientX,y:event.clientY,
       left:flowScroll.scrollLeft,top:flowScroll.scrollTop,moved:false};
+    flowScroll.classList.add('board-pressing');
   });
   addEventListener('pointermove',event=>{
     if(!drag||event.pointerId!==drag.id)return;
@@ -384,6 +478,7 @@
     return {position,width};
   }
   function setupReplay(){
+    let speakingMask;
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
     const status=document.getElementById('replay-announcement');
@@ -392,9 +487,10 @@
     const textForecast=byId.get('next-text').forecast;
     const houseForecast=byId.get('next-house').forecast;
     const senateForecast=byId.get('next-senate').forecast;
+    const defenseActCode='FY2027 NDAA';
     const standaloneVotes=[
-      {forecast:houseForecast,chamber:'House',id:'next-house',node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote'},
-      {forecast:senateForecast,chamber:'Senate',id:'next-senate',node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote'}
+      {forecast:houseForecast,chamber:'House',id:'next-house',node:'house-edits',edge:'6H.3',replayKey:'separate-house-vote',lead:['4S.1','5S.1']},
+      {forecast:senateForecast,chamber:'Senate',id:'next-senate',node:'senate-edits',edge:'6S.3',replayKey:'separate-senate-vote',lead:['4H.1','5H.1']}
     ];
     const standaloneByDate=new Map();
     for(const vote of standaloneVotes){
@@ -411,58 +507,79 @@
       return {date,votes,node:votes[0].node,
         replayKey:'separate-votes-'+date,
         replayAliases:votes.filter(vote=>vote.forecast.fallbackStart===date).map(vote=>vote.replayKey),
-        menuLabel:'Possible '+chambers,
+        menuLabel:'Possible '+chambers+(votes.length===1&&votes[0].bill?' · '+votes[0].bill:''),
         label:votes.length>1?'Separate defense bill: House and Senate vote windows overlap. Neither vote is scheduled; either chamber could go first.':
           'Separate defense bill: possible '+chambers+' vote. This date is not scheduled.'};
     });
     const projectedStops=[
-      {date:textForecast.start,window:textForecast.caption,label:'Possible publication of compromise',id:'next-text',node:'agreed-text',icon:'draft',
-        note:'Start of the estimated release window. Watch for the full bill wording, not just an announcement.'},
+      {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
+        note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       {date:byId.get('senate-2913-cloture').date,label:'Vote on limiting debate before taking up H.R. 2913',
-        id:'senate-2913-cloture',node:'senate',scheduled:true},
-      {date:houseForecast.start,label:'Funding extension only',id:'next-house',node:'senate',
-        packageRoute:'package-forecast-funding',menuLabel:'Funding only'},
-      {date:houseForecast.start,label:'Funding extension + defense bill',id:'next-senate',node:'senate',
-        packageRoute:'package-forecast-house',replayAliases:['package-forecast-senate'],menuLabel:'Funding + defense bill'},
+        id:scheduledUkraine,node:'senate-floor-access',scheduled:true,lead:['5H.1']},
+      {date:houseForecast.start,label:'Funding extension only',id:'next-house',node:'senate-floor-access',
+        packageRoute:'package-forecast-funding',lead:['5H.1'],menuLabel:'Funding only'},
+      {date:houseForecast.start,label:'Funding extension + defense bill',id:'next-senate',node:'senate-floor-access',
+        packageRoute:'package-forecast-house',lead:['5H.1'],replayAliases:['package-forecast-senate'],menuLabel:'Funding + defense bill'},
       ...standaloneStops
     ];
-    const scheduledDates=new Set(projectedStops.filter(stop=>stop.scheduled).map(stop=>stop.date));
-    const allStops=[{label:'Start of the replay',records:[]},...data.replay,
+    const sourceHistory=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
+    const historical=sourceHistory.filter(stop=>!stop.displayBefore).flatMap(stop=>[
+      ...sourceHistory.filter(step=>step.displayBefore===stop.records[0]),stop
+    ]);
+    const allStops=[{label:'Start of the replay',records:[]},...historical,
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
-    // Newly researched stops keep chronological order without changing existing provision links.
-    const provisionStops=[...allStops.filter(stop=>!stop.addedAfterLegacyRoutes),...allStops.filter(stop=>stop.addedAfterLegacyRoutes)];
+    // URL indexes are stable even when researched history predates our original replay.
+    const legacy=allStops.filter(stop=>!stop.ukraineHistory&&!stop.auditNew);
+    const provisionStops=[...legacy.filter(stop=>!stop.addedAfterLegacyRoutes),...legacy.filter(stop=>stop.addedAfterLegacyRoutes),...sourceHistory.filter(stop=>stop.ukraineHistory&&!stop.displayBefore),...sourceHistory.filter(stop=>stop.ukraineHistory&&stop.displayBefore),...sourceHistory.filter(stop=>stop.auditNew)];
     // Keep index zero reserved for old provision links, but never make it a visible stop.
-    const stops=allStops.slice(1);
-    const historyEnd=data.replay.length-1;
+    const slicesByStop=new Map();
+    for(const stop of historical){
+      const slices=stop.records.length===1?[stop]:stop.records.map(id=>({
+        ...stop, records:[id], label:byId.get(id).title,
+        chipStatus:Object.fromEntries(Object.entries(stop.chipStatus??{}).filter(([,move])=>move.record===id)),
+        pieceMoves:Object.fromEntries(Object.entries(stop.pieceMoves??{}).filter(([,move])=>move.record===id))
+      }));
+      slicesByStop.set(stop,slices);
+      // Keep the legacy provision URL for the complete original group.
+      if(slices.length>1)provisionStops.push(...slices);
+    }
+    const replayFrames=allStops.flatMap(stop=>slicesByStop.get(stop)??[stop]);
+    // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
+    const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
+      (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
+        stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
+        !stop.prediction||byId.get(stop.prediction.id)?.forecast?.active!==false);
+    const stops=replayFrames.slice(1).filter(isPublicReplay);
+    const historicalFrames=historical.flatMap(stop=>slicesByStop.get(stop)).filter(isPublicReplay);
+    const historyEnd=historicalFrames.length-1;
     const todayIndex=stops.length;
     const todayStop={today:true,label:'Today’s board',records:[]};
     stops.push(todayStop);
-    const evidenceOrder=new Map(data.replay.flatMap(stop=>stop.records).map((id,index)=>[id,index]));
-    const stopActs=stop=>new Set(stop.today?[...selectedActs]:stop.prediction?['NDAA']:stop.records.flatMap(id=>{
+    const evidenceOrder=new Map(historical.flatMap(stop=>stop.records).map((id,index)=>[id,index]));
+    const predictionActs=p=>p.scheduled?['Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
+    const stopActs=stop=>new Set(stop.today?[]:stop.prediction?predictionActs(stop.prediction):stop.records.flatMap(id=>{
       const event=byId.get(id);
-      if(event.track==='Iran funding')return [...selectedActs]; // Preserve the Act selection.
+      if(event.track==='Iran funding')return ['Ukraine','NDAA'];
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
-      return (data.replayEvidence[id]?.pieces??[]).map(piece=>actForBillColor(data.replayPieces[piece].billColor));
+      return (data.replayEvidence[id]?.pieces??[]).flatMap(piece=>piece==='sec618'?['NDAA','IAA']:[actForBillColor(data.replayPieces[piece].billColor)]);
     }));
-    const stopInScope=stop=>[...stopActs(stop)].some(act=>selectedActs.has(act));
+    const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.scheduled&&stop.prediction.date<todayStop.date;
+    const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?predictionActs(stop.prediction).every(act=>selectedActs.has(act)):
+      stop.records.some(id=>recordInScope(byId.get(id)))));
     const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.replayKey??stop.prediction?.id??stop.records[0];
     const chips=new Map(), positions=new Map(), pieces=new Map();
     const dates=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
     const tickRow=document.getElementById('replay-ticks');
     const time=date=>Date.parse(date+'T00:00:00Z')/86400000;
     const start=time(byId.get(stops[0].records[0]).date);
-    const easternDay=new Intl.DateTimeFormat('en-CA',{timeZone:'America/New_York',year:'numeric',month:'2-digit',day:'2-digit'});
-    const realToday=()=>{
-      const parts=Object.fromEntries(easternDay.formatToParts(new Date()).map(({type,value})=>[type,value]));
-      return parts.year+'-'+parts.month+'-'+parts.day;
-    };
     todayStop.date=realToday();
     const eventDate=stop=>stop.date??stop.prediction?.date??(stop.records.length?byId.get(stop.records[0]).date:null);
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     let scaleDays;
     const todayButton=document.getElementById('replay-today');
     const todayMark=document.getElementById('replay-today-mark');
-    const scaleMark=document.getElementById('replay-scale-break');
+    const dateBreaks=document.getElementById('replay-date-breaks');
+
     const futureDots=document.getElementById('replay-future-dots');
     const scheduledBars=document.getElementById('replay-scheduled-bars');
     const mobileDate=document.getElementById('replay-mobile-date');
@@ -470,25 +587,97 @@
     const shortWeekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const weekdays=Array.from({length:forecastDays+1},()=>el('span',null,'replay-weekday-key'));
     weekStrip.append(...weekdays);
-    const orderedStops=()=>stops.map((_,index)=>index).sort((a,b)=>offsets[a]-offsets[b]||
+    const quietDateLabels=Array.from({length:forecastDays},()=>el('time',null,'replay-quiet-date'));
+    tickRow.append(...quietDateLabels);
+    const todayLanding=()=>{
+      const first=stops.findIndex(stop=>!stop.today&&(!stop.prediction||stop.prediction.scheduled)&&
+        eventDate(stop)===todayStop.date&&stopInScope(stop));
+      return first<0?todayIndex:first;
+    };
+    const orderedStops=(scoped=true)=>stops.map((_,index)=>index)
+      .filter(i=>!scoped||stopInScope(stops[i])&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
       Number(!!stops[a].prediction)-Number(!!stops[b].prediction)||a-b);
-    const sameAsPreviousForecast=new Set();
+    const sameAsPreviousForecast=new Set(), forecastSignatures=new Map();
     let previousForecast;
-    for(const index of orderedStops()){
+    for(const index of orderedStops(false)){
       const prediction=stops[index].prediction;
       if(!prediction||prediction.scheduled)continue;
       // Compare what the board will show, not the date or the option's wording.
       const signature=JSON.stringify(prediction.votes?
         ['votes',prediction.votes.map(({id,node,edge})=>[id,node,edge].join(':')).sort()]:
         ['forecast',prediction.id,prediction.node,prediction.edge,prediction.icon,prediction.packageRoute]);
+      forecastSignatures.set(index,signature);
       if(signature===previousForecast)sameAsPreviousForecast.add(index);
       previousForecast=signature;
     }
     const repeatedForecastNote=index=>sameAsPreviousForecast.has(index)?' - Same events as previous forecast':'';
+    function sharedForecastBanner(index){
+      const signature=forecastSignatures.get(index);
+      if(signature===undefined)return '';
+      const dates=[...forecastSignatures].filter(([other,value])=>value===signature&&offsets[other]!==offsets[index]&&stopInScope(stops[other]));
+      const match=dates.findLast(([other])=>offsets[other]<offsets[index])??dates[0];
+      return match?'Same forecast as '+pretty(eventDate(stops[match[0]]))+'. ':'';
+    }
     const sliderPosition=index=>String(scaleDays.position(offsets[index])*10000);
     const timelineViewport=document.getElementById('replay-timeline-scroll');
     const timelineRail=document.getElementById('replay-timeline-inner');
     const scrollHint=document.getElementById('replay-scroll-hint');
+    let timelineDrag=null,ignoreTimelineClick=false,timelineRangeClick=false;
+    function finishTimelineDrag(event,cancelled=false){
+      if(!timelineDrag||event&&event.pointerId!==timelineDrag.id)return;
+      const drag=timelineDrag;
+      timelineDrag=null;
+      ignoreTimelineClick=cancelled||drag.moved||!!event&&event.timeStamp-drag.time>=280;
+      if(timelineViewport.hasPointerCapture(drag.id))timelineViewport.releasePointerCapture(drag.id);
+      timelineViewport.classList.remove('timeline-pressing','timeline-dragging');
+    }
+    timelineViewport.addEventListener('pointerdown',event=>{
+      if(timelineDrag||event.pointerType!=='mouse'||event.button!==0||
+        event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return;
+      ignoreTimelineClick=false;timelineRangeClick=false;
+      if(timelineViewport.scrollWidth<=timelineViewport.clientWidth+1)return;
+      timelineDrag={id:event.pointerId,x:event.clientX,left:timelineViewport.scrollLeft,time:event.timeStamp,moved:false};
+      timelineViewport.classList.add('timeline-pressing');
+      if(event.target===slider){
+        // A mouse tap on the range still seeks; defer it so starting a drag never changes dates.
+        event.preventDefault();
+        slider.focus({preventScroll:true});
+        timelineRangeClick=true;
+      }
+    });
+    addEventListener('pointermove',event=>{
+      if(!timelineDrag||event.pointerId!==timelineDrag.id)return;
+      if(!(event.buttons&1)){finishTimelineDrag(event,true);return;}
+      const dx=event.clientX-timelineDrag.x;
+      if(!timelineDrag.moved){
+        if(Math.abs(dx)<5)return;
+        timelineDrag.moved=true;
+        timelineViewport.setPointerCapture(event.pointerId);
+        timelineViewport.classList.add('timeline-dragging');
+      }
+      if(event.cancelable)event.preventDefault();
+      timelineViewport.scrollLeft=timelineDrag.left-dx;
+    },{passive:false});
+    addEventListener('pointerup',event=>finishTimelineDrag(event));
+    addEventListener('pointercancel',event=>finishTimelineDrag(event,true));
+    addEventListener('blur',()=>finishTimelineDrag(null,true));
+    timelineViewport.addEventListener('lostpointercapture',event=>finishTimelineDrag(event,true));
+    timelineViewport.addEventListener('click',event=>{
+      if(!event.detail)return; // Keyboard activation still uses the regular date handlers.
+      if(ignoreTimelineClick){
+        ignoreTimelineClick=false;timelineRangeClick=false;
+        event.preventDefault();event.stopImmediatePropagation();
+        return;
+      }
+      if(!timelineRangeClick||event.target!==slider)return;
+      timelineRangeClick=false;
+      event.preventDefault();event.stopImmediatePropagation();
+      const rect=slider.getBoundingClientRect();
+      const thumb=Number.parseFloat(getComputedStyle(timelineViewport).getPropertyValue('--thumb-size'))||16;
+      const position=(event.clientX-rect.left-thumb/2)/Math.max(1,rect.width-thumb);
+      slider.value=String(Math.min(1,Math.max(0,position))*Number(slider.max));
+      selectFromTimeline(nearestStop());
+    },true);
     function measureDateRow(items){
       const groups=new Map();
       for(const [day,el] of items){
@@ -500,18 +689,57 @@
         return {day,elements,widths,width:widths.reduce((sum,w)=>sum+w,0)+3*(elements.length-1)};
       });
     }
+    const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
+    todayTick.hidden=true;
+    const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
+    todayTick.append(todayTickLabel);
+    todayTick.addEventListener('click',()=>selectFromTimeline(todayIndex));
+    tickRow.append(todayTick);
+    let selected=0,rendered=false,freeScrub=false;
     function layoutTicks(){
       if(!timelineViewport.clientWidth&&scaleDays)return;
-      const dateRow=measureDateRow([...tickButtons,...scheduledMarks,...forecastMarks]);
-      const weekRow=measureDateRow(weekdays.map((label,i)=>[offsets[todayIndex]+i,label]));
+      const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
+      todayTickLabel.textContent=pretty(todayStop.date);
+      todayTick.setAttribute('aria-label','Jump to today, '+dates.format(new Date(todayStop.date+'T00:00:00Z')));
+      todayTick.hidden=eventTicks.some(([date])=>date===day);
+      if(!todayTick.hidden)eventTicks.push([day,todayTick]);
+      const eventDays=new Set(eventTicks.map(([date])=>date));
+      const quiet=quietDateLabels.flatMap((label,i)=>{
+        const date=day+i+1;
+        label.hidden=eventDays.has(date);
+        weekdays[i+1].classList.toggle('replay-weekday-quiet',!label.hidden);
+        return label.hidden?[]:[[date,label]];
+      });
+      const shownDates=[...new Set([...eventTicks,...quiet].map(([date])=>date))].sort((a,b)=>a-b);
+      const dateAt=date=>new Date((start+date)*86400000);
+      const gaps=shownDates.slice(1).flatMap((right,i)=>{
+        const left=shownDates[i];
+        return dateAt(left).getUTCFullYear()!==dateAt(right).getUTCFullYear()?[[left,right]]:[];
+      });
+      const yearDays=new Set(gaps.flat());
+      const [todayYear,todayMonth,todayDay]=todayStop.date.split('-').map(Number);
+      const relativeYear=delta=>{
+        const year=todayYear+delta;
+        const lastDay=new Date(Date.UTC(year,todayMonth,0)).getUTCDate();
+        return new Date(Date.UTC(year,todayMonth-1,Math.min(todayDay,lastDay))).toISOString().slice(0,10);
+      };
+      const yearAgo=relativeYear(-1),yearAhead=relativeYear(1);
+      const yearSuffix=(date,iso)=>yearDays.has(date)||iso<yearAgo||iso>yearAhead?" '"+iso.slice(2,4):'';
+      for(const [date,tick] of eventTicks){
+        const iso=dateAt(date).toISOString().slice(0,10);
+        tick.querySelector('.replay-tick-label').textContent=pretty(iso)+yearSuffix(date,iso);
+      }
+      for(const [date,label] of quiet){
+        label.textContent=Number(label.dateTime.slice(-2))+yearSuffix(date,label.dateTime);
+      }
+      const dateRow=measureDateRow([...eventTicks,...quiet]);
+      const weekRow=measureDateRow(weekdays.map((label,i)=>[day+i,label]));
       const rows=[dateRow,weekRow];
       const gutter=Math.max(8,Math.ceil(Math.max(...rows.flat().map(item=>item.width))/2)+4);
-      const day=offsets[todayIndex];
       scaleDays=timelineScale(day,Math.max(1,timelineViewport.clientWidth-2*gutter),dateRow,weekRow);
       timelineRail.style.width=(scaleDays.width+2*gutter)+'px';
       timelineRail.style.setProperty('--rail-gutter',(gutter-8)+'px');
       scrollHint.hidden=timelineRail.offsetWidth<=timelineViewport.clientWidth+1;
-      const eventDays=new Set(dateRow.map(item=>item.day));
       const quietDays=[];
       for(const row of rows){
         for(const {day,elements,widths,width} of row){
@@ -527,8 +755,9 @@
       }
       // Adjust the decorative dots between event anchors, not the anchor dots.
       // Each tick's line and center dot share exactly the same --tick-x.
-      const pastEnd=offsets[historyEnd];
-      const end=Math.max(...offsets,day+forecastDays);
+      // Today divides recorded time from forecast time, even during a gap with no recorded activity.
+      const pastEnd=day;
+      const end=Math.max(day+forecastDays,...eventTicks.map(([date])=>date));
       const pixels=date=>scaleDays.position(date)*scaleDays.width;
       const anchors=[...new Set([pixels(pastEnd),...dateRow.map(item=>item.day).filter(date=>date>pastEnd).map(pixels),
         ...quietDays.map(({at})=>at),pixels(end)])].sort((a,b)=>a-b);
@@ -545,7 +774,8 @@
         return [segment];
       });
       const bars=[];
-      for(const [date] of scheduledMarks){
+      for(const [date,tick] of scheduledMarks){
+        if(tick.hidden)continue;
         const at=pixels(date),i=anchors.indexOf(at);
         const reach=neighbor=>{
           const distance=Math.abs(neighbor-at);
@@ -567,35 +797,60 @@
       }));
       scheduledBars.replaceChildren(...bars);
       const position=day=>scaleDays.position(day)*100+'%';
-      slider.parentElement.style.setProperty('--history-stop',position(offsets[historyEnd]));
+      slider.parentElement.style.setProperty('--history-stop',position(pastEnd));
       todayMark.style.left=position(offsets[todayIndex]);
-      const lastBeforeToday=dateRow.filter(item=>item.day<day).at(-1);
-      scaleMark.hidden=!lastBeforeToday;
-      if(lastBeforeToday){
-        // Keep the break between visible ticks, not under the Today thumb.
-        scaleMark.style.left=(50*(scaleDays.position(lastBeforeToday.day)+scaleDays.position(day)))+'%';
+      dateBreaks.replaceChildren(...gaps.map(([left,right])=>{
+        const mark=el('i',null,'replay-date-break');
+        mark.dataset.fromYear=dateAt(left).getUTCFullYear();
+        mark.dataset.toYear=dateAt(right).getUTCFullYear();
+        mark.style.left=(50*(scaleDays.position(left)+scaleDays.position(right)))+'%';
+        return mark;
+      }));
+      // Count bubbles affect measured tick widths, including when Act or bill filters change.
+      // Align the thumb to the final scale, but do not pull it away from an in-progress drag.
+      if(rendered&&!freeScrub)slider.value=sliderPosition(selected);
+      updateTodaySelection(stops[selected]);
+    }
+    function updateTodaySelection(stop){
+      const date=offsets[todayIndex];
+      const candidates=[scheduledMarks.get(date),tickButtons.get(date),forecastMarks.get(date),todayTick];
+      const onToday=eventDate(stop)===todayStop.date;
+      const current=stop.prediction?.scheduled?scheduledMarks.get(date):
+        stop.prediction?forecastMarks.get(date):stop.today?null:tickButtons.get(date);
+      const active=(current&&!current.hidden?current:null)??candidates.find(tick=>tick&&!tick.hidden);
+      for(const tick of candidates.filter(Boolean)){
+        if(tick===active&&onToday)tick.classList.add('replay-selected-today');
+        else tick.classList.remove('replay-selected-today');
+      }
+      for(const tick of candidates.filter(Boolean)){
+        if(onToday&&tick===active)tick.setAttribute('aria-current','date');
+        else if(tick===todayTick||onToday)tick.removeAttribute('aria-current');
       }
     }
     function buildJumpDates(index){
       // Both menus use the same stops: future above Today, then past, newest first.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
+      const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
       const order=orderedStops().sort((a,b)=>offsets[b]-offsets[a]||
         Number(!stops[a].today)-Number(!stops[b].today));
       function jumpOption(i){
         const stop=stops[i],date=eventDate(stop),prediction=stop.prediction;
         const forecast=prediction&&!prediction.scheduled;
-        const day=dateLabel.format(new Date(date+'T00:00:00Z'));
+        const day=(date.slice(0,4)===todayStop.date.slice(0,4)?dateLabel:datedYear).format(new Date(date+'T00:00:00Z'));
         const schedule=prediction?.scheduled?byId.get(prediction.id)?.schedule:null;
         const scheduledLabel=schedule?schedule.seriesStartEastern+' series start, '+schedule.eventAfterStart+' follows':prediction?.label;
-        const same=forecast?sameDay.get(offsets[i]):null;
+        const same=forecast?inScopeForecasts(offsets[i]):null;
         const scenario=same?.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
         const event=stop.records.length?byId.get(stop.records[0]):null;
-        const label=stop.today?'Today (ET) · '+pretty(date):prediction?.scheduled?day+' - Scheduled: '+scheduledLabel:
-          forecast?day+scenario+' - Forecast: '+(prediction.menuLabel??prediction.label)+repeatedForecastNote(i):
-          day+' · '+historyChoiceLabel(stop)+(event?.timeEastern?' · '+event.timeEastern+' ET':'');
-        const option=el('option',label);
+        const scope=uniqueActs(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
+        const namespace=scope.join(' + ')||'No Act';
+        const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
+          forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
+          historyChoiceLabel(stop)+(event?.timeEastern?' · '+event.timeEastern+' ET':'');
+        const label=(date===todayStop.date?'Today · ':'')+day+(stop.today?'':' · '+namespace+' · '+description);
+        const option=tagActs(el('option',label),scope);
         option.value=String(i);
-        option.dataset.kind=stop.today?'today':scheduledDates.has(date)?'scheduled':forecast?'forecast':'recorded';
+        option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         return option;
       }
       for(const menu of [choose,mobileDate])menu.replaceChildren(...order.map(jumpOption));
@@ -605,24 +860,46 @@
       for(const menu of [choose,mobileDate]){
         menu.value=String(index);
         menu.dataset.kind=menu.selectedOptions[0]?.dataset.kind??'recorded';
+        tagActs(menu,scopeOf(menu.selectedOptions[0]));
         menu.title=menu.selectedOptions[0]?.textContent??'';
       }
     }
     function historyChoiceLabel(stop){
       const key=stop.records[0];
-      return key==='luna-edits'?'Luna’s amendments 319 and 320':
-        key==='house-passed'?'House passes H.R. 8800 · Roll call 278':stop.label;
+      const member=id=>{
+        const person=data.people[id];
+        return (id==='thune'?'Senate Majority Leader':person.officeRole==='Senator'?'Sen.':person.officeRole==='Representative'?'Rep.':person.title??person.officeRole)+' '+familyName(person)+' ('+person.party+'–'+person.state+')';
+      };
+      if(key==='senate-procedure')return member('thune')+' filed to limit debate on taking up H.R. 2913';
+      if(key==='luna-edits')return member('luna')+'’s amendments 319 and 320';
+      if(key.startsWith('luna-'))return stop.label+' · '+member('luna');
+      if(key==='senate-ndaa-cloture-filed')return member('thune')+' filed to limit debate on taking up S. 4784';
+      if(key==='senate-6691')return member('wicker')+' submits S.Amdt. 6691 (§618)';
+      if(key==='senate-6574'){
+        const people=byId.get(key).people?.flatMap(group=>group.ids)??[];
+        const submitters=[...new Set(people)].filter(id=>data.people[id]&&['Cotton','Warner'].includes(familyName(data.people[id])));
+        if(submitters.length===2)return submitters.map(member).join(' and ')+' submit S.Amdt. 6574 (§618)';
+      }
+      return key==='house-passed'?'House passes H.R. 8800 · Roll call 278':stop.label;
     }
     function updateScale(){
-      const todayWeekday=shortWeekdays[new Date(todayStop.date+'T00:00:00Z').getUTCDay()];
-      todayButton.textContent='Today · '+todayWeekday+', '+pretty(todayStop.date);
       todayButton.title='Jump to today, Eastern time';
       for(const [i,label] of weekdays.entries()){
         const date=new Date((start+offsets[todayIndex]+i)*86400000);
         label.textContent=shortWeekdays[date.getUTCDay()];
         label.title=dates.format(date)+(i===0?' · Today':'');
+        if(i>0){
+          const quiet=quietDateLabels[i-1];
+          quiet.dateTime=date.toISOString().slice(0,10);
+          quiet.textContent=date.getUTCDate();
+          quiet.title=label.textContent+', '+dates.format(date)+' · No event shown';
+        }
       }
       layoutTicks();
+    }
+    function selectFromTimeline(index){
+      fitBoardView();
+      show(index,false);
     }
     function revealTimelineDate(index){
       if(scrollHint.hidden)return;
@@ -639,16 +916,35 @@
       if(location<timelineViewport.scrollLeft+36||location>timelineViewport.scrollLeft+visibleWidth-36)
         timelineViewport.scrollLeft=location-(index===todayIndex?36:visibleWidth*.66);
     }
+    const dayCountBadges=new Map(), projectedCountBadges=new Map();
+    const selectedForecastByDay=new Map();
+    const forecastPiecesFor=prediction=>prediction?(prediction.votes??[prediction]):[];
+    const forecastBillColor=marker=>marker.scheduled?'ukraine':marker.packageRoute?packageForecast.color:'neutral';
+    function addProjectedCount(day,tick,index){
+      const badge=el('span',null,'replay-event-count');
+      badge.setAttribute('aria-hidden','true');
+      tick.append(badge);
+      projectedCountBadges.set(tick,{day,tick,badge,index,label:tick.getAttribute('aria-label')});
+    }
     const tickButtons=new Map(),forecastMarks=new Map(),scheduledMarks=new Map(),sameDay=new Map(),historyByDay=new Map();
-    const dayPicker=document.getElementById('replay-day-choice'),daySelect=document.getElementById('replay-day-select');
-    const dayLabel=document.getElementById('replay-day-label');
+    const inScopeHistory=day=>(historyByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
+    const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
+    const inScopeForecast=day=>{const choice=selectedForecastByDay.get(day);const list=inScopeForecasts(day);return list.includes(choice)?choice:list[0];};
+    function syncTimelineScope(){
+      for(const [day,tick] of tickButtons)tick.hidden=!inScopeHistory(day).length;
+      for(const [day,tick] of scheduledMarks)tick.hidden=!stopInScope(stops[projectedCountBadges.get(tick).index]);
+      for(const [day,tick] of forecastMarks){
+        const list=inScopeForecasts(day);
+        tick.hidden=!list.length||scheduledMarks.has(day)&&!scheduledMarks.get(day).hidden;
+        tick.title=pretty(eventDate(stops[list[0]??projectedCountBadges.get(tick).index]))+' · '+(list.length>1?list.length+' forecast scenarios':'Forecast');
+      }
+    }
     for(let i=0;i<=historyEnd;i++){
       const day=offsets[i];
       if(!historyByDay.has(day))historyByDay.set(day,[]);
       historyByDay.get(day).push(i);
     }
-    daySelect.addEventListener('change',()=>show(Number(daySelect.value),true));
-    mobileDate.addEventListener('change',()=>show(Number(mobileDate.value),true));
+    mobileDate.addEventListener('change',()=>selectFromTimeline(Number(mobileDate.value)));
     for(let i=historyEnd+1;i<todayIndex;i++){
       if(stops[i].prediction.scheduled)continue;
       const day=offsets[i];
@@ -664,40 +960,34 @@
         tick.setAttribute('aria-label','Scheduled for '+pretty(date)+': Senate procedural vote on H.R. 2913');
         tick.title='Scheduled Senate procedural vote; no result yet'+
           (sameDay.has(day)?' · Forecasts for this date are in the dropdown':'');
-        tick.addEventListener('click',()=>show(i,true));
+        tick.addEventListener('click',()=>selectFromTimeline(i));
+        addProjectedCount(day,tick,i);
         scheduledMarks.set(day,tick);tickRow.append(tick);
       }else if(forecast){
         const same=sameDay.get(day);
         const weekday=shortWeekdays[new Date(date+'T00:00:00Z').getUTCDay()];
-        if(!scheduledDates.has(date)&&!forecastMarks.has(day)){
+        if(!forecastMarks.has(day)){
           const dot=el('button',null,'replay-tick replay-forecast-tick');
           dot.type='button';
           dot.append(el('span',pretty(date),'replay-tick-label'));
           dot.setAttribute('aria-label','Forecast for '+weekday+', '+dates.format(new Date(date+'T00:00:00Z'))+' Eastern'+(same.length>1?', '+same.length+' scenarios':''));
           dot.title=pretty(date)+' · '+(same.length>1?same.length+' forecast scenarios':'Forecast');
-          dot.addEventListener('click',()=>show(same.includes(selected)?selected:same[0],true));
+          dot.addEventListener('click',()=>{const target=inScopeForecast(day);if(target!==undefined)selectFromTimeline(target);});
+          addProjectedCount(day,dot,same[0]);
           forecastMarks.set(day,dot);tickRow.append(dot);
         }
       }else if(!tickButtons.has(day)){
         const tick=el('button',null,'replay-tick');
         tick.append(el('span',pretty(date),'replay-tick-label'));
         tick.type='button';
-        const dayStops=historyByDay.get(day);
-        const count=dayStops.length;
-        if(stops[i].records.some(id=>id==='iran-draft-added-to-board')){
-          tick.classList.add('replay-board-update');
-          tick.title='Board update: Iran funding proposal added to staging';
-        }
-        if(count>1){
-          const badge=el('span',String(count),'replay-event-count');
-          badge.setAttribute('aria-hidden','true');
-          tick.append(badge);
-        }
-        tick.setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z'))+(count>1?', '+count+' events':''));
-        tick.addEventListener('click',()=>show(dayStops.includes(selected)?selected:i,true));
+        const badge=el('span',null,'replay-event-count');
+        badge.setAttribute('aria-hidden','true');badge.hidden=true;
+        tick.append(badge);dayCountBadges.set(day,badge);
+        tick.addEventListener('click',()=>{const target=inScopeHistory(day)[0];if(target!==undefined)selectFromTimeline(target);});
         tickRow.append(tick);tickButtons.set(day,tick);
       }
     }
+    syncTimelineScope();
     updateScale();
     const rail=slider.parentElement.querySelector('.replay-rail'),historyLine=rail.firstElementChild;
     function centerForecastChoice(){
@@ -709,7 +999,7 @@
       // Center the dropdown itself under the forecast rail, excluding arrows and label.
       const picker=choose.parentElement;
       const left=picker.hidden?width-choice.offsetWidth:target-choose.offsetLeft-choose.offsetWidth/2;
-      const groupWidth=choice.offsetWidth+(dayPicker.hidden?0:dayPicker.offsetWidth+10);
+      const groupWidth=choice.offsetWidth;
       const inset=Math.max(0,Math.min(width-groupWidth,width-choice.offsetWidth-left));
       head.style.setProperty('--forecast-inset',inset+'px');
     }
@@ -721,24 +1011,44 @@
       centerForecastChoice();
     }).observe(timelineViewport);
     timelineViewport.addEventListener('scroll',centerForecastChoice,{passive:true});
-    forecastSize.observe(rail);forecastSize.observe(choice);forecastSize.observe(dayPicker);
-    choose.addEventListener('change',()=>{
-      if(choose.value)show(Number(choose.value),true);
-      else show(todayIndex,true);
-    });
-    let selected=0,rendered=false;
+    forecastSize.observe(rail);forecastSize.observe(choice);
+    choose.addEventListener('change',()=>selectFromTimeline(choose.value?Number(choose.value):todayIndex));
+    for(const control of [choose,mobileDate,slider])control.addEventListener('pointerdown',()=>fitBoardView());
+
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     let previousMarks=new Map(),currentMarks=new Map(),lastOrigin=new Map();
     const again=document.getElementById('replay-again');
-    again.addEventListener('click',()=>animateMarks(lastOrigin));
+    again.addEventListener('click',()=>{fitBoardView();animateMarks(lastOrigin);});
     const routePaths=new Map([...wires.querySelectorAll('path[data-code]')].map(path=>[path.dataset.code,path]));
-    function place(key,element,node,x,y,state,via){
+    const receiptFraction=.46;
+    function place(key,element,node,x,y,state,via,motionKey=key,entryFrom,cause=state){
       element.style.left=x+'px';element.style.top=y+'px';
-      currentMarks.set(key,{element,node:node.id,x,y,state,via});
+      if(node.edgeDock)element.dataset.handoffEdge=node.edgeDock;
+      else delete element.dataset.handoffEdge;
+      if(node.edgeDock)delete element.dataset.boardNode;
+      else element.dataset.boardNode=node.id;
+      currentMarks.set(key,{element,node:node.id,x,y,state,via,motionKey,entryFrom,cause,edgeDock:node.edgeDock});
     }
-    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter',vote:'Recorded vote'};
+    function registerLetterParts(container,key,node,state){
+      const board=flow.getBoundingClientRect();
+      // Move the whole letter shell, including punctuation and its count. Its
+      // individual buttons remain independent jump targets, not moving pieces.
+      const parent=currentMarks.get(key);
+      parent.motionOnly=true;
+      for(const [index,control] of [...container.querySelectorAll('button')].entries()){
+        const box=control.getBoundingClientRect();
+        color(control,container.dataset.billColor,scopeOf(container));
+        if(node.edgeDock)control.dataset.handoffEdge=node.edgeDock;
+        else control.dataset.boardNode=node.id;
+        control.dataset.letterPart=control.getAttribute('aria-label')??control.textContent.trim();
+        if(container.dataset.edgeDock)control.dataset.edgeDock=container.dataset.edgeDock;
+        if(container.dataset.trainEvent)control.dataset.trainEvent=container.dataset.trainEvent;
+        currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
+      }
+    }
+    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
-    function color(element,key){element.dataset.billColor=key;return element;}
+    function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
     hierarchyGuide.addEventListener('keydown',event=>{
       if(event.key!=='Escape'||!hierarchyGuide.open)return;
@@ -756,8 +1066,21 @@
     billLegend.setAttribute('role','group');billLegend.setAttribute('aria-label','Bill filters');
     legend.append(eventLegend,billLegend);
     const billKeyLabels=new Map(), hiddenBillKeys=new Set();
+    const billActGroups=new Map([...supportedActs,'Combined','Other'].map((act,i)=>{
+      const section=el('div',null,'board-key-act-group');
+      section.dataset.billActGroup=act;
+      section.setAttribute('role','group');
+      const title=el('strong',act,'board-key-group-title');
+      title.id='bill-filter-heading-'+i;
+      section.setAttribute('aria-labelledby',title.id);
+      const rows=el('div',null,'board-key-group-rows');
+      section.append(title,rows);
+      section.hidden=true;
+      badgeScroll.append(section);
+      return [act,{section,rows,title}];
+    }));
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
-    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',package:'hr2913',proposal:'unverified-proposal'};
+    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',ukraine:'hr2913',package:'hr2913',proposal:'unverified-proposal'};
     function legendToggle(label,longestLabel){
       const button=el('button',null,'board-key-toggle-all');
       button.type='button';
@@ -771,6 +1094,7 @@
     fogButton.id='board-fog';
     fogButton.setAttribute('aria-controls','flow-scroll');
     fogButton.addEventListener('click',()=>{
+      fitBoardView();
       const hidden=flow.classList.toggle('replay-fog-hidden');
       fogButton.dataset.fogState=hidden?'hidden':'visible';
       fogText.textContent=hidden?'Show fog':'Hide fog';
@@ -782,7 +1106,14 @@
     billFilterToggle.setAttribute('aria-controls','board-bill-filter-panel');
     const billFilterPanel=el('div',null,'board-badge-panel');
     billFilterPanel.id='board-bill-filter-panel';
-    billFilterPanel.append(filterAll,badgeScroll);
+    const billFilterHeader=el('div',null,'board-filter-header');
+    const billFilterClose=el('button','×','board-filter-close');
+    billFilterClose.type='button';
+    billFilterClose.id='bill-filter-close';
+    billFilterClose.setAttribute('aria-label','Close Bill filters');
+    billFilterClose.title='Close Bill filters';
+    billFilterHeader.append(filterAll,billFilterClose);
+    billFilterPanel.append(billFilterHeader,badgeScroll);
     billLegend.append(fogButton,billFilterToggle,billFilterPanel);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
@@ -793,17 +1124,39 @@
       filterAllText.textContent=allVisible?'Uncheck all':'Check all';
       filterAll.setAttribute('aria-label',allVisible?'Uncheck all bill badges':'Check all bill badges');
       if(dayHighlight?.classList.contains('bill-filtered'))cancelDayFocus();
+      const visibleNodes=new Set([...currentMarks.values()].filter(({element})=>
+        !element.hidden&&!hiddenBillKeys.has(element.dataset.billColor)).map(mark=>mark.node));
+      for(const card of flow.querySelectorAll('.flow-step[data-badge-pole]'))
+        card.classList.toggle('badge-pole-filtered',!visibleNodes.has(card.dataset.flowNode));
       syncDayEntities();
     }
     filterAll.addEventListener('click',()=>{
+      fitBoardView();
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
       const shouldHide=visibleKeys.every(key=>!hiddenBillKeys.has(key));
       for(const key of visibleKeys)shouldHide?hiddenBillKeys.add(key):hiddenBillKeys.delete(key);
       updateBillFilters();
     });
     const dayEntitySummary=document.getElementById('replay-day-entity');
-    const dayEntityPicker=dayEntitySummary.parentElement;
+    const dayActivityCount=document.getElementById('replay-day-entity-count');
+    const dayControls=dayEntitySummary.parentElement;
+    const dayEntityPicker=dayControls.parentElement;
+    const badgeVisibility=document.getElementById('board-badge-visibility');
+    function setBadgesHidden(hidden){
+      flow.classList.toggle('board-badges-hidden',hidden);
+      badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
+      if(hidden)cancelDayFocus();
+    }
+    badgeVisibility.addEventListener('click',()=>{fitBoardView();setBadgesHidden(!flow.classList.contains('board-badges-hidden'));});
+    window.addEventListener('pageshow',()=>setBadgesHidden(flow.classList.contains('board-badges-hidden')));
     const dayEntityList=document.getElementById('replay-day-entity-list');
+    const dayEntityHeader=el('div',null,'board-day-panel-header');
+    const dayEntityClose=el('button','×');
+    dayEntityClose.id='replay-day-entity-close';
+    dayEntityClose.type='button';
+    dayEntityClose.title='Close activity panel';
+    dayEntityClose.setAttribute('aria-label',dayEntityClose.title);
+    dayEntityHeader.append(el('strong','Click a badge to navigate to it on the map.','board-day-panel-hint'),dayEntityClose);
     const dayEntityStatus=document.getElementById('replay-day-entity-status');
     const dayEntities=new Map();
     let dayFocusFrame=0,dayHighlight=null,dayMarkerDates=new Map(),dayPickerDate='';
@@ -869,17 +1222,38 @@
     function appendDayHeadline(line,entry){
       const summary=el('div',null,'board-day-headline');
       const record=entry.record;
+      if(record?.id==='house-passed'&&record.rollCall){
+        const vote=record.rollCall,parties=vote.byParty;
+        const total=key=>Object.values(parties).reduce((n,row)=>n+row[key],0);
+        summary.append(el('strong','The House passed H.R. 8800. '),
+          voteRosterButton(record,'yes',total('yes')+' Yes'), ' · ',voteRosterButton(record,'no',total('no')+' No'), ' · ',
+          voteRosterButton(record,'notVoting',total('notVoting')+' did not vote'), '. ',
+          'Yes: '+parties.Republican.yes+' Republicans, '+parties.Democratic.yes+' Democrats, '+parties.Independent.yes+' independent. ',
+          link('See how your representative voted ↗',vote.source));
+        const stakes=el('p',null,'board-day-reason');
+        stakes.append(link('§219',data.terms.sec219.url),
+          ' would have the Pentagon expand joint military technology work with Israel and identify technology for possible use in U.S. military systems. This was a vote on the whole bill, not on §219 alone.');
+        const question=el('p',null,'board-day-reason');
+        question.append(el('strong','Ask your representative: '),'Did you support keeping §219 in the bill, and why?');
+        line.append(summary,stakes,question);
+        return;
+      }
       const citedOnly=entry.id==='piece:sec618'&&!record;
       const multi=record?.id==='senate-6574'||citedOnly||record?.id==='iran-funding-draft'||record?.id==='removal-letter';
       const credit=record?.id==='iran-funding-draft'?'duckworth':
         citedOnly||record?.id==='removal-letter'?'vanhollen':record?.authorEntity;
       const kinds={
         'senate-6574':['submitted','S.Amdt. 6574 to the Senate defense bill (S. 4784), including §618 on U.S.–Israel intelligence sharing',0],
+        'senate-6691':['submitted','S.Amdt. 6691 to the Senate defense bill (S. 4784), including §618 on U.S.–Israel intelligence sharing',0],
         'iran-funding-draft':['proposed','a draft amendment to cut off Iran war funding',0],
         'intel-bill':['reported','the Senate intelligence bill (S. 4615), including its intelligence-sharing provision',0],
         'senate-bill':['reported','the Senate defense bill (S. 4784)',0],
         'house-draft':['reported','the House defense bill (H.R. 8800)',0],
         'luna-edits':['sponsored','two amendments to the House defense bill',1],
+        'luna-submitted-1393':['submitted','amendment 1393 on annual reporting in §219',0],
+        'luna-submitted-1394':['submitted','amendment 1394 on integration wording in §219',0],
+        'luna-floor-319':['sponsored','amendment 1393 (House report item 319) on annual reporting, which the House adopted in a group',0],
+        'luna-floor-320':['sponsored','amendment 1394 (House report item 320) on integration wording, which the House adopted in a group',0],
         'house-passed':['passed','the House defense bill',1],
         'senate-received-house':['recorded','delivery of the House-passed defense bill to the Senate',0],
         'removal-letter':['sent','a letter asking leaders to remove three provisions',1],
@@ -889,16 +1263,14 @@
       let actor=record?.actor??null,verb='documented',output=entry.headline.trim(),sourceIndex,tail='',datePrefix='';
       if(kinds[record?.id])[verb,output,sourceIndex]=kinds[record.id];
       if(record?.id==='senate-received-house')actor='Congressional Record';
-      if(citedOnly){verb='sent';output='a letter asking Congress to leave U.S.–Israel intelligence-sharing rules from a draft of the 2027 intelligence bill out of the final defense bill (NDAA: H.R. 8800 and S. 4784)';tail=' The letter does not name the draft.';}
-      if(record?.id==='senate-6574')tail=' Adoption not verified.';
-      if(entry.id.startsWith('train-event:removal-letter:')){
-        output=entry.id.includes(':sec219:')?
-          'a letter asking lawmakers to leave the House defense technology provision (H.R. 8800, §219) out of the final defense bill':
-          'a letter asking lawmakers to leave the Senate defense technology provision (S. 4784, §1217) out of the final defense bill';
+      if(citedOnly){verb='sent';output='a letter asking negotiators to keep §618’s proposed U.S.–Israel intelligence-sharing rules out of the final defense bill (NDAA: H.R. 8800 and S. 4784)';}
+      if(['senate-6574','senate-6691'].includes(record?.id))tail=' Adoption not verified.';
+        if(record?.ukraineBadge?.verb){
+        ({verb,output}=record.ukraineBadge);sourceIndex=0;
       }
       const upcoming=entry.status==='Scheduled'||entry.status==='Forecast';
       if(entry.status==='Scheduled'){
-        actor='U.S. Senate';verb='scheduled';output='a procedural vote on whether to move forward with the Ukraine Support Act (H.R. 2913)';datePrefix='for ';tail=' This is not a vote to pass the bill.';
+        actor='U.S. Senate';verb='scheduled';output='a vote on whether to limit debate on taking up H.R. 2913';datePrefix='for ';tail=' This is not a vote to pass the bill.';
       }else if(entry.status==='Forecast'){
         actor='Flock Congress';verb='forecasts';datePrefix='for ';
       }
@@ -914,9 +1286,9 @@
         if(!actor){verb='tracks';tail=' Public source not verified.';}
       }
       const sourceRecord=entry.status==='Scheduled'?byId.get('senate-2913-cloture'):record;
-      const documentUrl=citedOnly||record?.id==='removal-letter'?data.terms.sec618.url:
+      const documentUrl=record?.id==='removal-letter'?data.letterRequests[record.id].source:citedOnly?data.terms.sec618.url:
         entry.status==='Scheduled'?sourceRecord?.sources?.[0]?.[1]:
-        sourceIndex===undefined?null:sourceRecord?.sources?.[sourceIndex]?.[1];
+        sourceRecord?.sources?.[sourceIndex??0]?.[1];
       const headlineLink=documentUrl?link(output,documentUrl):document.createTextNode(output);
       if(documentUrl)headlineLink.className='board-day-source';
       summary.append(' '+verb+' ',headlineLink);
@@ -930,7 +1302,13 @@
       if(upcoming){
         summary.append(' '+datePrefix,date,'.',tail);
       }else{
-        summary.append(/[.!?]$/.test(output)?'':'.',tail,' ',date);
+        summary.append(/[.!?]$/.test(output)?'':'.',tail);
+        if(citedOnly){
+          const match=link('The July amendment to S. 4784',byId.get('senate-6574').sources[0][1]);
+          match.className='board-day-source';
+          summary.append(' ',match,' contains matching §618 language. The letter doesn’t say which version it used.');
+        }
+        summary.append(' ',date);
       }
       if(entry.status==='Scheduled'){
         const billTitle=link('An Act To authorize support for Ukraine, and for other purposes.',
@@ -948,81 +1326,148 @@
         summary.append(' · ',age);
       }
       line.append(summary);
+      if(record?.why&&!upcoming){
+        const context=rich(el('p',null,'board-day-reason'),record.why);
+        context.prepend(el('strong','Why it matters: '));
+        line.append(context);
+      }
+    }
+    function activitiesOnDay(day){
+      const activities=new Map();
+      for(const index of historyByDay.get(day)??[]){
+        for(const id of stops[index].records){
+          const record=byId.get(id);
+          // Internal board updates are not actions by lawmakers.
+          if(id==='iran-draft-added-to-board'||!recordInScope(record)||hiddenBillKeys.has(record.lane))continue;
+          activities.set(id,{record,index});
+        }
+      }
+      return activities;
+    }
+    function refreshTimelineActivityCounts(){
+      for(const [day,badge] of dayCountBadges){
+        const count=activitiesOnDay(day).size;
+        badge.textContent=count;badge.hidden=!count;
+        const date=eventDate(stops[historyByDay.get(day)[0]]);
+        tickButtons.get(day).setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z'))+
+          (count?', '+count+' new '+(count===1?'activity':'activities'):''));
+      }
+      for(const {day,tick,badge,index,label} of projectedCountBadges.values()){
+        if(tick.hidden){badge.hidden=true;continue;}
+        const scheduled=stops[index].prediction.scheduled;
+        const active=stops[selected].prediction&&offsets[selected]===day&&!!stops[selected].prediction.scheduled===!!scheduled;
+        const prediction=stops[active?selected:scheduled?index:inScopeForecast(day)??index].prediction;
+        const count=forecastPiecesFor(prediction)
+          .filter(marker=>!hiddenBillKeys.has(forecastBillColor(marker))).length;
+        badge.textContent=count;badge.hidden=!count;
+        tagActs(tick,predictionActs(prediction));
+        const scopedLabel=scheduled?label:label.replace(/, \d+ scenarios$/,'')+(inScopeForecasts(day).length>1?', '+inScopeForecasts(day).length+' scenarios':'');
+        tick.setAttribute('aria-label',scopedLabel+(count?', '+activityTally(count,prediction.scheduled?'scheduled':'forecast'):''));
+      }
+      layoutTicks();
+    }
+    function activityTally(count,kind){
+      return count+' '+kind+' '+(count===1?'activity':'activities');
+    }
+    function archivedActivity(record,index){
+      const stop=stops[index],meta=data.replayEvidence[record.id],piece=meta?.pieces?.find(pieceInScope);
+      const version=Object.values(stop.chipStatus??{}).find(version=>version.record===record.id);
+      let element;
+      if(record.ukraineBadge||record.stageBadge)element=ukraineActionBadge(record,'span');
+      else if(version&&meta?.icon!=='vote'){
+        element=color(el('span',null,'replay-chip replay-published-bill'),record.lane);
+        codedIcon(element,'draft',version.label,'bill-code');
+      }else if(piece)element=eventIcon(record,meta.icon,piece,meta.actorLabel);
+      else{
+        element=tagActs(el('span',null,'replay-icon'),actsForRecord(record));
+        const kind=meta?.icon??record.boardMarker?.icon??'draft';
+        const bill=eventBillScopes[record.id];
+        if(kind==='vote'&&bill){
+          element.classList.add('replay-vote-bill');
+          codedIcon(element,'vote',data.terms[bill].name,'vote-bill-code');
+        }else element.append(iconFace(kind));
+      }
+      return {id:'archive:'+record.id,index,mark:{element,x:0,y:0},title:record.title,
+        status:'New this day',group:'From another replay step on this day',date:record.date,
+        headline:stripMarkup(record.title),record};
     }
     function syncDayEntities(){
       dayEntities.clear();
-      const entries=[];
-      const trainEvents=new Set([...currentMarks.values()].map(mark=>mark.element.dataset.trainEvent).filter(Boolean));
+      const groups=new Map();
       for(const [id,mark] of currentMarks){
+        if(mark.motionOnly)continue;
         const element=mark.element,key=element.dataset.billColor;
+        element.dataset.boardMarkId=id;
         element.classList.remove('board-on-selected-date');
         if(element.hidden||hiddenBillKeys.has(key))continue;
         const bill=data.billColors[key],isForecast=element.classList.contains('replay-forecast-piece');
-        const group=bill?bill.act+' › '+bill.label:key===packageForecast.color?
+        const group=element.dataset.letterPart?'Signed letter to defense bill negotiators':id==='piece:sec618'?'Signed letter to defense bill negotiators':bill?bill.act+' › '+bill.label:key===packageForecast.color?
           packageForecast.bill+' › '+packageForecast.originalTitle:key==='proposal'?
-          'IAA › Unverified bill or draft':isForecast?'Forecast › No bill number confirmed':'No bill attached';
+          'Signed letter › Exact amendment not specified':isForecast?'Forecast › No bill number confirmed':'No bill attached';
         const section=element.dataset.piece??(id.startsWith('event:')?id.split(':')[2]:null);
         const part=data.replayPieces[section];
-        const record=byId.get(mark.state);
-        const title=isForecast?(element.textContent.trim()&&key!==packageForecast.color?
+        const record=byId.get(mark.state)??byId.get(pieces.get(section)?.record);
+        const title=element.dataset.letterPart??(isForecast?(element.textContent.trim()&&key!==packageForecast.color?
           element.textContent.trim():key===packageForecast.color?
-          (element.classList.contains('replay-package-scheduled')?'Scheduled procedural vote':'Possible funding package'):element.title):
+          (element.classList.contains('replay-package-scheduled')?'Scheduled procedural vote':
+            stops[selected].prediction?.menuLabel==='Funding only'?'a temporary funding extension without the defense bill':
+            'a package combining temporary funding and the defense bill'):element.title):
           id.startsWith('bill:')?'Bill · '+(positions.get(key)?.version??''):
           id.startsWith('piece:')?part.label+' · '+part.title:
-          (part?part.label+' › ':'')+(record?.boardMarker?.label??record?.title??element.title);
-        const date=isForecast?dayPickerDate:dayMarkerDates.get(id)??record?.date??'';
-        if(!title)continue;
+          (part?part.label+' › ':'')+(record?.boardMarker?.label??record?.title??element.title));
+        const date=isForecast?dayPickerDate:record?.date??dayMarkerDates.get(id)??'';
+        if(!title||date!==dayPickerDate)continue;
         const status=isForecast?(element.classList.contains('replay-package-scheduled')?'Scheduled':'Forecast'):
-          date===dayPickerDate?'New this day':'Carried over';
+          'New this day';
         element.classList.toggle('board-on-selected-date',status==='New this day');
-        // The edge keeps showing the action in context. The dropdown uses its train copy.
-        if(element.dataset.edgeDock&&trainEvents.has(id))continue;
         const headline=status==='Scheduled'?(byId.get('senate-2913-cloture')?.title??title):
           status==='Forecast'?title:(record?.title??(id.startsWith('piece:')?part?.title:null)??title);
-        entries.push({id,mark,title,status,group,date,headline:stripMarkup(headline),record});
+        const activity=isForecast?'prediction:'+id:record?.id??id;
+        if(!groups.has(activity))groups.set(activity,[]);
+        groups.get(activity).push({id,mark,title,status,group,date,headline:stripMarkup(headline),record});
       }
-      dayEntityList.replaceChildren();
-      if(!entries.length)dayEntityList.append(el('small','No badges visible on this date.'));
-      // Read the board row by row, left to right, regardless of date or bill color.
-      entries.sort((a,b)=>a.mark.y-b.mark.y||a.mark.x-b.mark.x);
-      const rows=[];
-      for(const entry of entries){
-        if(!rows.length||entry.mark.y-rows.at(-1)[0].mark.y>16)rows.push([]);
-        rows.at(-1).push(entry);
+      const day=time(dayPickerDate)-start;
+      for(const [id,{record,index}] of activitiesOnDay(day)){
+        if(!groups.has(id))groups.set(id,[archivedActivity(record,index)]);
       }
-      function finishTrain(line,items){
-        if(!line||!items.length)return;
-        const dated=items.filter(({entry})=>(entry.record||entry.id==='piece:sec618')&&entry.status!=='Scheduled'&&entry.status!=='Forecast');
-        const newest=items.find(({entry})=>entry.status==='Scheduled')??dated.sort((a,b)=>b.entry.date.localeCompare(a.entry.date)||
-          (evidenceOrder.get(b.entry.record?.id)??-1)-(evidenceOrder.get(a.entry.record?.id)??-1)||
-          b.entry.mark.x-a.entry.mark.x)[0];
-        if(newest){
-          newest.badge.dataset.headlineTarget='true';
-          newest.badge.setAttribute('aria-label',newest.badge.getAttribute('aria-label')+' · Headline badge');
+      refreshTimelineActivityCounts();
+      dayEntityList.replaceChildren(dayEntityHeader);
+      const forecastOnly=stops[selected].prediction&&!stops[selected].prediction.scheduled;
+      dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
+      dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
+      tagActs(dayActivityCount,forecastOnly?predictionActs(stops[selected].prediction):[]);
+      dayActivityCount.textContent=groups.size;
+      dayActivityCount.hidden=!groups.size;
+      dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(groups.size,'forecast')+' on the selected day; not recorded activity':
+        'New activity: '+groups.size+(groups.size===1?' item':' items')+' on the selected day');
+      if(!groups.size)dayEntityList.append(el('small','No new activity on this date.'));
+      // One headline and count per record. Each newly appearing mark remains independently navigable.
+      const rows=[...groups].sort(([,a],[,b])=>(evidenceOrder.get(a[0].record?.id)??Infinity)-
+        (evidenceOrder.get(b[0].record?.id)??Infinity));
+      for(const [activity,row] of rows){
+        row.sort((a,b)=>a.mark.y-b.mark.y||a.mark.x-b.mark.x);
+        const line=el('div',null,'board-day-chain-row'),badges=el('div',null,'board-day-chain-badges');
+        line.dataset.activity=activity;
+        line.append(badges);
+        const rowActs=uniqueActs(row.flatMap(entry=>scopeOf(entry.mark.element)));
+        if(rowActs.length){
+          badges.dataset.floatingAct='';
+          const tags=actPills(rowActs);
+          tags.classList.add('board-day-act-float');
+          badges.append(tags);
         }
-        appendDayHeadline(line,(newest??items.at(-1)).entry);
-      }
-      for(const row of rows){
-        let line=null,badges=null,previous=null,items=[];
-        for(const entry of row.sort((a,b)=>a.mark.x-b.mark.x)){
-          const gap=previous?entry.mark.x-previous.mark.x-previous.mark.element.offsetWidth:Infinity;
-          // Preserve board trains as lines instead of running unrelated rows together.
-          if(!line||gap>36){
-            finishTrain(line,items);
-            items=[];
-            line=el('div',null,'board-day-chain-row');
-            badges=el('div',null,'board-day-chain-badges');
-            line.append(badges);
-            line.setAttribute('role','group');
-            line.setAttribute('aria-label',entry.group);
-            dayEntityList.append(line);
-          }
-          previous=entry;
+        dayEntityList.append(line);
+        const main=row.find(entry=>entry.id==='piece:sec618')??row.find(entry=>entry.id.startsWith('bill:'))??row[0];
+        for(const entry of row){
           const badge=el('button',null,'board-day-badge');
           badge.type='button';
           badge.dataset.entity=entry.id;
-          badge.dataset.appearance=entry.status==='New this day'?'new':entry.status==='Carried over'?'earlier':entry.status.toLowerCase();
-          badge.setAttribute('aria-label',entry.group+' · '+entry.title+' · '+entry.status);
+          badge.dataset.appearance=entry.status==='New this day'?'new':entry.status.toLowerCase();
+          if(entry===main)badge.dataset.headlineTarget='true';
+          const locationLabel=(entry.mark.element.dataset.handoffEdge||entry.mark.element.dataset.edgeDock)?' · On a connector':
+            entry.mark.element.dataset.trainEvent?' · On the bill trail':'';
+          const rankHint=entry.mark.element.dataset.watchRank?' · Section priority '+entry.mark.element.dataset.watchRank:'';
+          badge.setAttribute('aria-label',entry.group+' · '+entry.title+locationLabel+' · '+entry.status+rankHint);
           badge.setAttribute('aria-controls','flow-scroll');
           badge.title=data.replayPieces[entry.mark.element.dataset.piece]?.watchReason??entry.title;
           // Use the original board badge's children, colors, and classes. The wrapper only jumps.
@@ -1030,26 +1475,45 @@
           const face=el('span',null,source.className);
           face.classList.remove('replay-in-flight','replay-static-change','board-day-highlight','board-on-selected-date');
           face.classList.add('board-day-face');
-          for(const key of ['billColor','edgeDock','packageNode'])
+          if(source.classList.contains('replay-amendment-section')&&source.style.width)face.style.width=source.style.width;
+          for(const key of ['billColor','actColor','actScope','edgeDock','packageNode'])
             if(source.dataset[key])face.dataset[key]=source.dataset[key];
           face.setAttribute('aria-hidden','true');
           face.append(...[...source.childNodes].map(node=>node.cloneNode(true)));
+          for(const control of face.querySelectorAll('button')){
+            const copy=el('span',null,control.className);
+            if(control.dataset.letterBill)copy.dataset.letterBill=control.dataset.letterBill;
+            if(control.dataset.actColor)tagActs(copy,scopeOf(control));
+            copy.append(...control.childNodes);
+            control.replaceWith(copy);
+          }
           badge.append(face);
-          badges.append(badge);
-          items.push({badge,entry});
+          badges.insertBefore(badge,badges.querySelector('.board-day-act-float'));
           dayEntities.set(entry.id,entry);
         }
-        finishTrain(line,items);
+        appendDayHeadline(line,main);
       }
       refreshDayRecency();
     }
     dayEntityList.addEventListener('click',event=>{
+      if(event.target.closest('.vote-roster-link'))setBoardPanel(null);
       const entry=dayEntities.get(event.target.closest('button')?.dataset.entity);
       if(!entry)return;
+      if(entry.index===undefined){centerBoardBadge(entry.mark,entry.title);return;}
+      // This badge belongs to another step on the same day. Do not jump to another date.
+      show(entry.index,false);
+      const mark=[...currentMarks.values()].find(mark=>mark.state===entry.record.id&&
+        mark.element.tagName==='BUTTON'&&!mark.element.hidden);
+      if(mark)centerBoardBadge(mark,entry.title,true);
+    });
+    function centerBoardBadge(mark,title,focusTarget=false){
+      setBadgesHidden(false);
       cancelDayFocus();
       setBoardPanel(null);
-      dayEntitySummary.focus({preventScroll:true});
-      const {mark,title}=entry;
+      const movingElement=(mark.motionParent??mark).element;
+      movingElement.getAnimations().forEach(animation=>animation.cancel());
+      movingElement.classList.remove('replay-in-flight');
+      (focusTarget?mark.element:dayEntitySummary).focus({preventScroll:true});
       dayHighlight=mark.element;
       dayHighlight.classList.add('board-day-highlight');
       dayEntityStatus.textContent='Centered on '+title;
@@ -1091,7 +1555,7 @@
       };
       if(duration)dayFocusFrame=requestAnimationFrame(draw);
       else draw(start);
-    });
+    }
     for(const control of [minus,plus,fit])control.addEventListener('click',cancelDayFocus);
     flowScroll.addEventListener('pointerdown',cancelDayFocus);
     flowScroll.addEventListener('wheel',cancelDayFocus,{passive:true});
@@ -1100,22 +1564,30 @@
       flag.setAttribute('aria-hidden','true');
       badge.append(flag);
     }
+    function flagWatchReason(badge,reason){
+      if(!reason)return;
+      addWatchFlag(badge);
+      const label=badge.getAttribute('aria-label')??badge.title;
+      badge.title=(badge.title?badge.title+' · ':'')+reason;
+      badge.setAttribute('aria-label',label+' · On the watch list');
+    }
     function addBillKey(key,label,act,caption,projected=false){
       const group=el('span',null,'board-key-bill');
       const check=el('input',null,'board-key-filter');
       check.type='checkbox';check.checked=true;
       check.setAttribute('aria-label','Show '+label+' on the board');
       check.addEventListener('change',()=>{
+        fitBoardView();
         if(check.checked)hiddenBillKeys.delete(key);
         else hiddenBillKeys.add(key);
         updateBillFilters();
       });
-      const item=color(btn(null,'event','lex-'+termByColor[key],'board-key-label'+(projected?' board-key-projected':'')),key);
+      const item=color(btn(null,'event','lex-'+termByColor[key],'board-key-label'+(projected?' board-key-projected':'')),key,key==='proposal'?actsForPiece('sec618'):actsForBill(key));
       item.append(el('small',act,'board-key-act'),el('span',label));
       item.title=captions[act]?captions[act]+': '+caption:caption;
       item.setAttribute('aria-haspopup','dialog');
       group.append(check,item);
-      group.hidden=true;badgeScroll.append(group);billKeyLabels.set(key,{group,item,check});
+      group.hidden=true;billKeyLabels.set(key,{group,item,check});
     }
     // Move the actual controls so keyboard order matches the narrow visual layout.
     const narrowBoard=matchMedia('(max-width:760px)');
@@ -1137,16 +1609,17 @@
     }
     for(const [toggle] of controls)toggle.addEventListener('click',()=>
       setBoardPanel(toggle.getAttribute('aria-expanded')==='true'?null:toggle));
+    for(const [close,toggle] of [[billFilterClose,billFilterToggle],[dayEntityClose,dayEntitySummary]]){
+      close.addEventListener('click',()=>{
+        setBoardPanel(null);
+        toggle.focus();
+      });
+    }
     strip.addEventListener('keydown',event=>{
       const active=controls.find(([toggle])=>toggle.getAttribute('aria-expanded')==='true')?.[0];
       if(event.key!=='Escape'||!active)return;
       setBoardPanel(null);
       active.focus();
-    });
-    document.addEventListener('click',event=>{
-      if(narrowBoard.matches)return;
-      const open=controls.find(([toggle])=>toggle.getAttribute('aria-expanded')==='true');
-      if(open&&!controls.some(([toggle,panel])=>toggle.contains(event.target)||panel.contains(event.target)))setBoardPanel(null);
     });
     tools.after(mobileEvents);
     const arrangeBoardControls=()=>{
@@ -1154,7 +1627,7 @@
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         actHome.append(replayClock);
-        billFilterToggle.after(dayEntitySummary);
+        billFilterToggle.after(dayControls);
         tools.before(billFilterPanel,dayEntityList);
         mobileDate.after(again);
         fit.after(fogButton);
@@ -1163,7 +1636,7 @@
       }else{
         actHome.append(hierarchyGuide,actControl);
         dateArrows.before(replayClock);
-        dayEntityPicker.append(dayEntitySummary,dayEntityList,dayEntityStatus);
+        dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         wheelZoom.after(fogButton);
         billLegend.append(billFilterPanel,dayEntityPicker);
         choice.append(again);
@@ -1175,10 +1648,10 @@
     arrangeBoardControls();
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
-    addBillKey('proposal','§618','LETTER REFERENCE','Nov. 10 signed letter; exact intelligence bill version not identified',true);
+    addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment',vote:'recorded-vote'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote',law:'public-law'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -1186,7 +1659,7 @@
       item.append(action);
       if(key==='letter'){
         const info=btn('ⓘ','event',letterInfo,'board-key-info');
-        info.setAttribute('aria-label','Why can different-colored envelopes open the same letter?');
+        info.setAttribute('aria-label','Why can multiple envelopes open the same letter?');
         info.setAttribute('aria-haspopup','dialog');
         item.append(info);
       }
@@ -1205,16 +1678,80 @@
         const [ax,ay,ap]=placements.get(a)??absent,[bx,by,bp]=placements.get(b)??absent;
         return ax-bx||ay-by||ap-bp||0;
       });
+      const byAct=new Map([...billActGroups].map(([act])=>[act,[]]));
+      const combinedActs=new Set();
+      for(const [,entry] of ordered){
+        const scope=scopeOf(entry.item);
+        const act=scope.length>1?'Combined':scope[0]??'Other';
+        byAct.get(act).push(entry);
+        if(act==='Combined'&&!entry.group.hidden)for(const member of scope)combinedActs.add(member);
+      }
       const scrollLeft=badgeScroll.scrollLeft;
-      for(const [i,[,entry]] of ordered.entries()){
-        if(badgeScroll.children[i]!==entry.group)badgeScroll.insertBefore(entry.group,badgeScroll.children[i]??null);
+      for(const [act,{section,rows,title}] of billActGroups){
+        const entries=byAct.get(act);
+        section.hidden=!entries.some(entry=>!entry.group.hidden);
+        if(act==='Combined'){
+          const label=uniqueActs([...combinedActs]).join(' + ')||'Combined';
+          if(title.textContent!==label)title.textContent=label;
+        }
+        for(const [i,entry] of entries.entries()){
+          if(rows.children[i]!==entry.group)rows.insertBefore(entry.group,rows.children[i]??null);
+        }
       }
       badgeScroll.scrollLeft=scrollLeft;
+    }
+    // Keep the system emoji's outline and sound lines, but use only its alpha.
+    // The same currentColor fill as every other badge supplies the visible ink.
+    function nativeSpeakingMask(){
+      if(speakingMask!==undefined)return speakingMask;
+      speakingMask=null;
+      const canvas=el('canvas');canvas.width=128;canvas.height=128;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)return speakingMask;
+      ctx.font='80px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji';
+      const glyph='🗣️';
+      ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.fillText(glyph,64,64);
+      const {data:pixels}=ctx.getImageData(0,0,128,128);
+      let left=128,top=128,right=-1,bottom=-1;
+      for(let y=0;y<128;y++)for(let x=0;x<128;x++){
+        if(!pixels[(y*128+x)*4+3])continue;
+        left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+      }
+      if(right<left||bottom<top)return speakingMask;
+      const mask=el('canvas');mask.width=right-left+1;mask.height=bottom-top+1;
+      const ink=mask.getContext('2d');
+      if(!ink)return speakingMask;
+      ink.drawImage(canvas,left,top,mask.width,mask.height,0,0,mask.width,mask.height);
+      ink.globalCompositeOperation='source-in';ink.fillRect(0,0,mask.width,mask.height);
+      speakingMask='url("'+mask.toDataURL()+'")';
+      return speakingMask;
     }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');
       icon.dataset.icon=key;icon.setAttribute('aria-hidden','true');
+      if(key==='debate-rules'){
+        const mask=nativeSpeakingMask();
+        if(mask)icon.style.setProperty('--speaking-head-mask',mask);
+      }
       return icon;
+    }
+    function codedIcon(badge,kind,code,className){
+      badge.replaceChildren(iconFace(kind),el('span',code,className));
+    }
+    const isDebateRule=kind=>kind==='debate-rules';
+    const ukraineBadgeWidth=record=>isDebateRule(record.ukraineBadge.kind)?104:134;
+    function ukraineActionBadge(record,tag='button',showWatch=false){
+      const {kind,code,label}=record.ukraineBadge??record.stageBadge;
+      const badge=color(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action'):el(tag,null,'replay-icon replay-ukraine-action'),record.stageBadge?record.lane:'ukraine');
+      codedIcon(badge,kind,code,'ukraine-badge-code');
+      if(isDebateRule(kind)){
+        badge.classList.add('replay-debate-rule');
+      }else badge.append(el('span',label,'ukraine-badge-label'));
+      badge.title=isDebateRule(kind)?label+' · '+code:record.title;
+      if(tag==='button'){badge.setAttribute('aria-label',badge.title);badge.setAttribute('aria-haspopup','dialog');}
+      if(showWatch)flagWatchReason(badge,record.watchReason);
+      return badge;
     }
     function chip(key,node,version,x,y){
       if(!chips.has(key)){
@@ -1224,31 +1761,57 @@
       const token=chips.get(key);
       const title=version.label+' · '+version.version;
       token.hidden=false;
-      token.replaceChildren(iconFace('draft'),el('span',version.label,'bill-code'));
+      codedIcon(token,'draft',version.label,'bill-code');
       token.classList.add('replay-published-bill');
       color(token,key);
-      token.title='Published text · '+title;
-      token.setAttribute('aria-label','Open published text · '+title);
+      const referralEvent=byId.get(version.record)??byId.get(version.textRecord);
+      const referralChamber=node.id==='house-committee'?'House':node.id==='senate-committee'?'Senate':null;
+      const referralKey=referralChamber?.toLowerCase()+'CommitteeReferrals';
+      const referral=referralChamber&&(referralEvent?.[referralKey]??byId.get(version.textRecord)?.[referralKey]);
+      const count=referral?.committees.length??0;
+      const referralLabel=count?' · Referred to '+count+' '+referralChamber+' committee'+(count===1?'':'s'):'';
+      if(count){
+        const bubble=el('span',String(count),'committee-referral-count');
+        bubble.setAttribute('aria-hidden','true');
+        token.append(bubble);
+      }
+      const receiptLabel=version.edgeDock?' · Received by Senate; floor setup not recorded':'';
+      token.title='Published text · '+title+referralLabel+receiptLabel;
+      token.setAttribute('aria-label','Open published text · '+title+referralLabel+receiptLabel);
       token.dataset.event='bill-version-'+(version.textRecord??version.record);
       token.setAttribute('aria-haspopup','dialog');
-      place('bill:'+key,token,node,x,y,version.record);
+      place('bill:'+key,token,node,x,y,version.record,version.via,undefined,version.entryFrom);
     }
     function route(old,mark){
+      // The same badge can pause on a wire without borrowing the destination node.
+      const edgeDock=old.edgeDock??mark.edgeDock;
+      if(edgeDock&&old.edgeDock!==mark.edgeDock){
+        const path=routePaths.get(edgeDock);
+        const position=entry=>entry.edgeDock===edgeDock?receiptFraction:
+          entry.node===path?.dataset.from?0:entry.node===path?.dataset.to?1:null;
+        const start=position(old),end=position(mark);
+        if(path&&start!==null&&end!==null)return [{path,start,end}];
+      }
       if(old.node===mark.node)return [];
-      const explicit=mark.via?.length?mark.via:old.via?.length?[...old.via].reverse():null;
-      if(explicit){
-        let node=old.node;
+      function traced(from,to){
+        if(!to.via?.length)return null;
+        const first=routePaths.get(to.via[0]);
+        // A completed bypass can reach the shared wire without lighting the untraveled committee exit.
+        let node=to.entryFrom===from.node?first?.dataset.from:from.node;
         const segments=[];
-        for(const code of explicit){
+        for(const code of to.via){
           const p=routePaths.get(code);
-          if(!p)return [];
+          if(!p)return null;
           const backwards=p.dataset.to===node;
-          if(!backwards&&p.dataset.from!==node)return [];
+          if(!backwards&&p.dataset.from!==node)return null;
           segments.push({path:p,backwards});
           node=backwards?p.dataset.from:p.dataset.to;
         }
-        if(node===mark.node)return segments;
+        return node===to.node?segments:null;
       }
+      const forward=traced(old,mark),back=forward?null:traced(mark,old);
+      if(forward)return forward;
+      if(back)return back.reverse().map(({path,backwards})=>({path,backwards:!backwards}));
       // Only draw a journey on a known edge; never invent intervening legislative actions.
       const direct=paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===old.node&&e.to===mark.node);
       const reverse=direct?null:paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===mark.node&&e.to===old.node);
@@ -1263,14 +1826,29 @@
         y:((Math.max(0,viewport.top)+Math.min(innerHeight,viewport.bottom))/2-board.top)/scale
       };
       if(viewport.top>=innerHeight||viewport.bottom<=0)center.y=(flowScroll.scrollTop+flowScroll.clientHeight/2-boardPadY)/scale;
-      const arrivals=[...currentMarks.keys()].filter(key=>!origin.has(key));
-      const trains=new Map();
+      const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
+      const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
+      const trains=new Map(), dockMotions=new Map(), motions=[], rendezvous=new Map(), voteEnds=new Map();
+      for(const pole of flow.querySelectorAll('.board-badge-pole'))
+        pole.getAnimations().forEach(animation=>animation.cancel());
+      function trackDock(mark,duration=0){
+        if(mark.element.hidden||hiddenBillKeys.has(mark.element.dataset.billColor)||mark.edgeDock||
+          mark.element.hasAttribute('data-connector-marker'))return;
+        const node=flowById.get(mark.node), card=document.getElementById('flow-'+mark.node);
+        const pole=card?.querySelector('.board-badge-pole');
+        if(!pole)return;
+        if(!dockMotions.has(pole))dockMotions.set(pole,[]);
+        const referral=mark.element.querySelector('.committee-referral-count');
+        dockMotions.get(pole).push({height:Math.max(0,node.top-mark.y-mark.element.offsetHeight/2),duration,referral});
+      }
       for(const [key,mark] of currentMarks){
+        if(mark.motionParent)continue;
         mark.element.getAnimations().forEach(animation=>animation.cancel());
+        mark.element.querySelector('.committee-referral-count')?.getAnimations().forEach(animation=>animation.cancel());
         delete mark.element.dataset.motion;
         mark.element.classList.remove('replay-in-flight');
-        const old=origin.get(key);
-        if(old?.node===mark.node&&old.state===mark.state)continue;
+        const old=originsByIdentity.get(mark.motionKey??key);
+        if(old?.node===mark.node&&old.state===mark.state&&old.edgeDock===mark.edgeDock){trackDock(mark);continue;}
         const frame=(x,y,size=1,offset)=>({
           transform:'translate('+(x-mark.x)+'px,'+(y-mark.y)+'px) scale('+size+')',offset
         });
@@ -1292,10 +1870,30 @@
             const start={x:old.x+halfWidth,y:old.y+halfHeight};
             const finish={x:mark.x+halfWidth,y:mark.y+halfHeight};
             const track=[start];
-            for(const {path,backwards} of segments){
-              const length=path.getTotalLength(),steps=Math.max(2,Math.ceil(length/10));
-              for(let i=0;i<=steps;i++)track.push(path.getPointAtLength(length*(backwards?1-i/steps:i/steps)));
+            const usesArc=(from,to,code)=>to.entryFrom===from.node&&to.via?.[0]===code;
+            const takeUp=usesArc(old,mark,'3H.1')||usesArc(mark,old,'3H.1');
+            // Sweep over the junction, rather than jumping down to the start of a permanent wire.
+            function appendHandoffArc(from,to){
+              const dx=to.x-from.x,top=Math.min(from.y,to.y);
+              const lift=Math.max(78,Math.min(270,Math.abs(dx)*.31+Math.abs(to.y-from.y)*.15));
+              const [a,b]=dx>=0?[.18,.86]:[.14,.82];
+              const first={x:from.x+dx*a,y:top-lift},second={x:from.x+dx*b,y:top-lift};
+              for(let i=1;i<40;i++){
+                const t=i/40,u=1-t;
+                track.push({x:u**3*from.x+3*u*u*t*first.x+3*u*t*t*second.x+t**3*to.x,
+                  y:u**3*from.y+3*u*u*t*first.y+3*u*t*t*second.y+t**3*to.y});
+              }
             }
+            if(takeUp)appendHandoffArc(start,finish);
+            else if(usesArc(old,mark,'2B.1')){
+              const {path,backwards}=segments[0];
+              appendHandoffArc(start,path.getPointAtLength(backwards?path.getTotalLength():0));
+            }
+            for(const {path,backwards,start:from=backwards?1:0,end:to=backwards?0:1} of takeUp?[]:segments){
+              const length=path.getTotalLength(),steps=Math.max(2,Math.ceil(length*Math.abs(to-from)/10));
+              for(let i=0;i<=steps;i++)track.push(path.getPointAtLength(length*(from+(to-from)*i/steps)));
+            }
+            if(usesArc(mark,old,'2B.1'))appendHandoffArc(track.at(-1),finish);
             track.push(finish);
             let travel=0;
             const distance=track.map((p,i)=>i?(travel+=Math.hypot(p.x-track[i-1].x,p.y-track[i-1].y)):0);
@@ -1312,8 +1910,31 @@
             frames=[frame(mark.x,mark.y,1,0),frame(mark.x,mark.y,1.38,.38),frame(mark.x,mark.y,1,1)];
             options={duration:390,easing:'ease-in-out'};
             kind='in-place';
-          }else continue;
+          }else{trackDock(mark);continue;}
         }
+        const visible=!mark.element.hidden&&!hiddenBillKeys.has(mark.element.dataset.billColor);
+        const icon=mark.element.firstElementChild?.dataset.icon;
+        const event=byId.get(mark.cause);
+        const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote)&&icon==='vote';
+        if(voteFirst)voteEnds.set(mark.cause,Math.max(voteEnds.get(mark.cause)??0,options.duration));
+        motions.push({mark,frames,options,kind,voteFirst,visible});
+      }
+      for(const motion of motions){
+        const {mark,options,kind,voteFirst,visible}=motion;
+        // Only the effects of this exact recorded vote wait for it. A scheduled vote or
+        // another bill's motion is not a release signal.
+        const delay=voteFirst?0:voteEnds.get(mark.cause)??0;
+        if(delay)Object.assign(options,{delay,fill:'backwards'});
+        motion.dockGroup=JSON.stringify([mark.node,delay]);
+        if(visible&&!voteFirst&&kind==='route'){
+          rendezvous.set(motion.dockGroup,Math.max(rendezvous.get(motion.dockGroup)??0,options.duration));
+        }
+      }
+      for(const {mark,frames,options,kind,voteFirst,dockGroup} of motions){
+        const meeting=rendezvous.get(dockGroup);
+        // Same-phase badges still dock together; a recorded vote finishes before the next phase starts.
+        if(!voteFirst&&meeting!==undefined&&kind!=='in-place')options.duration=meeting;
+        trackDock(mark,kind==='in-place'?0:(options.delay??0)+options.duration);
         canReplay=true;
         mark.element.dataset.motion=kind;
         if(!reducedMotion.matches){
@@ -1322,36 +1943,81 @@
           animation.onfinish=()=>mark.element.classList.remove('replay-in-flight');
         }else mark.element.classList.add('replay-static-change');
       }
+      if(!reducedMotion.matches){
+        for(const [pole,docks] of dockMotions){
+          const settled=Math.max(0,...docks.filter(dock=>!dock.duration).map(dock=>dock.height));
+          const highest=Math.max(0,...docks.map(dock=>dock.height));
+          const lastArrival=Math.max(0,...docks.map(dock=>dock.duration));
+          const full=pole.offsetHeight,poleDuration=lastArrival&&highest>settled+1&&full?230:0;
+          if(poleDuration){
+            const base='scaleY('+Math.min(1,settled/full)+')';
+            // Hold the existing pole through the last docking; then extend from its base.
+            pole.animate([{transform:base},{transform:'scaleY(1)'}],
+              {delay:lastArrival,duration:poleDuration,fill:'backwards',easing:'ease-out'});
+          }
+          for(const {referral,duration} of docks){
+            if(referral&&duration){
+              // The referral count belongs to the docked state, not the traveling badge.
+              referral.animate([{opacity:0},{opacity:1}],
+                {delay:lastArrival+poleDuration,duration:1,fill:'backwards',easing:'steps(1,end)'});
+            }
+          }
+        }
+      }
       again.disabled=!canReplay||reducedMotion.matches;
       again.title=reducedMotion.matches?'Off while Reduce Motion is enabled':canReplay?'Replay this move without changing dates':'There was no movement at this stop';
     }
-    function amendmentFace(badge,section){
+    function amendmentFace(badge,section,record){
       badge.classList.add('replay-amendment-section');
-      badge.append(iconFace('amendment'),el('span',section,'amendment-section-code'));
+      const id=amendmentBadgeCode(record);
+      const label=id?id+' · '+section:section;
+      codedIcon(badge,'amendment',label,'amendment-section-code');
+      badge.style.width=Math.max(68,29+label.length*6.35)+'px';
+    }
+    function appendLetterCount(target,recordId,scope){
+      if(!scope.more.length)return;
+      const badge=el('span',String(scope.more.length),'amendment-section-count letter-more-count');
+      badge.dataset.moreLetterScope=letterRoute(recordId,scope.ids[0]);
+      badge.title='Show '+scope.more.length+' additional references in this bill';
+      badge.setAttribute('aria-hidden','true');
+      target.append(badge);
     }
     function eventIcon(record,kind,pieceId,actorLabel,carried=false){
       const piece=data.replayPieces[pieceId],key=piece.billColor;
       const family=data.billColors[key]?.label??proposalLabel;
       const version=kind==='draft'?billVersions.get('bill-version-'+record.id):null;
       const route=version?'bill-version-'+record.id:Object.hasOwn(data.letterRequests?.[record.id]?.requests??{},pieceId)?letterRoute(record.id,pieceId):record.id;
-      const icon=color(btn(null,'event',route,'replay-icon'),key);
+      const scoped=kind==='letter'?scopedLetterSections(record.id,key):null;
+      const icon=color(scoped?.codes?el('div',null,'replay-icon replay-scoped-letter'):btn(null,'event',route,'replay-icon'),key,actsForPiece(pieceId));
       const bill=eventBillScopes[record.id];
       const subject=version?version.label+' · '+version.version:
         bill?data.terms[bill].name+' · '+record.title:family+' '+piece.label+' · '+record.title;
       const label=(carried?'Earlier record · ':'')+(actorLabel??iconNames[kind])+' · '+subject;
-      if(kind==='amendment'&&piece.label.startsWith('§'))amendmentFace(icon,piece.label);
-      else icon.append(iconFace(kind));
-      icon.title=label;icon.setAttribute('aria-label',label);icon.setAttribute('aria-haspopup','dialog');
+      if(kind==='amendment'&&piece.label.startsWith('§'))amendmentFace(icon,piece.label,record);
+      else if(kind==='letter'){
+        if(scoped.codes){
+          const envelope=btn(null,'event',route,'letter-subject');
+          envelope.setAttribute('aria-label','Open signed letter for '+family);
+          envelope.append(iconFace(kind));
+          icon.append(envelope);
+          for(const [index,id] of scoped.shown.entries()){
+            if(index)icon.append(',');
+            const section=btn(data.replayPieces[id].label,'event','lex-'+id,'letter-trail-sections');
+            section.dataset.letterProvision=id;
+            icon.append(section);
+            if(index===scoped.shown.length-1)appendLetterCount(section,record.id,scoped);
+          }
+          icon.style.width=(32+scoped.codes.length*7)+'px';
+          icon.setAttribute('role','group');
+          for(const control of icon.querySelectorAll('button'))control.setAttribute('aria-haspopup','dialog');
+        }else icon.append(iconFace(kind));
+      }else if(kind==='vote'&&bill){
+        icon.classList.add('replay-vote-bill');
+        codedIcon(icon,'vote',data.terms[bill].name,'vote-bill-code');
+      }else icon.append(iconFace(kind));
+      icon.title=label;icon.setAttribute('aria-label',label);if(icon.tagName==='BUTTON')icon.setAttribute('aria-haspopup','dialog');
+      if(kind!=='letter'&&!carried)flagWatchReason(icon,record.watchReason);
       return icon;
-    }
-    const activeLetterLabels=new Map();
-    function clearLetterLabels(){
-      for(const [tag,{text,top}] of activeLetterLabels){
-        tag.textContent=text;
-        tag.style.top=top;
-        tag.classList.remove('flow-letter-label');
-      }
-      activeLetterLabels.clear();
     }
     function groupEdgeLetters(entries){
       const letters=new Map();
@@ -1363,12 +2029,7 @@
       }
       return [...letters.values()];
     }
-    function showEdgeLetters(edge,tag,letters){
-      const text=tag.textContent,top=tag.style.top,height=tag.offsetHeight;
-      activeLetterLabels.set(tag,{text,top});
-      const hasLetterLabel=/\bletter\b/i.test(text);
-      const heading=hasLetterLabel?(letters.length>1?text.replace(/\bletter\b/i,'letters'):text):
-        letters.length>1?'Signed letters':'Signed letter';
+    function showEdgeLetters(edge,letters,dockRow){
       const row=el('span',null,'edge-letter-groups');
       const marks=[];
       for(const [index,entries] of letters.entries()){
@@ -1384,26 +2045,37 @@
         }
         row.append(group);
       }
-      tag.replaceChildren(el('span',heading),row);
-      tag.classList.add('flow-letter-label');
-      // Grow away from the wire so the label encloses its envelopes without covering the arrow.
-      tag.style.top=(edge.top+height-tag.offsetHeight)+'px';
+      const node=flowById.get(edge.to);
+      row.dataset.boardNode=node.id;
+      flow.append(row);
+      const {x,y}=dockRow(node,row.offsetWidth,row.offsetHeight);
+      Object.assign(row.style,{left:x+'px',top:y+'px'});
       const board=flow.getBoundingClientRect();
       for(const {record,piece,icon} of marks){
         const rect=icon.getBoundingClientRect();
-        currentMarks.set('event:'+record.id+':'+piece,{element:icon,node:edge.to,
-          x:(rect.left-board.left)/scale,y:(rect.top-board.top)/scale,state:record.id});
+        icon.dataset.boardNode=node.id;
+        const id='event:'+record.id+':'+piece;
+        currentMarks.set(id,{element:icon,node:edge.to,x:(rect.left-board.left)/scale,y:(rect.top-board.top)/scale,state:record.id});
+        if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,id,flowById.get(edge.to),record.id);
       }
     }
     function show(index,pan,{snap=true,repaint=false,enforceActs=true}={}){
+      if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
+      freeScrub=!snap;
       if(snap){slider.value=sliderPosition(index);revealTimelineDate(index);}
       const stop=stops[index];
-      const missing=enforceActs?[...stopActs(stop)].filter(act=>!selectedActs.has(act)):[];
+      const missing=enforceActs&&!stopInScope(stop)?[...stopActs(stop)].filter(act=>!selectedActs.has(act)):[];
       if(missing.length){
         for(const act of missing)selectedActs.add(act);
         reflectActSelection(stopRoute(stop));
+        syncTimelineScope();buildJumpDates(index);layoutTicks();
+        if(snap)slider.value=sliderPosition(index);
       }
       if(rendered&&index===selected&&!repaint&&!missing.length)return;
+      const previousSignature=forecastSignatures.get(selected);
+      const repeatForecast=rendered&&offsets[index]!==offsets[selected]&&previousSignature!==undefined&&
+        forecastSignatures.get(index)===previousSignature;
+      const sameStopRepaint=rendered&&index===selected;
       cancelDayFocus();
       dayEntityStatus.textContent='';
       dayMarkerDates=new Map();
@@ -1413,29 +2085,15 @@
       rendered=true;
       const records=stop.records.map(id=>byId.get(id)).filter(recordInScope);
       const prediction=stop.prediction;
+      if(prediction&&!prediction.scheduled)selectedForecastByDay.set(offsets[index],index);
       const currentDate=eventDate(stop);
       dayPickerDate=currentDate;
-      const dayEvents=prediction||stop.today?[]:historyByDay.get(offsets[index]);
+      const dayEvents=prediction||stop.today?[]:inScopeHistory(offsets[index]);
       const multiple=dayEvents.length>1;
       const description=(prediction?.scheduled?'Scheduled for ':prediction?'Forecast for ':stop.today?'Today · ':'')+dates.format(new Date(currentDate+'T00:00:00Z'))+' Eastern'+
-        (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length:'')+': '+stop.label+
-        (stop.today&&byId.get('iran-funding-draft').firstShownOnBoard===currentDate?
+        (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length:'') +': '+(prediction||stop.today?stop.label:historyChoiceLabel(stop))+
+        (stop.today&&recordInScope(byId.get('iran-funding-draft'))&&byId.get('iran-funding-draft').firstShownOnBoard===currentDate?
           ' · Added to the board today: Iran war funding draft amendment (published '+pretty(byId.get('iran-funding-draft').date)+').':'');
-      dayPicker.hidden=!multiple;
-      if(multiple){
-        dayLabel.textContent=pretty(currentDate)+' events:';
-        const options=dayEvents.map((stopIndex,order)=>{
-          const entry=stops[stopIndex];
-          const key=entry.records[0];
-          const record=byId.get(key);
-          const label=historyChoiceLabel(entry);
-          const option=el('option',(order+1)+'. '+label+(record.timeEastern?' · '+record.timeEastern+' Eastern':''));
-          option.value=String(stopIndex);
-          return option;
-        });
-        daySelect.replaceChildren(...options);
-        daySelect.value=String(index);
-      }
       centerForecastChoice();
       for(const [day,tick] of tickButtons){
         if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
@@ -1446,26 +2104,112 @@
         else dot.removeAttribute('aria-current');
       }
       for(const [day,tick] of scheduledMarks){
-        if(prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
+        if(prediction?.scheduled&&day===offsets[index])tick.setAttribute('aria-current','date');
         else tick.removeAttribute('aria-current');
       }
       slider.setAttribute('aria-valuetext',description);
       const order=orderedStops();
       prev.disabled=index===order[0];next.disabled=index===order.at(-1);
-      todayButton.setAttribute('aria-pressed',String(!!stop.today));
-      if(pan||stop.today||sameAsPreviousForecast.has(index))status.textContent=description+repeatedForecastNote(index);
-      const forecastNote=document.getElementById('forecast-date-note');
+      todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
+      updateTodaySelection(stop);
+
+      status.textContent=description+repeatedForecastNote(index);
+      const forecastNote=tagActs(document.getElementById('forecast-date-note'),prediction?predictionActs(prediction):[]);
       forecastNote.hidden=!prediction||!!prediction.scheduled;
-      document.getElementById('forecast-date-disclaimer').textContent=!prediction?'':
+      document.getElementById('forecast-date-disclaimer').textContent=sharedForecastBanner(index)+(!prediction?'':
         prediction.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
         prediction.votes?'This is a possible vote date, not a scheduled vote.':
         prediction.packageRoute?'Possible funding package. No replacement text or passage vote is confirmed.':
-        'House and Senate negotiators could make their proposed bill text public. No release date is confirmed.';
-      clearLetterLabels();
-      for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
-      for(const active of flow.querySelectorAll('.replay-active,.replay-projected,.replay-trail,.replay-forecast-edge')){
-        active.classList.remove('replay-active','replay-projected','replay-trail','replay-forecast-edge');
+        'FY2027 NDAA: '+textForecast.caption+' is a watch window, not a release date. '+textForecast.recheck);
+      for(const row of flow.querySelectorAll('.edge-letter-groups'))row.remove();
+      const dockedRows=[];
+      const cards=flowNodes.map(node=>{
+        const card=document.getElementById('flow-'+node.id);
+        delete card.dataset.badgePole;
+        card.querySelector('.board-badge-pole')?.remove();
+        return {node,card,x:node.left,y:node.top,w:card.offsetWidth,h:card.offsetHeight};
+      });
+      const nextDock=new Map();
+      const receiptDocks=new Map();
+      function receiptDock(code){
+        if(!receiptDocks.has(code)){
+          const wire=routePaths.get(code),point=wire.getPointAtLength(wire.getTotalLength()*receiptFraction);
+          receiptDocks.set(code,{id:wire.dataset.to,left:point.x,top:point.y,edgeDock:code});
+        }
+        return receiptDocks.get(code);
       }
+      function dockRow(node,width,height){
+        if(node.edgeDock){
+          const bottom=nextDock.get(node.edgeDock)??node.top-7;
+          const y=bottom-height;
+          nextDock.set(node.edgeDock,y-12);
+          return {x:node.left,y};
+        }
+        const x=node.left,gap=12,rowGap=18;
+        let bottom=nextDock.get(node.id)??node.top-gap;
+        let y=bottom-height;
+        const obstacles=[...cards,...dockedRows].filter(o=>x<o.x+o.w+4&&x+width+4>o.x);
+        for(;;){
+          const blocking=obstacles.filter(o=>y<o.y+o.h+4&&bottom>o.y-4);
+          if(!blocking.length)break;
+          bottom=Math.min(...blocking.map(o=>o.y))-rowGap;
+          y=bottom-height;
+        }
+        const card=document.getElementById('flow-'+node.id);
+        card.dataset.badgePole='';
+        let pole=card.querySelector('.board-badge-pole');
+        if(!pole){
+          pole=el('span',null,'board-badge-pole');
+          pole.setAttribute('aria-hidden','true');
+          card.append(pole);
+        }
+        pole.style.height=(node.top-y-height/2)+'px';
+        nextDock.set(node.id,y-rowGap);
+        dockedRows.push({x,y,w:width,h:height});
+        return {x,y};
+      }
+      function dockBadge(key,badge,node,state){
+        flow.append(badge);
+        const {x,y}=dockRow(node,badge.offsetWidth,badge.offsetHeight);
+        place(key,badge,node,x,y,state);
+      }
+      const gateSlots=new Map();
+      function dockGateVote(key,badge,node,state,code){
+        const label=edgeLabels.get(code),wire=routePaths.get(code);
+        if(!label||!wire)return false;
+        const x=label.offsetLeft+label.offsetWidth/2,y=label.offsetTop+label.offsetHeight/2;
+        const length=wire.getTotalLength(),steps=Math.max(1,Math.ceil(length/6));
+        let best=null;
+        for(let i=0;i<steps;i++){
+          const a=wire.getPointAtLength(length*i/steps),b=wire.getPointAtLength(length*(i+1)/steps);
+          if(Math.abs(a.y-b.y)>.05||Math.abs(a.x-b.x)<.1)continue;
+          const distance=Math.hypot(x-(a.x+b.x)/2,y-a.y);
+          if(!best||distance<best.distance)best={y:a.y,distance};
+        }
+        if(!best)return false; // Diagonal-only connectors keep their recorded display treatment.
+        const above=y<best.y;
+        const gap=Math.abs(y-best.y)-label.offsetHeight/2;
+        if(gap<0)return false;
+        badge.dataset.edgeDock=code;
+        badge.dataset.connectorMarker='';
+        badge.dataset.gateAxisY=best.y;
+        flow.append(badge);
+        const slot=gateSlots.get(code)??{count:0,depth:0};
+        badge.dataset.gateSlot=slot.count;
+        const top=above?best.y+gap+slot.depth:best.y-gap-slot.depth-badge.offsetHeight;
+        place(key,badge,node,x-badge.offsetWidth/2,top,state);
+        gateSlots.set(code,{count:slot.count+1,depth:slot.depth+badge.offsetHeight+12});
+        return true;
+      }
+      for(const icon of flow.querySelectorAll('.replay-icon'))icon.remove();
+      for(const active of flow.querySelectorAll('.replay-active,.replay-projected,.replay-trail,.replay-forecast-edge,.replay-forecast-lead')){
+        active.classList.remove('replay-active','replay-projected','replay-trail','replay-forecast-edge','replay-forecast-lead');
+        if(active.matches('.decision-wire,.flow-link')){
+          delete active.dataset.actColor;delete active.dataset.actScope;
+          active.style.removeProperty('--forecast-arrow');
+        }
+      }
+      for(const overlay of wires.querySelectorAll('.replay-receipt-trace'))overlay.remove();
       const markTrailEdge=code=>{
         if(!code)return;
         routePaths.get(code)?.classList.add('replay-trail');
@@ -1473,17 +2217,21 @@
       };
       flow.classList.add('replay-has-path');
       positions.clear();pieces.clear();
-      const carriedRecords=new Set(), publishedDrafts=new Map(), standaloneMarkers=new Map(), trainEvidence=new Map();
-      const through=stop.today?data.replay.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
+      const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
+      const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
+      const ukraineActions=[], gateVotes=[], stages=[], trainStages=[];
+      let liveRule=null;
       const scopeStop=stop.today?through.at(-1):stop;
       for(const earlier of through){
-        // Show documented edges, never a guessed path to a forecast or a vote.
+        // Confirmed evidence has its own styling, separate from forecast context.
         for(const id of earlier.records){
           const event=byId.get(id),meta=data.replayEvidence[id];
           if(!recordInScope(event))continue;
-          // Carry genuine vote/letter references at the end of the relevant numbered bill train.
+          const law=enactedPublicLaw(event);
+          if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
+          // Carry notes that remain relevant; event-day-only markers stay off the bill train.
           // The letter's §618 reference has its own dotted badge, not a confirmed numbered bill.
-          if(meta?.edge&&meta.showIcon!==false&&['vote','letter'].includes(meta.icon)){
+          if(meta?.edge&&!meta.eventDayOnly&&meta.showIcon!==false&&['vote','letter'].includes(meta.icon)){
             for(const piece of meta.pieces??[]){
               if(piece==='sec618'||!pieceInScope(piece))continue;
               if(!trainEvidence.has(piece))trainEvidence.set(piece,[]);
@@ -1493,11 +2241,26 @@
           if(meta?.icon==='letter')continue;
           if(meta?.carryWithPiece)carriedRecords.add(id);
           if(event.boardMarker)standaloneMarkers.set(event.track,event);
-          if(meta?.icon==='draft')for(const piece of meta.pieces){
-            if(pieceInScope(piece))publishedDrafts.set(data.replayPieces[piece].billColor,id);
+          if(event.stageBadge?.keepInTrain)trainStages.push(event);
+          if(event.ukraineBadge){
+            markTrailEdge(event.ukraineBadge.edge);
+            if(isDebateRule(event.ukraineBadge.kind)){
+              liveRule={record:event,node:event.ukraineBadge.dock,via:event.ukraineBadge.via};
+            }else if(!['ukraine-bill-introduced','ukraine-introduced','ukraine-senate-received'].includes(id)){
+              // The bill chip itself shows these steps; keep the records in replay and history, not as duplicate marks.
+              const action={record:event,node:event.ukraineBadge.dock};
+              if(event.rollCall&&event.ukraineBadge.edge&&event.ukraineBadge.kind==='vote')gateVotes.push(action);
+              else ukraineActions.push(action);
+              if(id==='ukraine-discharge-vote'&&liveRule){
+                liveRule={...liveRule,node:'house-floor-access',via:['2B.1'],entryFrom:'house-committee',state:id};
+              }
+            }
           }
-          for(const node of event.processLink.nodes)document.getElementById('flow-'+node)?.classList.add('replay-trail');
-          markTrailEdge(meta?.edge);
+          if(!event.processLink.handoff){
+            for(const node of event.processLink.nodes)document.getElementById('flow-'+node)?.classList.add('replay-trail');
+            markTrailEdge(meta?.edge);
+          }
+          for(const edge of event.processLink.edges??[])markTrailEdge(edge);
         }
         for(const [key,value] of Object.entries(earlier.chipStatus??{}))if(billInScope(key)){
           positions.set(key,value);
@@ -1520,17 +2283,39 @@
         if(!groups.has(key))groups.set(key,{pieces:[]});
         return groups.get(key);
       }
-      for(const [key,position] of positions)cluster(chipNode(key),key).version=position;
+      for(const [key,position] of positions)cluster(position.edgeDock?'@'+position.edgeDock:chipNode(key),key).version=position;
+      // Floor-access records stay on their own node after the bill goes to the chamber.
+      for(const action of [...(liveRule?[liveRule]:[]),...ukraineActions]){
+        const group=cluster(action.node??chipNode('ukraine'),'ukraine');
+        (group.ukraineActions??=[]).push(action);
+      }
+      for(const record of trainStages){
+        const stage=record.stageBadge,group=cluster(stage.dock,record.lane);
+        (group.stages??=[]).push(record);
+      }
       for(const [key,token] of chips)token.hidden=!positions.has(key);
       const references=new Map(),edgeEvents=new Map();
       const activeRecordIds=new Set(records.map(record=>record.id));
-      for(const id of publishedDrafts.values())carriedRecords.add(id);
-      const evidenceIds=[...new Set([...carriedRecords,...activeRecordIds])].sort((a,b)=>evidenceOrder.get(a)-evidenceOrder.get(b));
+      const shownEvidence=new Set([...carriedRecords,...activeRecordIds]);
+      if(stop.today)for(const id of through.flatMap(step=>step.records)){
+        if(data.replayEvidence[id]?.eventDayOnly&&byId.get(id)?.date===currentDate)shownEvidence.add(id);
+      }
+      for(const id of shownEvidence){
+        const prior=byId.get(id)?.supersedesBadge;
+        if(prior)shownEvidence.delete(prior);
+      }
+      const evidenceIds=[...shownEvidence].sort((a,b)=>evidenceOrder.get(a)-evidenceOrder.get(b));
       for(const id of evidenceIds){
         const record=byId.get(id),meta=data.replayEvidence[id];
+        if(meta?.eventDayOnly&&record.date!==currentDate)continue;
         for(const piece of (meta?.showIcon===false?[]:meta?.pieces??[])){
           if(!pieceInScope(piece))continue;
+          // A past-step contribution can still be in the text without being another current badge.
+          if(meta.carryOnlyAtBillNode&&chipNode(data.replayPieces[piece].billColor)!==meta.carryOnlyAtBillNode)continue;
           if(meta.edge){
+            // The inbox is the document; bill-trail copies identify what it references.
+            // Do not draw another stack for those same references at the inbox node.
+            if(meta.icon==='letter'&&pieces.get('sec618')?.record===id)continue;
             if(!edgeEvents.has(meta.edge))edgeEvents.set(meta.edge,[]);
             edgeEvents.get(meta.edge).push({record,meta,piece});
           }else{
@@ -1539,94 +2324,141 @@
           }
         }
       }
-      for(const record of records)for(const node of record.processLink.nodes){
+      for(const record of records.filter(event=>!event.processLink.handoff))for(const node of record.processLink.nodes){
         document.getElementById('flow-'+node).classList.add('replay-active');
+      }
+      for(const {record,law} of publicLaws.values()){
+        const node=flowById.get(law.node);
+        const badge=color(btn(null,'event',record.id,'replay-icon replay-enacted-law'),law.billKey);
+        const code='Pub. L. '+law.publicLaw;
+        codedIcon(badge,'law',code,'public-law-code');
+        badge.setAttribute('aria-label','Became law · '+code);
+        badge.setAttribute('aria-haspopup','dialog');
+        badge.title='Became law · '+code;
+        dockBadge('law:'+law.publicLaw,badge,node,record.id);
       }
       for(const event of standaloneMarkers.values()){
         const node=flowById.get(event.processLink.nodes[0]);
         const {icon,label}=event.boardMarker;
-        const marker=btn(null,'event',event.id,'replay-icon replay-draft-amendment');
+        const marker=tagActs(btn(null,'event',event.id,'replay-icon replay-draft-amendment'),actsForRecord(event));
         marker.append(iconFace(icon));
         if(event.boardMarker.watch)addWatchFlag(marker);
         marker.title=label+' · No bill or formal amendment number verified'+(event.boardMarker.watch?' · On the watch list':'');
         marker.setAttribute('aria-label',marker.title);
         marker.setAttribute('aria-haspopup','dialog');
-        flow.append(marker);
-        const card=document.getElementById('flow-'+node.id);
-        place('event:'+event.id,marker,node,card.offsetLeft+card.offsetWidth-marker.offsetWidth/2,
-          card.offsetTop+card.offsetHeight-marker.offsetHeight/2,event.id);
+        dockBadge('event:'+event.id,marker,node,event.id);
       }
-      const forecastPieces=prediction?(prediction.votes??[prediction]):[];
+      const forecastPieces=forecastPiecesFor(prediction);
       for(const marker of forecastPieces){
         const stage=document.getElementById('flow-'+marker.node);
         stage.classList.add('replay-projected');
         const node=flowById.get(marker.node);
         const kind=marker.icon??'vote';
         const vehicle=marker.packageRoute||marker.scheduled?packageForecast:null;
-        const piece=color(btn(null,'event',marker.packageRoute??marker.id,'replay-icon replay-forecast-piece'),vehicle?.color??'neutral');
+        const markerActs=predictionActs(marker);
+        const piece=color(btn(null,'event',marker.packageRoute??marker.id,'replay-icon replay-forecast-piece'),forecastBillColor(marker),markerActs);
         if(vehicle){
           piece.classList.add('replay-package');
           const caption=marker.scheduled?'Scheduled · Procedural vote':'Forecast · '+prediction.label;
-          piece.append(el('span',caption,'replay-package-caption'),
-            el('strong',vehicle.bill,'replay-package-bill'),
-            el('span','Could carry a government funding extension (and more?)','replay-package-context'));
+          const bill=el('strong',vehicle.bill,'replay-package-bill');
+          if(marker.scheduled){
+            const vote=el('span',null,'replay-package-caption replay-vote-bill');
+            vote.append(iconFace('vote'),bill);
+            piece.append(vote,el('span',caption,'replay-package-caption'));
+          }else piece.append(el('span',caption,'replay-package-caption'),bill);
+          piece.append(
+            el('span',marker.scheduled?'A vote on limiting debate before taking up the bill, not on bill passage.':
+              marker.packageRoute==='package-forecast-funding'?'Temporary funding extension without the defense bill in this scenario.':
+              'Temporary funding plus the defense bill, if Congress combines them.','replay-package-context'));
           piece.classList.toggle('replay-package-scheduled',!!marker.scheduled);
           if(vehicle.watch)addWatchFlag(piece);
+          if(markerActs.length>1)piece.append(actPills(markerActs));
         }else piece.append(iconFace(kind));
         if(kind==='draft'){
           piece.classList.add('replay-forecast-text');
-          piece.append(el('span','Forecast: agreed text'));
+          piece.append(el('span',defenseActCode,'forecast-act-code'),el('span','·'),
+            el('span','Watch for a new draft'));
         }
         if(kind==='vote'&&!vehicle){
           piece.classList.add('replay-forecast-ballot');
+          const namespace=marker.bill??defenseActCode;
+          piece.append(el('span',namespace,marker.bill?'vote-bill-code':'vote-act-code'),el('span','·','vote-bill-divider'));
           piece.append(el('span','Forecast: '+(marker.id==='next-house'?'House':'Senate')+(marker.first?' votes first':' vote')));
         }
         piece.title=vehicle?(marker.scheduled?'Scheduled Senate procedural vote on '+vehicle.bill+'; not a passage vote. The bill could carry a government funding extension or other provisions.':
           'Forecast for '+vehicle.bill+' · '+prediction.label+'. No replacement text confirmed.'):
           'Forecast, not scheduled: '+(marker.first?marker.chamber+' votes first in this scenario':
-            marker.chamber?'Possible '+marker.chamber+' vote on '+pretty(currentDate)+'. '+prediction.label:prediction.label);
-        piece.setAttribute('aria-label',piece.title+(vehicle?.watch?' · On the watch list':''));
+            marker.chamber?'Possible '+marker.chamber+' vote on '+(marker.bill??defenseActCode)+' on '+pretty(currentDate)+'. '+
+              (marker.bill?'':'No bill number confirmed for this scenario. ')+prediction.label:prediction.label);
+        if(kind==='draft'){
+          piece.title=defenseActCode+' · Watch for a new compromise draft. No bill number or release date confirmed.';
+          flagWatchReason(piece,byId.get(marker.id)?.watchReason);
+        }
+        piece.setAttribute('aria-label',piece.title+(piece.querySelector('.bill-watch-flag')?' · On the watch list':''));
         piece.setAttribute('aria-haspopup','dialog');
+        // Expose the procedural lead-up without changing any wire or implying
+        // that the projected steps occurred. Documented steps keep their style.
+        const colorForecastEdge=element=>{
+          if(!element)return;
+          tagActs(element,[...scopeOf(element),...markerActs]);
+          if(element.matches('.decision-wire')){
+            const color=element.dataset.actColor;
+            element.style.setProperty('--forecast-arrow','url(#arr-forecast'+(color==='neutral'?'':'-'+color)+')');
+          }
+        };
+        for(const code of marker.lead??[]){
+          const wire=routePaths.get(code);
+          if(!wire)continue;
+          wire.classList.add('replay-forecast-lead');
+          edgeLabels.get(code)?.classList.add('replay-forecast-lead');
+          colorForecastEdge(wire);colorForecastEdge(edgeLabels.get(code));
+          for(const id of [wire.dataset.from,wire.dataset.to])
+            document.getElementById('flow-'+id)?.classList.add('replay-projected');
+        }
         // Forecast tokens are hypothetical. They never alter or replace a documented chip.
-        flow.append(piece);
-        const dock=marker.edge?edgeLabels.get(marker.edge):null;
-        if(dock){
+        if(marker.edge&&edgeLabels.has(marker.edge)){
           routePaths.get(marker.edge)?.classList.add('replay-forecast-edge');
-          dock.classList.add('replay-forecast-edge');
+          edgeLabels.get(marker.edge).classList.add('replay-forecast-edge');
+          colorForecastEdge(routePaths.get(marker.edge));colorForecastEdge(edgeLabels.get(marker.edge));
           piece.dataset.edgeDock=marker.edge;
-          place('forecast:'+(prediction.votes?marker.id:index),piece,node,dock.offsetLeft+(dock.offsetWidth-piece.offsetWidth)/2,
-            dock.offsetTop+dock.offsetHeight+8,prediction.label);
-        }else if(vehicle){
-          // Scenario changes must not animate wording or move the vehicle to another node.
-          piece.dataset.packageNode=node.id;
-          place('funding:vehicle',piece,node,node.left+(stage.offsetWidth-piece.offsetWidth)/2,
-            node.top+stage.offsetHeight+8,'funding-vehicle');
-        }else place('forecast:'+index,piece,node,node.left+46.5,node.top+stage.offsetHeight+5,prediction.label);
+        }
+        if(marker.packageRoute)piece.dataset.packageNode=node.id;
+        const key=vehicle?'funding:vehicle':'forecast:'+(prediction.votes?marker.id:index);
+        dockBadge(key,piece,node,vehicle?'funding-vehicle':prediction.label);
       }
       for(const old of flow.querySelectorAll('.replay-piece'))old.remove();
       for(const [id,move] of pieces){
         const piece=data.replayPieces[id];
-        cluster(move.node,piece.billColor).pieces.push({id,move,piece});
+        const anchored=piece.filedAmendment?(positions.get(piece.billColor)?.node??move.node):move.node;
+        cluster(move.edgeDock?'@'+move.edgeDock:anchored,piece.billColor).pieces.push({id,move,piece});
       }
       for(const [nodeId,groups] of clusters){
-        const node=flowById.get(nodeId);
-        let row=0;
+        const node=nodeId.startsWith('@')?receiptDock(nodeId.slice(1)):flowById.get(nodeId);
         for(const [key,group] of groups){
-          const y=node.top-16-row++*35;
           const layout=[];
           const representedText=group.version&&(group.version.textRecord??group.version.record);
-          if(group.version)layout.push({width:98,draw:x=>chip(key,node,group.version,x,y)});
+          if(group.version)layout.push({width:98,draw:(x,top)=>chip(key,node,group.version,x,top)});
           for(const {id,move,piece} of group.pieces){
-            const letterRef=id==='sec618',filedAmendment=id==='sec618-amdt6574';
-            const badge=color(btn(letterRef||filedAmendment?null:move.proposal?'Proposal · '+piece.label:piece.label,'event',filedAmendment?'senate-6574':'provision-'+provisionStops.indexOf(scopeStop)+'-'+id,'replay-piece'+(letterRef?' replay-letter-reference':filedAmendment?' replay-filed-amendment':move.proposal?' proposed':'')),key);
-            if(letterRef)badge.append(el('span',piece.label),iconFace('letter'));
+            const letterRef=id==='sec618',filedAmendment=!!piece.filedAmendment;
+            const filing=filedAmendment?byId.get(move.record):null;
+            const badge=color(btn(letterRef||filedAmendment?null:move.proposal?'Proposal · '+piece.label:piece.label,'event',
+              letterRef?move.record:filedAmendment?filing.id:'provision-'+provisionStops.indexOf(scopeStop)+'-'+id,
+              'replay-piece'+(letterRef?' replay-letter-inbox':filedAmendment?' replay-filed-amendment':move.proposal?' proposed':'')),key,actsForPiece(id));
+            if(letterRef){
+              const letter=data.letterRequests[move.record],count=Object.keys(letter.boardQueries??letter.requests).length;
+              const bubble=el('span',String(count),'letter-inbox-count');
+              bubble.setAttribute('aria-hidden','true');
+              badge.append(iconFace('letter'),bubble);
+              badge.style.width='36px';
+              badge.title='Open signed letter · '+count+' references';
+            }
             if(filedAmendment){
-              amendmentFace(badge,piece.label);
-              const count=otherAmendmentSections(byId.get(move.record)).reduce((n,g)=>n+g.codes.length,0);
+              amendmentFace(badge,piece.label,filing);
+              const count=otherAmendmentSections(filing).reduce((n,g)=>n+g.codes.length,0);
               if(count){
                 const more=el('span',String(count),'amendment-section-count');
                 more.dataset.moreAmendmentSections='';
-                more.title='Show '+count+' other sections of S.Amdt. 6574';
+                more.title='Show '+count+' other sections of '+filing.amendmentCode;
                 more.setAttribute('aria-hidden','true');
                 badge.append(more);
               }
@@ -1639,36 +2471,58 @@
               badge.title=piece.watchReason;
               badge.setAttribute('aria-label',badge.getAttribute('aria-label')+' · On the watch list');
             }
+            if(letterRef){
+              badge.setAttribute('aria-label',badge.title);
+              flagWatchReason(badge,byId.get(move.record)?.watchReason);
+            }
             badge.setAttribute('aria-haspopup','dialog');
-            layout.push({width:letterRef?82:filedAmendment?72:move.proposal?112:54,filedAmendment,draw:x=>{
-              place('piece:'+id,badge,node,x,y,filedAmendment?move.record:JSON.stringify(move),move.via);
+            layout.push({width:letterRef||filedAmendment?parseFloat(badge.style.width):move.proposal?112:54,evidenceDate:filing?.date,
+              watchPriority:!letterRef&&!filedAmendment&&!move.proposal&&Number.isInteger(piece.billWatchPriority)&&piece.billWatchPriority>0?piece.billWatchPriority:null,
+              draw:(x,rowTop,linked,rank)=>{
+              if(linked)badge.classList.add('board-linked-provision');
+              if(rank){
+                badge.dataset.watchRank=String(rank);
+                const bubble=el('span',String(rank),'board-section-rank');
+                bubble.setAttribute('aria-hidden','true');
+                badge.append(bubble);
+                badge.setAttribute('aria-label',badge.getAttribute('aria-label')+' · Section priority '+rank);
+              }
               flow.append(badge);
+              place('piece:'+id,badge,node,x,rowTop,letterRef||filedAmendment?move.record:JSON.stringify(move),move.via,undefined,undefined,move.record);
             }});
           }
-          // Evidence that follows a section stays at the tail of its train.
+          // Keep one letter per record and bill trail, even when it cites several sections there.
+          const placedScopedLetters=new Set();
           for(const {id} of group.pieces){
             const timeline=[...(references.get(id)??[]),...(trainEvidence.get(id)??[])]
               .sort((a,b)=>evidenceOrder.get(a.record.id)-evidenceOrder.get(b.record.id));
             for(const {record,icon:kind,carried,trainCopy} of timeline){
-              // The book-and-code badge represents this exact published version.
-              // Preserve a separate evidence badge for a different historical version.
+              // The current book-and-code badge represents this published version.
+              // Earlier releases remain in their own timeline stops and source records.
               if(kind==='draft'&&record.id===representedText)continue;
+              if(kind==='letter'){
+                if(placedScopedLetters.has(record.id))continue;
+                placedScopedLetters.add(record.id);
+              }
               const icon=eventIcon(record,kind,id,null,carried);
               const key='event:'+record.id+':'+id;
               if(trainCopy)icon.dataset.trainEvent=key;
-              layout.push({width:icon.classList.contains('replay-amendment-section')?68:32,evidenceDate:record.date,draw:x=>{
-                place(trainCopy?'train-'+key+':'+id:key,icon,node,x,y,record.id);
+              layout.push({width:parseFloat(icon.style.width)||(icon.classList.contains('replay-amendment-section')?68:32),
+                evidenceDate:record.date,draw:(x,top)=>{
+                const markKey=trainCopy?'train-'+key+':'+id:key;
+                place(markKey,icon,node,x,top,record.id);
                 icon.dataset.piece=id;
                 flow.append(icon);
+                if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,markKey,node,record.id);
               }});
             }
           }
-          const filedIndex=layout.findIndex(entry=>entry.filedAmendment);
-          if(filedIndex>=0){
-            const [filed]=layout.splice(filedIndex,1);
-            const filing=byId.get('senate-6574').date;
-            const nextEvidence=layout.findIndex(entry=>entry.evidenceDate&&entry.evidenceDate>filing);
-            layout.splice(nextEvidence<0?layout.length:nextEvidence,0,filed);
+          for(const record of group.stages??[]){
+            layout.push({width:134,evidenceDate:record.date,draw:(x,y)=>{
+              const badge=ukraineActionBadge(record);
+              flow.append(badge);
+              place('event:'+record.id,badge,node,x,y,record.id);
+            }});
           }
           const otherChanges=byId.get(representedText)?.verifiedOtherChanges;
           if(otherChanges?.length){
@@ -1677,67 +2531,142 @@
             more.dataset.moreAmendmentSections='';
             more.append(count);
             more.title='Open '+otherChanges.length+' other verified changes in this version';
-            layout.push({width:96,draw:x=>{
-              place('more-changes:'+key,more,node,x,y,representedText);
+            layout.push({width:96,draw:(x,top)=>{
+              place('more-changes:'+key,more,node,x,top,representedText);
               flow.append(more);
             }});
           }
           const gap=5;
-          let left=node.left+264-layout.reduce((width,item)=>width+item.width,0)-gap*(layout.length-1);
-          for(const item of layout){item.draw(left);left+=item.width+gap;}
+          // Keep the bill and its provision labels first, then show dated records in order of appearance.
+          const ranked=group.version?layout.slice(1).filter(item=>item.watchPriority!==null&&item.watchPriority!==undefined)
+            .sort((a,b)=>a.watchPriority-b.watchPriority):[];
+          const ranks=new Map(ranked.map((item,index)=>[item,index+1]));
+          const rest=layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item))
+            .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??''));
+          const ordered=group.version?[layout[0],...ranked,...rest]:rest;
+          const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
+          if(key==='ukraine'){
+            // Keep floor setup in one chronological train, apart from the separate scheduled vote.
+            const rows=[ordered],keepSetupTogether=node.id==='senate-floor-access';
+            for(const {record,via,state,entryFrom} of group.ukraineActions??[]){
+              let row=rows.at(-1);
+              const cell={width:ukraineBadgeWidth(record),draw:(x,y)=>{
+                const badge=ukraineActionBadge(record,'button',record.date===currentDate);
+                const rule=isDebateRule(record.ukraineBadge.kind);
+                flow.append(badge);
+                place('event:'+record.id,badge,node,x,y,state??record.id,via,rule?'document:hres518':undefined,entryFrom);
+              }};
+              if(!keepSetupTogether&&row.length>=3){row=[];rows.push(row);}
+              row.push(cell);
+            }
+            // dockRow grows upwards; place the last visual row first.
+            for(const row of rows.reverse()){
+              const rowWidth=row.reduce((sum,item)=>sum+item.width,0)+gap*(row.length-1);
+              const dock=dockRow(node,rowWidth,34);
+              let x=dock.x;
+              for(const item of row){item.draw(x,dock.y);x+=item.width+gap;}
+            }
+            continue;
+          }
+          if(!ordered.length)continue;
+          const {x,y}=dockRow(node,width,34);
+          // Every train starts at its card's left edge, including standalone evidence.
+          let left=x;
+          for(const item of ordered){
+            const rank=ranks.get(item);
+            item.draw(left,y,rank===1,ranked.length>1?rank:null);
+            left+=item.width+gap;
+          }
         }
+      }
+      for(const record of records){
+        if(!record.stageBadge||record.stageBadge.keepInTrain)continue;
+        const stage=record.stageBadge;
+        if(stage.kind==='vote'&&stage.edge)gateVotes.push({record,node:stage.dock});
+        else stages.push(record);
+      }
+      for(const record of stages){
+        const badge=ukraineActionBadge(record);
+        dockBadge('event:'+record.id,badge,flowById.get(record.stageBadge.dock),record.id);
+      }
+      for(const {record,node} of gateVotes){
+        const code=(record.ukraineBadge??record.stageBadge).edge,wire=routePaths.get(code);
+        const owner=flowById.get(node??wire?.dataset.from??chipNode('ukraine'));
+        const badge=ukraineActionBadge(record,'button',record.date===currentDate);
+        if(!dockGateVote('event:'+record.id,badge,owner,record.id,code))dockBadge('event:'+record.id,badge,owner,record.id);
       }
       for(const [code,entries] of edgeEvents){
         const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
         if(!edge||!label)continue;
         markTrailEdge(code);
         const letters=groupEdgeLetters(entries);
-        if(letters.length)showEdgeLetters(edge,label,letters);
+        if(letters.length)showEdgeLetters(edge,letters,dockRow);
         const loose=entries.filter(({meta})=>meta.icon!=='letter');
-        const center=edge.left+label.offsetWidth/2,y=label.offsetTop+label.offsetHeight+7;
-        loose.forEach(({record,meta,piece},i)=>{
+        for(const {record,meta,piece} of loose){
           const icon=eventIcon(record,meta.icon,piece,meta.actorLabel);
           icon.classList.add('replay-edge-icon');
+          const key='event:'+record.id+':'+piece,node=flowById.get(edge.to);
           icon.dataset.edgeDock=code;
-          place('event:'+record.id+':'+piece,icon,flowById.get(edge.to),center-15+(i-(loose.length-1)/2)*34,y,record.id);
-          flow.append(icon);
-        });
+          if(meta.icon!=='vote'||!record.rollCall||!dockGateVote(key,icon,node,record.id,code))dockBadge(key,icon,node,record.id);
+        }
       }
       // Match the numbered bill chips drawn for this stop, not the whole dataset.
       for(const [key,{group,item}] of billKeyLabels){
         const token=chips.get(key);
-        group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!(prediction?.packageRoute||prediction?.scheduled):!token||token.hidden||token.dataset.billColor!==key);
+        if(key===packageForecast.color&&prediction?.packageRoute){
+          const scope=predictionActs(prediction);
+          tagActs(item,scope);
+          item.querySelector('.board-key-act').replaceChildren(actPills(scope));
+        }
+        group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key);
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??(prediction?.scheduled?prediction.id:'lex-hr2913');
       }
       for(const id of clusters.keys())document.getElementById('flow-'+id)?.classList.add('replay-trail');
+      for(const [code] of receiptDocks){
+        const wire=routePaths.get(code);
+        if(wire.classList.contains('replay-trail'))continue;
+        const length=wire.getTotalLength();
+        const trace=svgEl('path',{d:wire.getAttribute('d'),class:'decision-wire replay-receipt-trace replay-trail'});
+        trace.style.strokeDasharray=(length*receiptFraction)+' '+length;
+        wires.append(trace);
+      }
       orderBillLegend();
       updateBillFilters();
-      const active=flowById.get(prediction?.node??records[0]?.processLink.nodes[0]??'draft');
-      const forecastDocks=(prediction?.votes??[prediction]).map(marker=>edgeLabels.get(marker?.edge)).filter(Boolean);
+      if(snap)revealTimelineDate(index);
+      const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
+      const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)
+        .filter(element=>element.classList.contains('replay-forecast-piece')):[];
       const centerX=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetLeft+dock.offsetWidth/2,0)/forecastDocks.length:active.left+128;
-      const centerY=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetTop+25,0)/forecastDocks.length:active.top+50;
-      if(pan&&!fitMode)flowScroll.scrollTo({
+      const centerY=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetTop+dock.offsetHeight/2,0)/forecastDocks.length:active.top+50;
+      if(pan&&!fitMode&&!stop.today)flowScroll.scrollTo({
         left:Math.max(0,centerX*scale+boardPadX-flowScroll.clientWidth/2),
         top:Math.max(0,centerY*scale+boardPadY-flowScroll.clientHeight/2),
         behavior:'instant'
       });
       for(const token of chips.values())token.classList.remove('replay-static-change');
-      lastOrigin=previousMarks;
+      lastOrigin=sameStopRepaint?currentMarks:previousMarks;
+      if(repeatForecast){
+        // A separate date deserves a fresh arrival for its forecast badges,
+        // not a replay of historical records still sitting on the board.
+        lastOrigin=new Map(previousMarks);
+        for(const [key,mark] of currentMarks)
+          if(mark.element.classList.contains('replay-forecast-piece'))lastOrigin.delete(key);
+      }
       animateMarks(lastOrigin);
       previousMarks=currentMarks;
     }
     function nearestStop(){
-      const at=Number(slider.value);
-      let nearest=selected;
-      for(let i=0;i<offsets.length;i++)
+      const at=Number(slider.value),visible=orderedStops();
+      let nearest=visible.includes(selected)?selected:todayLanding();
+      for(const i of visible)
         if(Math.abs(at-Number(sliderPosition(i)))<Math.abs(at-Number(sliderPosition(nearest))))nearest=i;
-      return stops[nearest].prediction?stops.findIndex((stop,i)=>stop.prediction&&offsets[i]===offsets[nearest]):nearest;
+      return nearest;
     }
     slider.addEventListener('input',()=>{
       const index=nearestStop();
       if(index!==selected)show(index,true,{snap:false});
     });
-    slider.addEventListener('change',()=>show(nearestStop(),true));
+    slider.addEventListener('change',()=>selectFromTimeline(nearestStop()));
     slider.addEventListener('keydown',event=>{
       const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
       const order=orderedStops();
@@ -1746,33 +2675,34 @@
       else if(event.key==='End')index=order.at(-1);
       else if(event.key in direction)index=relativeStop(direction[event.key]);
       else return;
-      event.preventDefault();show(index,true);
+      event.preventDefault();selectFromTimeline(index);
     });
     function relativeStop(direction){
       const order=orderedStops();
       return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
     }
-    prev.addEventListener('click',()=>show(relativeStop(-1),true));
-    next.addEventListener('click',()=>show(relativeStop(1),true));
-    todayButton.addEventListener('click',()=>show(todayIndex,true));
+    prev.addEventListener('click',()=>selectFromTimeline(relativeStop(-1)));
+    next.addEventListener('click',()=>selectFromTimeline(relativeStop(1)));
+    todayButton.addEventListener('click',()=>selectFromTimeline(todayIndex));
     function refreshToday(){
       refreshDayRecency();
       const date=realToday();
       if(date===todayStop.date)return;
       todayStop.date=date;
       offsets[todayIndex]=time(date)-start;
+      const nextSelection=selected===todayIndex||forecastExpired(stops[selected])?todayLanding():selected;
+      syncTimelineScope();
       updateScale();
-      buildJumpDates(selected);
-      slider.value=sliderPosition(selected);
+      buildJumpDates(nextSelection);
       centerForecastChoice();
-      if(selected===todayIndex)show(todayIndex,false,{repaint:true});
+      show(nextSelection,false,{repaint:true,enforceActs:false});
     }
     setInterval(refreshToday,60000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshToday();});
     function findRecord(id){
       if(!id)return -1;
-      if(stops[selected].prediction?.id===id||stops[selected].prediction?.votes?.some(vote=>vote.id===id))return selected;
-      return stops.findIndex(stop=>stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.replayAliases?.includes(id)||stop.prediction?.id===id);
+      if(!forecastExpired(stops[selected])&&(stops[selected].prediction?.id===id||stops[selected].prediction?.votes?.some(vote=>vote.id===id)))return selected;
+      return stops.findIndex(stop=>!forecastExpired(stop)&&(stop.records.includes(id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.replayAliases?.includes(id)||stop.prediction?.id===id));
     }
     function focusSlider(){
       const control=mobileDate.clientWidth?mobileDate:slider;
@@ -1780,7 +2710,8 @@
       control.scrollIntoView({block:'start'});
     }
     const requested=new URLSearchParams(location.search).get('replay');
-    const first=findRecord(requested);
+    const requestedIndex=findRecord(requested);
+    const first=requestedIndex>=0&&(savedFilter===null||stopInScope(stops[requestedIndex]))?requestedIndex:todayLanding();
     replay.hidden=false;
     setBoardGeometry(narrowBoard.matches);
     narrowBoard.addEventListener('change',()=>{
@@ -1794,33 +2725,61 @@
     centerForecastChoice();
     zoom(minimumScale(),true);
     show(first>=0?first:todayIndex,false,{enforceActs:first>=0});
-    if(first>=0&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
+    if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
+      icon:iconFace,
       applyActs(acts){
         selectedActs.clear();
         for(const act of acts)selectedActs.add(act);
-        const index=stopInScope(stops[selected])?selected:Math.max(0,stops.findIndex(stopInScope));
-        reflectActSelection(index===selected&&[...stopActs(stops[index])].some(act=>!selectedActs.has(act))?null:stopRoute(stops[index]));
+        const index=selected===todayIndex?todayLanding():stopInScope(stops[selected])?selected:
+          orderedStops().find(i=>offsets[i]===offsets[selected])??todayLanding();
+        reflectActSelection(stops[index].today?null:stopRoute(stops[index]));
+        syncTimelineScope();buildJumpDates(index);layoutTicks();
         show(index,false,{repaint:true,enforceActs:false});
       },
       provisionRoute(id,record){
         if(!data.replayPieces[id])return null;
-        const preferred=record?allStops.findIndex(stop=>stop.records.includes(record)||stop.prediction?.id===record):allStops.indexOf(stops[Math.min(selected,historyEnd)]);
-        const introduced=allStops.findIndex(stop=>stop.pieceMoves?.[id]?.node);
+        const preferred=record?replayFrames.findIndex(stop=>stop.records.includes(record)||stop.prediction?.id===record):replayFrames.indexOf(stops[Math.min(selected,historyEnd)]);
+        const introduced=replayFrames.findIndex(stop=>stop.pieceMoves?.[id]?.node);
         if(introduced<0)return null;
-        return 'provision-'+provisionStops.indexOf(allStops[Math.max(introduced,preferred)])+'-'+id;
+        return 'provision-'+provisionStops.indexOf(replayFrames[Math.max(introduced,preferred)])+'-'+id;
       },
       provision(route){
         const match=/^provision-(\d+)-([\w-]+)$/.exec(route);
         if(!match||!data.replayPieces[match[2]]||!provisionStops[+match[1]])return null;
         const id=match[2];
         let move;
-        for(const step of allStops.slice(0,allStops.indexOf(provisionStops[+match[1]])+1)){
+        const address=provisionStops[+match[1]];
+        const frame=slicesByStop.get(address)?.at(-1)??address;
+        for(const step of replayFrames.slice(0,replayFrames.indexOf(frame)+1)){
           const next=step.pieceMoves?.[id];
           if(next)move={...move,...next,changes:{...move?.changes,...next.changes}};
         }
         return move?{id,move,piece:data.replayPieces[id]}:null;
+      },
+      jumpBadgeOnSelectedDay(markId,close){
+        // Resolve against what the selected date actually renders; never call show() here.
+        const mark=currentMarks.get(markId);
+        if(!mark||mark.element.hidden)return false;
+        const bill=mark.element.dataset.billColor;
+        if(hiddenBillKeys.delete(bill))updateBillFilters();
+        close();
+        centerBoardBadge(mark,dayEntities.get(markId)?.title??mark.element.getAttribute('aria-label')??markId,true);
+        return true;
+      },
+      jumpHistory(id,markId,close){
+        const index=stops.findIndex(stop=>stop.records.includes(id));
+        if(index<0)return;
+        show(index,false);
+        // Prefer the exact mark, then the explicit version or record button on this stop.
+        const mark=currentMarks.get(markId)??[...currentMarks.values()].find(mark=>
+          mark.cause===id&&mark.element.tagName==='BUTTON'&&!mark.element.hidden);
+        close();
+        if(mark){
+          if(hiddenBillKeys.delete(mark.element.dataset.billColor))updateBillFilters();
+          centerBoardBadge(mark,mark.element.getAttribute('aria-label')??byId.get(id).title,true);
+        }else focusSlider();
       },
       jump(id){
         const stop=findRecord(id);
@@ -1832,17 +2791,22 @@
   }
   const actForm=document.querySelector('#act-filter form');
   const actInputs=[...actForm.querySelectorAll('input')];
-  const actApply=actForm.querySelector('button[type="submit"]');
+  for(const input of actInputs)tagActs(input.closest('label'),[input.value]);
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
   const actDetails=actForm.closest('details');
   function syncActPicker(){
     const choice=chosenActs();
-    actApply.disabled=!choice.length||choice.every(act=>selectedActs.has(act))&&choice.length===selectedActs.size;
-    document.getElementById('act-filter-note').textContent=choice.length?'':'Select at least one act.';
+    document.getElementById('act-filter-note').textContent=choice.length?'':'No acts selected. Check an act to show its activity.';
   }
   function reflectActSelection(route,writeURL=true){
     const active=supportedActs.filter(act=>selectedActs.has(act));
-    document.getElementById('act-selection').textContent=active.join(' + ');
+    const summary=document.getElementById('act-selection');
+    summary.replaceChildren();
+    for(const [i,act] of active.entries()){
+      if(i)summary.append(' + ');
+      summary.append(tagActs(el('span',act,'act-summary-name'),[act]));
+    }
+    if(!active.length)summary.textContent='None';
     for(const input of actInputs)input.checked=selectedActs.has(input.value);
     syncActPicker();
     renderDatedRecords();
@@ -1854,14 +2818,8 @@
     else url.searchParams.delete('replay');
     window.history.replaceState(window.history.state,'',url);
   }
-  actForm.addEventListener('change',syncActPicker);
-  actForm.addEventListener('submit',event=>{
-    event.preventDefault();
-    const choice=chosenActs();
-    if(!choice.length||actApply.disabled)return;
-    actDetails.open=false;
-    replayNavigation.applyActs(choice);
-  });
+  actForm.addEventListener('change',()=>{fitBoardView();replayNavigation.applyActs(chosenActs());});
+  actForm.addEventListener('submit',event=>event.preventDefault());
   const replayNavigation=setupReplay();
 
 
@@ -1911,6 +2869,8 @@
   addAliases('published-draft','published draft');
   addAliases('signed-letter','signed letter');
   addAliases('recorded-vote','recorded vote');
+  addAliases('debate-rules','debate rules');
+  addAliases('public-law','became law');
   addAliases('amendment','amendment','amendments','proposed amendment');
   addAliases('iran-funding','Iran war funding');
   addAliases('substitute','substitute amendment','amendment in the nature of a substitute');
@@ -1924,7 +2884,7 @@
   for(const group of Object.keys(data.groupRosters??{}))addAliases(group,data.terms[group].name);
   addAliases('ssci','Senate Select Committee on Intelligence');
   const draftTermIds=Object.keys(data.terms).filter(id=>data.terms[id].draftParts||data.terms[id].draftParent);
-  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published',...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
+  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
   const escapedAlias=label=>label.replace(/[.*+?{}\u0024()|[\]\\]/g,'\\$&');
   const legislativePattern=new RegExp(
     '(?<![\\p{L}\\p{N}-])(?:'+[...legislativeAliases.keys()].sort((a,b)=>b.length-a.length).map(escapedAlias).join('|')+'|(?<=amendments 319 and )320)(?![\\p{L}\\p{N}-])','giu');
@@ -2060,6 +3020,150 @@
     inspector.append(link('Jump to the source text for this provision ↗',data.terms[id].url));
     inspector.querySelector('h2').dataset.noEnrichment='';
   }
+  const glossaryRoute='glossary';
+  const houseProcedure='https://www.house.gov/the-house-explained/the-legislative-process/house-floor';
+  const senateGlossary='https://www.senate.gov/glossary/';
+  const paneGlossary={
+    cloture:['Cloture','A Senate vote to put a time limit on debate. Filing for cloture requests that vote; it doesn’t end debate by itself. On a proposal to take up a bill, this is not a vote to take up or pass the bill.',senateGlossary],
+    'discharge-petition':['Discharge petition','A request House members can sign to bring a bill or rule to the floor without waiting for its committee to advance it. Reaching 218 signatures opens that route; it does not pass the measure.',houseProcedure],
+    'discharge-vote':['Discharge vote','A House vote on taking a bill or rule out of a committee’s hands. It is not a vote to pass the bill or adopt the rule.',houseProcedure],
+    'first-reading':['First reading','A formal step in which the bill’s title is read. It does not mean the Senate debated, voted on, or approved the bill.',senateGlossary],
+    'senate-calendar':['Senate calendar number','The bill’s place on the Senate’s list of measures available for consideration. It is not a scheduled vote date.',senateGlossary],
+    'motion-to-proceed':['Motion to proceed','A proposal to start considering a bill or other measure on the Senate floor. Agreeing to it is not passing the bill.',senateGlossary],
+    'unanimous-consent':['Unanimous consent','The chamber agrees to do something because no one objects. That is not the same as a recorded yes vote by every member.',senateGlossary],
+    'roll-call':['Roll call','A vote that records how each lawmaker voted.',senateGlossary],
+    'motion-to-recommit':['Motion to recommit','A proposal to send a measure back to committee. In the House, it can come just before the final vote.',houseProcedure],
+    'previous-question':['Previous question','In the House, ordering the previous question ends debate and moves toward a vote on the matter before it. It does not itself pass the bill.',houseProcedure]
+  };
+  const paneTermPattern=/\b(cloture|discharge petitions?|discharge votes?|first reading|calendar no\.(?=\s*\d)|motion to proceed|unanimous consent|roll[ -]calls?|motion to recommit|previous question)(?![\w-])/gi;
+  function glossaryKey(label){
+    const key=label.toLowerCase().replaceAll(' ','-');
+    return key==='calendar-no.'?'senate-calendar':key.replace(/s$/,'');
+  }
+  function addPaneNotes(parent){
+    const walker=document.createTreeWalker(parent,NodeFilter.SHOW_TEXT);
+    const nodes=[];
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(!node.parentElement.closest('a,button,script,style'))nodes.push(node);
+    }
+    const notes=new Map();
+    for(const node of nodes){
+      const frag=document.createDocumentFragment();
+      let offset=0;
+      for(const match of node.data.matchAll(paneTermPattern)){
+        const key=glossaryKey(match[0]);
+        if(!paneGlossary[key])continue;
+        if(!notes.has(key))notes.set(key,notes.size+1);
+        const n=notes.get(key);
+        const ref=btn(String(n),'paneNote',key,'pane-note-ref');
+        ref.setAttribute('aria-label','Note '+n+': '+paneGlossary[key][0]);
+        const sup=el('sup');
+        sup.append(ref);
+        frag.append(node.data.slice(offset,match.index+match[0].length),sup);
+        offset=match.index+match[0].length;
+      }
+      if(offset){frag.append(node.data.slice(offset));node.replaceWith(frag);}
+    }
+    if(!notes.size)return;
+    const footer=el('footer',null,'pane-glossary-notes');
+    footer.append(el('h3','Terms in this pane'));
+    const list=el('ol');
+    for(const key of notes.keys()){
+      const [term,definition]=paneGlossary[key], row=el('li');
+      row.id='pane-note-'+key;
+      row.tabIndex=-1;
+      row.append(el('strong',term+': '),definition);
+      list.append(row);
+    }
+    footer.append(list,btn('Open the full glossary','event',glossaryRoute,'term'));
+    parent.append(footer);
+  }
+  function showGlossary(){
+    inspector.replaceChildren(el('p','HOW CONGRESS WORKS','eyebrow'),el('h2','Legislative glossary'));
+    inspector.append(el('p','Plain-English definitions for the terms used on the board.'));
+    const terms=el('dl',null,'legislative-glossary');
+    for(const [term,definition,source] of Object.values(paneGlossary).sort((a,b)=>a[0].localeCompare(b[0]))){
+      const meaning=el('dd',definition+' ');
+      meaning.append(link('Source',source));
+      terms.append(el('dt',term),meaning);
+    }
+    inspector.append(terms);
+  }
+  function changeTrail(route){
+    const direct=replayNavigation.provision(route);
+    const letter=letterScope(route);
+    const event=byId.get(letter?.id??billVersions.get(route)?.record??route);
+    const term=route.startsWith('lex-')?route.slice(4):null;
+    const section=direct?.id??letter?.piece??(data.replayPieces[term]?term:null);
+    const billFromPiece=id=>billTerms[data.replayPieces[id]?.hierarchy[0]?.[0]];
+    const bill=eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]?term:null);
+    const sourceLetter=event&&data.letterRequests?.[event.id];
+    const codes=bill?[bill]:sourceLetter?[...new Set(Object.values(sourceLetter.boardQueries??{}).flatMap(query=>
+      query.status==='resolved'?query.targets.map(token=>billFromPiece(token.piece)).filter(Boolean):[]))]:[null];
+    const footer=el('section',null,'process-context change-trail');
+    footer.append(el('h3','Follow the full change trail'));
+    footer.append(el('p','Pick a badge to jump to its date. A letter is a request, not a change to the bill.','fine'));
+    footer.dataset.noEnrichment='';
+    let count=0;
+    for(const code of codes){
+      const billKey=Object.keys(data.billColors).find(key=>billTerms[data.billColors[key].label]===code);
+      const list=el('ol',null,'change-trail-list');
+      const trail=code==='hr2913'?[...data.replay.filter(stop=>stop.ukraineHistory&&!stop.displayBefore).flatMap(stop=>[
+        ...data.replay.filter(step=>step.displayBefore===stop.records[0]),stop
+      ]),...(byId.get(scheduledUkraine)?.scheduled?[{records:[scheduledUkraine]}]:[])]:[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date)||Number(!a.displayBefore)-Number(!b.displayBefore));
+      for(const stop of trail)for(const id of stop.records){
+        const record=byId.get(id),meta=data.replayEvidence[id],version=stop.chipStatus?.[billKey];
+        const isLetter=!!data.letterRequests?.[id];
+        const citedPiece=meta?.pieces.find(piece=>billFromPiece(piece)===code);
+        if(code?eventBillScopes[id]!==code&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
+        const law=enactedPublicLaw(record);
+        if(!record.date||!(meta||version||law||record.boardMarker||record.ukraineBadge||record.stageBadge))continue;
+        const kind=law?'law':meta?.icon==='handoff'?'draft':meta?.icon??record.ukraineBadge?.kind??record.stageBadge?.kind??record.boardMarker?.icon??'draft';
+        const amendment=amendmentBadgeCode(record);
+        const piece=citedPiece??Object.entries(stop.pieceMoves??{}).find(([key,move])=>move.record===id&&billFromPiece(key)===code)?.[0];
+        const mark=id===scheduledUkraine&&record.scheduled?'funding:vehicle':id==='ukraine-bill-introduced'||id==='ukraine-introduced'?'bill:ukraine':record.ukraineBadge||record.stageBadge?'event:'+id:law?'law:'+law.publicLaw:isLetter&&piece?'train-event:'+id+':'+piece+':'+piece+':part-0':
+          kind==='vote'&&piece?'event:'+id+':'+piece:version?.record===id?'bill:'+billKey:
+          piece?(meta?'event:'+id+':'+piece:'piece:'+piece):'event:'+id;
+        const label=record.ukraineBadge?.code??record.stageBadge?.code??(law?'Pub. L. '+law.publicLaw:amendment?amendment+(piece?' · '+data.replayPieces[piece].label:''):
+          isLetter?'Signed letter':kind==='vote'&&eventBillScopes[id]?data.terms[eventBillScopes[id]].name:
+          version?.label??(billKey?data.billColors[billKey].label:'Draft amendment'));
+        const action=record.ukraineBadge?.label??record.stageBadge?.label??(law?'Became law':id==='house-passed'?'House passage':isLetter?'Removal requested':
+          amendment?(record.supersedesBadge?'Adopted by House':'Amendment submitted'):
+          id==='senate-received-house'?'Received by Senate':id==='luna-edits'?'House amended text':version?'Published text':stripMarkup(record.title));
+        const item=el('li');
+        const timestamp=el('time',when(record)+(record.timeEastern?' · '+record.timeEastern+' ET':''));
+        timestamp.dateTime=record.date;
+        const control=btn(null,'historyRecord',id,'letter-jump-badge');
+        control.dataset.historyMark=mark;
+        control.dataset.billColor=law?.billKey??billKey??'neutral';
+        tagActs(control,law||billKey?actsForBill(control.dataset.billColor):actsForRecord(record));
+        control.title=stripMarkup(record.title);
+        control.setAttribute('aria-label','Jump to '+timestamp.textContent+': '+action+' · '+label);
+        control.append(replayNavigation.icon(kind),el('span',label));
+        item.append(timestamp,control,el('span',action,'change-trail-action'));
+        list.append(item);
+      }
+      if(!list.children.length)continue;
+      count+=list.children.length;
+      if(codes.length>1)footer.append(el('h4',data.billColors[billKey].label));
+      footer.append(list);
+    }
+    return count?footer:null;
+  }
+  function incorporatedHistory(ids){
+    if(!ids?.length)return null;
+    const panel=el('section',null,'process-context');
+    panel.append(el('h3','Earlier changes still in this text'));
+    const list=el('ul');
+    for(const id of ids){
+      const event=byId.get(id),row=el('li');
+      row.append(btn(event.title,'event',id,'term'));
+      list.append(row);
+    }
+    panel.append(list);
+    return panel;
+  }
   function showProvision({id,move,piece}){
     inspector.replaceChildren(el('p','PROVISION','eyebrow'),
       el('h2',piece.label+' · '+piece.title));
@@ -2077,6 +3181,8 @@
       inspector.append(note);
     }
     inspector.append(parts,link(piece.sourceLabel??'Read the provision ↗',data.terms[id].url));
+    const history=incorporatedHistory(move.incorporatedRecords);
+    if(history)inspector.append(history);
   }
   function fundingHeadsUp(voteWhy=null){
     const box=el('section',null,'process-context vehicle-watch-note');
@@ -2122,7 +3228,7 @@
       el('p','Dec. 9 is an illustrative date, not a scheduled vote. The IAA and the Iran funding cutoff are not confirmed in this bill.'),
       el('h3','What actually happened'),
       el('p',packageForecast.bill+' passed the House as the '+packageForecast.originalTitle+'. The Senate can consider replacement wording without first passing the original. If the Senate passes different wording, the House still has to approve that wording, or the chambers can negotiate further.'),
-      btn('Open the scheduled Senate step','event','senate-2913-cloture','term'),
+      btn('Open the Dec. 7 Senate step','event','senate-2913-cloture','term'),
       link('Read the original House-passed text ↗',packageForecast.officialText)
     );
   }
@@ -2142,36 +3248,129 @@
     return [...piece.hierarchy.map(([label])=>label),piece.label].join(' / ');
   }
   function requestList(id,selected){
-    const {source,requests,crossReferences}=data.letterRequests[id];
-    const group=selected?data.replayPieces[selected].billColor:null;
-    const pairs=Object.entries(requests);
-    const panel=el('section',null,'letter-requests');
-    panel.append(el('h3',group?'What the letter asked for in this text':'What the letter asked for'));
-    function list(entries,other){
-      const rows=el('ul',null,'letter-namespace-list');
-      for(const [piece,request] of entries){
-        const li=el('li');
-        const namespace=btn(namespaceText(piece),'event',other?letterRoute(id,piece):replayNavigation.provisionRoute(piece,id),'term');
-        li.append(namespace,el('p',request));
-        for(const ref of crossReferences?.[piece]??[]){
-          const related=el('p',null,'letter-related');
-          related.append(btn(namespaceText(ref.piece),'event',replayNavigation.provisionRoute(ref.piece,id),'term'),document.createTextNode(' · '+ref.note));
-          li.append(related);
-        }
-        rows.append(li);
-      }
-      return rows;
+    const {source,requests,boardQueries}=data.letterRequests[id];
+    const event=byId.get(id),panel=el('section',null,'letter-requests letter-email');
+    const from=el('p',null,'letter-from');
+    from.append(el('strong','From: '));
+    const signers=event.people.find(group=>group.label.includes('signers'))?.ids??[];
+    for(const [index,id] of signers.entries()){
+      if(index)from.append(', ');
+      const p=data.people[id],name=(p.district?'Rep. ':'Sen. ')+familyName(p)+' ('+p.party+'–'+p.state+')';
+      from.append(btn(name,'person',id,'term'));
     }
-    panel.append(list(pairs.filter(([id])=>!group||data.replayPieces[id].billColor===group),!group));
-    panel.append(el('p','This was a request to exclude the listed language, not a vote or an instruction to move it to another bill.'));
-    panel.append(link('Read the request in the signed letter ↗',source));
-    if(group){
-      const others=pairs.filter(([id])=>data.replayPieces[id].billColor!==group);
-      if(others.length)panel.append(el('h3','Other requests in the same letter'),list(others,true));
+    panel.append(from,el('p','Signers are shown; who drafted the letter is unknown.','fine'),el('h3','Re:'));
+    const key=el('div',null,'letter-act-key');
+    for(const input of actInputs){
+      const label=input.closest('label').textContent.trim();
+      const row=el('p');
+      row.append(btn(label,'entity',input.value.toLowerCase(),'term'));
+      key.append(row);
+    }
+    panel.append(key);
+    function jumpFace(token,kind,code,markId){
+      const badge=btn(null,'jumpBadge',markId,'letter-jump-badge');
+      badge.dataset.billColor=token.billKey;
+      tagActs(badge,actsForBill(token.billKey));
+      badge.setAttribute('aria-label','Find '+code+' on the graph for the selected day');
+      if(kind)badge.append(replayNavigation.icon(kind));
+      badge.append(el('span',code));
+      return badge;
+    }
+    const topics=el('ul',null,'letter-query-list');
+    for(const [piece,query] of Object.entries(boardQueries??{})){
+      const row=el('li');
+      if(piece===selected)row.classList.add('letter-query-selected');
+      const choices=el('div',null,'letter-query-choices');
+      for(const [i,token] of query.targets.entries()){
+        if(i)choices.append(el('span','or','letter-candidate-or'));
+        const pair=el('span',null,'letter-query-pair');
+        const text=data.billColors[token.billKey].label,section=data.replayPieces[token.piece].label;
+        const amendment=byId.get(token.record).amendmentCode?.replace(/^[SH]\.Amdt\.\s+/,'');
+        pair.append(jumpFace(token,'draft',text,'bill:'+token.billKey),el('span',amendment?' + ':'','letter-query-join'),
+          jumpFace(token,amendment?'amendment':null,amendment?amendment+' · '+section:section,'piece:'+token.piece));
+        choices.append(pair);
+      }
+      if(query.status==='ambiguous'){
+        const identical=query.wordingComparison?.result==='identical';
+        const note=el('span',identical?
+          '(Both amendments have identical §618 wording. The signers didn’t say which one they meant.)':
+          '(The signers didn’t say which amendment they meant.)','fine letter-query-ambiguity');
+        if(identical)note.title='Compared the full text of §618, ignoring whitespace and page markers. This does not compare the rest of either amendment.';
+        choices.append(note);
+      }
+      row.append(choices,rich(el('p'),requests[piece]));
+      topics.append(row);
+    }
+    const recipients=event.people.find(group=>group.label.includes('recipients'));
+    const status=el('p',null,'letter-jump-status fine');
+    status.setAttribute('role','status');
+    panel.append(topics,status,link('Read the signed letter ↗',source));
+    if(recipients){
+      const detail=el('details'),list=el('p');
+      detail.append(el('summary','Recipients (not signers)'));
+      for(const [index,id] of recipients.ids.entries()){
+        if(index)list.append(', ');
+        list.append(btn(personLabel(id),'person',id,'term'));
+      }
+      detail.append(list);panel.append(detail);
     }
     return panel;
   }
-  function rollCallSummary(vote){
+  const rosterOutcomes={yes:'Voted yes',no:'Voted no',present:'Voted present',notVoting:'Did not vote'};
+  const partyShort={R:'Republicans',D:'Democrats',I:'Independents'};
+  function voteRosterRoute(route){
+    const match=/^vote-roster--([\w-]+)--(yes|no|present|notVoting)$/.exec(route);
+    const event=match&&byId.get(match[1]),outcome=match?.[2];
+    return event?.rollCall?.roster?.[outcome]?.length?{event,outcome}:null;
+  }
+  function voteRosterButton(event,outcome,label){
+    const route='vote-roster--'+event.id+'--'+outcome;
+    if(!voteRosterRoute(route))return el('strong',label);
+    return btn(label,'event',route,'term vote-roster-link');
+  }
+  function showVoteRoster({event,outcome}){
+    const vote=event.rollCall,ids=vote.roster[outcome];
+    inspector.replaceChildren(el('p','HOUSE ROLL CALL '+vote.number+' · '+when(event),'eyebrow'),
+      el('h2',rosterOutcomes[outcome]+' ('+ids.length+')'));
+    paneWhy(inspector,event.ukraineBadge?event.why:'This was the vote on the whole House defense bill, H.R. 8800. It was not a separate vote on §219.');
+    const navigation=el('p',null,'vote-roster-navigation');
+    for(const [key,group] of Object.entries(vote.roster)){
+      if(key!==outcome&&group.length)navigation.append(voteRosterButton(event,key,rosterOutcomes[key]+' ('+group.length+')'));
+    }
+    inspector.append(navigation,link('Check the official named roll call ↗',vote.source));
+    const label=el('label','Find a representative','group-roster-search');
+    const input=el('input');input.type='search';input.placeholder='Last name, state or party';
+    label.append(input);
+    const count=el('p',null,'card-meta');count.setAttribute('role','status');
+    inspector.append(label,count);
+    const sections=[];
+    for(const [party,name] of Object.entries(partyShort)){
+      const members=ids.filter(id=>data.people[id].party===party);
+      if(!members.length)continue;
+      const section=el('section',null,'vote-party-roster'),list=el('ul',null,'group-member-list');
+      section.dataset.voteParty=party;
+      section.append(el('h3',name+' ('+members.length+')'),list);
+      const rows=members.map(id=>{
+        const p=data.people[id],row=el('li');
+        row.append(btn(personLabel(id),'person',id,'term'));
+        list.append(row);
+        return {row,search:[p.name,p.state,party,name,p.district].join(' ').toLowerCase()};
+      });
+      sections.push({section,rows});inspector.append(section);
+    }
+    input.addEventListener('input',()=>{
+      const words=input.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      let shown=0;
+      for(const {section,rows} of sections){
+        for(const {row,search} of rows)row.hidden=!words.every(word=>search.includes(word));
+        const visible=rows.filter(({row})=>!row.hidden).length;
+        section.hidden=!visible;shown+=visible;
+      }
+      count.textContent=words.length?shown+' of '+ids.length+' shown':'';
+    });
+  }
+  function rollCallSummary(event){
+    const vote=event.rollCall;
     const box=el('section',null,'vote-summary');
     box.setAttribute('aria-label','Recorded vote breakdown');
     const parties=Object.entries(vote.byParty);
@@ -2189,7 +3388,7 @@
       if(!counts.length&&key==='present')continue;
       const breakdown=counts.map(([party,votes])=>votes[key]+' '+(partyLabels[party]?.[votes[key]===1?0:1]??party)).join(', ');
       const row=el('li');
-      row.append(el('strong',label+' ('+total(key)+'):'),document.createTextNode(breakdown?' '+breakdown:' None'));
+      row.append(voteRosterButton(event,key,label+' ('+total(key)+'):'),document.createTextNode(breakdown?' '+breakdown:' None'));
       list.append(row);
     }
     box.append(list,link('House Clerk · Roll call no. '+vote.number,vote.source));
@@ -2201,7 +3400,10 @@
   function amendmentContents(e){
     const groups=otherAmendmentSections(e),count=groups.reduce((n,g)=>n+g.codes.length,0);
     const disclosure=el('details',null,'amendment-contents');
-    disclosure.append(el('summary',count+' other sections in this amendment'));
+    const summary=el('summary');
+    summary.append(el('span',String(count),'amendment-section-count pane-section-count'),
+      document.createTextNode(' other sections in this amendment'));
+    disclosure.append(summary);
     const list=el('ul');
     for(const g of groups){
       const li=el('li');li.append(el('strong',g.label),document.createTextNode(' · '+g.codes.map(n=>'§'+n).join(', ')));list.append(li);
@@ -2229,16 +3431,24 @@
     else paneWhy(inspector,e.why);
     paneBrief(inspector,rich(el('p'),e.means));
     if(!data.letterRequests?.[e.id])inspector.append(rich(el('p'),e.fact));
-    if(billKey==='hr2913'&&e.id!=='senate-2913-cloture')inspector.append(fundingHeadsUp());
-    else if(e.id==='senate-6574'){
+    if(e.possibleBill){
+      const scopeNote=el('section',null,'process-context vehicle-watch-note');
+      scopeNote.append(el('h3','Which bill number?'),rich(el('p'),e.possibleBill));
+      inspector.append(scopeNote);
+    }
+    if(e.id==='senate-procedure')inspector.append(fundingHeadsUp());
+    else if(['senate-6574','senate-6691'].includes(e.id)){
       const watch=el('section',null,'process-context vehicle-watch-note');
-      watch.append(el('h3','What to watch'),rich(el('p'),'Check whether the wording in [[sec618-amdt6574|§618]] appears in a later [[s4784|defense bill]] or [[s4615|intelligence bill]]. This filing alone did not change either bill.'));
+      watch.append(el('h3','What to watch'),rich(el('p'),'Check whether the wording in [['+(e.id==='senate-6691'?'sec618-amdt6691':'sec618-amdt6574')+'|§618]] appears in a later [[s4784|defense bill]] or [[s4615|intelligence bill]]. Submitting this amendment did not change either bill.'));
       inspector.append(watch);
     }else if(billConcerns[billKey])inspector.append(billConcern(billKey,'What to watch'));
     if(e.draftSection&&!scope){
       const note=el('section',null,'process-context vehicle-watch-note');
       note.append(el('h3','Why we’re watching'),el('p','Senators released the wording publicly, but the draft has no identified bill or formal amendment number. Until it is filed or appears in a published bill, we can’t verify where it would go or whether senators will vote on it.'));
       inspector.append(note,draftStructure(e.draftSection));
+    }
+    if(e.supersedesBadge&&e.amendmentCode){
+      inspector.append(el('p','House Rules submission '+amendmentBadgeCode(e)+' is listed as item '+e.amendmentCode.replace('No. ','')+' in the House report. These are two numbers for the same amendment.','card-meta'));
     }
     if(e.amendmentContents)inspector.append(amendmentContents(e));
     if(e.verifiedOtherChanges?.length){
@@ -2251,7 +3461,22 @@
       }
       more.append(list); inspector.append(more);
     }
-    if(e.rollCall)inspector.append(rollCallSummary(e.rollCall));
+    for(const [chamber,referral] of [['House',e.houseCommitteeReferrals],['Senate',e.senateCommitteeReferrals]]){
+      if(!referral)continue;
+      const {date,source,committees}=referral;
+      const referrals=el('section',null,'process-context committee-referrals'),list=el('ol');
+      for(const name of committees)list.append(el('li',name));
+      referrals.append(el('h3',chamber+' committee referrals ('+committees.length+')'),
+        el('p','Referred '+date.slice(0,4)+' · '+pretty(date)+'. This counts referrals, not approvals.'),
+        list,link('See the original referral ↗',source));
+      inspector.append(referrals);
+    }
+    if(e.rollCall)inspector.append(rollCallSummary(e));
+    if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link('Official roll call',e.recordedVote.source));inspector.append(result);}
+    const history=incorporatedHistory(e.incorporatedRecords);
+    if(history)inspector.append(history);
+    const law=enactedPublicLaw(e);
+    if(law)inspector.append(link('Read Public Law '+law.publicLaw+' ↗',law.source));
     if(data.letterRequests?.[e.id])inspector.append(requestList(e.id,scope?.piece));
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     if(e.processLink&&!scope){
@@ -2265,7 +3490,7 @@
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
     if(e.firstShownOnBoard)inspector.append(el('p','Published '+pretty(e.date)+' · Added to the staging board '+pretty(e.firstShownOnBoard),'card-meta'));
-    for(const group of e.people??[]){
+    for(const group of (data.letterRequests?.[e.id]?[]:e.people??[])){
       const list=el('ul',null,'person-list');
       for(const id of group.ids){
         const p=data.people[id],card=el('li',null,'person-card');
@@ -2349,9 +3574,10 @@
     const party={D:'Democratic',R:'Republican',I:'Independent'}[p.party];
     const district=p.district?(p.district==='At large'?' · At large':' · District '+p.district):'';
     inspector.replaceChildren(el('p','PUBLIC OFFICE PROFILE','eyebrow'),el('h2',personLabel(id)));
-    paneWhy(inspector,id.startsWith('bio-')?'This official roster profile identifies '+p.name+' and their public office. It does not attribute any vote or drafting work.':'This profile connects '+p.name+' to documented actions in this tracker and gives you sources to check their record.');
-    paneBrief(inspector,el('p',party+' · '+p.state+district),el('h3','Official office contacts'));
-    addContact(inspector,p);
+    paneWhy(inspector,p.leftOffice?'This profile preserves '+p.name+'’s record as a representative. They left office on '+pretty(p.leftOffice)+', '+p.leftOffice.slice(0,4)+'.':id.startsWith('bio-')?'This official roster profile identifies '+p.name+' and their public office. Any recorded votes tracked here are listed below.':'This profile connects '+p.name+' to documented actions in this tracker and gives you sources to check their record.');
+    paneBrief(inspector,el('p',party+' · '+p.state+district));
+    if(p.leftOffice)inspector.append(link('Official House Clerk profile ↗',p.contactSource));
+    else{inspector.append(el('h3','Official office contacts'));addContact(inspector,p);}
     addCampaignSupport(inspector,p);
     if(p.reportCard){
       const c=p.reportCard;
@@ -2364,6 +3590,14 @@
     for(const e of all)for(const participation of e.people??[])if(participation.ids.includes(id)){
       const li=el('li');li.append(btn(e.title,'event',e.id,'plain'),document.createTextNode(' · '+participation.label));
       list.append(li);
+    }
+    for(const event of all){
+      const votes=event.rollCall?.roster;
+      const outcome=Object.keys(votes??{}).find(key=>votes[key].includes(id));
+      if(!outcome)continue;
+      const row=el('li');
+      row.append(btn(rosterOutcomes[outcome]+' · '+event.title,'event',event.id,'plain'));
+      list.append(row);
     }
     if(list.childNodes.length)inspector.append(el('h3','Where they appear in the record'),list);
     const memberships=Object.entries(data.groupRosters??{}).flatMap(([key,roster])=>
@@ -2380,8 +3614,8 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===timeline||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?flowLabel(flowById.get(id.slice(8))):actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const validRoute=id=>id===glossaryRoute||id===timeline||!!voteRosterRoute(id)||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const routeName=id=>id===glossaryRoute?'Legislative glossary':voteRosterRoute(id)?rosterOutcomes[voteRosterRoute(id).outcome]:id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?flowLabel(flowById.get(id.slice(8))):actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -2415,6 +3649,9 @@
   }
   function breadcrumbItems(id,event,bill){
     if(id===timeline||id===letterInfo)return [];
+    const voteRoster=voteRosterRoute(id);
+    if(voteRoster)return [...numberedBillCrumbs(eventBillScopes[voteRoster.event.id]),
+      {label:voteRoster.event.title,route:voteRoster.event.id},{label:rosterOutcomes[voteRoster.outcome]}];
     if(packageRoutes.has(id))return [termCrumb('cr'),{label:packageForecast.bill+' · Forecast'}];
     const hierarchy=hierarchyScope(id);
     if(hierarchy)return provisionCrumbs(hierarchy.id,hierarchy.at);
@@ -2490,9 +3727,11 @@
       for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed','false');
       return;
     }
-    if(id.startsWith('edge-')){
+    if(id===glossaryRoute)showGlossary();
+    else if(id.startsWith('edge-')){
       association(+id.slice(5));
-    }else if(id.startsWith('lex-'))showLegislativeTerm(id.slice(4));
+    }else if(voteRosterRoute(id))showVoteRoster(voteRosterRoute(id));
+    else if(id.startsWith('lex-'))showLegislativeTerm(id.slice(4));
     else if(hierarchyScope(id))showHierarchyReference(hierarchyScope(id));
     else if(packageRoutes.has(id))showPackageForecast(packageRoutes.get(id));
     else if(id===letterInfo){inspector.replaceChildren(el('h2',letterInfoTitle));paneWhy(inspector,letterInfoText);}
@@ -2506,11 +3745,27 @@
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
     const scope=replayNavigation.provision(id)?.id??letterScope(id)?.piece??hierarchyScope(id)?.id;
+    const roster=voteRosterRoute(id);
+    const subject=byId.get(letterScope(id)?.id??billVersions.get(id)?.record??roster?.event?.id??id.replace(/^jump-info-/,''));
+    const paneActs=uniqueActs(packageRoutes.has(id)?actsForPackage(packageRoutes.get(id)):
+      scope?actsForPiece(scope):id.startsWith('lex-')?actsForTerm(id.slice(4)):actsForRecord(subject));
+    const paneTitle=inspector.querySelector('h2');
+    if(paneActs.length&&paneTitle){
+      const chips=actPills(paneActs);chips.classList.add('pane-act-tags');
+      (paneTitle.closest('.record-pane-heading')??paneTitle).after(chips);
+    }
+    const trail=changeTrail(id);
+    if(trail)inspector.append(trail);
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null);
+    for(const term of inspector.querySelectorAll('button[data-entity],button[data-event^="lex-"]')){
+      const acts=actsForTerm(term.dataset.entity??term.dataset.event.slice(4));
+      if(acts.length)tagActs(term,acts);
+    }
+    if(id!==glossaryRoute)addPaneNotes(inspector);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
-    if(focus)inspector.focus();
+    if(focus){evidenceDialog.scrollTop=0;inspector.focus({preventScroll:true});}
   }
   const save=(kind)=>history[kind]({flockPath:path,flockDepth:depth},'',routeURL(path[path.length-1]));
   function navigate(id){
@@ -2560,7 +3815,7 @@
     document.getElementById('defense-comparables').hidden=!selectedActs.has('NDAA');
     const records=document.getElementById('records');
     records.replaceChildren();
-    for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+    for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e)).sort((a,b)=>(a.date??a.start??'9999').localeCompare(b.date??b.start??'9999'))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
     addPersonLinks(records);
   }
   reflectActSelection(null,false);
@@ -2580,14 +3835,48 @@
       const modal=crumb.closest('dialog');if(modal)modal.close();
       backTo(+crumb.dataset.crumb);return;
     }
-    const b=ev.target.closest('button');if(!b)return;
+    let b=ev.target.closest('button');
+    if(!b&&flow.contains(ev.target)){
+      // An eye can open its own record in empty space, but never steal a click from another button.
+      const flags=[...flow.querySelectorAll('button[data-event]:not([hidden],.replay-in-flight,.bill-filtered)>.bill-watch-flag')].reverse();
+      const flag=flags.find(mark=>{
+        if(getComputedStyle(mark).visibility!=='visible')return false;
+        const {left,right,top,bottom}=mark.getBoundingClientRect();
+        return ev.clientX>=left&&ev.clientX<=right&&ev.clientY>=top&&ev.clientY<=bottom;
+      });
+      b=flag?.parentElement;
+    }
+    if(!b)return;
     if(b.dataset.event){
       if(b.closest('#definition'))b.closest('#definition').close();
-      navigate(b.dataset.event);
+      const extra=ev.target.closest('[data-more-letter-scope]');
+      const term=b.dataset.letterProvision;
+      navigate(extra?.dataset.moreLetterScope??(term?legislativeRoute(term,'removal-letter'):null)??b.dataset.event);
+      if(extra){
+        const details=inspector.querySelector('.letter-extra-sections');
+        if(details){details.open=true;details.querySelector('summary').focus();}
+      }
       if(ev.target.closest('[data-more-amendment-sections]')){
         const list=inspector.querySelector('.amendment-contents');
         if(list){list.open=true;list.querySelector('summary').focus();}
       }
+    }
+    if(b.dataset.paneNote){
+      const note=document.getElementById('pane-note-'+b.dataset.paneNote);
+      note?.focus({preventScroll:true});
+      note?.scrollIntoView({block:'nearest'});
+      return;
+    }
+    if(b.dataset.historyRecord){
+      replayNavigation.jumpHistory(b.dataset.historyRecord,b.dataset.historyMark,closeEvidence);
+      return;
+    }
+    if(b.dataset.jumpBadge){
+      if(!replayNavigation.jumpBadgeOnSelectedDay(b.dataset.jumpBadge,closeEvidence)){
+        const status=b.closest('.letter-email')?.querySelector('.letter-jump-status');
+        if(status)status.textContent=b.textContent.trim()+' isn’t on the board for the selected day or Act filter. The selected day hasn’t changed.';
+      }
+      return;
     }
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
     if(b.dataset.person){
@@ -2619,16 +3908,16 @@
     actDetails.open=false;
     for(const input of actInputs)input.checked=selectedActs.has(input.value);
     syncActPicker();
+    actDetails.querySelector('summary').focus();
   }
+  document.getElementById('act-filter-close').addEventListener('click',dismissActPicker);
   actDetails.addEventListener('keydown',event=>{
     if(event.key!=='Escape'||!actDetails.open)return;
     dismissActPicker();
-    actDetails.querySelector('summary').focus();
     event.stopPropagation();
   });
-  // Clicking another control still performs that action; just dismiss the open popovers.
+  // Keep Act controls available while the reader works elsewhere on the board.
   document.addEventListener('click',event=>{
-    if(actDetails.open&&!actDetails.contains(event.target))dismissActPicker();
     if(guideDetails.open&&!guideDetails.contains(event.target))guideDetails.open=false;
   },true);
   function dialogBackdrop(event){

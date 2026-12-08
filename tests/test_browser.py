@@ -1,0 +1,124 @@
+"""Headless interaction tests; set FLOCK_CHROME to a Chromium executable if needed."""
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import os
+import json
+import re
+from pathlib import Path
+from shutil import copyfile, copytree, which
+import subprocess
+from tempfile import TemporaryDirectory
+from threading import Thread
+import unittest
+
+from scripts.build_site import build
+
+HERE = Path(__file__).resolve().parent
+MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = (os.getenv("FLOCK_CHROME") or which("chromium") or which("google-chrome")
+          or (MAC_CHROME if Path(MAC_CHROME).is_file() else None))
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, *_):
+        pass
+
+
+@unittest.skipUnless(CHROME, "Chromium is not installed")
+class BoardBrowserTests(unittest.TestCase):
+    def test_dated_trails_and_badge_visibility_at_desktop_and_phone_widths(self):
+        with TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for name in ("README.md", "AGENTS.md"):
+                copyfile(HERE.parent / name, root / name)
+            copytree(HERE.parent / "watch", root / "watch")
+            build(root)
+            dist = root / "dist"
+            (dist / "current-explorer.html").write_bytes((dist / "explorer.html").read_bytes())
+            data_path = root / "watch/data.json"
+            data = json.loads(data_path.read_text())
+            vote = next(row for row in data["events"] if row["id"] == "senate-2913-cloture")
+            if previous := vote.get("priorSchedule"):
+                vote.pop("timeEastern", None)
+                vote.update(previous)
+                data["replay"] = [step for step in data["replay"] if vote["id"] not in step["records"]]
+                for row in data["next"]:
+                    if "forecast" in row:
+                        forecast = row["forecast"]
+                        row.update(forecast.pop("priorSummary", {}))
+                        forecast.pop("active", None)
+                data_path.write_text(json.dumps(data))
+                build(root)
+            (dist / "forecast-current.html").write_text("""<!doctype html><body data-result="pending">
+            <iframe src="current-explorer.html?acts=Ukraine&replay=senate-2913-cloture" width="1200" height="900"></iframe>
+            <script>
+            const frame = document.querySelector('iframe');
+            frame.onload = () => {
+                try {
+                    const doc = frame.contentDocument;
+                    const picker = doc.querySelector('#forecast-select');
+                    const selected = picker.selectedOptions[0];
+                    const exposed = [...picker.options].some(o => ['forecast','scheduled'].includes(o.dataset.kind));
+                    const badge = doc.querySelector('.approval-flow [data-board-mark-id="event:senate-2913-cloture"] .ukraine-badge-label');
+                    doc.querySelector('#replay-day-entity').click();
+                    const panelLabel = [...doc.querySelectorAll('#replay-day-entity-list .ukraine-badge-label')]
+                        .find(el => el.textContent === 'Vote postponed');
+                    const fits = el => el && el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1;
+                    if (!fits(badge) || !fits(panelLabel) || badge.textContent !== 'Vote postponed') {
+                        throw new Error('postponement label overflows the graph or activity pane');
+                    }
+                    const group = doc.querySelector('#forecast-choice');
+                    const bounds = group.getBoundingClientRect();
+                    if (bounds.right > doc.documentElement.clientWidth + 1 ||
+                        picker.getBoundingClientRect().right > bounds.right + 1) throw new Error('timeline controls overflow');
+                    if (exposed || !selected.textContent.includes('Procedural vote postponed') ||
+                        selected.dataset.kind !== 'recorded' ||
+                        doc.querySelector('.replay-package-scheduled')) throw new Error('wrong replay state: '+selected.textContent);
+                    doc.querySelector('input[value="NDAA"]').click();
+                    if ([...picker.options].some(o => ['scheduled','forecast'].includes(o.dataset.kind))) throw new Error('retired NDAA stops surfaced');
+                    document.body.dataset.result = 'pass';
+                } catch (err) { document.body.dataset.result = 'fail'; document.body.dataset.error = err.message; }
+            };
+            </script>""")
+            copyfile(HERE / "browser/board-badges.html", dist / "board-badges.html")
+            explorer = dist / "explorer.html"
+            # Freeze the fixture, not the app: real forecasts expire as time passes.
+            fixture_clock = '''<script>
+              const RealDate = Date;
+              let fixtureNow = RealDate.parse('2026-12-07T12:00:00Z');
+              window.setFixtureDay = day => { fixtureNow = RealDate.parse(day + 'T12:00:00Z'); };
+              window.Date = class extends RealDate {
+                constructor(...args) { super(...(args.length ? args : [fixtureNow])); }
+                static now() { return fixtureNow; }
+              };
+            </script>'''
+            explorer.write_text(explorer.read_text().replace("<main id=\"timeline\">", fixture_clock + '<main id="timeline">'))
+            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = subprocess.run([
+                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                        "--force-prefers-reduced-motion", "--virtual-time-budget=8000",
+                        "--user-data-dir=" + str(root / "chrome-current"), "--dump-dom",
+                        f"http://127.0.0.1:{server.server_port}/forecast-current.html",
+                    ], capture_output=True, text=True, timeout=45, check=True)
+                    current_body = re.search(r"<body[^>]*>", result.stdout)
+                    self.assertIn('data-result="pass"', current_body.group() if current_body else result.stdout)
+                    for query, motion_flags in (("", ["--force-prefers-reduced-motion"]), ("?motion", [])):
+                        with self.subTest(motion=bool(query)):
+                            result = subprocess.run([
+                                CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                                *motion_flags, "--virtual-time-budget=8000",
+                                "--user-data-dir=" + str(Path(workspace) / ("chrome-motion" if query else "chrome-reduced")), "--dump-dom",
+                                f"http://127.0.0.1:{server.server_port}/board-badges.html{query}",
+                            ], capture_output=True, text=True, timeout=45, check=True)
+                            body = re.search(r"<body[^>]*>", result.stdout)
+                            result_line = body.group() if body else result.stdout[-500:] + result.stderr
+                            if not query:
+                                self.assertIn('data-expired-link="pass"', result_line)
+                            for width in (1200, 390, 320):
+                                self.assertIn(f'data-result-{width}="pass"', result_line)
+                finally:
+                    server.shutdown()
+                    thread.join()

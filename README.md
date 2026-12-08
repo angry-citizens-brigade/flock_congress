@@ -30,7 +30,7 @@ Flock Congress helps you follow those lines without already knowing how Congress
 
 ## What the pilot covers
 
-We’re testing this approach on two threads in the fiscal year 2027 **National Defense Authorization Act (NDAA)** and **Intelligence Authorization Act (IAA)**. We follow these provisions into another bill if the published wording gives us a reason to. That doesn’t bring the rest of the bill into scope.
+We’re testing this approach on two threads in the fiscal year 2027 **National Defense Authorization Act (NDAA)** and **Intelligence Authorization Act (IAA)**. We follow these provisions into another bill when published text connects them. We also track the original history of the **Ukraine Support Act (H.R. 2913)** because the [Senate Press Gallery identified its bill number as the intended vehicle for temporary government funding](https://www.periodicalpress.senate.gov/thursday-december-3-2026/). If funding and defense legislation move together, that bill number could carry new text worth checking for both tracked Israel provisions. The [House-passed Ukraine text](https://www.govinfo.gov/app/details/BILLS-119hr2913eh) and the procedural step do not establish that connection. No published replacement text or filing has linked the Israel provisions or the Iran funding cutoff draft to H.R. 2913.
 
 | What we’re following | Where to start | What we check |
 | --- | --- | --- |
@@ -65,9 +65,9 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## Read the board
 
-- Choose **Act** or **Bill filters** to focus the map. The education hat opens the guide to reading Congress’s bill references.
+- Choose **Act** or **Bill filters** to focus the map. The **Ukraine Support Act** is the last option in **Act**. Checking or unchecking an Act immediately updates the board, timeline, date menus, bill filters, and activity list. Start at [the introduced text](https://flock-congress.pages.dev/explorer?replay=ukraine-introduced), then use the dated badges or **Jump to:** to follow the House rule and votes, Senate receipt and calendar, and the postponed procedural vote. The education hat opens the guide to reading Congress’s bill references.
 - **Today** is the default. Use **Jump to:** or the timeline to move among historical actions, scheduled votes, and forecasts. Forecasts are not confirmed events.
-- **Bill components on this day** shows the badges visible at the selected date. Choose one to center and highlight it on the map.
+- **New activity** shows only activity on the selected day, with one count per activity and a plain-English explanation. Choose a new badge to center and highlight it on the map. Scheduled events and forecasts are labeled.
 - A book and bill number open a published version. A separate badge records a distinct action or version. 👀 marks wording or a potential route to watch, not an outcome.
 
 ## Run it yourself

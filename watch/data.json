@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-04",
+  "asOf": "2026-12-08",
   "lanes": [
     [
       "intel",
@@ -36,6 +36,12 @@
       "Iran war funding",
       "Draft amendment · funding bill not identified",
       815
+    ],
+    [
+      "ukraine",
+      "Ukraine Support Act",
+      "H.R. 2913 · original text and procedural record",
+      924
     ]
   ],
   "terms": {
@@ -69,7 +75,7 @@
     },
     "ukraine-support": {
       "name": "Ukraine Support Act",
-      "definition": "The original House-passed title of H.R. 2913. A later funding package could reuse the bill number; that would not make the new funding text part of the original Ukraine Support Act.",
+      "definition": "The long title of H.R. 2913 says it authorizes support for Ukraine. The Ukraine Support Act is the short title of the bill as introduced and as passed by the House. It has not become law on this trail. A later package could reuse its bill number without retaining its Ukraine text.",
       "url": "https://www.govinfo.gov/app/details/BILLS-119hr2913eh",
       "related": [
         "hr2913",
@@ -124,6 +130,10 @@
         "luna"
       ]
     },
+    "public-law": {
+      "name": "Became law",
+      "definition": "The sealed document marks an enacted public law. It does not mark a recorded vote or a prediction. The public law number links the outcome to its official text."
+    },
     "amendment": {
       "name": "Amendment",
       "definition": "A formal proposal to change bill text. The original text is not changed just because lawmakers file an amendment or sign a letter asking for an edit."
@@ -145,6 +155,13 @@
     "signed-letter": {
       "name": "Signed letter",
       "definition": "A documented request from its signers. A signed letter can ask lawmakers to add or remove wording, but the letter itself does not amend the bill."
+    },
+    "debate-rules": {
+      "name": "Debate rules",
+      "definition": "A House resolution that sets how lawmakers consider a bill, including how long debate lasts and what changes they can propose. See the badge’s evidence panel for what happened to that resolution.",
+      "related": [
+        "hres518"
+      ]
     },
     "recorded-vote": {
       "name": "Recorded vote",
@@ -271,7 +288,8 @@
       "definition": "In a Nov. 10 letter, Senator Van Hollen (D–MD) and 11 other senators asked leaders to leave proposed U.S.–Israel intelligence-sharing rules out of the final 2027 defense bill. They identify the wording as Section 618 of a draft of the 2027 Intelligence Authorization Act but do not identify the exact draft. This was a request, not a vote.",
       "url": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=2",
       "related": [
-        "sec618-amdt6574"
+        "sec618-amdt6574",
+        "sec618-amdt6691"
       ]
     },
     "luna": {
@@ -332,8 +350,13 @@
     },
     "hr2913": {
       "name": "H.R. 2913",
-      "definition": "The House bill the Senate floor log identifies as the vehicle for considering a temporary funding bill. Its bill number does not tell you what new provisions will be attached.",
-      "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+      "definition": "The House passed H.R. 2913 as the Ukraine Support Act. The Senate Press Gallery later identified the bill number as the vehicle for a temporary funding bill. That does not establish any replacement text or connect the original Ukraine text to the tracked U.S.–Israel provisions.",
+      "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/",
+      "related": [
+        "ukraine-support",
+        "hres518",
+        "cr"
+      ]
     },
     "house": {
       "name": "U.S. House of Representatives",
@@ -406,6 +429,24 @@
         "sec622",
         "sec618"
       ]
+    },
+    "sec618-amdt6691": {
+      "name": "S.Amdt. 6691 · §618",
+      "definition": "Senator Wicker (R–MS) submitted S.Amdt. 6691 to S. 4784 on July 14. Its §618 contains U.S.–Israel intelligence-sharing wording matching what the letter describes. The Congressional Record shows submission, not adoption. The letter does not identify this filing as its source.",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-07-14/pdf/CREC-2026-07-14-senate.pdf#page=124",
+      "related": [
+        "s4784",
+        "sec618",
+        "sec618-amdt6574"
+      ]
+    },
+    "hres518": {
+      "name": "H.Res. 518",
+      "definition": "The separate House rule governing consideration of H.R. 2913. Votes on this resolution were not votes to pass the Ukraine bill.",
+      "url": "https://www.govinfo.gov/app/details/BILLS-119hres518ih",
+      "related": [
+        "hr2913"
+      ]
     }
   },
   "events": [
@@ -433,10 +474,14 @@
       "chartAttribution": "Line authorship unknown",
       "processLink": {
         "nodes": [
-          "senate"
+          "senate-committee",
+          "senate-floor-access"
         ],
-        "caption": "2S · Committee-reported bill",
-        "explanation": "S. 4615 is a separate Senate bill. Congress can vote on it without voting on the defense bill."
+        "caption": "2S → 3S · Original measure reported and placed on the calendar",
+        "explanation": "S. 4615 is a separate Senate bill. Congress can vote on it without voting on the defense bill. The committee reported an original bill, which was read twice and placed on the calendar that day; the record does not show an earlier referral of this numbered bill.",
+        "edges": [
+          "2S.1"
+        ]
       }
     },
     {
@@ -463,10 +508,14 @@
       "chartAttribution": "Line authorship unknown",
       "processLink": {
         "nodes": [
-          "senate"
+          "senate-committee",
+          "senate-floor-access"
         ],
-        "caption": "2S · Committee-reported bill",
-        "explanation": "This is the Senate committee-reported version of S. 4784. The House and Senate can work in parallel; this version does not show that they reached an agreement."
+        "caption": "2S → 3S · Original measure reported and placed on the calendar",
+        "explanation": "This is the Senate committee-reported version of S. 4784. The House and Senate can work in parallel; this version does not show that they reached an agreement. The committee reported an original bill, which was read twice and placed on the calendar that day; the record does not show an earlier referral of this numbered bill.",
+        "edges": [
+          "2S.1"
+        ]
       }
     },
     {
@@ -491,11 +540,125 @@
       "chartAttribution": "Line authorship unknown",
       "processLink": {
         "nodes": [
+          "house-committee"
+        ],
+        "caption": "2A · Committee-reported bill",
+        "explanation": "This is the House committee-reported version of H.R. 8800. The House and Senate can work in parallel; this version does not show that they reached an agreement.",
+        "edges": [
+          "1.1"
+        ]
+      },
+      "houseCommitteeReferrals": {
+        "date": "2026-05-13",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800ih/html/BILLS-119hr8800ih.htm",
+        "committees": [
+          "Armed Services"
+        ]
+      }
+    },
+    {
+      "id": "luna-submitted-1393",
+      "watchReason": "Proposes replacing the 2030 reporting cutoff in the U.S.–Israel defense technology provision.",
+      "lane": "house",
+      "actor": "Representative Luna (R–FL)",
+      "authorEntity": "luna",
+      "authorship": "Named sponsor; private drafting unknown",
+      "terms": [
+        "luna",
+        "sec219",
+        "amend319"
+      ],
+      "amendmentIdentity": "amend319",
+      "why": "The U.S. Secretary of Defense, not Israel, would report annually to Congress’s defense committees on joint military technology work with Israel. The June 15 draft said reports would run until 2030. This amendment ties the annual reports instead to how long the Pentagon has a designated lead.",
+      "people": [
+        {
+          "label": "Amendment sponsor",
+          "ids": [
+            "luna"
+          ]
+        }
+      ],
+      "date": "2026-06-29",
+      "offset": 61,
+      "amendmentCode": "No. 1393",
+      "sourceLastModifiedAt": "2026-06-29T22:07:26Z",
+      "status": "Submitted to House Rules; not adopted on this date",
+      "title": "House Rules submission 1393 on annual reporting in §219",
+      "means": "[[luna]] proposed this change to [[hr8800|H.R. 8800]] §219. The House Rules Committee listed it as submission 1393 and later as item 319 in Part A of H. Rept. 119-755. The file timestamp is not a verified filing receipt time.",
+      "sources": [
+        [
+          "Read the original submitted amendment",
+          "https://amendments-rules.house.gov/amendments/LUNA_114_xml260629180726838.pdf"
+        ],
+        [
+          "Find the submission in the House Rules list",
+          "https://rules.house.gov/bill/119/hr-8800#:~:text=1393"
+        ],
+        [
+          "Read the corresponding report item",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
           "house"
         ],
-        "caption": "2H · Committee-reported bill",
-        "explanation": "This is the House committee-reported version of H.R. 8800. The House and Senate can work in parallel; this version does not show that they reached an agreement."
-      }
+        "caption": "4H · submitted for House consideration",
+        "explanation": "A submission proposes a change; it does not change the bill by itself."
+      },
+      "fact": "The House Rules Committee listed the amendment and published the submitted text. This does not show adoption."
+    },
+    {
+      "id": "luna-submitted-1394",
+      "watchReason": "Proposes removing some, but not all, military technology integration wording in §219.",
+      "lane": "house",
+      "actor": "Representative Luna (R–FL)",
+      "authorEntity": "luna",
+      "authorship": "Named sponsor; private drafting unknown",
+      "terms": [
+        "luna",
+        "sec219",
+        "amend320"
+      ],
+      "amendmentIdentity": "amend320",
+      "why": "The amendment removes several references to integrating technology. It does not remove the entire program or all language about which technologies the U.S. could use.",
+      "people": [
+        {
+          "label": "Amendment sponsor",
+          "ids": [
+            "luna"
+          ]
+        }
+      ],
+      "date": "2026-06-29",
+      "offset": 61,
+      "amendmentCode": "No. 1394",
+      "sourceLastModifiedAt": "2026-06-29T22:10:34Z",
+      "status": "Submitted to House Rules; not adopted on this date",
+      "title": "House Rules submission 1394 on integration wording in §219",
+      "means": "[[luna]] proposed this change to [[hr8800|H.R. 8800]] §219. The House Rules Committee listed it as submission 1394 and later as item 320 in Part A of H. Rept. 119-755. The file timestamp is not a verified filing receipt time.",
+      "sources": [
+        [
+          "Read the original submitted amendment",
+          "https://amendments-rules.house.gov/amendments/LUNA_115_xml260629181034442.pdf"
+        ],
+        [
+          "Find the submission in the House Rules list",
+          "https://rules.house.gov/bill/119/hr-8800#:~:text=1394"
+        ],
+        [
+          "Read the corresponding report item",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=320.%20Luna%20(FL)"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "4H · submitted for House consideration",
+        "explanation": "A submission proposes a change; it does not change the bill by itself."
+      },
+      "fact": "The House Rules Committee listed the amendment and published the submitted text. This does not show adoption."
     },
     {
       "id": "senate-6574",
@@ -537,9 +700,9 @@
       "chartAttribution": "Senator Cotton (R–AR) submitted for himself and Senator Warner (D–VA).",
       "processLink": {
         "nodes": [
-          "senate"
+          "senate-floor-access"
         ],
-        "caption": "Senate amendment submitted, not adopted at this step",
+        "caption": "3S · Amendment submitted while floor access was pending",
         "explanation": "Submitted to S. 4784. No change to the bill was recorded at this step."
       },
       "amendmentContents": [
@@ -641,7 +804,53 @@
       ],
       "featuredSectionCodes": [
         618
-      ]
+      ],
+      "amendmentCode": "S.Amdt. 6574"
+    },
+    {
+      "id": "senate-6691",
+      "lane": "senate",
+      "date": "2026-07-14",
+      "status": "Amendment submitted; adoption not verified",
+      "title": "S.Amdt. 6691 · U.S.–Israel intelligence sharing (§618)",
+      "amendmentCode": "S.Amdt. 6691",
+      "actor": "Senator Wicker (R–MS)",
+      "authorEntity": "wicker",
+      "authorship": "Named submitter; drafting not independently verified.",
+      "why": "This separate filing shows another way the same intelligence-sharing policy was proposed for [[s4784|S. 4784]]. The filing did not change the bill.",
+      "means": "On July 14, [[wicker]] submitted [[sec618-amdt6691|S.Amdt. 6691]] to the [[s4784|Senate defense bill (S. 4784)]]. Its [[sec618-amdt6691|§618]] would require expanded U.S.–Israel intelligence sharing. A president who cut back sharing would have to identify and document a specific national security concern.",
+      "fact": "The Congressional Record says the amendment was ordered to lie on the table. That documents submission, not adoption. The [[sec618-amdt6574|July 13 amendment]] is a separate filing that also proposed matching §618 wording.",
+      "terms": [
+        "s4784",
+        "sec618-amdt6691",
+        "sec618-amdt6574"
+      ],
+      "sources": [
+        [
+          "Read §618 in S.Amdt. 6691",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-07-14/pdf/CREC-2026-07-14-senate.pdf#page=124"
+        ],
+        [
+          "Read the July 14 Senate filing",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-07-14/pdf/CREC-2026-07-14-senate.pdf#page=49"
+        ]
+      ],
+      "people": [
+        {
+          "label": "Named submitter",
+          "ids": [
+            "wicker"
+          ]
+        }
+      ],
+      "chartAttribution": "Senator Wicker (R–MS) submitted the amendment.",
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "3S · Amendment submitted while floor access was pending",
+        "explanation": "Submitted to S. 4784. No change to the bill was recorded at this step."
+      }
     },
     {
       "id": "luna-edits",
@@ -659,7 +868,7 @@
         "exec"
       ],
       "fact": "Before Luna’s Amendment 319, the June 15 committee-reported version of H.R. 8800 said that if the bill became law, the Pentagon would report to Congress’s defense committees every year until 2030. Those reports would explain what the U.S. and Israel were working on and which technologies the U.S. military had started using. In the version the full House passed on July 22, Luna kept the yearly reports but replaced the 2030 end date. Reports would continue as long as the Pentagon has an [[exec|official in charge of the program]]. Amendment 320 took out some wording about adding defense technology to U.S. military systems. But the version the House passed still calls for looking at which technologies the U.S. could use under [[sec219|Section 219, the U.S.–Israel defense technology program]].",
-      "why": "The edits changed how long Congress would get updates on the Pentagon’s defense technology work with Israel. The updates could continue past 2030 or stop sooner, depending on how long the Pentagon keeps someone in charge. The edits did not end the program or rule out using the technology in U.S. military systems.",
+      "why": "If this version became law, the U.S. Secretary of Defense would report to Congress’s defense committees on joint military technology work with Israel, including tech that enters U.S. military purchasing programs or systems in use, and partnerships with industry. The June 15 draft said yearly reports would run until 2030. The House-passed version instead ties them to how long the Pentagon has a designated lead for the program. The reports could end sooner or run longer. The change does not set an end date for the program itself.",
       "sources": [
         [
           "Before: June 15 committee-reported bill, Section 219",
@@ -688,12 +897,117 @@
         "nodes": [
           "house"
         ],
-        "caption": "2H · earlier House amendments",
+        "caption": "4H · earlier House amendments",
         "explanation": "The House included these amendments in its earlier version. Step 1 shows what survives in the proposed final bill."
       }
     },
     {
+      "id": "luna-floor-319",
+      "watchReason": "The House adopted the change to annual reporting under §219. Check the next published version against it.",
+      "lane": "house",
+      "actor": "Representative Luna (R–FL)",
+      "authorEntity": "luna",
+      "authorship": "Named sponsor; private drafting unknown",
+      "terms": [
+        "luna",
+        "sec219",
+        "amend319"
+      ],
+      "amendmentIdentity": "amend319",
+      "why": "The U.S. Secretary of Defense, not Israel, would report annually to Congress’s defense committees on joint military technology work with Israel. The June 15 draft said reports would run until 2030. This amendment ties the annual reports instead to how long the Pentagon has a designated lead.",
+      "people": [
+        {
+          "label": "Amendment sponsor",
+          "ids": [
+            "luna"
+          ]
+        }
+      ],
+      "date": "2026-07-22",
+      "offset": 84,
+      "amendmentCode": "No. 319",
+      "supersedesBadge": "luna-submitted-1393",
+      "status": "Adopted as part of a group of amendments",
+      "title": "House adopts amendment 319 on annual reporting in §219",
+      "means": "The House included this change in [[hr8800|H.R. 8800]]. Item 319 in Part A of H. Rept. 119-755 is the same proposal the Rules Committee listed as submission 1393. The House adopted it with other amendments, not in a separate vote.",
+      "sources": [
+        [
+          "Read item 319 in the Rules Committee report",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)"
+        ],
+        [
+          "Read the original submission",
+          "https://amendments-rules.house.gov/amendments/LUNA_114_xml260629180726838.pdf"
+        ],
+        [
+          "Read the House floor action",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-07-22/html/CREC-2026-07-22-pt1-PgD759.htm#:~:text=Luna%20(No.%20319)"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "4H · amendment adopted with others",
+        "explanation": "The House adopted the amendment in a group; this was not a separate vote on the individual proposal."
+      },
+      "fact": "The Congressional Record identifies this report item among the amendments the House adopted together on July 22."
+    },
+    {
+      "id": "luna-floor-320",
+      "watchReason": "The House adopted edits to §219. Some references to integration were removed, but the initiative remained.",
+      "lane": "house",
+      "actor": "Representative Luna (R–FL)",
+      "authorEntity": "luna",
+      "authorship": "Named sponsor; private drafting unknown",
+      "terms": [
+        "luna",
+        "sec219",
+        "amend320"
+      ],
+      "amendmentIdentity": "amend320",
+      "why": "The amendment removes several references to integrating technology. It does not remove the entire program or all language about which technologies the U.S. could use.",
+      "people": [
+        {
+          "label": "Amendment sponsor",
+          "ids": [
+            "luna"
+          ]
+        }
+      ],
+      "date": "2026-07-22",
+      "offset": 84,
+      "amendmentCode": "No. 320",
+      "supersedesBadge": "luna-submitted-1394",
+      "status": "Adopted as part of a group of amendments",
+      "title": "House adopts amendment 320 on integration wording in §219",
+      "means": "The House included this change in [[hr8800|H.R. 8800]]. Item 320 in Part A of H. Rept. 119-755 is the same proposal the Rules Committee listed as submission 1394. The House adopted it with other amendments, not in a separate vote.",
+      "sources": [
+        [
+          "Read item 320 in the Rules Committee report",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=320.%20Luna%20(FL)"
+        ],
+        [
+          "Read the original submission",
+          "https://amendments-rules.house.gov/amendments/LUNA_115_xml260629181034442.pdf"
+        ],
+        [
+          "Read the House floor action",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-07-22/html/CREC-2026-07-22-pt1-PgD759.htm#:~:text=Luna%20(No.%20320)"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "4H · amendment adopted with others",
+        "explanation": "The House adopted the amendment in a group; this was not a separate vote on the individual proposal."
+      },
+      "fact": "The Congressional Record identifies this report item among the amendments the House adopted together on July 22."
+    },
+    {
       "id": "house-passed",
+      "watchReason": "The House passed the bill with §219 still in it. This was a vote on the full bill, not a separate vote on §219.",
       "timeEastern": "4:37 p.m.",
       "rollCall": {
         "number": 278,
@@ -717,6 +1031,446 @@
             "present": 0,
             "notVoting": 0
           }
+        },
+        "rosterSource": "https://clerk.house.gov/evs/2026/roll278.xml",
+        "roster": {
+          "yes": [
+            "bio-a000055",
+            "bio-a000379",
+            "bio-a000372",
+            "bio-a000369",
+            "bio-a000375",
+            "bio-b001291",
+            "bio-b001298",
+            "bio-b001307",
+            "bio-b001306",
+            "bio-b001282",
+            "bio-b001321",
+            "bio-b001322",
+            "bio-b001314",
+            "bio-b001323",
+            "bio-b000668",
+            "bio-b001301",
+            "bio-b000740",
+            "bio-b001325",
+            "bio-b001257",
+            "bio-b001295",
+            "bio-b001327",
+            "bio-b001260",
+            "bio-b001316",
+            "bio-c000059",
+            "bio-c001039",
+            "bio-c001126",
+            "bio-c001103",
+            "bio-c001051",
+            "bio-c001133",
+            "bio-c001118",
+            "bio-c001115",
+            "bio-c001116",
+            "bio-c001053",
+            "bio-c001129",
+            "bio-c001108",
+            "bio-c001137",
+            "bio-c001087",
+            "bio-c001120",
+            "bio-c001063",
+            "bio-d000626",
+            "bio-d000230",
+            "bio-d000594",
+            "bio-d000616",
+            "bio-d000600",
+            "bio-d000032",
+            "bio-d000634",
+            "bio-d000628",
+            "bio-e000246",
+            "bio-e000071",
+            "bio-e000294",
+            "bio-e000298",
+            "bio-e000300",
+            "bio-e000235",
+            "bio-f000246",
+            "bio-f000482",
+            "bio-f000446",
+            "bio-f000484",
+            "bio-f000475",
+            "bio-f000470",
+            "bio-f000471",
+            "bio-f000466",
+            "bio-f000459",
+            "bio-f000474",
+            "bio-f000480",
+            "bio-f000450",
+            "bio-f000472",
+            "bio-f000478",
+            "bio-f000469",
+            "bio-f000485",
+            "bio-g000607",
+            "bio-g000597",
+            "bio-g000603",
+            "bio-g000593",
+            "bio-g000592",
+            "bio-g000601",
+            "bio-g000581",
+            "bio-g000589",
+            "bio-g000565",
+            "bio-g000546",
+            "bio-g000605",
+            "bio-g000568",
+            "bio-g000576",
+            "bio-g000591",
+            "bio-g000558",
+            "bio-h001098",
+            "bio-h001099",
+            "bio-h001101",
+            "bio-h001052",
+            "bio-h001102",
+            "bio-h001086",
+            "bio-h001082",
+            "bio-h001077",
+            "bio-h001072",
+            "bio-h001091",
+            "bio-h001093",
+            "bio-h001067",
+            "bio-h001058",
+            "bio-h001095",
+            "bio-h001100",
+            "bio-i000056",
+            "bio-j000311",
+            "bio-j000304",
+            "bio-j000307",
+            "johnson",
+            "bio-j000301",
+            "bio-j000289",
+            "bio-j000295",
+            "bio-j000302",
+            "bio-k000398",
+            "bio-k000388",
+            "bio-k000376",
+            "bio-k000403",
+            "bio-k000399",
+            "bio-k000401",
+            "bio-k000397",
+            "bio-k000405",
+            "bio-k000392",
+            "bio-l000585",
+            "bio-l000598",
+            "bio-l000600",
+            "bio-l000566",
+            "bio-l000599",
+            "bio-l000597",
+            "bio-l000595",
+            "bio-l000583",
+            "bio-l000491",
+            "bio-l000603",
+            "bio-m000194",
+            "bio-m001230",
+            "bio-m000317",
+            "bio-m001228",
+            "bio-m000871",
+            "bio-m001199",
+            "bio-m001157",
+            "bio-m001136",
+            "bio-m001177",
+            "bio-m001218",
+            "bio-m001240",
+            "bio-m001239",
+            "bio-m001233",
+            "bio-m001204",
+            "bio-m001211",
+            "bio-m001222",
+            "bio-m001205",
+            "bio-m001215",
+            "bio-m001216",
+            "bio-m001194",
+            "bio-m001212",
+            "bio-m001236",
+            "bio-m001213",
+            "bio-m001235",
+            "bio-m001224",
+            "bio-m001210",
+            "bio-n000026",
+            "bio-n000189",
+            "bio-n000190",
+            "bio-n000193",
+            "bio-o000019",
+            "bio-o000175",
+            "bio-o000177",
+            "bio-o000086",
+            "bio-p000609",
+            "bio-p000622",
+            "bio-g000600",
+            "bio-p000605",
+            "bio-p000048",
+            "bio-r000610",
+            "rogers",
+            "bio-r000395",
+            "bio-r000612",
+            "bio-r000603",
+            "bio-r000619",
+            "bio-r000609",
+            "bio-s000168",
+            "bio-s001176",
+            "bio-s001228",
+            "bio-s001183",
+            "bio-s001189",
+            "bio-s001224",
+            "bio-s000250",
+            "bio-s001229",
+            "bio-s001148",
+            "bio-s001195",
+            "bio-s001172",
+            "bio-s000522",
+            "bio-s001199",
+            "bio-s000929",
+            "bio-s001212",
+            "bio-s001196",
+            "bio-s001213",
+            "bio-s001214",
+            "bio-s001220",
+            "bio-s001188",
+            "bio-t000490",
+            "bio-t000478",
+            "bio-t000467",
+            "bio-t000165",
+            "bio-t000480",
+            "bio-t000463",
+            "bio-v000129",
+            "bio-v000133",
+            "bio-v000134",
+            "bio-v000139",
+            "bio-v000135",
+            "bio-w000812",
+            "bio-w000798",
+            "bio-w000814",
+            "bio-w000806",
+            "bio-w000821",
+            "bio-w000829",
+            "bio-w000816",
+            "bio-w000795",
+            "bio-w000804",
+            "bio-w000809",
+            "bio-y000067",
+            "bio-z000018"
+          ],
+          "no": [
+            "bio-a000370",
+            "bio-a000371",
+            "bio-a000380",
+            "bio-a000381",
+            "bio-a000148",
+            "bio-b001318",
+            "bio-b001300",
+            "bio-b001281",
+            "bio-b001324",
+            "bio-b001287",
+            "bio-b001292",
+            "bio-b000490",
+            "bio-b001278",
+            "bio-b001296",
+            "bio-b001317",
+            "bio-b001313",
+            "bio-b001285",
+            "bio-b001315",
+            "bio-b001309",
+            "bio-b001326",
+            "bio-c001112",
+            "bio-c001072",
+            "bio-c001125",
+            "bio-c001131",
+            "bio-c001055",
+            "bio-c001117",
+            "bio-c001066",
+            "bio-c001091",
+            "bio-c001080",
+            "bio-c001123",
+            "bio-c001101",
+            "bio-c001067",
+            "bio-c001061",
+            "bio-c000537",
+            "bio-c001068",
+            "bio-c001136",
+            "bio-c001110",
+            "bio-c001059",
+            "bio-c001069",
+            "bio-c001119",
+            "bio-c001132",
+            "bio-c001130",
+            "bio-c001121",
+            "bio-d000629",
+            "bio-d000096",
+            "bio-d000631",
+            "bio-d000197",
+            "bio-d000216",
+            "bio-d000617",
+            "bio-d000530",
+            "bio-d000623",
+            "bio-d000635",
+            "bio-d000624",
+            "bio-d000399",
+            "bio-e000301",
+            "bio-e000299",
+            "bio-e000297",
+            "bio-e000296",
+            "bio-f000110",
+            "bio-f000481",
+            "bio-f000468",
+            "bio-f000454",
+            "bio-f000477",
+            "bio-f000462",
+            "bio-f000483",
+            "bio-f000476",
+            "bio-g000559",
+            "bio-g000598",
+            "bio-g000586",
+            "bio-g000587",
+            "bio-g000602",
+            "bio-g000599",
+            "bio-g000585",
+            "bio-g000604",
+            "bio-g000583",
+            "bio-g000553",
+            "bio-g000606",
+            "bio-h001096",
+            "bio-h001090",
+            "bio-h001081",
+            "bio-h001047",
+            "bio-h001066",
+            "bio-h001085",
+            "bio-h000874",
+            "bio-h001094",
+            "bio-h001068",
+            "bio-i000058",
+            "bio-j000309",
+            "bio-j000305",
+            "bio-j000298",
+            "jeffries",
+            "bio-j000288",
+            "bio-j000310",
+            "bio-k000400",
+            "bio-k000009",
+            "bio-k000375",
+            "bio-k000385",
+            "bio-k000402",
+            "bio-k000389",
+            "bio-k000391",
+            "bio-l000601",
+            "bio-l000560",
+            "bio-l000557",
+            "bio-l000606",
+            "bio-l000590",
+            "bio-l000602",
+            "bio-l000273",
+            "bio-l000593",
+            "bio-l000607",
+            "bio-l000582",
+            "bio-l000397",
+            "luna",
+            "bio-l000562",
+            "bio-m001223",
+            "bio-m001231",
+            "bio-m001184",
+            "bio-m001163",
+            "bio-m001208",
+            "bio-m001238",
+            "bio-m001232",
+            "bio-m001227",
+            "bio-m001143",
+            "bio-m001237",
+            "bio-m001220",
+            "bio-m000312",
+            "bio-m001229",
+            "bio-m001137",
+            "bio-m001246",
+            "bio-m001245",
+            "bio-m001226",
+            "bio-m001188",
+            "bio-m000687",
+            "bio-m001241",
+            "bio-m001160",
+            "bio-m001206",
+            "bio-m001234",
+            "bio-m001217",
+            "bio-m001196",
+            "bio-m001214",
+            "bio-m001225",
+            "bio-n000002",
+            "bio-n000015",
+            "bio-n000191",
+            "bio-n000188",
+            "bio-o000172",
+            "bio-o000176",
+            "bio-o000173",
+            "bio-p000034",
+            "bio-p000613",
+            "bio-p000614",
+            "bio-p000197",
+            "bio-p000608",
+            "bio-p000620",
+            "bio-p000597",
+            "bio-p000607",
+            "bio-p000621",
+            "bio-p000617",
+            "bio-q000023",
+            "bio-r000617",
+            "bio-r000621",
+            "bio-r000606",
+            "bio-r000622",
+            "bio-r000620",
+            "bio-r000305",
+            "bio-r000614",
+            "bio-r000599",
+            "bio-r000579",
+            "bio-s001226",
+            "bio-s001156",
+            "bio-s001205",
+            "bio-s001145",
+            "bio-s001190",
+            "bio-s001221",
+            "bio-s001216",
+            "bio-s000185",
+            "bio-s001185",
+            "bio-s000344",
+            "bio-s001231",
+            "smith-adam",
+            "bio-s001225",
+            "bio-s001200",
+            "bio-s001218",
+            "bio-s001211",
+            "bio-s001215",
+            "bio-s001159",
+            "bio-s001230",
+            "bio-s001201",
+            "bio-s001223",
+            "bio-t000472",
+            "bio-t000488",
+            "bio-t000460",
+            "bio-t000193",
+            "bio-t000468",
+            "bio-t000481",
+            "bio-t000487",
+            "bio-t000469",
+            "bio-t000474",
+            "bio-t000486",
+            "bio-t000482",
+            "bio-t000491",
+            "bio-u000040",
+            "bio-v000130",
+            "bio-v000136",
+            "bio-v000131",
+            "bio-v000081",
+            "bio-v000138",
+            "bio-w000831",
+            "bio-w000797",
+            "bio-w000187",
+            "bio-w000822",
+            "bio-w000830",
+            "bio-w000788"
+          ],
+          "notVoting": [
+            "bio-b001302",
+            "bio-b000825",
+            "bio-w000808"
+          ]
         }
       },
       "lane": "house",
@@ -747,9 +1501,13 @@
         "nodes": [
           "house-pass-version"
         ],
-        "caption": "3H · passed an earlier version",
+        "caption": "5H · passed an earlier version",
         "explanation": "The House passed its own version in July. It has not cast a recorded vote on the final wording in this snapshot."
-      }
+      },
+      "incorporatedRecords": [
+        "luna-floor-319",
+        "luna-floor-320"
+      ]
     },
     {
       "id": "senate-received-house",
@@ -784,14 +1542,23 @@
       "chartAttribution": "U.S. House reading clerk delivered the message · Senate received it",
       "processLink": {
         "nodes": [
-          "senate-edits"
+          "senate-floor-access"
         ],
-        "caption": "4S · Senate receives House wording",
+        "edges": [
+          "5H.1"
+        ],
+        "caption": "House → Senate · Receipt only",
+        "handoff": true,
         "explanation": "The House-passed bill arrived on the Senate side. Receipt does not tell us when or whether senators began reviewing it."
-      }
+      },
+      "incorporatedRecords": [
+        "luna-floor-319",
+        "luna-floor-320"
+      ]
     },
     {
       "id": "removal-letter",
+      "watchReason": "Senators asked negotiators to drop §§219, 1217 and 618. Check the next public text for what actually changed.",
       "lane": "letter",
       "date": "2026-11-10",
       "status": "Signed a letter",
@@ -857,7 +1624,7 @@
         "nodes": [
           "revise"
         ],
-        "caption": "5 · written request, not a vote",
+        "caption": "7 · written request, not a vote",
         "explanation": "The letter asks House and Senate negotiators to drop provisions before they release the final wording. It is not a vote."
       }
     },
@@ -942,30 +1709,31 @@
     },
     {
       "id": "senate-procedure",
-      "lane": "signals",
+      "watchReason": "A possible path for a funding bill opened. No Iran funding cutoff or NDAA or IAA language was attached by this filing.",
+      "lane": "ukraine",
       "date": "2026-12-03",
-      "status": "Motion filed • no funding vote date confirmed",
-      "title": "Thune files motion on temporary funding",
+      "status": "Cloture motion filed · no change to bill text",
+      "title": "Thune filed to limit debate on taking up H.R. 2913",
       "actor": "Sen. John Thune (R–SD)",
       "authorship": "Filing recorded; no defense wording confirmed",
       "terms": [
         "vehicle",
         "stopgap"
       ],
-      "fact": "On Dec. 3, [[thune]] filed to limit debate on taking up [[hr2913|H.R. 2913]], a bill the Senate could use for temporary funding. The Dec. 7 vote series starts with a nominations package. The procedural vote on H.R. 2913 is next.",
+      "fact": "On Dec. 3, [[thune]] filed to limit debate on taking up [[hr2913|H.R. 2913]], a bill the Senate could use for temporary funding. The original Dec. 7 procedural vote was later postponed.",
       "why": "The filing shows a possible route for a funding extension. It does not show that any defense provisions are in it or give us a confirmed vote date on them.",
       "sources": [
         [
-          "Read the Dec. 3 filing in the Senate floor log",
-          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
-        ],
-        [
-          "Verify what the Senate scheduled for Dec. 7",
+          "Senate Daily Press: filing at 10:17 a.m. Eastern",
           "https://www.dailypress.senate.gov/thursday-december-3-2026/"
         ],
         [
-          "Read the Dec. 3 reporting",
-          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+          "Senate Periodical Press: intended temporary funding vehicle",
+          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "Congressional Record: motion filed",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-pt1-PgS5932-5.pdf#page=1"
         ]
       ],
       "authorEntity": "thune",
@@ -978,53 +1746,123 @@
           ]
         }
       ],
-      "timeline": false
+      "timeEastern": "10:17 a.m.",
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "3S · Set up Senate floor debate",
+        "explanation": "The Senate had not adopted any temporary funding text."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Cloture filed",
+        "verb": "filed",
+        "output": "to limit debate on whether to take up H.R. 2913"
+      }
     },
     {
       "id": "senate-2913-cloture",
-      "lane": "senate",
+      "lane": "ukraine",
       "date": "2026-12-07",
-      "status": "Scheduled procedural vote · no result yet",
-      "title": "Senate votes on limiting debate before taking up H.R. 2913",
-      "scheduled": true,
+      "status": "Procedural vote postponed · no vote held",
+      "title": "Procedural vote postponed on H.R. 2913",
       "actor": "U.S. Senate",
-      "authorship": "Scheduled by unanimous consent on Dec. 3; this is not a new version of the bill.",
-      "fact": "The Monday vote series begins at 5:30 p.m. EST with a vote on nominations. The H.R. 2913 vote follows; its exact start time is not set.",
-      "schedule": {
-        "seriesStartEastern": "5:30 p.m. EST",
-        "eventAfterStart": "Senate procedural vote on H.R. 2913"
-      },
-      "means": "The Senate will vote on whether to limit debate on the motion to take up H.R. 2913. Even if that vote succeeds, the Senate has not voted to take up or pass the bill itself. Senators could offer replacement text if the Senate takes it up.",
-      "why": "The House passed H.R. 2913 as the [[ukraine-support|Ukraine Support Act]]. The Dec. 7 vote itself changes no wording. But if the Senate takes up the bill, senators could propose replacing the Ukraine text with a temporary funding extension and adding other provisions under the same bill number. Both chambers would still have to approve the exact same new text.",
+      "authorship": "The original vote order was set on Dec. 3; the Dec. 7 floor log records Senator Jon Husted’s request to defer it.",
+      "fact": "The Senate adjourned on Dec. 7 without voting on whether to limit debate on taking up H.R. 2913. The announced Dec. 8 schedule does not include the bill. No replacement time is confirmed.",
+      "means": "The Senate did not vote to take up or pass the bill. H.R. 2913 stays at the Senate floor-access step, and no replacement funding text was confirmed.",
+      "why": "Postponing the procedural vote does not change the Ukraine Support Act’s text. The Dec. 11 federal funding deadline still stands.",
       "terms": [
         "hr2913",
         "stopgap"
       ],
       "processLink": {
         "nodes": [
-          "senate"
+          "senate-floor-access"
         ],
-        "caption": "2S · Senate",
-        "explanation": "Before a final vote or any exchange of approved wording with the House."
+        "caption": "3S · Set up Senate floor debate",
+        "explanation": "The procedural vote was not held. The bill has not advanced past Senate floor access."
       },
       "sources": [
         [
+          "Senate Daily Press: Husted’s request and Dec. 7 adjournment",
+          "https://www.dailypress.senate.gov/?gsid=8d96234b-d2fa-4afb-aa51-605cc69e46f2"
+        ],
+        [
+          "Senate Periodical Press: Dec. 7 results and Dec. 8 schedule",
+          "https://www.periodicalpress.senate.gov/"
+        ],
+        [
+          "Dec. 7 reporting on the postponement",
+          "https://news.bgov.com/bloomberg-government-news/senate-punts-test-vote-on-stopgap-as-shutdown-deadline-nears"
+        ],
+        [
+          "Official Senate calendar: H.R. 2913 follows nominations",
+          "https://www.govinfo.gov/content/pkg/CCAL-119scal-2026-12-07/html/CCAL-119scal-2026-12-07-pt0.htm#:~:text=H.R.%202913%20(ORDER%20NO.%20462)"
+        ],
+        [
           "Congressional Record: the Dec. 7 vote order",
           "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf#page=6"
-        ],
-        [
-          "Senate floor log: the Dec. 3 filing",
-          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
-        ],
-        [
-          "Read H.R. 2913 as passed by the House",
-          "https://www.govinfo.gov/app/details/BILLS-119hr2913eh"
-        ],
-        [
-          "How Congress handles replacement text and changes between the chambers",
-          "https://www.congress.gov/crs_external_products/R/PDF/R41003/R41003.19.pdf#page=7"
         ]
-      ]
+      ],
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Vote postponed",
+        "verb": "postponed",
+        "output": "the procedural vote on taking up H.R. 2913",
+        "dock": "senate-floor-access"
+      },
+      "priorSchedule": {
+        "status": "Scheduled procedural vote · no result yet",
+        "title": "Senate votes on limiting debate before taking up H.R. 2913",
+        "scheduled": true,
+        "actor": "U.S. Senate",
+        "authorship": "Scheduled by unanimous consent on Dec. 3; this is not a new version of the bill.",
+        "fact": "The Monday vote series begins at 5:30 p.m. EST with a vote on nominations. The H.R. 2913 vote follows; its exact start time is not set.",
+        "means": "The Senate will vote on whether to limit debate on the motion to take up H.R. 2913. Even if that vote succeeds, the Senate has not voted to take up or pass the bill itself. Senators could offer replacement text if the Senate takes it up.",
+        "why": "The House passed H.R. 2913 as the [[ukraine-support|Ukraine Support Act]]. The Dec. 7 vote itself changes no wording. But if the Senate takes up the bill, senators could propose replacing the Ukraine text with a temporary funding extension and adding other provisions under the same bill number. Both chambers would still have to approve the exact same new text.",
+        "schedule": {
+          "seriesStartEastern": "5:30 p.m. EST",
+          "eventAfterStart": "Senate procedural vote on H.R. 2913"
+        },
+        "processLink": {
+          "nodes": [
+            "senate-floor-access"
+          ],
+          "caption": "3S · Set up Senate floor debate",
+          "explanation": "The procedural vote was not held. The bill has not advanced past Senate floor access."
+        },
+        "sources": [
+          [
+            "Official Senate calendar: H.R. 2913 follows nominations",
+            "https://www.govinfo.gov/content/pkg/CCAL-119scal-2026-12-07/html/CCAL-119scal-2026-12-07-pt0.htm#:~:text=H.R.%202913%20(ORDER%20NO.%20462)"
+          ],
+          [
+            "Congressional Record: the Dec. 7 vote order",
+            "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/pdf/CREC-2026-12-03-dailydigest.pdf#page=6"
+          ],
+          [
+            "Senate floor log: the Dec. 3 filing",
+            "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+          ],
+          [
+            "Read H.R. 2913 as passed by the House",
+            "https://www.govinfo.gov/app/details/BILLS-119hr2913eh"
+          ],
+          [
+            "How Congress handles replacement text and changes between the chambers",
+            "https://www.congress.gov/crs_external_products/R/PDF/R41003/R41003.19.pdf#page=7"
+          ]
+        ],
+        "ukraineBadge": {
+          "kind": "vote",
+          "code": "H.R. 2913",
+          "label": "Scheduled cloture vote"
+        }
+      },
+      "timeEastern": "4:30 p.m."
     },
     {
       "id": "funding-cliff",
@@ -1143,13 +1981,2246 @@
         ]
       ],
       "timeline": false
+    },
+    {
+      "id": "ukraine-bill-introduced",
+      "lane": "ukraine",
+      "date": "2025-04-14",
+      "title": "H.R. 2913 introduced in the House",
+      "actor": "Rep. Gregory W. Meeks (D–NY)",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "[[meeks]] introduced [[hr2913]] in the House.",
+      "why": "This is the original Ukraine policy text, not a funding extension.",
+      "means": "This is the proposal as introduced. The next replay step is its same-day referral; no separate time was published.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Bill as introduced and committee referrals",
+          "https://www.govinfo.gov/app/details/BILLS-119hr2913ih"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "1 · Introduced",
+        "explanation": "The proposal was introduced, not yet approved."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Introduced",
+        "verb": "introduced",
+        "output": "the Ukraine Support Act (H.R. 2913)",
+        "dock": "draft"
+      },
+      "authorEntity": "meeks",
+      "timeline": false
+    },
+    {
+      "id": "ukraine-introduced",
+      "lane": "ukraine",
+      "date": "2025-04-14",
+      "title": "Ukraine Support Act referred to nine House committees",
+      "actor": "Rep. Gregory W. Meeks (D–NY)",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "[[meeks]] introduced [[hr2913]]; the House referred it to Foreign Affairs and additional committees.",
+      "why": "This is the original Ukraine policy text, not a funding extension.",
+      "means": "The introduction and referral are documented on the same date. Referral means committees received the bill or the portions they were responsible for. It does not show that any of them advanced it.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Bill as introduced and committee referrals",
+          "https://www.govinfo.gov/app/details/BILLS-119hr2913ih"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft",
+          "house-committee"
+        ],
+        "caption": "1 → 2A · Introduced and referred",
+        "explanation": "The House introduced the bill and referred it to nine committees the same day. That did not move it to the House floor.",
+        "edges": [
+          "1.1"
+        ]
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Referred to 9 committees",
+        "verb": "introduced",
+        "output": "the Ukraine Support Act (H.R. 2913)"
+      },
+      "authorEntity": "meeks",
+      "houseCommitteeReferrals": {
+        "date": "2025-04-14",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr2913ih/pdf/BILLS-119hr2913ih.pdf#page=1",
+        "committees": [
+          "Foreign Affairs",
+          "Transportation and Infrastructure",
+          "Permanent Select Committee on Intelligence",
+          "Ways and Means",
+          "Rules",
+          "Judiciary",
+          "Financial Services",
+          "Armed Services",
+          "Budget"
+        ]
+      }
+    },
+    {
+      "id": "ukraine-rule-proposed",
+      "lane": "ukraine",
+      "date": "2025-06-17",
+      "title": "H.Res. 518 proposed",
+      "actor": "Rep. Gregory W. Meeks (D–NY)",
+      "authorEntity": "meeks",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "[[meeks]] and [[bio-h000874]] introduced H.Res. 518 to set up debate on the Ukraine bill.",
+      "why": "This proposed how the House would debate the Ukraine bill. It did not adopt the rules or pass the bill.",
+      "means": "This is the proposal as introduced. The next replay step is its same-day referral; no separate time was published.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "House rule as introduced",
+          "https://www.govinfo.gov/app/details/BILLS-119hres518ih"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "1 · Introduced",
+        "explanation": "The proposal was introduced, not yet approved."
+      },
+      "ukraineBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 518",
+        "label": "Debate rule introduced",
+        "verb": "introduced",
+        "output": "the House rule for considering H.R. 2913 (H.Res. 518)",
+        "dock": "draft"
+      },
+      "timeline": false
+    },
+    {
+      "id": "ukraine-rule-introduced",
+      "lane": "ukraine",
+      "date": "2025-06-17",
+      "title": "House rule for considering the Ukraine bill introduced",
+      "actor": "Rep. Gregory W. Meeks (D–NY)",
+      "authorEntity": "meeks",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "[[hres518]] proposed the time and motions allowed for debating [[hr2913]]. The Rules Committee received the proposal; the petition to get it out of committee came later.",
+      "why": "This proposed how the House would debate the Ukraine bill. It did not adopt the rules or pass the bill.",
+      "means": "Think of this as the debate schedule, not permission to bypass committee. It proposed one hour for debate: 30 minutes controlled by the House Foreign Affairs Committee chair and 30 by its top Democrat. Each could choose someone else to manage their time.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "House rule as introduced",
+          "https://www.govinfo.gov/app/details/BILLS-119hres518ih"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-committee"
+        ],
+        "caption": "2A · Debate rule referred to House Rules Committee",
+        "explanation": "The Rules Committee received the proposed debate rule. That did not advance the rule or the bill to the floor.",
+        "context": "No floor vote took place at this stage."
+      },
+      "ukraineBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 518",
+        "label": "Debate rules proposed · Referred to Rules Committee",
+        "verb": "introduced",
+        "output": "the House rule for considering H.R. 2913 (H.Res. 518)",
+        "dock": "house-committee",
+        "via": [
+          "1.1"
+        ]
+      }
+    },
+    {
+      "id": "ukraine-petition",
+      "lane": "ukraine",
+      "date": "2025-07-17",
+      "title": "Discharge petition opened for the Ukraine bill rule",
+      "actor": "Rep. Gregory W. Meeks (D–NY)",
+      "authorEntity": "meeks",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "Discharge Petition No. 8 sought to bring [[hres518]] out of the Rules Committee.",
+      "why": "House members used this petition to get a debate rule that had not advanced out of the Rules Committee onto the House floor.",
+      "means": "This was a workaround, not a rule about who could speak. Members first had to collect 218 signatures. Signing the petition was not a vote for the rule or the Ukraine bill.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Official discharge petition and signatures",
+          "https://clerk.house.gov/DischargePetition/2025071708"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-discharge"
+        ],
+        "caption": "2B · Discharge petition",
+        "explanation": "A discharge petition gives House members a way to bring a measure out of committee; filing it is not a vote."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "No. 8",
+        "label": "Petition opened",
+        "verb": "opened",
+        "output": "Discharge Petition No. 8 for H.Res. 518",
+        "dock": "house-discharge",
+        "edge": "1.3"
+      }
+    },
+    {
+      "id": "ukraine-petition-threshold",
+      "lane": "ukraine",
+      "date": "2026-05-13",
+      "title": "Ukraine bill rule petition reached 218 signatures",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The House Clerk lists [[bio-k000401]] as the 218th signer of Discharge Petition No. 8 on May 13.",
+      "why": "The 218th signature opened the door to a House vote on taking the rule out of committee. It did not take the rule out by itself.",
+      "means": "The first 218 was a count of signatures. The later 218 was a count of yes votes on a separate question: whether the House should take the rule out of the Rules Committee.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Official signatures, including number 218",
+          "https://clerk.house.gov/DischargePetition/2025071708"
+        ],
+        [
+          "House Foreign Affairs: announcement of the final signature",
+          "https://democrats-foreignaffairs.house.gov/2026/5/meeks-hoyer-fitzpatrick-kaptur-bacon-keating-kiley-statement-on-securing-final-signature-to-force-a-vote-on-the-ukraine-support-act"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-discharge"
+        ],
+        "caption": "2B · Discharge petition",
+        "explanation": "Reaching 218 signatures made the discharge process available; it did not pass the rule or bill."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "No. 8",
+        "label": "218 signatures",
+        "verb": "recorded",
+        "output": "the 218th signature on Discharge Petition No. 8",
+        "dock": "house-discharge"
+      }
+    },
+    {
+      "id": "ukraine-discharge-vote",
+      "lane": "ukraine",
+      "date": "2026-06-03",
+      "title": "House discharged the Ukraine bill rule, 218–204",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The House voted 218–204 to discharge the Rules Committee from [[hres518]], with eight not voting.",
+      "why": "This vote took the debate-rule resolution out of the Rules Committee so the full House could consider it.",
+      "means": "A yes vote here meant “bring the rule to the floor,” not “adopt these debate rules” or “pass the Ukraine bill.” Both of those took separate votes.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "House roll call 200 and voter list",
+          "https://clerk.house.gov/Votes/2026200"
+        ],
+        [
+          "Discharge petition",
+          "https://clerk.house.gov/DischargePetition/2025071708"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-discharge"
+        ],
+        "caption": "2B · Discharge petition",
+        "explanation": "This vote brought the rule out of committee; it was not passage of H.R. 2913."
+      },
+      "ukraineBadge": {
+        "kind": "vote",
+        "code": "H.Res. 518",
+        "label": "Discharge vote",
+        "verb": "discharged",
+        "output": "the House Rules Committee from H.Res. 518, 218–204",
+        "dock": "house-discharge",
+        "edge": "2B.1"
+      },
+      "timeEastern": "5:25 p.m.",
+      "rollCall": {
+        "number": 200,
+        "source": "https://clerk.house.gov/Votes/2026200",
+        "byParty": {
+          "Democratic": {
+            "yes": 211,
+            "no": 0,
+            "present": 0,
+            "notVoting": 1
+          },
+          "Republican": {
+            "yes": 6,
+            "no": 204,
+            "present": 0,
+            "notVoting": 7
+          },
+          "Independent": {
+            "yes": 1,
+            "no": 0,
+            "present": 0,
+            "notVoting": 0
+          }
+        },
+        "roster": {
+          "yes": [
+            "bio-a000370",
+            "bio-a000371",
+            "bio-a000380",
+            "bio-a000381",
+            "bio-a000148",
+            "bio-b001298",
+            "bio-b001318",
+            "bio-b001300",
+            "bio-b001281",
+            "bio-b001324",
+            "bio-b001287",
+            "bio-b001292",
+            "bio-b000490",
+            "bio-b001278",
+            "bio-b001296",
+            "bio-b001313",
+            "bio-b001285",
+            "bio-b001315",
+            "bio-b001326",
+            "bio-c001112",
+            "bio-c001072",
+            "bio-c001125",
+            "bio-c001131",
+            "bio-c001055",
+            "bio-c001117",
+            "bio-c001066",
+            "bio-c001091",
+            "bio-c001080",
+            "bio-c001123",
+            "bio-c001101",
+            "bio-c001067",
+            "bio-c001061",
+            "bio-c000537",
+            "bio-c001068",
+            "bio-c001136",
+            "bio-c001110",
+            "bio-c001059",
+            "bio-c001069",
+            "bio-c001119",
+            "bio-c001130",
+            "bio-c001121",
+            "bio-c001063",
+            "bio-d000629",
+            "bio-d000096",
+            "bio-d000230",
+            "bio-d000631",
+            "bio-d000197",
+            "bio-d000216",
+            "bio-d000617",
+            "bio-d000530",
+            "bio-d000623",
+            "bio-d000635",
+            "bio-d000624",
+            "bio-d000399",
+            "bio-e000301",
+            "bio-e000299",
+            "bio-e000297",
+            "bio-e000296",
+            "bio-f000110",
+            "bio-f000481",
+            "bio-f000466",
+            "bio-f000468",
+            "bio-f000454",
+            "bio-f000477",
+            "bio-f000462",
+            "bio-f000483",
+            "bio-f000476",
+            "bio-g000559",
+            "bio-g000598",
+            "bio-g000586",
+            "bio-g000587",
+            "bio-g000602",
+            "bio-g000592",
+            "bio-g000599",
+            "bio-g000585",
+            "bio-g000581",
+            "bio-g000604",
+            "bio-g000583",
+            "bio-g000605",
+            "bio-g000553",
+            "bio-g000606",
+            "bio-h001090",
+            "bio-h001081",
+            "bio-h001047",
+            "bio-h001066",
+            "bio-h001085",
+            "bio-h000874",
+            "bio-h001094",
+            "bio-h001068",
+            "bio-i000058",
+            "bio-j000309",
+            "bio-j000305",
+            "jeffries",
+            "bio-j000288",
+            "bio-j000310",
+            "bio-k000400",
+            "bio-k000009",
+            "bio-k000375",
+            "bio-k000385",
+            "bio-k000402",
+            "bio-k000389",
+            "bio-k000401",
+            "bio-k000391",
+            "bio-l000601",
+            "bio-l000560",
+            "bio-l000557",
+            "bio-l000606",
+            "bio-l000599",
+            "bio-l000590",
+            "bio-l000602",
+            "bio-l000273",
+            "bio-l000593",
+            "bio-l000607",
+            "bio-l000582",
+            "bio-l000397",
+            "bio-l000562",
+            "bio-m001223",
+            "bio-m001231",
+            "bio-m001163",
+            "bio-m001208",
+            "bio-m001238",
+            "bio-m001157",
+            "bio-m001232",
+            "bio-m001227",
+            "bio-m001143",
+            "bio-m001237",
+            "bio-m001220",
+            "bio-m000312",
+            "bio-m001229",
+            "meeks",
+            "bio-m001246",
+            "bio-m001245",
+            "bio-m001226",
+            "bio-m001188",
+            "bio-m000687",
+            "bio-m001222",
+            "bio-m001241",
+            "bio-m001160",
+            "bio-m001206",
+            "bio-m001234",
+            "bio-m001217",
+            "bio-m001196",
+            "bio-m001214",
+            "bio-m001225",
+            "bio-n000002",
+            "bio-n000015",
+            "bio-n000191",
+            "bio-n000188",
+            "bio-o000172",
+            "bio-o000176",
+            "bio-o000173",
+            "bio-p000034",
+            "bio-p000613",
+            "bio-p000614",
+            "bio-p000197",
+            "bio-g000600",
+            "bio-p000608",
+            "bio-p000620",
+            "bio-p000597",
+            "bio-p000607",
+            "bio-p000621",
+            "bio-p000617",
+            "bio-q000023",
+            "bio-r000617",
+            "bio-r000621",
+            "bio-r000606",
+            "bio-r000622",
+            "bio-r000620",
+            "bio-r000305",
+            "bio-r000599",
+            "bio-r000579",
+            "bio-s001226",
+            "bio-s001156",
+            "bio-s001205",
+            "bio-s001145",
+            "bio-s001190",
+            "bio-s001221",
+            "bio-s001216",
+            "bio-s000185",
+            "bio-s001185",
+            "bio-s000344",
+            "bio-s001231",
+            "smith-adam",
+            "bio-s001225",
+            "bio-s001200",
+            "bio-s001218",
+            "bio-s001211",
+            "bio-s001215",
+            "bio-s001159",
+            "bio-s001230",
+            "bio-s001201",
+            "bio-s001223",
+            "bio-t000472",
+            "bio-t000488",
+            "bio-t000460",
+            "bio-t000193",
+            "bio-t000468",
+            "bio-t000481",
+            "bio-t000487",
+            "bio-t000469",
+            "bio-t000474",
+            "bio-t000486",
+            "bio-t000482",
+            "bio-t000491",
+            "bio-u000040",
+            "bio-v000130",
+            "bio-v000136",
+            "bio-v000131",
+            "bio-v000081",
+            "bio-v000138",
+            "bio-w000831",
+            "bio-w000797",
+            "bio-w000187",
+            "bio-w000822",
+            "bio-w000830",
+            "bio-w000788",
+            "bio-w000808",
+            "bio-w000795"
+          ],
+          "no": [
+            "bio-a000055",
+            "bio-a000379",
+            "bio-a000372",
+            "bio-a000369",
+            "bio-a000375",
+            "bio-b001291",
+            "bio-b001307",
+            "bio-b001306",
+            "bio-b001282",
+            "bio-b001321",
+            "bio-b001322",
+            "bio-b001314",
+            "bio-b001323",
+            "bio-b000668",
+            "bio-b001301",
+            "bio-b000740",
+            "bio-b001302",
+            "bio-b001325",
+            "bio-b001257",
+            "bio-b000825",
+            "bio-b001295",
+            "bio-b001317",
+            "bio-b001327",
+            "bio-b001260",
+            "bio-b001309",
+            "bio-b001316",
+            "bio-c000059",
+            "bio-c001039",
+            "bio-c001126",
+            "bio-c001103",
+            "bio-c001051",
+            "bio-c001133",
+            "bio-c001118",
+            "bio-c001115",
+            "bio-c001116",
+            "bio-c001053",
+            "bio-c001129",
+            "bio-c001108",
+            "bio-c001132",
+            "bio-c001137",
+            "bio-c001087",
+            "bio-c001120",
+            "bio-d000626",
+            "bio-d000594",
+            "bio-d000616",
+            "bio-d000600",
+            "bio-d000032",
+            "bio-d000634",
+            "bio-d000628",
+            "bio-e000246",
+            "bio-e000071",
+            "bio-e000294",
+            "bio-e000298",
+            "bio-e000300",
+            "bio-e000235",
+            "bio-f000246",
+            "bio-f000482",
+            "bio-f000446",
+            "bio-f000484",
+            "bio-f000475",
+            "bio-f000470",
+            "bio-f000471",
+            "bio-f000459",
+            "bio-f000474",
+            "bio-f000480",
+            "bio-f000450",
+            "bio-f000472",
+            "bio-f000478",
+            "bio-f000469",
+            "bio-f000485",
+            "bio-g000597",
+            "bio-g000603",
+            "bio-g000593",
+            "bio-g000601",
+            "bio-g000589",
+            "bio-g000565",
+            "bio-g000546",
+            "bio-g000568",
+            "bio-g000576",
+            "bio-g000591",
+            "bio-g000558",
+            "bio-h001096",
+            "bio-h001098",
+            "bio-h001099",
+            "bio-h001101",
+            "bio-h001052",
+            "bio-h001102",
+            "bio-h001086",
+            "bio-h001082",
+            "bio-h001077",
+            "bio-h001072",
+            "bio-h001091",
+            "bio-h001093",
+            "bio-h001067",
+            "bio-h001058",
+            "bio-h001095",
+            "bio-h001100",
+            "bio-i000056",
+            "bio-j000311",
+            "bio-j000304",
+            "bio-j000307",
+            "johnson",
+            "bio-j000289",
+            "bio-j000302",
+            "bio-k000388",
+            "bio-k000376",
+            "bio-k000403",
+            "bio-k000399",
+            "bio-k000397",
+            "bio-k000405",
+            "bio-k000392",
+            "bio-l000585",
+            "bio-l000598",
+            "bio-l000600",
+            "bio-l000566",
+            "bio-l000597",
+            "bio-l000595",
+            "bio-l000583",
+            "bio-l000491",
+            "luna",
+            "bio-l000603",
+            "bio-m001230",
+            "bio-m000317",
+            "bio-m001228",
+            "bio-m000871",
+            "bio-m001184",
+            "bio-m001199",
+            "bio-m001136",
+            "bio-m001177",
+            "bio-m001218",
+            "bio-m001240",
+            "bio-m001239",
+            "bio-m001233",
+            "bio-m001204",
+            "bio-m001211",
+            "bio-m001205",
+            "bio-m001215",
+            "bio-m001216",
+            "bio-m001194",
+            "bio-m001212",
+            "bio-m001236",
+            "bio-m001213",
+            "bio-m001235",
+            "bio-m001224",
+            "bio-m001210",
+            "bio-n000026",
+            "bio-n000189",
+            "bio-n000193",
+            "bio-o000019",
+            "bio-o000177",
+            "bio-o000086",
+            "bio-p000609",
+            "bio-p000622",
+            "bio-p000605",
+            "bio-p000048",
+            "bio-r000610",
+            "rogers",
+            "bio-r000395",
+            "bio-r000612",
+            "bio-r000603",
+            "bio-r000614",
+            "bio-r000619",
+            "bio-r000609",
+            "bio-s000168",
+            "bio-s001176",
+            "bio-s001228",
+            "bio-s001183",
+            "bio-s001189",
+            "bio-s001224",
+            "bio-s000250",
+            "bio-s001229",
+            "bio-s001148",
+            "bio-s001195",
+            "bio-s001172",
+            "bio-s000522",
+            "bio-s001199",
+            "bio-s000929",
+            "bio-s001212",
+            "bio-s001196",
+            "bio-s001213",
+            "bio-s001214",
+            "bio-s001220",
+            "bio-s001188",
+            "bio-t000490",
+            "bio-t000478",
+            "bio-t000467",
+            "bio-t000165",
+            "bio-t000480",
+            "bio-v000129",
+            "bio-v000133",
+            "bio-v000134",
+            "bio-v000139",
+            "bio-v000135",
+            "bio-w000812",
+            "bio-w000798",
+            "bio-w000814",
+            "bio-w000806",
+            "bio-w000821",
+            "bio-w000829",
+            "bio-w000816",
+            "bio-w000804",
+            "bio-w000809",
+            "bio-y000067",
+            "bio-z000018"
+          ],
+          "present": [],
+          "notVoting": [
+            "bio-j000298",
+            "bio-j000301",
+            "bio-j000295",
+            "bio-k000398",
+            "bio-m000194",
+            "bio-n000190",
+            "bio-o000175",
+            "bio-t000463"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ukraine-rule-vote",
+      "lane": "ukraine",
+      "date": "2026-06-04",
+      "title": "House adopted the Ukraine bill rule, 216–204",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The House adopted [[hres518]] 216–204, with ten not voting. This vote adopted the debate rule and brought [[hr2913]] to the floor. It did not pass the bill.",
+      "why": "The House agreed to the ground rules for debating the Ukraine bill. The vote to pass H.R. 2913 was a separate roll call.",
+      "means": "The adopted rule gave 30 minutes each to the House Foreign Affairs Committee chair, [[bio-m001199]], and its top Democrat, [[bio-m001137]], or to people they chose. They controlled who could speak during their time. The rule did not assign one of them to support the bill and the other to oppose it.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "House roll call 206 and voter list",
+          "https://clerk.house.gov/Votes/2026206"
+        ],
+        [
+          "House-adopted rule",
+          "https://www.govinfo.gov/app/details/BILLS-119hres518eh"
+        ],
+        [
+          "Who managed the debate: Congressional Record",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-04/pdf/CREC-2026-06-04-pt1-PgH3879.pdf#page=1"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access",
+          "house"
+        ],
+        "caption": "3H · Set up House floor debate",
+        "explanation": "The rule told the House to take up H.R. 2913 immediately and set the terms of debate. This was the decision to take up the bill, not the vote to pass it."
+      },
+      "ukraineBadge": {
+        "kind": "vote",
+        "document": "hres518",
+        "code": "H.Res. 518",
+        "label": "Rule adopted",
+        "verb": "adopted",
+        "output": "the Ukraine bill rule (H.Res. 518), 216–204",
+        "dock": "house-floor-access",
+        "edge": "3H.1"
+      },
+      "timeEastern": "6:15 p.m.",
+      "rollCall": {
+        "number": 206,
+        "source": "https://clerk.house.gov/Votes/2026206",
+        "byParty": {
+          "Democratic": {
+            "yes": 209,
+            "no": 0,
+            "present": 0,
+            "notVoting": 3
+          },
+          "Republican": {
+            "yes": 6,
+            "no": 204,
+            "present": 0,
+            "notVoting": 7
+          },
+          "Independent": {
+            "yes": 1,
+            "no": 0,
+            "present": 0,
+            "notVoting": 0
+          }
+        },
+        "roster": {
+          "yes": [
+            "bio-a000370",
+            "bio-a000371",
+            "bio-a000380",
+            "bio-a000381",
+            "bio-a000148",
+            "bio-b001298",
+            "bio-b001318",
+            "bio-b001300",
+            "bio-b001281",
+            "bio-b001324",
+            "bio-b001287",
+            "bio-b001292",
+            "bio-b000490",
+            "bio-b001278",
+            "bio-b001296",
+            "bio-b001313",
+            "bio-b001285",
+            "bio-b001315",
+            "bio-b001326",
+            "bio-c001112",
+            "bio-c001072",
+            "bio-c001125",
+            "bio-c001131",
+            "bio-c001055",
+            "bio-c001117",
+            "bio-c001066",
+            "bio-c001091",
+            "bio-c001080",
+            "bio-c001123",
+            "bio-c001101",
+            "bio-c001067",
+            "bio-c001061",
+            "bio-c000537",
+            "bio-c001068",
+            "bio-c001136",
+            "bio-c001110",
+            "bio-c001059",
+            "bio-c001069",
+            "bio-c001119",
+            "bio-c001130",
+            "bio-c001121",
+            "bio-c001063",
+            "bio-d000629",
+            "bio-d000096",
+            "bio-d000230",
+            "bio-d000631",
+            "bio-d000197",
+            "bio-d000216",
+            "bio-d000617",
+            "bio-d000530",
+            "bio-d000623",
+            "bio-d000635",
+            "bio-d000624",
+            "bio-d000399",
+            "bio-e000301",
+            "bio-e000299",
+            "bio-e000297",
+            "bio-e000296",
+            "bio-f000110",
+            "bio-f000481",
+            "bio-f000466",
+            "bio-f000468",
+            "bio-f000454",
+            "bio-f000477",
+            "bio-f000462",
+            "bio-f000483",
+            "bio-f000476",
+            "bio-g000559",
+            "bio-g000598",
+            "bio-g000586",
+            "bio-g000587",
+            "bio-g000602",
+            "bio-g000592",
+            "bio-g000599",
+            "bio-g000585",
+            "bio-g000581",
+            "bio-g000604",
+            "bio-g000583",
+            "bio-g000605",
+            "bio-g000553",
+            "bio-g000606",
+            "bio-h001090",
+            "bio-h001081",
+            "bio-h001047",
+            "bio-h001066",
+            "bio-h001085",
+            "bio-h000874",
+            "bio-h001094",
+            "bio-h001068",
+            "bio-i000058",
+            "bio-j000309",
+            "bio-j000305",
+            "jeffries",
+            "bio-j000288",
+            "bio-j000310",
+            "bio-k000400",
+            "bio-k000009",
+            "bio-k000375",
+            "bio-k000385",
+            "bio-k000402",
+            "bio-k000389",
+            "bio-k000401",
+            "bio-k000391",
+            "bio-l000601",
+            "bio-l000560",
+            "bio-l000557",
+            "bio-l000606",
+            "bio-l000599",
+            "bio-l000590",
+            "bio-l000602",
+            "bio-l000273",
+            "bio-l000593",
+            "bio-l000607",
+            "bio-l000582",
+            "bio-l000397",
+            "bio-l000562",
+            "bio-m001223",
+            "bio-m001231",
+            "bio-m001163",
+            "bio-m001208",
+            "bio-m001238",
+            "bio-m001157",
+            "bio-m001232",
+            "bio-m001227",
+            "bio-m001143",
+            "bio-m001237",
+            "bio-m001220",
+            "bio-m000312",
+            "bio-m001229",
+            "meeks",
+            "bio-m001246",
+            "bio-m001245",
+            "bio-m001226",
+            "bio-m001188",
+            "bio-m000687",
+            "bio-m001222",
+            "bio-m001241",
+            "bio-m001160",
+            "bio-m001206",
+            "bio-m001234",
+            "bio-m001217",
+            "bio-m001196",
+            "bio-m001214",
+            "bio-m001225",
+            "bio-n000002",
+            "bio-n000015",
+            "bio-n000191",
+            "bio-n000188",
+            "bio-o000172",
+            "bio-o000176",
+            "bio-o000173",
+            "bio-p000034",
+            "bio-p000613",
+            "bio-p000614",
+            "bio-p000197",
+            "bio-g000600",
+            "bio-p000608",
+            "bio-p000620",
+            "bio-p000597",
+            "bio-p000607",
+            "bio-p000621",
+            "bio-q000023",
+            "bio-r000617",
+            "bio-r000621",
+            "bio-r000606",
+            "bio-r000622",
+            "bio-r000620",
+            "bio-r000305",
+            "bio-r000599",
+            "bio-r000579",
+            "bio-s001226",
+            "bio-s001156",
+            "bio-s001205",
+            "bio-s001145",
+            "bio-s001190",
+            "bio-s001221",
+            "bio-s001216",
+            "bio-s000185",
+            "bio-s001185",
+            "bio-s000344",
+            "bio-s001231",
+            "smith-adam",
+            "bio-s001225",
+            "bio-s001200",
+            "bio-s001218",
+            "bio-s001211",
+            "bio-s001215",
+            "bio-s001159",
+            "bio-s001230",
+            "bio-s001201",
+            "bio-s001223",
+            "bio-t000472",
+            "bio-t000488",
+            "bio-t000460",
+            "bio-t000193",
+            "bio-t000481",
+            "bio-t000487",
+            "bio-t000469",
+            "bio-t000474",
+            "bio-t000486",
+            "bio-t000482",
+            "bio-t000491",
+            "bio-u000040",
+            "bio-v000130",
+            "bio-v000136",
+            "bio-v000131",
+            "bio-v000081",
+            "bio-v000138",
+            "bio-w000831",
+            "bio-w000797",
+            "bio-w000187",
+            "bio-w000822",
+            "bio-w000830",
+            "bio-w000788",
+            "bio-w000808",
+            "bio-w000795"
+          ],
+          "no": [
+            "bio-a000055",
+            "bio-a000379",
+            "bio-a000372",
+            "bio-a000369",
+            "bio-a000375",
+            "bio-b001291",
+            "bio-b001307",
+            "bio-b001306",
+            "bio-b001282",
+            "bio-b001321",
+            "bio-b001322",
+            "bio-b001314",
+            "bio-b001323",
+            "bio-b000668",
+            "bio-b001301",
+            "bio-b000740",
+            "bio-b001302",
+            "bio-b001325",
+            "bio-b001257",
+            "bio-b000825",
+            "bio-b001295",
+            "bio-b001317",
+            "bio-b001327",
+            "bio-b001260",
+            "bio-b001309",
+            "bio-b001316",
+            "bio-c000059",
+            "bio-c001039",
+            "bio-c001126",
+            "bio-c001103",
+            "bio-c001051",
+            "bio-c001133",
+            "bio-c001118",
+            "bio-c001115",
+            "bio-c001116",
+            "bio-c001053",
+            "bio-c001129",
+            "bio-c001108",
+            "bio-c001132",
+            "bio-c001137",
+            "bio-c001087",
+            "bio-c001120",
+            "bio-d000626",
+            "bio-d000594",
+            "bio-d000616",
+            "bio-d000600",
+            "bio-d000032",
+            "bio-d000634",
+            "bio-d000628",
+            "bio-e000246",
+            "bio-e000071",
+            "bio-e000294",
+            "bio-e000298",
+            "bio-e000300",
+            "bio-e000235",
+            "bio-f000246",
+            "bio-f000482",
+            "bio-f000446",
+            "bio-f000484",
+            "bio-f000475",
+            "bio-f000470",
+            "bio-f000471",
+            "bio-f000459",
+            "bio-f000474",
+            "bio-f000480",
+            "bio-f000450",
+            "bio-f000472",
+            "bio-f000478",
+            "bio-f000469",
+            "bio-f000485",
+            "bio-g000597",
+            "bio-g000603",
+            "bio-g000593",
+            "bio-g000601",
+            "bio-g000589",
+            "bio-g000565",
+            "bio-g000546",
+            "bio-g000568",
+            "bio-g000576",
+            "bio-g000591",
+            "bio-g000558",
+            "bio-h001096",
+            "bio-h001098",
+            "bio-h001099",
+            "bio-h001101",
+            "bio-h001052",
+            "bio-h001102",
+            "bio-h001086",
+            "bio-h001082",
+            "bio-h001077",
+            "bio-h001072",
+            "bio-h001091",
+            "bio-h001093",
+            "bio-h001067",
+            "bio-h001058",
+            "bio-h001095",
+            "bio-h001100",
+            "bio-i000056",
+            "bio-j000311",
+            "bio-j000304",
+            "bio-j000307",
+            "johnson",
+            "bio-j000289",
+            "bio-j000302",
+            "bio-k000388",
+            "bio-k000376",
+            "bio-k000403",
+            "bio-k000399",
+            "bio-k000397",
+            "bio-k000405",
+            "bio-k000392",
+            "bio-l000585",
+            "bio-l000598",
+            "bio-l000600",
+            "bio-l000566",
+            "bio-l000597",
+            "bio-l000595",
+            "bio-l000583",
+            "bio-l000491",
+            "luna",
+            "bio-l000603",
+            "bio-m001230",
+            "bio-m000317",
+            "bio-m001228",
+            "bio-m000871",
+            "bio-m001184",
+            "bio-m001199",
+            "bio-m001136",
+            "bio-m001177",
+            "bio-m001218",
+            "bio-m001240",
+            "bio-m001239",
+            "bio-m001233",
+            "bio-m001204",
+            "bio-m001211",
+            "bio-m001205",
+            "bio-m001215",
+            "bio-m001216",
+            "bio-m001194",
+            "bio-m001212",
+            "bio-m001236",
+            "bio-m001213",
+            "bio-m001235",
+            "bio-m001224",
+            "bio-m001210",
+            "bio-n000026",
+            "bio-n000189",
+            "bio-n000193",
+            "bio-o000019",
+            "bio-o000175",
+            "bio-o000177",
+            "bio-o000086",
+            "bio-p000609",
+            "bio-p000622",
+            "bio-p000605",
+            "bio-p000048",
+            "bio-r000610",
+            "rogers",
+            "bio-r000395",
+            "bio-r000612",
+            "bio-r000603",
+            "bio-r000619",
+            "bio-r000609",
+            "bio-s000168",
+            "bio-s001176",
+            "bio-s001228",
+            "bio-s001183",
+            "bio-s001189",
+            "bio-s001224",
+            "bio-s000250",
+            "bio-s001229",
+            "bio-s001148",
+            "bio-s001195",
+            "bio-s001172",
+            "bio-s000522",
+            "bio-s001199",
+            "bio-s000929",
+            "bio-s001212",
+            "bio-s001196",
+            "bio-s001213",
+            "bio-s001214",
+            "bio-s001220",
+            "bio-s001188",
+            "bio-t000490",
+            "bio-t000478",
+            "bio-t000467",
+            "bio-t000165",
+            "bio-t000480",
+            "bio-v000129",
+            "bio-v000133",
+            "bio-v000134",
+            "bio-v000139",
+            "bio-v000135",
+            "bio-w000812",
+            "bio-w000798",
+            "bio-w000814",
+            "bio-w000806",
+            "bio-w000821",
+            "bio-w000829",
+            "bio-w000816",
+            "bio-w000804",
+            "bio-w000809",
+            "bio-y000067",
+            "bio-z000018"
+          ],
+          "present": [],
+          "notVoting": [
+            "bio-j000298",
+            "bio-j000301",
+            "bio-j000295",
+            "bio-k000398",
+            "bio-m000194",
+            "bio-n000190",
+            "bio-p000617",
+            "bio-r000614",
+            "bio-t000468",
+            "bio-t000463"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ukraine-house-passed",
+      "lane": "ukraine",
+      "date": "2026-06-04",
+      "title": "House passed the Ukraine Support Act, 226–195",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The House passed [[hr2913]] 226–195, with nine not voting.",
+      "why": "This vote approved the House’s Ukraine text, not a funding extension or either tracked Israel provision.",
+      "means": "This record is separate from any later temporary funding proposal.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "House roll call 207 and voter list",
+          "https://clerk.house.gov/Votes/2026207"
+        ],
+        [
+          "Exact House-passed Ukraine text",
+          "https://www.govinfo.gov/app/details/BILLS-119hr2913eh"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-pass-version"
+        ],
+        "caption": "5H · House passes a version",
+        "explanation": "This vote approved the House’s Ukraine text, not a funding extension or either tracked Israel provision."
+      },
+      "ukraineBadge": {
+        "kind": "vote",
+        "code": "H.R. 2913",
+        "label": "Passed House",
+        "edge": "4H.1",
+        "verb": "passed",
+        "output": "the Ukraine Support Act (H.R. 2913), 226–195"
+      },
+      "timeEastern": "8:08 p.m.",
+      "rollCall": {
+        "number": 207,
+        "source": "https://clerk.house.gov/Votes/2026207",
+        "byParty": {
+          "Democratic": {
+            "yes": 207,
+            "no": 1,
+            "present": 0,
+            "notVoting": 4
+          },
+          "Republican": {
+            "yes": 18,
+            "no": 194,
+            "present": 0,
+            "notVoting": 5
+          },
+          "Independent": {
+            "yes": 1,
+            "no": 0,
+            "present": 0,
+            "notVoting": 0
+          }
+        },
+        "roster": {
+          "yes": [
+            "bio-a000370",
+            "bio-a000371",
+            "bio-a000380",
+            "bio-a000381",
+            "bio-a000148",
+            "bio-b001298",
+            "bio-b001318",
+            "bio-b001300",
+            "bio-b001281",
+            "bio-b001324",
+            "bio-b001287",
+            "bio-b001292",
+            "bio-b000490",
+            "bio-b001278",
+            "bio-b001296",
+            "bio-b001327",
+            "bio-b001313",
+            "bio-b001285",
+            "bio-b001315",
+            "bio-b001326",
+            "bio-c001112",
+            "bio-c001126",
+            "bio-c001072",
+            "bio-c001125",
+            "bio-c001131",
+            "bio-c001055",
+            "bio-c001117",
+            "bio-c001066",
+            "bio-c001091",
+            "bio-c001080",
+            "bio-c001123",
+            "bio-c001101",
+            "bio-c001067",
+            "bio-c001061",
+            "bio-c000537",
+            "bio-c001068",
+            "bio-c001136",
+            "bio-c001110",
+            "bio-c001059",
+            "bio-c001069",
+            "bio-c001119",
+            "bio-c001130",
+            "bio-c001121",
+            "bio-c001063",
+            "bio-d000629",
+            "bio-d000096",
+            "bio-d000230",
+            "bio-d000631",
+            "bio-d000197",
+            "bio-d000216",
+            "bio-d000617",
+            "bio-d000530",
+            "bio-d000623",
+            "bio-d000635",
+            "bio-d000624",
+            "bio-d000399",
+            "bio-e000301",
+            "bio-e000299",
+            "bio-e000297",
+            "bio-e000296",
+            "bio-f000110",
+            "bio-f000481",
+            "bio-f000466",
+            "bio-f000468",
+            "bio-f000454",
+            "bio-f000477",
+            "bio-f000462",
+            "bio-f000483",
+            "bio-f000476",
+            "bio-g000559",
+            "bio-g000597",
+            "bio-g000598",
+            "bio-g000586",
+            "bio-g000587",
+            "bio-g000602",
+            "bio-g000593",
+            "bio-g000592",
+            "bio-g000599",
+            "bio-g000585",
+            "bio-g000581",
+            "bio-g000604",
+            "bio-g000583",
+            "bio-g000605",
+            "bio-g000553",
+            "bio-g000606",
+            "bio-h001090",
+            "bio-h001081",
+            "bio-h001047",
+            "bio-h001066",
+            "bio-h001085",
+            "bio-h000874",
+            "bio-h001094",
+            "bio-h001068",
+            "bio-h001100",
+            "bio-i000058",
+            "bio-j000309",
+            "bio-j000305",
+            "jeffries",
+            "bio-j000288",
+            "bio-j000310",
+            "bio-j000295",
+            "bio-k000400",
+            "bio-k000009",
+            "bio-k000375",
+            "bio-k000385",
+            "bio-k000402",
+            "bio-k000389",
+            "bio-k000399",
+            "bio-k000401",
+            "bio-k000391",
+            "bio-l000598",
+            "bio-l000601",
+            "bio-l000560",
+            "bio-l000557",
+            "bio-l000606",
+            "bio-l000599",
+            "bio-l000590",
+            "bio-l000602",
+            "bio-l000273",
+            "bio-l000593",
+            "bio-l000607",
+            "bio-l000582",
+            "bio-l000397",
+            "bio-l000562",
+            "bio-m001223",
+            "bio-m001231",
+            "bio-m001163",
+            "bio-m001208",
+            "bio-m001238",
+            "bio-m001157",
+            "bio-m001232",
+            "bio-m001227",
+            "bio-m001143",
+            "bio-m001237",
+            "bio-m001220",
+            "bio-m000312",
+            "bio-m001229",
+            "meeks",
+            "bio-m001246",
+            "bio-m001245",
+            "bio-m001226",
+            "bio-m001188",
+            "bio-m000687",
+            "bio-m001222",
+            "bio-m001241",
+            "bio-m001160",
+            "bio-m001206",
+            "bio-m001234",
+            "bio-m001217",
+            "bio-m001196",
+            "bio-m001214",
+            "bio-m001225",
+            "bio-m001210",
+            "bio-n000002",
+            "bio-n000015",
+            "bio-n000191",
+            "bio-n000189",
+            "bio-n000188",
+            "bio-o000172",
+            "bio-o000176",
+            "bio-p000034",
+            "bio-p000613",
+            "bio-p000614",
+            "bio-p000197",
+            "bio-g000600",
+            "bio-p000608",
+            "bio-p000620",
+            "bio-p000597",
+            "bio-p000607",
+            "bio-p000621",
+            "bio-q000023",
+            "bio-r000617",
+            "bio-r000621",
+            "bio-r000606",
+            "bio-r000622",
+            "bio-r000620",
+            "bio-r000305",
+            "bio-r000599",
+            "bio-r000579",
+            "bio-s001226",
+            "bio-s001156",
+            "bio-s001205",
+            "bio-s001145",
+            "bio-s001190",
+            "bio-s001221",
+            "bio-s001216",
+            "bio-s000185",
+            "bio-s001185",
+            "bio-s000344",
+            "bio-s001231",
+            "smith-adam",
+            "bio-s001225",
+            "bio-s001200",
+            "bio-s001218",
+            "bio-s001211",
+            "bio-s001215",
+            "bio-s001159",
+            "bio-s001230",
+            "bio-s001201",
+            "bio-s001223",
+            "bio-t000472",
+            "bio-t000460",
+            "bio-t000467",
+            "bio-t000468",
+            "bio-t000481",
+            "bio-t000487",
+            "bio-t000469",
+            "bio-t000474",
+            "bio-t000486",
+            "bio-t000482",
+            "bio-t000491",
+            "bio-t000463",
+            "bio-u000040",
+            "bio-v000130",
+            "bio-v000136",
+            "bio-v000131",
+            "bio-v000081",
+            "bio-v000138",
+            "bio-w000831",
+            "bio-w000797",
+            "bio-w000187",
+            "bio-w000822",
+            "bio-w000830",
+            "bio-w000788",
+            "bio-w000808",
+            "bio-w000795"
+          ],
+          "no": [
+            "bio-a000055",
+            "bio-a000379",
+            "bio-a000372",
+            "bio-a000369",
+            "bio-a000375",
+            "bio-b001291",
+            "bio-b001307",
+            "bio-b001306",
+            "bio-b001282",
+            "bio-b001321",
+            "bio-b001322",
+            "bio-b001314",
+            "bio-b001323",
+            "bio-b000668",
+            "bio-b001301",
+            "bio-b000740",
+            "bio-b001302",
+            "bio-b001325",
+            "bio-b001257",
+            "bio-b000825",
+            "bio-b001295",
+            "bio-b001317",
+            "bio-b001260",
+            "bio-b001309",
+            "bio-b001316",
+            "bio-c000059",
+            "bio-c001039",
+            "bio-c001103",
+            "bio-c001051",
+            "bio-c001133",
+            "bio-c001118",
+            "bio-c001115",
+            "bio-c001116",
+            "bio-c001053",
+            "bio-c001129",
+            "bio-c001108",
+            "bio-c001132",
+            "bio-c001137",
+            "bio-c001087",
+            "bio-c001120",
+            "bio-d000626",
+            "bio-d000594",
+            "bio-d000616",
+            "bio-d000600",
+            "bio-d000032",
+            "bio-d000634",
+            "bio-d000628",
+            "bio-e000246",
+            "bio-e000071",
+            "bio-e000294",
+            "bio-e000298",
+            "bio-e000300",
+            "bio-e000235",
+            "bio-f000246",
+            "bio-f000482",
+            "bio-f000446",
+            "bio-f000484",
+            "bio-f000475",
+            "bio-f000470",
+            "bio-f000471",
+            "bio-f000459",
+            "bio-f000474",
+            "bio-f000480",
+            "bio-f000450",
+            "bio-f000472",
+            "bio-f000478",
+            "bio-f000469",
+            "bio-f000485",
+            "bio-g000603",
+            "bio-g000601",
+            "bio-g000589",
+            "bio-g000565",
+            "bio-g000546",
+            "bio-g000568",
+            "bio-g000576",
+            "bio-g000591",
+            "bio-g000558",
+            "bio-h001096",
+            "bio-h001098",
+            "bio-h001099",
+            "bio-h001101",
+            "bio-h001052",
+            "bio-h001102",
+            "bio-h001086",
+            "bio-h001082",
+            "bio-h001077",
+            "bio-h001072",
+            "bio-h001091",
+            "bio-h001093",
+            "bio-h001067",
+            "bio-h001058",
+            "bio-h001095",
+            "bio-i000056",
+            "bio-j000311",
+            "bio-j000304",
+            "bio-j000307",
+            "johnson",
+            "bio-j000289",
+            "bio-j000302",
+            "bio-k000388",
+            "bio-k000376",
+            "bio-k000403",
+            "bio-k000397",
+            "bio-k000405",
+            "bio-k000392",
+            "bio-l000585",
+            "bio-l000600",
+            "bio-l000566",
+            "bio-l000597",
+            "bio-l000595",
+            "bio-l000583",
+            "bio-l000491",
+            "luna",
+            "bio-l000603",
+            "bio-m001230",
+            "bio-m000317",
+            "bio-m001228",
+            "bio-m000871",
+            "bio-m001184",
+            "bio-m001199",
+            "bio-m001136",
+            "bio-m001177",
+            "bio-m001218",
+            "bio-m001240",
+            "bio-m001239",
+            "bio-m001233",
+            "bio-m001204",
+            "bio-m001211",
+            "bio-m001215",
+            "bio-m001216",
+            "bio-m001194",
+            "bio-m001212",
+            "bio-m001236",
+            "bio-m001213",
+            "bio-m001235",
+            "bio-m001224",
+            "bio-n000026",
+            "bio-n000193",
+            "bio-o000019",
+            "bio-o000175",
+            "bio-o000173",
+            "bio-o000177",
+            "bio-o000086",
+            "bio-p000609",
+            "bio-p000622",
+            "bio-p000605",
+            "bio-p000048",
+            "bio-r000610",
+            "rogers",
+            "bio-r000395",
+            "bio-r000612",
+            "bio-r000603",
+            "bio-r000614",
+            "bio-r000619",
+            "bio-r000609",
+            "bio-s000168",
+            "bio-s001176",
+            "bio-s001228",
+            "bio-s001183",
+            "bio-s001189",
+            "bio-s001224",
+            "bio-s000250",
+            "bio-s001229",
+            "bio-s001148",
+            "bio-s001195",
+            "bio-s001172",
+            "bio-s000522",
+            "bio-s001199",
+            "bio-s000929",
+            "bio-s001212",
+            "bio-s001196",
+            "bio-s001213",
+            "bio-s001214",
+            "bio-s001220",
+            "bio-s001188",
+            "bio-t000490",
+            "bio-t000478",
+            "bio-t000165",
+            "bio-t000480",
+            "bio-v000129",
+            "bio-v000133",
+            "bio-v000134",
+            "bio-v000139",
+            "bio-v000135",
+            "bio-w000812",
+            "bio-w000798",
+            "bio-w000814",
+            "bio-w000806",
+            "bio-w000821",
+            "bio-w000829",
+            "bio-w000816",
+            "bio-w000804",
+            "bio-w000809",
+            "bio-y000067",
+            "bio-z000018"
+          ],
+          "present": [],
+          "notVoting": [
+            "bio-j000298",
+            "bio-j000301",
+            "bio-k000398",
+            "bio-m000194",
+            "bio-m001205",
+            "bio-n000190",
+            "bio-p000617",
+            "bio-t000488",
+            "bio-t000193"
+          ]
+        }
+      }
+    },
+    {
+      "id": "ukraine-senate-received",
+      "lane": "ukraine",
+      "date": "2026-06-08",
+      "title": "Senate received the House-passed Ukraine bill",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The Senate received the House-passed [[hr2913]].",
+      "why": "Receipt is a handoff, not Senate approval.",
+      "means": "This record is separate from any later temporary funding proposal.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Senate calendar print, page 1",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913pcs/pdf/BILLS-119hr2913pcs.pdf#page=1"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "edges": [
+          "5H.1"
+        ],
+        "caption": "House → Senate · Receipt only",
+        "handoff": true,
+        "explanation": "Receipt is a handoff, not Senate approval."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Senate received",
+        "verb": "received",
+        "output": "the House-passed Ukraine Support Act (H.R. 2913)"
+      }
+    },
+    {
+      "id": "ukraine-senate-first-reading",
+      "lane": "ukraine",
+      "date": "2026-07-16",
+      "title": "Senate read the Ukraine bill for the first time",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "At [[thune]]’s request, the Senate clerk read [[hr2913]] by title for the first time under Rule XIV. The calendar print says June 16, but the dated floor transcript records this action on July 16.",
+      "why": "Reading a bill is a procedural step, not passage.",
+      "means": "This record is separate from any later temporary funding proposal.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "First reading in the Congressional Record, S4142",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-07-16/pdf/CREC-2026-07-16.pdf#page=103"
+        ],
+        [
+          "Senate Daily Press: Rule XIV process",
+          "https://www.dailypress.senate.gov/thursday-july-16-2026/"
+        ],
+        [
+          "Calendar print with conflicting cover date",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913pcs/pdf/BILLS-119hr2913pcs.pdf#page=1"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "3S · Set up Senate floor debate",
+        "explanation": "Reading a bill is a procedural step, not passage."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "First reading",
+        "verb": "read",
+        "output": "the Ukraine Support Act (H.R. 2913) for the first time"
+      }
+    },
+    {
+      "id": "ukraine-senate-calendar",
+      "lane": "ukraine",
+      "date": "2026-07-20",
+      "title": "Senate put the Ukraine bill on its calendar",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official public record; no private authorship inferred.",
+      "fact": "The Senate read [[hr2913]] a second time and placed it on the calendar as No. 462.",
+      "why": "The bill was available for consideration; the Senate had not approved the House text.",
+      "means": "This record is separate from any later temporary funding proposal.",
+      "terms": [
+        "hr2913"
+      ],
+      "sources": [
+        [
+          "Senate calendar print, page 1",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913pcs/pdf/BILLS-119hr2913pcs.pdf#page=1"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "3S · Set up Senate floor debate",
+        "explanation": "The bill was available for consideration; the Senate had not approved the House text."
+      },
+      "ukraineBadge": {
+        "kind": "draft",
+        "code": "H.R. 2913",
+        "label": "Calendar No. 462",
+        "verb": "placed",
+        "output": "the Ukraine Support Act (H.R. 2913) on the calendar as No. 462"
+      }
+    },
+    {
+      "id": "house-ndaa-introduced",
+      "lane": "house",
+      "date": "2026-05-13",
+      "title": "H.R. 8800 introduced in the House",
+      "actor": "House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "H.R. 8800 was introduced and referred that day. This replay shows introduction first; no separate times are published in the bill print.",
+      "why": "The introduced bill does not yet contain the later §219.",
+      "means": "The introduced bill does not yet contain the later §219.",
+      "terms": [],
+      "sources": [
+        [
+          "Read the May 13 introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800ih/html/BILLS-119hr8800ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "H.R. 8800 introduced in the House",
+        "explanation": "The introduced bill does not yet contain the later §219."
+      }
+    },
+    {
+      "id": "house-ndaa-referral",
+      "lane": "house",
+      "date": "2026-05-13",
+      "title": "H.R. 8800 referred to House Armed Services",
+      "actor": "House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The House assigned H.R. 8800 to its Armed Services Committee.",
+      "why": "A referral starts committee review; it does not send the bill to the floor.",
+      "means": "A referral starts committee review; it does not send the bill to the floor.",
+      "terms": [],
+      "sources": [
+        [
+          "See the referral in the introduced bill",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800ih/html/BILLS-119hr8800ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-committee"
+        ],
+        "caption": "H.R. 8800 referred to House Armed Services",
+        "explanation": "A referral starts committee review; it does not send the bill to the floor.",
+        "edges": [
+          "1.1"
+        ]
+      },
+      "houseCommitteeReferrals": {
+        "date": "2026-05-13",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800ih/html/BILLS-119hr8800ih.htm",
+        "committees": [
+          "Armed Services"
+        ]
+      }
+    },
+    {
+      "id": "intel-bill-original",
+      "lane": "intel",
+      "date": "2026-05-20",
+      "title": "S. 4615 first published as an original Senate bill",
+      "actor": "Senate Select Committee on Intelligence",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The committee reported an original bill; this is the first official text in this replay.",
+      "why": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "means": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "terms": [],
+      "sources": [
+        [
+          "Read the original Senate bill",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "S. 4615 first published as an original Senate bill",
+        "explanation": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times."
+      }
+    },
+    {
+      "id": "senate-bill-original",
+      "lane": "senate",
+      "date": "2026-06-15",
+      "title": "S. 4784 first published as an original Senate bill",
+      "actor": "Senate Armed Services Committee",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The committee reported an original bill; this is the first official text in this replay.",
+      "why": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "means": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "terms": [],
+      "sources": [
+        [
+          "Read the original Senate bill",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/xhtml/BILLS-119s4784rs.html"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "S. 4784 first published as an original Senate bill",
+        "explanation": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times."
+      }
+    },
+    {
+      "id": "house-ndaa-rule-first",
+      "lane": "house",
+      "date": "2026-06-29",
+      "title": "Rules Committee reports H.Res. 1398 for H.R. 8800",
+      "actor": "House Rules Committee",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The Rules Committee reported the first proposed floor rule.",
+      "why": "The defense bill is out of Armed Services. This proposed rule does not yet open floor debate.",
+      "means": "The defense bill is out of Armed Services. This proposed rule does not yet open floor debate.",
+      "terms": [],
+      "sources": [
+        [
+          "House Rules Committee: H.Res. 1398",
+          "https://rules.house.gov/bill/119/hr-8800"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Rules Committee reports H.Res. 1398 for H.R. 8800",
+        "explanation": "The defense bill is out of Armed Services. This proposed rule does not yet open floor debate.",
+        "edges": [
+          "2A.1"
+        ]
+      },
+      "stageBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 1398",
+        "label": "Proposed floor rule",
+        "dock": "house-floor-access"
+      }
+    },
+    {
+      "id": "house-ndaa-rule-rejected",
+      "lane": "house",
+      "date": "2026-06-30",
+      "title": "House rejects H.Res. 1398, 198–224",
+      "actor": "House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The first floor rule did not pass.",
+      "why": "The House did not take up H.R. 8800 under this rule. The bill and §219 stay at floor access.",
+      "means": "The House did not take up H.R. 8800 under this rule. The bill and §219 stay at floor access.",
+      "terms": [],
+      "sources": [
+        [
+          "Official House roll call 231",
+          "https://clerk.house.gov/Votes/2026231"
+        ],
+        [
+          "House Rules Committee: floor action",
+          "https://rules.house.gov/bill/119/hr-8800"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House rejects H.Res. 1398, 198–224",
+        "explanation": "The House did not take up H.R. 8800 under this rule. The bill and §219 stay at floor access."
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1398",
+        "label": "Rule rejected",
+        "dock": "house-floor-access"
+      },
+      "timeEastern": "2:14 p.m.",
+      "recordedVote": {
+        "tally": "198 yes, 224 no; rule rejected.",
+        "source": "https://clerk.house.gov/Votes/2026231"
+      }
+    },
+    {
+      "id": "house-ndaa-rule-second",
+      "lane": "house",
+      "date": "2026-07-20",
+      "title": "Rules Committee reports H.Res. 1438 for H.R. 8800",
+      "actor": "House Rules Committee",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The Rules Committee reported a second proposed floor rule.",
+      "why": "A new rule proposal is not a new version of the defense bill.",
+      "means": "A new rule proposal is not a new version of the defense bill.",
+      "terms": [],
+      "sources": [
+        [
+          "House Rules Committee: H.Res. 1438",
+          "https://rules.house.gov/bill/119/hr-8800"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Rules Committee reports H.Res. 1438 for H.R. 8800",
+        "explanation": "A new rule proposal is not a new version of the defense bill."
+      },
+      "stageBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 1438",
+        "label": "Proposed floor rule",
+        "dock": "house-floor-access"
+      }
+    },
+    {
+      "id": "house-ndaa-rule-adopted",
+      "lane": "house",
+      "date": "2026-07-21",
+      "title": "House adopts H.Res. 1438, 214–211",
+      "actor": "House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The House adopted the second floor rule and considered the defense bill that day.",
+      "why": "The vote let the House take up the bill. It did not pass H.R. 8800 or adopt the later July 22 amendments.",
+      "means": "The vote let the House take up the bill. It did not pass H.R. 8800 or adopt the later July 22 amendments.",
+      "terms": [],
+      "sources": [
+        [
+          "Official House roll call 254",
+          "https://clerk.house.gov/Votes/2026254"
+        ],
+        [
+          "Read the adopted rule",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1438eh/html/BILLS-119hres1438eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access",
+          "house"
+        ],
+        "caption": "House adopts H.Res. 1438, 214–211",
+        "explanation": "The vote let the House take up the bill. It did not pass H.R. 8800 or adopt the later July 22 amendments.",
+        "edges": [
+          "3H.1"
+        ]
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1438",
+        "label": "Rule adopted",
+        "dock": "house-floor-access",
+        "edge": "3H.1"
+      },
+      "timeEastern": "2:39 p.m.",
+      "recordedVote": {
+        "tally": "214 yes, 211 no; rule adopted.",
+        "source": "https://clerk.house.gov/Votes/2026254"
+      }
+    },
+    {
+      "id": "senate-ndaa-cloture-filed",
+      "lane": "senate",
+      "date": "2026-06-24",
+      "title": "Thune files to limit debate on taking up S. 4784",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "authorEntity": "thune",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "[[thune]] moved to take up the bill and filed a motion to limit debate on whether to take it up.",
+      "why": "Considering the motion is not the same as taking up or passing the bill.",
+      "means": "Considering the motion is not the same as taking up or passing the bill.",
+      "terms": [],
+      "sources": [
+        [
+          "Congressional Record: motion to proceed and cloture filing",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-24/html/CREC-2026-06-24-pt1-PgS3192-5.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Thune files to limit debate on taking up S. 4784",
+        "explanation": "Considering the motion is not the same as taking up or passing the bill."
+      },
+      "stageBadge": {
+        "kind": "amendment",
+        "code": "S. 4784",
+        "label": "Cloture filed",
+        "keepInTrain": true,
+        "dock": "senate-floor-access"
+      }
+    },
+    {
+      "id": "senate-ndaa-cloture-failed",
+      "watchReason": "This Senate vote blocked that attempt to take up S. 4784; it did not decide either §618 amendment or the final NDAA.",
+      "lane": "senate",
+      "date": "2026-07-14",
+      "title": "Senate rejects cloture on taking up S. 4784, 50–46",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official public record.",
+      "fact": "The Senate did not reach the three-fifths threshold to limit debate on the motion to take up S. 4784.",
+      "why": "This vote did not open floor consideration. It did not pass the bill or adopt either proposed §618 amendment.",
+      "means": "This vote did not open floor consideration. It did not pass the bill or adopt either proposed §618 amendment.",
+      "terms": [],
+      "sources": [
+        [
+          "Official Senate roll call 195",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00195.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access",
+          "senate-filibuster"
+        ],
+        "caption": "Senate rejects cloture on taking up S. 4784, 50–46",
+        "explanation": "This vote did not open floor consideration. It did not pass the bill or adopt either proposed §618 amendment.",
+        "edges": [
+          "3S.2"
+        ]
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "S. 4784",
+        "label": "Cloture failed",
+        "dock": "senate-floor-access",
+        "edge": "3S.2"
+      },
+      "timeEastern": "2:41 p.m.",
+      "recordedVote": {
+        "tally": "50 yes, 46 no; cloture rejected.",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00195.htm"
+      }
     }
   ],
   "next": [
     {
       "id": "next-text",
-      "status": "Forecast only • no official date",
-      "title": "House and Senate negotiators release agreed wording",
+      "watchReason": "Watch the next public text for whether it keeps, drops or moves the tracked U.S.–Israel defense and intelligence provisions.",
+      "status": "Monitoring only • no official date",
+      "title": "Watch for a new FY2027 defense-bill draft",
       "actor": "House and Senate negotiators",
       "authorship": "Unknown until there’s a public record",
       "terms": [
@@ -1158,7 +4229,7 @@
         "sec1217",
         "sec618"
       ],
-      "fact": "We estimate Dec. 5–9 for the public release of the [[compromise|wording House and Senate negotiators agreed on]]. [[thune]] said the wording would need to be ready over the weekend to pass a combined bill before Dec. 11. In the past four years, House and Senate negotiators released the agreed defense-bill wording on Dec. 6 or 7.",
+      "fact": "Dec. 5–9 was a low-confidence check window, not a publication date. No compromise text or release date was verified on Dec. 8. Axios reported that Senate leaders favored combining bills, while House Republican leaders were preparing a narrower funding option. Neither report is bill text or a floor notice.",
       "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. House representatives and senators may agree on wording before votes begin; that does not lock it down as law.",
       "sources": [
         [
@@ -1172,36 +4243,52 @@
         [
           "Senate log: funding motion filed Dec. 3",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "Dec. 7 reporting: House and Senate funding approaches",
+          "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
+        ],
+        [
+          "Axios, Dec. 8: competing funding approaches and Thune’s comments",
+          "https://www.axios.com/2026/12/08/government-shutdown-congress-iran-republicans-democrats"
         ]
       ],
       "forecast": {
         "start": "2026-12-05",
         "end": "2026-12-09",
-        "confidence": "Moderate confidence",
+        "confidence": "Low confidence · watch window only",
         "caption": "Dec. 5–9",
-        "recheck": "Start watching on Dec. 5. If no text appears by Dec. 9, widen the release window and stop treating a combined bill by Dec. 11 as the leading path."
+        "recheck": "No public compromise draft or bill number verified as of Saturday evening, Dec. 5 (Eastern). Dec. 9 is our next recheck, not a release date.",
+        "active": false,
+        "retiredOn": "2026-12-07",
+        "retiredReason": "Dec. 5–9 was a low-confidence check window, not a publication date. No compromise text or release date was verified on Dec. 7. Check the separate Dec. 7–11 monitoring window for official text.",
+        "priorSummary": {
+          "status": "Forecast only • no official date",
+          "fact": "Dec. 5–9 is our low-confidence window to watch for a public draft of the [[compromise|wording House and Senate negotiators agree on]], not a scheduled release. The existing House and Senate bills do not identify which bill number a compromise would carry."
+        }
       },
-      "forecastLabel": "House and Senate negotiators release agreed wording",
+      "forecastLabel": "Watch for public compromise wording, not a scheduled release",
       "authorEntity": "negotiators",
-      "means": "Look for the full bill wording released by House and Senate negotiators, not just a statement that leaders reached a deal.",
+      "means": "Look for the full bill wording released by House and Senate negotiators, not just a statement that leaders reached a deal. Recheck on Dec. 9; that is our check date, not a predicted release.",
       "processLink": {
         "nodes": [
           "agreed-text"
         ],
-        "caption": "6 · optional publication of proposed compromise",
+        "caption": "8 · optional publication of proposed compromise",
         "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
       }
     },
     {
       "id": "next-house",
-      "status": "Forecast only • no official date",
-      "title": "Forecast: House vote on compromise wording",
+      "status": "Scenario only • no official date",
+      "title": "FY2027 NDAA · Forecast: House vote",
       "actor": "U.S. House of Representatives",
       "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
         "compromise"
       ],
-      "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 14–17. No final vote is scheduled.",
+      "fact": "No House vote on a defense compromise is scheduled. Keep a standalone funding extension and a combined package as undated possibilities until official text or a floor notice supports a date.",
+      "possibleBill": "The House already passed [[hr8800|H.R. 8800]]. It could vote on that bill again if the Senate sends it back with changes, or vote on [[s4784|S. 4784]] if the Senate bill is used. Negotiators could use another bill number. No number is confirmed for this forecast.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
@@ -1219,6 +4306,10 @@
         [
           "House floor list for the week of Dec. 7",
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "Dec. 7 reporting: House and Senate funding approaches",
+          "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
         ]
       ],
       "forecast": {
@@ -1226,11 +4317,18 @@
         "end": "2026-12-11",
         "confidence": "Low confidence",
         "caption": "Dec. 9–11",
-        "recheck": "If the bills split or text arrives late, Dec. 14–17 is the next House watch window, not a promise.",
+        "recheck": "The published House agenda for the week of Dec. 7 does not confirm this vote. Dec. 14–17 is a fallback watch window if the bills split or text comes late, not a schedule.",
         "fallback": "Dec. 14–17",
         "condition": "If Congress combines the defense bill and the temporary government funding bill",
         "fallbackStart": "2026-12-14",
-        "fallbackEnd": "2026-12-17"
+        "fallbackEnd": "2026-12-17",
+        "active": false,
+        "retiredOn": "2026-12-07",
+        "retiredReason": "No House vote on a defense compromise is scheduled. Keep a standalone funding extension and a combined package as undated possibilities until official text or a floor notice supports a date.",
+        "priorSummary": {
+          "status": "Forecast only • no official date",
+          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 14–17. No final vote is scheduled."
+        }
       },
       "forecastLabel": "House vote to pass the bill",
       "authorEntity": "house",
@@ -1239,20 +4337,21 @@
         "nodes": [
           "house-edits"
         ],
-        "caption": "4H → 7 · Possible House approval",
+        "caption": "6H → 9 · Possible House approval",
         "explanation": "This is the rough forecast for a House vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },
     {
       "id": "next-senate",
-      "status": "Forecast only • no official date",
-      "title": "Forecast: Senate vote on compromise wording",
+      "status": "Scenario only • no official date",
+      "title": "FY2027 NDAA · Forecast: Senate vote",
       "actor": "U.S. Senate",
       "authorship": "No vote was on the record as of Dec. 3",
       "terms": [
         "compromise"
       ],
-      "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 15–18. No final vote is scheduled.",
+      "fact": "No Senate vote on a defense compromise is scheduled. The postponed H.R. 2913 procedural step neither sets a passage date nor confirms a combined package.",
+      "possibleBill": "The Senate received the House-passed [[hr8800|H.R. 8800]], so it could use that bill. The Senate Armed Services Committee also reported [[s4784|S. 4784]], its own version. Negotiators could use another bill number. No number is confirmed for this forecast.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
@@ -1266,6 +4365,10 @@
         [
           "Senate log: funding motion filed Dec. 3",
           "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
+        ],
+        [
+          "Dec. 7 reporting: House and Senate funding approaches",
+          "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
         ]
       ],
       "forecast": {
@@ -1273,11 +4376,18 @@
         "end": "2026-12-11",
         "confidence": "Low confidence",
         "caption": "Dec. 9–11",
-        "recheck": "If the bills split or text arrives late, Dec. 15–18 is the next Senate watch window. No chamber order is assumed.",
+        "recheck": "The Senate’s Dec. 7 procedural vote on H.R. 2913 does not schedule passage of either bill. Dec. 15–18 is a fallback watch window if the bills split or text comes late. No chamber order is assumed.",
         "fallback": "Dec. 15–18",
         "condition": "If Congress combines the defense bill and the temporary government funding bill",
         "fallbackStart": "2026-12-15",
-        "fallbackEnd": "2026-12-18"
+        "fallbackEnd": "2026-12-18",
+        "active": false,
+        "retiredOn": "2026-12-07",
+        "retiredReason": "No Senate vote on a defense compromise is scheduled. The postponed H.R. 2913 procedural step neither sets a passage date nor confirms a combined package.",
+        "priorSummary": {
+          "status": "Forecast only • no official date",
+          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 15–18. No final vote is scheduled."
+        }
       },
       "forecastLabel": "Senate vote to pass the bill",
       "authorEntity": "senate",
@@ -1286,7 +4396,7 @@
         "nodes": [
           "senate-edits"
         ],
-        "caption": "4S → 7 · Possible Senate approval",
+        "caption": "6S → 9 · Possible Senate approval",
         "explanation": "This is the rough forecast for a Senate vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
       }
     },
@@ -1481,6 +4591,19 @@
     "independentSpending": "https://www.fec.gov/help-candidates-and-committees/candidate-taking-receipts/understanding-independent-expenditures/"
   },
   "people": {
+    "bio-g000585": {
+      "name": "Jimmy Gomez",
+      "familyName": "Gomez",
+      "officeRole": "Representative",
+      "title": "Representative",
+      "party": "D",
+      "state": "CA",
+      "district": "34",
+      "contactSource": "https://clerk.house.gov/Members/G000585",
+      "site": "https://clerk.house.gov/Members/G000585",
+      "bioguide": "G000585",
+      "leftOffice": "2026-12-03"
+    },
     "vanhollen": {
       "name": "Chris Van Hollen",
       "familyName": "Van Hollen",
@@ -8467,6 +11590,17 @@
       "contactSource": "https://www.senate.gov/senators/",
       "site": "https://www.young.senate.gov",
       "bioguide": "Y000064"
+    },
+    "meeks": {
+      "name": "Gregory W. Meeks",
+      "familyName": "Meeks",
+      "officeRole": "Representative",
+      "title": "Rep.",
+      "party": "D",
+      "state": "NY",
+      "district": "05",
+      "bioguide": "M001137",
+      "site": "https://meeks.house.gov/"
     }
   },
   "actionPlan": {
@@ -8541,15 +11675,21 @@
         "intel": {
           "label": "S. 4615",
           "version": "Senate committee-reported bill",
-          "node": "senate",
-          "record": "intel-bill"
+          "node": "senate-floor-access",
+          "record": "intel-bill",
+          "via": [
+            "2S.1"
+          ]
         }
       },
       "pieceMoves": {
         "sec622": {
-          "node": "senate",
+          "node": "senate-floor-access",
           "status": "In the separate committee-reported bill",
-          "record": "intel-bill"
+          "record": "intel-bill",
+          "via": [
+            "2S.1"
+          ]
         }
       }
     },
@@ -8563,26 +11703,42 @@
         "house": {
           "label": "H.R. 8800",
           "version": "House committee-reported bill",
-          "record": "house-draft"
+          "record": "house-draft",
+          "node": "house-committee"
         },
         "senate": {
           "label": "S. 4784",
           "version": "Senate committee-reported bill",
-          "record": "senate-bill"
+          "record": "senate-bill",
+          "node": "senate-floor-access",
+          "via": [
+            "2S.1"
+          ]
         }
       },
       "pieceMoves": {
         "sec219": {
-          "node": "house",
+          "node": "house-committee",
           "status": "In the House committee-reported bill",
           "record": "house-draft"
         },
         "sec1217": {
-          "node": "senate",
+          "node": "senate-floor-access",
           "status": "In the Senate committee-reported bill",
-          "record": "senate-bill"
+          "record": "senate-bill",
+          "via": [
+            "2S.1"
+          ]
         }
       }
+    },
+    {
+      "records": [
+        "luna-submitted-1393",
+        "luna-submitted-1394"
+      ],
+      "label": "Representative Luna (R–FL) submits two proposed changes to §219",
+      "addedAfterLegacyRoutes": true
     },
     {
       "records": [
@@ -8593,7 +11749,7 @@
       "addedAfterLegacyRoutes": true,
       "pieceMoves": {
         "sec618-amdt6574": {
-          "node": "senate",
+          "node": "senate-floor-access",
           "status": "Submitted to S. 4784; no adoption verified.",
           "record": "senate-6574"
         }
@@ -8601,7 +11757,24 @@
     },
     {
       "records": [
-        "luna-edits"
+        "senate-6691"
+      ],
+      "addedAfterLegacyRoutes": true,
+      "label": "Senator Wicker (R–MS) submits S.Amdt. 6691 (§618)",
+      "note": "A separate proposed amendment to the same Senate bill, not adopted at this step.",
+      "pieceMoves": {
+        "sec618-amdt6691": {
+          "node": "senate-floor-access",
+          "status": "Submitted to S. 4784 on July 14; no adoption verified.",
+          "record": "senate-6691"
+        }
+      }
+    },
+    {
+      "records": [
+        "luna-edits",
+        "luna-floor-319",
+        "luna-floor-320"
       ],
       "label": "House incorporates two amendments sponsored by Representative Luna (R–FL)",
       "pieceMoves": {
@@ -8619,7 +11792,8 @@
         "house": {
           "label": "H.R. 8800",
           "version": "House amendments",
-          "record": "luna-edits"
+          "record": "luna-edits",
+          "node": "house"
         }
       }
     },
@@ -8632,7 +11806,11 @@
         "sec219": {
           "node": "house-pass-version",
           "status": "Retained in the House-passed bill, 216–212",
-          "record": "house-passed"
+          "record": "house-passed",
+          "incorporatedRecords": [
+            "luna-floor-319",
+            "luna-floor-320"
+          ]
         }
       },
       "chipStatus": {
@@ -8653,7 +11831,7 @@
       "addedAfterLegacyRoutes": true,
       "pieceMoves": {
         "sec219": {
-          "node": "senate-edits",
+          "node": "senate-floor-access",
           "status": "In the House-passed wording received by the Senate",
           "record": "senate-received-house"
         }
@@ -8661,7 +11839,7 @@
       "chipStatus": {
         "house": {
           "label": "H.R. 8800",
-          "node": "senate-edits",
+          "node": "senate-floor-access",
           "version": "House-passed version",
           "record": "senate-received-house",
           "textRecord": "house-passed"
@@ -8703,18 +11881,343 @@
       ],
       "label": "Board update: Iran funding proposal added to staging",
       "addedAfterLegacyRoutes": true
+    },
+    {
+      "records": [
+        "ukraine-introduced"
+      ],
+      "label": "Ukraine Support Act referred to nine House committees",
+      "ukraineHistory": true,
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "As introduced",
+          "node": "house-committee",
+          "record": "ukraine-introduced",
+          "via": [
+            "1.1"
+          ]
+        }
+      }
+    },
+    {
+      "records": [
+        "ukraine-rule-introduced"
+      ],
+      "label": "House rule referred to the Rules Committee",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-petition"
+      ],
+      "label": "Discharge petition opened for the Ukraine bill rule",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-petition-threshold"
+      ],
+      "label": "Ukraine bill rule petition reached 218 signatures",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-discharge-vote"
+      ],
+      "label": "House discharged the Ukraine bill rule, 218–204",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-rule-vote"
+      ],
+      "label": "House adopted the Ukraine bill rule, 216–204",
+      "ukraineHistory": true,
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "As introduced",
+          "node": "house",
+          "record": "ukraine-rule-vote",
+          "via": [
+            "3H.1"
+          ],
+          "entryFrom": "house-committee",
+          "textRecord": "ukraine-introduced"
+        }
+      }
+    },
+    {
+      "records": [
+        "ukraine-house-passed"
+      ],
+      "label": "House passed the Ukraine Support Act, 226–195",
+      "ukraineHistory": true,
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "House-passed Ukraine text",
+          "node": "house-pass-version",
+          "record": "ukraine-house-passed"
+        }
+      }
+    },
+    {
+      "records": [
+        "ukraine-senate-received"
+      ],
+      "label": "Senate received the House-passed Ukraine bill",
+      "ukraineHistory": true,
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "House-passed Ukraine text",
+          "node": "senate-floor-access",
+          "record": "ukraine-senate-received",
+          "textRecord": "ukraine-house-passed",
+          "via": [
+            "5H.1"
+          ]
+        }
+      }
+    },
+    {
+      "records": [
+        "ukraine-senate-first-reading"
+      ],
+      "label": "Senate read the Ukraine bill for the first time",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-senate-calendar"
+      ],
+      "label": "Senate put the Ukraine bill on its calendar",
+      "ukraineHistory": true,
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "Senate calendar print",
+          "node": "senate-floor-access",
+          "record": "ukraine-senate-calendar"
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-procedure"
+      ],
+      "label": "Thune filed to limit debate on taking up H.R. 2913",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "ukraine-bill-introduced"
+      ],
+      "label": "H.R. 2913 introduced in the House",
+      "ukraineHistory": true,
+      "displayBefore": "ukraine-introduced",
+      "chipStatus": {
+        "ukraine": {
+          "label": "H.R. 2913",
+          "version": "As introduced",
+          "node": "draft",
+          "record": "ukraine-bill-introduced"
+        }
+      }
+    },
+    {
+      "records": [
+        "ukraine-rule-proposed"
+      ],
+      "label": "H.Res. 518 proposed",
+      "ukraineHistory": true,
+      "displayBefore": "ukraine-rule-introduced"
+    },
+    {
+      "records": [
+        "house-ndaa-introduced"
+      ],
+      "label": "H.R. 8800 introduced in the House",
+      "auditNew": true,
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "version": "As introduced",
+          "node": "draft",
+          "record": "house-ndaa-introduced"
+        }
+      }
+    },
+    {
+      "records": [
+        "house-ndaa-referral"
+      ],
+      "label": "H.R. 8800 referred to House Armed Services",
+      "auditNew": true,
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "version": "As introduced",
+          "node": "house-committee",
+          "record": "house-ndaa-referral",
+          "via": [
+            "1.1"
+          ]
+        }
+      }
+    },
+    {
+      "records": [
+        "intel-bill-original"
+      ],
+      "label": "S. 4615 first published as an original Senate bill",
+      "auditNew": true,
+      "displayBefore": "intel-bill",
+      "chipStatus": {
+        "intel": {
+          "label": "S. 4615",
+          "version": "Original committee bill",
+          "node": "draft",
+          "record": "intel-bill-original"
+        }
+      },
+      "pieceMoves": {
+        "sec622": {
+          "node": "draft",
+          "status": "In the original Senate bill",
+          "record": "intel-bill-original"
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-bill-original"
+      ],
+      "label": "S. 4784 first published as an original Senate bill",
+      "auditNew": true,
+      "displayBefore": "senate-bill",
+      "chipStatus": {
+        "senate": {
+          "label": "S. 4784",
+          "version": "Original committee bill",
+          "node": "draft",
+          "record": "senate-bill-original"
+        }
+      },
+      "pieceMoves": {
+        "sec1217": {
+          "node": "draft",
+          "status": "In the original Senate bill",
+          "record": "senate-bill-original"
+        }
+      }
+    },
+    {
+      "records": [
+        "house-ndaa-rule-first"
+      ],
+      "label": "Rules Committee reports H.Res. 1398 for H.R. 8800",
+      "auditNew": true,
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "version": "Committee-reported text",
+          "node": "house-floor-access",
+          "record": "house-ndaa-rule-first",
+          "textRecord": "house-draft",
+          "via": [
+            "2A.1"
+          ]
+        }
+      },
+      "pieceMoves": {
+        "sec219": {
+          "node": "house-floor-access",
+          "status": "Committee-reported §219, awaiting a House floor rule",
+          "record": "house-ndaa-rule-first",
+          "via": [
+            "2A.1"
+          ]
+        }
+      }
+    },
+    {
+      "records": [
+        "house-ndaa-rule-rejected"
+      ],
+      "label": "House rejects H.Res. 1398, 198–224",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "house-ndaa-rule-second"
+      ],
+      "label": "Rules Committee reports H.Res. 1438 for H.R. 8800",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "house-ndaa-rule-adopted"
+      ],
+      "label": "House adopts H.Res. 1438, 214–211",
+      "auditNew": true,
+      "chipStatus": {
+        "house": {
+          "label": "H.R. 8800",
+          "version": "Committee-reported text",
+          "node": "house",
+          "record": "house-ndaa-rule-adopted",
+          "textRecord": "house-draft",
+          "via": [
+            "3H.1"
+          ]
+        }
+      },
+      "pieceMoves": {
+        "sec219": {
+          "node": "house",
+          "status": "Committee-reported §219; rule adopted, provision not yet amended",
+          "record": "house-ndaa-rule-adopted",
+          "via": [
+            "3H.1"
+          ]
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-ndaa-cloture-filed"
+      ],
+      "label": "Thune files to limit debate on taking up S. 4784",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "senate-ndaa-cloture-failed"
+      ],
+      "label": "Senate rejects cloture on taking up S. 4784, 50–46",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "senate-2913-cloture"
+      ],
+      "label": "Procedural vote postponed on H.R. 2913",
+      "ukraineHistory": true
     }
   ],
   "process": {
-    "width": 5650,
-    "height": 1310,
+    "width": 6560,
+    "height": 1445,
     "nodes": [
       {
         "id": "unattached-draft",
         "code": "0U",
         "displayNumber": false,
-        "left": 95,
-        "top": 385,
+        "left": 550,
+        "top": 770,
         "event": "iran-funding-draft",
         "title": "No act or bill attached",
         "body": "Published proposals with no identified act or bill.",
@@ -8723,7 +12226,7 @@
       {
         "id": "outside-house",
         "code": "0H",
-        "left": 550,
+        "left": 1460,
         "top": 27,
         "event": "next-house",
         "title": "Outside input to the House",
@@ -8733,7 +12236,7 @@
       {
         "id": "outside-senate",
         "code": "0S",
-        "left": 550,
+        "left": 1460,
         "top": 1120,
         "event": "next-senate",
         "title": "Outside input to the Senate",
@@ -8743,7 +12246,7 @@
       {
         "id": "outside",
         "code": "0J",
-        "left": 2160,
+        "left": 3070,
         "top": 300,
         "event": "next-text",
         "title": "Outside input to negotiators",
@@ -8783,9 +12286,84 @@
         ]
       },
       {
-        "id": "house",
-        "code": "2H",
+        "id": "house-committee",
+        "code": "2A",
         "left": 550,
+        "top": 300,
+        "event": "house-draft",
+        "title": "House committee review",
+        "body": "A bill can go to one or more committees for review.",
+        "tone": "decision",
+        "related": [
+          "draft",
+          "house-discharge",
+          "house-floor-access",
+          "house-stop"
+        ],
+        "context": "The House can refer a bill to one or more committees, sometimes assigning each committee only the parts it oversees. Committees can hold hearings, debate changes, and vote on whether to send the bill forward. A referral is not an approval, and a committee’s approval doesn’t guarantee a floor vote.",
+        "sources": [
+          [
+            "House explainer: Committee review",
+            "https://www.house.gov/the-house-explained/the-legislative-process/in-committee"
+          ]
+        ]
+      },
+      {
+        "id": "house-discharge",
+        "code": "2B",
+        "left": 550,
+        "top": 110,
+        "event": "ukraine-petition",
+        "title": "Discharge petition",
+        "body": "A bypass. Members can collect signatures and vote to take a stalled measure out of committee.",
+        "tone": "decision",
+        "related": [
+          "draft",
+          "house-committee",
+          "house-floor-access"
+        ],
+        "context": "For the Ukraine Support Act, the petition targeted the debate-rule resolution, not the bill itself. The House voted to take that rule out of committee before separately voting to adopt it.",
+        "sources": [
+          [
+            "House Clerk: Discharge Petition No. 8",
+            "https://clerk.house.gov/DischargePetition/2025071708"
+          ],
+          [
+            "House Clerk: discharge vote",
+            "https://clerk.house.gov/Votes/2026200"
+          ]
+        ]
+      },
+      {
+        "id": "house-floor-access",
+        "code": "3H",
+        "left": 1005,
+        "top": 230,
+        "event": "ukraine-rule-introduced",
+        "title": "Set up House floor debate",
+        "body": "The House may vote on a rule that lets it take up the bill and sets the terms of debate.",
+        "tone": "decision",
+        "related": [
+          "house-committee",
+          "house-discharge",
+          "house"
+        ],
+        "context": "A vote to adopt debate rules clears the way for the House to take up a bill. This is not a vote to pass it. Not every bill needs a separate rule, and the House does not use Senate cloture to take up a bill.",
+        "sources": [
+          [
+            "House explainer: How bills reach the floor",
+            "https://www.house.gov/the-house-explained/the-legislative-process/house-floor"
+          ],
+          [
+            "House rules: Discharge petitions",
+            "https://clerk.house.gov/legislative/house-rules.pdf#page=32"
+          ]
+        ]
+      },
+      {
+        "id": "house",
+        "code": "4H",
+        "left": 1460,
         "top": 230,
         "event": "next-house",
         "title": "House of Representatives",
@@ -8803,9 +12381,54 @@
         ]
       },
       {
-        "id": "senate",
+        "id": "senate-committee",
         "code": "2S",
         "left": 550,
+        "top": 950,
+        "event": "senate-bill",
+        "title": "Senate committee review",
+        "body": "A Senate committee can review a bill and send it to the full Senate.",
+        "tone": "decision",
+        "related": [
+          "draft",
+          "senate-floor-access",
+          "senate"
+        ],
+        "context": "A referral sends a bill to committee. Reporting it sends the bill out of committee for possible floor action; it does not start debate or pass the bill. A committee can also report an original bill, and some bills go straight to the Senate calendar without a referral.",
+        "sources": [
+          [
+            "Senate rules on readings, referrals and committee reports",
+            "https://www.rules.senate.gov/rules-of-the-senate"
+          ]
+        ]
+      },
+      {
+        "id": "senate-floor-access",
+        "code": "3S",
+        "left": 1005,
+        "top": 950,
+        "event": "senate-ndaa-cloture-filed",
+        "title": "Set up Senate floor debate",
+        "body": "The Senate can read and calendar a bill before deciding whether to take it up.",
+        "tone": "decision",
+        "related": [
+          "draft",
+          "senate",
+          "senate-filibuster",
+          "senate-edits"
+        ],
+        "context": "A Senate bill can arrive here from introduction or committee; a House-passed bill arrives here through floor setup after the Senate receives it. Reading or calendaring the bill does not mean the Senate has taken it up. Proposals and amendments can be filed while floor access is pending. A vote to limit debate on taking up a bill is not a vote to take it up or to pass it.",
+        "sources": [
+          [
+            "Senate glossary: motion to proceed and cloture",
+            "https://www.senate.gov/glossary/"
+          ]
+        ]
+      },
+      {
+        "id": "senate",
+        "code": "4S",
+        "left": 1460,
         "top": 950,
         "event": "next-senate",
         "title": "Senate",
@@ -8824,8 +12447,8 @@
       },
       {
         "id": "house-pass-version",
-        "code": "3H",
-        "left": 1030,
+        "code": "5H",
+        "left": 1940,
         "top": 230,
         "event": "house-passed",
         "title": "House passes a version",
@@ -8846,8 +12469,8 @@
       },
       {
         "id": "senate-pass-version",
-        "code": "3S",
-        "left": 1030,
+        "code": "5S",
+        "left": 1940,
         "top": 950,
         "event": "next-senate",
         "title": "Senate passes a version",
@@ -8868,8 +12491,8 @@
       },
       {
         "id": "house-edits",
-        "code": "4H",
-        "left": 1660,
+        "code": "6H",
+        "left": 2570,
         "top": 230,
         "event": "next-both",
         "title": "House reviews Senate wording",
@@ -8891,8 +12514,8 @@
       },
       {
         "id": "senate-edits",
-        "code": "4S",
-        "left": 1660,
+        "code": "6S",
+        "left": 2570,
         "top": 950,
         "event": "next-both",
         "title": "Senate reviews House wording",
@@ -8914,8 +12537,8 @@
       },
       {
         "id": "revise",
-        "code": 5,
-        "left": 2160,
+        "code": 7,
+        "left": 3070,
         "top": 590,
         "event": "next-both",
         "title": "Negotiate a compromise",
@@ -8937,8 +12560,8 @@
       },
       {
         "id": "agreed-text",
-        "code": 6,
-        "left": 2670,
+        "code": 8,
+        "left": 3580,
         "top": 386,
         "event": "next-text",
         "title": "Published compromise",
@@ -8960,8 +12583,8 @@
       },
       {
         "id": "match",
-        "code": 7,
-        "left": 3230,
+        "code": 9,
+        "left": 4140,
         "top": 590,
         "event": "next-both",
         "title": "Both chambers approve identical wording",
@@ -8983,8 +12606,8 @@
       },
       {
         "id": "enrolled",
-        "code": "7E",
-        "left": 3640,
+        "code": "9E",
+        "left": 4550,
         "top": 590,
         "event": "next-president",
         "title": "Congress prints the final bill",
@@ -9007,8 +12630,8 @@
       },
       {
         "id": "president",
-        "code": 8,
-        "left": 4000,
+        "code": 10,
+        "left": 4910,
         "top": 590,
         "event": "next-president",
         "title": "President of the United States",
@@ -9023,8 +12646,8 @@
       },
       {
         "id": "signed",
-        "code": 9,
-        "left": 4560,
+        "code": 11,
+        "left": 5470,
         "top": 415,
         "event": "next-president",
         "title": "Becomes law",
@@ -9033,8 +12656,8 @@
       },
       {
         "id": "no-action",
-        "code": 10,
-        "left": 4560,
+        "code": 12,
+        "left": 5470,
         "top": 835,
         "event": "next-president",
         "title": "No signature or veto",
@@ -9043,8 +12666,8 @@
       },
       {
         "id": "veto-first",
-        "code": 11,
-        "left": 4560,
+        "code": 13,
+        "left": 5470,
         "top": 590,
         "event": "next-president",
         "title": "Originating chamber",
@@ -9060,8 +12683,8 @@
       },
       {
         "id": "veto-second",
-        "code": 12,
-        "left": 4940,
+        "code": 14,
+        "left": 5850,
         "top": 590,
         "event": "next-president",
         "title": "Other chamber",
@@ -9070,8 +12693,8 @@
       },
       {
         "id": "override",
-        "code": 13,
-        "left": 5320,
+        "code": 15,
+        "left": 6230,
         "top": 520,
         "event": "next-president",
         "title": "Becomes law",
@@ -9080,8 +12703,8 @@
       },
       {
         "id": "veto-holds",
-        "code": 14,
-        "left": 5320,
+        "code": 16,
+        "left": 6230,
         "top": 750,
         "event": "next-president",
         "title": "Veto stands",
@@ -9090,8 +12713,8 @@
       },
       {
         "id": "house-stop",
-        "code": "15H",
-        "left": 1030,
+        "code": "17H",
+        "left": 1940,
         "top": 55,
         "event": "next-both",
         "title": "This version stalls in the House",
@@ -9115,8 +12738,8 @@
       },
       {
         "id": "senate-stop",
-        "code": "15S",
-        "left": 1030,
+        "code": "17S",
+        "left": 1940,
         "top": 1120,
         "event": "next-both",
         "title": "This version stalls in the Senate",
@@ -9128,8 +12751,8 @@
       },
       {
         "id": "senate-filibuster",
-        "code": "15F",
-        "left": 1660,
+        "code": "17F",
+        "left": 2570,
         "top": 1120,
         "event": "next-senate",
         "title": "Senate filibuster can block a vote",
@@ -9158,9 +12781,9 @@
         "code": "0H.1",
         "from_": "outside-house",
         "to": "house",
-        "path": "M675 127 V223",
+        "path": "M1585 127 V223",
         "label": "Can urge edits or a vote",
-        "left": 695,
+        "left": 1605,
         "top": 166,
         "tone": "influence"
       },
@@ -9168,9 +12791,9 @@
         "code": "0S.1",
         "from_": "outside-senate",
         "to": "senate",
-        "path": "M675 1120 V1057",
+        "path": "M1585 1120 V1057",
         "label": "Can urge edits or a vote",
-        "left": 695,
+        "left": 1605,
         "top": 1080,
         "tone": "influence"
       },
@@ -9178,303 +12801,393 @@
         "code": "0J.1",
         "from_": "outside",
         "to": "revise",
-        "path": "M2287 400 V583",
+        "path": "M3197 400 V583",
         "label": "Can urge negotiators to change text",
-        "left": 2300,
+        "left": 3210,
         "top": 441,
         "tone": "influence"
       },
       {
         "code": "1.1",
         "from_": "draft",
-        "to": "house",
-        "path": "M350 640 H435 V280 H543",
-        "label": "House considers text",
-        "left": 367,
-        "top": 251,
+        "to": "house-committee",
+        "path": "M350 632 H435 V350 H543",
+        "label": "Referred to committee(s)",
+        "left": 385,
+        "top": 324,
         "tone": "forward"
       },
       {
         "code": "1.2",
         "from_": "draft",
-        "to": "senate",
-        "path": "M350 640 H435 V1000 H543",
-        "label": "Senate considers text",
-        "left": 367,
-        "top": 1014,
+        "to": "senate-floor-access",
+        "path": "M350 660 H935 V965 H998",
+        "label": "Direct to Senate calendar",
+        "left": 769,
+        "top": 922,
         "tone": "forward"
       },
       {
-        "code": "2H.1",
+        "code": "1.3",
+        "from_": "draft",
+        "to": "house-discharge",
+        "path": "M350 610 H386 V160 H543",
+        "label": "Petition filed",
+        "left": 395,
+        "top": 132,
+        "tone": "forward"
+      },
+      {
+        "code": "1.4",
+        "from_": "draft",
+        "to": "senate-committee",
+        "path": "M350 684 H447 V1000 H543",
+        "label": "Senate committee referral",
+        "left": 376,
+        "top": 1011,
+        "tone": "forward"
+      },
+      {
+        "code": "2A.1",
+        "from_": "house-committee",
+        "to": "house-floor-access",
+        "path": "M805 350 H922 V309 H998",
+        "label": "Committee sends it forward",
+        "left": 815,
+        "top": 362,
+        "tone": "forward"
+      },
+      {
+        "code": "2S.1",
+        "from_": "senate-committee",
+        "to": "senate-floor-access",
+        "path": "M805 1000 H998",
+        "label": "Committee sends it forward",
+        "left": 817,
+        "top": 972,
+        "tone": "forward"
+      },
+      {
+        "code": "2B.1",
+        "from_": "house-discharge",
+        "to": "house-floor-access",
+        "path": "M805 160 H920 V255 H998",
+        "label": "House votes to take it out of committee",
+        "left": 812,
+        "top": 132,
+        "tone": "forward"
+      },
+      {
+        "code": "3H.1",
+        "from_": "house-floor-access",
+        "to": "house",
+        "path": "M1260 280 H1453",
+        "label": "House takes up bill",
+        "left": 1280,
+        "top": 253,
+        "tone": "forward"
+      },
+      {
+        "code": "3S.1",
+        "from_": "senate-floor-access",
+        "to": "senate",
+        "path": "M1260 1000 H1453",
+        "label": "Senate takes up bill",
+        "left": 1280,
+        "top": 972,
+        "tone": "forward"
+      },
+      {
+        "code": "3S.2",
+        "from_": "senate-floor-access",
+        "to": "senate-filibuster",
+        "path": "M1228 1050 V1265 H2710 V1227",
+        "label": "Debate limit fails",
+        "left": 2185,
+        "top": 1239,
+        "tone": "stall"
+      },
+      {
+        "code": "4H.1",
         "from_": "house",
         "to": "house-pass-version",
-        "path": "M805 280 H1023",
+        "path": "M1715 280 H1933",
         "label": "House passes this version",
-        "left": 836,
+        "left": 1746,
         "top": 254,
         "tone": "forward"
       },
       {
-        "code": "2H.2",
+        "code": "4H.2",
         "from_": "house",
         "to": "house-stop",
-        "path": "M805 248 H915 V105 H1023",
+        "path": "M1715 248 H1825 V105 H1933",
         "label": "No House passage",
-        "left": 835,
+        "left": 1745,
         "top": 113,
         "tone": "stall"
       },
       {
-        "code": "2S.1",
+        "code": "4S.1",
         "from_": "senate",
         "to": "senate-pass-version",
-        "path": "M805 1000 H1023",
+        "path": "M1715 1000 H1933",
         "label": "Senate passes this version",
-        "left": 842,
+        "left": 1752,
         "top": 969,
         "tone": "forward"
       },
       {
-        "code": "2S.2",
+        "code": "4S.2",
         "from_": "senate",
         "to": "senate-stop",
-        "path": "M805 1031 H915 V1170 H1023",
+        "path": "M1715 1031 H1825 V1170 H1933",
         "label": "No Senate passage",
-        "left": 835,
+        "left": 1745,
         "top": 1153,
         "tone": "stall"
       },
       {
-        "code": "2S.3",
+        "code": "4S.3",
         "from_": "senate",
         "to": "revise",
-        "path": "M805 965 H860 V675 H2153",
+        "path": "M1715 965 H1770 V675 H3063",
         "label": "Senators’ letter: ask for edits",
-        "left": 1090,
+        "left": 2000,
         "top": 642,
         "tone": "influence"
       },
       {
-        "code": "2H.3",
+        "code": "4H.3",
         "from_": "house",
         "to": "senate",
-        "path": "M677 337 V943",
+        "path": "M1587 337 V943",
         "label": "Compare drafts and negotiate changes",
-        "left": 694,
+        "left": 1604,
         "top": 626,
         "tone": "coordination",
         "bidirectional": true
       },
       {
-        "code": "3H.1",
+        "code": "5H.1",
         "from_": "house-pass-version",
-        "to": "senate-edits",
-        "path": "M1285 308 L1653 970",
-        "label": "House sends its passed text",
-        "left": 1315,
-        "top": 415,
+        "to": "senate-floor-access",
+        "path": "M2000 330 V760 H1140 V943",
+        "label": "House sends its passed text to the Senate",
+        "left": 1780,
+        "top": 774,
         "tone": "forward"
       },
       {
-        "code": "3S.1",
+        "code": "5H.2",
+        "from_": "house-pass-version",
+        "to": "senate-committee",
+        "path": "M2000 330 V760 H1140 V893 H675 V943",
+        "label": "Senate receives and refers it",
+        "left": 820,
+        "top": 865,
+        "tone": "forward"
+      },
+      {
+        "code": "5S.1",
         "from_": "senate-pass-version",
         "to": "house-edits",
-        "path": "M1285 975 L1653 310",
+        "path": "M2195 975 L2563 310",
         "label": "Senate sends its passed text",
-        "left": 1307,
+        "left": 2217,
         "top": 818,
         "tone": "forward",
         "bridge": true
       },
       {
-        "code": "4H.1",
+        "code": "6H.1",
         "from_": "house-edits",
         "to": "senate-edits",
-        "path": "M1725 330 V943",
+        "path": "M2635 330 V943",
         "label": "House returns edits",
-        "left": 1585,
+        "left": 2495,
         "top": 505,
         "tone": "forward"
       },
       {
-        "code": "4H.2",
+        "code": "6H.2",
         "from_": "house-edits",
         "to": "revise",
-        "path": "M1922 308 H2112 V613 H2153",
+        "path": "M2832 308 H3022 V613 H3063",
         "label": "Can negotiate a compromise",
-        "left": 1970,
+        "left": 2880,
         "top": 389,
         "tone": "coordination",
         "bidirectional": true
       },
       {
-        "code": "4H.3",
+        "code": "6H.3",
         "from_": "house-edits",
         "to": "match",
-        "path": "M1915 250 H3315 V583",
+        "path": "M2825 250 H4225 V583",
         "label": "House approves the matching text",
-        "left": 2545,
+        "left": 3455,
         "top": 220,
         "tone": "forward"
       },
       {
-        "code": "4S.1",
+        "code": "6S.1",
         "from_": "senate-edits",
         "to": "house-edits",
-        "path": "M1849 950 V337",
+        "path": "M2759 950 V337",
         "label": "Senate returns edits",
-        "left": 1860,
+        "left": 2770,
         "top": 730,
         "tone": "forward"
       },
       {
-        "code": "4S.2",
+        "code": "6S.2",
         "from_": "senate-edits",
         "to": "revise",
-        "path": "M1922 1000 H2112 V661 H2153",
+        "path": "M2832 1000 H3022 V661 H3063",
         "label": "Can negotiate a compromise",
-        "left": 1970,
+        "left": 2880,
         "top": 889,
         "tone": "coordination",
         "bidirectional": true
       },
       {
-        "code": "4S.3",
+        "code": "6S.3",
         "from_": "senate-edits",
         "to": "match",
-        "path": "M1915 1040 H3405 V697",
+        "path": "M2825 1040 H4315 V697",
         "label": "Senate approves the matching text",
-        "left": 2545,
+        "left": 3455,
         "top": 1058,
         "tone": "forward"
       },
       {
-        "code": "4S.4",
+        "code": "6S.4",
         "from_": "senate-edits",
         "to": "senate-filibuster",
-        "path": "M1820 1050 V1113",
+        "path": "M2730 1050 V1113",
         "label": "Debate can block a vote",
-        "left": 1835,
+        "left": 2745,
         "top": 1077,
         "tone": "stall"
       },
       {
-        "code": "5.1",
+        "code": "7.1",
         "from_": "revise",
         "to": "agreed-text",
-        "path": "M2415 622 H2535 V440 H2663",
+        "path": "M3325 622 H3445 V440 H3573",
         "label": "May release proposed wording",
-        "left": 2547,
+        "left": 3457,
         "top": 529,
         "tone": "coordination"
       },
       {
-        "code": "7.1",
+        "code": "9.1",
         "from_": "match",
         "to": "enrolled",
-        "path": "M3485 640 H3633",
+        "path": "M4395 640 H4543",
         "label": "Prepares official copy",
-        "left": 3493,
+        "left": 4403,
         "top": 602,
         "tone": "forward"
       },
       {
-        "code": "7E.1",
+        "code": "9E.1",
         "from_": "enrolled",
         "to": "president",
-        "path": "M3895 640 H3993",
+        "path": "M4805 640 H4903",
         "label": "Sends final bill",
-        "left": 3902,
+        "left": 4812,
         "top": 603,
         "tone": "forward"
       },
       {
-        "code": "8.1",
+        "code": "10.1",
         "from_": "president",
         "to": "signed",
-        "path": "M4255 620 H4340 V465 H4553",
+        "path": "M5165 620 H5250 V465 H5463",
         "label": "Signs",
-        "left": 4410,
+        "left": 5320,
         "top": 438,
         "tone": "forward"
       },
       {
-        "code": "8.2",
+        "code": "10.2",
         "from_": "president",
         "to": "veto-first",
-        "path": "M4255 640 H4553",
+        "path": "M5165 640 H5463",
         "label": "Vetoes and returns bill",
-        "left": 4382,
+        "left": 5292,
         "top": 610,
         "tone": "forward"
       },
       {
-        "code": "8.3",
+        "code": "10.3",
         "from_": "president",
         "to": "no-action",
-        "path": "M4255 665 H4340 V885 H4553",
+        "path": "M5165 665 H5250 V885 H5463",
         "label": "Takes no action",
-        "left": 4400,
+        "left": 5310,
         "top": 852,
         "tone": "forward"
       },
       {
-        "code": "11.1",
+        "code": "13.1",
         "from_": "veto-first",
         "to": "veto-second",
-        "path": "M4815 628 H4933",
+        "path": "M5725 628 H5843",
         "label": "Overrides veto",
-        "left": 4820,
+        "left": 5730,
         "top": 601,
         "tone": "forward"
       },
       {
-        "code": "11.2",
+        "code": "13.2",
         "from_": "veto-first",
         "to": "veto-holds",
-        "path": "M4815 657 H4865 V800 H5313",
+        "path": "M5725 657 H5775 V800 H6223",
         "label": "Veto not overridden",
-        "left": 4900,
+        "left": 5810,
         "top": 768,
         "tone": "stall"
       },
       {
-        "code": "12.1",
+        "code": "14.1",
         "from_": "veto-second",
         "to": "override",
-        "path": "M5195 628 H5255 V570 H5313",
+        "path": "M6105 628 H6165 V570 H6223",
         "label": "Overrides veto",
-        "left": 5208,
+        "left": 6118,
         "top": 543,
         "tone": "forward"
       },
       {
-        "code": "12.2",
+        "code": "14.2",
         "from_": "veto-second",
         "to": "veto-holds",
-        "path": "M5195 655 H5255 V792",
+        "path": "M6105 655 H6165 V792",
         "label": "Veto not overridden",
-        "left": 5180,
+        "left": 6090,
         "top": 716,
         "tone": "stall"
       },
       {
-        "code": "14.1",
+        "code": "16.1",
         "from_": "veto-holds",
         "to": "draft",
-        "path": "M5447 850 V1275 H223 V697",
+        "path": "M6357 850 V1375 H223 V697",
         "label": "Optional: introduce a new bill and start over",
-        "left": 1190,
-        "top": 1242,
+        "left": 2100,
+        "top": 1344,
         "tone": "loop"
       },
       {
-        "code": "15S.1",
+        "code": "17S.1",
         "from_": "senate-stop",
         "to": "senate-filibuster",
-        "path": "M1285 1170 H1653",
+        "path": "M2195 1170 H2563",
         "label": "One possible cause",
-        "left": 1375,
+        "left": 2285,
         "top": 1140,
         "tone": "stall"
       }
@@ -9483,12 +13196,7 @@
     "position": "In this snapshot, the House passed an earlier version. Neither chamber has a recorded vote on final wording. A public compromise draft would be a separate milestone, not a vote.",
     "junctions": [
       {
-        "x": 435,
-        "y": 640,
-        "color": "#537766"
-      },
-      {
-        "x": 5255,
+        "x": 6165,
         "y": 800,
         "color": "#875653"
       }
@@ -9509,6 +13217,11 @@
       "act": "IAA",
       "label": "S. 4615",
       "caption": "Separate Senate intelligence bill"
+    },
+    "ukraine": {
+      "act": "Ukraine",
+      "label": "H.R. 2913",
+      "caption": "Ukraine Support Act · original bill history"
     }
   },
   "packageForecast": {
@@ -9545,18 +13258,20 @@
       "carryWithPiece": true,
       "pieces": [
         "sec219"
-      ]
+      ],
+      "showIcon": false
     },
     "house-passed": {
       "icon": "vote",
-      "edge": "2H.1",
+      "edge": "4H.1",
+      "eventDayOnly": true,
       "pieces": [
         "sec219"
       ]
     },
     "senate-received-house": {
       "icon": "handoff",
-      "edge": "3H.1",
+      "edge": "5H.1",
       "showIcon": false,
       "pieces": [
         "sec219"
@@ -9564,22 +13279,54 @@
     },
     "removal-letter": {
       "icon": "letter",
-      "edge": "2S.3",
+      "edge": "4S.3",
       "actorLabel": "Letter from 12 senators, not a Senate vote",
       "pieces": [
         "sec219",
         "sec1217",
         "sec618"
       ]
+    },
+    "luna-submitted-1393": {
+      "icon": "amendment",
+      "carryWithPiece": true,
+      "pieces": [
+        "sec219"
+      ],
+      "carryOnlyAtBillNode": "house-committee"
+    },
+    "luna-floor-319": {
+      "icon": "amendment",
+      "carryWithPiece": true,
+      "pieces": [
+        "sec219"
+      ],
+      "carryOnlyAtBillNode": "house"
+    },
+    "luna-submitted-1394": {
+      "icon": "amendment",
+      "carryWithPiece": true,
+      "pieces": [
+        "sec219"
+      ],
+      "carryOnlyAtBillNode": "house-committee"
+    },
+    "luna-floor-320": {
+      "icon": "amendment",
+      "carryWithPiece": true,
+      "pieces": [
+        "sec219"
+      ],
+      "carryOnlyAtBillNode": "house"
     }
   },
   "letterRequests": {
     "removal-letter": {
       "source": "https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=2",
       "requests": {
-        "sec219": "Leave the House-passed defense technology provision out of the final FY2027 defense bill.",
-        "sec1217": "Leave the Senate Armed Services Committee’s defense technology provision out of the final FY2027 defense bill.",
-        "sec618": "Leave the intelligence-sharing language the letter calls §618 out of the final FY2027 defense bill."
+        "sec219": "Leave §219 out of the final FY2027 defense bill ([[ndaa|NDAA]]). The House-passed section would put a Pentagon official in charge of expanding joint military research and testing with Israel and identifying Israeli or jointly developed technology the U.S. military could use.",
+        "sec1217": "Leave §1217 out of the final FY2027 defense bill ([[ndaa|NDAA]]). The Senate committee’s section would require the Pentagon to set up a joint military technology program with Israel. It would look for technology to use in U.S. military systems, lay the groundwork for making it together in the United States, and promote joint training.",
+        "sec618": "Leave the proposed expansion of U.S. intelligence sharing with Israel, which the letter calls §618, out of the final FY2027 defense bill ([[ndaa|NDAA]])."
       },
       "crossReferences": {
         "sec618": [
@@ -9588,11 +13335,73 @@
             "note": "The published S. 4615 has related language at §622. The letter does not name that section or ask to transfer the provision into that bill."
           }
         ]
+      },
+      "sourceCandidates": [
+        {
+          "term": "sec618-amdt6574",
+          "bill": "S. 4784",
+          "amendment": "S.Amdt. 6574",
+          "record": "senate-6574"
+        },
+        {
+          "term": "sec618-amdt6691",
+          "bill": "S. 4784",
+          "amendment": "S.Amdt. 6691",
+          "record": "senate-6691"
+        }
+      ],
+      "boardQueries": {
+        "sec219": {
+          "status": "confirmed",
+          "targets": [
+            {
+              "billKey": "house",
+              "record": "house-passed",
+              "piece": "sec219"
+            }
+          ]
+        },
+        "sec1217": {
+          "status": "confirmed",
+          "targets": [
+            {
+              "billKey": "senate",
+              "record": "senate-bill",
+              "piece": "sec1217"
+            }
+          ]
+        },
+        "sec618": {
+          "status": "ambiguous",
+          "targets": [
+            {
+              "billKey": "senate",
+              "record": "senate-6574",
+              "piece": "sec618-amdt6574"
+            },
+            {
+              "billKey": "senate",
+              "record": "senate-6691",
+              "piece": "sec618-amdt6691"
+            }
+          ],
+          "wordingComparison": {
+            "scope": "Full §618 text, not the rest of either amendment",
+            "result": "identical",
+            "normalization": "Ignored whitespace and Congressional Record page markers",
+            "sourceUrls": [
+              "https://www.govinfo.gov/content/pkg/CREC-2026-07-13/html/CREC-2026-07-13-pt1-PgS3754-2.htm",
+              "https://www.govinfo.gov/content/pkg/CREC-2026-07-14/html/CREC-2026-07-14-pt1-PgS3947.htm"
+            ],
+            "sha256": "fd9058ea330904451c77966593b08925ae36943e31b62872e78b9d2f622f6902"
+          }
+        }
       }
     }
   },
   "replayPieces": {
     "sec219": {
+      "watchReason": "Watch whether the House proposal for U.S.–Israel military technology cooperation and possible integration into U.S. systems survives in final text.",
       "hierarchy": [
         [
           "H.R. 8800",
@@ -9627,7 +13436,8 @@
           "Annual reporting",
           "The June 15 committee-reported version had a 2030 cutoff."
         ]
-      ]
+      ],
+      "billWatchPriority": 1
     },
     "sec1217": {
       "hierarchy": [
@@ -9665,7 +13475,8 @@
           "Calls for an interim update, annual reports, and periodic public updates when practicable."
         ]
       ],
-      "watchReason": "Watch whether the requirement to expand U.S.–Israel military technology cooperation makes it into the final defense bill."
+      "watchReason": "Watch whether the requirement to expand U.S.–Israel military technology cooperation makes it into the final defense bill.",
+      "billWatchPriority": 1
     },
     "sec618": {
       "hierarchy": [
@@ -9721,7 +13532,8 @@
           "Requires a written explanation if the U.S. materially limits sharing."
         ]
       ],
-      "watchReason": "Watch whether language expanding U.S.–Israel intelligence sharing and making it harder to cut back advances in this bill or appears in another."
+      "watchReason": "Watch whether language expanding U.S.–Israel intelligence sharing and making it harder to cut back advances in this bill or appears in another.",
+      "billWatchPriority": 1
     },
     "sec618-amdt6574": {
       "hierarchy": [
@@ -9753,7 +13565,41 @@
       ],
       "sourceLabel": "Read §618 in S.Amdt. 6574 ↗",
       "why": "This is a public copy of §618 that readers can check. It shows how intelligence-sharing language could be added to the Senate defense bill, not that the Senate added it.",
-      "watchReason": "Watch whether §618’s proposed expansion of U.S.–Israel intelligence sharing and limits on cutting it back appear in later text."
+      "watchReason": "Watch whether §618’s proposed expansion of U.S.–Israel intelligence sharing and limits on cutting it back appear in later text.",
+      "filedAmendment": true
+    },
+    "sec618-amdt6691": {
+      "hierarchy": [
+        [
+          "S. 4784",
+          "Senate defense bill"
+        ],
+        [
+          "S.Amdt. 6691",
+          "Submitted amendment to S. 4784"
+        ],
+        [
+          "Title VI",
+          "General intelligence community matters"
+        ]
+      ],
+      "billColor": "senate",
+      "label": "§618",
+      "title": "U.S.–Israel intelligence sharing in S.Amdt. 6691",
+      "parts": [
+        [
+          "Sharing",
+          "Would require expanded intelligence sharing with Israel."
+        ],
+        [
+          "Limits",
+          "A president cutting back would have to identify and document a national security concern."
+        ]
+      ],
+      "sourceLabel": "Read §618 in S.Amdt. 6691 ↗",
+      "why": "This is a public copy of §618 that readers can check. It shows how intelligence-sharing language could be added to the Senate defense bill, not that the Senate added it.",
+      "watchReason": "Watch whether §618’s proposed expansion of U.S.–Israel intelligence sharing and limits on cutting it back appear in later text.",
+      "filedAmendment": true
     }
   },
   "groupRosters": {

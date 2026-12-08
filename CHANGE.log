@@ -2,6 +2,143 @@
 
 ## Unreleased
 
+- Add the 2S Senate committee node. Replay documented referrals and reporting, without changing direct Senate receipt or implying that reporting is passage.
+
+- Add click-and-drag panning to the desktop timeline without changing the selected day.
+
+- Keep the June 24 S. 4784 cloture filing visible on its trail when replaying the July 14 vote.
+
+- Keep Jump to selector colors consistent for every Act on desktop and mobile.
+
+- Move H.R. 2913 and H.R. 8800 all the way to 3S on Senate receipt and show first reading separately when verified. Give the Act button a white background and larger square swatches.
+
+- Keep first reading, calendar placement, and cloture filing on the same bill trail at 3S.
+
+- Group Bill filters in Act order and match the Act picker’s close behavior.
+
+- Shorten the Jump to Act labels and keep the Senate setup text within the card.
+
+- Put the Act code immediately after the date in both Jump to menus.
+
+- Keep forecast dates amber on the timeline while retaining Act-colored graph badges.
+
+- Route House bills directly toward Senate floor setup; receipt pauses the same bill badge without adding a badge or review step.
+
+- Keep the Act picker open while using the board, with a close button and larger light-filled checkboxes.
+
+- Keep Senate receipt at 6S and route first reading, calendaring and pending floor-access votes through 3S.
+
+- Color-code Act families across Flock and use dotted forecast borders without switching Act colors.
+
+- Start the dotted forecast rail at Today in every Act view, including gaps without a recorded event.
+
+- Separate the failed Senate debate route and ballot from the optional start-over loop.
+
+- Open Today on its first recorded or scheduled event and skip the duplicate date-only replay stop.
+
+- Keep page controls and records fixed during graph zoom; retire forecasts after their Eastern date without removing recorded or scheduled activity.
+
+- Stack multiple ballots at a shared gate without overlap, and cover scrolled content above the evidence header.
+
+- Add a Senate floor-access node and trace source-backed NDAA and IAA openings, floor rules, and blocked votes.
+
+- Fit the board before navigating with the timeline, replay arrows, or date dropdowns.
+
+- Enrich lawmaker names in both date menus and skip internal staging notices in replay.
+
+- Use one live Ukraine bill badge for the Senate handoff, retaining the dated receipt.
+
+- Pair recorded gate votes with their edge labels across the wire, rather than docking them on node badge rows.
+
+- Keep the debate-rule badge and append its recorded adoption vote; left-align badge text.
+- Make floor handoffs sweep above the junction, with the discharge route distinct from the bill’s direct hop.
+
+- Keep the board position and zoom when changing dates from the timeline or date menus.
+
+- Arc the Ukraine bill into the floor route after the recorded rule vote, without using the committee exit.
+
+- Show a recorded-vote ballot when the House adopts a debate rule rather than adding a check to the proposal badge.
+
+- Replay recorded votes first, then move the badges that vote advanced.
+
+- Start day clicks at the first recorded action rather than skipping to the end.
+
+- Enable mouse-wheel zoom over the graph by default, anchored at the pointer.
+
+- Replay individual actions on the same day and animate the Ukraine bill and debate rule along their own paths.
+
+- Keep short year suffixes on timeline dates more than a year from Today, without adding extra breaks.
+
+- Add inline footnotes for legislative jargon and a standalone glossary linked from evidence panes and the education guide.
+
+- Show the Ukraine bill and proposed debate rule at committee on referral, with a red count of verified referrals on the bill badge.
+
+- Give the discharge petition a node parallel to committee review. Both paths meet at floor procedure before the House takes up the bill.
+
+- Show House committee review as a separate stage, route discharge petitions around it, and remove overlapping labels at the floor junction.
+
+- Give the starting node its own leftmost column and use a flat, native speaking-head silhouette for debate rules.
+
+- Press and drag to pan without switching modes. Show a four-way move cursor while held.
+
+- Double-click the board background for one Zoom In step without changing badge or node clicks.
+
+- Add a separate House floor-access node for debate rules and discharge petitions; reindex the full process without changing evidence links.
+
+- Mark calendar-year changes with a break and add short years to both boundary dates, without changing the spacing formula.
+
+- Show debate rules with a speaking-mouth badge and their own resolution number; mark adopted rules with a check.
+
+- Dock new and traveling badges together, then raise the flagpole.
+
+- Apply Act checkboxes immediately and keep the board, date menus, desktop scrubber, bill filters, and activity counts in sync.
+
+- Add a sourced Ukraine Support Act (H.R. 2913) replay and Act filter. Separate the original bill history, the intended funding route, and unconfirmed provisions.
+
+- Use FY2027 NDAA on both chamber forecasts and explain potential bill numbers in each evidence pane.
+
+- Name the FY2027 NDAA on the draft-watch badge and distinguish the watch window from a release date.
+
+- Lift the fog on the lead-up to forecast badges while keeping unconfirmed steps dotted.
+
+- Replay forecast badge arrivals when moving between dates that share the same events, and name the matching date in the banner.
+
+- Fill in quiet days on the forecast timeline with muted weekdays and date numbers.
+
+- Animate the flagpole upward as badges dock, and move compound letter badges intact.
+
+- Show matching forecast counts on the timeline and in the Forecast menu. Put the bill number after the vote icon or use the Act when a forecast has no confirmed bill number.
+
+- Separate forecast scenarios from recorded activity and make the funding-only scenario unambiguous.
+
+- Keep one main envelope at the negotiation node, retain scoped bill references, and invert the selected date’s green count.
+
+- Replace the same-day events menu with green timeline activity totals and keep earlier steps reachable in New activity.
+
+- Keep the board still when turning Pan on or off, including at Fit to view.
+
+- Add party-grouped, searchable House roll-call rosters and link each voter to their profile.
+
+- Limit New activity to the selected day, explain each entry, and count activities rather than badge copies.
+
+- Show the House passage ballot on the marked connector only at its recorded vote, with the vote still reachable from the history footer.
+
+- Align badge rows above their nodes and connect them with a short matching pole without rerouting the graph.
+
+- Add a dated change trail to evidence panes and clear leftover badge outlines when hiding board badges.
+
+- Keep superseded House drafts and past-step amendment badges on their own replay steps; link adopted changes from the text that still contains them.
+
+- Add a sealed-document legend entry and badge for verified enactment, separate from the recorded-vote icon.
+
+- Turn signed correspondence into an email-style pane with exact bill and section jumps on the selected day, keeping unresolved matches separate.
+
+- Show each Luna amendment separately, with its original House Rules submission number throughout and its report item number in the evidence pane.
+
+- Link the top highlighted provision to its published bill. When several sections are highlighted, show their ranks in numbered bubbles.
+
+- Use one standalone Hide badges / Show badges button to the left of Pan. Pan to center any part of the board without leaving Fit to view.
+
 - Add the July 13 submission of S.Amdt. 6574 and the exact §618 source. Keep it separate from the November letter and distinguish submission from adoption.
 - Combine the book icon with the bill number for the same published version. Preserve distinct earlier versions, section watch flags, and the amendment’s expandable section list.
 - Improve the timeline, badge navigation, responsive graph controls, and source-linked plain-English panes. Document supported device widths.

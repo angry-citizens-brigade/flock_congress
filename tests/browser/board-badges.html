@@ -1,0 +1,1190 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Board badge and history regressions</title>
+<script>
+const board = '.approval-flow';
+function assert(ok, message) { if (!ok) throw new Error(message); }
+function run(frame) {
+  const d = frame.contentDocument, win = frame.contentWindow;
+  const q = (selector) => d.querySelector(selector);
+  const all = (selector) => [...d.querySelectorAll(selector)];
+  const paneCopy=()=>{const copy=q('#inspector').cloneNode(true); copy.querySelectorAll('sup:has(.pane-note-ref),.pane-glossary-notes').forEach(node=>node.remove()); return copy.textContent;};
+  const picker = q('#forecast-select'), mobile = q('#replay-mobile-date');
+  const findStop = (test) => [...picker.options].find(o => test(o.textContent)).value;
+  const setStop = (value) => {picker.value = value; picker.dispatchEvent(new win.Event('change'));};
+  const art = board + ' :is(.replay-chip,.replay-piece,.replay-icon,.edge-letter-groups)';
+  const shells = board + ' :is(.replay-scoped-letter,.edge-letter-groups)';
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && mobile.value===picker.value &&
+    picker.selectedOptions[0].textContent.startsWith('Today · '), 'default load shows today’s first event');
+  const toggler = q('#board-badge-visibility');
+  assert(toggler.textContent === 'Hide badges' && toggler.tagName === 'BUTTON', 'one standalone Hide badges button');
+  const pan = q('#board-pan');
+  const toggleRect = toggler.getBoundingClientRect(), panRect = pan.getBoundingClientRect();
+  assert(toggler.nextElementSibling === pan && toggleRect.right <= panRect.left &&
+    Math.abs(toggleRect.top - panRect.top) < 1, 'visibility button sits directly left of Pan');
+  const boardFrame=q('#flow-scroll'), graphNode=q('#flow-house');
+  const framing=()=>[boardFrame.getBoundingClientRect(),graphNode.getBoundingClientRect(),q('#board-scale').textContent,win.scrollY];
+  function compareFraming(before,after){
+    for(const i of [0,1])for(const key of ['x','y','width','height'])
+      assert(Math.abs(before[i][key]-after[i][key])<.6,'The graph view should not move or resize: '+key);
+    assert(before[2]===after[2] && before[3]===after[3], 'The graph view preserves zoom and page scroll');
+  }
+  for(const action of [null,'#board-plus']){
+    if(action)q(action).click();
+    const original=framing();
+    pan.click();
+    assert(pan.getAttribute('aria-pressed')==='true', 'Pan is enabled');
+    compareFraming(original,framing());
+    pan.click();
+    compareFraming(original,framing());
+  }
+  const fitBoard=q('#board-fit'),zoomIn=q('#board-plus'),zoomText=q('#board-scale');
+  const doubleClick=target=>target.dispatchEvent(new win.MouseEvent('dblclick',{bubbles:true,cancelable:true,button:0}));
+  fitBoard.click();
+  const fitted=zoomText.textContent;
+  zoomIn.click();
+  const oneStep=framing();
+  fitBoard.click();
+  doubleClick(graphNode);
+  assert(zoomText.textContent===fitted,'double-click on a node must not zoom');
+  doubleClick(q('.board-space'));
+  compareFraming(oneStep,framing());
+  assert(zoomText.textContent!==fitted,'background double-click is exactly one Zoom In step');
+  fitBoard.click();
+  pan.click();
+  doubleClick(q('.board-space'));
+  assert(zoomText.textContent===oneStep[2]&&pan.getAttribute('aria-pressed')==='true',
+    'the shortcut also works without toggling Pan');
+  pan.click();
+  fitBoard.click();
+  const wheelButton=q('#board-wheel-zoom'), flow=q('.approval-flow'), wheelFrame=boardFrame.getBoundingClientRect();
+  const wheelX=wheelFrame.left+boardFrame.clientWidth*.57, wheelY=wheelFrame.top+boardFrame.clientHeight*.44;
+  const wheel=(target,dx,dy,mods={})=>target.dispatchEvent(new win.WheelEvent('wheel',{
+    bubbles:true,cancelable:true,clientX:wheelX,clientY:wheelY,deltaX:dx,deltaY:dy,...mods
+  }));
+  const oldBoard=flow.getBoundingClientRect(), oldPage=win.scrollY;
+  const outsidePositions=()=>[q('.replay-head'),q('.board-tools'),boardFrame,q('#records')]
+    .map(node=>node.getBoundingClientRect()).map(({top,left,width,height})=>[top,left,width,height]);
+  const restingPositions=JSON.stringify(outsidePositions());
+  assert(wheelButton.getAttribute('aria-pressed')==='true' && !wheel(flow,0,-90) && zoomText.textContent!==fitted,
+    'unmodified vertical mouse scroll zooms by default');
+  const newBoard=flow.getBoundingClientRect(), ratio=newBoard.width/oldBoard.width;
+  assert(Math.abs(newBoard.left+(wheelX-oldBoard.left)*ratio-wheelX)<2 &&
+    Math.abs(newBoard.top+(wheelY-oldBoard.top)*ratio-wheelY)<2 && win.scrollY===oldPage,
+    'the underlying graph point stays beneath the mouse during zoom');
+  assert(JSON.stringify(outsidePositions())===restingPositions &&
+    win.getComputedStyle(boardFrame).scrollbarWidth==='none',
+    'zoom stays inside the graph viewport: controls and records keep the same positions');
+  assert(!wheel(flow,0,90) && zoomText.textContent===fitted,'opposite wheel direction zooms back out');
+  assert(wheel(flow,60,0) && wheel(flow,0,80,{shiftKey:true}) && wheel(q('#replay-timeline-scroll'),0,-90) &&
+    zoomText.textContent===fitted,'horizontal, Shift-scroll, and wheel outside the graph are not consumed');
+  wheelButton.click();
+  assert(wheelButton.getAttribute('aria-pressed')==='false' && wheel(flow,0,-90) && zoomText.textContent===fitted,
+    'wheel zoom can be turned off to restore normal board scrolling');
+  assert(!wheel(flow,0,-36,{ctrlKey:true}) && zoomText.textContent!==fitted,'trackpad pinch zoom still works with wheel zoom off');
+  wheelButton.click();
+  fitBoard.click();
+  const pointer=(target,type,x,y,buttons)=>target.dispatchEvent(new win.PointerEvent(type,{
+    bubbles:true,cancelable:true,pointerId:41,pointerType:'mouse',button:0,buttons,clientX:x,clientY:y
+  }));
+  const click=target=>target.dispatchEvent(new win.MouseEvent('click',{bubbles:true,cancelable:true,button:0,detail:1}));
+  const frameBox=boardFrame.getBoundingClientRect(),px=frameBox.left+80,py=frameBox.top+Math.min(70,boardFrame.clientHeight/2);
+  const captured=boardFrame.setPointerCapture;
+  // Synthetic pointers are not active native pointers, so capture is a no-op for this test.
+  boardFrame.setPointerCapture=()=>{};
+  const scroll=[boardFrame.scrollLeft,boardFrame.scrollTop];
+  pointer(graphNode,'pointerdown',px,py,1);
+  assert(win.getComputedStyle(graphNode).cursor==='move'&&pan.getAttribute('aria-pressed')==='false',
+    'holding the board shows the four-way cursor without Pan mode');
+  pointer(win,'pointermove',px-24,py-18,1);
+  assert(boardFrame.classList.contains('board-dragging')&&boardFrame.scrollLeft>scroll[0]+15&&boardFrame.scrollTop>scroll[1]+10,
+    'press and drag moves the board without enabling Pan');
+  pointer(win,'pointerup',px-24,py-18,0);
+  click(graphNode);
+  assert(!boardFrame.classList.contains('board-pressing')&&!q('#evidence-dialog').open,
+    'releasing a drag resets the cursor and does not open a node');
+  pointer(graphNode,'pointerdown',px,py,1);
+  pointer(win,'pointerup',px,py,0);
+  click(graphNode);
+  assert(q('#evidence-dialog').open,'an ordinary click still opens the node');
+  q('#evidence-dialog [data-close-evidence]').click();
+  boardFrame.setPointerCapture=captured;
+  fitBoard.click();
+  assert(!q('#replay-day-entity-list input'), 'no visibility checkbox inside New activity');
+  assert(toggler.getBoundingClientRect().height >= 40, 'tap target is visible at this width');
+  const palette={NDAA:'rgb(36, 72, 125)',IAA:'rgb(102, 54, 92)',Ukraine:'rgb(20, 89, 79)'};
+  const actTone=(element,act,property='color')=>
+    element?.dataset.actColor===act && win.getComputedStyle(element)[property]===palette[act];
+  const actSwatch=act=>{
+    const swatch=q('#act-selection [data-act-color="'+act+'"]');
+    const square=swatch && win.getComputedStyle(swatch,'::before');
+    return square && square.backgroundColor===papers[act] &&
+      square.borderTopColor===palette[act] && square.borderTopWidth==='2px' &&
+      square.borderTopStyle==='solid' &&
+      win.getComputedStyle(swatch).color===win.getComputedStyle(q('#act-filter summary')).color;
+  };
+  const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',Ukraine:'rgb(224, 243, 239)'};
+  const actPicker=q('#act-filter'),actSummary=q('#act-filter summary');
+  assert(win.getComputedStyle(actSummary).backgroundColor==='rgb(255, 255, 255)', 'Act control has a white background');
+  const actSquare=win.getComputedStyle(q('.act-summary-name'),'::before');
+  assert(Math.abs(parseFloat(actSquare.width)/parseFloat(actSquare.fontSize)-.875)<.01 && actSquare.width===actSquare.height && actSquare.borderRadius==='0px',
+    'Act control has larger square swatches');
+  const capProbe=d.createElement('span');
+  capProbe.style.cssText='position:absolute;height:1cap;visibility:hidden';
+  q('.act-summary-name').append(capProbe);
+  const capHeight=capProbe.getBoundingClientRect().height;
+  capProbe.remove();
+  assert(Math.abs(parseFloat(actSquare.verticalAlign)+parseFloat(actSquare.height)/2-capHeight/2)<.1,
+    'Act swatch center aligns to the capital-letter midpoint');
+  actSummary.click();
+  for(const [act,ink] of Object.entries(palette)){
+    const input=q('#act-filter input[value="'+act+'"]'), face=input.nextElementSibling;
+    const style=win.getComputedStyle(face);
+    assert(actSwatch(act) && style.borderTopColor===ink && style.backgroundColor===papers[act] &&
+      win.getComputedStyle(face,'::after').borderBottomColor===ink &&
+      win.getComputedStyle(input.closest('label')).color!==ink &&
+      input.offsetWidth===26 && input.offsetHeight===26, 'neutral text and a 26px light-filled Act checkbox: '+act);
+  }
+  const originalScale=zoomText.textContent;
+  q('#board-plus').click();
+  assert(actPicker.open && zoomText.textContent!==originalScale,'outside clicks work without dismissing the Act picker');
+  const closeActs=q('#act-filter-close'), closeRect=closeActs.getBoundingClientRect();
+  const formRect=closeActs.closest('form').getBoundingClientRect();
+  assert(closeRect.width>=44&&closeRect.height>=44&&formRect.right-closeRect.right<8&&closeRect.top-formRect.top<8,
+    'the close button has a full-size target in the upper-right corner');
+  closeActs.click();
+  assert(!actPicker.open&&d.activeElement===actSummary,'Close dismisses the chooser and restores keyboard focus');
+  actSummary.click();
+  actSummary.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+  assert(!actPicker.open,'Escape still closes the picker');
+  q('#board-fit').click();
+  for(const [code,act] of [['house','NDAA'],['senate','NDAA'],['intel','IAA'],['ukraine','Ukraine']]){
+    assert(actTone(q(board+' [data-board-mark-id="bill:'+code+'"]'),act),
+      'published bill uses the owning Act color: '+code);
+  }
+  const menuLabelFor=text=>[picker,mobile].map(menu=>[...menu.options].find(option=>option.textContent.includes(text))?.textContent);
+  for(const [text,prefix] of [
+    ['Forecast: Possible Senate','Fri, Dec 18 · NDAA · '],
+    ['Forecast: Funding + defense bill','Wed, Dec 9 · NDAA + Ukraine · '],
+    ['Forecast: Funding only','Wed, Dec 9 · Ukraine · '],
+    ['Scheduled:','Today · Mon, Dec 7 · Ukraine · '],
+    ['S. 4615 first published','Wed, May 20 · IAA · '],
+    ['Senators publish the Iran war funding draft amendment','Tue, Dec 1 · No Act · '],
+    ['Signed letter: 12 senators','Tue, Nov 10 · NDAA · '],
+    ['H.R. 2913 introduced in the House','Mon, Apr 14, 2025 · Ukraine · ']
+  ]){
+    const [desktop,phone]=menuLabelFor(text);
+    assert(desktop===phone && desktop?.startsWith(prefix), 'both Jump to menus put Act after date: '+text);
+  }
+  assert(menuLabelFor('Forecast: Possible Senate').every(label=>label.split('NDAA').length===2),
+    'forecasts do not repeat the Act at the end');
+  const billPanel=q('#board-bill-filter-panel');
+  const billClose=q('#bill-filter-close');
+  const billToggle=q('[aria-controls="board-bill-filter-panel"]');
+  const billGroups=()=>all('#board-bill-filter-panel [data-bill-act-group]:not([hidden])');
+  billToggle.click();
+  assert(billGroups().map(group=>group.dataset.billActGroup).join(',')==='NDAA,IAA,Ukraine',
+    'Bill filters group in Act picker order');
+  const ndaaRows=[...billGroups()[0].querySelectorAll('.board-key-bill:not([hidden]) .board-key-label')];
+  assert(ndaaRows.map(row=>row.dataset.billColor).sort().join(',')==='house,proposal,senate',
+    'both NDAA bills and the letter reference are together');
+  const outsideScale=zoomText.textContent;
+  q('#board-plus').click();
+  assert(!billPanel.hidden && zoomText.textContent!==outsideScale,'Bill filters remain open through off-clicks');
+  assert(billClose.offsetWidth===closeActs.offsetWidth || billClose.offsetWidth===44,'close targets match the Act picker');
+  billClose.click();
+  assert(billPanel.hidden && d.activeElement===billToggle,'close returns focus to Bill filters');
+  q('#board-fit').click();
+  for(const [text,act] of [['S. 4784 first published','NDAA'],['S. 4615 first published','IAA'],
+    ['H.R. 2913 introduced in the House','Ukraine'],['Scheduled:','Ukraine']]){
+    setStop(findStop(s=>s.includes(text)));
+    assert([picker,mobile].every(menu=>actTone(menu,act) && win.getComputedStyle(menu).backgroundColor===papers[act] &&
+      actTone(menu.selectedOptions[0],act)), 'both Jump to controls match the selected item’s Act: '+act+' '+text);
+  }
+  if(frame.width>760){
+    const rail=q('#replay-timeline-scroll'), initial=picker.value;
+    rail.scrollLeft=0;
+    const dateTick=all('#replay-ticks button').find(tick=>tick.textContent.includes('Apr 14'));
+    const range=q('#replay-scrubber');
+    const area=rail.getBoundingClientRect(), x=area.left+120,y=area.top+25;
+    const realCapture=rail.setPointerCapture;
+    rail.setPointerCapture=()=>{}; // Synthetic pointers do not have native capture.
+    const signal=(target,type,clientX,buttons,stamp)=>{
+      const event=new win.PointerEvent(type,{bubbles:true,cancelable:true,clientX,clientY:y,pointerType:'mouse',pointerId:72,button:0,buttons});
+      Object.defineProperty(event,'timeStamp',{value:stamp});
+      target.dispatchEvent(event);
+      return event;
+    };
+    signal(dateTick,'pointerdown',x,1,0);
+    assert(win.getComputedStyle(dateTick).cursor==='move',
+      'holding the timeline uses the graph panning cursor');
+    signal(win,'pointermove',x-70,1,25);
+    signal(win,'pointerup',x-70,0,45);
+    const afterPan=rail.scrollLeft;
+    click(dateTick);
+    assert(afterPan>60 && picker.value===initial && rail.scrollLeft===afterPan,
+      'drag scrolls horizontally without selecting the tick or changing the scrubber date');
+    signal(dateTick,'pointerdown',x,1,100);
+    signal(win,'pointerup',x,0,410);
+    click(dateTick);
+    assert(picker.value===initial,'hold without moving does not activate the tick');
+    signal(dateTick,'pointerdown',x,1,450);
+    signal(win,'pointerup',x,0,520);
+    click(dateTick);
+    assert(picker.value!==initial && picker.selectedOptions[0].textContent.includes('Apr 14'),
+      'a quick click still picks the exact tick date');
+    const beforeRange=picker.value;
+    const press=signal(range,'pointerdown',x,1,570);
+    signal(win,'pointermove',x-55,1,600);
+    signal(win,'pointerup',x-55,0,650);
+    click(range);
+    assert(press.defaultPrevented && picker.value===beforeRange,
+      'dragging on the scrubber track pans without prematurely seeking a date');
+    assert(q('#replay-scroll-hint').textContent==='Click and hold the timeline, then drag to pan.',
+      'the scroll hint explains the mouse gesture');
+    rail.setPointerCapture=realCapture;
+    q('#replay-today').click();
+  }
+  const draftForecast='Forecast: Watch for a new defense-bill draft';
+  assert(![...picker.options,...mobile.options].some(option=>option.textContent.includes(draftForecast)) &&
+    !all('#replay-ticks .replay-forecast-tick:not([hidden])').some(tick=>tick.title.includes('Dec 5')),
+    'on initial load, past forecasts stay out of both menus and visible forecast ticks');
+  const setEasternDay=day=>{
+    win.setFixtureDay(day);
+    d.dispatchEvent(new win.Event('visibilitychange'));
+  };
+  setEasternDay('2026-12-05');
+  setStop(findStop(s=>s.includes(draftForecast)));
+  const textWatch=q(board+' .replay-forecast-text');
+  assert(textWatch.firstElementChild.dataset.icon==='draft'&&textWatch.children[1].textContent==='FY2027 NDAA'&&
+    textWatch.textContent.includes('Watch for a new draft')&&textWatch.title.includes('No bill number'),
+    'a possible compromise uses an act scope and does not claim a numbered bill');
+  assert(q('#forecast-date-disclaimer').textContent.includes('watch window, not a release date')&&
+    q('#forecast-date-disclaimer').textContent.includes('Dec. 9 is our next recheck'),
+    'Saturday is a watch-window boundary, not a scheduled release');
+  setEasternDay('2026-12-07');
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && mobile.value===picker.value &&
+    ![...picker.options,...mobile.options].some(option=>option.textContent.includes(draftForecast)) &&
+    !q(board+' .replay-forecast-text') && q('#forecast-date-note').hidden &&
+    [...picker.options].some(option=>/Scheduled:/.test(option.textContent)),
+    'after rollover, a selected expired forecast returns to Today without removing the scheduled vote');
+  const actChecks=all('#act-filter input');
+  const applyActMask=mask=>actChecks.forEach((input,i)=>{
+    if(input.checked!==Boolean(mask&(1<<i)))input.click();
+  });
+  const forecastOptions=menu=>[...menu.options].filter(o=>o.dataset.kind==='forecast');
+  for(const day of ['2026-12-07','2026-12-19']){
+    setEasternDay(day);
+    for(let mask=0;mask<(1<<actChecks.length);mask++){
+      applyActMask(mask);
+      const detail=day+' with '+(actChecks.filter(input=>input.checked).map(input=>input.value).join(' + ')||'no Acts');
+      const visibleForecasts=forecastOptions(picker).map(o=>o.textContent);
+      assert(actChecks.every(input=>input.checked ?
+        actSwatch(input.value) :
+        !q('#act-selection [data-act-color="'+input.value+'"]')), 'Act swatches follow every filter combination');
+      assert(visibleForecasts.join('|')===forecastOptions(mobile).map(o=>o.textContent).join('|'),
+        'both date menus have the same forecast choices: '+detail);
+      assert(!visibleForecasts.some(label=>label.includes(draftForecast)) &&
+        !all('#replay-ticks .replay-forecast-tick:not([hidden])').some(tick=>tick.title.includes('Dec 5')),
+        'past draft never comes back when switching Acts: '+detail);
+      const hasScheduled=[...picker.options].some(o=>o.dataset.kind==='scheduled');
+      assert(hasScheduled===actChecks.some(input=>input.value==='Ukraine'&&input.checked),
+        'forecast expiry keeps recorded schedule data separately: '+detail);
+      if(frame.width>760){
+        const rail=q('.replay-rail');
+        const historyEnd=parseFloat(q('#replay-scrubber').parentElement.style.getPropertyValue('--history-stop'));
+        const todayPosition=parseFloat(q('#replay-today-mark').style.left);
+        const todayPx=rail.clientWidth*todayPosition/100;
+        const dots=all('#replay-future-dots .replay-dot-segment');
+        assert(Math.abs(historyEnd-todayPosition)<.01 && dots.length &&
+          dots.every(dot=>parseFloat(dot.style.left)>=todayPx-.5),
+          'amber forecast rail never extends before Today: '+detail);
+      }
+      if(day.endsWith('19')){
+        assert(!visibleForecasts.length && !q('#replay-ticks .replay-forecast-tick:not([hidden])'),
+          'all expired scenario types disappear, even in combined Act views: '+detail);
+      }else if(actChecks.some(input=>input.value==='NDAA'&&input.checked)){
+        assert(visibleForecasts.some(label=>label.includes('Dec 14')),
+          'future NDAA scenarios remain available: '+detail);
+      }
+      q('#replay-today').click();
+      q('#replay-prev').click();
+      assert(picker.selectedOptions[0].dataset.kind!=='forecast' &&
+        !q('.approval-flow .replay-forecast-text') && q('#forecast-date-note').hidden,
+        'Previous from Today cannot enter an expired forecast: '+detail);
+    }
+  }
+  applyActMask((1<<actChecks.length)-1);
+  setEasternDay('2026-12-07');
+  q('#replay-today').click();
+  const ukraineAct=q('#act-filter input[value="Ukraine"]');
+  assert(ukraineAct===all('#act-filter input').at(-1), 'Ukraine is last in the Act dropdown');
+  if(frame.width>760){
+    const breaks=all('#replay-date-breaks .replay-date-break');
+    assert(breaks.length===1 && breaks[0].dataset.fromYear==='2025' && breaks[0].dataset.toYear==='2026',
+      'the axis marks the calendar-year boundary, not any long gap within a year');
+    const labels=all('#replay-ticks .replay-tick:not([hidden]) .replay-tick-label').map(label=>label.textContent);
+    assert(labels.includes("Apr 14 '25") && labels.includes("Jun 17 '25") &&
+      labels.includes("Jul 17 '25") && labels.includes("May 13 '26") && labels.includes('Jun 4'),
+      'dates more than a year from Today and dates flanking a year break get a suffix; nearby dates do not');
+    const weeks=all('#replay-weekdays .replay-weekday-key');
+    const positions=weeks.map(i=>parseFloat(i.style.left)+parseFloat(i.style.getPropertyValue('--tick-x')));
+    assert(Math.abs((positions[2]-positions[1])-(positions[1]-positions[0]))<.1,'future date positions are evenly spaced');
+  }
+
+  q('#bill-hierarchy summary').click();
+  q('#bill-hierarchy button[data-event="glossary"]').click();
+  assert(q('#inspector h2').textContent==='Legislative glossary','the education pane links to the same glossary');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const mark=id=>q(board+' [data-board-mark-id="'+id+'"]');
+  const wire=id=>q(board+' path[data-code="'+id+'"]');
+  setStop(findStop(s=>s.includes('H.R. 8800 introduced in the House')));
+  assert(mark('bill:house').dataset.boardNode==='draft'&&!mark('piece:sec219'),
+    'the House defense bill starts at 1 without backdating §219');
+  {
+    q('#replay-next').click();
+    assert(mark('bill:house').dataset.boardNode==='house-committee'&&mark('bill:house').dataset.motion==='route',
+      'the House defense bill follows its same-day verified referral');
+  }
+  const senateGate=q('#flow-senate-floor-access');
+  const gateRect=senateGate.getBoundingClientRect();
+  for(const element of senateGate.querySelectorAll(':scope > strong,:scope > span:not(.board-badge-pole)')){
+    const text=d.createRange();
+    text.selectNodeContents(element);
+    const rect=text.getBoundingClientRect();
+    assert(rect.top>gateRect.top && rect.bottom<gateRect.bottom && rect.left>gateRect.left && rect.right<gateRect.right,
+      '3S title and copy are fully inside the card');
+  }
+  assert(senateGate.textContent.includes('3S')&&senateGate.offsetLeft===q('#flow-house-floor-access').offsetLeft,
+    'the Senate gate is numbered and aligned with its House counterpart');
+  for(const [code,key,section,dateLabel] of [
+    ['S. 4615','intel','sec622','Senate committee reports a separate intelligence bill'],
+    ['S. 4784','senate','sec1217','Senate committee reports defense bill']
+  ]){
+    setStop(findStop(s=>s.includes(code+' first published')));
+    assert(mark('bill:'+key).dataset.boardNode==='draft' && mark('piece:'+section).dataset.boardNode==='draft',
+      'the original Senate bill and its published provision first appear at 1');
+    q('#replay-next').click();
+    assert(picker.selectedOptions[0].textContent.includes(dateLabel) &&
+      mark('bill:'+key).dataset.boardNode==='senate-floor-access'&&mark('piece:'+section).dataset.boardNode==='senate-floor-access' &&
+      mark('bill:'+key).dataset.motion==='route'&&mark('piece:'+section).dataset.motion==='route',
+      'the bill and its section follow the calendar wire together');
+  }
+  const auditUkraine=q('#act-filter input[value="Ukraine"]');
+  auditUkraine.click();
+  setStop(findStop(s=>s.includes('198–224')));
+  assert(mark('bill:house').dataset.boardNode==='house-floor-access'&&mark('piece:sec219').dataset.boardNode==='house-floor-access' &&
+    !wire('3H.1').classList.contains('replay-trail'),'the rejected House rule does not release the defense bill');
+  setStop(findStop(s=>s.includes('Thune (R–SD) filed to limit debate on taking up S. 4784')));
+  const filingMark=()=>mark('event:senate-ndaa-cloture-filed');
+  assert(filingMark()?.dataset.boardNode==='senate-floor-access' &&
+    filingMark().offsetTop===mark('bill:senate').offsetTop &&
+    filingMark().classList.contains('board-on-selected-date') && !mark('event:senate-ndaa-cloture-failed'),
+    'the June 24 cloture filing appears on the Senate NDAA bill trail before a vote');
+  setStop(findStop(s=>s.includes('50–46')));
+  assert(filingMark()?.offsetTop===mark('bill:senate').offsetTop &&
+    !filingMark().classList.contains('board-on-selected-date') &&
+    !q('#replay-day-entity-list [data-activity="senate-ndaa-cloture-filed"]'),
+    'the July vote keeps the earlier filing visible without counting it as new');
+  assert(mark('bill:senate').dataset.boardNode==='senate-floor-access'&&mark('piece:sec1217').dataset.boardNode==='senate-floor-access' &&
+    mark('piece:sec618-amdt6574').dataset.boardNode==='senate-floor-access' &&
+    mark('event:senate-ndaa-cloture-failed').dataset.edgeDock==='3S.2'&&wire('3S.2').classList.contains('replay-trail') &&
+    !wire('3S.1').classList.contains('replay-trail'),'failed cloture lights only the blocked route and does not adopt §618');
+  const failedLabel=q(board+' [data-edge-code="3S.2"]');
+  const restartLabel=q(board+' [data-edge-code="16.1"]');
+  const failedBallot=mark('event:senate-ndaa-cloture-failed');
+  assert(failedBallot.querySelector('.bill-watch-flag'),'failed Senate NDAA cloture has a watch marker');
+  const failedAxis=Number(failedBallot.dataset.gateAxisY);
+  const loopAxis=Number(/V(\d+) H/.exec(wire('16.1').getAttribute('d'))[1]);
+  assert(failedLabel.offsetTop+failedLabel.offsetHeight<failedAxis &&
+    failedBallot.offsetTop+failedBallot.offsetHeight+10<restartLabel.offsetTop &&
+    restartLabel.offsetTop+restartLabel.offsetHeight<loopAxis && loopAxis-failedAxis>=90,
+    'the failed debate wire and its ballot clear the separate start-over wire and label');
+
+  setStop(findStop(s=>s.includes('Rules Committee reports H.Res. 1438')));
+  q('#replay-next').click();
+  assert(mark('bill:house').dataset.boardNode==='house'&&mark('piece:sec219').dataset.boardNode==='house' &&
+    mark('bill:house').dataset.motion==='route'&&mark('piece:sec219').dataset.motion==='route' &&
+    mark('event:house-ndaa-rule-adopted').dataset.edgeDock==='3H.1','the successful House rule releases bill and section through 3H');
+  auditUkraine.click();
+  const firstUkraine=findStop(s=>s.includes('Ukraine Support Act referred to nine House committees'));
+  const introduced=findStop(s=>s.includes('H.R. 2913 introduced in the House'));
+  const next=q('#replay-next'),prev=q('#replay-prev');
+  q('#replay-today').click();
+  const aprTick=all('#replay-ticks button').find(tick=>tick.querySelector('.replay-tick-label')?.textContent.startsWith('Apr 14'));
+  q('#board-plus').click();
+  boardFrame.scrollLeft+=90;
+  boardFrame.scrollTop+=46;
+  assert(zoomText.textContent!==fitted,'start the date selection zoomed in');
+  aprTick.click();
+  assert(zoomText.textContent===fitted,'a date click fits the board first');
+  assert(picker.value===introduced && mobile.value===introduced &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='draft' &&
+    !q(board+' path[data-code="1.1"]').classList.contains('replay-trail'), 'the bill starts at introduction before the same-day referral');
+  zoomIn.click();
+  setStop(firstUkraine);
+  assert(zoomText.textContent===fitted,'Jump to fits the board before selecting an action');
+  aprTick.click();
+  zoomIn.click();
+  next.click();
+  assert(zoomText.textContent===fitted,'Next fits the board before stepping');
+  assert(picker.value===firstUkraine && mobile.value===firstUkraine &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'Next walks the bill along the referral edge');
+  zoomIn.click();
+  prev.click();
+  assert(zoomText.textContent===fitted && picker.value===introduced && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route',
+    'Previous reverses that same route');
+  next.click();
+  assert(picker.selectedOptions[0].textContent.includes('2025') && picker.value===mobile.value,
+    'both date menus select the same 2025 start');
+  const referralBill=q(board+' [data-board-mark-id="bill:ukraine"]');
+  assert(referralBill.dataset.boardNode==='house-committee' &&
+    referralBill.querySelector('.committee-referral-count')?.textContent==='9' &&
+    q(board+' path[data-code="1.1"]').classList.contains('replay-trail') &&
+    !q(board+' path[data-code="2A.1"]').classList.contains('replay-trail'),
+    'same-day referral docks at 2A and shows nine verified committees without claiming advancement');
+  assert(q('#flow-house-committee').textContent.includes('one or more committees') &&
+    q(board).textContent.includes('Referred to committee(s)'), 'the incoming arrow and node make multiple referrals explicit');
+  referralBill.click();
+  assert(all('#inspector .committee-referrals li').length===9 &&
+    q('#inspector .committee-referrals a[href$="#page=1"]'),
+    'the bill opens the full sourced referral list');
+  assert(q('#inspector [data-history-record="ukraine-introduced"]').nextElementSibling.textContent.includes('Referred to 9 committees'),
+    'the first history entry also records the referral');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const ruleProposed=findStop(s=>s.includes('H.Res. 518 proposed'));
+  setStop(ruleProposed);
+  assert(q(board+' [data-board-mark-id="event:ukraine-rule-proposed"]').dataset.boardNode==='draft',
+    'the resolution has its own introduced state');
+  next.click();
+  assert(q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]').dataset.motion==='route' &&
+    !q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion,
+    'only the resolution moves when the Rules Committee receives it');
+  const proposed=q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]');
+  assert(proposed.firstElementChild.dataset.icon==='debate-rules' && proposed.textContent==='H.Res. 518' &&
+    !proposed.classList.contains('debate-rule-adopted') && proposed.getAttribute('aria-label').includes('Debate rules proposed'),
+    'proposed rules use a mouth and their own resolution ID, without an adoption check');
+  assert(proposed.dataset.boardNode==='house-committee' &&
+    !q('#flow-house-floor-access').matches('.replay-trail,.replay-active'),
+    'the proposed rule is at committee and does not light the floor node');
+  assert(!q(board+' path[data-code="1.3"]').classList.contains('replay-trail'),
+    'a proposed rule does not light the discharge-petition bypass before the petition is filed');
+  proposed.click();
+  assert(q('#inspector').textContent.includes('It did not adopt the rules or pass the bill.'),
+    'proposed rule pane explains what the badge does not mean');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const rule=findStop(s=>s.includes('House adopted the Ukraine bill rule'));
+  const discharge=findStop(s=>s.includes('House discharged the Ukraine bill rule'));
+  setStop(findStop(s=>s.includes('Ukraine bill rule petition reached 218 signatures')));
+  setStop(discharge);
+  assert(picker.value===discharge &&
+    q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]').dataset.boardNode==='house-floor-access' &&
+    q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]').dataset.motion==='route' &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='house-committee',
+    'discharge moves the resolution along the bypass, not the bill');
+  next.click();
+  const ruleDocument=q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]');
+  assert(picker.value===rule && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route' &&
+    ruleDocument.firstElementChild.dataset.icon==='debate-rules' && !ruleDocument.dataset.motion,
+    'adoption keeps the debate-rule badge and sends the bill to the floor');
+  const ruleBadge=q(board+' [data-board-mark-id="event:ukraine-rule-vote"]');
+  assert(ruleBadge.firstElementChild.dataset.icon==='vote' && ruleBadge.children[1].textContent==='H.Res. 518' &&
+    ruleBadge.textContent.includes('Rule adopted') && !ruleBadge.classList.contains('debate-rule-adopted'),
+    'the adoption vote uses the ballot, resolution namespace, and plain-English outcome');
+  const gate=(badge,code)=>{
+    const label=q(board+' [data-edge-code="'+code+'"]'), axis=Number(badge.dataset.gateAxisY);
+    const sameX=Math.abs((label.offsetLeft+label.offsetWidth/2)-(badge.offsetLeft+badge.offsetWidth/2))<=1;
+    const gap=badge.offsetTop-axis, labelGap=axis-(label.offsetTop+label.offsetHeight);
+    const previous=all(board+' [data-connector-marker][data-edge-dock="'+code+'"]')
+      .find(other=>Number(other.dataset.gateSlot)===Number(badge.dataset.gateSlot)-1);
+    const spacing=previous?badge.offsetTop-(previous.offsetTop+previous.offsetHeight):gap-labelGap;
+    assert(badge.dataset.edgeDock===code && sameX && gap>=0 && Math.abs(spacing-(previous?12:0))<=1,
+      'the first vote mirrors the edge label; later votes stack below without overlapping: '+code);
+  };
+  gate(ruleBadge,'3H.1');
+  gate(q(board+' [data-board-mark-id="event:ukraine-discharge-vote"]'),'2B.1');
+  assert(win.getComputedStyle(ruleBadge).textAlign==='left' &&
+    Math.abs(ruleBadge.children[1].getBoundingClientRect().left-ruleBadge.children[2].getBoundingClientRect().left)<1,
+    'both lines of the ballot text share the same left edge');
+  const legendRule=q('.board-key-action[data-event="lex-debate-rules"]');
+  assert(legendRule?.textContent==='Debate rules' && legendRule.firstElementChild.dataset.icon==='debate-rules' &&
+    !q('.board-key-action [data-icon="debate-rules-adopted"]'),
+    'legend has one unchecked debate rules symbol and no adoption variant');
+  const legendMetaphor=legendRule.firstElementChild;
+  const glyphStyle=win.getComputedStyle(legendMetaphor);
+  assert(glyphStyle.backgroundColor===glyphStyle.color&&glyphStyle.backgroundImage==='none',
+    'the speaking head and its rays use the same solid ink as the legend');
+  if(win.navigator.platform.startsWith('Mac'))assert(
+    legendMetaphor.style.getPropertyValue('--speaking-head-mask').includes('data:image/png'),
+    'on Martha the badge uses the system emoji outline, not the fallback');
+  legendRule.click();
+  assert(q('#inspector').textContent.includes('how long debate lasts'),'the legend opens its definition panel');
+  q('#evidence-dialog [data-close-evidence]').click();
+  assert(ruleBadge.dataset.boardNode==='house-floor-access' &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='house',
+    'adoption sends only the bill forward to the chamber; procedural records remain on 3H');
+  const floorPrep=all(board+' [data-board-node="house-floor-access"].replay-ukraine-action:not([data-connector-marker])');
+  const dischargePrep=all(board+' [data-board-node="house-discharge"].replay-ukraine-action:not([data-connector-marker])');
+  assert(floorPrep.length===1 && dischargePrep.length===2 && [...floorPrep,...dischargePrep].every(mark=>!mark.hidden),
+    'the rule stays at 3H, the petition stays at 2B, and their votes sit on the respective gates');
+  assert(q(board+' path[data-code="1.3"]').classList.contains('replay-trail') &&
+    q(board+' path[data-code="2B.1"]').classList.contains('replay-trail') &&
+    q(board+' path[data-code="3H.1"]').classList.contains('replay-trail'),
+    'the bypass and the floor connector light when their respective records occur');
+  const flowEntry=q(board+' path[data-code="2A.1"]');
+  assert(flowEntry.dataset.from==='house-committee'&&flowEntry.dataset.to==='house-floor-access'&&
+    !flowEntry.classList.contains('replay-trail'),'the committee route stays unrecorded for the petition replay');
+  const labels=['1.3','2A.1','2B.1','3H.1'].map(code=>q(board+' [data-edge-code="'+code+'"]').getBoundingClientRect());
+  const overlaps=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+  const unattached=q('#flow-unattached-draft').getBoundingClientRect();
+  const petitionCard=q('#flow-house-discharge').getBoundingClientRect();
+  const committeeCard=q('#flow-house-committee').getBoundingClientRect();
+  assert(petitionCard.left===committeeCard.left && petitionCard.bottom<committeeCard.top,
+    'the discharge node sits above committee review in the same column');
+  assert(labels.every(label=>!overlaps(label,petitionCard)&&!overlaps(label,committeeCard)),
+    'neither route label overlaps the parallel nodes');
+  assert(labels.every((label,i)=>!overlaps(label,unattached)&&labels.slice(i+1).every(other=>!overlaps(label,other))),
+    'the House route labels do not stack or overlap the unattached-draft card');
+  ruleBadge.click();
+  assert(paneCopy().includes('The vote to pass H.R. 2913 was a separate roll call.') &&
+    q('#inspector .vote-summary').textContent.includes('216 yes, 204 no'),
+    'adoption pane keeps its distinct roll call and explains the outcome');
+  assert(q('#inspector').textContent.includes('30 minutes each') &&
+    q('#inspector').textContent.includes('did not assign one of them') &&
+    q('#inspector [data-person="bio-m001199"]') && q('#inspector [data-person="bio-m001137"]'),
+    'the adopted-rule pane names both time managers and does not assign them positions');
+  q('#evidence-dialog [data-close-evidence]').click();
+  q(board+' [data-board-mark-id="event:ukraine-petition"]').click();
+  assert(q('#inspector').textContent.includes('not a rule about who could speak'),
+    'the petition pane explains the bypass, not the debate terms');
+  q('#evidence-dialog [data-close-evidence]').click();
+  q(board+' [data-board-mark-id="event:ukraine-discharge-vote"]').click();
+  assert(q('#inspector').textContent.includes('Both of those took separate votes.'),
+    'the discharge pane distinguishes removing the rule from committee from adopting it');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const passage=findStop(s=>s.includes('House passed the Ukraine Support Act'));
+  setStop(rule);
+  next.click();
+  assert(picker.value===passage && mobile.value===passage, 'Next advances from rule adoption to bill passage on the same date');
+  prev.click();
+  assert(picker.value===rule && mobile.value===rule &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'Previous reverses the same-day passage move');
+  next.click();
+  const ukraineBill=q(board+' [data-board-mark-id="bill:ukraine"]');
+  assert(ukraineBill.dataset.boardNode==='house-pass-version', 'House passage uses 5H');
+  gate(q(board+' [data-board-mark-id="event:ukraine-house-passed"]'),'4H.1');
+  const pastVotes=all(board+' .replay-ukraine-action').filter(mark=>mark.firstElementChild.dataset.icon==='vote');
+  assert(pastVotes.length===3 && pastVotes.find(mark=>mark.children[1].textContent==='H.R. 2913') &&
+    pastVotes.some(mark=>mark.dataset.boardMarkId==='event:ukraine-rule-vote'),
+    'three distinct source-backed roll calls use the recorded vote symbol');
+  q(board+' [data-board-mark-id="event:ukraine-house-passed"]').click();
+  const roll=q('#inspector .vote-summary');
+  assert(roll.textContent.includes('226 yes, 195 no'), 'whole-bill vote shows the verified tally');
+  roll.querySelector('button').click();
+  assert(all('#inspector .vote-party-roster').length>=2, 'vote opens a roster grouped by party');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const received=findStop(s=>s.includes('Senate received the House-passed Ukraine bill'));
+  setStop(passage);
+  next.click();
+  const receivedBill=q(board+' [data-board-mark-id="bill:ukraine"]');
+  assert(picker.value===received && receivedBill.dataset.boardNode==='senate-floor-access' && !receivedBill.dataset.handoffEdge &&
+    receivedBill.dataset.motion==='route' &&
+    !q(board+' [data-board-mark-id="event:ukraine-senate-received"]'),
+    'June 8 moves the one live bill without drawing a duplicate receipt badge');
+  const receiptRow=q('#replay-day-entity-list [data-activity="ukraine-senate-received"]');
+  assert(receiptRow?.querySelectorAll('button.board-day-badge').length===1,
+    'the receipt still appears as one New activity entry');
+  receivedBill.click();
+  assert(q('#inspector .change-trail [data-history-record="ukraine-senate-received"]'),
+    'the bill pane still includes the dated receipt');
+  q('#evidence-dialog [data-close-evidence]').click();
+  const setupWire=wire('5H.1');
+  assert(setupWire.dataset.from==='house-pass-version' && setupWire.dataset.to==='senate-floor-access' && !wire('6S.5') &&
+    setupWire.classList.contains('replay-trail') && !q('.replay-receipt-trace') &&
+    !q('#flow-senate-floor-access').classList.contains('replay-active'),
+    'receipt completes the direct wire without recording floor setup or creating a separate badge');
+  const firstReading=findStop(s=>s.includes('Senate read the Ukraine bill for the first time'));
+  setStop(firstReading);
+  assert(mark('bill:ukraine').dataset.boardNode==='senate-floor-access' &&
+    !mark('bill:ukraine').dataset.motion && mark('bill:ukraine').dataset.event==='bill-version-ukraine-house-passed' &&
+    mark('event:ukraine-senate-first-reading').dataset.boardNode==='senate-floor-access' &&
+    setupWire.classList.contains('replay-trail') && !wire('3S.1').classList.contains('replay-trail'),
+    'first reading adds its own badge without moving or republishing the bill');
+  setStop(received);
+  assert(mark('bill:ukraine').dataset.boardNode==='senate-floor-access' && !mark('event:ukraine-senate-first-reading'),
+    'returning to receipt removes first reading without moving the bill');
+  setStop(passage);
+  assert(mark('bill:ukraine').dataset.boardNode==='house-pass-version' && mark('bill:ukraine').dataset.motion==='route',
+    'reverse replay traverses the full route back to House passage');
+  setStop(firstReading);
+  const calendar=findStop(s=>s.includes('Senate put the Ukraine bill on its calendar'));
+  setStop(calendar);
+  assert(mark('bill:ukraine').dataset.boardNode==='senate-floor-access' &&
+    mark('event:ukraine-senate-calendar').dataset.boardNode==='senate-floor-access' &&
+    !wire('3S.1').classList.contains('replay-trail'), 'calendar placement stays at 3S');
+  const filing=findStop(s=>s.includes('Thune (R–SD) filed to limit debate'));
+  setStop(filing);
+  assert([picker,mobile].every(menu=>{
+    const options=[...menu.options].map(option=>option.textContent);
+    const people={Thune:'Senate Majority Leader Thune (R–SD)',Luna:'Rep. Luna (R–FL)',Wicker:'Sen. Wicker (R–MS)',Cotton:'Sen. Cotton (R–AR)',Warner:'Sen. Warner (D–VA)'};
+    return options.every(label=>Object.entries(people).every(([name,complete])=>!label.includes(name)||label.includes(complete))) &&
+      options.some(label=>label.includes(people.Thune)) && !options.some(label=>label.includes('added to staging'));
+  }), 'both menus show the role, party and state for all named lawmakers and exclude internal staging');
+  const auditOtherActs=all('#act-filter input:checked').filter(input=>input.value!=='Ukraine');
+  auditOtherActs.forEach(input=>input.click());
+  q('#board-plus').click();
+  boardFrame.scrollLeft+=72;
+  boardFrame.scrollTop+=33;
+  next.click();
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && zoomText.textContent===fitted &&
+    picker.selectedOptions[0].textContent.startsWith('Today · '),
+    'in Ukraine-only, Next goes directly from the filing to today’s scheduled event and fits the board');
+  auditOtherActs.forEach(input=>input.click());
+  fitBoard.click();setStop(filing);
+  assert(q(board+' [data-board-mark-id="event:senate-procedure"]').dataset.boardNode==='senate-floor-access' && !wire('3S.1').classList.contains('replay-trail'),
+    'the Senate procedural filing stays at 3S without implying consideration');
+  const assertSetupTrain=()=>{
+    const train=['bill:ukraine','event:ukraine-senate-first-reading','event:ukraine-senate-calendar','event:senate-procedure'].map(mark);
+    assert(train.every((badge,i)=>badge.offsetTop===train[0].offsetTop &&
+      (!i||badge.offsetLeft>train[i-1].offsetLeft+train[i-1].offsetWidth)),
+      'the bill, first reading, calendar, and cloture filing stay on one chronological trail');
+  };
+  assertSetupTrain();
+  q(board+' [data-board-mark-id="event:senate-procedure"]').click();
+  const trail=all('#inspector [data-history-record]');
+  assert(trail.length===14 && trail[0].dataset.historyRecord==='ukraine-bill-introduced' &&
+    trail.at(-1).dataset.historyRecord==='senate-2913-cloture', 'full dated trail runs from introduction to the scheduled vote');
+  const clotureRefs=all('#inspector .change-trail sup [data-pane-note="cloture"]');
+  assert(clotureRefs.length===2 && clotureRefs[0].textContent===clotureRefs[1].textContent,
+    'both cloture entries point to one numbered definition');
+  assert(q('#inspector').lastElementChild.matches('.pane-glossary-notes') &&
+    q('#pane-note-cloture').textContent.includes('not a vote to take up or pass'), 'the pane footer explains the procedural distinction');
+  clotureRefs[1].click();
+  assert(d.activeElement===q('#pane-note-cloture') && picker.value===filing && mobile.value===filing,
+    'a footnote focuses the definition without changing the active date');
+  q('.pane-glossary-notes [data-event="glossary"]').click();
+  assert(q('#inspector h2').textContent==='Legislative glossary' &&
+    all('#inspector .legislative-glossary dt').some(e=>e.textContent==='Cloture') &&
+    !q('.pane-glossary-notes'),'shared glossary opens without annotating itself');
+  q('#evidence-dialog [data-back]').click();
+  assert(picker.value===filing && q('#pane-note-cloture'),'Back restores the original evidence pane');
+  q('#inspector [data-history-record="ukraine-introduced"]').click();
+  assert(picker.value===firstUkraine && mobile.value===firstUkraine, 'history jump returns to the exact record');
+  q('#act-filter summary').click();
+  const dateMenuHas = text => [picker,mobile].every(menu=>[...menu.options].some(o=>o.textContent.includes(text)));
+  const visibleTick = text => all('#replay-ticks .replay-tick:not([hidden])').some(t=>t.textContent.includes(text));
+  ukraineAct.click();
+  assert(q('#act-filter').open && !q('#act-filter button[type="submit"]'), 'Act filters apply without closing or requiring Apply');
+  assert(!q(board+' [data-board-mark-id="bill:ukraine"]:not([hidden])'), 'turning off Ukraine immediately hides its trail');
+  const actuallyDrawn=badge=>badge.getClientRects().length>0 && win.getComputedStyle(badge).visibility!=='hidden';
+  assert(!all(board+' [data-bill-color="ukraine"]').some(actuallyDrawn),
+    'unchecking Ukraine leaves no visible Ukraine badge on the graph');
+  assert(!q('#board-bill-filter-panel [aria-label="Show H.R. 2913 on the board"]')?.closest('.board-key-bill:not([hidden])'),
+    'unchecking Ukraine also hides its bill-filter entry');
+
+  assert(!dateMenuHas('Ukraine Support Act referred to nine House committees') && !dateMenuHas('Scheduled:') && !dateMenuHas('Funding + defense bill') &&
+    !visibleTick('Apr 14') && !visibleTick('Jul 16'), 'excluded Ukraine dates leave both menus and desktop ticks');
+  assert(picker.selectedOptions[0].dataset.kind==='today' && mobile.value===picker.value,
+    'removing the selected act falls back to Today if no event remains on that date');
+  assert(!q('#records [data-event="ukraine-house-passed"]'), 'dated records are filtered too');
+  ukraineAct.click();
+  assert(dateMenuHas('Ukraine Support Act referred to nine House committees') && dateMenuHas('Scheduled:') &&
+    visibleTick('Apr 14'), 'checking immediately restores Ukraine across the menus and desktop timeline');
+  const nda=q('#act-filter input[value="NDAA"]'), iaa=q('#act-filter input[value="IAA"]');
+  nda.click();iaa.click();
+  assert(dateMenuHas('Funding only') && !dateMenuHas('Funding + defense bill') && !dateMenuHas('Possible House + Senate') &&
+    !dateMenuHas('Luna (R–FL)’s amendments'), 'Ukraine-only retains its funding route and removes unrelated defense forecasts');
+  setStop(firstUkraine);
+  q('#replay-scrubber').dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
+  assert(picker.value===ruleProposed && mobile.value===picker.value,
+    'desktop keyboard scrubbing skips hidden stops and syncs mobile');
+  ukraineAct.click();
+  assert(picker.options.length===1 && mobile.options.length===1 && picker.selectedOptions[0].dataset.kind==='today' &&
+    !q('#replay-ticks .replay-tick:not(.replay-today-tick):not([hidden])') && !q('#records li') &&
+    new win.URL(win.location.href).searchParams.get('acts')==='' &&
+    q('#replay-day-entity-count').hidden,'zero Acts leaves Today and the scaffold without legislative events');
+  assert(!all(art).some(actuallyDrawn),'zero Acts draws no badges, including reused published bill chips');
+  if(frame.width>760)assert(!q('#replay-date-breaks .replay-date-break'),'Act filters remove obsolete gap markers');
+  ukraineAct.click();
+  const scrub=q('#replay-scrubber'), todayMark=q('#replay-today-mark');
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && mobile.value===picker.value,
+    'checking Ukraine with no other act selected opens today’s first in-scope event');
+  if(frame.width>760) assert(Math.abs(Number(scrub.value)-parseFloat(todayMark.style.left)*100)<1,
+    'scrubber thumb aligns with Today after the filter recomputes activity-count widths');
+  const todayPill=q('#replay-ticks .replay-selected-today[aria-current="date"]:not([hidden])');
+  assert(todayPill && !q('#replay-weekdays [aria-current]') &&
+    win.getComputedStyle(todayPill).backgroundColor==='rgb(231, 244, 238)',
+    'Today highlights the date pill under the rail, not the weekday');
+
+
+
+
+  nda.click();iaa.click();
+  assert(!new win.URL(win.location.href).searchParams.has('acts'),'all acts restore the default URL');
+  q('#act-filter summary').click();
+  const fundingOnly = findStop(s => s.includes('Forecast: Funding only'));
+  setStop(fundingOnly);
+  assert(!q('#forecast-date-disclaimer').textContent.startsWith('Same forecast as'), 'different scenarios on one date are not matches');
+  const selectedCount = () => q('#replay-ticks [aria-current="date"] .replay-event-count');
+  const menuCount = q('#replay-day-entity-count');
+  function assertForecastCount(n){
+    assert(q('#replay-day-entity span').textContent === 'Forecast' && !menuCount.hidden,
+      'forecast count is clearly labeled, not recorded activity');
+    assert(menuCount.textContent === n && selectedCount()?.textContent === n && !selectedCount()?.hidden,
+      'timeline and Forecast menu display the same count');
+  }
+  assertForecastCount('1');
+  const fundingCard=q(board+' .replay-package');
+  assert(actTone(fundingCard,'Ukraine','borderTopColor') && win.getComputedStyle(fundingCard).borderTopStyle==='dotted',
+    'funding-only forecast is Ukraine teal and dotted');
+  const combined=findStop(s=>s.includes('Forecast: Funding + defense bill'));
+  setStop(combined);
+  const mixedGroup=q('#board-bill-filter-panel [data-bill-act-group="Combined"]:not([hidden])');
+  assert(mixedGroup?.querySelector('.board-key-group-title').textContent==='NDAA + Ukraine' &&
+    mixedGroup.querySelectorAll('.board-key-bill:not([hidden])').length===1,
+    'mixed forecasts have one separate Bill filters row');
+  const combinedCard=q(board+' .replay-package');
+  assert(combinedCard.dataset.actColor==='neutral' && win.getComputedStyle(combinedCard).borderTopStyle==='dotted' &&
+    ['NDAA','Ukraine'].every(act=>actTone(combinedCard.querySelector('.act-pill[data-act-color="'+act+'"]'),act)),
+    'combined forecast has separate labeled swatches, not a blended or guessed color');
+  combinedCard.click();
+  assert(all('#inspector .pane-act-tags .act-pill').map(pill=>pill.textContent).join(',')==='NDAA,Ukraine',
+    'the evidence pane retains both Act names');
+  q('#evidence-dialog [data-close-evidence]').click();
+  setStop(fundingOnly);
+  const forecastTick=q('#replay-ticks .replay-forecast-tick[aria-current]');
+  const dayStyle=win.getComputedStyle(forecastTick);
+  assert(forecastTick.ariaLabel.includes('1 forecast activity') && dayStyle.color==='rgb(105, 68, 19)' &&
+    dayStyle.backgroundColor==='rgb(255, 244, 217)', 'forecast dates stay amber independently of badge Act colors');
+  assert(q(board+' .replay-package-context').textContent.includes('without the defense bill') &&
+    !q(board+' .replay-package-context').textContent.includes('and more?'), 'funding-only scenario stays funding-only');
+  setStop(findStop(s => s.includes('Forecast: Possible House + Senate')));
+  assertForecastCount('2');
+  const forecastBallots = all(board+' .replay-forecast-ballot');
+  assert(forecastBallots.every(badge=>actTone(badge,'NDAA','borderTopColor') &&
+    win.getComputedStyle(badge).borderTopStyle==='dotted') &&
+    [picker,mobile].every(menu=>menu.dataset.actColor==='NDAA'), 'NDAA forecasts use the blue dotted border in both chambers');
+  assert(all('#replay-day-entity-list .replay-forecast-ballot').every(badge=>actTone(badge,'NDAA','borderTopColor') &&
+    win.getComputedStyle(badge).borderTopStyle==='dotted'), 'New Activity matches the graph forecast styling');
+  assert(forecastBallots.length===2 && forecastBallots.every(badge=>badge.firstElementChild.dataset.icon==='vote' &&
+    badge.children[1].textContent==='FY2027 NDAA'&&badge.title.includes('No bill number confirmed')),
+    'House and Senate forecasts both identify the Act without guessing a bill number');
+  assert(all('#replay-day-entity-list .replay-forecast-ballot').map(badge=>badge.children[1].textContent).join('|')===
+    'FY2027 NDAA|FY2027 NDAA','the forecast dropdown uses the same namespaces as the board');
+  for(const [i,ballot] of forecastBallots.entries()){
+    ballot.click();
+    const note=q('#inspector .vehicle-watch-note');
+    assert(actTone(q('#inspector .pane-act-tags .act-pill'),'NDAA'), 'forecast evidence names the same Act');
+    assert(note?.querySelector('h3').textContent==='Which bill number?' &&
+      note.querySelector('[data-entity="hr8800"]') && note.querySelector('[data-entity="s4784"]') &&
+      note.textContent.includes('No number is confirmed'), 'both forecast panes explain and link the possible bill numbers');
+    assert(note.textContent.includes(i===0?'again if the Senate sends it back':'received the House-passed'),
+      'the pane explains the possibility in terms of its own chamber');
+    q('#evidence-dialog [data-close-evidence]').click();
+  }
+  const wireFor=code=>q(board+' path[data-code="'+code+'"]');
+  const tone=code=>win.getComputedStyle(wireFor(code));
+  const houseLead=wireFor('5S.1'), existingPath=houseLead.getAttribute('d');
+  setStop(findStop(s=>s.includes('Dec 14')&&s.includes('Forecast: Possible House')));
+  assert(houseLead.classList.contains('replay-forecast-lead')&&tone('5S.1').opacity==='1' &&
+    tone('5S.1').strokeDasharray!=='none' && tone('5S.1').stroke===palette.NDAA &&
+    q('#flow-senate-pass-version').classList.contains('replay-projected') &&
+    q(board+' [data-edge-code="5S.1"].replay-forecast-lead'), 'the unconfirmed lead-up and its label are visible but dotted');
+  assert(!wireFor('5H.1').classList.contains('replay-forecast-lead') && wireFor('5H.1').classList.contains('replay-trail') &&
+    tone('5H.1').strokeDasharray==='none', 'the documented House handoff retains its solid recorded style');
+  assert(Number(tone('9.1').opacity)<1 && houseLead.getAttribute('d')===existingPath, 'unrelated routes stay in fog; arrows are not rerouted');
+  setStop(findStop(s=>s.includes('Forecast: Possible House + Senate')));
+  assert(wireFor('5H.1').classList.contains('replay-forecast-lead') && tone('5H.1').strokeDasharray==='none',
+    'a forecast never overrides the solid recorded House handoff');
+  const scheduled = findStop(s => s.includes('Dec 7') && s.includes('Scheduled'));
+  setStop(scheduled);
+  assert(!houseLead.classList.contains('replay-forecast-lead')&&wireFor('5H.1').classList.contains('replay-forecast-lead'),
+    'switching scenarios replaces the highlighted lead-up without leaving stale routes');
+  assert(all(shells).length > 0 && q(board + ' .replay-package-scheduled'), 'scheduled stop must contain letter shells and the scheduled card');
+  const scheduledCard=q(board+' .replay-package-scheduled');
+  assert(!mark('event:senate-procedure').querySelector('.bill-watch-flag'),'carried filing does not compete with the scheduled vote');
+  assert(scheduledCard.querySelector(':scope > .bill-watch-flag')?.textContent==='👀' &&
+    scheduledCard.getAttribute('aria-label').includes('On the watch list'),
+    'scheduled H.R. 2913 carries the same watch marker as the funding forecast');
+  assertSetupTrain();
+  assert(scheduledCard.offsetTop!==mark('event:senate-procedure').offsetTop,
+    'the scheduled vote stays separate from the already filed motion');
+  assert(scheduledCard.dataset.boardNode==='senate-floor-access' &&
+    !wireFor('3S.1').classList.contains('replay-trail'),
+    'the scheduled vote stays at 3S without showing Senate take-up as recorded');
+  assert(actTone(scheduledCard,'Ukraine','borderTopColor') && win.getComputedStyle(scheduledCard).borderTopStyle==='solid',
+    'scheduled Ukraine business is teal and solid, not a forecast or a recorded vote');
+  const proceduralBadge=q(board+' .replay-package-scheduled .replay-vote-bill');
+  assert(proceduralBadge.firstElementChild.dataset.icon==='vote' && proceduralBadge.children[1].textContent==='H.R. 2913' &&
+    q(board+' .replay-package-scheduled').textContent.includes('not on bill passage'),
+    'a scheduled procedural vote has a bill namespace without implying passage');
+  assert(all(shells).some(e => win.getComputedStyle(e).visibility === 'visible'), 'letter shells start visible');
+  toggler.click();
+  assert(toggler.textContent === 'Show badges', 'button offers to show hidden badges');
+  assert(all(art).every(e => e.hidden || win.getComputedStyle(e).visibility === 'hidden'), 'all badge artwork including shells must disappear');
+  assert(win.getComputedStyle(q(board+' #flow-revise')).visibility === 'visible', 'graph node must stay visible');
+  assert(q('#replay-day-entity span').textContent.trim() === 'New activity on this day', 'dropdown label');
+  q('#replay-day-entity').click();
+  const menu = '#replay-day-entity-list';
+  const closeActivity=q('#replay-day-entity-close'), activityPanel=q(menu), activityToggle=q('#replay-day-entity');
+  const closeActivityRect=closeActivity.getBoundingClientRect(), activityRect=activityPanel.getBoundingClientRect();
+  assert(closeActivityRect.width>=44 && closeActivityRect.height>=44 &&
+    activityRect.right-closeActivityRect.right<10 && closeActivityRect.top-activityRect.top<10,
+    'activity close button has an upper-right 44px target');
+  q('#board-fit').click();
+  assert(!activityPanel.hidden,'activity stays open during outside clicks');
+  const selectedBeforeClose=picker.value;
+  closeActivity.click();
+  assert(activityPanel.hidden && activityToggle.getAttribute('aria-expanded')==='false' &&
+    d.activeElement===activityToggle && picker.value===selectedBeforeClose,
+    'activity close restores focus without changing the replay stop');
+  activityToggle.click();
+  const count = q('#replay-day-entity-count');
+  assert(count.textContent === '1' && !count.hidden && all(menu+' [data-activity]').length === 1, 'Dec 7 only shows its one scheduled activity');
+  assert(!q(menu+' button[data-entity="bill:house"]') && !q(menu+' button[data-entity="piece:sec618"]'), 'older items stay off the selected day list');
+  const drawerBadge = q(menu+' button[data-entity="funding:vehicle"]');
+  assert(drawerBadge && drawerBadge.getBoundingClientRect().width > 0, 'dropdown still usable');
+  const activityHint=q(menu+' .board-day-panel-hint');
+  assert(activityHint.tagName==='STRONG' && activityHint.textContent==='Click a badge to navigate to it on the map.' &&
+    activityPanel.firstElementChild.contains(activityHint),'badge navigation instructions are bold at the top');
+  assert(win.getComputedStyle(drawerBadge.querySelector('.board-day-face')).outlineStyle==='none',
+    'activity badge keeps its own border, not an extra green ring');
+  drawerBadge.click();
+  assert(toggler.textContent === 'Hide badges' && picker.value === scheduled, 'dropdown restores artwork without changing date');
+  q(board+' [data-board-mark-id="piece:sec618"]').click();
+  q('.letter-query-list [data-jump-badge="bill:house"]').click();
+  assert(picker.value === scheduled && mobile.value === scheduled, 'ordinary letter references must stay on selected date');
+
+  q(board+' [data-board-mark-id="bill:house"]').click();
+  const foot = q('#inspector .change-trail') ?? q('.change-trail');
+  assert(foot && (!foot.nextElementSibling || foot.nextElementSibling.matches('.pane-glossary-notes')), 'only glossary notes may follow the dated history');
+  const ids = [...foot.querySelectorAll('[data-history-record]')].map(b => b.dataset.historyRecord);
+  for (const id of ['house-draft','luna-submitted-1393','luna-submitted-1394','luna-floor-319','luna-floor-320','house-passed','senate-received-house','removal-letter'])
+    assert(ids.includes(id), 'missing history record: ' + id);
+  const june = foot.querySelector('[data-history-record="luna-submitted-1393"]');
+  assert(june.previousElementSibling.dateTime === '2026-06-29', 'verified date appears above badge');
+  june.click();
+  assert(picker.value === findStop(s => s.includes('Jun 29')) && mobile.value === picker.value, 'historical badge changes both selectors');
+  assert(d.activeElement.dataset.boardMarkId === 'event:luna-submitted-1393:sec219', 'focus exact submitted amendment');
+  assert(mark('event:luna-submitted-1393:sec219').querySelector('.bill-watch-flag') && mark('piece:sec219').querySelector('.bill-watch-flag'),'the §219 provision and the concrete amendment are both flagged');
+  q(board+' [data-board-mark-id="bill:house"]').click();
+  const historyVote=q('.change-trail [data-history-record="house-passed"]');
+  assert(historyVote.firstElementChild.dataset.icon==='vote' && historyVote.children[1].textContent==='H.R. 8800',
+    'the dated history also preserves icon-first bill identification');
+  historyVote.click();
+  assert(picker.value === findStop(s => s.includes('Roll call 278')), 'select House passage, not earlier event on July 22');
+  assert(d.activeElement.dataset.boardMarkId === 'event:house-passed:sec219', 'focus exact recorded vote');
+  assert(mark('event:house-passed:sec219').querySelector('.bill-watch-flag'),'the recorded vote on the NDAA is flagged');
+
+  q(board+' [data-board-mark-id="bill:house"]').click();
+  q('.change-trail [data-history-record="removal-letter"]').click();
+  assert(picker.value === findStop(s => s.includes('Nov 10')), 'letter selects its own date');
+  assert(mark('piece:sec618').querySelector('.bill-watch-flag') && !q(board+' .replay-scoped-letter .bill-watch-flag'),'flag the original letter once, not every cross-reference');
+  const inbox=mark('piece:sec618');
+  q('#board-fit').click();
+  const letterCorners=()=>{
+    const envelope=inbox.getBoundingClientRect();
+    const eyes=inbox.querySelector('.bill-watch-flag').getBoundingClientRect();
+    const count=inbox.querySelector('.letter-inbox-count').getBoundingClientRect();
+    return {width:count.width,connected:eyes.left<envelope.left && eyes.right>envelope.left &&
+      eyes.right<count.left && count.left<envelope.right && count.right>envelope.right &&
+      count.top<envelope.top && count.bottom>envelope.top};
+  };
+  const fitLetter=letterCorners();
+  assert(q('#board-fit').getAttribute('aria-pressed')==='true' && fitLetter.width>=13.9 && fitLetter.connected,
+    'letter count is at least 14px at Fit to view and both corner markers touch without overlapping');
+  for(let step=0;step<5;step++)q('#board-plus').click();
+  assert(letterCorners().connected,'letter markers stay attached to opposite corners when zoomed in');
+  q('#board-fit').click();
+  assert(all(board+' .replay-letter-inbox[data-board-node="revise"]').length === 1 &&
+    !q(board+' .edge-letter-groups[data-board-node="revise"]'), 'one letter at negotiation without duplicate references');
+  assert(q(board+' .replay-scoped-letter[data-board-node="senate-floor-access"][data-bill-color="house"]'),
+    'the letter follows H.R. 8800 at 3S without moving it into debate');
+  const dateCounts=all('#replay-ticks .replay-event-count:not([hidden])');
+  const selectedColor=win.getComputedStyle(dateCounts.find(b=>b.parentElement.getAttribute('aria-current')==='date'));
+  const passiveColor=win.getComputedStyle(dateCounts.find(b=>!b.parentElement.hasAttribute('aria-current')));
+  assert(selectedColor.backgroundColor===passiveColor.color && selectedColor.color===passiveColor.backgroundColor,
+    'selected day swaps the badge text and background colors');
+  assert(d.activeElement.dataset.boardMarkId?.includes('removal-letter'), 'focus exact letter on bill trail');
+  assert(count.textContent === '1' && all(menu+' [data-activity="removal-letter"] button.board-day-badge').length > 1,
+    'one letter activity can explain and navigate several badges without inflating the count');
+  assert(q(menu+' [data-activity="removal-letter"] .board-day-reason'), 'new record includes why it matters');
+  const defenseReceipt=findStop(s=>s.includes('Senate receives H.R. 8800 from the House'));
+  const defensePassage=findStop(s=>s.includes('Roll call 278'));
+  setStop(defensePassage);
+  setStop(defenseReceipt);
+  assert(['bill:house','piece:sec219'].every(key=>mark(key).dataset.boardNode==='senate-floor-access' &&
+    mark(key).dataset.motion==='route' && !mark(key).dataset.handoffEdge) &&
+    mark('bill:house').dataset.event==='bill-version-house-passed' &&
+    !mark('event:senate-received-house:sec219') && !wire('3S.1').classList.contains('replay-trail'),
+    'H.R. 8800 and §219 follow the full receipt wire together without duplicate text or Senate take-up');
+  setStop(findStop(s=>s.includes('Nov 10')));
+  setStop(findStop(s => s.includes('Jun 29')));
+  assert(q(board+' [data-board-mark-id="event:luna-submitted-1393:sec219"]').textContent.includes('1393'), 'original submission label');
+  assert(count.textContent === '3' && all(menu+' [data-activity]').length === 3, 'two submissions and the same-day rules report count separately');
+  q('#replay-today').click();
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && ![...picker.options].some(option=>option.dataset.kind==='today'),
+    'Jump to today opens the scheduled event without a duplicate replay stop');
+  next.click();
+  assert(picker.selectedOptions[0].textContent.includes('Dec 9'), 'one Next advances to the next date');
+  prev.click();
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled', 'one Previous returns to today’s first event');
+  setEasternDay('2026-12-08');
+  q('#replay-today').click();
+  assert(count.hidden && !q(menu+' [data-activity]') && q(menu).textContent.includes('No new activity') &&
+    picker.selectedOptions[0].dataset.kind==='today', 'an empty Today still gets its own stop without carried-over news');
+  setEasternDay('2026-12-07');
+  assert(win.getComputedStyle(q('.evidence-dialog .inspect-nav'),'::before').backgroundColor===
+    win.getComputedStyle(q('.evidence-dialog')).backgroundColor,'the evidence header covers the scroll area above it');
+  const voteSelector = board+' [data-event="house-passed"].replay-icon';
+  assert(!q(voteSelector), 'vote is not carried into the November bill trail');
+  const cards = all(board + ' .flow-step');
+  const widths = (elements) => elements.map(element => element.getBoundingClientRect());
+  for (const option of [...picker.options]) {
+    setStop(option.value);
+    const vote = q(voteSelector);
+    if (option.textContent.includes('Roll call 278')) {
+      assert(vote && vote.hasAttribute('data-connector-marker'), 'House passage opens its own gate');
+      gate(vote,'4H.1');
+      const earlier=q(board+' [data-board-mark-id="event:ukraine-house-passed"]');
+      assert(earlier.dataset.gateSlot==='0' && vote.dataset.gateSlot==='1' && !overlaps(earlier.getBoundingClientRect(),vote.getBoundingClientRect()),
+        'Ukraine and NDAA ballots at the shared passage gate do not overlap');
+      assert(all(voteSelector).length === 1, 'only one ballot for this vote');
+      assert(vote.firstElementChild.dataset.icon === 'vote' && vote.children[1].textContent === 'H.R. 8800',
+        'the recorded vote also leads with the ballot and bill number');
+      const voteRow = q(menu+' [data-activity="house-passed"]');
+      assert(voteRow.textContent.includes('216 Yes') && voteRow.textContent.includes('212 No') && voteRow.textContent.includes('not on §219 alone') &&
+        voteRow.querySelector('a[href$="/Votes/2026278"]'), 'vote explains the tally and scope and links the named roll call');
+    } else {
+      assert(!vote, 'vote must be absent at other stops: ' + option.textContent);
+    }
+    const pieces = all(board + ' > :is(.replay-chip,.replay-piece,.replay-icon,.edge-letter-groups):not([data-connector-marker])').filter(el => !el.hidden);
+    assert(pieces.length > 0, 'replay must render badges: ' + option.textContent);
+    const rows = new Map();
+    for (const item of pieces) {
+      const host = q('#flow-' + item.dataset.boardNode);
+      const box = item.getBoundingClientRect();
+      if(!item.dataset.handoffEdge)
+        assert(host && box.bottom < host.getBoundingClientRect().top, 'badge should be above its node: ' + item.dataset.boardNode);
+      assert(widths(cards).every(rect => box.right <= rect.left+.1 || box.left >= rect.right-.1 ||
+        box.bottom <= rect.top+.1 || box.top >= rect.bottom-.1), 'badge overlaps a node: ' + option.textContent);
+      if(item.dataset.handoffEdge){
+        assert(!host && item.dataset.handoffEdge==='5H.1', 'the in-transit badge docks on the direct handoff, not a node');
+        continue;
+      }
+      const key = host.id + ':' + item.offsetTop;
+      rows.set(key, {host, left:Math.min(box.left, rows.get(key)?.left ?? Infinity)});
+    }
+    for (const {host,left} of rows.values()) {
+      assert(Math.abs(left - host.getBoundingClientRect().left) < .6, 'row must start at its node’s left edge: ' + host.id);
+      const poleElement=host.querySelector('.board-badge-pole');
+      const pole = win.getComputedStyle(poleElement);
+      const boardScale=host.getBoundingClientRect().height/host.offsetHeight;
+      const topBadge=Math.min(...pieces.filter(e=>e.dataset.boardNode===host.dataset.flowNode)
+        .map(e=>{const box=e.getBoundingClientRect();return box.top+box.height/2;}));
+      assert(host.getBoundingClientRect().top-parseFloat(pole.height)*boardScale<=topBadge+2, 'pole reaches the top badge row');
+      assert(pole.visibility === 'visible' && poleElement.getAnimations().length===0 && pole.borderInlineStartColor === win.getComputedStyle(host).borderInlineStartColor,
+        'pole should match node border: ' + host.id);
+    }
+  }
+  const julyTick=all('#replay-ticks button').find(tick=>tick.querySelector('.replay-tick-label')?.textContent.split(" '")[0]==='Jul 22');
+  assert(!q('#replay-day-select') && julyTick.querySelector('.replay-event-count').textContent==='4',
+    'the July timeline uses four activities instead of counting two snapshots');
+  julyTick.click();
+  assert(picker.value === findStop(s => s.includes('Luna (R–FL)’s amendments')) &&
+    count.textContent === '4' && all(menu+' [data-activity]').length===4, 'timeline lands at the start of the selected day with all four entries');
+  q('#replay-day-entity').click();
+  q(menu+' [data-entity="archive:luna-floor-319"]').click();
+  assert(picker.value === findStop(s => s.includes('House adopts amendment 319')) && count.textContent === '4' &&
+    d.activeElement.dataset.boardMarkId==='event:luna-floor-319:sec219', 'earlier same-day activity centers its original badge');
+  assert(d.activeElement.textContent.includes('1393'), 'adoption preserves the original visible identifier');
+  next.click();
+  assert(picker.value===findStop(s=>s.includes('House adopts amendment 320')) &&
+    q(board+' [data-board-mark-id="event:luna-floor-320:sec219"]'),
+    'a grouped day now has an individual stop for the other amendment');
+  prev.click();
+  assert(picker.value===findStop(s=>s.includes('House adopts amendment 319')) &&
+    !q(board+' [data-board-mark-id="event:luna-floor-320:sec219"]'), 'Previous restores the earlier evidence frame');
+  setStop(findStop(s => s.includes('Roll call 278')));
+  q('#replay-day-entity').click();
+  q(menu+' [data-event="vote-roster--house-passed--yes"]').click();
+  assert(q('#inspector h2').textContent === 'Voted yes (216)', 'Yes opens named voter pane');
+  for (const [party,n] of [['R',209],['D',6],['I',1]])
+    assert(all('#inspector [data-vote-party="'+party+'"] [data-person]').length === n, 'Yes roster matches party totals');
+  q('#inspector [data-event="vote-roster--house-passed--no"]').click();
+  assert(q('#inspector h2').textContent === 'Voted no (212)', 'No opens named voter pane');
+  assert(all('#inspector [data-vote-party="D"] [data-person]').length === 205 &&
+    all('#inspector [data-vote-party="R"] [data-person]').length === 7, 'No roster matches party totals');
+  const search = q('#inspector input[type="search"]');
+  search.value = 'Jimmy Gomez';search.dispatchEvent(new win.Event('input'));
+  assert(all('#inspector .vote-party-roster li:not([hidden])').length === 1, 'roster can be searched');
+  q('#inspector [data-person="bio-g000585"]').click();
+  assert(q('#inspector h2').textContent === 'Representative Gomez (D–CA)' &&
+    !q('#inspector a[href^="tel:"]'), 'historic voter links to a profile without a stale phone number');
+  q('#evidence-dialog [data-back]').click();
+  q('#inspector [data-event="vote-roster--house-passed--notVoting"]').click();
+  assert(all('#inspector [data-vote-party] [data-person]').length === 3, 'non-voters listed separately');
+  q('#evidence-dialog [data-close-evidence]').click();
+  setStop(scheduled);
+  toggler.click();
+  assert(all(board+' .board-badge-pole').every(pole=>win.getComputedStyle(pole).visibility==='hidden'), 'hide badge poles as well');
+  toggler.click();
+  assert(toggler.textContent === 'Hide badges' && picker.value === scheduled &&
+    win.getComputedStyle(q(board+' .replay-package-scheduled')).visibility === 'visible',
+    'standalone button restores badges without changing date');
+  setStop(findStop(s=>s.includes('Jun 29')));
+  setStop(scheduled);
+  const movingLetters=all(board+' .replay-scoped-letter[data-motion]');
+  assert(movingLetters.length>0 && movingLetters.every(letter=>letter.querySelector('button') &&
+    !letter.querySelector('button[data-motion]')), 'the letter and its interactive children travel as one badge');
+
+}
+function motionRun(frame){
+  const d=frame.contentDocument, win=frame.contentWindow;
+  const q=selector=>d.querySelector(selector);
+  assert(!win.matchMedia('(prefers-reduced-motion: reduce)').matches,'animation is enabled');
+  const pole=q('#flow-revise .board-badge-pole');
+  const badge=q('#flow-revise').parentElement.querySelector('.replay-letter-inbox[data-board-node="revise"]');
+  const badgeAnimation=badge?.getAnimations()[0], poleAnimation=pole?.getAnimations()[0];
+  assert(badgeAnimation&&poleAnimation,'arrival animates both the badge and its pole');
+  const end=badgeAnimation.effect.getTiming().duration,timing=poleAnimation.effect.getTiming();
+  assert(timing.delay===end && timing.duration>0,'pole starts only after docking');
+  function setTime(ms){
+    for(const animation of [badgeAnimation,poleAnimation]){
+      animation.pause();
+      animation.currentTime=ms;
+    }
+  }
+  const bottom=pole.getBoundingClientRect().bottom;
+  setTime(0);
+  const start=pole.getBoundingClientRect();
+  setTime(end*.58);
+  const transit=pole.getBoundingClientRect();
+  setTime(end+timing.duration/2);
+  const middle=pole.getBoundingClientRect();
+  setTime(end+timing.duration);
+  const docked=pole.getBoundingClientRect(), target=badge.getBoundingClientRect();
+  assert(start.height<.1&&transit.height<.1&&middle.height>start.height&&middle.height<docked.height,'pole holds during flight, then grows upward');
+  assert(Math.abs(middle.bottom-bottom)<.5&&Math.abs(docked.bottom-bottom)<.5,'pole stays rooted to its node');
+  assert(Math.abs(docked.top-(target.top+target.height/2))<2,'pole tip meets the docked badge row');
+  q('#replay-again').click();
+  assert(pole.getAnimations().length===1,'Replay replaces rather than stacks pole animations');
+  const picker=q('#forecast-select');
+  const locate=date=>[...picker.options].find(option=>option.textContent.includes(date)&&option.textContent.includes('Forecast: Possible House + Senate'));
+  const first=locate('Dec 15'), second=locate('Dec 16');
+  const select=option=>{picker.value=option.value;picker.dispatchEvent(new win.Event('change'));};
+  assert(first&&second&&second.textContent.includes('Same events as previous forecast'),'the dates explicitly share forecasts');
+  select(first);
+  function checkReplay(option){
+    select(option);
+    const pieces=[...d.querySelectorAll('.approval-flow .replay-forecast-ballot')];
+    assert(pieces.length===2&&pieces.every(piece=>piece.dataset.motion==='arrival'&&piece.getAnimations().length===1),
+      'the shared forecast badges arrive again on a different date, in either direction');
+    assert(!q('.approval-flow .replay-published-bill[data-motion]'),'carried-over bills do not animate');
+    assert(q('#replay-day-entity-count').textContent==='2','replay does not inflate the activity count');
+    const note=q('#forecast-date-disclaimer').textContent;
+    const matchingDate=option===second?'Dec 15':'Dec 16';
+    assert(note.startsWith('Same forecast as '+matchingDate+'. ') && note.includes('Neither vote is scheduled'),
+      'banner gives the matching date immediately after the heading, without losing the schedule caveat');
+    select(option);
+    assert(d.querySelector('.approval-flow .replay-forecast-ballot')===pieces[0],'reselecting a date does not replay it');
+  }
+  checkReplay(second);
+  checkReplay(first);
+  const ndaaOption=label=>[...picker.options].find(option=>option.textContent.includes(label));
+  select(ndaaOption('Rules Committee reports H.Res. 1438'));
+  select(ndaaOption('House adopts H.Res. 1438'));
+  const getTiming=id=>q('[data-board-mark-id="'+id+'"]').getAnimations()[0]?.effect.getTiming();
+  const ndaaVote=getTiming('event:house-ndaa-rule-adopted');
+  const ndaaBill=getTiming('bill:house'), ndaaSection=getTiming('piece:sec219');
+  assert(ndaaVote?.delay===0&&ndaaBill?.delay===ndaaVote.duration&&ndaaSection?.delay===ndaaVote.duration&&
+    ndaaBill.duration===ndaaSection.duration,'the NDAA bill and §219 wait for the same opening vote and dock together');
+  const options=[...picker.options];
+  const introduction=options.find(o=>o.textContent.includes('H.R. 2913 introduced in the House'));
+  const referral=options.find(o=>o.textContent.includes('Ukraine Support Act referred to nine House committees'));
+  select(introduction);select(referral);
+  const bubble=q('[data-board-mark-id="bill:ukraine"] .committee-referral-count');
+  const rise=q('#flow-house-committee .board-badge-pole').getAnimations()[0]?.effect.getTiming();
+  const appear=bubble.getAnimations()[0];
+  assert(rise && appear && appear.effect.getTiming().delay===rise.delay+rise.duration &&
+    win.getComputedStyle(bubble).opacity==='0','referral count waits until the pole has finished rising');
+  appear.finish();
+  assert(win.getComputedStyle(bubble).opacity==='1','the referral count shows once its pole has settled');
+  const adopt=options.find(o=>o.textContent.includes('House adopted the Ukraine bill rule'));
+  const passage=options.find(o=>o.textContent.includes('House passed the Ukraine Support Act'));
+  const threshold=options.find(o=>o.textContent.includes('Ukraine bill rule petition reached 218 signatures'));
+  const discharge=options.find(o=>o.textContent.includes('House discharged the Ukraine bill rule'));
+  const voteTiming=mark=>mark.getAnimations()[0]?.effect.getTiming();
+  select(threshold);select(discharge);
+  const dischargeVote=voteTiming(q('[data-board-mark-id="event:ukraine-discharge-vote"]'));
+  const ruleMove=voteTiming(q('[data-board-mark-id="event:ukraine-rule-introduced"]'));
+  const parkedBill=q('[data-board-mark-id="bill:ukraine"]');
+  const from={x:parkedBill.offsetLeft+parkedBill.offsetWidth/2,y:parkedBill.offsetTop+parkedBill.offsetHeight/2};
+  assert(dischargeVote?.delay===0 && ruleMove?.delay===dischargeVote.duration &&
+    !q('[data-board-mark-id="bill:ukraine"]').dataset.motion,
+    'the discharge vote finishes before releasing the resolution, without moving the bill');
+  select(adopt);
+  const adoptionVote=voteTiming(q('[data-board-mark-id="event:ukraine-rule-vote"]'));
+  const billMove=voteTiming(q('[data-board-mark-id="bill:ukraine"]'));
+  assert(adoptionVote?.delay===0 && billMove?.delay===adoptionVote.duration &&
+    q('[data-board-mark-id="event:ukraine-rule-vote"] > [data-icon="vote"]') &&
+    q('[data-board-mark-id="bill:ukraine"] > [data-icon="draft"]'),
+    'the rule adoption ballot finishes before releasing the whole bill badge');
+  const flying=q('[data-board-mark-id="bill:ukraine"]');
+  const wire=q('path[data-code="3H.1"]'), entry=wire.getPointAtLength(0);
+  const arcPoints=flying.getAnimations()[0].effect.getKeyframes().map(frame=>{
+    const matrix=new win.DOMMatrix(frame.transform);
+    return {x:matrix.e+flying.offsetLeft+flying.offsetWidth/2,y:matrix.f+flying.offsetTop+flying.offsetHeight/2};
+  });
+  const destination=arcPoints.at(-1);
+  const acrossJunction=arcPoints.filter(p=>p.x>entry.x-12&&p.x<destination.x-20);
+  assert(acrossJunction.length>1&&acrossJunction.every(p=>p.y<entry.y-12) &&
+    arcPoints.some(p=>p.y<Math.min(from.y,destination.y)-30) &&
+    !q('path[data-code="2A.1"]').classList.contains('replay-trail') && wire.classList.contains('replay-trail'),
+    'the full bill sweeps above the take-up wire, then docks without lighting the committee exit');
+  select(passage);
+  const ship=q('[data-board-mark-id="bill:ukraine"]'), incoming=q('[data-board-mark-id="event:ukraine-house-passed"]');
+  const dockPole=q('#flow-house-pass-version .board-badge-pole');
+  const shipTiming=ship.getAnimations()[0]?.effect.getTiming(), incomingTiming=incoming.getAnimations()[0]?.effect.getTiming();
+  assert(ship.dataset.motion==='route'&&incoming.dataset.motion==='arrival'&&incomingTiming?.delay===0 &&
+    shipTiming?.delay===incomingTiming.duration && shipTiming.fill==='backwards',
+    'passage vote finishes first; the bill stays at its old location until released');
+  assert(dockPole.getAnimations()[0]?.effect.getTiming().delay===shipTiming.delay+shipTiming.duration,
+    'destination flagpole waits for the vote and the released bill');
+  assert(ship.offsetLeft===q('#flow-house-pass-version').offsetLeft && incoming.dataset.edgeDock==='4H.1',
+    'the traveling bill parks at the node’s left edge while the vote stays at its gate');
+
+}
+function start(){
+  if(!location.search){
+    const deepLink=document.createElement('iframe');
+    deepLink.width=1200;deepLink.height=900;
+    deepLink.addEventListener('load',()=>{
+      try {
+        const d=deepLink.contentDocument,q=s=>d.querySelector(s);
+        const picker=q('#forecast-select');
+        assert(q('#act-selection').textContent==='NDAA' && picker.selectedOptions[0].dataset.kind==='today',
+          'an expired NDAA-only link opens Today without expanding the scope');
+        q('#replay-prev').click();
+        assert(picker.selectedOptions[0].dataset.kind==='recorded' && !q('.replay-forecast-text'),
+          'NDAA-only Previous skips the expired draft and lands on recorded history');
+        document.body.setAttribute('data-expired-link','pass');
+      } catch(error) {document.body.setAttribute('data-expired-link',error.message);}
+    },{once:true});
+    deepLink.src='explorer.html?acts=NDAA&replay=next-text';
+    document.body.append(deepLink);
+  }
+  for (const width of [1200,390,320]) {
+    const frame = document.createElement('iframe');
+    frame.width = width;
+    frame.height = 900;
+    frame.addEventListener('load', () => {
+      try {(location.search ? motionRun : run)(frame); document.body.setAttribute('data-result-'+width, 'pass');}
+      catch (error) {document.body.setAttribute('data-result-'+width, (error.stack||error.message).split('\n').slice(0,2).join(' '));}
+    }, {once:true});
+    frame.src = location.search ? 'explorer.html?replay=removal-letter' : 'explorer.html';
+    document.body.append(frame);
+  }
+}
+document.addEventListener('DOMContentLoaded', start);
+</script>
