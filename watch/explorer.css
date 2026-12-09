@@ -919,7 +919,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
-.act-filter form{max-height:min(75vh,44rem);overflow:auto}
+.act-filter-scroll{max-height:min(calc(75vh - 1.4rem),42.6rem);overflow:auto}
+#act-filter-close{z-index:1}
 
 /* Keep the carrier stamp prominent without recoloring the Act checkbox. */
 [data-carrier-label] .replay-icon-face[data-icon="frankenstein"]{width:1.55em;height:1.55em;margin-inline-end:.3em;vertical-align:-.34em;background-color:#ed625a;background-size:82%;border-radius:0}
