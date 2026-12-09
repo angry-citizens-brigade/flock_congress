@@ -98,6 +98,12 @@ class BoardBrowserTests(unittest.TestCase):
                         !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45% chance of being wrapped in):') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]')) throw new Error('carrier menu or icon definitions missing');
+                    const verifyStamp = icon => {
+                        const css = frame.contentWindow.getComputedStyle(icon);
+                        return css.backgroundColor === 'rgb(237, 98, 90)' && css.borderRadius === '0px' && css.width === css.height;
+                    };
+                    if (![...doc.querySelectorAll('[data-icon="frankenstein"]')].every(verifyStamp))
+                        throw new Error('Frankenstein icon does not use the shared red square');
                     doc.querySelector('.board-key-action[data-event="lex-frankenstein"]').click();
                     if (doc.querySelector('#inspector h2')?.textContent !== 'Frankenstein bill') throw new Error('metaphor definition did not open');
                     doc.querySelector('#evidence-dialog [data-close-evidence]').click();
@@ -130,6 +136,48 @@ class BoardBrowserTests(unittest.TestCase):
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
                         throw new Error('funding, NDAA publication, and the scheduled meeting must stay separate');
                     }
+                    const watchBox=doc.querySelector('#board-watch-visible');
+                    const eyes=publication.querySelector('.bill-watch-flag');
+                    const win=frame.contentWindow;
+                    const oldDate=picker.value;
+                    if (!watchBox?.checked || watchBox.parentElement.nextElementSibling?.textContent!=='Bill filters' ||
+                        win.getComputedStyle(eyes).visibility!=='visible') throw new Error('graph eyes control not enabled by default');
+                    watchBox.click();
+                    if (win.getComputedStyle(eyes).visibility!=='hidden' ||
+                        win.getComputedStyle(publication).visibility!=='visible' || picker.value!==oldDate)
+                        throw new Error('hiding watch eyes affected the badge or date');
+                    watchBox.click();
+                    if (win.getComputedStyle(eyes).visibility!=='visible') throw new Error('watch eyes did not restore');
+                    const selectReplay = name => {
+                        const option = [...picker.options].find(o=>o.textContent.includes(name));
+                        if (!option) throw new Error('missing House committee replay: '+name);
+                        picker.value=option.value;
+                        picker.dispatchEvent(new Event('change'));
+                    };
+                    const mark = id => doc.querySelector('.approval-flow [data-board-mark-id="'+id+'"]');
+                    const discharge = doc.querySelector('#flow-house-discharge');
+                    const committee = doc.querySelector('#flow-house-committee');
+                    selectReplay('Ukraine Support Act referred to nine House');
+                    for (const act of ['organ','ukraine']) {
+                        const chip=mark('bill:'+act);
+                        if (chip?.dataset.boardNode!=='house-committee' ||
+                            chip.offsetTop < discharge.offsetTop+discharge.offsetHeight ||
+                            chip.offsetTop+chip.offsetHeight>committee.offsetTop) throw new Error(act+' badge strays onto discharge lane');
+                    }
+                    selectReplay('committee votes 46–1 to recommend H.R. 1520');
+                    const organChip=mark('bill:organ'), organMarkup=mark('event:organ-house-markup');
+                    const reportWireLabel=doc.querySelector('[data-edge-code="2A.1"]');
+                    if (organChip?.dataset.boardNode!=='house-committee' || organMarkup?.dataset.edgeDock!=='2A.1' ||
+                        organMarkup.offsetTop<reportWireLabel.offsetTop+reportWireLabel.offsetHeight ||
+                        !organMarkup.querySelector('[data-committee-hold]') ||
+                        doc.querySelector('path[data-code="2A.1"].replay-trail') ||
+                        doc.querySelector('path[data-code="2B.1"].replay-trail')) throw new Error('Organ markup must wait at the committee exit without moving the bill');
+                    selectReplay('committee formally reports H.R. 1520');
+                    if (mark('bill:organ')?.dataset.boardNode!=='house-floor-access' ||
+                        !doc.querySelector('path[data-code="2A.1"].replay-trail') ||
+                        mark('event:organ-house-markup')?.dataset.edgeDock!=='2A.1' ||
+                        mark('event:organ-house-markup').querySelector('.committee-hold-hand'))
+                        throw new Error('Formal report must release the hold but retain the committee vote');
                     for (const input of checkboxes.filter(input=>input.checked && input.value!=='Organ')) input.click();
                     for (const [name,node] of [['introduced in the House','draft'],['referred to House Energy','house-committee'],['passes H.R. 1520 by voice','house-pass-version'],
                         ['sends it to HELP','senate-committee'],['discharges HELP','senate'],['passes the amended H.R. 1520','senate-pass-version'],
@@ -140,12 +188,43 @@ class BoardBrowserTests(unittest.TestCase):
                         picker.dispatchEvent(new Event('change'));
                         const chip=doc.querySelector('.approval-flow [data-board-mark-id="bill:organ"]');
                         if (chip?.dataset.boardNode!==node) throw new Error('incorrect Organ graph stop: '+name);
+                        if (name==='passes H.R. 1520 by voice') {
+                            const badge=doc.querySelector('.approval-flow [data-board-mark-id="event:organ-house-passed"]');
+                            const gate=doc.querySelector('.approval-flow [data-edge-code="4H.1"]');
+                            const axis=Number(badge?.dataset.gateAxisY);
+                            if (badge?.dataset.edgeDock!=='4H.1' || !badge.hasAttribute('data-connector-marker') ||
+                                !badge.getAttribute('aria-label').includes('voice vote') ||
+                                Math.abs(badge.offsetLeft+badge.offsetWidth/2-gate.offsetLeft-gate.offsetWidth/2)>1 ||
+                                Math.abs(badge.offsetTop-axis-(axis-gate.offsetTop-gate.offsetHeight))>1 ||
+                                chip.offsetLeft!==doc.querySelector('#flow-house-pass-version').offsetLeft) {
+                                throw new Error('Organ vote and bill do not use the House passage gate');
+                            }
+                        }
+                        const houseVote=doc.querySelector('.approval-flow [data-board-mark-id="event:organ-house-passed"]');
+                        if ((name==='introduced in the House'||name==='referred to House Energy') && houseVote) {
+                            throw new Error('Organ gate badge leaked onto a pre-vote replay stop');
+                        }
+                        if (name==='sends it to HELP' && (houseVote?.dataset.edgeDock!=='4H.1' ||
+                            doc.querySelector('#replay-day-entity-count').textContent!=='1' ||
+                            houseVote.classList.contains('board-on-selected-date'))) {
+                            throw new Error('Organ voice vote did not stay at the gate as earlier activity during Senate receipt');
+                        }
                         if (name==='discharges HELP' && (doc.querySelector('.decision-wire[data-code="2S.1"].replay-trail') ||
                             !doc.querySelector('.decision-wire[data-code="2S.2"].replay-trail'))) throw new Error('wrong Senate committee exit');
                     }
                     picker.value=[...picker.options].find(o=>o.textContent.includes('House posts proposed funding text')).value;
                     picker.dispatchEvent(new Event('change'));
                     const fundingBadge=doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
+                    if (!verifyStamp(fundingBadge.querySelector('[data-icon="frankenstein"]')))
+                        throw new Error('the on-graph funding badge is missing the red square');
+                    const organBill=doc.querySelector('.approval-flow [data-board-mark-id="bill:organ"]');
+                    const fundingEye=fundingBadge.querySelector('.bill-watch-flag');
+                    if (!organBill || !fundingEye || fundingBadge.offsetLeft<organBill.offsetLeft+organBill.offsetWidth ||
+                        Math.abs(fundingBadge.offsetTop+fundingBadge.offsetHeight/2-organBill.offsetTop-organBill.offsetHeight/2)>1)
+                        throw new Error('Organ funding draft must sit immediately to the right of the live bill with watch eyes');
+                    watchBox.click();
+                    if (win.getComputedStyle(fundingEye).visibility!=='hidden') throw new Error('funding eyes ignore the watch switch');
+                    watchBox.click();
                     fundingBadge.click();
                     if (doc.querySelectorAll('#inspector .change-trail [data-history-record]').length!==13 ||
                         fundingBadge.querySelector('[data-icon="frankenstein"]')?.title.includes('does not confirm')!==true)

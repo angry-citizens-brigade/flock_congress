@@ -601,8 +601,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .board-key-strip .act-filter summary{min-height:44px}
   #board-piece-key{display:contents}
   .board-key-strip .board-key-bills{grid-column:1/-1;grid-row:2;align-items:start;
-    --filter-button-width:6.2rem;--filter-gap:.35rem;
-    grid-template-columns:var(--filter-button-width) minmax(0,1fr);gap:var(--filter-gap)}
+    --filter-gap:.35rem;
+    grid-template-columns:max-content minmax(0,1fr);gap:var(--filter-gap)}
   .board-badge-toggle{width:100%;padding-inline:.35rem;font-size:.8rem;line-height:1.2}
   .replay-mobile-picker #replay-again{grid-area:auto;justify-self:stretch;width:100%;min-height:44px;margin:0;padding:0 .55rem;
     border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font:inherit;font-size:.85rem;font-weight:750}
@@ -915,12 +915,28 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}
 
 :where([data-act-color="Organ"]){--bill-ink:#884624;--bill-paper:#f9e8dc}
-.replay-icon-face[data-icon="frankenstein"]{background:transparent url("icon-frankenstein.svg") center/contain no-repeat;mask:none;-webkit-mask:none}
+.replay-icon-face[data-icon="frankenstein"]{background:#ed625a url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
 [data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
+.act-summary-name:has(>.replay-icon-face[data-icon="frankenstein"])::before{margin-inline-end:.07em}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
 .act-filter-scroll{max-height:min(calc(75vh - 1.4rem),42.6rem);overflow:auto}
 #act-filter-close{z-index:1}
 
 /* Keep the carrier stamp prominent without recoloring the Act checkbox. */
-[data-carrier-label] .replay-icon-face[data-icon="frankenstein"]{width:1.55em;height:1.55em;margin-inline-end:.3em;vertical-align:-.34em;background-color:#ed625a;background-size:82%;border-radius:0}
+[data-carrier-label] .replay-icon-face[data-icon="frankenstein"],
+.act-summary-name>.replay-icon-face[data-icon="frankenstein"]{width:1.55em;height:1.55em;margin-inline-end:.3em;vertical-align:-.34em}
+
+.act-summary-name>.replay-icon-face[data-icon="frankenstein"]{margin-inline-end:.04em}
+
+.committee-hold-hand{position:absolute;inset-block-start:-.55em;inset-inline-end:-.43em;display:grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:#fff6de;border:1px solid var(--bill-ink);font-size:15px;line-height:1;z-index:1}
+.committee-hold-hand[data-hold-release]{pointer-events:none}
+
+.board-filter-controls{display:flex;align-items:center;gap:.35rem;min-width:0}
+.board-watch-toggle{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:.2rem;min-height:40px;cursor:pointer;font-size:1rem}
+.board-watch-toggle>span{font-size:2em;line-height:1}
+.approval-flow.board-watch-hidden .bill-watch-flag{visibility:hidden}
+@media(max-width:760px){
+  .board-filter-controls{gap:.2rem}
+  .board-watch-toggle{min-height:44px;min-width:39px}
+}

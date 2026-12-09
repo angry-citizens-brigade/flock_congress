@@ -480,7 +480,8 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
         self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
-        self.assertIn("billLegend.append(fogButton,billFilterToggle,billFilterPanel)", js)
+        self.assertIn("filterControls.append(watchToggle,billFilterToggle)", js)
+        self.assertIn("billLegend.append(fogButton,filterControls,billFilterPanel)", js)
         self.assertIn("badgeScroll.append(section)", js)
         css = (ROOT / "watch/explorer.css").read_text()
         self.assertRegex(css, r"\.board-key-badge-scroll\{[^}]*overflow-x:auto")
@@ -628,7 +629,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
-            self.assertIn('<strong id="replay-label">Track bills and provisions</strong>',
+            self.assertIn('<strong id="replay-label">Track our employees&#39; hot mess</strong>',
                           replay_header)
             self.assertEqual((dist / "flock-congress-acb-sticker.png").read_bytes(),
                              (root / "watch" / "flock-congress-acb-sticker.png").read_bytes())
