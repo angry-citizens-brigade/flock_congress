@@ -152,6 +152,13 @@ function run(frame) {
   const formRect=closeActs.closest('form').getBoundingClientRect();
   assert(closeRect.width>=44&&closeRect.height>=44&&formRect.right-closeRect.right<8&&closeRect.top-formRect.top<8,
     'the close button has a full-size target in the upper-right corner');
+  const actScroller=q('.act-filter-scroll');
+  assert(actScroller.scrollHeight>actScroller.clientHeight && actScroller.getBoundingClientRect().top>=closeRect.bottom,
+    'Act scrollbar starts below the close button');
+  actScroller.scrollTop=actScroller.scrollHeight;
+  assert(actScroller.scrollTop>0 && closeActs.getBoundingClientRect().top===closeRect.top,
+    'close stays fixed while the Act list scrolls');
+  actScroller.scrollTop=0;
   closeActs.click();
   assert(!actPicker.open&&d.activeElement===actSummary,'Close dismisses the chooser and restores keyboard focus');
   actSummary.click();

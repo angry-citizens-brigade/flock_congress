@@ -3001,7 +3001,12 @@
   for(const input of actInputs)tagActs(input.closest('label'),[input.value]);
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
   const actDetails=actForm.closest('details');
-  for(const label of actForm.querySelectorAll('[data-carrier-label]'))label.prepend(carrierIcon());
+  const carrierActs=new Set();
+  for(const label of actForm.querySelectorAll('[data-carrier-label]')){
+    label.prepend(carrierIcon());
+    const checkbox=label.closest('label')?.querySelector('input[type="checkbox"]');
+    if(checkbox)carrierActs.add(checkbox.value);
+  }
   for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
     const forecast=data.carrierForecasts[section.dataset.carrierForecast];
     const list=el('ul',null,'act-carrier-items');
@@ -3012,20 +3017,22 @@
       const bullet=el('li');
       bullet.title=component.why;
       if(component.percent!==undefined)bullet.dataset.carrierEstimate='';
-      bullet.append(link(component.label,component.source),document.createTextNode(' ('+(component.status??component.percent+'% chance of being wrapped in')+')'));
+      const source=link(component.label,component.source);
+      if(component.label==='Extending government funding')source.classList.add('act-funding-highlight');
+      bullet.append(source,document.createTextNode(' ('+(component.status??component.percent+'% chance of having some of its text wrapped in')+')'));
       if(component.label==='Extending government funding'){
         bullet.append(document.createTextNode(': If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
           link('2018–19 holiday shutdown','https://www.gao.gov/federal-budgeting'),document.createTextNode(' affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?'));
       }
       list.append(bullet);
     }
-    section.append(el('p','This bill will likely be Frankensteined to be the carrier for the following act(s):','act-carrier-lead'),list);
+    section.append(el('p','This bill will likely be Frankensteined to be the carrier of text from the following act(s):','act-carrier-lead'),list);
   }
   const forecastScope=data.carrierForecasts;
   function refreshCarrierForecasts(date=realToday()){
     const expired=date>forecastScope.expiresAfter;
     for(const item of actForm.querySelectorAll('[data-carrier-estimate]'))item.hidden=expired;
-    for(const lead of actForm.querySelectorAll('.act-carrier-lead'))lead.hidden=expired;
+    for(const lead of actForm.querySelectorAll('[data-carrier-forecast] .act-carrier-lead'))lead.hidden=expired;
     document.getElementById('act-forecast-scope').textContent=expired?
       'The Dec. 11 forecast window has ended. The listed House provisions describe the posted draft, not whether it became law. Check the dated records for outcomes.':
       'Flock editorial estimates, not a statistical model, as of '+forecastScope.asOf+
@@ -3044,7 +3051,7 @@
     for(const [i,act] of active.entries()){
       if(i)summary.append(' + ');
       const name=tagActs(el('span',null,'act-summary-name'),[act]);
-      if(data.carrierForecasts[act]?.components)name.append(carrierIcon());
+      if(carrierActs.has(act))name.append(carrierIcon());
       name.append(document.createTextNode(act));summary.append(name);
     }
     if(!active.length)summary.textContent='None';

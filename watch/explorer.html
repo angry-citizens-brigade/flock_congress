@@ -18,10 +18,25 @@
           <details class="act-filter" id="act-filter">
             <summary>Act: <span id="act-selection">NDAA + IAA + Organ + Ukraine</span></summary>
             <form>
-              <button type="button" id="act-filter-close" aria-label="Close Act filters" title="Close Act filters">×</button>
+              <div class="act-filter-header">
+                <strong id="act-filter-heading">Select acts to show</strong>
+                <button type="button" id="act-filter-close" aria-label="Close Act filters" title="Close Act filters">×</button>
+              </div>
               <div class="act-filter-scroll">
-              <fieldset><legend>Select acts to show</legend>
-                <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span> National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</label>
+              <fieldset aria-labelledby="act-filter-heading">
+                <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="H.R. 11244">National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</span></label>
+                <div data-published-carrier="hr11244">
+                  <p class="act-carrier-lead">This bill will likely be Frankensteined to be the carrier of text from the following act(s):</p>
+                  <ul class="act-carrier-items">
+                    <li><a href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=38" target="_blank" rel="noopener noreferrer">Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</a>
+                      <span>via compromise text in Division F of the published H.R. 11244 draft containing:</span>
+                      <ul class="act-carrier-nested">
+                        <li><a href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577" target="_blank" rel="noopener noreferrer">48-hour notice to Congress for cuts in intelligence sharing (§6612)</a> (100% included in the published draft): a rewrite of Senate bill S. 4615 §621.</li>
+                        <li><a href="https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm#:~:text=SEC.%20622.%20UNITED%20STATES%2DISRAEL" target="_blank" rel="noopener noreferrer">Required expansion of intelligence sharing with Israel, with limits on cuts and a 15-day notice rule (S. 4615 §622)</a> (0% included in the published draft): left out.</li>
+                      </ul>
+                    </li>
+                  </ul>
+                </div>
                 <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span> Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</label>
                 <label><span class="act-check"><input type="checkbox" value="Organ" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Organ">Charlotte Woodward Organ Transplant Discrimination Prevention Act (H.R. 1520)</span></label>
                 <div class="act-carrier-forecast" data-carrier-forecast="Organ"></div>
