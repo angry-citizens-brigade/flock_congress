@@ -477,7 +477,7 @@ class ExplorerTests(unittest.TestCase):
 
     def test_legend_uses_event_order_and_current_board_positions(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'", js)
+        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote','committee-hold':'Awaiting committee report',law:'Became law'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
         self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
         self.assertIn("filterControls.append(watchToggle,billFilterToggle)", js)
@@ -625,7 +625,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn('<section class="process-panel" aria-labelledby="approval-title">', explorer)
-            self.assertIn('<h1 id="approval-title"><img src="flock-congress-acb-sticker.png?v=', explorer)
+            self.assertIn('<h1 id="approval-title"><button id="replay-reload" type="button"', explorer)
+            self.assertIn('<img src="flock-congress-acb-sticker.png?v=', explorer)
             self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')

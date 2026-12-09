@@ -109,6 +109,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .process-panel{margin:0 0 .9rem}
 /* Trim transparent padding and align the visible C with the label below. */
 .replay-head>h1{position:relative;left:max(-.328rem,-1.93%);margin:0 0 .35rem;width:min(100%,17rem);aspect-ratio:1658/891;overflow:clip;color:var(--deep)}
+#replay-reload{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
+#replay-reload:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:.3rem}
 #approval-title img{position:absolute;inset:0 auto auto 0;display:block;width:100%;height:auto;transform:translateY(-5.6%)}
 .process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-width:none;overscroll-behavior:contain;overflow-anchor:none}
@@ -174,6 +176,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-calendar{width:100%;min-width:0;overflow-x:auto;scrollbar-width:thin;--thumb-size:16px}
 #replay-timeline-scroll:is(.timeline-pressing,.timeline-dragging),
 #replay-timeline-scroll:is(.timeline-pressing,.timeline-dragging) *{cursor:move;user-select:none}
+#replay-timeline-inner{padding-block-end:.65rem}
 #replay-timeline-inner .replay-date-control{margin-inline:var(--rail-gutter,0px)}
 #replay-scroll-hint{display:block;margin:.15rem 0;color:var(--muted);font-size:.72rem}
 #replay-scroll-hint[hidden]{display:none}
@@ -918,6 +921,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon-face[data-icon="frankenstein"]{background:#ed625a url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
 [data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
 .act-summary-name:has(>.replay-icon-face[data-icon="frankenstein"])::before{margin-inline-end:.07em}
+.act-carrier-lead{margin:.12rem 0 .14rem;padding-inline-start:2.18em;font-size:.82rem;line-height:1.42}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
 .act-filter-scroll{max-height:min(calc(75vh - 1.4rem),42.6rem);overflow:auto}
@@ -929,7 +933,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .act-summary-name>.replay-icon-face[data-icon="frankenstein"]{margin-inline-end:.04em}
 
-.committee-hold-hand{position:absolute;inset-block-start:-.55em;inset-inline-end:-.43em;display:grid;place-items:center;width:1.25em;height:1.25em;border-radius:50%;background:#fff6de;border:1px solid var(--bill-ink);font-size:15px;line-height:1;z-index:1}
+[data-icon="committee-hold"]{-webkit-mask:none;mask:none;background:url("icon-committee-hold.svg") center/contain no-repeat}
+.committee-hold-hand{position:absolute;inset-block-start:-8px;inset-inline-end:-7px;width:20px;height:20px;z-index:1}
+.committee-hold-prefix{width:1.05em;height:1.05em;vertical-align:-.16em;margin-inline-end:.36em}
 .committee-hold-hand[data-hold-release]{pointer-events:none}
 
 .board-filter-controls{display:flex;align-items:center;gap:.35rem;min-width:0}

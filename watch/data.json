@@ -162,6 +162,10 @@
       "name": "Signed letter",
       "definition": "A documented request from its signers. A signed letter can ask lawmakers to add or remove wording, but the letter itself does not amend the bill."
     },
+    "committee-hold": {
+      "name": "Awaiting formal committee report",
+      "definition": "The committee has voted to recommend the bill, but it has not yet formally filed its recommendation with the chamber. The stop-hand marks that wait, not a delayed vote or a procedural hold."
+    },
     "debate-rules": {
       "name": "Debate rules",
       "definition": "A House resolution that sets how lawmakers consider a bill, including how long debate lasts and what changes they can propose. See the badge’s evidence panel for what happened to that resolution.",
@@ -4576,8 +4580,8 @@
       "actor": "House Energy and Commerce Committee",
       "authorship": "The public record establishes the action, not who wrote every line.",
       "fact": "In open markup the committee voted 46–1 to order the bill favorably reported.",
-      "why": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step.",
-      "means": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step.",
+      "why": "Awaiting formal committee report. The committee’s report doesn’t say why it took 44 days. On April 29, 2025, the committee voted 46–1 to recommend H.R. 1520. On June 12 it formally filed that recommendation, and the bill went onto the House calendar. The full House passed it 11 days later. We know what was pending, not why it took that long.",
+      "means": "The stop-hand marks the period after the committee vote but before the report was filed. It does not mean the vote was postponed or that anyone placed a procedural hold on the bill.",
       "terms": [
         "hr1520"
       ],
@@ -4592,7 +4596,7 @@
           "house-committee"
         ],
         "caption": "House committee votes 46–1 to recommend H.R. 1520",
-        "explanation": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step."
+        "explanation": "The committee vote and the filing of its written recommendation were separate steps."
       },
       "stageBadge": {
         "kind": "vote",
