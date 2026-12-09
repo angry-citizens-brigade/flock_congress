@@ -3062,6 +3062,7 @@
   actForm.addEventListener('change',()=>{fitBoardView();replayNavigation.applyActs(chosenActs());});
   actForm.addEventListener('submit',event=>event.preventDefault());
   const replayNavigation=setupReplay();
+  document.getElementById('replay-reload').addEventListener('click',()=>window.location.reload());
 
 
   function paneWhy(parent,why,committeeHold=false){

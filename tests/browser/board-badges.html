@@ -451,6 +451,11 @@ function run(frame) {
   assert(zoomText.textContent!==fitted,'start the date selection zoomed in');
   aprTick.click();
   assert(zoomText.textContent===fitted,'a date click fits the board first');
+  const railViewport=q('#replay-timeline-scroll');
+  const selectedTick=q('#replay-ticks [aria-current="date"]');
+  const railFloor=railViewport.getBoundingClientRect().top+railViewport.clientTop+railViewport.clientHeight;
+  assert(!railViewport.getClientRects().length || (selectedTick && railFloor-selectedTick.getBoundingClientRect().bottom>=8),
+    'the selected date badge clears the timeline scrollbar');
   assert(picker.value===introduced && mobile.value===introduced &&
     q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='draft' &&
     !q(board+' path[data-code="1.1"]').classList.contains('replay-trail'), 'the bill starts at introduction before the same-day referral');
