@@ -365,6 +365,21 @@ function run(frame) {
     assert(mark('bill:'+key).dataset.boardNode==='draft' && mark('piece:'+section).dataset.boardNode==='draft',
       'the original Senate bill and its published provision first appear at 1');
     q('#replay-next').click();
+    if(key==='intel'){
+      const vote=mark('event:intel-bill-committee-vote'), upper=q('[data-edge-code="2S.1"]'), lower=q('[data-edge-code="2S.2"]');
+      const axis=Number(vote?.dataset.gateAxisY);
+      assert(vote?.dataset.edgeDock==='2S.1' && vote.querySelector('[data-icon="vote"]') && vote.textContent.includes('14–3') &&
+        Math.abs(vote.offsetTop-axis-(axis-upper.offsetTop-upper.offsetHeight))<=1 &&
+        vote.offsetTop+vote.offsetHeight<lower.offsetTop &&
+        mark('bill:intel').dataset.boardNode==='senate-committee' && !mark('bill:intel').dataset.motion &&
+        !wire('1.4').classList.contains('replay-trail') && !wire('2S.1').classList.contains('replay-trail'),
+        'S. 4615 gate '+JSON.stringify({selected:picker.selectedOptions[0].textContent,dock:vote?.dataset.edgeDock,
+          text:vote?.textContent,top:vote?.offsetTop,height:vote?.offsetHeight,axis,upper:upper.offsetTop,upperHeight:upper.offsetHeight,lower:lower.offsetTop,
+          node:mark('bill:intel')?.dataset.boardNode,motion:mark('bill:intel')?.dataset.motion,
+          referral:wire('1.4').classList.contains('replay-trail'),report:wire('2S.1').classList.contains('replay-trail')}));
+      q('#replay-next').click();
+      assert(mark('event:intel-bill-committee-vote')?.dataset.edgeDock==='2S.1','the intelligence committee ballot stays at the gate');
+    }
     assert(picker.selectedOptions[0].textContent.includes(dateLabel) &&
       mark('bill:'+key).dataset.boardNode==='senate-floor-access'&&mark('piece:'+section).dataset.boardNode==='senate-floor-access' &&
       mark('bill:'+key).dataset.motion==='route'&&mark('piece:'+section).dataset.motion==='route',
@@ -372,7 +387,20 @@ function run(frame) {
   }
   const auditUkraine=q('#act-filter input[value="Ukraine"]');
   auditUkraine.click();
+  const firstRule=()=>mark('event:house-ndaa-rule-first');
+  const rejectedRule=()=>mark('event:house-ndaa-rule-rejected');
+  const replacementRule=()=>mark('event:house-ndaa-rule-second');
+  const ruleOnDefenseRow=badge=>badge?.dataset.ruleFor==='house' &&
+    badge.offsetTop===mark('bill:house').offsetTop &&
+    badge.offsetLeft>=mark('piece:sec219').offsetLeft+mark('piece:sec219').offsetWidth;
+  setStop(findStop(s=>s.includes('Rules Committee reports H.Res. 1398')));
+  assert(ruleOnDefenseRow(firstRule()) && !rejectedRule() && firstRule().querySelector('[data-icon="debate-rules"]'),
+    'the first proposed rule is appended to its own bill with multiple Acts enabled');
   setStop(findStop(s=>s.includes('198–224')));
+  assert(ruleOnDefenseRow(firstRule()) && ruleOnDefenseRow(rejectedRule()) &&
+    rejectedRule().offsetLeft>=firstRule().offsetLeft+firstRule().offsetWidth &&
+    rejectedRule().querySelector('[data-icon="vote"]') && !firstRule().classList.contains('board-on-selected-date'),
+    'the recorded rejection follows, rather than replacing, the original proposal');
   assert(mark('bill:house').dataset.boardNode==='house-floor-access'&&mark('piece:sec219').dataset.boardNode==='house-floor-access' &&
     !wire('3H.1').classList.contains('replay-trail'),'the rejected House rule does not release the defense bill');
   setStop(findStop(s=>s.includes('Thune (R–SD) filed to limit debate on taking up S. 4784')));
@@ -402,7 +430,12 @@ function run(frame) {
     'the failed debate wire and its ballot clear the separate start-over wire and label');
 
   setStop(findStop(s=>s.includes('Rules Committee reports H.Res. 1438')));
+  assert(ruleOnDefenseRow(firstRule()) && ruleOnDefenseRow(rejectedRule()) && ruleOnDefenseRow(replacementRule()) &&
+    replacementRule().offsetLeft>=rejectedRule().offsetLeft+rejectedRule().offsetWidth &&
+    !rejectedRule().classList.contains('board-on-selected-date'),
+    'the replacement proposal follows the old rejected rule without counting it as new');
   q('#replay-next').click();
+  assert(!firstRule()&&!rejectedRule()&&!replacementRule(),'rule history never follows the bill to the chamber');
   assert(mark('bill:house').dataset.boardNode==='house'&&mark('piece:sec219').dataset.boardNode==='house' &&
     mark('bill:house').dataset.motion==='route'&&mark('piece:sec219').dataset.motion==='route' &&
     mark('event:house-ndaa-rule-adopted').dataset.edgeDock==='3H.1','the successful House rule releases bill and section through 3H');
@@ -573,7 +606,7 @@ function run(frame) {
   const ukraineBill=q(board+' [data-board-mark-id="bill:ukraine"]');
   assert(ukraineBill.dataset.boardNode==='house-pass-version', 'House passage uses 5H');
   gate(q(board+' [data-board-mark-id="event:ukraine-house-passed"]'),'4H.1');
-  const pastVotes=all(board+' .replay-ukraine-action').filter(mark=>mark.firstElementChild.dataset.icon==='vote');
+  const pastVotes=all(board+' .replay-ukraine-action[data-bill-color="ukraine"]').filter(mark=>mark.firstElementChild.dataset.icon==='vote');
   assert(pastVotes.length===3 && pastVotes.find(mark=>mark.children[1].textContent==='H.R. 2913') &&
     pastVotes.some(mark=>mark.dataset.boardMarkId==='event:ukraine-rule-vote'),
     'three distinct source-backed roll calls use the recorded vote symbol');
@@ -1099,6 +1132,18 @@ function motionRun(frame){
   const ndaaBill=getTiming('bill:house'), ndaaSection=getTiming('piece:sec219');
   assert(ndaaVote?.delay===0&&ndaaBill?.delay===ndaaVote.duration&&ndaaSection?.delay===ndaaVote.duration&&
     ndaaBill.duration===ndaaSection.duration,'the NDAA bill and §219 wait for the same opening vote and dock together');
+  const departing=[...d.querySelectorAll('[data-retiring-rule]')];
+  assert(departing.length===3 && departing.every(badge=>badge.getAnimations()[0].effect.getTiming().delay===ndaaVote.duration &&
+    win.getComputedStyle(badge).opacity==='1'),'all three rule history badges remain until the adoption ballot lands');
+  const otherRule=q('[data-board-mark-id="event:ukraine-rule-introduced"]');
+  const settle=otherRule?.getAnimations()[0];
+  assert(settle?.effect.getTiming().delay===ndaaBill.delay+ndaaBill.duration,
+    'H.Res. 518 lowers only after the NDAA bill and section dock');
+  const retainedPole=q('#flow-house-floor-access .board-badge-pole');
+  assert(retainedPole?.getAnimations()[0]?.effect.getTiming().delay===settle.effect.getTiming().delay,
+    'the 3H pole lowers with the remaining rule badge');
+  d.querySelector('#replay-again').click();
+  assert(d.querySelectorAll('[data-retiring-rule]').length===3,'replay replaces the retained rule history rather than duplicating it');
   const options=[...picker.options];
   const introduction=options.find(o=>o.textContent.includes('H.R. 2913 introduced in the House'));
   const referral=options.find(o=>o.textContent.includes('Ukraine Support Act referred to nine House committees'));

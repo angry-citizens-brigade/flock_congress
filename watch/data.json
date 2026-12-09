@@ -339,6 +339,11 @@
       "definition": "Congress can add new wording to an existing bill and vote on the result under the existing bill number.",
       "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
     },
+    "hr11244": {
+      "name": "H.R. 11244",
+      "definition": "The standalone FY2027 defense compromise posted by the House on December 8, 2026. It has a different bill number and different text from H.R. 8800 and S. 4784. The published text is not itself a vote or a law.",
+      "url": "https://rules.house.gov/bill/119/NDAA-FY-27"
+    },
     "hr8800": {
       "name": "H.R. 8800",
       "definition": "The House version of the FY2027 defense authorization bill. The House passed it on July 22. H.R. is a House bill number, not a law number.",
@@ -3960,6 +3965,51 @@
       }
     },
     {
+      "id": "intel-bill-committee-vote",
+      "lane": "intel",
+      "date": "2026-05-20",
+      "status": "Committee vote · not Senate passage",
+      "title": "Senate Intelligence Committee votes 14–3 to report S. 4615",
+      "actor": "Senate Select Committee on Intelligence, chaired by Sen. Tom Cotton (R–AR)",
+      "authorship": "The committee report identifies the votes, not who drafted each line.",
+      "fact": "On May 20, 2026, the committee voted 14–3 to report the amended measure. It was reported as an original committee bill and placed on the Senate calendar that day.",
+      "why": "This vote authorized the committee report. It was not a separate vote on Section 622 or passage by the full Senate.",
+      "means": "The committee voted to send its own bill forward, not to pass it in the full Senate. The public record does not show a separate earlier referral or exact times for the same-day steps.",
+      "terms": [
+        "s4615",
+        "sec622"
+      ],
+      "sources": [
+        [
+          "Select Committee on Intelligence: committee votes",
+          "https://www.intelligence.senate.gov/2026/08/05/report-to-accompany-s-4615-intelligence-authorization-act-for-fiscal-year-2027/#:~:text=14%20ayes%20and%203%20noes"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate Intelligence Committee votes 14–3 to report S. 4615",
+        "explanation": "The committee voted to send its own bill forward, not to pass it in the full Senate. The public record does not show a separate earlier referral or exact times for the same-day steps.",
+        "noRouteFrom": [
+          "draft"
+        ]
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "label": "Committee: 14–3",
+        "code": "S. 4615",
+        "edge": "2S.1",
+        "dock": "senate-committee",
+        "keepAtGate": true
+      },
+      "recordedVote": {
+        "tally": "14 yes, 3 no",
+        "source": "https://www.intelligence.senate.gov/2026/08/05/report-to-accompany-s-4615-intelligence-authorization-act-for-fiscal-year-2027/#:~:text=14%20ayes%20and%203%20noes",
+        "sourceLabel": "Official committee vote record"
+      }
+    },
+    {
       "id": "intel-bill-original",
       "lane": "intel",
       "date": "2026-05-20",
@@ -4079,6 +4129,7 @@
         "kind": "vote",
         "code": "H.Res. 1398",
         "label": "Rule rejected",
+        "ruleOutcome": "rejected",
         "dock": "house-floor-access"
       },
       "timeEastern": "2:14 p.m.",
@@ -4329,7 +4380,7 @@
       "actor": "U.S. House of Representatives",
       "authorship": "Official public record; authorship of individual provisions is not established.",
       "fact": "The House posted new defense text as H.R. 11244. It omits the earlier broad U.S.–Israel military-technology proposal in House §219 and Senate §1217. The new §§1217–1218 expand existing U.S.–Israel programs; §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners.",
-      "why": "Intel sharing is narrowed, not erased. New §6612 asks for a written explanation to congressional committees within 48 hours of a directive to pause, terminate, restrict or materially reduce sharing with Israel, Taiwan, Ukraine or designated partners. It does not require more sharing, require a matching notice for expansions, or give Congress a veto over cuts.",
+      "why": "Section 6612 would require notice when the U.S. cuts intelligence sharing, not when it increases it. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce what they share with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both the House and Senate. But if the U.S. starts sharing a new kind of intelligence report with Israel, or sends more of the reports it already shares, this section wouldn’t require a notice. It doesn’t require the U.S. to share more or make officials get Congress’s permission to cut back.",
       "means": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text.",
       "terms": [],
       "processLink": {
@@ -4360,7 +4411,8 @@
       "boardMarker": {
         "icon": "draft",
         "label": "Published NDAA",
-        "code": "H.R. 11244"
+        "code": "H.R. 11244",
+        "billKey": "ndaa-compromise"
       },
       "timeEastern": "6:49 p.m.",
       "watchReason": "Read the standalone defense compromise: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
@@ -4398,7 +4450,8 @@
       "boardMarker": {
         "icon": "draft",
         "label": "Rules meeting",
-        "code": "H.R. 11244"
+        "code": "H.R. 11244",
+        "billKey": "ndaa-compromise"
       },
       "scheduled": true,
       "schedule": {
@@ -13090,6 +13143,30 @@
           "record": "organ-house-listed"
         }
       }
+    },
+    {
+      "records": [
+        "intel-bill-committee-vote"
+      ],
+      "label": "Senate Intelligence Committee votes 14–3 to report S. 4615",
+      "auditNew": true,
+      "displayBefore": "intel-bill",
+      "chipStatus": {
+        "intel": {
+          "label": "S. 4615",
+          "version": "Committee voted to report",
+          "node": "senate-committee",
+          "record": "intel-bill-committee-vote",
+          "textRecord": "intel-bill-original"
+        }
+      },
+      "pieceMoves": {
+        "sec622": {
+          "node": "senate-committee",
+          "status": "In the committee bill",
+          "record": "intel-bill-committee-vote"
+        }
+      }
     }
   ],
   "process": {
@@ -13745,10 +13822,10 @@
         "code": "2S.1",
         "from_": "senate-committee",
         "to": "senate-floor-access",
-        "path": "M805 1000 H998",
+        "path": "M805 994 H998",
         "label": "Committee sends it forward",
         "left": 817,
-        "top": 972,
+        "top": 966,
         "tone": "forward"
       },
       {
@@ -13758,7 +13835,7 @@
         "path": "M805 1041 H998",
         "label": "Senate discharges committee",
         "left": 816,
-        "top": 1013,
+        "top": 1048,
         "tone": "forward"
       },
       {
@@ -13876,7 +13953,7 @@
         "code": "5H.2",
         "from_": "house-pass-version",
         "to": "senate-committee",
-        "path": "M2000 330 V760 H1140 V893 H675 V943",
+        "path": "M2000 330 V760 H1140 V893 H753 V943",
         "label": "Senate receives and refers it",
         "left": 820,
         "top": 865,
@@ -14097,6 +14174,12 @@
     ]
   },
   "billColors": {
+    "ndaa-compromise": {
+      "act": "NDAA",
+      "label": "H.R. 11244",
+      "caption": "Published standalone defense compromise",
+      "term": "hr11244"
+    },
     "house": {
       "act": "NDAA",
       "label": "H.R. 8800",

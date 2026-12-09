@@ -128,7 +128,7 @@ class BoardBrowserTests(unittest.TestCase):
                     if (!posted || posted.dataset.kind !== 'recorded') throw new Error('missing NDAA publication stop');
                     picker.value = posted.value;
                     picker.dispatchEvent(new Event('change'));
-                    const publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
+                    let publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
                     const funding = doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
                     if (!publication || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
                         !funding || funding.dataset.boardNode !== 'house-edits' ||
@@ -136,6 +136,27 @@ class BoardBrowserTests(unittest.TestCase):
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
                         throw new Error('funding, NDAA publication, and the scheduled meeting must stay separate');
                     }
+                    const card = doc.querySelector('#replay-day-entity-list [data-activity="ndaa-11244-published"] .board-day-reason');
+                    if (!card?.textContent.includes('starts sharing a new kind of intelligence report') ||
+                        !card.textContent.includes('48 hours'))
+                        throw new Error('NDAA activity summary should explain when notice is and is not required');
+                    const filter=doc.querySelector('[data-bill-act-group="NDAA"] input[aria-label="Show H.R. 11244 on the board"]');
+                    const older=doc.querySelector('.approval-flow [data-board-mark-id="bill:house"]');
+                    if (!filter?.checked || filter.closest('.board-key-bill').hidden || !older ||
+                        doc.querySelectorAll('input[aria-label="Show H.R. 11244 on the board"]').length!==1) throw new Error('missing independent H.R. 11244 filter');
+                    filter.click();
+                    if (!publication.classList.contains('bill-filtered') || older.classList.contains('bill-filtered'))
+                        throw new Error('H.R. 11244 filter also affects an older bill or does not hide its own');
+                    picker.value = house.value;
+                    picker.dispatchEvent(new Event('change'));
+                    if (!doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"].bill-filtered'))
+                        throw new Error('H.R. 11244 filter does not carry over to the scheduled meeting');
+                    picker.value = posted.value;
+                    picker.dispatchEvent(new Event('change'));
+                    filter.click();
+                    publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
+                    if (publication.classList.contains('bill-filtered'))
+                        throw new Error('H.R. 11244 publication did not return when rechecked');
                     const watchBox=doc.querySelector('#board-watch-visible');
                     const eyes=publication.querySelector('.bill-watch-flag');
                     const win=frame.contentWindow;
@@ -155,6 +176,20 @@ class BoardBrowserTests(unittest.TestCase):
                         picker.dispatchEvent(new Event('change'));
                     };
                     const mark = id => doc.querySelector('.approval-flow [data-board-mark-id="'+id+'"]');
+                    const iaaToggle=doc.querySelector('#act-filter input[value="IAA"]');
+                    if (!iaaToggle.checked) iaaToggle.click();
+                    selectReplay('Senate Intelligence Committee votes 14–3');
+                    const senateIntelligence=mark('bill:intel'), senateOrgan=mark('bill:organ');
+                    const unattached=doc.querySelector('#flow-unattached-draft');
+                    const senateCommittee=doc.querySelector('#flow-senate-committee');
+                    const pole=senateCommittee.querySelector('.board-badge-pole');
+                    if (senateIntelligence?.dataset.boardNode!=='senate-committee' ||
+                        senateOrgan?.dataset.boardNode!=='senate-committee' ||
+                        senateIntelligence.offsetLeft!==senateOrgan.offsetLeft ||
+                        senateOrgan.offsetTop>=senateIntelligence.offsetTop ||
+                        senateOrgan.offsetTop<unattached.offsetTop+unattached.offsetHeight ||
+                        !pole || Math.abs(senateCommittee.offsetTop-pole.offsetHeight-senateOrgan.offsetTop-senateOrgan.offsetHeight/2)>3 ||
+                        pole.offsetHeight>68) throw new Error('May 20 Senate committee badges must stack on one short shared pole below the unrelated card');
                     const discharge = doc.querySelector('#flow-house-discharge');
                     const committee = doc.querySelector('#flow-house-committee');
                     selectReplay('Ukraine Support Act referred to nine House');

@@ -53,7 +53,8 @@
     'luna-edits':'hr8800','house-passed':'hr8800','senate-received-house':'hr8800','senate-procedure':'hr2913','senate-2913-cloture':'hr2913'
   };
   for(const event of data.events){
-    if(event.lane==='organ')eventBillScopes[event.id]='hr1520';
+    if(event.boardMarker?.billKey)eventBillScopes[event.id]=data.billColors[event.boardMarker.billKey].term;
+    else if(event.lane==='organ')eventBillScopes[event.id]='hr1520';
     else if(event.ukraineBadge)eventBillScopes[event.id]='hr2913';
     else if(event.stageBadge||event.id.endsWith('-original')||event.id.startsWith('house-ndaa-'))
       eventBillScopes[event.id]={house:'hr8800',senate:'s4784',intel:'s4615'}[event.lane];
@@ -84,7 +85,8 @@
     return letter&&Object.hasOwn(letter.requests,piece)?{id,piece,letter}:null;
   }
   // Color identifies the source bill's Act, not the subject of the provision.
-  const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine',hr1520:'organ'};
+  const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine',hr1520:'organ',
+    ...Object.fromEntries(Object.entries(data.billColors).filter(([,bill])=>bill.term).map(([key,bill])=>[bill.term,key]))};
   const actByTerm={ndaa:'NDAA',iaa:'IAA',organ:'Organ','organ-act':'Organ',ukraine:'Ukraine'};
   const actsForBill=key=>data.billColors[key]?.act?[data.billColors[key].act]:[];
   const actsForLetter=id=>Object.values(data.letterRequests?.[id]?.boardQueries??{})
@@ -1383,7 +1385,7 @@
         for(const id of stops[index].records){
           const record=byId.get(id);
           // Internal board updates are not actions by lawmakers.
-          if(id==='iran-draft-added-to-board'||!recordInScope(record)||hiddenBillKeys.has(record.lane))continue;
+          if(id==='iran-draft-added-to-board'||!recordInScope(record)||hiddenBillKeys.has(record.boardMarker?.billKey??record.lane))continue;
           activities.set(id,{record,index});
         }
       }
@@ -1422,7 +1424,8 @@
       badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
       if(scheduled)badge.firstElementChild.title='Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
-      if(record.lane==='organ')badge.dataset.billColor='organ';
+      const billKey=record.boardMarker.billKey??(record.lane==='organ'?'organ':null);
+      if(billKey)badge.dataset.billColor=billKey;
       badge.title=(scheduled?'Scheduled · ':'')+record.title;
       badge.setAttribute('aria-label',badge.title);
       if(tag==='button'){
@@ -1645,7 +1648,7 @@
         else hiddenBillKeys.add(key);
         updateBillFilters();
       });
-      const item=color(btn(null,'event','lex-'+termByColor[key],'board-key-label'+(projected?' board-key-projected':'')),key,key==='proposal'?actsForPiece('sec618'):actsForBill(key));
+      const item=color(btn(null,'event','lex-'+(data.billColors[key]?.term??termByColor[key]),'board-key-label'+(projected?' board-key-projected':'')),key,key==='proposal'?actsForPiece('sec618'):actsForBill(key));
       item.append(el('small',act,'board-key-act'),el('span',label));
       item.title=captions[act]?captions[act]+': '+caption:caption;
       item.setAttribute('aria-haspopup','dialog');
@@ -1733,7 +1736,8 @@
       for(const [id,mark] of currentMarks){
         const key=mark.element.dataset.billColor;
         if(!billKeyLabels.has(key)||!(id.startsWith('bill:')||key==='proposal'&&id.startsWith('piece:')||
-          key===packageForecast.color&&id==='funding:vehicle'))continue;
+          key===packageForecast.color&&id==='funding:vehicle'||
+          mark.element.dataset.documentCode===data.billColors[key]?.label&&mark.element.dataset.documentCode))continue;
         placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x]);
       }
       const absent=[Infinity,Infinity,Infinity];
@@ -1803,7 +1807,9 @@
       badge.replaceChildren(iconFace(kind),el('span',code,className));
     }
     const isDebateRule=kind=>kind==='debate-rules';
-    const ukraineBadgeWidth=record=>isDebateRule(record.ukraineBadge.kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
+    const isInlineHouseRule=stage=>stage?.dock==='house-floor-access'&&!stage.edge&&
+      (isDebateRule(stage.kind)||stage.kind==='vote'&&stage.ruleOutcome==='rejected');
+    const ukraineBadgeWidth=record=>isDebateRule((record.ukraineBadge??record.stageBadge).kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
     function committeeHoldHand(){
       const hand=el('span','✋','committee-hold-hand');
       hand.title='Hold: waiting for the formal committee report';
@@ -1863,6 +1869,8 @@
         if(path&&start!==null&&end!==null)return [{path,start,end}];
       }
       if(old.node===mark.node)return [];
+      const noRoute=(from,to)=>byId.get(to.cause)?.processLink?.noRouteFrom?.includes(from.node);
+      if(noRoute(old,mark)||noRoute(mark,old))return [];
       function traced(from,to){
         if(!to.via?.length)return null;
         const first=routePaths.get(to.via[0]);
@@ -1899,7 +1907,7 @@
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
       const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
       const trains=new Map(), dockMotions=new Map(), motions=[], rendezvous=new Map(), voteEnds=new Map();
-      for(const hand of flow.querySelectorAll('[data-hold-release]'))hand.remove();
+      for(const temporary of flow.querySelectorAll('[data-hold-release],[data-retiring-rule]'))temporary.remove();
       if(!reducedMotion.matches){
         for(const [key,mark] of currentMarks){
           const release=mark.element.dataset.holdUntil;
@@ -2033,6 +2041,44 @@
         }else mark.element.classList.add('replay-static-change');
       }
       if(!reducedMotion.matches){
+        // A 3H adoption has three visual phases: land its ballot, send its
+        // train, then lower the unrelated rule row. None is a new record.
+        const gateNode='house-floor-access';
+        const takeover=motions.find(({mark,visible,kind})=>visible&&kind==='route'&&mark.node==='house'&&
+          mark.element.classList.contains('replay-published-bill')&&mark.via?.includes('3H.1')&&voteEnds.has(mark.cause));
+        if(takeover){
+          const cause=takeover.mark.cause,billKey=takeover.mark.element.dataset.billColor;
+          const ballotEnd=voteEnds.get(cause);
+          const trainEnd=Math.max(...motions.filter(({mark,visible,kind})=>visible&&kind==='route'&&mark.cause===cause)
+            .map(({options})=>(options.delay??0)+options.duration));
+          const card=document.getElementById('flow-'+gateNode),pole=card.querySelector('.board-badge-pole');
+          let oldHeight=0;
+          const duration=230,easing='ease-out';
+          for(const [key,old] of origin){
+            if(old.node!==gateNode||hiddenBillKeys.has(old.element.dataset.billColor))continue;
+            if(old.element.dataset.ruleFor===billKey&&!currentMarks.has(key)){
+              const ghost=old.element.cloneNode(true);
+              delete ghost.dataset.event;delete ghost.dataset.boardMarkId;
+              ghost.dataset.retiringRule='';
+              ghost.classList.remove('replay-in-flight','board-day-highlight');
+              ghost.tabIndex=-1;ghost.setAttribute('aria-hidden','true');ghost.style.pointerEvents='none';
+              flow.append(ghost);
+              ghost.animate([{opacity:1},{opacity:0}],{delay:ballotEnd,duration:1,fill:'both',easing:'steps(1,end)'})
+                .onfinish=()=>ghost.remove();
+            }
+            const next=currentMarks.get(key);
+            if(!next||next.node!==gateNode||next.y<=old.y||!next.element.querySelector('[data-icon="debate-rules"]')||
+               next.element.dataset.billColor===billKey)continue;
+            const badge=next.element;
+            oldHeight=Math.max(oldHeight,flowById.get(gateNode).top-old.y-badge.offsetHeight/2);
+            badge.animate([{transform:'translate('+(old.x-next.x)+'px,'+(old.y-next.y)+'px)'},{transform:'none'}],
+              {delay:trainEnd,duration,fill:'backwards',easing});
+          }
+          if(pole&&oldHeight>pole.offsetHeight){
+            pole.animate([{height:oldHeight+'px'},{height:pole.offsetHeight+'px'}],
+              {delay:trainEnd,duration,fill:'backwards',easing});
+          }
+        }
         for(const [pole,docks] of dockMotions){
           const settled=Math.max(0,...docks.filter(dock=>!dock.duration).map(dock=>dock.height));
           const highest=Math.max(0,...docks.map(dock=>dock.height));
@@ -2234,8 +2280,8 @@
           nextDock.set(node.edgeDock,y-12);
           return {x:node.left,y};
         }
-        const x=node.left,isHouseCommittee=node.id==='house-committee',
-          gap=isHouseCommittee?8:12,rowGap=isHouseCommittee?8:18;
+        const x=node.left,isHouseCommittee=node.id==='house-committee',isSenateCommittee=node.id==='senate-committee',
+          gap=isHouseCommittee||isSenateCommittee?8:12,rowGap=isSenateCommittee?4:isHouseCommittee?8:18;
         let bottom=nextDock.get(node.id)??node.top-gap;
         let y=bottom-height;
         const obstacles=[...cards,...dockedRows].filter(o=>x<o.x+o.w+4&&x+width+4>o.x);
@@ -2310,7 +2356,7 @@
       positions.clear();pieces.clear();
       const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
       const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
-      const ukraineActions=[], gateVotes=[], stages=[], trainStages=[];
+      const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map();
       const completedRecords=new Set(through.flatMap(entry=>entry.records));
       let liveRule=null;
       const scopeStop=stop.today?through.at(-1):stop;
@@ -2334,9 +2380,13 @@
           if(meta?.carryWithPiece)carriedRecords.add(id);
           if(event.boardMarker&&(!event.boardMarker.eventDayOnly||records.some(r=>r.id===id))&&
             !(event.lane==='organ'&&hiddenBillKeys.has('organ')))standaloneMarkers.set(event.track,event);
-          if(event.stageBadge?.keepInTrain&&(!event.stageBadge.eventDayOnly||event.date===dayPickerDate))
-            trainStages.push(event);
           const stage=event.stageBadge;
+          if(isInlineHouseRule(stage)){
+            if(!houseRules.has(event.lane))houseRules.set(event.lane,new Map());
+            houseRules.get(event.lane).set(event.id,event);
+          }else if(stage?.keepInTrain&&(!stage.eventDayOnly||event.date===dayPickerDate)){
+            trainStages.push(event);
+          }
           // An earlier gate vote stays with the connector, not with the moving bill.
           if(stage?.keepAtGate&&stage.kind==='vote'&&stage.edge&&!hiddenBillKeys.has(event.lane))
             gateVotes.push({record:event,node:stage.dock});
@@ -2391,7 +2441,13 @@
         }
       }
 
-      // Floor-access records stay on their own node after the bill goes to the chamber.
+      // Keep every dated rule action alongside its own bill, never a second pole.
+      for(const [billKey,rules] of houseRules){
+        const bill=positions.get(billKey);
+        if(bill?.node==='house-floor-access'&&!bill.edgeDock)
+          cluster(bill.node,billKey).houseRules=[...rules.values()];
+      }
+      // Legacy Ukraine floor-access records stay on their own node after passage to the chamber.
       for(const action of [...(liveRule?[liveRule]:[]),...ukraineActions]){
         const group=cluster(action.node??chipNode('ukraine'),'ukraine');
         (group.ukraineActions??=[]).push(action);
@@ -2552,7 +2608,9 @@
       }
       for(const [nodeId,groups] of clusters){
         const node=nodeId.startsWith('@')?receiptDock(nodeId.slice(1)):flowById.get(nodeId);
-        for(const [key,group] of groups){
+        // Dock from the bottom up, so the oldest bill is highest on the shared 2S pole.
+        const orderedGroups=nodeId==='senate-committee'?[...groups].reverse():groups;
+        for(const [key,group] of orderedGroups){
           const layout=[];
           const representedText=group.version&&(group.version.textRecord??group.version.record);
           if(group.version)layout.push({width:98,draw:(x,top)=>chip(key,node,group.version,x,top)});
@@ -2667,7 +2725,15 @@
             const bill=chips.get(key);
             place('event:'+record.id,badge,node,x,y+(bill.offsetHeight-badge.offsetHeight)/2,record.id);
           }}));
-          const ordered=group.version?[layout[0],...inline,...ranked,...rest]:rest;
+          const ruleCells=(group.houseRules??[]).map(record=>({
+            width:ukraineBadgeWidth(record),draw:(x,y)=>{
+              const badge=ukraineActionBadge(record,'button',record.date===currentDate);
+              badge.dataset.ruleFor=key;
+              flow.append(badge);
+              place('event:'+record.id,badge,node,x,y,record.id);
+            }
+          }));
+          const ordered=group.version?[layout[0],...inline,...ranked,...rest,...ruleCells]:rest;
           const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
           if(key==='ukraine'){
             // Keep floor setup in one chronological train, apart from the separate scheduled vote.
@@ -2693,7 +2759,7 @@
             continue;
           }
           if(!ordered.length)continue;
-          const {x,y}=dockRow(node,width,34);
+          const {x,y}=dockRow(node,width,nodeId==='senate-committee'?31:34);
           // Every train starts at its card's left edge, including standalone evidence.
           let left=x;
           for(const item of ordered){
@@ -2704,7 +2770,7 @@
         }
       }
       for(const record of records){
-        if(!record.stageBadge||record.stageBadge.keepInTrain||record.stageBadge.keepAtGate)continue;
+        if(!record.stageBadge||isInlineHouseRule(record.stageBadge)||record.stageBadge.keepInTrain||record.stageBadge.keepAtGate)continue;
         const stage=record.stageBadge;
         if(stage.kind==='vote'&&stage.edge)gateVotes.push({record,node:stage.dock});
         else stages.push(record);
@@ -2746,7 +2812,11 @@
           if(meta.icon!=='vote'||!record.rollCall||!dockGateVote(key,icon,node,record.id,code))dockBadge(key,icon,node,record.id);
         }
       }
-      // Match the numbered bill chips drawn for this stop, not the whole dataset.
+      // Numbered published documents count too, even when they are not moving bill chips.
+      const liveDocuments=new Set([...currentMarks.values()].flatMap(({element})=>{
+        const key=element.dataset.billColor;
+        return element.dataset.documentCode&&element.dataset.documentCode===data.billColors[key]?.label?[key]:[];
+      }));
       for(const [key,{group,item}] of billKeyLabels){
         const token=chips.get(key);
         if(key===packageForecast.color&&prediction?.packageRoute){
@@ -2754,7 +2824,7 @@
           tagActs(item,scope);
           item.querySelector('.board-key-act').replaceChildren(actPills(scope));
         }
-        group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!token||token.hidden||token.dataset.billColor!==key);
+        group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!liveDocuments.has(key)&&(!token||token.hidden||token.dataset.billColor!==key));
         if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??(prediction?.scheduled?prediction.id:'lex-hr2913');
       }
       for(const id of clusters.keys())document.getElementById('flow-'+id)?.classList.add('replay-trail');
@@ -3027,7 +3097,7 @@
   addAliases('ukraine-support','Ukraine Support Act');
   addAliases('hr1520','H.R. 1520');
   addAliases('organ-act','Charlotte Woodward Organ Transplant Discrimination Prevention Act');
-  for(const key of ['hr8800','s4784','s4615','hr2913'])addAliases(key,data.terms[key].name);
+  for(const key of ['hr8800','s4784','s4615','hr2913','hr11244'])addAliases(key,data.terms[key].name);
   addAliases('hr8800','House version of the FY2027 defense bill','House-passed defense bill','House defense bill');
   addAliases('s4784','Senate defense bill','Senate version of the defense bill');
   addAliases('s4615','separate Senate intelligence bill','separate intelligence bill','Senate intelligence bill');
@@ -3180,6 +3250,8 @@
     if(billRecords[id]){
       const [label,record]=billRecords[id];
       const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
+    }else if(id==='hr11244'){
+      inspector.append(btn('Open the published compromise record','event','ndaa-11244-published','plain'));
     }else if(id==='hr2913'){
       const row=el('p');row.append(btn('Open the documented Dec. 3 Senate filing','event',packageForecast.procedureRecord,'plain'));inspector.append(row);
       const bill=el('p');bill.append(link('Read the original House-passed bill ↗',packageForecast.officialText));inspector.append(bill);
@@ -3644,7 +3716,7 @@
       inspector.append(referrals);
     }
     if(e.rollCall)inspector.append(rollCallSummary(e));
-    if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link('Official roll call',e.recordedVote.source));inspector.append(result);}
+    if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
     const history=incorporatedHistory(e.incorporatedRecords);
     if(history)inspector.append(history);
     const law=enactedPublicLaw(e);
@@ -3799,8 +3871,8 @@
     cr:'Continuing Resolution (CR)',
     'ukraine-support':'Ukraine Support Act'
   };
-  const billTerms={'H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
-  const actByBill={hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
+  const billTerms={'H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
+  const actByBill={hr11244:'ndaa',hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
   function termCrumb(key,label){
     return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};
   }
