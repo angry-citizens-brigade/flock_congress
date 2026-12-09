@@ -393,12 +393,12 @@
     "iran-funding": {
       "name": "Iran war funding",
       "definition": "This separate track follows a proposal to limit Pentagon funding for force in or against Iran. The published draft does not name a funding bill or have an assigned amendment number.",
-      "url": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf"
     },
     "iran-accountability": {
       "name": "Iran War Accountability",
       "definition": "This is the heading of the new section the draft proposes to insert. Its section number is blank, and the draft does not identify the bill that would carry it. These subsections belong to the draft itself, not to the NDAA or IAA.",
-      "url": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf#page=1",
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1",
       "draftParts": [
         "iran-accountability-a",
         "iran-accountability-b",
@@ -409,21 +409,21 @@
       "name": "(a) Funding cutoff, exceptions, and notice",
       "summary": "Limits Pentagon funding for force in or against Iran, defines exceptions, and generally requires notice to Congress within three days of using covered funds for those exceptions.",
       "definition": "The cutoff covers Pentagon funds from this bill, other laws, or transfers from other federal agencies and lasts until Congress authorizes the use of force. The draft includes naval blockades. It preserves defense against attacks, specified non-operational support and intelligence activities, and assistance evacuating U.S. citizens. The Pentagon must notify the designated committees within three days after spending covered funds on an exception.",
-      "url": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf#page=1",
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1",
       "draftParent": "iran-accountability"
     },
     "iran-accountability-b": {
       "name": "(b) Military and diplomatic reports",
       "summary": "Requires the Pentagon and State Department to report starting Jan. 4, 2027, then every 45 days for one year.",
       "definition": "The Pentagon would report how operations against Iran affected military readiness, including maintenance, munitions, losses, damage, and casualties. The State Department would report on diplomatic efforts to end the conflict and damage to its facilities. Both reports would be unclassified, with a classified annex permitted.",
-      "url": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf#page=4",
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=4",
       "draftParent": "iran-accountability"
     },
     "iran-accountability-c": {
       "name": "(c) Committees that get the reports",
       "summary": "Names the six House and Senate committees that receive the reports and spending notices.",
       "definition": "The draft names Senate Armed Services, Foreign Relations, and Appropriations, and House Armed Services, Foreign Affairs, and Appropriations. These are the committees that would receive the reports and spending notices, not committees to which the amendment has been referred.",
-      "url": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf#page=7",
+      "url": "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=7",
       "draftParent": "iran-accountability"
     },
     "sec618-amdt6574": {
@@ -1950,8 +1950,12 @@
       },
       "sources": [
         [
-          "Official draft PDF · Senator Kaine (D–VA)",
-          "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+          "Official draft announcement · Senator Jeff Merkley (D–OR)",
+          "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
+        ],
+        [
+          "Official draft PDF · Senator Warren’s office (D–MA)",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf"
         ],
         [
           "Official draft PDF · Senator Duckworth (D–IL)",
@@ -17152,7 +17156,7 @@
           "label": "Cutoff for offensive U.S. military funding against Iran",
           "percent": 20,
           "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
-          "source": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+          "source": "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
         },
         {
           "label": "Legislative Branch Appropriations Act, FY2027",
@@ -17228,7 +17232,7 @@
           "label": "Cutoff for offensive U.S. military funding against Iran",
           "percent": 30,
           "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
-          "source": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+          "source": "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
         },
         {
           "label": "Legislative Branch Appropriations Act, FY2027",
