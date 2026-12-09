@@ -80,6 +80,12 @@ class BoardBrowserTests(unittest.TestCase):
                     if (exposed || !selected.textContent.includes('Procedural vote postponed') ||
                         selected.dataset.kind !== 'recorded' ||
                         doc.querySelector('.replay-package-scheduled')) throw new Error('wrong replay state: '+selected.textContent);
+                    const stamp = doc.querySelector('[data-carrier-label="Organ"] [data-icon="frankenstein"]');
+                    const tone=frame.contentWindow.getComputedStyle(stamp);
+                    if (tone.backgroundColor !== 'rgb(237, 98, 90)' || tone.width !== tone.height ||
+                        parseFloat(tone.width) < parseFloat(tone.fontSize)*1.5 || tone.borderRadius !== '0px') {
+                        throw new Error('carrier stamp should be a larger red square');
+                    }
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in posted draft):') ||
