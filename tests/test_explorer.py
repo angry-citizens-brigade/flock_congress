@@ -477,7 +477,7 @@ class ExplorerTests(unittest.TestCase):
 
     def test_legend_uses_event_order_and_current_board_positions(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'", js)
+        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote','committee-hold':'Awaiting committee report',law:'Became law'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
         self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
         self.assertIn("filterControls.append(watchToggle,billFilterToggle)", js)

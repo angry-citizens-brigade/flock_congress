@@ -13,6 +13,7 @@
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
+    'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
     vote:'Recorded vote: The chamber or committee voted; read the badge for what was decided.',
     law:'Became law: Enactment is documented.',
     frankenstein:'Frankenstein bill: An existing bill number used or proposed to carry text from multiple measures. The icon does not confirm a forecast.',
@@ -1073,7 +1074,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law',frankenstein:'Frankenstein bill'};
+    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote','committee-hold':'Awaiting committee report',law:'Became law',frankenstein:'Frankenstein bill'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -1717,7 +1718,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -1811,9 +1812,8 @@
       (isDebateRule(stage.kind)||stage.kind==='vote'&&stage.ruleOutcome==='rejected');
     const ukraineBadgeWidth=record=>isDebateRule((record.ukraineBadge??record.stageBadge).kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
     function committeeHoldHand(){
-      const hand=el('span','✋','committee-hold-hand');
-      hand.title='Hold: waiting for the formal committee report';
-      hand.setAttribute('aria-hidden','true');
+      const hand=iconFace('committee-hold');
+      hand.classList.add('committee-hold-hand');
       return hand;
     }
     function ukraineActionBadge(record,tag='button',showWatch=false){
@@ -3019,12 +3019,13 @@
       }
       list.append(bullet);
     }
-    section.append(list);
+    section.append(el('p','This bill will likely be Frankensteined to be the carrier for the following act(s):','act-carrier-lead'),list);
   }
   const forecastScope=data.carrierForecasts;
   function refreshCarrierForecasts(date=realToday()){
     const expired=date>forecastScope.expiresAfter;
     for(const item of actForm.querySelectorAll('[data-carrier-estimate]'))item.hidden=expired;
+    for(const lead of actForm.querySelectorAll('.act-carrier-lead'))lead.hidden=expired;
     document.getElementById('act-forecast-scope').textContent=expired?
       'The Dec. 11 forecast window has ended. The listed House provisions describe the posted draft, not whether it became law. Check the dated records for outcomes.':
       'Flock editorial estimates, not a statistical model, as of '+forecastScope.asOf+
@@ -3063,8 +3064,16 @@
   const replayNavigation=setupReplay();
 
 
-  function paneWhy(parent,why){
-    parent.append(el('h3','Why it matters'),rich(el('p'),why));
+  function paneWhy(parent,why,committeeHold=false){
+    const text=rich(el('p'),why);
+    if(committeeHold){
+      const icon=el('span',null,'replay-icon-face committee-hold-prefix');
+      icon.dataset.icon='committee-hold';
+      icon.title=iconDefinitions['committee-hold'];
+      icon.setAttribute('aria-hidden','true');
+      text.prepend(icon);
+    }
+    parent.append(el('h3','Why it matters'),text);
   }
   function paneBrief(parent,...details){
     parent.append(el('h3','Cheat sheet'),...details);
@@ -3672,7 +3681,7 @@
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
     const billKey=eventBillScopes[e.id]??(bill&&billTerms[bill.label]);
     if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
-    else paneWhy(inspector,e.why);
+    else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
     paneBrief(inspector,rich(el('p'),e.means));
     if(!data.letterRequests?.[e.id])inspector.append(rich(el('p'),e.fact));
     if(e.possibleBill){

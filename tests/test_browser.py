@@ -87,6 +87,9 @@ class BoardBrowserTests(unittest.TestCase):
                         throw new Error('carrier stamp should be a larger red square');
                     }
                     for(const carrier of doc.querySelectorAll('[data-carrier-forecast]')){
+                        const lead = carrier.querySelector('.act-carrier-lead');
+                        if (lead?.textContent !== 'This bill will likely be Frankensteined to be the carrier for the following act(s):' ||
+                            lead.nextElementSibling?.tagName !== 'UL') throw new Error('missing Frankenstein bill lead-in');
                         const rows=[...carrier.querySelectorAll('li')].map(row=>row.textContent);
                         const odds=rows.slice(2).map(row=>row.match(/[(]([0-9]+)% chance of being wrapped in[)]/)?.[1]).filter(Boolean).map(Number);
                         if(!rows[0].includes('(NDAA)') || !rows[1].includes('(IAA)') ||
@@ -204,9 +207,16 @@ class BoardBrowserTests(unittest.TestCase):
                     const reportWireLabel=doc.querySelector('[data-edge-code="2A.1"]');
                     if (organChip?.dataset.boardNode!=='house-committee' || organMarkup?.dataset.edgeDock!=='2A.1' ||
                         organMarkup.offsetTop<reportWireLabel.offsetTop+reportWireLabel.offsetHeight ||
-                        !organMarkup.querySelector('[data-committee-hold]') ||
+                        !organMarkup.querySelector('[data-committee-hold][data-icon="committee-hold"]') ||
                         doc.querySelector('path[data-code="2A.1"].replay-trail') ||
                         doc.querySelector('path[data-code="2B.1"].replay-trail')) throw new Error('Organ markup must wait at the committee exit without moving the bill');
+                    organMarkup.click();
+                    const explanation = doc.querySelector('#inspector .committee-hold-prefix');
+                    if (!explanation || !explanation.parentElement.textContent.includes('44 days') ||
+                        !explanation.parentElement.textContent.includes('passed it 11 days later') ||
+                        !doc.querySelector('.board-key-action [data-icon="committee-hold"]'))
+                        throw new Error('The committee-vote pane and legend must explain what the report wait means');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     selectReplay('committee formally reports H.R. 1520');
                     if (mark('bill:organ')?.dataset.boardNode!=='house-floor-access' ||
                         !doc.querySelector('path[data-code="2A.1"].replay-trail') ||
