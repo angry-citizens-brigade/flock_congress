@@ -44,6 +44,7 @@ class BoardBrowserTests(unittest.TestCase):
                 # This fixture reconstructs the board before the Dec. 7 postponement
                 # and before the release and committee meeting it tests separately below.
                 later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520"}
+                later_updates.update(row["id"] for row in data["events"] if row["lane"] == "organ")
                 data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
                 data["replay"] = [step for step in data["replay"] if not
                                   ({vote["id"]} | later_updates).intersection(step["records"])]
@@ -54,7 +55,7 @@ class BoardBrowserTests(unittest.TestCase):
                         forecast.pop("active", None)
                 data_path.write_text(json.dumps(data))
                 build(root)
-            (dist / "forecast-current.html").write_text("""<!doctype html><body data-result="pending">
+            (dist / "forecast-current.html").write_text("""<!doctype html><meta charset="utf-8"><body data-result="pending">
             <iframe src="current-explorer.html?acts=Ukraine&replay=senate-2913-cloture" width="1200" height="900"></iframe>
             <script>
             const frame = document.querySelector('iframe');
@@ -117,6 +118,26 @@ class BoardBrowserTests(unittest.TestCase):
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
                         throw new Error('funding, NDAA publication, and the scheduled meeting must stay separate');
                     }
+                    for (const input of checkboxes.filter(input=>input.checked && input.value!=='Organ')) input.click();
+                    for (const [name,node] of [['introduced in the House','draft'],['referred to House Energy','house-committee'],['passes H.R. 1520 by voice','house-pass-version'],
+                        ['sends it to HELP','senate-committee'],['discharges HELP','senate'],['passes the amended H.R. 1520','senate-pass-version'],
+                        ['receives the Senate amendment to H.R. 1520','house-edits']]) {
+                        const option = [...picker.options].find(o=>o.dataset.actScope === "Organ" && o.textContent.includes(name));
+                        if (!option) throw new Error('missing Organ history: '+name+' | '+[...picker.options].filter(o=>/1520|Organ|HELP/.test(o.textContent)).map(o=>o.textContent).slice(-20).join('; '));
+                        picker.value=option.value;
+                        picker.dispatchEvent(new Event('change'));
+                        const chip=doc.querySelector('.approval-flow [data-board-mark-id="bill:organ"]');
+                        if (chip?.dataset.boardNode!==node) throw new Error('incorrect Organ graph stop: '+name);
+                        if (name==='discharges HELP' && (doc.querySelector('.decision-wire[data-code="2S.1"].replay-trail') ||
+                            !doc.querySelector('.decision-wire[data-code="2S.2"].replay-trail'))) throw new Error('wrong Senate committee exit');
+                    }
+                    picker.value=[...picker.options].find(o=>o.textContent.includes('House posts proposed funding text')).value;
+                    picker.dispatchEvent(new Event('change'));
+                    const fundingBadge=doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
+                    fundingBadge.click();
+                    if (doc.querySelectorAll('#inspector .change-trail [data-history-record]').length!==13 ||
+                        fundingBadge.querySelector('[data-icon="frankenstein"]')?.title.includes('does not confirm')!==true)
+                        throw new Error('missing Organ history or funding icon');
                     document.body.dataset.result = 'pass';
                 } catch (err) { document.body.dataset.result = 'fail'; document.body.dataset.error = err.message; }
             };

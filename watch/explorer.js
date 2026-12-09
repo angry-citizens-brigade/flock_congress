@@ -53,7 +53,8 @@
     'luna-edits':'hr8800','house-passed':'hr8800','senate-received-house':'hr8800','senate-procedure':'hr2913','senate-2913-cloture':'hr2913'
   };
   for(const event of data.events){
-    if(event.ukraineBadge)eventBillScopes[event.id]='hr2913';
+    if(event.lane==='organ')eventBillScopes[event.id]='hr1520';
+    else if(event.ukraineBadge)eventBillScopes[event.id]='hr2913';
     else if(event.stageBadge||event.id.endsWith('-original')||event.id.startsWith('house-ndaa-'))
       eventBillScopes[event.id]={house:'hr8800',senate:'s4784',intel:'s4615'}[event.lane];
   }
@@ -83,8 +84,8 @@
     return letter&&Object.hasOwn(letter.requests,piece)?{id,piece,letter}:null;
   }
   // Color identifies the source bill's Act, not the subject of the provision.
-  const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine'};
-  const actByTerm={ndaa:'NDAA',iaa:'IAA',organ:'Organ',ukraine:'Ukraine'};
+  const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine',hr1520:'organ'};
+  const actByTerm={ndaa:'NDAA',iaa:'IAA',organ:'Organ','organ-act':'Organ',ukraine:'Ukraine'};
   const actsForBill=key=>data.billColors[key]?.act?[data.billColors[key].act]:[];
   const actsForLetter=id=>Object.values(data.letterRequests?.[id]?.boardQueries??{})
     .flatMap(query=>query.targets.flatMap(target=>actsForBill(target.billKey)));
@@ -1104,7 +1105,7 @@
       return [act,{section,rows,title}];
     }));
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
-    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',ukraine:'hr2913',package:'hr2913',proposal:'unverified-proposal'};
+    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',ukraine:'hr2913',organ:'hr1520',package:'hr2913',proposal:'unverified-proposal'};
     function legendToggle(label,longestLabel){
       const button=el('button',null,'board-key-toggle-all');
       button.type='button';
@@ -1404,6 +1405,7 @@
       badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
       if(scheduled)badge.firstElementChild.title='Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
+      if(record.lane==='organ')badge.dataset.billColor='organ';
       badge.title=(scheduled?'Scheduled · ':'')+record.title;
       badge.setAttribute('aria-label',badge.title);
       if(tag==='button'){
@@ -2285,7 +2287,8 @@
           }
           if(meta?.icon==='letter')continue;
           if(meta?.carryWithPiece)carriedRecords.add(id);
-          if(event.boardMarker)standaloneMarkers.set(event.track,event);
+          if(event.boardMarker&&(!event.boardMarker.eventDayOnly||records.some(r=>r.id===id))&&
+            !(event.lane==='organ'&&hiddenBillKeys.has('organ')))standaloneMarkers.set(event.track,event);
           if(event.stageBadge?.keepInTrain)trainStages.push(event);
           if(event.ukraineBadge){
             markTrailEdge(event.ukraineBadge.edge);
@@ -2942,6 +2945,8 @@
   addAliases('stopgap','stopgap funding bill','temporary funding law','funding law');
   addAliases('fundinglaw','Public Law 119-103','P.L. 119-103','119-103');
   addAliases('ukraine-support','Ukraine Support Act');
+  addAliases('hr1520','H.R. 1520');
+  addAliases('organ-act','Charlotte Woodward Organ Transplant Discrimination Prevention Act');
   for(const key of ['hr8800','s4784','s4615','hr2913'])addAliases(key,data.terms[key].name);
   addAliases('hr8800','House version of the FY2027 defense bill','House-passed defense bill','House defense bill');
   addAliases('s4784','Senate defense bill','Senate version of the defense bill');
@@ -3210,12 +3215,12 @@
         const amendment=amendmentBadgeCode(record);
         const piece=citedPiece??Object.entries(stop.pieceMoves??{}).find(([key,move])=>move.record===id&&billFromPiece(key)===code)?.[0];
         const mark=id===scheduledUkraine&&record.scheduled?'funding:vehicle':id==='ukraine-bill-introduced'||id==='ukraine-introduced'?'bill:ukraine':record.ukraineBadge||record.stageBadge?'event:'+id:law?'law:'+law.publicLaw:isLetter&&piece?'train-event:'+id+':'+piece+':'+piece+':part-0':
-          kind==='vote'&&piece?'event:'+id+':'+piece:version?.record===id?'bill:'+billKey:
+          kind==='vote'&&piece?'event:'+id+':'+piece:record.boardMarker?.code?'event:'+id:version?.record===id?'bill:'+billKey:
           piece?(meta?'event:'+id+':'+piece:'piece:'+piece):'event:'+id;
         const label=record.ukraineBadge?.code??record.stageBadge?.code??(law?'Pub. L. '+law.publicLaw:amendment?amendment+(piece?' · '+data.replayPieces[piece].label:''):
           isLetter?'Signed letter':kind==='vote'&&eventBillScopes[id]?data.terms[eventBillScopes[id]].name:
           version?.label??(billKey?data.billColors[billKey].label:'Draft amendment'));
-        const action=record.ukraineBadge?.label??record.stageBadge?.label??(law?'Became law':id==='house-passed'?'House passage':isLetter?'Removal requested':
+        const action=record.ukraineBadge?.label??record.stageBadge?.label??(code==='hr1520'?record.title:null)??(law?'Became law':id==='house-passed'?'House passage':isLetter?'Removal requested':
           amendment?(record.supersedesBadge?'Adopted by House':'Amendment submitted'):
           id==='senate-received-house'?'Received by Senate':id==='luna-edits'?'House amended text':version?'Published text':stripMarkup(record.title));
         const item=el('li');
@@ -3714,8 +3719,8 @@
     cr:'Continuing Resolution (CR)',
     'ukraine-support':'Ukraine Support Act'
   };
-  const billTerms={'H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913'};
-  const actByBill={hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support'};
+  const billTerms={'H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
+  const actByBill={hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
   function termCrumb(key,label){
     return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};
   }
