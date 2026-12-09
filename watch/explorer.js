@@ -3268,7 +3268,7 @@
       const [label,record]=billRecords[id];
       const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
     }else if(id==='hr11244'){
-      inspector.append(btn('Open the published compromise record','event','ndaa-11244-published','plain'));
+      inspector.append(btn('Open the House-published draft record','event','ndaa-11244-published','plain'));
     }else if(id==='hr2913'){
       const row=el('p');row.append(btn('Open the documented Dec. 3 Senate filing','event',packageForecast.procedureRecord,'plain'));inspector.append(row);
       const bill=el('p');bill.append(link('Read the original House-passed bill ↗',packageForecast.officialText));inspector.append(bill);

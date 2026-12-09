@@ -345,7 +345,7 @@
     },
     "hr11244": {
       "name": "H.R. 11244",
-      "definition": "The standalone FY2027 defense compromise posted by the House on December 8, 2026. It has a different bill number and different text from H.R. 8800 and S. 4784. The published text is not itself a vote or a law.",
+      "definition": "The House-published FY2027 defense draft, introduced on December 8, 2026. The Senate Armed Services Committee posted its December text separately. H.R. 11244 has a different bill number and different text from H.R. 8800 and S. 4784. The published text is not itself a vote or a law.",
       "url": "https://rules.house.gov/bill/119/NDAA-FY-27"
     },
     "hr8800": {
@@ -4342,7 +4342,7 @@
       "title": "House posts proposed funding text under H.R. 1520",
       "actor": "U.S. House of Representatives",
       "authorship": "Official public record; authorship of individual provisions is not established.",
-      "fact": "The House posted a proposed amendment to the Senate amendment to H.R. 1520. It would extend most federal funding through March 19, 2027, and retain organ-transplant discrimination protections in Division G, Section 104.",
+      "fact": "The House posted a proposed amendment to the Senate amendment to H.R. 1520. It would extend most federal funding through March 19, 2027, and retain organ-transplant discrimination protections in Division G, Section 104. Sections 165–166 of the posted draft include $2.3B in additional Pentagon funding: $2B for cybersecurity and AI and $300M for classified Air Force procurement.",
       "why": "This is a separate route from H.R. 2913 in the Senate. Neither posting the text nor discussing it extends funding. Dec. 11 remains the deadline.",
       "means": "The posted House text does not contain the proposed Iran war funding cutoff. Watch for an actual House decision and any response from the Senate, not just a floor listing. The live bill badge stays on the Senate-amended transplant text unless the House adopts the new proposal.",
       "terms": [
@@ -4379,11 +4379,11 @@
       "lane": "house",
       "track": "New NDAA",
       "date": "2026-12-08",
-      "status": "Published draft · not passed",
-      "title": "House posts FY2027 NDAA compromise text as H.R. 11244",
+      "status": "House-published draft · not passed",
+      "title": "House publishes FY2027 NDAA draft as H.R. 11244",
       "actor": "U.S. House of Representatives",
       "authorship": "Official public record; authorship of individual provisions is not established.",
-      "fact": "The House posted new defense text as H.R. 11244. It omits the earlier broad U.S.–Israel military-technology proposal in House §219 and Senate §1217. The new §§1217–1218 expand existing U.S.–Israel programs; §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners.",
+      "fact": "H.R. 11244 is the House-published defense draft. The Senate Armed Services Committee posted its own December text separately; this card describes only the House text. H.R. 11244 omits the earlier broad U.S.–Israel military-technology proposal in House §219 and Senate §1217. The new §§1217–1218 expand existing U.S.–Israel programs; §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners.",
       "why": "Section 6612 would require notice when the U.S. cuts intelligence sharing, not when it increases it. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce what they share with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both the House and Senate. But if the U.S. starts sharing a new kind of intelligence report with Israel, or sends more of the reports it already shares, this section wouldn’t require a notice. It doesn’t require the U.S. to share more or make officials get Congress’s permission to cut back.",
       "means": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text.",
       "terms": [],
@@ -4391,13 +4391,17 @@
         "nodes": [
           "agreed-text"
         ],
-        "caption": "Published NDAA",
+        "caption": "House draft",
         "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text."
       },
       "sources": [
         [
           "Official House posting and bill number",
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "Separate December Senate Armed Services release",
+          "https://www.armed-services.senate.gov/press-releases/senate-armed-services-committee-releases-ndaa-text"
         ],
         [
           "H.R. 11244: military cooperation, §§1217–1219",
@@ -4414,12 +4418,12 @@
       ],
       "boardMarker": {
         "icon": "draft",
-        "label": "Published NDAA",
+        "label": "House draft",
         "code": "H.R. 11244",
         "billKey": "ndaa-compromise"
       },
       "timeEastern": "6:49 p.m.",
-      "watchReason": "Read the standalone defense compromise: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
+      "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
     },
     {
       "id": "ndaa-11244-rules",
@@ -12940,7 +12944,7 @@
       "records": [
         "ndaa-11244-published"
       ],
-      "label": "House posts FY2027 NDAA compromise text as H.R. 11244",
+      "label": "House publishes FY2027 NDAA draft as H.R. 11244",
       "auditNew": true
     },
     {
@@ -17264,10 +17268,10 @@
           "status": "limited extensions in posted draft"
         },
         {
-          "label": "Additional Pentagon appropriations",
-          "why": "The Senate discussions include more military spending. This is distinct from the NDAA, which sets defense policy.",
-          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
-          "percent": 10
+          "label": "$2.3B in additional Pentagon funding",
+          "why": "Sections 165–166 include $2B for cybersecurity and AI and $300M for classified Air Force procurement. This funding is proposed, not enacted.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=9",
+          "status": "in posted House draft"
         },
         {
           "label": "Disaster relief provisions",
