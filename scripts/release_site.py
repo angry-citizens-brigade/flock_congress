@@ -4,9 +4,9 @@ import hashlib
 import json
 from pathlib import Path
 import re
+import subprocess
 import time
 from urllib.parse import quote
-from urllib.request import Request, urlopen
 
 MANIFEST = "release.json"
 PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css"}
@@ -62,9 +62,19 @@ def live_fetch(origin, commit):
         elif name.endswith(".html"):
             name = name[:-5]  # Cloudflare Pages clean URLs
         url = origin.rstrip("/") + "/" + quote(name, safe="/") + "?release=" + commit
-        req = Request(url, headers={"Cache-Control": "no-cache", "Accept-Encoding": "identity"})
-        with urlopen(req, timeout=15) as response:
-            return response.read()
+        # Pages serves these public URLs to the standard curl client used by CI.
+        # Preserve all manifest and byte comparisons; a denied request still fails closed.
+        request = [
+            "curl", "--fail", "--silent", "--show-error", "--location",
+            "--proto", "=https", "--proto-redir", "=https", "--max-redirs", "3",
+            "--max-time", "15", "--header", "Cache-Control: no-cache",
+            "--header", "Accept-Encoding: identity", url,
+        ]
+        result = subprocess.run(request, capture_output=True)
+        if result.returncode:
+            error = result.stderr.decode(errors="replace").strip()
+            raise OSError(f"Could not verify public file {name or 'index.html'}: {error}")
+        return result.stdout
     return fetch
 
 
