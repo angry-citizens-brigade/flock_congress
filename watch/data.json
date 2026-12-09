@@ -447,6 +447,10 @@
       "related": [
         "hr2913"
       ]
+    },
+    "frankenstein": {
+      "name": "Frankenstein bill",
+      "definition": "An existing bill number used, or proposed for use, to carry text from multiple proposals. The icon does not confirm that any forecast provision is attached."
     }
   },
   "events": [
@@ -4333,7 +4337,8 @@
         "label": "Published NDAA",
         "code": "H.R. 11244"
       },
-      "timeEastern": "6:49 p.m."
+      "timeEastern": "6:49 p.m.",
+      "watchReason": "Read the standalone defense compromise: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
     },
     {
       "id": "ndaa-11244-rules",
@@ -4374,6 +4379,45 @@
       "schedule": {
         "startEastern": "12:00 p.m. EST"
       }
+    },
+    {
+      "id": "senate-2913-rescheduled",
+      "lane": "ukraine",
+      "date": "2026-12-09",
+      "status": "Scheduled procedural vote · no result yet",
+      "title": "Senate reschedules H.R. 2913 procedural vote",
+      "actor": "U.S. Senate",
+      "authorship": "Expected roll call series on the Senate Periodical Press Gallery schedule.",
+      "fact": "The vote is expected second in the Dec. 9 series that begins at 11:45 a.m. Eastern / 8:45 a.m. Pacific, after the motion to take up S.Con.Res. 40. The exact start of the H.R. 2913 vote is not set.",
+      "why": "This is a vote to limit debate on the motion to take up the bill. It does not take up or pass the bill, reveal replacement text, or decide the Iran funding cutoff.",
+      "means": "Until the Senate acts, H.R. 2913 stays at Senate floor access. Check the roll call and any posted replacement text separately.",
+      "terms": [
+        "hr2913",
+        "stopgap"
+      ],
+      "sources": [
+        [
+          "Dec. 9 Senate floor schedule",
+          "https://www.periodicalpress.senate.gov/#:~:text=11%3A45am"
+        ],
+        [
+          "Watch the Senate floor",
+          "https://floor.senate.gov/"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "3S · Set up Senate floor debate",
+        "explanation": "The scheduled vote has not occurred."
+      },
+      "scheduled": true,
+      "schedule": {
+        "seriesStartEastern": "11:45 a.m. EST",
+        "eventAfterStart": "Senate procedural vote on H.R. 2913"
+      },
+      "scheduleVehicle": "ukraine"
     }
   ],
   "next": [
@@ -16401,5 +16445,162 @@
       "note": "There is no verified full roster of negotiators for this wording. Committee membership does not tell us who took part.",
       "unverified": true
     }
+  },
+  "carrierForecasts": {
+    "asOf": "Dec. 8, 2026, Pacific",
+    "horizon": "through the Dec. 11 federal funding deadline",
+    "Organ": {
+      "components": [
+        {
+          "label": "Extending government funding",
+          "status": "in posted draft",
+          "why": "The posted House amendment would extend most funding through March 19, 2027. It has not become law.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf"
+        },
+        {
+          "label": "National Defense Authorization Act (NDAA)",
+          "percent": 5,
+          "why": "Thune backed bundling it, but the House posted H.R. 11244 separately and put it on the Rules agenda.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
+        },
+        {
+          "label": "Intelligence Authorization Act (IAA) provisions",
+          "percent": 5,
+          "why": "The new NDAA already contains an intelligence division. Selected language could move on its own or with the NDAA; the older wording is not automatically included.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+        },
+        {
+          "label": "Farm Bill compromise provisions",
+          "percent": 10,
+          "why": "Agriculture committees published a deal, but the House stopgap offers shorter extensions rather than the full compromise.",
+          "source": "https://www.agriculture.senate.gov/newsroom/rep/press/release/senate-and-house-ag-committee-leaders-release-negotiated-farm-bill-call-on-congress-to-act"
+        },
+        {
+          "label": "FISA Section 702 surveillance renewal",
+          "percent": 5,
+          "why": "Renewal is in the Senate discussions, but it is not in the posted House funding proposal.",
+          "source": "https://apnews.com/article/516ec15186510b1d87525d4340ddf67c"
+        },
+        {
+          "label": "Cutoff for offensive U.S. military funding against Iran",
+          "percent": 20,
+          "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
+          "source": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+        },
+        {
+          "label": "Legislative Branch Appropriations Act, FY2027",
+          "why": "The posted House package includes a full-year agreement; separate passage is also possible.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "status": "in posted draft"
+        },
+        {
+          "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
+          "why": "The posted House package includes this full-year agreement, separate from the NDAA.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "status": "in posted draft"
+        },
+        {
+          "label": "Health program extensions",
+          "why": "Some extensions are public in the House package; senators have also discussed adding health provisions.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "status": "limited extensions in posted draft"
+        },
+        {
+          "label": "Additional Pentagon appropriations",
+          "why": "The Senate discussions include more military spending. This is distinct from the NDAA, which sets defense policy.",
+          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
+          "percent": 10
+        },
+        {
+          "label": "Disaster relief provisions",
+          "why": "Disaster relief has been discussed as another possible addition to a funding deal.",
+          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
+          "percent": 10
+        },
+        {
+          "label": "Water Resources Development Act provisions",
+          "why": "This is a lower-confidence scenario raised in funding negotiations.",
+          "source": "https://waterways.org/buying-time-or-cutting-a-deal-why-jan-3-matters-as-much-as-dec-11/",
+          "percent": 5
+        }
+      ]
+    },
+    "Ukraine": {
+      "components": [
+        {
+          "label": "Extending government funding",
+          "percent": 45,
+          "why": "The Senate lists this as a possible funding vehicle. The House has a separate option and the Senate has not posted funding replacement text under this number.",
+          "source": "https://www.periodicalpress.senate.gov/#:~:text=11%3A45am"
+        },
+        {
+          "label": "National Defense Authorization Act (NDAA)",
+          "percent": 20,
+          "why": "Thune backed bundling it, but the House posted H.R. 11244 separately and put it on the Rules agenda.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
+        },
+        {
+          "label": "Intelligence Authorization Act (IAA) provisions",
+          "percent": 15,
+          "why": "The new NDAA already contains an intelligence division. Selected language could move on its own or with the NDAA; the older wording is not automatically included.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+        },
+        {
+          "label": "Farm Bill compromise provisions",
+          "percent": 20,
+          "why": "Agriculture committees published a deal, but the House stopgap offers shorter extensions rather than the full compromise.",
+          "source": "https://www.agriculture.senate.gov/newsroom/rep/press/release/senate-and-house-ag-committee-leaders-release-negotiated-farm-bill-call-on-congress-to-act"
+        },
+        {
+          "label": "FISA Section 702 surveillance renewal",
+          "percent": 15,
+          "why": "Renewal is in the Senate discussions, but it is not in the posted House funding proposal.",
+          "source": "https://apnews.com/article/516ec15186510b1d87525d4340ddf67c"
+        },
+        {
+          "label": "Cutoff for offensive U.S. military funding against Iran",
+          "percent": 30,
+          "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
+          "source": "https://www.kaine.senate.gov/imo/media/doc/iran_war_funding_amendment.pdf"
+        },
+        {
+          "label": "Legislative Branch Appropriations Act, FY2027",
+          "why": "The posted House package includes a full-year agreement; separate passage is also possible.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "percent": 15
+        },
+        {
+          "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
+          "why": "The posted House package includes this full-year agreement, separate from the NDAA.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "percent": 15
+        },
+        {
+          "label": "Health program extensions",
+          "why": "Some extensions are public in the House package; senators have also discussed adding health provisions.",
+          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
+          "percent": 20
+        },
+        {
+          "label": "Additional Pentagon appropriations",
+          "why": "The Senate discussions include more military spending. This is distinct from the NDAA, which sets defense policy.",
+          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
+          "percent": 25
+        },
+        {
+          "label": "Disaster relief provisions",
+          "why": "Disaster relief has been discussed as another possible addition to a funding deal.",
+          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
+          "percent": 15
+        },
+        {
+          "label": "Water Resources Development Act provisions",
+          "why": "This is a lower-confidence scenario raised in funding negotiations.",
+          "source": "https://waterways.org/buying-time-or-cutting-a-deal-why-jan-3-matters-as-much-as-dec-11/",
+          "percent": 10
+        }
+      ]
+    },
+    "expiresAfter": "2026-12-11"
   }
 }

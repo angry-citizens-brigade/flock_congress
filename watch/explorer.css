@@ -913,3 +913,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-ukraine-action.replay-postponed-vote, #replay-day-entity-list .replay-icon.replay-ukraine-action.replay-postponed-vote{width:150px}
 .replay-icon.replay-ukraine-action.replay-coded-document{height:34px}
 .replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}
+
+:where([data-act-color="Organ"]){--bill-ink:#884624;--bill-paper:#f9e8dc}
+.replay-icon-face[data-icon="frankenstein"]{background:transparent url("icon-frankenstein.svg") center/contain no-repeat;mask:none;-webkit-mask:none}
+[data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
+.act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
+.act-carrier-items li+li{margin-top:.22em}
+.act-filter form{max-height:min(75vh,44rem);overflow:auto}

@@ -16,16 +16,18 @@
             <button id="replay-today" type="button">Jump to today</button>
           </div>
           <details class="act-filter" id="act-filter">
-            <summary>Act: <span id="act-selection">NDAA + IAA + Ukraine</span></summary>
+            <summary>Act: <span id="act-selection">NDAA + IAA + Organ + Ukraine</span></summary>
             <form>
               <button type="button" id="act-filter-close" aria-label="Close Act filters" title="Close Act filters">×</button>
               <fieldset><legend>Select acts to show</legend>
                 <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span> National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</label>
                 <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span> Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</label>
-                <label><span class="act-check"><input type="checkbox" value="Ukraine" checked><span class="act-check-face" aria-hidden="true"></span></span> Ukraine Support Act (H.R. 2913)</label>
-                <p class="act-filter-description">The Senate could repurpose this bill to extend government funding. Congress could also use it to cut off funding for offensive military operations against Iran, add language from the defense or intelligence bills (NDAA or IAA), or do both. If Congress misses the funding deadline, federal workers could see their paychecks delayed right before the holidays. The <a href="https://www.gao.gov/federal-budgeting" target="_blank" rel="noopener noreferrer">2018–19 holiday shutdown</a> affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?</p>
+                <label><span class="act-check"><input type="checkbox" value="Organ" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Organ">Charlotte Woodward Organ Transplant Discrimination Prevention Act (H.R. 1520)</span></label>
+                <div class="act-carrier-forecast" data-carrier-forecast="Organ"></div>
+                <label><span class="act-check"><input type="checkbox" value="Ukraine" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Ukraine">Ukraine Support Act (H.R. 2913)</span></label>
+                <div class="act-carrier-forecast" data-carrier-forecast="Ukraine"></div>
               </fieldset>
-              <small class="act-filter-scope">NDAA groups the House and Senate defense bills. IAA groups the intelligence legislation. Ukraine follows H.R. 2913’s original text and its possible use for temporary funding. The Israel provisions are not confirmed in H.R. 2913.</small>
+              <small class="act-filter-scope" id="act-forecast-scope"></small>
               <p role="status" id="act-filter-note"></p>
             </form>
           </details>

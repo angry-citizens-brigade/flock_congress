@@ -6,8 +6,19 @@
   const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
-  const supportedActs=['NDAA','IAA','Ukraine'];
-  const scheduledUkraine='senate-2913-cloture';
+  const supportedActs=['NDAA','IAA','Organ','Ukraine'];
+  const scheduledUkraine=data.events.some(event=>event.id==='senate-2913-rescheduled')?'senate-2913-rescheduled':'senate-2913-cloture';
+  const iconDefinitions={
+    draft:'Published text: Proposed wording made public. Not a vote.',
+    amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
+    letter:'Signed letter: A written request, not a legislative vote.',
+    'debate-rules':'Debate rules: How a chamber will consider a measure.',
+    vote:'Recorded vote: The chamber or committee voted; read the badge for what was decided.',
+    law:'Became law: Enactment is documented.',
+    frankenstein:'Frankenstein bill: An existing bill number used or proposed to carry text from multiple measures. The icon does not confirm a forecast.',
+    'scheduled-vote':'Scheduled vote: A vote is expected; no result yet.'
+  };
+  const carrierIcon=()=>{const icon=el('span',null,'replay-icon-face');icon.dataset.icon='frankenstein';icon.title=iconDefinitions.frankenstein;icon.setAttribute('aria-hidden','true');return icon;};
   const savedFilter=new URLSearchParams(location.search).get('acts');
   const savedActs=(savedFilter??'').split(',');
   const selectedActs=new Set(savedFilter===''?[]:supportedActs.filter(act=>savedActs.includes(act)));
@@ -18,8 +29,10 @@
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
     if(!selectedActs.size)return false;
-    if(e.track?.startsWith('Iran funding'))return selectedActs.has('Ukraine')||selectedActs.has('NDAA'); // Related context, not attached.
-    if(e.id==='house-funding-substitute-1520')return selectedActs.has('Ukraine');
+    if(e.track?.startsWith('Iran funding'))return selectedActs.has('Ukraine')||selectedActs.has('Organ')||selectedActs.has('NDAA'); // Related context, not attached.
+    if(e.id==='house-funding-substitute-1520')return selectedActs.has('Organ');
+    if(e.id==='funding-cliff')return selectedActs.has('NDAA')||selectedActs.has('Organ')||selectedActs.has('Ukraine');
+    if(e.id==='senate-2913-rescheduled')return selectedActs.has('Ukraine');
     if(e.ukraineBadge)return selectedActs.has('Ukraine');
     if(futureIds.has(e.id)||['funding-cliff','review-window','read-technology'].includes(e.id))return selectedActs.has('NDAA');
     if(e.id==='read-intel')return selectedActs.has('IAA');
@@ -47,7 +60,7 @@
   const eventActScopes={
     'read-technology':'ndaa','read-intel':'iaa','funding-cliff':'fundinglaw',
     'iran-funding-draft':'iran-funding','iran-house-cutoff-draft':'iran-funding',
-    'house-funding-substitute-1520':'ukraine',
+    'house-funding-substitute-1520':'organ','senate-2913-rescheduled':'ukraine',
     'iran-draft-added-to-board':'iran-funding',
     'next-text':'ndaa','next-house':'ndaa','next-senate':'ndaa','next-both':'ndaa','next-president':'ndaa'
   };
@@ -71,7 +84,7 @@
   }
   // Color identifies the source bill's Act, not the subject of the provision.
   const billKeyByTerm={hr8800:'house',s4784:'senate',s4615:'intel',hr2913:'ukraine'};
-  const actByTerm={ndaa:'NDAA',iaa:'IAA',ukraine:'Ukraine'};
+  const actByTerm={ndaa:'NDAA',iaa:'IAA',organ:'Organ',ukraine:'Ukraine'};
   const actsForBill=key=>data.billColors[key]?.act?[data.billColors[key].act]:[];
   const actsForLetter=id=>Object.values(data.letterRequests?.[id]?.boardQueries??{})
     .flatMap(query=>query.targets.flatMap(target=>actsForBill(target.billKey)));
@@ -517,11 +530,11 @@
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,committee:true,code:event.boardMarker.code,act:'NDAA'}));
     const projectedStops=[
-      ...scheduledCommittee,
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
-      {date:byId.get('senate-2913-cloture').date,label:'Vote on limiting debate before taking up H.R. 2913',
+      {date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
         id:scheduledUkraine,node:'senate-floor-access',scheduled:true,lead:['5H.1']},
+      ...scheduledCommittee,
       {date:houseForecast.start,label:'Funding extension only',id:'next-house',node:'senate-floor-access',
         packageRoute:'package-forecast-funding',lead:['5H.1'],menuLabel:'Funding only'},
       {date:houseForecast.start,label:'Funding extension + defense bill',id:'next-senate',node:'senate-floor-access',
@@ -565,8 +578,8 @@
     const predictionActs=p=>p.scheduled?[p.act??'Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
     const stopActs=stop=>new Set(stop.today?[]:stop.prediction?predictionActs(stop.prediction):stop.records.flatMap(id=>{
       const event=byId.get(id);
-      if(event.track?.startsWith('Iran funding'))return ['Ukraine','NDAA'];
-      if(event.id==='house-funding-substitute-1520')return ['Ukraine'];
+      if(event.track?.startsWith('Iran funding'))return ['Organ','Ukraine','NDAA'];
+      if(event.id==='house-funding-substitute-1520')return ['Organ'];
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
       return (data.replayEvidence[id]?.pieces??[]).flatMap(piece=>piece==='sec618'?['NDAA','IAA']:[actForBillColor(data.replayPieces[piece].billColor)]);
     }));
@@ -933,13 +946,14 @@
       tick.append(badge);
       projectedCountBadges.set(tick,{day,tick,badge,index,label:tick.getAttribute('aria-label')});
     }
-    const tickButtons=new Map(),forecastMarks=new Map(),scheduledMarks=new Map(),sameDay=new Map(),historyByDay=new Map();
+    const tickButtons=new Map(),forecastMarks=new Map(),scheduledMarks=new Map(),sameDay=new Map(),historyByDay=new Map(),scheduledByDay=new Map();
+    const inScopeScheduled=day=>(scheduledByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeHistory=day=>(historyByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeForecast=day=>{const choice=selectedForecastByDay.get(day);const list=inScopeForecasts(day);return list.includes(choice)?choice:list[0];};
     function syncTimelineScope(){
       for(const [day,tick] of tickButtons)tick.hidden=!inScopeHistory(day).length;
-      for(const [day,tick] of scheduledMarks)tick.hidden=!stopInScope(stops[projectedCountBadges.get(tick).index]);
+      for(const [day,tick] of scheduledMarks)tick.hidden=!inScopeScheduled(day).length;
       for(const [day,tick] of forecastMarks){
         const list=inScopeForecasts(day);
         tick.hidden=!list.length||scheduledMarks.has(day)&&!scheduledMarks.get(day).hidden;
@@ -953,21 +967,24 @@
     }
     mobileDate.addEventListener('change',()=>selectFromTimeline(Number(mobileDate.value)));
     for(let i=historyEnd+1;i<todayIndex;i++){
-      if(stops[i].prediction.scheduled)continue;
       const day=offsets[i];
+      if(stops[i].prediction.scheduled){
+        if(!scheduledByDay.has(day))scheduledByDay.set(day,[]);
+        scheduledByDay.get(day).push(i);continue;
+      }
       if(!sameDay.has(day))sameDay.set(day,[]);
       sameDay.get(day).push(i);
     }
     for(let i=0;i<todayIndex;i++){
       const day=offsets[i],date=eventDate(stops[i]),forecast=stops[i].prediction;
       if(forecast?.scheduled){
+        if(scheduledMarks.has(day))continue;
         const tick=el('button',null,'replay-tick replay-scheduled-tick');
         tick.type='button';
         tick.append(el('span',pretty(date),'replay-tick-label'));
-        tick.setAttribute('aria-label','Scheduled for '+pretty(date)+': Senate procedural vote on H.R. 2913');
-        tick.title='Scheduled Senate procedural vote; no result yet'+
-          (sameDay.has(day)?' · Forecasts for this date are in the dropdown':'');
-        tick.addEventListener('click',()=>selectFromTimeline(i));
+        tick.setAttribute('aria-label','Scheduled for '+pretty(date));
+        tick.title='Scheduled congressional activity; no result yet';
+        tick.addEventListener('click',()=>{const first=inScopeScheduled(day)[0];if(first!==undefined)selectFromTimeline(first);});
         addProjectedCount(day,tick,i);
         scheduledMarks.set(day,tick);tickRow.append(tick);
       }else if(forecast){
@@ -1053,7 +1070,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law',frankenstein:'Frankenstein bill'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -1295,7 +1312,7 @@
         summary.append(actor??'Flock Congress');
         if(!actor){verb='tracks';tail=' Public source not verified.';}
       }
-      const sourceRecord=record??(entry.status==='Scheduled'?byId.get('senate-2913-cloture'):null);
+      const sourceRecord=record??(entry.status==='Scheduled'?byId.get(scheduledUkraine):null);
       const documentUrl=record?.id==='removal-letter'?data.letterRequests[record.id].source:citedOnly?data.terms.sec618.url:
         entry.status==='Scheduled'?sourceRecord?.sources?.[0]?.[1]:
         sourceRecord?.sources?.[sourceIndex??0]?.[1];
@@ -1366,11 +1383,12 @@
         if(tick.hidden){badge.hidden=true;continue;}
         const scheduled=stops[index].prediction.scheduled;
         const active=stops[selected].prediction&&offsets[selected]===day&&!!stops[selected].prediction.scheduled===!!scheduled;
-        const prediction=stops[active?selected:scheduled?index:inScopeForecast(day)??index].prediction;
-        const count=forecastPiecesFor(prediction)
+        const scheduledStops=scheduled?inScopeScheduled(day):[];
+        const prediction=stops[active?selected:scheduled?scheduledStops[0]??index:inScopeForecast(day)??index].prediction;
+        const count=scheduled?scheduledStops.length:forecastPiecesFor(prediction)
           .filter(marker=>!hiddenBillKeys.has(forecastBillColor(marker))).length;
         badge.textContent=count;badge.hidden=!count;
-        tagActs(tick,predictionActs(prediction));
+        tagActs(tick,scheduled?scheduledStops.flatMap(i=>predictionActs(stops[i].prediction)):predictionActs(prediction));
         const scopedLabel=scheduled?label:label.replace(/, \d+ scenarios$/,'')+(inScopeForecasts(day).length>1?', '+inScopeForecasts(day).length+' scenarios':'');
         tick.setAttribute('aria-label',scopedLabel+(count?', '+activityTally(count,prediction.scheduled?'scheduled':'forecast'):''));
       }
@@ -1384,10 +1402,14 @@
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action replay-coded-document'):
         el(tag,null,'replay-icon replay-ukraine-action replay-coded-document'),actsForRecord(record));
       badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
+      if(scheduled)badge.firstElementChild.title='Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
       badge.title=(scheduled?'Scheduled · ':'')+record.title;
       badge.setAttribute('aria-label',badge.title);
-      if(tag==='button')badge.setAttribute('aria-haspopup','dialog');
+      if(tag==='button'){
+        badge.setAttribute('aria-haspopup','dialog');
+        if(!scheduled)flagWatchReason(badge,record.watchReason);
+      }
       return badge;
     }
     function archivedActivity(record,index){
@@ -1442,7 +1464,7 @@
         const status=isForecast?(element.classList.contains('replay-package-scheduled')?'Scheduled':'Forecast'):
           'New this day';
         element.classList.toggle('board-on-selected-date',status==='New this day');
-        const headline=status==='Scheduled'?(record?.title??byId.get('senate-2913-cloture')?.title??title):
+        const headline=status==='Scheduled'?(record?.title??byId.get(scheduledUkraine)?.title??title):
           status==='Forecast'?title:(record?.title??(id.startsWith('piece:')?part?.title:null)??title);
         const activity=isForecast?'prediction:'+id:record?.id??id;
         if(!groups.has(activity))groups.set(activity,[]);
@@ -1673,11 +1695,11 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote',law:'public-law'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
-      if(key==='amendment')action.title='Dotted border: public proposal, not formally filed';
+      action.title=iconDefinitions[key]+(key==='amendment'?' Dotted border: public proposal, not formally filed.':'');
       item.append(action);
       if(key==='letter'){
         const info=btn('ⓘ','event',letterInfo,'board-key-info');
@@ -1751,7 +1773,7 @@
     }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');
-      icon.dataset.icon=key;icon.setAttribute('aria-hidden','true');
+      icon.dataset.icon=key;icon.title=iconDefinitions[key]??'Legislative record';icon.setAttribute('aria-hidden','true');
       if(key==='debate-rules'){
         const mask=nativeSpeakingMask();
         if(mask)icon.style.setProperty('--speaking-head-mask',mask);
@@ -2397,6 +2419,7 @@
           if(marker.scheduled){
             const vote=el('span',null,'replay-package-caption replay-vote-bill');
             vote.append(iconFace('vote'),bill);
+            vote.firstElementChild.title=iconDefinitions['scheduled-vote'];
             piece.append(vote,el('span',caption,'replay-package-caption'));
           }else piece.append(el('span',caption,'replay-package-caption'),bill);
           piece.append(
@@ -2720,6 +2743,7 @@
     function refreshToday(){
       refreshDayRecency();
       const date=realToday();
+      refreshCarrierForecasts(date);
       if(date===todayStop.date)return;
       todayStop.date=date;
       offsets[todayIndex]=time(date)-start;
@@ -2827,6 +2851,34 @@
   for(const input of actInputs)tagActs(input.closest('label'),[input.value]);
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
   const actDetails=actForm.closest('details');
+  for(const label of actForm.querySelectorAll('[data-carrier-label]'))label.prepend(carrierIcon());
+  for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
+    const forecast=data.carrierForecasts[section.dataset.carrierForecast];
+    const list=el('ul',null,'act-carrier-items');
+    for(const component of forecast.components){
+      const bullet=el('li');
+      bullet.title=component.why;
+      if(component.percent!==undefined)bullet.dataset.carrierEstimate='';
+      bullet.append(link(component.label,component.source),document.createTextNode(' ('+(component.status??component.percent+'%')+')'));
+      if(component.label==='Extending government funding'){
+        bullet.append(document.createTextNode(': If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
+          link('2018–19 holiday shutdown','https://www.gao.gov/federal-budgeting'),document.createTextNode(' affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?'));
+      }
+      list.append(bullet);
+    }
+    section.append(list);
+  }
+  const forecastScope=data.carrierForecasts;
+  function refreshCarrierForecasts(date=realToday()){
+    const expired=date>forecastScope.expiresAfter;
+    for(const item of actForm.querySelectorAll('[data-carrier-estimate]'))item.hidden=expired;
+    document.getElementById('act-forecast-scope').textContent=expired?
+      'The Dec. 11 forecast window has ended. The listed House provisions describe the posted draft, not whether it became law. Check the dated records for outcomes.':
+      'Flock editorial estimates, not a statistical model, as of '+forecastScope.asOf+
+      '. Each percentage is the chance that wording is included in a funding proposal under that bill number '+forecastScope.horizon+
+      '. Items can appear together; the percentages aren’t meant to add to 100%. Posted text isn’t law.';
+  }
+  refreshCarrierForecasts();
   function syncActPicker(){
     const choice=chosenActs();
     document.getElementById('act-filter-note').textContent=choice.length?'':'No acts selected. Check an act to show its activity.';
@@ -2837,7 +2889,9 @@
     summary.replaceChildren();
     for(const [i,act] of active.entries()){
       if(i)summary.append(' + ');
-      summary.append(tagActs(el('span',act,'act-summary-name'),[act]));
+      const name=tagActs(el('span',null,'act-summary-name'),[act]);
+      if(data.carrierForecasts[act]?.components)name.append(carrierIcon());
+      name.append(document.createTextNode(act));summary.append(name);
     }
     if(!active.length)summary.textContent='None';
     for(const input of actInputs)input.checked=selectedActs.has(input.value);
@@ -2917,7 +2971,7 @@
   for(const group of Object.keys(data.groupRosters??{}))addAliases(group,data.terms[group].name);
   addAliases('ssci','Senate Select Committee on Intelligence');
   const draftTermIds=Object.keys(data.terms).filter(id=>data.terms[id].draftParts||data.terms[id].draftParent);
-  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
+  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518','frankenstein',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
   const escapedAlias=label=>label.replace(/[.*+?{}\u0024()|[\]\\]/g,'\\$&');
   const legislativePattern=new RegExp(
     '(?<![\\p{L}\\p{N}-])(?:'+[...legislativeAliases.keys()].sort((a,b)=>b.length-a.length).map(escapedAlias).join('|')+'|(?<=amendments 319 and )320)(?![\\p{L}\\p{N}-])','giu');

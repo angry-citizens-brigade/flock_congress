@@ -43,7 +43,7 @@ class BoardBrowserTests(unittest.TestCase):
                 vote.update(previous)
                 # This fixture reconstructs the board before the Dec. 7 postponement
                 # and before the release and committee meeting it tests separately below.
-                later_updates = {"iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520"}
+                later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520"}
                 data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
                 data["replay"] = [step for step in data["replay"] if not
                                   ({vote["id"]} | later_updates).intersection(step["records"])]
@@ -63,7 +63,7 @@ class BoardBrowserTests(unittest.TestCase):
                     const doc = frame.contentDocument;
                     const picker = doc.querySelector('#forecast-select');
                     const selected = picker.selectedOptions[0];
-                    const exposed = [...picker.options].some(o => ['forecast','scheduled'].includes(o.dataset.kind));
+                    const exposed = [...picker.options].some(o => o.dataset.kind === 'forecast');
                     const badge = doc.querySelector('.approval-flow [data-board-mark-id="event:senate-2913-cloture"] .ukraine-badge-label');
                     doc.querySelector('#replay-day-entity').click();
                     const panelLabel = [...doc.querySelectorAll('#replay-day-entity-list .ukraine-badge-label')]
@@ -79,11 +79,28 @@ class BoardBrowserTests(unittest.TestCase):
                     if (exposed || !selected.textContent.includes('Procedural vote postponed') ||
                         selected.dataset.kind !== 'recorded' ||
                         doc.querySelector('.replay-package-scheduled')) throw new Error('wrong replay state: '+selected.textContent);
+                    const checkboxes = [...doc.querySelectorAll('#act-filter input')];
+                    if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
+                        !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in posted draft):') ||
+                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45%):') ||
+                        [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
+                        !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]')) throw new Error('carrier menu or icon definitions missing');
+                    doc.querySelector('.board-key-action[data-event="lex-frankenstein"]').click();
+                    if (doc.querySelector('#inspector h2')?.textContent !== 'Frankenstein bill') throw new Error('metaphor definition did not open');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     doc.querySelector('input[value="NDAA"]').click();
+                    doc.querySelector('input[value="Organ"]').click();
                     const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
-                    if (upcoming.length !== 1 || upcoming[0].dataset.kind !== 'scheduled' ||
-                        !upcoming[0].textContent.includes('H.R. 11244')) throw new Error('wrong NDAA schedule: '+upcoming.map(o=>o.textContent));
-                    picker.value = upcoming[0].value;
+                    const senate = upcoming.find(o=>o.textContent.includes('H.R. 2913'));
+                    const house = upcoming.find(o=>o.textContent.includes('H.R. 11244'));
+                    if (upcoming.length !== 2 || !senate?.textContent.includes('11:45 a.m.') || !house ||
+                        upcoming.some(o=>o.dataset.kind !== 'scheduled')) throw new Error('wrong Dec. 9 schedule: '+upcoming.map(o=>o.textContent));
+                    picker.value = senate.value;
+                    picker.dispatchEvent(new Event('change'));
+                    const voteCard = doc.querySelector('.approval-flow [data-board-mark-id="funding:vehicle"]');
+                    if (voteCard?.dataset.boardNode !== 'senate-floor-access' ||
+                        !voteCard.textContent.includes('not on bill passage')) throw new Error('Senate vote moved past its gate');
+                    picker.value = house.value;
                     picker.dispatchEvent(new Event('change'));
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access' ||
@@ -94,7 +111,7 @@ class BoardBrowserTests(unittest.TestCase):
                     picker.dispatchEvent(new Event('change'));
                     const publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
                     const funding = doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
-                    if (!publication || publication.dataset.boardNode !== 'agreed-text' ||
+                    if (!publication || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
                         !funding || funding.dataset.boardNode !== 'house-edits' ||
                         publication.dataset.documentCode === funding.dataset.documentCode ||
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
