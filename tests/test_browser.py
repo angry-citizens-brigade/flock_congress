@@ -86,10 +86,16 @@ class BoardBrowserTests(unittest.TestCase):
                         parseFloat(tone.width) < parseFloat(tone.fontSize)*1.5 || tone.borderRadius !== '0px') {
                         throw new Error('carrier stamp should be a larger red square');
                     }
+                    for(const carrier of doc.querySelectorAll('[data-carrier-forecast]')){
+                        const rows=[...carrier.querySelectorAll('li')].map(row=>row.textContent);
+                        const odds=rows.slice(2).map(row=>row.match(/[(]([0-9]+)% chance of being wrapped in[)]/)?.[1]).filter(Boolean).map(Number);
+                        if(!rows[0].includes('(NDAA)') || !rows[1].includes('(IAA)') ||
+                            odds.some((value,i)=>i>0&&value>odds[i-1])) throw new Error('carrier list priority is incorrect');
+                    }
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in posted draft):') ||
-                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45%):') ||
+                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45% chance of being wrapped in):') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]')) throw new Error('carrier menu or icon definitions missing');
                     doc.querySelector('.board-key-action[data-event="lex-frankenstein"]').click();

@@ -2858,11 +2858,14 @@
   for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
     const forecast=data.carrierForecasts[section.dataset.carrierForecast];
     const list=el('ul',null,'act-carrier-items');
-    for(const component of forecast.components){
+    const pinned=['National Defense Authorization Act (NDAA)','Intelligence Authorization Act (IAA) provisions'];
+    const priority=component=>pinned.includes(component.label)?pinned.indexOf(component.label):pinned.length;
+    const components=[...forecast.components].sort((a,b)=>priority(a)-priority(b)||(b.percent??-1)-(a.percent??-1));
+    for(const component of components){
       const bullet=el('li');
       bullet.title=component.why;
       if(component.percent!==undefined)bullet.dataset.carrierEstimate='';
-      bullet.append(link(component.label,component.source),document.createTextNode(' ('+(component.status??component.percent+'%')+')'));
+      bullet.append(link(component.label,component.source),document.createTextNode(' ('+(component.status??component.percent+'% chance of being wrapped in')+')'));
       if(component.label==='Extending government funding'){
         bullet.append(document.createTextNode(': If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
           link('2018–19 holiday shutdown','https://www.gao.gov/federal-budgeting'),document.createTextNode(' affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?'));
