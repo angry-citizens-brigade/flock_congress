@@ -20,6 +20,9 @@ def image(alt, path):
     return f'<img src="{escape(path, quote=True)}" alt="{escape(alt, quote=True)}" loading="lazy">'
 
 def inline(line):
+    if "[Release log](CHANGE.log)" in line:
+        before, after = line.split("[Release log](CHANGE.log)", 1)
+        return inline(before) + '<a href="CHANGE.log">Release log</a>' + inline(after)
     if line == LOGO:
         return LOGO.replace('src="watch/', 'src="')
     screenshot = SCREENSHOT.fullmatch(line)
@@ -89,6 +92,9 @@ def render(markdown):
 def build(root=ROOT):
     dest = root / "dist"
     dest.mkdir(exist_ok=True)
+    changelog = root / "CHANGE.log"
+    if changelog.is_file():
+        (dest / "CHANGE.log").write_bytes(changelog.read_bytes())
     for source, target, title in (("README.md", "index.html", "Flock Congress"), ("AGENTS.md", "methodology.html", "Flock Congress · Methodology")):
         body = render((root / source).read_text(encoding="utf-8"))
         explorer = '<a href="explorer.html">Legislative Watch</a>' if (root / "watch").is_dir() else ""
@@ -127,7 +133,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             version = sha256((watch / asset).read_bytes()).hexdigest()[:12]
             page = page.replace(f'{attr}="{asset}"', f'{attr}="{asset}?v={version}"')
         (dest / "explorer.html").write_text(page.replace("@@DATA@@", evidence), encoding="utf-8")
-        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "flock-congress-acb-sticker.png"):
+        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-debate-rules.svg", "icon-frankenstein.svg", "flock-congress-acb-sticker.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":

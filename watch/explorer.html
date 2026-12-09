@@ -3,6 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flock Congress | Legislative Watch</title>
+<!-- SOCIAL_METADATA -->
 <link rel="stylesheet" href="explorer.css">
 <main id="timeline">
   <section class="process-panel" aria-labelledby="approval-title">
@@ -10,39 +11,57 @@
       <div class="replay-head">
         <h1 id="approval-title"><img src="flock-congress-acb-sticker.png" alt="Flock Congress by Angry Citizens Brigade" width="1658" height="949"></h1>
         <div class="replay-heading">
-          <label for="replay-scrubber" id="replay-label">Track bills and provisions</label>
+          <strong id="replay-label">Track bills and provisions</strong>
+          <div class="replay-clock">
+            <button id="replay-today" type="button">Jump to today</button>
+          </div>
           <details class="act-filter" id="act-filter">
-            <summary>Act: <span id="act-selection">NDAA + IAA</span></summary>
+            <summary>Act: <span id="act-selection">NDAA + IAA + Organ + Ukraine</span></summary>
             <form>
+              <button type="button" id="act-filter-close" aria-label="Close Act filters" title="Close Act filters">×</button>
+              <div class="act-filter-scroll">
               <fieldset><legend>Select acts to show</legend>
-                <label><input type="checkbox" value="NDAA" checked> National Defense Authorization Act (NDAA)</label>
-                <label><input type="checkbox" value="IAA" checked> Intelligence Authorization Act (IAA)</label>
+                <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span> National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</label>
+                <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span> Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</label>
+                <label><span class="act-check"><input type="checkbox" value="Organ" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Organ">Charlotte Woodward Organ Transplant Discrimination Prevention Act (H.R. 1520)</span></label>
+                <div class="act-carrier-forecast" data-carrier-forecast="Organ"></div>
+                <label><span class="act-check"><input type="checkbox" value="Ukraine" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Ukraine">Ukraine Support Act (H.R. 2913)</span></label>
+                <div class="act-carrier-forecast" data-carrier-forecast="Ukraine"></div>
               </fieldset>
+              <small class="act-filter-scope" id="act-forecast-scope"></small>
               <p role="status" id="act-filter-note"></p>
-              <button type="submit">Apply</button>
+              </div>
             </form>
           </details>
         </div>
+        <div class="replay-mobile-picker">
+          <label for="replay-mobile-date">Jump to:</label>
+          <select id="replay-mobile-date"></select>
+        </div>
         <div class="replay-controls">
-          <div class="replay-date-control">
-            <div class="replay-rail" aria-hidden="true"><span></span></div>
-            <input id="replay-scrubber" type="range" min="0" step="1" value="0" aria-keyshortcuts="ArrowLeft ArrowRight">
-            <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Recorded and forecast dates"></div></div>
+          <div class="replay-calendar" id="replay-timeline-scroll" role="region" aria-label="Scrollable bill timeline" tabindex="0">
+            <div id="replay-timeline-inner">
+            <div class="replay-date-control">
+              <div class="replay-weekday-strip"><div id="replay-weekdays" role="group" aria-label="Today through the next fourteen days, Eastern time"></div></div>
+              <div class="replay-axis">
+                <div class="replay-rail" aria-hidden="true"><span></span><div id="replay-future-dots"></div><div id="replay-scheduled-bars"></div><i id="replay-today-mark"></i><div id="replay-date-breaks"></div></div>
+                <input id="replay-scrubber" type="range" min="0" max="10000" step="any" value="0" aria-labelledby="replay-label" aria-keyshortcuts="ArrowLeft ArrowRight">
+              </div>
+              <div class="replay-ticks"><div id="replay-ticks" role="group" aria-label="Timeline dates and activity"></div></div>
+            </div>
+            </div>
           </div>
         </div>
+        <small id="replay-scroll-hint" hidden>Click and hold the timeline, then drag to pan.</small>
         <div class="replay-navigation-row">
-          <div id="replay-day-choice" class="replay-day-choice" hidden>
-            <label id="replay-day-label" for="replay-day-select">Events on this date:</label>
-            <select id="replay-day-select"></select>
-          </div>
           <div id="forecast-choice" class="forecast-choice">
-            <div class="replay-arrows" role="group" aria-label="Timeline navigation">
-              <button id="replay-prev" type="button" aria-label="Previous stop" disabled>←</button>
-              <button id="replay-next" type="button" aria-label="Next stop">→</button>
-            </div>
             <div class="forecast-picker">
-              <label for="forecast-select">Forecasts for:</label>
-              <select id="forecast-select"><option value="">Choose a date</option></select>
+              <label for="forecast-select">Jump to:</label>
+              <select id="forecast-select"></select>
+            </div>
+            <div class="replay-arrows" role="group" aria-label="Timeline navigation">
+              <button id="replay-prev" type="button" aria-label="Previous action" disabled>←</button>
+              <button id="replay-next" type="button" aria-label="Next action">→</button>
             </div>
           </div>
         </div>
@@ -55,10 +74,14 @@
           </summary>
           <div class="board-hierarchy-pane" role="region" aria-label="How Congress passes a bill" tabindex="0">
             <div class="bill-guide-heading">
+              <div class="bill-guide-heading-copy">
+                <p class="bill-guide-motto"><em>You can't flock over the educated.</em></p>
               <h3>Objective of Congress</h3>
+              </div>
               <button id="bill-guide-close" type="button">Close</button>
             </div>
             <p class="bill-guide-objective">The House and the Senate work together to create and approve the exact same bill to then send it to the president to sign off on.</p>
+            <p><button type="button" class="term" data-event="glossary">Open the legislative glossary</button></p>
             <h3 id="bill-hierarchy-title">How to read a bill</h3>
 
           <ul class="hierarchy-tree">
@@ -131,16 +154,26 @@
           </div>
         </details>
         <div id="board-piece-key" role="group" aria-label="Bill colors and event icons"></div>
-        <div class="board-zoom" role="group" aria-label="Flowchart navigation">
-          <button type="button" id="replay-again">↻ Replay animation</button>
-          <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
-          <button type="button" id="board-minus" aria-label="Zoom out">−</button>
-          <output id="board-scale" aria-live="polite"></output>
-          <button type="button" id="board-plus" aria-label="Zoom in">+</button>
-          <button type="button" id="board-fit">Fit to view</button>
-          <button type="button" id="board-wheel-zoom" aria-pressed="false" aria-controls="flow-scroll" title="Turn on mouse-wheel zoom over the chart. Trackpad pinch is always available.">Wheel zoom</button>
-          <span id="board-pan-help" class="flow-path-text">Drag the board with a mouse. If the whole board fits, Pan zooms in first.</span>
+        <div class="board-tools">
+          <div class="board-zoom" role="group" aria-label="Flowchart navigation">
+            <button type="button" id="replay-again">↻ Replay animation</button>
+            <button type="button" id="board-badge-visibility" aria-controls="flow-scroll">Hide badges</button>
+            <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
+            <button type="button" id="board-minus" aria-label="Zoom out">−</button>
+            <output id="board-scale" aria-live="polite"></output>
+            <button type="button" id="board-plus" aria-label="Zoom in">+</button>
+            <button type="button" id="board-fit">Fit to view</button>
+            <button type="button" id="board-wheel-zoom" aria-pressed="true" aria-controls="flow-scroll" title="Toggle mouse-wheel zoom over the graph. Trackpad pinch is always available.">Wheel zoom</button>
+            <span id="board-pan-help" class="flow-path-text">Drag the board with a mouse. Pan works at Fit to view and at any zoom. On touchscreens, swipe the board.</span>
+          </div>
         </div>
+      </div>
+      <div class="board-day-picker">
+        <div class="board-day-controls">
+          <button type="button" class="board-badge-toggle" aria-controls="replay-day-entity-list" aria-expanded="false" id="replay-day-entity"><span>New activity on this day</span><span class="board-activity-count" id="replay-day-entity-count" aria-hidden="true" hidden></span></button>
+        </div>
+        <div id="replay-day-entity-list" class="board-badge-panel" hidden></div>
+        <span id="replay-day-entity-status" class="flow-path-text" role="status"></span>
       </div>
       <div class="flow-viewport">
         <p id="forecast-date-note" class="forecast-date-note" hidden><strong>Forecast mode:</strong> <span id="forecast-date-disclaimer"></span></p>

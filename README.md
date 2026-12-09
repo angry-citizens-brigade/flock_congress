@@ -2,7 +2,19 @@
 
 An open source pilot app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself.
 
-[Try it out.](https://flock-congress.pages.dev/explorer)
+[Try it out.](https://flock-congress.pages.dev/explorer) · [Release log](CHANGE.log)
+
+## Supported devices
+
+A **desktop or laptop is recommended** for viewing the full graph and timeline. Browser width determines which controls are shown.
+
+| Device | Example viewport widths | Layout |
+| --- | --- | --- |
+| Desktop or laptop | 1,200–1,440 CSS px | Full map and timeline scrubber. |
+| Smartphone | 375–412 CSS px, such as an iPhone SE, iPhone 15, or Pixel 8 at standard settings | The date dropdown replaces the scrubber. |
+| Tablet | About 768–1,024 CSS px in portrait, such as an iPad or 11-inch Android tablet | Wider views use the scrubber; split-screen can show the compact layout. |
+
+The timeline switches to the dropdown at 760 CSS pixels or less. These are viewport examples, not a device compatibility guarantee.
 
 ## Why this matters
 
@@ -18,12 +30,12 @@ Flock Congress helps you follow those lines without already knowing how Congress
 
 ## What the pilot covers
 
-We’re testing this approach on two threads in the fiscal year 2027 **National Defense Authorization Act (NDAA)** and **Intelligence Authorization Act (IAA)**. We follow these provisions into another bill if the published wording gives us a reason to. That doesn’t bring the rest of the bill into scope.
+We’re testing this approach on two threads in the fiscal year 2027 **National Defense Authorization Act (NDAA)** and **Intelligence Authorization Act (IAA)**. We follow these provisions into another bill when published text connects them. We also track the original history of the **Ukraine Support Act (H.R. 2913)** because the [Senate Press Gallery identified its bill number as the intended vehicle for temporary government funding](https://www.periodicalpress.senate.gov/thursday-december-3-2026/). If funding and defense legislation move together, that bill number could carry new text worth checking for both tracked Israel provisions. The [House-passed Ukraine text](https://www.govinfo.gov/app/details/BILLS-119hr2913eh) and the procedural step do not establish that connection. No published replacement text or filing has linked the Israel provisions or the Iran funding cutoff draft to H.R. 2913.
 
 | What we’re following | Where to start | What we check |
 | --- | --- | --- |
 | U.S.–Israel defense technology cooperation | [House-passed H.R. 8800 §219](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=UNITED%20STATES%2DISRAEL%20DEFENSE%20TECHNOLOGY%20COOPERATION%20INITIATIVE); Senate committee-reported §1217, identified in the [Nov. 10 letter](https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=1). | Is comparable language in a later draft, possibly under a different section number? Check who oversees the work, what it covers, and what Congress must be told. |
-| U.S.–Israel intelligence sharing, including counterterrorism | Proposed Senate amendment §618; related [standalone intelligence bill S. 4615 §622](https://www.govinfo.gov/content/pkg/BILLS-119s4615rs/html/BILLS-119s4615rs.htm). | Follow both bills and amendments. Check for expanded counterterrorism sharing and the requirement to document a decision to materially limit sharing. Disappearance from one bill does not resolve the other. |
+| U.S.–Israel intelligence sharing, including counterterrorism | [Submitted S.Amdt. 6574 §618](https://www.govinfo.gov/content/pkg/CREC-2026-07-13/html/CREC-2026-07-13-pt1-PgS3754-2.htm#:~:text=SEC.%20618.%20UNITED%20STATES%2DISRAEL%20INTELLIGENCE%20SHARING); related [standalone intelligence bill S. 4615 §622](https://www.govinfo.gov/content/pkg/BILLS-119s4615rs/html/BILLS-119s4615rs.htm). | Follow both bills and amendments. Check for expanded counterterrorism sharing and the requirement to document a decision to materially limit sharing. Disappearance from one bill does not resolve the other. |
 
 **What’s outside the pilot:** every bill or vote in Congress, real-time coverage, private discussions, and guesses about who drafted the text or why. A missing entry means the tracker doesn’t have a record of it. A request to remove a provision is recorded separately from any later change in the bill.
 
@@ -37,7 +49,7 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 [Watch the demo (MP4).](docs/promo/bill-replay.mp4)
 
-**Find the amendment.** On July 22, the amendment icon beside H.R. 8800 and Section 219 at the House node opens Rep. Anna Paulina Luna’s two amendments.
+**Find the amendment.** On July 22, the amendment icon beside H.R. 8800 and Section 219 at the House node opens Representative Luna (R–FL)’s two amendments.
 
 ![July 22 replay highlighting the House node and the amendment icon beside H.R. 8800 and Section 219.](docs/promo/luna-amendment-node.png)
 
@@ -47,16 +59,16 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## Try it: follow one change
 
-- **Rep. Anna Paulina Luna · July 22 · change appears in the House-passed text.** Amendment 319 replaced a 2030 cutoff for annual reporting with a requirement that lasts while an executive agent is designated. The fixed end date went away; annual reporting remained. [Amendment 319](https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)) · [House-passed §219(e)](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=there%20is%20no%20longer%20an%20executive%20agent).
-- **Rep. Anna Paulina Luna · July 22 · change appears in the House-passed text.** Amendment 320 removed selected mentions of integration. The House-passed text still refers to potential integration into U.S. systems in §219(a)(1). [Amendment 320](https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=320.%20Luna%20(FL)) · [House-passed §219(a)(1)](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=for%20potential%20integration).
-- **Senate signatories · requested removal · Nov. 10.** Their letter asks House and Senate negotiators to exclude House §219, Senate §1217, and proposed Senate amendment §618. The request is not a vote, deletion or outcome. [Signed letter](https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf).
+- **Representative Luna (R–FL) · July 22 · change appears in the House-passed text.** Amendment 319 replaced a 2030 cutoff for annual reporting with a requirement that lasts while an executive agent is designated. The fixed end date went away; annual reporting remained. [Amendment 319](https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)) · [House-passed §219(e)](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=there%20is%20no%20longer%20an%20executive%20agent).
+- **Representative Luna (R–FL) · July 22 · change appears in the House-passed text.** Amendment 320 removed selected mentions of integration. The House-passed text still refers to potential integration into U.S. systems in §219(a)(1). [Amendment 320](https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=320.%20Luna%20(FL)) · [House-passed §219(a)(1)](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=for%20potential%20integration).
+- **Senate signatories · requested removal · Nov. 10.** Their letter asks House and Senate negotiators to exclude House §219, Senate §1217, and intelligence-sharing wording it cites as §618 without naming the exact draft. The request is not a vote, deletion or outcome. [Signed letter](https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf).
 
 ## Read the board
 
-- Use **Act** to choose the defense authorization act, the intelligence authorization act, or both. Use the bill checkboxes to show or hide individual bills.
-- Scrub the solid timeline or use the arrows to see what happened on the record. Click a bill, section, draft, amendment, signed letter, or vote for its context and sources. The graduation cap opens the guide to reading bill citations.
-- Use **Forecasts for:** to explore possible next steps on the dotted timeline. The standalone defense-bill forecast shows the overlap in the estimated House and Senate vote windows. Overlap does not mean either vote is scheduled or either chamber must go first.
-- In the combined-package scenarios, the purple H.R. 2913 sticker represents a possible transfer of defense wording into a temporary funding bill. It stays at negotiations. The separate vote marker shows which chamber goes first in that scenario. Neither marker is a recorded event.
+- Choose **Act** or **Bill filters** to focus the map. The **Ukraine Support Act** is the last option in **Act**. Checking or unchecking an Act immediately updates the board, timeline, date menus, bill filters, and activity list. Start at [the introduced text](https://flock-congress.pages.dev/explorer?replay=ukraine-introduced), then use the dated badges or **Jump to:** to follow the House rule and votes, Senate receipt and calendar, and the postponed procedural vote. The education hat opens the guide to reading Congress’s bill references.
+- **Today** is the default. Use **Jump to:** or the timeline to move among historical actions, scheduled votes, and forecasts. Forecasts are not confirmed events.
+- **New activity** shows only activity on the selected day, with one count per activity and a plain-English explanation. Choose a new badge to center and highlight it on the map. Scheduled events and forecasts are labeled.
+- A book and bill number open a published version. A separate badge records a distinct action or version. 👀 marks wording or a potential route to watch, not an outcome.
 
 ## Run it yourself
 

@@ -14,6 +14,19 @@ class ExplorerTests(unittest.TestCase):
     def setUp(self):
         self.data = json.loads((ROOT / "watch/data.json").read_text())
 
+    def test_named_house_roster_reconciles_by_party(self):
+        roll = next(e["rollCall"] for e in self.data["events"] if e["id"] == "house-passed")
+        seen = set()
+        for outcome, ids in roll["roster"].items():
+            self.assertEqual(len(set(ids)), len(ids))
+            self.assertFalse(seen.intersection(ids))
+            seen.update(ids)
+            for party, code in (("Republican","R"), ("Democratic","D"), ("Independent","I")):
+                self.assertEqual(sum(self.data["people"][id]["party"] == code for id in ids), roll["byParty"][party][outcome])
+        self.assertEqual(len(seen), 431)
+        self.assertIn("bio-g000585", roll["roster"]["no"])
+        self.assertTrue(self.data["people"]["bio-g000585"]["leftOffice"])
+
     def test_events_and_sources_are_consistent(self):
         lanes = {lane[0] for lane in self.data["lanes"]}
         events = {row["id"]: row for row in self.data["events"]}
@@ -24,9 +37,9 @@ class ExplorerTests(unittest.TestCase):
             self.assertTrue(row["actor"] and row["authorship"])
             self.assertTrue(all(url.startswith("https://") for _, url in row["sources"]))
             self.assertLessEqual(set(row["terms"]), terms)
-            self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", " ".join(row[key] for key in ("fact", "why", "means", "authorship")))), terms)
+            self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", " ".join(row[key] for key in ("fact", "why", "means", "authorship")))), terms | set(self.data["people"]))
             if "authorEntity" in row:
-                self.assertIn(row["authorEntity"], terms)
+                self.assertIn(row["authorEntity"], terms | set(self.data["people"]))
         for row in events.values():
             if row.get("timeline", True):
                 self.assertIn(row["lane"], lanes)
@@ -45,7 +58,10 @@ class ExplorerTests(unittest.TestCase):
                     self.assertGreaterEqual(parent["end"], row["end"])
         for row in future.values():
             self.assertFalse({"date", "start", "end"}.intersection(row))
-            self.assertIn("no official date", row["status"])
+            if row["id"] == "next-text" and not row["forecast"]["active"]:
+                self.assertIn("Text posted", row["status"])
+            else:
+                self.assertIn("no official date", row["status"])
             if "forecast" in row:
                 self.assertLess(date.fromisoformat(row["forecast"]["start"]), date.fromisoformat(row["forecast"]["end"]))
                 self.assertTrue(row["forecast"]["recheck"])
@@ -69,26 +85,27 @@ class ExplorerTests(unittest.TestCase):
                 self.assertTrue(event["sources"])
                 self.assertTrue(event["processLink"]["nodes"])
                 self.assertFalse(event.get("scheduled", False))
-        self.assertEqual(dates, sorted(dates))
+        self.assertEqual([d for d, step in zip(dates, replay) if not step.get("ukraineHistory") and not step.get("auditNew")], sorted(d for d, step in zip(dates, replay) if not step.get("ukraineHistory") and not step.get("auditNew")))
         self.assertEqual({"house", "senate"}, set(replay[1]["chipStatus"]))
         self.assertEqual(replay[1]["chipStatus"]["senate"]["record"], "senate-bill")
-        self.assertEqual(replay[3]["chipStatus"]["house"]["record"], "house-passed")
+        by_record = {id_: step for step in replay for id_ in step["records"]}
+        self.assertEqual(by_record["house-passed"]["chipStatus"]["house"]["record"], "house-passed")
         for step in replay:
             for version in step.get("chipStatus", {}).values():
                 self.assertIn(version["record"], step["records"])
                 expected_node = version.get("node", "senate" if version["label"].startswith("S.") else "house")
                 self.assertIn(expected_node, records[version["record"]]["processLink"]["nodes"])
-        self.assertEqual(["removal-letter"], replay[-1]["records"])
-        self.assertNotIn("chipStatus", replay[-1])
-        self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "senate")
-        self.assertNotIn("node", replay[-1]["pieceMoves"]["sec219"])
-        self.assertTrue(replay[-1]["pieceMoves"]["sec618"]["proposal"])
-        self.assertIn("Annual reporting", replay[2]["pieceMoves"]["sec219"]["changes"])
-        self.assertEqual(replay[3]["pieceMoves"]["sec219"]["node"], "house-pass-version")
+        self.assertEqual(["removal-letter"], by_record["removal-letter"]["records"])
+        self.assertNotIn("chipStatus", by_record["removal-letter"])
+        self.assertEqual(replay[0]["pieceMoves"]["sec622"]["node"], "senate-floor-access")
+        self.assertNotIn("node", by_record["removal-letter"]["pieceMoves"]["sec219"])
+        self.assertTrue(by_record["removal-letter"]["pieceMoves"]["sec618"]["proposal"])
+        self.assertIn("Annual reporting", by_record["luna-edits"]["pieceMoves"]["sec219"]["changes"])
+        self.assertEqual(by_record["house-passed"]["pieceMoves"]["sec219"]["node"], "house-pass-version")
 
     def test_replay_evidence_clusters_preserve_bill_and_proposal_identity(self):
         colors = self.data["billColors"]
-        self.assertEqual({"house", "senate", "intel"}, set(colors))
+        self.assertEqual({"house", "senate", "intel", "ukraine", "organ"}, set(colors))
         pieces = self.data["replayPieces"]
         evidence = self.data["replayEvidence"]
         board = self.data["replay"]
@@ -113,6 +130,16 @@ class ExplorerTests(unittest.TestCase):
             for color, version in stop.get("chipStatus", {}).items():
                 self.assertEqual(colors[color]["label"], version["label"])
             for record in stop["records"]:
+                if record not in evidence:
+                    if stop.get("auditNew"):
+                        record_data = next(e for e in self.data["events"] if e["id"] == record)
+                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker"))
+                        continue
+                    if stop.get("ukraineHistory"):
+                        self.assertTrue(next(e for e in self.data["events"] if e["id"] == record)["ukraineBadge"])
+                        continue
+                    self.assertIn(record, {"senate-6574", "senate-6691", "iran-funding-draft", "iran-draft-added-to-board"})
+                    continue
                 refs = evidence[record]
                 self.assertTrue(refs["pieces"])
                 self.assertLessEqual(set(refs["pieces"]), visible)
@@ -125,7 +152,7 @@ class ExplorerTests(unittest.TestCase):
         evidence = self.data["replayEvidence"]["removal-letter"]
         self.assertEqual(set(evidence["pieces"]), set(mapping["requests"]))
         self.assertTrue(mapping["source"].endswith("#page=2"))
-        self.assertTrue(all("out of the final FY2027 defense bill" in text for text in mapping["requests"].values()))
+        self.assertTrue(all("out of the final FY2027 defense bill ([[ndaa|NDAA]])" in text for text in mapping["requests"].values()))
         self.assertEqual(3, len({pieces[id_]["billColor"] for id_ in mapping["requests"]}))
         self.assertNotIn("sec622", mapping["requests"])
         self.assertEqual("sec622", mapping["crossReferences"]["sec618"][0]["piece"])
@@ -135,7 +162,8 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotEqual(terms["sec618"]["url"], terms["sec618-published"]["url"])
         self.assertIn("sending and receiving objects", terms["sec618-published"]["definition"])
         self.assertIn("sec622", terms["sec618-published"]["related"])
-        self.assertIn("[[sec618-published|§618]]", self.data["replayPieces"]["sec618"]["namespaceNote"])
+        self.assertIn("[[sec618-amdt6574|July amendment to S. 4784]]", self.data["replayPieces"]["sec618"]["namespaceNote"])
+        self.assertNotEqual(terms["sec618"]["url"], terms["sec618-amdt6574"]["url"])
         for term in terms.values():
             self.assertLessEqual(set(term.get("related", [])), set(terms))
         js = (ROOT / "watch/explorer.js").read_text()
@@ -143,7 +171,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("addLegislativeLinks(guide)", js)
         self.assertIn("updateBillFilters()", js)
         self.assertIn("group.hidden=!billInScope(key)", js)
-        self.assertIn("addBillKey('proposal','§618?','UNVERIFIED'", js)
+        self.assertIn("addBillKey('proposal','§618','NDAA · LETTER REFERENCE'", js)
         self.assertIn("if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute", js)
 
     def test_combined_package_is_forecast_only(self):
@@ -155,19 +183,65 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn(package["color"], {key for stop in self.data["replay"] for key in stop.get("chipStatus", {})})
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertEqual(js.count("packageRoute:'package-forecast-"), 2)
-        self.assertIn("!prediction?.packageRoute", js)
-        self.assertIn("{node:'revise',icon:'transfer',packageRoute:prediction.packageRoute}", js)
-        self.assertIn("place('forecast:package-transfer'", js)
-        self.assertIn("packageRoutes.has(id)?'revise'", js)
+        self.assertIn("marker.scheduled?'ukraine':marker.packageRoute?packageForecast.color", js)
+        self.assertIn("This is not a vote to pass the bill.", js)
+        self.assertNotIn("place('forecast:package-transfer'", js)
+        scheduled = next(record for record in self.data["events"] if record["id"] == "senate-2913-cloture")
+        self.assertFalse(scheduled.get("scheduled", False))
+        self.assertTrue(scheduled["priorSchedule"]["scheduled"])
+        self.assertNotIn("rollCall", scheduled)
+        self.assertEqual(scheduled["ukraineBadge"]["dock"], "senate-floor-access")
+        self.assertEqual(scheduled["processLink"]["nodes"], ["senate-floor-access"])
 
+
+    def test_senate_committee_routes_by_evidence_and_preserves_indexes(self):
+        nodes = {n["id"]: n for n in self.data["process"]["nodes"]}
+        edges = {e["code"]: e for e in self.data["process"]["edges"]}
+        events = {e["id"]: e for e in self.data["events"]}
+        replay = {id_: r for r in self.data["replay"] for id_ in r["records"]}
+        self.assertEqual(nodes["senate-committee"]["code"], "2S")
+        self.assertIn(nodes["senate-committee"]["event"], events)
+        self.assertEqual(nodes["senate-committee"]["left"], nodes["house-committee"]["left"])
+        self.assertEqual((edges["5H.2"]["from_"], edges["5H.2"]["to"]),
+                         ("house-pass-version", "senate-committee"))
+        self.assertEqual((edges["2S.1"]["from_"], edges["2S.1"]["to"]),
+                         ("senate-committee", "senate-floor-access"))
+        for id_, bill, provision in (("intel-bill", "intel", "sec622"), ("senate-bill", "senate", "sec1217")):
+            self.assertNotIn("senateCommitteeReferrals", events[id_])
+            self.assertEqual(replay[id_]["chipStatus"][bill]["via"], ["2S.1"])
+            self.assertEqual(replay[id_]["pieceMoves"][provision]["via"], ["2S.1"])
+        for id_, bill in (("senate-received-house", "house"), ("ukraine-senate-received", "ukraine")):
+            self.assertNotIn("senateCommitteeReferrals", events[id_])
+            self.assertEqual(events[id_]["processLink"]["edges"], ["5H.1"])
+            self.assertEqual(replay[id_]["chipStatus"][bill]["node"], "senate-floor-access")
+
+    def test_retired_forecast_windows_are_not_active(self):
+        rows = {row["id"]: row for row in self.data["next"]}
+        for key in ("next-text", "next-house", "next-senate"):
+            window = rows[key]["forecast"]
+            self.assertIs(window["active"], False)
+            self.assertTrue(window["retiredReason"])
+            self.assertTrue(window["priorSummary"]["fact"])
+        deadline = next(row for row in self.data["events"] if row["id"] == "funding-cliff")
+        self.assertEqual(deadline["date"], "2026-12-11")
+        self.assertTrue(deadline["scheduled"])
 
     def test_process_codes_link_to_dated_evidence(self):
         process = self.data["process"]
         nodes = {n["id"]: n for n in process["nodes"]}
         self.assertIn(process["current"], nodes)
+        self.assertEqual(nodes["draft"]["left"], 95)
+        self.assertEqual(min(n["left"] for n in nodes.values() if n["id"] != "draft"), 550)
+        self.assertEqual(nodes["house-committee"]["left"] - nodes["draft"]["left"], 455)
+        self.assertEqual(nodes["house-committee"]["left"], nodes["house-discharge"]["left"])
+        self.assertEqual((nodes["house-committee"]["code"], nodes["house-discharge"]["code"]), ("2A", "2B"))
+        self.assertLess(nodes["house-discharge"]["top"] + 160, nodes["house-committee"]["top"])
+        start_routes = [edge for edge in process["edges"] if edge["from_"] == "draft"]
+        self.assertTrue(all(edge["path"].startswith("M350 ") for edge in start_routes))
+        self.assertTrue(any(edge["to"] == "draft" and edge["path"].endswith("H223 V697") for edge in process["edges"]))
         self.assertTrue(all(n["left"] + 255 <= process["width"] and n["top"] + 120 <= process["height"] for n in nodes.values()))
-        main = ("draft", "house", "senate", "house-pass-version", "senate-pass-version", "revise", "agreed-text", "match", "president")
-        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2H", "2S", "3H", "3S", 5, 6, 7, 8])
+        main = ("draft", "house-committee", "house-floor-access", "house", "senate", "house-pass-version", "senate-pass-version", "revise", "agreed-text", "match", "president")
+        self.assertEqual([nodes[id_]["code"] for id_ in main], [1, "2A", "3H", "4H", "4S", "5H", "5S", 7, 8, 9, 10])
         self.assertNotIn("intel-track", nodes)
         for node in nodes.values():
             self.assertNotRegex(node["title"] + " " + node["body"], r"S\. 4615|S\. 4784|H\.R\. 8800|FY2027|defense bill|intelligence bill")
@@ -185,7 +259,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(ref["nodes"]), set(nodes))
             if len(ref["nodes"]) == 1 and " · " in ref["caption"]:
                 prefix = ref["caption"].split(" · ", 1)[0]
-                if re.fullmatch(r"\d+[HSJ]?", prefix):
+                if re.fullmatch(r"\d+[A-Z]?", prefix):
                     self.assertEqual(str(nodes[ref["nodes"][0]]["code"]), prefix)
         self.assertEqual(links["next-house"]["nodes"], ["house-edits"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
@@ -194,12 +268,12 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["next-senate"]["nodes"], ["senate-edits"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
-        self.assertEqual(links["intel-bill"]["nodes"], ["senate"])
+        self.assertEqual(links["intel-bill"]["nodes"], ["senate-committee", "senate-floor-access"])
         self.assertFalse(any("intel-track" in pair for pair in ((e["from_"],e["to"]) for e in edges)))
-        self.assertEqual(links["house-draft"]["nodes"], ["house"])
-        self.assertEqual(links["senate-bill"]["nodes"], ["senate"])
+        self.assertEqual(links["house-draft"]["nodes"], ["house-committee"])
+        self.assertEqual(links["senate-bill"]["nodes"], ["senate-committee", "senate-floor-access"])
         pairs = {(e["from_"], e["to"]) for e in edges}
-        self.assertTrue({("draft", "house"), ("draft", "senate"), ("house-pass-version", "senate-edits"),
+        self.assertTrue({("draft", "house-committee"), ("house-committee", "house-floor-access"), ("draft", "house-discharge"), ("house-discharge", "house-floor-access"), ("house-floor-access", "house"), ("draft", "senate-floor-access"), ("senate-floor-access", "senate"), ("senate-floor-access", "senate-filibuster"), ("house-pass-version", "senate-floor-access"),
                          ("senate-pass-version", "house-edits"), ("house-edits", "senate-edits"),
                          ("senate-edits", "house-edits"), ("house-edits", "revise"), ("senate-edits", "revise"),
                          ("revise", "agreed-text"),
@@ -217,38 +291,72 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(coordination["tone"], "coordination")
         self.assertEqual({source for source, target in pairs if target == "match"}, {"house-edits", "senate-edits"})
         self.assertEqual({source for source, target in pairs if target == "president"}, {"enrolled"})
-        self.assertEqual((nodes["house-edits"]["code"], nodes["senate-edits"]["code"]), ("4H", "4S"))
+        self.assertEqual((nodes["house-edits"]["code"], nodes["senate-edits"]["code"]), ("6H", "6S"))
         self.assertEqual((nodes["outside-house"]["code"], nodes["outside-senate"]["code"], nodes["outside"]["code"]), ("0H", "0S", "0J"))
         self.assertNotIn(("senate", "match"), pairs)
-        self.assertEqual({source for source, target in pairs if target == "senate-filibuster"}, {"senate-stop", "senate-edits"})
+        self.assertEqual({source for source, target in pairs if target == "senate-filibuster"}, {"senate-stop", "senate-edits", "senate-floor-access"})
         self.assertIn("votes to limit debate, not votes to pass", nodes["senate-filibuster"]["context"])
         self.assertIn("discharge petition", nodes["house-stop"]["context"])
-        self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("15H", "15S"))
+        self.assertEqual((nodes["house-stop"]["code"], nodes["senate-stop"]["code"]), ("17H", "17S"))
         outside = [e for e in edges if e["from_"].startswith("outside")]
         self.assertEqual({e["to"] for e in outside}, {"house", "senate", "revise"})
-        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(16)))
+        self.assertEqual(sorted({int(re.match(r"\d+", str(n["code"]))[0]) for n in nodes.values()}), list(range(18)))
         for key, node in nodes.items():
             outgoing = [e["code"] for e in edges if e["from_"] == key]
             self.assertEqual(outgoing, [f'{node["code"]}.{i}' for i in range(1, len(outgoing)+1)])
         self.assertTrue(all(e["tone"] == "influence" for e in outside))
 
+    def test_ukraine_versions_and_procedural_votes_remain_distinct(self):
+        events = {e["id"]: e for e in self.data["events"]}
+        stops = [s for s in self.data["replay"] if s.get("ukraineHistory")]
+        ids = [id_ for s in stops if not s.get("displayBefore") for id_ in
+               [*[step["records"][0] for step in stops if step.get("displayBefore") == s["records"][0]], s["records"][0]]]
+        self.assertEqual(len(ids), 14)
+        self.assertEqual(ids[:5], ["ukraine-bill-introduced", "ukraine-introduced",
+                                  "ukraine-rule-proposed", "ukraine-rule-introduced", "ukraine-petition"])
+        self.assertEqual(ids[-2:], ["senate-procedure", "senate-2913-cloture"])
+        self.assertEqual([events[k]["date"] for k in ids], sorted(events[k]["date"] for k in ids))
+        self.assertEqual(events["ukraine-rule-introduced"]["date"], "2025-06-17")
+        self.assertEqual(events["ukraine-senate-received"]["date"], "2026-06-08")
+        self.assertEqual(events["ukraine-senate-first-reading"]["date"], "2026-07-16")
+        self.assertIn("CREC-2026-07-16", events["ukraine-senate-first-reading"]["sources"][0][1])
+        self.assertEqual(events["ukraine-house-passed"]["timeEastern"], "8:08 p.m.")
+        self.assertEqual([events[k]["ukraineBadge"]["code"] for k in
+            ("ukraine-discharge-vote", "ukraine-rule-vote", "ukraine-house-passed")],
+            ["H.Res. 518", "H.Res. 518", "H.R. 2913"])
+        for key, yes, no, absent in (("ukraine-discharge-vote", 218, 204, 8),
+                                     ("ukraine-rule-vote", 216, 204, 10),
+                                     ("ukraine-house-passed", 226, 195, 9)):
+            roster = events[key]["rollCall"]["roster"]
+            self.assertEqual([len(roster[k]) for k in ("yes", "no", "notVoting")], [yes, no, absent])
+            self.assertTrue(all(i in self.data["people"] for group in roster.values() for i in group))
+        self.assertIn("senate-2913-cloture", ids)
+        self.assertFalse(events["senate-2913-cloture"].get("scheduled", False))
+        self.assertNotIn("ukraineBadge", events["iran-funding-draft"])
+
     def test_act_filter_and_draft_routes_preserve_evidence_identity(self):
         js = (ROOT / "watch/explorer.js").read_text()
         html = (ROOT / "watch/explorer.html").read_text()
+        self.assertNotIn('value="Tutorial"', html)
         self.assertIn('value="NDAA" checked', html)
         self.assertIn('value="IAA" checked', html)
+        self.assertIn('value="Ukraine" checked', html)
         self.assertIn('id="bill-guide-close"', html)
-        self.assertIn("stop.prediction?['NDAA']", js)
+        self.assertIn("p.scheduled?[p.act??'Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute))", js)
+        self.assertIn("scenario==='funding'?['Ukraine']:['NDAA','Ukraine']", js)
+        self.assertNotIn(">Apply</button>", html)
+        self.assertIn("actForm.addEventListener('change',()=>{fitBoardView();replayNavigation.applyActs(chosenActs());})", js)
         self.assertIn("for(const act of missing)selectedActs.add(act)", js)
         self.assertIn("show(index,false,{repaint:true,enforceActs:false})", js)
-        self.assertIn("const stops=allStops.slice(1);", js)
-        self.assertIn("provisionStops.indexOf(stop)", js)
-        self.assertIn("allStops.slice(0,allStops.indexOf(provisionStops[+match[1]])+1)", js)
+        self.assertIn("const stops=replayFrames.slice(1).filter(isPublicReplay);", js)
+        self.assertIn("provisionStops.indexOf(scopeStop)", js)
+        self.assertIn("replayFrames.slice(0,replayFrames.indexOf(frame)+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
-    def test_ephemeral_panes_dismiss_on_outside_click(self):
+    def test_outside_click_closes_ephemeral_panes_but_keeps_act_picker(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("actDetails.open&&!actDetails.contains(event.target)", js)
+        self.assertNotIn("actDetails.open&&!actDetails.contains(event.target)", js)
+        self.assertIn("getElementById('act-filter-close').addEventListener('click',dismissActPicker)", js)
         self.assertIn("guideDetails.open&&!guideDetails.contains(event.target)", js)
         self.assertIn("dialog!==dialogBackdrop(event)", js)
         self.assertIn("if(dialog===evidenceDialog)closeEvidence()", js)
@@ -256,7 +364,8 @@ class ExplorerTests(unittest.TestCase):
     def test_house_handoff_uses_the_same_text_on_a_later_stop(self):
         records = {event["id"]: event for event in self.data["events"]}
         replay = self.data["replay"]
-        passage, receipt, letter = replay[3:6]
+        by_record = {id_: step for step in replay for id_ in step["records"]}
+        passage, receipt, letter = (by_record[id_] for id_ in ("house-passed", "senate-received-house", "removal-letter"))
         self.assertEqual(passage["records"], ["house-passed"])
         self.assertEqual(letter["records"], ["removal-letter"])
         event = records[receipt["records"][0]]
@@ -264,20 +373,23 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(event["timeEastern"], "3:03 p.m.")
         chip = receipt["chipStatus"]["house"]
         self.assertEqual(chip["textRecord"], "house-passed")
-        self.assertEqual(chip["node"], "senate-edits")
-        self.assertEqual(receipt["pieceMoves"]["sec219"]["node"], "senate-edits")
+        self.assertEqual(chip["node"], "senate-floor-access")
+        self.assertNotIn("edgeDock", chip)
+        self.assertEqual(receipt["pieceMoves"]["sec219"]["node"], "senate-floor-access")
+        self.assertIn("5H.1", event["processLink"]["edges"])
+        self.assertTrue(event["processLink"]["handoff"])
         edges = {edge["code"]: edge for edge in self.data["process"]["edges"]}
         evidence = self.data["replayEvidence"][event["id"]]
         self.assertFalse(evidence["showIcon"])
         edge = edges[evidence["edge"]]
-        self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-edits"))
+        self.assertEqual((edge["from_"], edge["to"]), ("house-pass-version", "senate-floor-access"))
 
     def test_forecast_votes_follow_approval_edges_not_drafting_nodes(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("node:'house-edits',edge:'4H.3',replayKey:'separate-house-vote'", js)
-        self.assertIn("node:'senate-edits',edge:'4S.3',replayKey:'separate-senate-vote'", js)
+        self.assertIn("node:'house-edits',edge:'6H.3',replayKey:'separate-house-vote'", js)
+        self.assertIn("node:'senate-edits',edge:'6S.3',replayKey:'separate-senate-vote'", js)
         edges = {edge["code"]: edge for edge in self.data["process"]["edges"]}
-        for code in ("4H.3", "4S.3"):
+        for code in ("6H.3", "6S.3"):
             self.assertEqual(edges[code]["to"], "match")
         self.assertIn("const piece=data.replayPieces[pieceId],key=piece.billColor;", js)
         self.assertIn("day<=end;day+=86400000", js)
@@ -293,7 +405,7 @@ class ExplorerTests(unittest.TestCase):
         for key, total in {"yes": 216, "no": 212, "present": 0, "notVoting": 3}.items():
             self.assertEqual(sum(party[key] for party in vote["byParty"].values()), total)
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("if(e.rollCall)inspector.append(rollCallSummary(e.rollCall))", js)
+        self.assertIn("if(e.rollCall)inspector.append(rollCallSummary(e))", js)
 
     def test_same_day_stops_keep_whole_bill_vote_distinct_from_amendments(self):
         records = {e["id"]: e for e in self.data["events"]}
@@ -301,20 +413,75 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(records["house-passed"]["timeEastern"], "4:37 p.m.")
         self.assertNotIn("timeEastern", records["luna-edits"])
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("historyByDay.get(offsets[index])", js)
-        self.assertIn("daySelect.value=String(index)", js)
+        self.assertIn("inScopeHistory(offsets[index])", js)
+        self.assertIn("const target=inScopeHistory(day)[0]", js)
         html = (ROOT / "watch/explorer.html").read_text()
         row = html.split('class="replay-navigation-row"', 1)[1].split('id="replay-announcement"', 1)[0]
-        self.assertIn('id="replay-day-select"', row)
+        self.assertNotIn('id="replay-day-select"', row)
         self.assertIn('id="replay-prev"', row)
         self.assertIn('id="forecast-select"', row)
 
+    def test_coded_record_badges_share_icon_first_renderer(self):
+        js = (ROOT / "watch/explorer.js").read_text()
+        self.assertIn("badge.replaceChildren(iconFace(kind),el('span',code,className))", js)
+        self.assertIn("codedIcon(token,'draft',version.label,'bill-code')", js)
+        self.assertIn("codedIcon(badge,'amendment',label,'amendment-section-code')", js)
+        self.assertIn("badge.append(iconFace('letter'),bubble)", js)
+        self.assertIn("pair.append(jumpFace(token,'draft',text,'bill:'+token.billKey)", js)
+        self.assertIn("amendment?amendment+' · '+section:section,'piece:'+token.piece", js)
+
+    def test_letter_queries_preserve_the_exact_version_and_ambiguity(self):
+        letter = self.data["letterRequests"]["removal-letter"]
+        queries = letter["boardQueries"]
+        self.assertEqual(["sec219", "sec1217", "sec618"], list(queries))
+        self.assertEqual("house-passed", queries["sec219"]["targets"][0]["record"])
+        self.assertEqual("senate-bill", queries["sec1217"]["targets"][0]["record"])
+        self.assertEqual("ambiguous", queries["sec618"]["status"])
+        self.assertEqual("identical", queries["sec618"]["wordingComparison"]["result"])
+        self.assertIn("Full §618 text", queries["sec618"]["wordingComparison"]["scope"])
+        self.assertEqual(["senate-6574", "senate-6691"], [target["record"] for target in queries["sec618"]["targets"]])
+        for query in queries.values():
+            for target in query["targets"]:
+                stop = next(step for step in self.data["replay"] if target["record"] in step["records"])
+                self.assertIn(target["piece"], stop["pieceMoves"])
+
+    def test_filed_amendment_keeps_exact_scope_and_section_count(self):
+        records = {e["id"]: e for e in self.data["events"]}
+        event = records["senate-6574"]
+        step = next(s for s in self.data["replay"] if event["id"] in s["records"])
+        self.assertEqual(event["date"], "2026-07-13")
+        self.assertEqual(event["processLink"]["nodes"], ["senate-floor-access"])
+        self.assertEqual(step["pieceMoves"]["sec618-amdt6574"]["node"], "senate-floor-access")
+        self.assertEqual(event["featuredSectionCodes"], [618])
+        codes = [code for group in event["amendmentContents"] for code in group["codes"]]
+        self.assertEqual(len(codes), len(set(codes)))
+        self.assertEqual(49, len(set(codes) - set(event["featuredSectionCodes"])))
+        self.assertIn("adoption not verified", event["status"].lower())
+        self.assertIn("#:~:text=SEC.%20618", event["sources"][0][1])
+        self.assertNotEqual(self.data["terms"]["sec618"]["url"], event["sources"][0][1])
+        self.assertIn("[[bio-c001095]]", event["means"])
+        self.assertIn("[[bio-w000805]]", event["means"])
+
+    def test_luna_badge_numbers_are_source_scoped_aliases(self):
+        records = {e["id"]: e for e in self.data["events"]}
+        for filed, adopted in (("1393", "319"), ("1394", "320")):
+            original = records[f"luna-submitted-{filed}"]
+            floor = records[f"luna-floor-{adopted}"]
+            self.assertEqual("2026-06-29", original["date"])
+            self.assertEqual("2026-07-22", floor["date"])
+            self.assertEqual(original["amendmentIdentity"], floor["amendmentIdentity"])
+            self.assertEqual(original["id"], floor["supersedesBadge"])
+            self.assertEqual("No. " + filed, original["amendmentCode"])
+            self.assertEqual("No. " + adopted, floor["amendmentCode"])
+        self.assertFalse(self.data["replayEvidence"]["luna-edits"]["showIcon"])
+
     def test_legend_uses_event_order_and_current_board_positions(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("draft:'Published draft',amendment:'Amendment',letter:'Signed letter',vote:'Recorded vote'", js)
+        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
-        self.assertIn("billLegend.append(fogButton,filterAll,badgeScroll)", js)
-        self.assertIn("badgeScroll.append(group)", js)
+        self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
+        self.assertIn("billLegend.append(fogButton,billFilterToggle,billFilterPanel)", js)
+        self.assertIn("badgeScroll.append(section)", js)
         css = (ROOT / "watch/explorer.css").read_text()
         self.assertRegex(css, r"\.board-key-badge-scroll\{[^}]*overflow-x:auto")
         self.assertIn("placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x])", js)
@@ -329,28 +496,31 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("flow.classList.toggle('replay-fog-hidden')", js)
         self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden)"), 4)
 
-    def test_board_gestures_preserve_normal_scrolling_by_default(self):
+    def test_board_wheel_zooms_by_default_with_scroll_opt_out(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("let wheelZoomEnabled=false", js)
-        self.assertIn("if(!event.ctrlKey&&!wheelZoomEnabled)return", js)
+        self.assertIn("let wheelZoomEnabled=true", js)
+        self.assertIn("if(!event.ctrlKey&&(!wheelZoomEnabled||event.shiftKey", js)
         self.assertIn("addEventListener('gesturechange'", js)
-        self.assertIn("before.x*scale-anchorX", js)
+        self.assertIn("before.x*scale+boardPadX-anchorX", js)
 
-    def test_replay_begins_at_first_documented_stop(self):
+    def test_replay_previous_respects_visible_order(self):
         js = (ROOT / "watch/explorer.js").read_text()
         html = (ROOT / "watch/explorer.html").read_text()
-        self.assertIn("const stops=allStops.slice(1);", js)
+        self.assertIn("const stops=replayFrames.slice(1).filter(isPublicReplay);", js)
         self.assertIn("let selected=0,rendered=false", js)
-        self.assertIn("prev.disabled=index===0", js)
+        self.assertIn("prev.disabled=index===order[0]", js)
         self.assertNotIn("Bill replay starting marker", js)
-        self.assertIn('aria-label="Previous stop" disabled', html)
+        self.assertIn('aria-label="Previous action" disabled', html)
 
     def test_replay_carries_current_drafts_and_lunas_amendments(self):
         self.assertTrue(self.data["replayEvidence"]["luna-edits"]["carryWithPiece"])
         self.assertNotIn("carryWithPiece", self.data["replayEvidence"]["house-passed"])
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("publishedDrafts.set(data.replayPieces[piece].billColor,id)", js)
-        self.assertIn("for(const id of publishedDrafts.values())carriedRecords.add(id)", js)
+        self.assertNotIn("publishedDrafts.set(data.replayPieces[piece].billColor,id)", js)
+        self.assertIn("chipNode(data.replayPieces[piece].billColor)!==meta.carryOnlyAtBillNode", js)
+        for amendment in ("luna-submitted-1393", "luna-submitted-1394", "luna-floor-319", "luna-floor-320"):
+            self.assertEqual("house-committee" if amendment.startswith("luna-submitted-") else "house", self.data["replayEvidence"][amendment]["carryOnlyAtBillNode"])
+        self.assertNotIn("for(const id of publishedDrafts.values())carriedRecords.add(id)", js)
         self.assertIn("if(meta?.carryWithPiece)carriedRecords.add(id)", js)
         self.assertIn("carried:!activeRecordIds.has(id)", js)
         self.assertIn(".sort((a,b)=>evidenceOrder.get(a)-evidenceOrder.get(b))", js)
@@ -372,7 +542,8 @@ class ExplorerTests(unittest.TestCase):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("'house-passed':'hr8800'", js)
         self.assertIn("'luna-edits':'hr8800'", js)
-        self.assertIn("termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800'}", js)
+        self.assertIn("termBillScopes={amend319:'hr8800',amend320:'hr8800',roll278:'hr8800',", js)
+        self.assertIn("'sec618-amdt6691':'s4784'", js)
         self.assertIn("if(eventBill)return [...numberedBillCrumbs(eventBill)", js)
         self.assertNotIn("eventPieces.length===1", js)
         self.assertNotIn("Connections and what they mean", js)
@@ -427,7 +598,7 @@ class ExplorerTests(unittest.TestCase):
                     self.assertRegex(person["party"], "^[DIR]$")
                     self.assertRegex(person["state"], "^[A-Z]{2}$")
                     self.assertRegex(person["phone"], r"^202-22[45]-[0-9]{4}$")
-                    self.assertRegex(person["site"], r"^https://[^/]+\.(house|senate)\.gov/")
+                    self.assertRegex(person["site"], r"^https://[^/]+\.(house|senate)\.gov(?:/|$)")
                     self.assertTrue(person["contactSource"].startswith("https://"))
 
     def test_clean_static_build_and_profile(self):
@@ -457,7 +628,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
-            self.assertIn('<label for="replay-scrubber" id="replay-label">Track bills and provisions</label>',
+            self.assertIn('<strong id="replay-label">Track bills and provisions</strong>',
                           replay_header)
             self.assertEqual((dist / "flock-congress-acb-sticker.png").read_bytes(),
                              (root / "watch" / "flock-congress-acb-sticker.png").read_bytes())
@@ -472,13 +643,13 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('id="replay-counter"', explorer)
             self.assertNotIn('id="active-forecast-detail"', explorer)
             self.assertIn('<select id="forecast-select">', explorer)
-            self.assertIn('<label for="forecast-select">Forecasts for:</label>', explorer)
+            self.assertIn('<label for="forecast-select">Jump to:</label>', explorer)
             controls = explorer.split('id="forecast-choice"', 1)[1].split('id="replay-announcement"', 1)[0]
             self.assertLess(controls.index('id="replay-prev"'), controls.index('id="replay-next"'))
-            self.assertLess(controls.index('id="replay-next"'), controls.index('id="forecast-select"'))
+            self.assertLess(controls.index('id="forecast-select"'), controls.index('id="replay-next"'))
             self.assertIn('id="replay-again"', explorer)
-            toolbar = explorer.split('class="board-zoom"', 1)[1].split('</div>', 1)[0]
-            self.assertLess(toolbar.index('id="replay-again"'), toolbar.index('id="board-pan"'))
+            self.assertIn('id="replay-day-entity"', explorer)
+            self.assertIn('id="replay-day-entity-list"', explorer)
             self.assertIn("<summary>Dated records</summary><p class=\"fine\">Sources are linked in each record.</p>", explorer)
             self.assertNotIn('id="top-crumbs"', explorer)
             self.assertNotIn('class="compact-nav"', explorer)
@@ -514,7 +685,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('Matching colors link each bill', legend)
             js = (dist / "explorer.js").read_text()
             self.assertIn("btn('ⓘ','event',letterInfo,'board-key-info')", js)
-            self.assertIn('Multiple envelopes of different colors can link to the same letter.', js)
+            self.assertIn('Multiple envelope badges can open the same letter.', js)
             for icon in ("letter", "amendment", "vote", "draft"):
                 self.assertTrue((root / "dist" / f"icon-{icon}.png").is_file())
             self.assertEqual(tree.count('<ul>'), 14)
