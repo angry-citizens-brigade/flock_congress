@@ -178,7 +178,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #replay-timeline-scroll:is(.timeline-pressing,.timeline-dragging) *{cursor:move;user-select:none}
 #replay-timeline-inner{padding-block-end:.65rem}
 #replay-timeline-inner .replay-date-control{margin-inline:var(--rail-gutter,0px)}
-#replay-scroll-hint{display:block;margin:.15rem 0;color:var(--muted);font-size:.72rem}
+#replay-scroll-hint{display:block;margin:0 auto 0 0;line-height:1.25;color:var(--muted);font-size:.72rem}
 #replay-scroll-hint[hidden]{display:none}
 .replay-ticks,.replay-weekday-strip{padding-inline:calc(var(--thumb-size) / 2)}
 #replay-weekdays{position:relative;min-height:16px}
