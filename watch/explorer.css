@@ -400,9 +400,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .act-filter form{position:absolute;right:0;top:calc(100% + .3rem);width:min(19rem,calc(100vw - 2.8rem));padding:.7rem;background:#fffef9;border:1px solid #9fb4a3;border-radius:.4rem;box-shadow:0 4px 14px #233a2629}
 .act-filter fieldset{border:0;margin:0;padding:0;min-width:0}
 .act-filter-description{margin:.05rem 0 .65rem;padding-inline-start:2.15rem;color:var(--fg,#202c26);font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
-.act-filter legend{font-weight:750;margin-bottom:.55rem;padding-inline-end:2.75rem}
+.act-filter-header{display:flex;justify-content:space-between;align-items:center;gap:.35rem;margin:-.58rem -.58rem .12rem 0}
 .act-filter fieldset label{display:flex;align-items:flex-start;gap:.55rem;padding:.35rem 0;font-weight:650;color:var(--fg,#202c26);cursor:pointer}
-#act-filter-close{position:absolute;inset-block-start:.12rem;inset-inline-end:.12rem}
 :is(#act-filter-close,#bill-filter-close,#replay-day-entity-close){width:44px;height:44px;
   display:grid;place-items:center;flex:none;padding:0;border:1px solid transparent;border-radius:.35rem;background:transparent;color:var(--deep);font-weight:750;font-size:1.35rem;line-height:1;cursor:pointer}
 :is(#act-filter-close,#bill-filter-close,#replay-day-entity-close):hover{background:#edf3e9}
@@ -918,14 +917,15 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}
 
 :where([data-act-color="Organ"]){--bill-ink:#884624;--bill-paper:#f9e8dc}
-.replay-icon-face[data-icon="frankenstein"]{background:#ed625a url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
+:root{--frankenstein-red:#ed625a}
+.replay-icon-face[data-icon="frankenstein"]{background:var(--frankenstein-red) url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
 [data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
 .act-summary-name:has(>.replay-icon-face[data-icon="frankenstein"])::before{margin-inline-end:.07em}
+.act-carrier-nested{margin:.26em 0 0;padding-inline-start:1.2em;list-style-type:circle}
 .act-carrier-lead{margin:.12rem 0 .14rem;padding-inline-start:2.18em;font-size:.82rem;line-height:1.42}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
-.act-filter-scroll{max-height:min(calc(75vh - 1.4rem),42.6rem);overflow:auto}
-#act-filter-close{z-index:1}
+.act-filter-scroll{max-height:min(calc(75vh - 44px - 1rem),calc(42.6rem - 44px));overflow:auto;scrollbar-gutter:stable}
 
 /* Keep the carrier stamp prominent without recoloring the Act checkbox. */
 [data-carrier-label] .replay-icon-face[data-icon="frankenstein"],
@@ -946,3 +946,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .board-filter-controls{gap:.2rem}
   .board-watch-toggle{min-height:44px;min-width:39px}
 }
+
+.act-funding-highlight{background:var(--frankenstein-red);color:#202c26;font-weight:750;padding-inline:.15em}

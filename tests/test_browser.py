@@ -81,6 +81,22 @@ class BoardBrowserTests(unittest.TestCase):
                         selected.dataset.kind !== 'recorded' ||
                         doc.querySelector('.replay-package-scheduled')) throw new Error('wrong replay state: '+selected.textContent);
                     const stamp = doc.querySelector('[data-carrier-label="Organ"] [data-icon="frankenstein"]');
+                    const comp = doc.querySelector('[data-published-carrier="hr11244"]');
+                    const ndaa = doc.querySelector('#act-filter input[value="NDAA"]').closest('label');
+                    const ndaaTitle = ndaa.querySelector('[data-carrier-label="H.R. 11244"]');
+                    const lead = comp?.querySelector('.act-carrier-lead');
+                    const iaa = lead?.nextElementSibling?.querySelector(':scope > li');
+                    const nested = [...(iaa?.querySelectorAll(':scope > ul > li') ?? [])];
+                    if (ndaa.firstElementChild?.nextElementSibling !== ndaaTitle ||
+                        !ndaaTitle?.firstElementChild?.matches('[data-icon="frankenstein"]') ||
+                        lead?.hidden !== false || lead.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
+                        !iaa?.querySelector(':scope > a')?.href.endsWith('#page=38') ||
+                        iaa.querySelector(':scope > span')?.textContent !== 'via compromise text in Division F of the published H.R. 11244 draft containing:' ||
+                        iaa.querySelector(':scope > span')?.textContent.includes('%') ||
+                        nested.length !== 2 || !nested[0].textContent.includes('§6612') ||
+                        !nested[0].textContent.includes('100% included') || !nested[1].textContent.includes('§622') ||
+                        !nested[1].textContent.includes('0% included') || comp.hasAttribute('data-carrier-forecast'))
+                        throw new Error('H.R. 11244 needs a checkbox-adjacent stamp and nested, explicitly draft-scoped percentages');
                     const tone=frame.contentWindow.getComputedStyle(stamp);
                     if (tone.backgroundColor !== 'rgb(237, 98, 90)' || tone.width !== tone.height ||
                         parseFloat(tone.width) < parseFloat(tone.fontSize)*1.5 || tone.borderRadius !== '0px') {
@@ -88,17 +104,21 @@ class BoardBrowserTests(unittest.TestCase):
                     }
                     for(const carrier of doc.querySelectorAll('[data-carrier-forecast]')){
                         const lead = carrier.querySelector('.act-carrier-lead');
-                        if (lead?.textContent !== 'This bill will likely be Frankensteined to be the carrier for the following act(s):' ||
+                        if (lead?.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
                             lead.nextElementSibling?.tagName !== 'UL') throw new Error('missing Frankenstein bill lead-in');
                         const rows=[...carrier.querySelectorAll('li')].map(row=>row.textContent);
-                        const odds=rows.slice(2).map(row=>row.match(/[(]([0-9]+)% chance of being wrapped in[)]/)?.[1]).filter(Boolean).map(Number);
+                        const odds=rows.slice(2).map(row=>row.match(/[(]([0-9]+)% chance of having some of its text wrapped in[)]/)?.[1]).filter(Boolean).map(Number);
                         if(!rows[0].includes('(NDAA)') || !rows[1].includes('(IAA)') ||
                             odds.some((value,i)=>i>0&&value>odds[i-1])) throw new Error('carrier list priority is incorrect');
                     }
+                    const fundingLinks=[...doc.querySelectorAll('.act-funding-highlight')];
+                    if(fundingLinks.length!==2 || !fundingLinks.every(link=>link.textContent==='Extending government funding' &&
+                        frame.contentWindow.getComputedStyle(link).backgroundColor===tone.backgroundColor))
+                        throw new Error('funding links must share the Frankenstein red highlight');
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in posted draft):') ||
-                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45% chance of being wrapped in):') ||
+                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (45% chance of having some of its text wrapped in):') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]')) throw new Error('carrier menu or icon definitions missing');
                     const verifyStamp = icon => {
@@ -112,6 +132,11 @@ class BoardBrowserTests(unittest.TestCase):
                     doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     doc.querySelector('input[value="NDAA"]').click();
                     doc.querySelector('input[value="Organ"]').click();
+                    const carrierNames = [...doc.querySelectorAll('#act-filter summary .act-summary-name')]
+                        .filter(label=>{const icon=label.querySelector('[data-icon="frankenstein"]');return icon&&verifyStamp(icon);})
+                        .map(label=>label.textContent);
+                    if (carrierNames.join(',') !== 'NDAA,Organ,Ukraine')
+                        throw new Error('closed Act menu must mark all selected carriers: '+carrierNames);
                     const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
                     const senate = upcoming.find(o=>o.textContent.includes('H.R. 2913'));
                     const house = upcoming.find(o=>o.textContent.includes('H.R. 11244'));
