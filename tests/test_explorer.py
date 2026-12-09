@@ -58,7 +58,10 @@ class ExplorerTests(unittest.TestCase):
                     self.assertGreaterEqual(parent["end"], row["end"])
         for row in future.values():
             self.assertFalse({"date", "start", "end"}.intersection(row))
-            self.assertIn("no official date", row["status"])
+            if row["id"] == "next-text" and not row["forecast"]["active"]:
+                self.assertIn("Text posted", row["status"])
+            else:
+                self.assertIn("no official date", row["status"])
             if "forecast" in row:
                 self.assertLess(date.fromisoformat(row["forecast"]["start"]), date.fromisoformat(row["forecast"]["end"]))
                 self.assertTrue(row["forecast"]["recheck"])
@@ -130,7 +133,7 @@ class ExplorerTests(unittest.TestCase):
                 if record not in evidence:
                     if stop.get("auditNew"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)
-                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge"))
+                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker"))
                         continue
                     if stop.get("ukraineHistory"):
                         self.assertTrue(next(e for e in self.data["events"] if e["id"] == record)["ukraineBadge"])
@@ -339,7 +342,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn('value="IAA" checked', html)
         self.assertIn('value="Ukraine" checked', html)
         self.assertIn('id="bill-guide-close"', html)
-        self.assertIn("p.scheduled?['Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute))", js)
+        self.assertIn("p.scheduled?[p.act??'Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute))", js)
         self.assertIn("scenario==='funding'?['Ukraine']:['NDAA','Ukraine']", js)
         self.assertNotIn(">Apply</button>", html)
         self.assertIn("actForm.addEventListener('change',()=>{fitBoardView();replayNavigation.applyActs(chosenActs());})", js)

@@ -908,3 +908,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 :is(#forecast-select,#replay-mobile-date) option[data-act-color]{
   color:var(--bill-ink);background:var(--bill-paper);border-color:var(--bill-ink)
 }
+
+/* Preserve enough label space in both the graph and the activity pane. */
+.replay-icon.replay-ukraine-action.replay-postponed-vote, #replay-day-entity-list .replay-icon.replay-ukraine-action.replay-postponed-vote{width:150px}
+.replay-icon.replay-ukraine-action.replay-coded-document{height:34px}
+.replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}

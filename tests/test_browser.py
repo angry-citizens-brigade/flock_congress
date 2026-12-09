@@ -41,7 +41,12 @@ class BoardBrowserTests(unittest.TestCase):
             if previous := vote.get("priorSchedule"):
                 vote.pop("timeEastern", None)
                 vote.update(previous)
-                data["replay"] = [step for step in data["replay"] if vote["id"] not in step["records"]]
+                # This fixture reconstructs the board before the Dec. 7 postponement
+                # and before the release and committee meeting it tests separately below.
+                later_updates = {"iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520"}
+                data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
+                data["replay"] = [step for step in data["replay"] if not
+                                  ({vote["id"]} | later_updates).intersection(step["records"])]
                 for row in data["next"]:
                     if "forecast" in row:
                         forecast = row["forecast"]
@@ -75,7 +80,26 @@ class BoardBrowserTests(unittest.TestCase):
                         selected.dataset.kind !== 'recorded' ||
                         doc.querySelector('.replay-package-scheduled')) throw new Error('wrong replay state: '+selected.textContent);
                     doc.querySelector('input[value="NDAA"]').click();
-                    if ([...picker.options].some(o => ['scheduled','forecast'].includes(o.dataset.kind))) throw new Error('retired NDAA stops surfaced');
+                    const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
+                    if (upcoming.length !== 1 || upcoming[0].dataset.kind !== 'scheduled' ||
+                        !upcoming[0].textContent.includes('H.R. 11244')) throw new Error('wrong NDAA schedule: '+upcoming.map(o=>o.textContent));
+                    picker.value = upcoming[0].value;
+                    picker.dispatchEvent(new Event('change'));
+                    const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
+                    if (!meeting || meeting.dataset.boardNode !== 'house-floor-access' ||
+                        !meeting.textContent.includes('Rules meeting')) throw new Error('Rules meeting is missing from its gate');
+                    const posted = [...picker.options].find(o => o.textContent.includes('House posts FY2027 NDAA'));
+                    if (!posted || posted.dataset.kind !== 'recorded') throw new Error('missing NDAA publication stop');
+                    picker.value = posted.value;
+                    picker.dispatchEvent(new Event('change'));
+                    const publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
+                    const funding = doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
+                    if (!publication || publication.dataset.boardNode !== 'agreed-text' ||
+                        !funding || funding.dataset.boardNode !== 'house-edits' ||
+                        publication.dataset.documentCode === funding.dataset.documentCode ||
+                        doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
+                        throw new Error('funding, NDAA publication, and the scheduled meeting must stay separate');
+                    }
                     document.body.dataset.result = 'pass';
                 } catch (err) { document.body.dataset.result = 'fail'; document.body.dataset.error = err.message; }
             };

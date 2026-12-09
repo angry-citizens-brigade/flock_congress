@@ -1640,8 +1640,8 @@
       "terms": [
         "compromise"
       ],
-      "fact": "Dec. 7–11 is our next monitoring window. It is not a deadline, vote date, or forecast that Congress will release the [[compromise]] that week.",
-      "why": "Look for official new text and floor notices. If there’s no release, keep the eventual dates marked unknown.",
+      "fact": "The Dec. 7–11 window is our monitoring plan. The House posted H.R. 11244 on Dec. 8. House Rules is scheduled Dec. 9; that is not a passage vote.",
+      "why": "Watch what the committee recommends and what either chamber actually votes on.",
       "sources": [
         [
           "House floor documents for the week",
@@ -1652,7 +1652,7 @@
           "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
         ]
       ],
-      "means": "Our editorial plan is to check published committee text and floor notices. This is not a congressional timeline.",
+      "means": "Use the dated records, not this editorial window, for congressional actions.",
       "timeline": false
     },
     {
@@ -1770,9 +1770,9 @@
       "title": "Procedural vote postponed on H.R. 2913",
       "actor": "U.S. Senate",
       "authorship": "The original vote order was set on Dec. 3; the Dec. 7 floor log records Senator Jon Husted’s request to defer it.",
-      "fact": "The Senate adjourned on Dec. 7 without voting on whether to limit debate on taking up H.R. 2913. The announced Dec. 8 schedule does not include the bill. No replacement time is confirmed.",
+      "fact": "The Senate did not hold the Dec. 7 procedural vote to limit debate on taking up H.R. 2913. The next Senate schedule lists it for a time to be determined; no replacement time has been announced.",
       "means": "The Senate did not vote to take up or pass the bill. H.R. 2913 stays at the Senate floor-access step, and no replacement funding text was confirmed.",
-      "why": "Postponing the procedural vote does not change the Ukraine Support Act’s text. The Dec. 11 federal funding deadline still stands.",
+      "why": "Postponing the vote does not change the Ukraine Support Act’s text. The House posted a separate funding proposal under H.R. 1520; neither route has extended the Dec. 11 deadline.",
       "terms": [
         "hr2913",
         "stopgap"
@@ -1788,6 +1788,10 @@
         [
           "Senate Daily Press: Husted’s request and Dec. 7 adjournment",
           "https://www.dailypress.senate.gov/?gsid=8d96234b-d2fa-4afb-aa51-605cc69e46f2"
+        ],
+        [
+          "Senate schedule: H.R. 2913 vote remains at a time to be determined",
+          "https://www.democrats.senate.gov/2026/12/07/schedule-for-tuesday-december-8-2026"
         ],
         [
           "Senate Periodical Press: Dec. 7 results and Dec. 8 schedule",
@@ -4213,14 +4217,171 @@
         "tally": "50 yes, 46 no; cloture rejected.",
         "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00195.htm"
       }
+    },
+    {
+      "id": "iran-house-cutoff-draft",
+      "lane": "iran-funding",
+      "track": "Iran funding · House draft",
+      "date": "2026-12-03",
+      "status": "Published amendment draft · not attached",
+      "title": "Rep. Pat Ryan publishes a House Iran funding cutoff draft",
+      "actor": "Rep. Pat Ryan (D–NY-18)",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The draft would bar funds for military force in or against Iran, including enforcing a naval blockade, unless Congress authorizes it. It preserves certain defense, intelligence and evacuation activities.",
+      "why": "This is a House companion to the senators’ proposal. Publishing it does not put it into a funding bill.",
+      "means": "The public draft leaves the bill number blank. No filing on either funding vehicle, vote or adoption is verified.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "unattached-draft"
+        ],
+        "caption": "Published amendment draft · not attached",
+        "explanation": "The public draft leaves the bill number blank. No filing on either funding vehicle, vote or adoption is verified."
+      },
+      "sources": [
+        [
+          "Rep. Pat Ryan’s announcement",
+          "https://patryan.house.gov/media/press-releases/not-dollar-more-congressman-ryan-introduces-amendment-cutting-funding-trumps"
+        ],
+        [
+          "House companion draft",
+          "https://patryan.house.gov/sites/evo-subsites/patryan.house.gov/files/evo-media-document/ryanny_105_xml-2.pdf"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "label": "House draft amendment · Iran funding",
+        "watch": true
+      }
+    },
+    {
+      "id": "house-funding-substitute-1520",
+      "lane": "forecast",
+      "track": "House funding",
+      "date": "2026-12-08",
+      "status": "Proposed replacement text · no vote recorded",
+      "title": "House posts proposed funding text under H.R. 1520",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The House posted a proposed amendment to the Senate amendment to H.R. 1520. It would extend most federal funding through March 19, 2027, and retain organ-transplant discrimination protections in Division G, Section 104.",
+      "why": "This is a separate route from H.R. 2913 in the Senate. Neither posting the text nor discussing it extends funding. Dec. 11 remains the deadline.",
+      "means": "The posted House text does not contain the proposed Iran war funding cutoff. Watch for an actual House decision and any response from the Senate, not just a floor listing.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "house-edits"
+        ],
+        "caption": "Funding draft",
+        "explanation": "The posted House text does not contain the proposed Iran war funding cutoff. Watch for an actual House decision and any response from the Senate, not just a floor listing."
+      },
+      "sources": [
+        [
+          "House replacement text for H.R. 1520",
+          "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf"
+        ],
+        [
+          "House floor documents for the week",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Funding draft",
+        "code": "H.R. 1520"
+      }
+    },
+    {
+      "id": "ndaa-11244-published",
+      "lane": "house",
+      "track": "New NDAA",
+      "date": "2026-12-08",
+      "status": "Published draft · not passed",
+      "title": "House posts FY2027 NDAA compromise text as H.R. 11244",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The House posted new defense text as H.R. 11244. It omits the earlier broad U.S.–Israel military-technology proposal in House §219 and Senate §1217. The new §§1217–1218 expand existing U.S.–Israel programs; §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners.",
+      "why": "Intel sharing is narrowed, not erased. New §6612 asks for a written explanation to congressional committees within 48 hours of a directive to pause, terminate, restrict or materially reduce sharing with Israel, Taiwan, Ukraine or designated partners. It does not require more sharing, require a matching notice for expansions, or give Congress a veto over cuts.",
+      "means": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "agreed-text"
+        ],
+        "caption": "Published NDAA",
+        "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text."
+      },
+      "sources": [
+        [
+          "Official House posting and bill number",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "H.R. 11244: military cooperation, §§1217–1219",
+          "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=1264"
+        ],
+        [
+          "H.R. 11244: intelligence-sharing notice, §6612",
+          "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+        ],
+        [
+          "H.R. 10796: separate technology initiative",
+          "https://www.govinfo.gov/app/details/BILLS-119hr10796ih"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Published NDAA",
+        "code": "H.R. 11244"
+      },
+      "timeEastern": "6:49 p.m."
+    },
+    {
+      "id": "ndaa-11244-rules",
+      "lane": "house",
+      "track": "NDAA Rules meeting",
+      "date": "2026-12-09",
+      "status": "Scheduled committee meeting · not a passage vote",
+      "title": "House Rules Committee meeting on H.R. 11244",
+      "actor": "House Committee on Rules",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The House Rules Committee lists H.R. 11244 for noon Eastern / 9 a.m. Pacific on Dec. 9.",
+      "why": "The committee can recommend how the House debates the bill and which amendments can be offered. That is not House passage or a Senate action.",
+      "means": "Watch for a published rule, allowed amendments, and any subsequent House floor votes.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Rules meeting",
+        "explanation": "Watch for a published rule, allowed amendments, and any subsequent House floor votes."
+      },
+      "sources": [
+        [
+          "House Rules Committee meeting announcement",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
+        ],
+        [
+          "House Rules Committee bill page",
+          "https://rules.house.gov/bill/119/NDAA-FY-27"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Rules meeting",
+        "code": "H.R. 11244"
+      },
+      "scheduled": true,
+      "schedule": {
+        "startEastern": "12:00 p.m. EST"
+      }
     }
   ],
   "next": [
     {
       "id": "next-text",
       "watchReason": "Watch the next public text for whether it keeps, drops or moves the tracked U.S.–Israel defense and intelligence provisions.",
-      "status": "Monitoring only • no official date",
-      "title": "Watch for a new FY2027 defense-bill draft",
+      "status": "Text posted · no passage recorded",
+      "title": "House publishes the new FY2027 defense draft",
       "actor": "House and Senate negotiators",
       "authorship": "Unknown until there’s a public record",
       "terms": [
@@ -4229,28 +4390,20 @@
         "sec1217",
         "sec618"
       ],
-      "fact": "Dec. 5–9 was a low-confidence check window, not a publication date. No compromise text or release date was verified on Dec. 8. Axios reported that Senate leaders favored combining bills, while House Republican leaders were preparing a narrower funding option. Neither report is bill text or a floor notice.",
+      "fact": "The House posted H.R. 11244 on Dec. 8. This replaces the earlier release forecast, not the previous versions on the replay.",
       "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. House representatives and senators may agree on wording before votes begin; that does not lock it down as law.",
       "sources": [
         [
-          "Check the bill hub",
-          "https://armedservices.house.gov/ndaa/fy27-ndaa-resources.htm"
+          "Official House floor documents",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ],
         [
-          "Dec. 3 reporting on combining the bills",
-          "https://www.aol.com/articles/thune-takes-step-senate-stopgap-161008000.html"
+          "Published H.R. 11244 text",
+          "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf"
         ],
         [
-          "Senate log: funding motion filed Dec. 3",
-          "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
-        ],
-        [
-          "Dec. 7 reporting: House and Senate funding approaches",
-          "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
-        ],
-        [
-          "Axios, Dec. 8: competing funding approaches and Thune’s comments",
-          "https://www.axios.com/2026/12/08/government-shutdown-congress-iran-republicans-democrats"
+          "House Rules meeting notice",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
         ]
       ],
       "forecast": {
@@ -4261,7 +4414,7 @@
         "recheck": "No public compromise draft or bill number verified as of Saturday evening, Dec. 5 (Eastern). Dec. 9 is our next recheck, not a release date.",
         "active": false,
         "retiredOn": "2026-12-07",
-        "retiredReason": "Dec. 5–9 was a low-confidence check window, not a publication date. No compromise text or release date was verified on Dec. 7. Check the separate Dec. 7–11 monitoring window for official text.",
+        "retiredReason": "Replaced by the Dec. 8 official House posting of H.R. 11244.",
         "priorSummary": {
           "status": "Forecast only • no official date",
           "fact": "Dec. 5–9 is our low-confidence window to watch for a public draft of the [[compromise|wording House and Senate negotiators agree on]], not a scheduled release. The existing House and Senate bills do not identify which bill number a compromise would carry."
@@ -4269,7 +4422,7 @@
       },
       "forecastLabel": "Watch for public compromise wording, not a scheduled release",
       "authorEntity": "negotiators",
-      "means": "Look for the full bill wording released by House and Senate negotiators, not just a statement that leaders reached a deal. Recheck on Dec. 9; that is our check date, not a predicted release.",
+      "means": "Read the published text, then watch the Dec. 9 Rules Committee meeting and the official House and Senate schedules.",
       "processLink": {
         "nodes": [
           "agreed-text"
@@ -4287,10 +4440,14 @@
       "terms": [
         "compromise"
       ],
-      "fact": "No House vote on a defense compromise is scheduled. Keep a standalone funding extension and a combined package as undated possibilities until official text or a floor notice supports a date.",
-      "possibleBill": "The House already passed [[hr8800|H.R. 8800]]. It could vote on that bill again if the Senate sends it back with changes, or vote on [[s4784|S. 4784]] if the Senate bill is used. Negotiators could use another bill number. No number is confirmed for this forecast.",
+      "fact": "The House Rules Committee is scheduled for Dec. 9 at noon Eastern. It is not a vote to pass H.R. 11244.",
+      "possibleBill": "H.R. 11244 is the new published NDAA vehicle. Keep it separate from the House funding proposal under H.R. 1520 and the Senate’s postponed procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
+        [
+          "House Rules meeting notice",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
+        ],
         [
           "Check House floor documents",
           "https://docs.house.gov/floor/"
@@ -4327,7 +4484,8 @@
         "retiredReason": "No House vote on a defense compromise is scheduled. Keep a standalone funding extension and a combined package as undated possibilities until official text or a floor notice supports a date.",
         "priorSummary": {
           "status": "Forecast only • no official date",
-          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 14–17. No final vote is scheduled."
+          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 14–17. No final vote is scheduled.",
+          "possibleBill": "The House already passed [[hr8800|H.R. 8800]]. It could vote on that bill again if the Senate sends it back with changes, or vote on [[s4784|S. 4784]] if the Senate bill is used. Negotiators could use another bill number. No number is confirmed for this forecast."
         }
       },
       "forecastLabel": "House vote to pass the bill",
@@ -4350,10 +4508,14 @@
       "terms": [
         "compromise"
       ],
-      "fact": "No Senate vote on a defense compromise is scheduled. The postponed H.R. 2913 procedural step neither sets a passage date nor confirms a combined package.",
-      "possibleBill": "The Senate received the House-passed [[hr8800|H.R. 8800]], so it could use that bill. The Senate Armed Services Committee also reported [[s4784|S. 4784]], its own version. Negotiators could use another bill number. No number is confirmed for this forecast.",
+      "fact": "No Senate passage vote on H.R. 11244 is confirmed. The postponed H.R. 2913 procedural vote is a separate funding route.",
+      "possibleBill": "H.R. 11244 is the new published NDAA vehicle. Keep it separate from the House funding proposal under H.R. 1520 and the Senate’s postponed procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
+        [
+          "House Rules meeting notice",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
+        ],
         [
           "Check Senate floor activity",
           "https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm"
@@ -4386,7 +4548,8 @@
         "retiredReason": "No Senate vote on a defense compromise is scheduled. The postponed H.R. 2913 procedural step neither sets a passage date nor confirms a combined package.",
         "priorSummary": {
           "status": "Forecast only • no official date",
-          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 15–18. No final vote is scheduled."
+          "fact": "Dec. 9–11 is our rough estimate only if Congress puts the defense bill and the temporary government funding bill into one package. If the defense bill moves on its own, we would watch Dec. 15–18. No final vote is scheduled.",
+          "possibleBill": "The Senate received the House-passed [[hr8800|H.R. 8800]], so it could use that bill. The Senate Armed Services Committee also reported [[s4784|S. 4784]], its own version. Negotiators could use another bill number. No number is confirmed for this forecast."
         }
       },
       "forecastLabel": "Senate vote to pass the bill",
@@ -11608,10 +11771,10 @@
     "items": [
       {
         "step": 1,
-        "anchor": "next-text",
+        "anchor": "ndaa-11244-published",
         "details": "review-window",
-        "label": "Find the new bill wording and any vote dates",
-        "summary": "Start checking Dec. 5 (rough estimate). Look for the full proposed defense bill and any official House or Senate vote notice, not just a statement that a deal was reached.",
+        "label": "Read the published defense text and watch House Rules",
+        "summary": "The House posted H.R. 11244 on Dec. 8. House Rules meets Dec. 9 at noon Eastern / 9 a.m. Pacific. Watch for a debate rule and the amendments it permits, not a passage result.",
         "sources": [
           [
             "Official defense bill text",
@@ -11633,7 +11796,7 @@
         "anchor": "house-passed",
         "details": "read-technology",
         "label": "Check what changed in the U.S.–Israel military technology rules",
-        "summary": "You can read these older drafts now. Once the new wording is public, compare it with [[sec219|House §219]] and [[sec1217|Senate §1217]]. Check what military technology work the U.S. and Israel could do together, who would run it, and what Congress would be told."
+        "summary": "The posted text drops the broad initiative in the earlier House §219 and Senate §1217. Check the remaining U.S.–Israel programs in new §§1217–1218 and the separate Middle East initiative in §1219."
       },
       {
         "step": 2,
@@ -11641,7 +11804,7 @@
         "anchor": "intel-bill",
         "details": "read-intel",
         "label": "Check what changed in the U.S.–Israel intelligence-sharing rules",
-        "summary": "Read the earlier wording now. When the new draft is public, compare it with [[sec618|§618 cited in the letter]] and [[sec622|§622 in the separate intelligence bill]]. Compare what intelligence can be shared and what officials must explain if they limit sharing."
+        "summary": "Compare new §6612, which requires notice after certain cuts in sharing, with earlier §618 proposals and the separate intelligence bill’s §622."
       }
     ]
   },
@@ -12206,6 +12369,27 @@
       ],
       "label": "Procedural vote postponed on H.R. 2913",
       "ukraineHistory": true
+    },
+    {
+      "records": [
+        "iran-house-cutoff-draft"
+      ],
+      "label": "Rep. Pat Ryan publishes a House Iran funding cutoff draft",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "house-funding-substitute-1520"
+      ],
+      "label": "House posts proposed funding text under H.R. 1520",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-published"
+      ],
+      "label": "House posts FY2027 NDAA compromise text as H.R. 11244",
+      "auditNew": true
     }
   ],
   "process": {
