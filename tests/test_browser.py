@@ -91,12 +91,18 @@ class BoardBrowserTests(unittest.TestCase):
                         !ndaaTitle?.firstElementChild?.matches('[data-icon="frankenstein"]') ||
                         lead?.hidden !== false || lead.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
                         !iaa?.querySelector(':scope > a')?.href.endsWith('#page=38') ||
-                        iaa.querySelector(':scope > span')?.textContent !== 'via compromise text in Division F of the published H.R. 11244 draft containing:' ||
+                        iaa.querySelector(':scope > span')?.textContent !== 'via Division F of the House-published H.R. 11244 draft containing:' ||
                         iaa.querySelector(':scope > span')?.textContent.includes('%') ||
                         nested.length !== 2 || !nested[0].textContent.includes('§6612') ||
                         !nested[0].textContent.includes('100% included') || !nested[1].textContent.includes('§622') ||
                         !nested[1].textContent.includes('0% included') || comp.hasAttribute('data-carrier-forecast'))
                         throw new Error('H.R. 11244 needs a checkbox-adjacent stamp and nested, explicitly draft-scoped percentages');
+                    const pentagonRow = [...doc.querySelectorAll('[data-carrier-forecast="Organ"] li')]
+                        .find(row => row.textContent.includes('$2.3B in additional Pentagon funding'));
+                    if (!pentagonRow?.textContent.includes('(in posted House draft)') ||
+                        pentagonRow.hasAttribute('data-carrier-estimate') ||
+                        !pentagonRow.querySelector('a')?.href.endsWith('#page=9'))
+                        throw new Error('posted Pentagon funds must not render as a forecast');
                     const tone=frame.contentWindow.getComputedStyle(stamp);
                     if (tone.backgroundColor !== 'rgb(237, 98, 90)' || tone.width !== tone.height ||
                         parseFloat(tone.width) < parseFloat(tone.fontSize)*1.5 || tone.borderRadius !== '0px') {
@@ -152,13 +158,13 @@ class BoardBrowserTests(unittest.TestCase):
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access' ||
                         !meeting.textContent.includes('Rules meeting')) throw new Error('Rules meeting is missing from its gate');
-                    const posted = [...picker.options].find(o => o.textContent.includes('House posts FY2027 NDAA'));
+                    const posted = [...picker.options].find(o => o.textContent.includes('House publishes FY2027 NDAA draft as H.R. 11244'));
                     if (!posted || posted.dataset.kind !== 'recorded') throw new Error('missing NDAA publication stop');
                     picker.value = posted.value;
                     picker.dispatchEvent(new Event('change'));
                     let publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
                     const funding = doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
-                    if (!publication || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
+                    if (!publication?.textContent.includes('House draft') || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
                         !funding || funding.dataset.boardNode !== 'house-edits' ||
                         publication.dataset.documentCode === funding.dataset.documentCode ||
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
