@@ -1125,6 +1125,22 @@
       fogText.textContent=hidden?'Show fog':'Hide fog';
     });
     const [filterAll,filterAllText]=legendToggle('Uncheck all','Uncheck all');
+    const watchToggle=el('label',null,'board-watch-toggle');
+    const watchCheck=el('input',null,'board-key-filter');
+    watchCheck.id='board-watch-visible';
+    watchCheck.type='checkbox';
+    watchCheck.autocomplete='off';
+    watchCheck.defaultChecked=true;
+    watchCheck.setAttribute('aria-label','Show watch eyes on the graph');
+    watchCheck.setAttribute('aria-controls','flow-scroll');
+    const watchGlyph=el('span','👀');
+    watchGlyph.setAttribute('aria-hidden','true');
+    watchToggle.title='Show watch eyes on the graph';
+    watchToggle.append(watchCheck,watchGlyph);
+    const filterControls=el('div',null,'board-filter-controls');
+    const syncWatchEyes=()=>flow.classList.toggle('board-watch-hidden',!watchCheck.checked);
+    watchCheck.addEventListener('change',()=>{fitBoardView();syncWatchEyes();});
+    window.addEventListener('pageshow',syncWatchEyes);
     const billFilterToggle=el('button','Bill filters','board-badge-toggle');
     billFilterToggle.type='button';
     billFilterToggle.setAttribute('aria-expanded','false');
@@ -1139,7 +1155,8 @@
     billFilterClose.title='Close Bill filters';
     billFilterHeader.append(filterAll,billFilterClose);
     billFilterPanel.append(billFilterHeader,badgeScroll);
-    billLegend.append(fogButton,billFilterToggle,billFilterPanel);
+    filterControls.append(watchToggle,billFilterToggle);
+    billLegend.append(fogButton,filterControls,billFilterPanel);
     function updateBillFilters(){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
@@ -1673,7 +1690,7 @@
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         actHome.append(replayClock);
-        billFilterToggle.after(dayControls);
+        filterControls.after(dayControls);
         tools.before(billFilterPanel,dayEntityList);
         mobileDate.after(again);
         fit.after(fogButton);
@@ -1787,6 +1804,12 @@
     }
     const isDebateRule=kind=>kind==='debate-rules';
     const ukraineBadgeWidth=record=>isDebateRule(record.ukraineBadge.kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
+    function committeeHoldHand(){
+      const hand=el('span','✋','committee-hold-hand');
+      hand.title='Hold: waiting for the formal committee report';
+      hand.setAttribute('aria-hidden','true');
+      return hand;
+    }
     function ukraineActionBadge(record,tag='button',showWatch=false){
       const {kind,code,label}=record.ukraineBadge??record.stageBadge;
       const badge=color(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action'):el(tag,null,'replay-icon replay-ukraine-action'),record.stageBadge?record.lane:'ukraine');
@@ -1876,6 +1899,25 @@
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
       const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
       const trains=new Map(), dockMotions=new Map(), motions=[], rendezvous=new Map(), voteEnds=new Map();
+      for(const hand of flow.querySelectorAll('[data-hold-release]'))hand.remove();
+      if(!reducedMotion.matches){
+        for(const [key,mark] of currentMarks){
+          const release=mark.element.dataset.holdUntil;
+          const bill=currentMarks.get('bill:'+byId.get(mark.state)?.lane);
+          const prior=origin.get(key);
+          if(!release||mark.element.querySelector('[data-committee-hold]')||
+             !prior?.element.querySelector('[data-committee-hold]')||bill?.cause!==release)continue;
+          const hand=committeeHoldHand();
+          hand.dataset.holdRelease='';
+          mark.element.append(hand);
+          const duration=260;
+          hand.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(-8px) scale(.65)'}],
+            {duration,easing:'ease-in',fill:'forwards'}).onfinish=()=>hand.remove();
+          voteEnds.set(release,duration);
+          canReplay=true;
+        }
+      }
+
       for(const pole of flow.querySelectorAll('.board-badge-pole'))
         pole.getAnimations().forEach(animation=>animation.cancel());
       function trackDock(mark,duration=0){
@@ -1962,7 +2004,7 @@
         const visible=!mark.element.hidden&&!hiddenBillKeys.has(mark.element.dataset.billColor);
         const icon=mark.element.firstElementChild?.dataset.icon;
         const event=byId.get(mark.cause);
-        const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote)&&icon==='vote';
+        const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote||event?.voteMethod==='voice')&&icon==='vote';
         if(voteFirst)voteEnds.set(mark.cause,Math.max(voteEnds.get(mark.cause)??0,options.duration));
         motions.push({mark,frames,options,kind,voteFirst,visible});
       }
@@ -2192,7 +2234,8 @@
           nextDock.set(node.edgeDock,y-12);
           return {x:node.left,y};
         }
-        const x=node.left,gap=12,rowGap=18;
+        const x=node.left,isHouseCommittee=node.id==='house-committee',
+          gap=isHouseCommittee?8:12,rowGap=isHouseCommittee?8:18;
         let bottom=nextDock.get(node.id)??node.top-gap;
         let y=bottom-height;
         const obstacles=[...cards,...dockedRows].filter(o=>x<o.x+o.w+4&&x+width+4>o.x);
@@ -2221,7 +2264,7 @@
         place(key,badge,node,x,y,state);
       }
       const gateSlots=new Map();
-      function dockGateVote(key,badge,node,state,code){
+      function dockGateVote(key,badge,node,state,code,belowLabel=false){
         const label=edgeLabels.get(code),wire=routePaths.get(code);
         if(!label||!wire)return false;
         const x=label.offsetLeft+label.offsetWidth/2,y=label.offsetTop+label.offsetHeight/2;
@@ -2243,7 +2286,8 @@
         flow.append(badge);
         const slot=gateSlots.get(code)??{count:0,depth:0};
         badge.dataset.gateSlot=slot.count;
-        const top=above?best.y+gap+slot.depth:best.y-gap-slot.depth-badge.offsetHeight;
+        const top=belowLabel&&!above?label.offsetTop+label.offsetHeight+gap+slot.depth:
+          above?best.y+gap+slot.depth:best.y-gap-slot.depth-badge.offsetHeight;
         place(key,badge,node,x-badge.offsetWidth/2,top,state);
         gateSlots.set(code,{count:slot.count+1,depth:slot.depth+badge.offsetHeight+12});
         return true;
@@ -2267,6 +2311,7 @@
       const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
       const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
       const ukraineActions=[], gateVotes=[], stages=[], trainStages=[];
+      const completedRecords=new Set(through.flatMap(entry=>entry.records));
       let liveRule=null;
       const scopeStop=stop.today?through.at(-1):stop;
       for(const earlier of through){
@@ -2289,7 +2334,12 @@
           if(meta?.carryWithPiece)carriedRecords.add(id);
           if(event.boardMarker&&(!event.boardMarker.eventDayOnly||records.some(r=>r.id===id))&&
             !(event.lane==='organ'&&hiddenBillKeys.has('organ')))standaloneMarkers.set(event.track,event);
-          if(event.stageBadge?.keepInTrain)trainStages.push(event);
+          if(event.stageBadge?.keepInTrain&&(!event.stageBadge.eventDayOnly||event.date===dayPickerDate))
+            trainStages.push(event);
+          const stage=event.stageBadge;
+          // An earlier gate vote stays with the connector, not with the moving bill.
+          if(stage?.keepAtGate&&stage.kind==='vote'&&stage.edge&&!hiddenBillKeys.has(event.lane))
+            gateVotes.push({record:event,node:stage.dock});
           if(event.ukraineBadge){
             markTrailEdge(event.ukraineBadge.edge);
             if(isDebateRule(event.ukraineBadge.kind)){
@@ -2332,6 +2382,15 @@
         return groups.get(key);
       }
       for(const [key,position] of positions)cluster(position.edgeDock?'@'+position.edgeDock:chipNode(key),key).version=position;
+      for(const [track,event] of standaloneMarkers){
+        const node=event.processLink.nodes[0], bill=positions.get(event.lane);
+        if(event.boardMarker.inlineWithBill&&bill?.node===node&&!bill.edgeDock){
+          const group=cluster(node,event.lane);
+          (group.inlineDocuments??=[]).push(event);
+          standaloneMarkers.delete(track);
+        }
+      }
+
       // Floor-access records stay on their own node after the bill goes to the chamber.
       for(const action of [...(liveRule?[liveRule]:[]),...ukraineActions]){
         const group=cluster(action.node??chipNode('ukraine'),'ukraine');
@@ -2602,7 +2661,13 @@
           const ranks=new Map(ranked.map((item,index)=>[item,index+1]));
           const rest=layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item))
             .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??''));
-          const ordered=group.version?[layout[0],...ranked,...rest]:rest;
+          const inline=(group.inlineDocuments??[]).map(record=>({width:134,draw:(x,y)=>{
+            const badge=documentBadge(record);
+            flow.append(badge);
+            const bill=chips.get(key);
+            place('event:'+record.id,badge,node,x,y+(bill.offsetHeight-badge.offsetHeight)/2,record.id);
+          }}));
+          const ordered=group.version?[layout[0],...inline,...ranked,...rest]:rest;
           const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
           if(key==='ukraine'){
             // Keep floor setup in one chronological train, apart from the separate scheduled vote.
@@ -2639,7 +2704,7 @@
         }
       }
       for(const record of records){
-        if(!record.stageBadge||record.stageBadge.keepInTrain)continue;
+        if(!record.stageBadge||record.stageBadge.keepInTrain||record.stageBadge.keepAtGate)continue;
         const stage=record.stageBadge;
         if(stage.kind==='vote'&&stage.edge)gateVotes.push({record,node:stage.dock});
         else stages.push(record);
@@ -2652,7 +2717,19 @@
         const code=(record.ukraineBadge??record.stageBadge).edge,wire=routePaths.get(code);
         const owner=flowById.get(node??wire?.dataset.from??chipNode('ukraine'));
         const badge=ukraineActionBadge(record,'button',record.date===currentDate);
-        if(!dockGateVote('event:'+record.id,badge,owner,record.id,code))dockBadge('event:'+record.id,badge,owner,record.id);
+        const stage=record.stageBadge;
+        if(stage?.holdUntil){
+          badge.dataset.holdUntil=stage.holdUntil;
+          if(!completedRecords.has(stage.holdUntil)){
+            const hand=committeeHoldHand();
+            hand.dataset.committeeHold='';
+            badge.append(hand);
+            badge.title+=' · '+hand.title;
+            badge.setAttribute('aria-label',badge.title);
+          }
+        }
+        if(!dockGateVote('event:'+record.id,badge,owner,record.id,code,stage?.gateBelowLabel))
+          dockBadge('event:'+record.id,badge,owner,record.id);
       }
       for(const [code,entries] of edgeEvents){
         const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
@@ -3931,7 +4008,7 @@
       backTo(+crumb.dataset.crumb);return;
     }
     let b=ev.target.closest('button');
-    if(!b&&flow.contains(ev.target)){
+    if(!b&&flow.contains(ev.target)&&!flow.classList.contains('board-watch-hidden')){
       // An eye can open its own record in empty space, but never steal a click from another button.
       const flags=[...flow.querySelectorAll('button[data-event]:not([hidden],.replay-in-flight,.bill-filtered)>.bill-watch-flag')].reverse();
       const flag=flags.find(mark=>{

@@ -4307,10 +4307,12 @@
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ]
       ],
+      "watchReason": "Watch whether the House adopts this funding replacement. The published draft is not passage and does not contain the proposed Iran war funding cutoff.",
       "boardMarker": {
         "icon": "frankenstein",
         "label": "Funding draft",
-        "code": "H.R. 1520"
+        "code": "H.R. 1520",
+        "inlineWithBill": true
       }
     },
     {
@@ -4513,12 +4515,12 @@
       "lane": "organ",
       "date": "2025-04-29",
       "status": "Committee vote · not House passage",
-      "title": "House committee votes 46–1 to send H.R. 1520 forward",
+      "title": "House committee votes 46–1 to recommend H.R. 1520",
       "actor": "House Energy and Commerce Committee",
       "authorship": "The public record establishes the action, not who wrote every line.",
       "fact": "In open markup the committee voted 46–1 to order the bill favorably reported.",
-      "why": "The committee voted to send the bill forward; the full House had not yet passed it.",
-      "means": "The committee voted to send the bill forward; the full House had not yet passed it.",
+      "why": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step.",
+      "means": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step.",
       "terms": [
         "hr1520"
       ],
@@ -4532,14 +4534,18 @@
         "nodes": [
           "house-committee"
         ],
-        "caption": "House committee votes 46–1 to send H.R. 1520 forward",
-        "explanation": "The committee voted to send the bill forward; the full House had not yet passed it."
+        "caption": "House committee votes 46–1 to recommend H.R. 1520",
+        "explanation": "The committee recommended passage on April 29. Its formal report came June 12, so the bill stays at committee on this step."
       },
-      "boardMarker": {
-        "icon": "vote",
-        "label": "46–1 in committee",
+      "stageBadge": {
+        "kind": "vote",
+        "label": "Committee: 46–1",
         "code": "H.R. 1520",
-        "eventDayOnly": true
+        "dock": "house-committee",
+        "edge": "2A.1",
+        "keepAtGate": true,
+        "gateBelowLabel": true,
+        "holdUntil": "organ-house-report"
       },
       "track": "organ-house-markup"
     },
@@ -4552,8 +4558,8 @@
       "actor": "House Energy and Commerce Committee",
       "authorship": "The public record establishes the action, not who wrote every line.",
       "fact": "House Report 119-159 recommended passage without amendment, and the bill was placed on the Union Calendar.",
-      "why": "The calendar is a list of bills available for consideration, not a date for a vote.",
-      "means": "The calendar is a list of bills available for consideration, not a date for a vote.",
+      "why": "This is the formal report following the April 29 committee vote. Placement on the Union Calendar makes the bill available for House consideration; it does not schedule a vote.",
+      "means": "This is the formal report following the April 29 committee vote. Placement on the Union Calendar makes the bill available for House consideration; it does not schedule a vote.",
       "terms": [
         "hr1520"
       ],
@@ -4572,7 +4578,7 @@
           "house-floor-access"
         ],
         "caption": "House committee formally reports H.R. 1520",
-        "explanation": "The calendar is a list of bills available for consideration, not a date for a vote.",
+        "explanation": "This is the formal report following the April 29 committee vote. Placement on the Union Calendar makes the bill available for House consideration; it does not schedule a vote.",
         "edges": [
           "2A.1"
         ]
@@ -4643,11 +4649,14 @@
           "4H.1"
         ]
       },
-      "boardMarker": {
-        "icon": "vote",
-        "label": "House passage",
+      "voteMethod": "voice",
+      "stageBadge": {
+        "kind": "vote",
+        "label": "Passed House",
         "code": "H.R. 1520",
-        "eventDayOnly": true
+        "edge": "4H.1",
+        "dock": "house",
+        "keepAtGate": true
       },
       "track": "organ-house-passed"
     },
@@ -12910,7 +12919,7 @@
       "records": [
         "organ-house-markup"
       ],
-      "label": "House committee votes 46–1 to send H.R. 1520 forward",
+      "label": "House committee votes 46–1 to recommend H.R. 1520",
       "auditNew": true,
       "chipStatus": {
         "organ": {
