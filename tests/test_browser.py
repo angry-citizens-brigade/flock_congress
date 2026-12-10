@@ -413,7 +413,7 @@ class BoardBrowserTests(unittest.TestCase):
             fixture_clock = '''<script>
               const RealDate = Date;
               let fixtureNow = RealDate.parse('2026-12-07T12:00:00Z');
-              window.setFixtureDay = day => { fixtureNow = RealDate.parse(day + 'T12:00:00Z'); };
+              window.setFixtureDay = (day, utcTime='12:00:00') => { fixtureNow = RealDate.parse(day + 'T' + utcTime + 'Z'); };
               window.Date = class extends RealDate {
                 constructor(...args) { super(...(args.length ? args : [fixtureNow])); }
                 static now() { return fixtureNow; }
@@ -431,7 +431,7 @@ class BoardBrowserTests(unittest.TestCase):
                 const doc = frame.contentDocument;
                 const picker=doc.querySelector('#forecast-select');
                 const current=()=>picker.selectedOptions[0].textContent;
-                const isToday=label=>label.startsWith('Today · ')||label.includes(' ET · Today · ');
+                const isToday=label=>label.startsWith('Today · ');
                 const seen=[current()];
                 const observer=new frame.contentWindow.MutationObserver(()=>seen.push(current()));
                 observer.observe(doc.querySelector('#replay-announcement'),{childList:true,subtree:true});
@@ -458,9 +458,13 @@ class BoardBrowserTests(unittest.TestCase):
                 }
                 frame.width=1300;
                 for(const id of ['forecast-select','replay-mobile-date']){
-                  const label=doc.getElementById(id).selectedOptions[0].textContent;
-                  if(!label.startsWith('7:46 p.m. ET · Today · Wed, Dec 9 · Organ · '))
-                    throw new Error('Both date menus must lead with Today and the verified time: '+label);
+                  const menu=doc.getElementById(id);
+                  const label=menu.selectedOptions[0].textContent;
+                  if(!label.startsWith('Today · Wed, Dec 9 · Organ · 7:46 p.m. ET · Senate files'))
+                    throw new Error('Both date menus must show date, Act, time, then event: '+label);
+                  const noTime=[...menu.options].find(o=>o.textContent.includes('Rules Committee recommends H.Res. 1691'));
+                  if(!noTime?.textContent.startsWith('Today · Wed, Dec 9 · NDAA · Rules Committee recommends'))
+                    throw new Error('A missing time must not leave a placeholder or extra separator');
                 }
                 doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]').click();
                 if(doc.querySelector('#inspector > .evidence-timestamp')?.textContent!=='Today · 7:46 p.m. ET · Wed, Dec 9')
@@ -541,6 +545,14 @@ class BoardBrowserTests(unittest.TestCase):
                 todayButton.click();
                 if(picker.selectedOptions[0].dataset.kind!=='today'||play.querySelector('[data-play-label]').textContent!=='Play latest activity')
                   throw new Error('On quiet days the Play button must have no date in its label');
+                for(const id of ['forecast-select','replay-mobile-date'])
+                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Thu, Dec 10 · 7:00 a.m. ET')
+                    throw new Error('The calendar-only Today row shows the current Eastern time');
+                frame.contentWindow.setFixtureDay('2026-12-10','12:01:00');
+                doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                for(const id of ['forecast-select','replay-mobile-date'])
+                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Thu, Dec 10 · 7:01 a.m. ET')
+                    throw new Error('The Today clock should update without changing the selected date');
                 const announcement=doc.querySelector('#replay-announcement');
                 const slider=doc.querySelector('#replay-scrubber');
                 const mobile=doc.querySelector('#replay-mobile-date');

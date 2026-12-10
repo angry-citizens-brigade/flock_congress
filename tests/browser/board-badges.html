@@ -427,6 +427,18 @@ function run(frame) {
     mark('piece:sec618-amdt6574').dataset.boardNode==='senate-floor-access' &&
     mark('event:senate-ndaa-cloture-failed').dataset.edgeDock==='3S.2'&&wire('3S.2').classList.contains('replay-trail') &&
     !wire('3S.1').classList.contains('replay-trail'),'failed cloture lights only the blocked route and does not adopt §618');
+  const amendment6574=mark('piece:sec618-amdt6574');
+  const amendmentCount=amendment6574.querySelector('.amendment-section-count');
+  const amendmentInk=win.getComputedStyle(amendment6574).color;
+  assert(amendmentCount.textContent==='49' && win.getComputedStyle(amendmentCount).backgroundColor===amendmentInk,
+    'the amendment count uses the amendment badge color');
+  amendmentCount.click();
+  const amendmentDisclosure=q('#inspector .amendment-contents');
+  const panelSectionCount=amendmentDisclosure?.querySelector('.pane-section-count');
+  assert(amendmentDisclosure?.open && panelSectionCount?.textContent===amendmentCount.textContent &&
+    win.getComputedStyle(panelSectionCount).backgroundColor===amendmentInk,
+    'the 49 other sections disclosure uses the same count and color as the board');
+  q('#evidence-dialog [data-close-evidence]').click();
   const failedLabel=q(board+' [data-edge-code="3S.2"]');
   const restartLabel=q(board+' [data-edge-code="16.1"]');
   const failedBallot=mark('event:senate-ndaa-cloture-failed');
@@ -937,8 +949,9 @@ function run(frame) {
       count.top<envelope.top && count.bottom>envelope.top};
   };
   const fitLetter=letterCorners();
-  assert(q('#board-fit').getAttribute('aria-pressed')==='true' && fitLetter.width>=13.9 && fitLetter.connected,
-    'letter count is at least 14px at Fit to view and both corner markers touch without overlapping');
+  const fitAmendment=mark('piece:sec618-amdt6574').querySelector('.amendment-section-count').getBoundingClientRect();
+  assert(q('#board-fit').getAttribute('aria-pressed')==='true' && Math.abs(fitLetter.width-fitAmendment.width)<.25 && fitLetter.connected,
+    'letter and amendment counts match at Fit to view and both letter corner markers stay attached');
   for(let step=0;step<5;step++)q('#board-plus').click();
   assert(letterCorners().connected,'letter markers stay attached to opposite corners when zoomed in');
   q('#board-fit').click();
@@ -955,6 +968,18 @@ function run(frame) {
   assert(count.textContent === '1' && all(menu+' [data-activity="removal-letter"] button.board-day-badge').length > 1,
     'one letter activity can explain and navigate several badges without inflating the count');
   assert(q(menu+' [data-activity="removal-letter"] .board-day-reason'), 'new record includes why it matters');
+  const globeCount=inbox.querySelector('.letter-inbox-count');
+  const globeColor=win.getComputedStyle(globeCount).backgroundColor;
+  assert(globeColor===win.getComputedStyle(inbox).color,'letter count uses its own badge ink');
+  inbox.click();
+  const letterHeading=q('#inspector .letter-line-items');
+  const letterList=q('#inspector .letter-query-list');
+  const panelCount=letterHeading?.querySelector('.letter-inbox-count');
+  assert(letterHeading?.textContent==='3 line items are important in this email:' &&
+    letterHeading.nextElementSibling===letterList && letterList.children.length===+globeCount.textContent &&
+    win.getComputedStyle(panelCount).backgroundColor===globeColor,
+    'the panel leads with the same count and badge color, counting distinct requests');
+  q('#evidence-dialog [data-close-evidence]').click();
   const defenseReceipt=findStop(s=>s.includes('Senate receives H.R. 8800 from the House'));
   const defensePassage=findStop(s=>s.includes('Roll call 278'));
   setStop(defensePassage);

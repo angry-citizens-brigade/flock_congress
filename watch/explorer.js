@@ -73,6 +73,8 @@
   const letterInfoTitle='Signed letter';
   const letterInfoText='Multiple envelope badges can open the same letter. An Act color identifies the cited bill, not the letter’s author or a confirmed change to the bill.';
   const letterRoute=(event,piece)=>'letter--'+event+'--'+piece;
+  const letterReferenceCount=letter=>Object.keys(letter.boardQueries??letter.requests).length;
+  const letterInboxCount=letter=>el('span',String(letterReferenceCount(letter)),'letter-inbox-count');
   function scopedLetterSections(letterId,key){
     const letter=data.letterRequests?.[letterId];
     const ids=Object.keys(letter?.requests??{}).filter(id=>data.replayPieces[id]?.billColor===key);
@@ -328,10 +330,11 @@
     const min=minimumScale();
     scale=Math.max(min,Math.min(value,1.6));fitMode=isFit||scale===min;
     flow.style.transform='scale('+scale+')';
+    flow.classList.toggle('board-at-fit',fitMode);
     // Keep the markers prominent in an overview, but let the bill text lead when zoomed in.
     const watchSize=Math.max(21,Math.min(26,24*Math.sqrt(.35/scale)));
     flow.style.setProperty('--board-watch-size',(watchSize/scale)+'px');
-    flow.style.setProperty('--board-letter-count-min',(14/scale)+'px');
+    flow.style.setProperty('--board-letter-count-min',(fitMode?0:14/scale)+'px');
     flow.style.setProperty('--board-letter-digit-min',(9/scale)+'px');
     [boardPadX,boardPadY]=panningRoom();
     flow.style.left=boardPadX+'px';
@@ -860,6 +863,19 @@
         else if(tick===todayTick||onToday)tick.removeAttribute('aria-current');
       }
     }
+    const easternClock=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',hour12:true,timeZone:'America/New_York'});
+    const todayClockTime=()=>{
+      const parts=Object.fromEntries(easternClock.formatToParts(new Date()).map(({type,value})=>[type,value]));
+      return parts.hour+':'+parts.minute+' '+(parts.dayPeriod==='AM'?'a.m.':'p.m.')+' ET';
+    };
+    function refreshTodayClock(){
+      for(const menu of [choose,mobileDate]){
+        const option=menu.querySelector('option[data-kind="today"]');
+        if(!option)continue;
+        option.textContent=option.dataset.todayLabel+' · '+todayClockTime();
+        if(option.selected)menu.title=option.textContent;
+      }
+    }
     function buildJumpDates(index){
       // Both dropdowns list the newest recorded action first, including within a day.
       // Playback keeps its separate, forward chronological order.
@@ -873,7 +889,7 @@
         const forecast=prediction&&!prediction.scheduled;
         const day=(date.slice(0,4)===todayStop.date.slice(0,4)?dateLabel:datedYear).format(new Date(date+'T00:00:00Z'));
         const schedule=prediction?.scheduled?byId.get(prediction.id)?.schedule:null;
-        const scheduledLabel=schedule?.startEastern?prediction.label+' · '+schedule.startEastern:schedule?schedule.seriesStartEastern+' series start, '+schedule.eventAfterStart+' follows':prediction?.label;
+        const scheduledLabel=schedule?.seriesStartEastern?schedule.seriesStartEastern+' series start, '+schedule.eventAfterStart+' follows':prediction?.label;
         const same=forecast?inScopeForecasts(offsets[i]):null;
         const scenario=same?.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
         const event=stop.records.length?byId.get(stop.records[0]):null;
@@ -882,11 +898,15 @@
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
           historyChoiceLabel(stop);
-        const label=[event?.timeEastern?event.timeEastern+' ET':null,date===todayStop.date?'Today':null,day,
-          stop.today?null:namespace,description].filter(Boolean).join(' · ');
+        const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
+        const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
         option.value=String(i);
         option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
+        if(stop.today){
+          option.dataset.todayLabel=label;
+          option.textContent=label+' · '+todayClockTime();
+        }
         return option;
       }
       for(const menu of [choose,mobileDate])menu.replaceChildren(...order.map(jumpOption));
@@ -2804,8 +2824,8 @@
               letterRef?move.record:filedAmendment?filing.id:'provision-'+provisionStops.indexOf(scopeStop)+'-'+id,
               'replay-piece'+(letterRef?' replay-letter-inbox':filedAmendment?' replay-filed-amendment':move.proposal?' proposed':'')),key,actsForPiece(id));
             if(letterRef){
-              const letter=data.letterRequests[move.record],count=Object.keys(letter.boardQueries??letter.requests).length;
-              const bubble=el('span',String(count),'letter-inbox-count');
+              const letter=data.letterRequests[move.record],count=letterReferenceCount(letter);
+              const bubble=letterInboxCount(letter);
               bubble.setAttribute('aria-hidden','true');
               badge.append(iconFace('letter'),bubble);
               badge.style.width='36px';
@@ -3227,7 +3247,7 @@
       refreshDayRecency();
       const date=realToday();
       refreshCarrierForecasts(date);
-      if(date===todayStop.date)return;
+      if(date===todayStop.date){refreshTodayClock();return;}
       todayStop.date=date;
       offsets[todayIndex]=time(date)-start;
       const nextSelection=selected===todayIndex||forecastExpired(stops[selected])?todayLanding():selected;
@@ -3927,7 +3947,15 @@
     const recipients=event.people.find(group=>group.label.includes('recipients'));
     const status=el('p',null,'letter-jump-status fine');
     status.setAttribute('role','status');
-    panel.append(topics,status,link('Read the signed letter ↗',source));
+    if(topics.children.length){
+      const lead=tagActs(el('h3',null,'letter-line-items'),actsForPiece('sec618'));
+      lead.dataset.billColor=data.replayPieces.sec618.billColor;
+      const letter=data.letterRequests[id],count=letterReferenceCount(letter);
+      lead.append(letterInboxCount(letter),document.createTextNode(
+        count===1?' line item is important in this email:':' line items are important in this email:'));
+      panel.append(lead,topics);
+    }
+    panel.append(status,link('Read the signed letter ↗',source));
     if(recipients){
       const detail=el('details'),list=el('p');
       detail.append(el('summary','Recipients (not signers)'));
@@ -4024,7 +4052,7 @@
     const groups=otherAmendmentSections(e),count=groups.reduce((n,g)=>n+g.codes.length,0);
     const disclosure=el('details',null,'amendment-contents');
     const summary=el('summary');
-    summary.append(el('span',String(count),'amendment-section-count pane-section-count'),
+    summary.append(tagActs(el('span',String(count),'amendment-section-count pane-section-count'),actsForRecord(e)),
       document.createTextNode(' other sections in this amendment'));
     disclosure.append(summary);
     const list=el('ul');

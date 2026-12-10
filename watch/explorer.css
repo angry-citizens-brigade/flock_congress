@@ -752,7 +752,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-amendment-section,#replay-day-entity-list .board-day-chain-badges .replay-piece.replay-amendment-section{display:flex;align-items:center;justify-content:flex-start;gap:.25rem;padding-inline:.3rem;width:68px;white-space:nowrap;font-size:.7rem}
 .replay-filed-amendment,#replay-day-entity-list .board-day-chain-badges .replay-piece.replay-filed-amendment{width:94px}
 .replay-amendment-section .replay-icon-face{width:18px;height:18px;flex:none}
-.amendment-section-count{position:absolute;z-index:2;top:-.42rem;right:-.36rem;min-width:1.1rem;height:1.1rem;display:grid;place-items:center;border-radius:50%;background:#21493d;color:#fff;font-size:.62rem;line-height:1}
+.amendment-section-count{position:absolute;z-index:2;top:-.42rem;right:-.36rem;min-width:1.1rem;height:1.1rem;display:grid;place-items:center;border-radius:50%;background:var(--bill-ink,#21493d);color:var(--bill-paper,#fff);font-size:.62rem;line-height:1}
 .replay-filed-amendment>.bill-watch-flag{left:auto;right:2.22rem;transform:translate(0,-57%)}
 #replay-day-entity-list .board-day-badge:has(>.replay-filed-amendment):not(:last-child){margin-inline-end:.42rem}
 #replay-day-entity-list .board-day-chain-row + .board-day-chain-row:has(.replay-filed-amendment){padding-block-start:.9rem}
@@ -819,7 +819,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-letter-inbox .replay-icon-face{width:20px;height:20px}
 .letter-inbox-count{position:absolute;inset-block-start:-.45rem;inset-inline-end:-.42rem;
   min-width:1.06rem;height:1.06rem;display:grid;place-items:center;border-radius:999px;
-  border:1px solid #fffef9;background:#a42d2d;color:white;font-size:.65rem;line-height:1;font-weight:800;pointer-events:none}
+  border:1px solid #fffef9;background:var(--bill-ink,#435048);color:var(--bill-paper,#fffef9);font-size:.65rem;line-height:1;font-weight:800;pointer-events:none}
 .approval-flow .replay-letter-inbox>.letter-inbox-count{
   inset-block-start:0;
   inset-inline-start:calc(100% - min(46%,max(.53rem,calc(var(--board-letter-count-min,0px) / 2))));
@@ -829,7 +829,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
   font-size:max(.65rem,var(--board-letter-digit-min,0px));
   border-width:max(1px,calc(var(--board-letter-count-min,0px) / 14))
 }
+/* Fit view uses the same size as amendment counts; zoom keeps the existing envelope treatment. */
+.approval-flow.board-at-fit .replay-letter-inbox>.letter-inbox-count{
+  min-width:1.1rem;height:1.1rem;font-size:.62rem
+}
 .letter-email>*+*{margin-block-start:.55rem}
+.letter-line-items{display:flex;align-items:center;gap:.4rem;font-size:1rem;color:var(--bill-ink,var(--deep))}
+.letter-line-items>.letter-inbox-count{position:static;flex:none;min-width:1.35rem;height:1.35rem;font-size:.8rem}
 .letter-query-list{padding-inline-start:1.25rem}
 .letter-query-list li+li{margin-block-start:.65rem}
 .letter-query-list li p{margin-block-start:.2rem}
