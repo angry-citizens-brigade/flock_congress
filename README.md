@@ -18,7 +18,7 @@ The timeline switches to the dropdown at 760 CSS pixels or less. These are viewp
 
 ## Why this matters
 
-A few lines in a long bill can change what the government is allowed to do, what it must tell Congress, or what the public can find out. Those lines can be rewritten, renumbered, or moved into another bill. If people can’t follow how text is moving around before a vote, it’s harder to ask their representatives about it while there’s still time to act, and harder to hold them accountable afterward.
+Because our messy Congress employees can rewrite, renumber, or move provisions between bills, a bill’s title doesn’t always tell you what’s inside. A few lines can change what the government is allowed to do or what it must tell Congress. Following those lines before a vote gives people time to ask their representatives about them and a public record to check afterward.
 
 Flock Congress helps you follow those lines without already knowing how Congress works:
 
@@ -30,12 +30,16 @@ Flock Congress helps you follow those lines without already knowing how Congress
 
 ## What the pilot covers
 
-We’re testing this approach on two threads in the fiscal year 2027 **National Defense Authorization Act (NDAA)** and **Intelligence Authorization Act (IAA)**. We follow these provisions into another bill when published text connects them. We also track the original history of the **Ukraine Support Act (H.R. 2913)** because the [Senate Press Gallery identified its bill number as the intended vehicle for temporary government funding](https://www.periodicalpress.senate.gov/thursday-december-3-2026/). If funding and defense legislation move together, that bill number could carry new text worth checking for both tracked Israel provisions. The [House-passed Ukraine text](https://www.govinfo.gov/app/details/BILLS-119hr2913eh) and the procedural step do not establish that connection. No published replacement text or filing has linked the Israel provisions or the Iran funding cutoff draft to H.R. 2913.
+Flock follows text and votes across four tracks: the FY2027 **National Defense Authorization Act (NDAA)**, the **Intelligence Authorization Act (IAA)**, the **Organ Transplant bill (H.R. 1520)**, and the **Ukraine Support Act (H.R. 2913)**. The app separates published wording, votes, and forecasts about what might move next.
 
-| What we’re following | Where to start | What we check |
-| --- | --- | --- |
-| U.S.–Israel defense technology cooperation | [House-passed H.R. 8800 §219](https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm#:~:text=UNITED%20STATES%2DISRAEL%20DEFENSE%20TECHNOLOGY%20COOPERATION%20INITIATIVE); Senate committee-reported §1217, identified in the [Nov. 10 letter](https://www.vanhollen.senate.gov/imo/media/doc/leadership_ndaa_israel_provisions_letter.pdf#page=1). | Is comparable language in a later draft, possibly under a different section number? Check who oversees the work, what it covers, and what Congress must be told. |
-| U.S.–Israel intelligence sharing, including counterterrorism | [Submitted S.Amdt. 6574 §618](https://www.govinfo.gov/content/pkg/CREC-2026-07-13/html/CREC-2026-07-13-pt1-PgS3754-2.htm#:~:text=SEC.%20618.%20UNITED%20STATES%2DISRAEL%20INTELLIGENCE%20SHARING); related [standalone intelligence bill S. 4615 §622](https://www.govinfo.gov/content/pkg/BILLS-119s4615rs/html/BILLS-119s4615rs.htm). | Follow both bills and amendments. Check for expanded counterterrorism sharing and the requirement to document a decision to materially limit sharing. Disappearance from one bill does not resolve the other. |
+**Where things stood on Dec. 9, 2026:** The House approved using H.R. 1520, originally an organ-transplant bill, to extend most federal funding through March 19, 2027. The Senate filed to end debate on accepting the House’s text but had not agreed to it. The Senate’s separate attempt to advance H.R. 2913 as a funding vehicle fell short, 45–50. That vote was about whether to take up the bill, not a vote on a cutoff of Iran war funding. [House vote](https://clerk.house.gov/Votes/2026343) · [House funding text, Division A](https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=3) · [Senate floor log](https://www.dailypress.senate.gov/?gsid=e6fda890-82c6-48bb-aaf6-861123b0df04)
+
+| What we’re following | Where to start |
+| --- | --- |
+| U.S.–Israel defense technology cooperation | The earlier broad initiative in House-passed H.R. 8800 §219 and Senate committee-reported S. 4784 §1217 is not in the December House-published defense draft, **H.R. 11244**. Its §1217 is instead about underground cooperation. The draft still contains other military cooperation provisions. [House draft and docket](https://rules.house.gov/bill/119/NDAA-FY-27) · [Earlier Senate text](https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm) |
+| U.S.–Israel intelligence sharing | Division F of the House-published H.R. 11244 contains the IAA. Its §6612 requires notice to Congress within 48 hours when intelligence officials formally direct a significant cut to sharing with Israel, Taiwan, or Ukraine. It does not mandate expanded sharing or ask Congress for permission to cut it. The separate expansion and restrictions in the earlier **S. 4615 §622** are not in this House draft. [House draft and docket](https://rules.house.gov/bill/119/NDAA-FY-27) · [Earlier S. 4615 text](https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm) |
+| FISA surveillance renewal | **H.R. 11245** is a separate bill, not the IAA. Under proposed H.Res. 1691, the Clerk would attach it to H.R. 11244 only after both bills pass the House under the rule. The committee’s recommendation is not House adoption or attachment. [Bill text](https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm) · [Proposed rule, §3](https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rule_hr11244_hr11245.pdf#page=2) |
+| Iran war funding cutoff | The Senate proposal was published as a draft. Separate House amendments were submitted for H.R. 11244. Neither step means Congress voted on a cutoff or added it to either government funding bill. [Senate draft (PDF)](https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf) · [House amendments](https://rules.house.gov/bill/119/NDAA-FY-27#amendments) |
 
 **What’s outside the pilot:** every bill or vote in Congress, real-time coverage, private discussions, and guesses about who drafted the text or why. A missing entry means the tracker doesn’t have a record of it. A request to remove a provision is recorded separately from any later change in the bill.
 
@@ -43,7 +47,7 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## See the app
 
-**Watch a six-second bill replay.** As you move from July 22 to September 14, the board shows H.R. 8800 going from House passage to Senate review.
+**Watch a six-second historical replay.** As you move from July 22 to September 14, the board shows H.R. 8800 going from House passage to Senate review.
 
 [![Play the Flock Congress demo: H.R. 8800 follows the highlighted path from House passage to Senate review.](docs/promo/bill-replay-cover.jpg)](docs/promo/bill-replay.mp4)
 
@@ -65,10 +69,11 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## Read the board
 
-- Choose **Act** or **Bill filters** to focus the map. The **Ukraine Support Act** is the last option in **Act**. Checking or unchecking an Act immediately updates the board, timeline, date menus, bill filters, and activity list. Start at [the introduced text](https://flock-congress.pages.dev/explorer?replay=ukraine-introduced), then use the dated badges or **Jump to:** to follow the House rule and votes, Senate receipt and calendar, and the postponed procedural vote. The education hat opens the guide to reading Congress’s bill references.
-- **Today** is the default. Use **Jump to:** or the timeline to move among historical actions, scheduled votes, and forecasts. Forecasts are not confirmed events.
-- **New activity** shows only activity on the selected day, with one count per activity and a plain-English explanation. Choose a new badge to center and highlight it on the map. Scheduled events and forecasts are labeled.
-- A book and bill number open a published version. A separate badge records a distinct action or version. 👀 marks wording or a potential route to watch, not an outcome.
+- Use **Act** to choose the subjects you’re following, or **Bill filters** to show or hide individual documents on the board. The Act menu puts text already in a published version above guesses about what might be added. A published draft is not a vote or a law.
+- **Today** is the default, using Eastern time. Use **Jump to:** or the timeline to pick a date or record. The previous and next arrows step one event at a time. On a quiet day, **Play latest activity** animates the most recent recorded day without changing your selected date.
+- **New activity on this day** explains what appeared on the selected date. Choose a badge in the list to find it on the map. The dated change trail in a detail panel can take you to an earlier record. Neither changes what Congress did.
+- Turn on **👀** to see bills, provisions, or decisions worth watching. Eyes are off by default. Older flags remain in their historical replay; they don’t necessarily describe what to watch today. Use **Hide badges** to see the process diagram on its own.
+- On the board, a numbered book opens a specific published bill version. For example, [open the December House defense draft](https://flock-congress.pages.dev/explorer?replay=ndaa-11244-published) or [follow the Senate action on the House’s H.R. 1520 funding text](https://flock-congress.pages.dev/explorer?replay=organ-senate-stopgap-cloture-filed). The education hat explains how to read bill and section references.
 
 ## Run it yourself
 
@@ -78,10 +83,11 @@ You can run a local copy of the tracker with Git and Python 3.9 or newer. No pac
 git clone https://github.com/angry-citizens-brigade/flock_congress.git
 cd flock_congress
 python3 scripts/build_site.py
+python3 -m unittest discover -s tests
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [Track bills and provisions](http://127.0.0.1:8000/explorer.html) after starting the server. A push to GitHub does not publish the site. For testing and hosting instructions, see [AGENTS.md](AGENTS.md).
+Open [Track bills and provisions](http://127.0.0.1:8000/explorer.html) after starting the server. A push alone does not publish the site. Production uses the exact build verified on staging. See the [release procedure](docs/release.md) and [project guidance](AGENTS.md).
 
 ## License
 
