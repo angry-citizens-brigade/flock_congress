@@ -127,7 +127,8 @@
   const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
   const {width:fullFlowWidth,height:flowHeight}=data.process;
-  let flowWidth=fullFlowWidth;
+  let flowWidth=fullFlowWidth,trainWidth=0;
+  const boardWidth=()=>Math.max(flowWidth,trainWidth);
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -314,10 +315,10 @@
     return [Math.ceil(flowScroll.clientWidth/2)+2,Math.ceil(boardHeightCap()/2)+2];
   }
   function minimumScale(){
-    const viewportWidth=flowScroll.clientWidth||flowWidth;
+    const viewportWidth=flowScroll.clientWidth||boardWidth();
     const viewportHeight=boardHeightCap();
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
-    return Math.min(1,(viewportWidth-1)/flowWidth,(viewportHeight-1)/flowHeight);
+    return Math.min(1,(viewportWidth-1)/boardWidth(),(viewportHeight-1)/flowHeight);
   }
   function zoom(value,isFit,point){
     const frame=flowScroll.getBoundingClientRect();
@@ -336,7 +337,7 @@
     flow.style.left=boardPadX+'px';
     flow.style.top=boardPadY+'px';
     boardSpace.classList.toggle('board-padded',boardPadX>0);
-    boardSpace.style.width=(flowWidth*scale+2*boardPadX)+'px';
+    boardSpace.style.width=(boardWidth()*scale+2*boardPadX)+'px';
     boardSpace.style.height=(flowHeight*scale+2*boardPadY)+'px';
     // Zoom the canvas inside its fitted frame; the page below must not move.
     flowScroll.style.height=Math.ceil(flowHeight*min)+'px';
@@ -344,7 +345,7 @@
     minus.disabled=scale<=min;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
     const recenter=isFit;
-    flowScroll.scrollLeft=recenter?boardPadX+(flowWidth*scale-flowScroll.clientWidth)/2:
+    flowScroll.scrollLeft=recenter?boardPadX+(boardWidth()*scale-flowScroll.clientWidth)/2:
       before.x*scale+boardPadX-anchorX;
     flowScroll.scrollTop=recenter?boardPadY+(flowHeight*scale-flowScroll.clientHeight)/2:
       before.y*scale+boardPadY-anchorY;
@@ -602,6 +603,8 @@
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     let scaleDays;
     const todayButton=document.getElementById('replay-today');
+    const playTodayButton=document.getElementById('replay-play-today');
+    const playLabel=playTodayButton.querySelector('[data-play-label]');
     const todayMark=document.getElementById('replay-today-mark');
     const dateBreaks=document.getElementById('replay-date-breaks');
 
@@ -660,15 +663,15 @@
       if(timelineDrag||event.pointerType!=='mouse'||event.button!==0||
         event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return;
       ignoreTimelineClick=false;timelineRangeClick=false;
-      if(timelineViewport.scrollWidth<=timelineViewport.clientWidth+1)return;
-      timelineDrag={id:event.pointerId,x:event.clientX,left:timelineViewport.scrollLeft,time:event.timeStamp,moved:false};
-      timelineViewport.classList.add('timeline-pressing');
       if(event.target===slider){
         // A mouse tap on the range still seeks; defer it so starting a drag never changes dates.
         event.preventDefault();
         slider.focus({preventScroll:true});
         timelineRangeClick=true;
       }
+      if(timelineViewport.scrollWidth<=timelineViewport.clientWidth+1)return;
+      timelineDrag={id:event.pointerId,x:event.clientX,left:timelineViewport.scrollLeft,time:event.timeStamp,moved:false};
+      timelineViewport.classList.add('timeline-pressing');
     });
     addEventListener('pointermove',event=>{
       if(!timelineDrag||event.pointerId!==timelineDrag.id)return;
@@ -697,11 +700,15 @@
       if(!timelineRangeClick||event.target!==slider)return;
       timelineRangeClick=false;
       event.preventDefault();event.stopImmediatePropagation();
+      // A painted marker is the same target as its date label, not a
+      // rounded native range value that can choose a different replay stop.
+      const exact=timelineStopAtMarker(event.clientX);
+      if(exact!==undefined){selectTimelineDay(exact);return;}
       const rect=slider.getBoundingClientRect();
       const thumb=Number.parseFloat(getComputedStyle(timelineViewport).getPropertyValue('--thumb-size'))||16;
       const position=(event.clientX-rect.left-thumb/2)/Math.max(1,rect.width-thumb);
       slider.value=String(Math.min(1,Math.max(0,position))*Number(slider.max));
-      selectFromTimeline(nearestStop());
+      selectTimelineDay(nearestStop());
     },true);
     function measureDateRow(items){
       const groups=new Map();
@@ -718,9 +725,10 @@
     todayTick.hidden=true;
     const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
     todayTick.append(todayTickLabel);
-    todayTick.addEventListener('click',()=>selectFromTimeline(todayIndex));
+    todayTick.addEventListener('click',()=>playToday());
     tickRow.append(todayTick);
-    let selected=0,rendered=false,freeScrub=false;
+    let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
+    let previewingLatest=false;
     function layoutTicks(){
       if(!timelineViewport.clientWidth&&scaleDays)return;
       const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
@@ -853,11 +861,13 @@
       }
     }
     function buildJumpDates(index){
-      // Both menus use the same stops: future above Today, then past, newest first.
+      // Both dropdowns list the newest recorded action first, including within a day.
+      // Playback keeps its separate, forward chronological order.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
       const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
       const order=orderedStops().sort((a,b)=>offsets[b]-offsets[a]||
-        Number(!stops[a].today)-Number(!stops[b].today));
+        Number(!stops[a].today)-Number(!stops[b].today)||
+        (!stops[a].prediction&&!stops[b].prediction?b-a:0));
       function jumpOption(i){
         const stop=stops[i],date=eventDate(stop),prediction=stop.prediction;
         const forecast=prediction&&!prediction.scheduled;
@@ -956,7 +966,22 @@
     const inScopeHistory=day=>(historyByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeForecast=day=>{const choice=selectedForecastByDay.get(day);const list=inScopeForecasts(day);return list.includes(choice)?choice:list[0];};
+    function timelineStopAtMarker(clientX){
+      const buckets=[[tickButtons,day=>inScopeHistory(day)[0]],
+        [scheduledMarks,day=>inScopeScheduled(day)[0]],[forecastMarks,inScopeForecast],
+        [new Map([[offsets[todayIndex],todayTick]]),()=>todayIndex]];
+      let closest, gap=9;
+      for(const [ticks,target] of buckets)for(const [day,tick] of ticks){
+        if(tick.hidden)continue;
+        const anchor=Number.parseFloat(tick.style.getPropertyValue('--tick-x'));
+        const distance=Math.abs(clientX-(tick.getBoundingClientRect().left+tick.clientLeft+anchor));
+        const index=target(day);
+        if(index!==undefined&&distance<gap){closest=index;gap=distance;}
+      }
+      return closest;
+    }
     function syncTimelineScope(){
+      refreshPlayButton();
       for(const [day,tick] of tickButtons)tick.hidden=!inScopeHistory(day).length;
       for(const [day,tick] of scheduledMarks)tick.hidden=!inScopeScheduled(day).length;
       for(const [day,tick] of forecastMarks){
@@ -989,7 +1014,7 @@
         tick.append(el('span',pretty(date),'replay-tick-label'));
         tick.setAttribute('aria-label','Scheduled for '+pretty(date));
         tick.title='Scheduled congressional activity; no result yet';
-        tick.addEventListener('click',()=>{const first=inScopeScheduled(day)[0];if(first!==undefined)selectFromTimeline(first);});
+        tick.addEventListener('click',()=>{const first=inScopeScheduled(day)[0];if(first!==undefined)selectTimelineDay(first);});
         addProjectedCount(day,tick,i);
         scheduledMarks.set(day,tick);tickRow.append(tick);
       }else if(forecast){
@@ -1001,7 +1026,7 @@
           dot.append(el('span',pretty(date),'replay-tick-label'));
           dot.setAttribute('aria-label','Forecast for '+weekday+', '+dates.format(new Date(date+'T00:00:00Z'))+' Eastern'+(same.length>1?', '+same.length+' scenarios':''));
           dot.title=pretty(date)+' · '+(same.length>1?same.length+' forecast scenarios':'Forecast');
-          dot.addEventListener('click',()=>{const target=inScopeForecast(day);if(target!==undefined)selectFromTimeline(target);});
+          dot.addEventListener('click',()=>{const target=inScopeForecast(day);if(target!==undefined)selectTimelineDay(target);});
           addProjectedCount(day,dot,same[0]);
           forecastMarks.set(day,dot);tickRow.append(dot);
         }
@@ -1012,7 +1037,7 @@
         const badge=el('span',null,'replay-event-count');
         badge.setAttribute('aria-hidden','true');badge.hidden=true;
         tick.append(badge);dayCountBadges.set(day,badge);
-        tick.addEventListener('click',()=>{const target=inScopeHistory(day)[0];if(target!==undefined)selectFromTimeline(target);});
+        tick.addEventListener('click',()=>{const target=inScopeHistory(day)[0];if(target!==undefined)selectTimelineDay(target);});
         tickRow.append(tick);tickButtons.set(day,tick);
       }
     }
@@ -1045,9 +1070,7 @@
     for(const control of [choose,mobileDate,slider])control.addEventListener('pointerdown',()=>fitBoardView());
 
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
-    let previousMarks=new Map(),currentMarks=new Map(),lastOrigin=new Map();
-    const again=document.getElementById('replay-again');
-    again.addEventListener('click',()=>{fitBoardView();animateMarks(lastOrigin);});
+    let previousMarks=new Map(),currentMarks=new Map(),trainLead;
     const routePaths=new Map([...wires.querySelectorAll('path[data-code]')].map(path=>[path.dataset.code,path]));
     const receiptFraction=.46;
     function place(key,element,node,x,y,state,via,motionKey=key,entryFrom,cause=state){
@@ -1059,7 +1082,7 @@
       else delete element.dataset.handoffEdge;
       if(node.edgeDock)delete element.dataset.boardNode;
       else element.dataset.boardNode=node.id;
-      currentMarks.set(key,{element,node:node.id,x,y,state,via,motionKey,entryFrom,cause,edgeDock:node.edgeDock});
+      currentMarks.set(key,{element,node:node.id,x,y,state,via,motionKey,entryFrom,cause,edgeDock:node.edgeDock,trainLead,key});
     }
     function registerLetterParts(container,key,node,state){
       const board=flow.getBoundingClientRect();
@@ -1481,7 +1504,7 @@
         const title=element.dataset.letterPart??(isForecast?(element.textContent.trim()&&key!==packageForecast.color?
           element.textContent.trim():key===packageForecast.color?
           (element.classList.contains('replay-package-scheduled')?'Scheduled procedural vote':
-            stops[selected].prediction?.menuLabel==='Funding only'?'a temporary funding extension without the defense bill':
+            stops[boardIndex].prediction?.menuLabel==='Funding only'?'a temporary funding extension without the defense bill':
             'a package combining temporary funding and the defense bill'):element.title):
           id.startsWith('bill:')?'Bill · '+(positions.get(key)?.version??''):
           id.startsWith('piece:')?part.label+' · '+part.title:
@@ -1503,10 +1526,10 @@
       }
       refreshTimelineActivityCounts();
       dayEntityList.replaceChildren(dayEntityHeader);
-      const forecastOnly=stops[selected].prediction&&!stops[selected].prediction.scheduled;
+      const forecastOnly=stops[boardIndex].prediction&&!stops[boardIndex].prediction.scheduled;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
-      tagActs(dayActivityCount,forecastOnly?predictionActs(stops[selected].prediction):[]);
+      tagActs(dayActivityCount,forecastOnly?predictionActs(stops[boardIndex].prediction):[]);
       dayActivityCount.textContent=groups.size;
       dayActivityCount.hidden=!groups.size;
       dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(groups.size,'forecast')+' on the selected day; not recorded activity':
@@ -1705,7 +1728,7 @@
         actHome.append(replayClock);
         filterControls.after(dayControls);
         tools.before(billFilterPanel,dayEntityList);
-        mobileDate.after(again);
+        mobileDate.after(playTodayButton);
         fit.after(fogButton);
         tools.append(dayEntityStatus);
         mobileEvents.append(eventLegend);
@@ -1715,7 +1738,7 @@
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         wheelZoom.after(fogButton);
         billLegend.append(billFilterPanel,dayEntityPicker);
-        choice.append(again);
+        choice.append(playTodayButton);
         legend.prepend(eventLegend);
       }
       setBoardPanel(null);
@@ -1905,8 +1928,8 @@
       const reverse=direct?null:paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===mark.node&&e.to===old.node);
       return direct||reverse?[{path:routePaths.get((direct??reverse).code),backwards:!!reverse}]:[];
     }
-    function animateMarks(origin){
-      let canReplay=false;
+    function animateMarks(origin,{animate=true,exitBadges=false}={}){
+      const motionEnabled=animate&&!reducedMotion.matches;
       const viewport=flowScroll.getBoundingClientRect();
       const board=flow.getBoundingClientRect();
       const center={
@@ -1916,9 +1939,9 @@
       if(viewport.top>=innerHeight||viewport.bottom<=0)center.y=(flowScroll.scrollTop+flowScroll.clientHeight/2-boardPadY)/scale;
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
       const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
-      const trains=new Map(), dockMotions=new Map(), motions=[], rendezvous=new Map(), voteEnds=new Map();
-      for(const temporary of flow.querySelectorAll('[data-hold-release],[data-retiring-rule]'))temporary.remove();
-      if(!reducedMotion.matches){
+      const trains=new Map(), dockMotions=new Map(), motions=[], reflows=[], voteEnds=new Map();
+      for(const temporary of flow.querySelectorAll('[data-hold-release],[data-badge-exit],[data-badge-burst-effect]'))temporary.remove();
+      if(motionEnabled){
         for(const [key,mark] of currentMarks){
           const release=mark.element.dataset.holdUntil;
           const bill=currentMarks.get('bill:'+byId.get(mark.state)?.lane);
@@ -1932,10 +1955,56 @@
           hand.animate([{opacity:1,transform:'translateY(0) scale(1)'},{opacity:0,transform:'translateY(-8px) scale(.65)'}],
             {duration,easing:'ease-in',fill:'forwards'}).onfinish=()=>hand.remove();
           voteEnds.set(release,duration);
-          canReplay=true;
         }
       }
 
+      let exitEnd=0;
+      const retired=new Set();
+      function retireBadge(key,mark,delay=0,rule=false){
+        const badge=mark.element;
+        if(flow.classList.contains('board-badges-hidden')||mark.motionParent||
+           badge.classList.contains('bill-filtered')||hiddenBillKeys.has(badge.dataset.billColor))return;
+        const ghost=badge.cloneNode(true);
+        for(const face of [ghost,...ghost.querySelectorAll('*')]){
+          for(const attr of ['id','data-board-mark-id','data-event','data-replay-step-focus','data-rule-for','data-board-node'])
+            face.removeAttribute(attr);
+        }
+        ghost.hidden=false;
+        ghost.dataset.badgeExit=key;
+        if(rule)ghost.dataset.retiringRule='';
+        ghost.setAttribute('aria-hidden','true');
+        ghost.inert=true;
+        ghost.tabIndex=-1;
+        ghost.classList.remove('replay-in-flight','board-day-highlight');
+        Object.assign(ghost.style,{position:'absolute',left:mark.x+'px',top:mark.y+'px',
+          pointerEvents:'none',transformOrigin:'center',zIndex:'9'});
+        flow.append(ghost);
+        const shrinkEnd=380,burstDuration=300;
+        ghost.animate([
+          {transform:'scale(1)',opacity:1,offset:0,easing:'ease-out'},
+          {transform:'scale(2)',opacity:1,offset:.42,easing:'ease-in'},
+          {transform:'scale(.06)',opacity:1,offset:1}
+        ],{delay,duration:shrinkEnd,fill:'both'}).onfinish=()=>ghost.remove();
+        const width=mark.width??badge.offsetWidth;
+        const height=mark.height??badge.offsetHeight;
+        const size=Math.min(160,Math.max(110,width));
+        const puff=el('img',null,'badge-exit-puff');
+        puff.src=document.querySelector('link[data-badge-burst]').href;
+        puff.alt='';
+        puff.dataset.badgeBurstEffect=key;
+        puff.setAttribute('aria-hidden','true');
+        Object.assign(puff.style,{left:(mark.x+(width-size)/2)+'px',top:(mark.y+(height-size)/2)+'px',
+          width:size+'px',height:size+'px'});
+        flow.append(puff);
+        puff.animate([
+          {transform:'scale(.16)',opacity:0,offset:0},
+          {transform:'scale(.7)',opacity:1,offset:.13,easing:'ease-out'},
+          {transform:'scale(1.15)',opacity:1,offset:.4,easing:'ease-in'},
+          {transform:'scale(1.45)',opacity:0,offset:1}
+        ],{delay:delay+shrinkEnd,duration:burstDuration,fill:'both'}).onfinish=()=>puff.remove();
+        retired.add(key);
+        exitEnd=Math.max(exitEnd,delay+shrinkEnd+burstDuration);
+      }
       for(const pole of flow.querySelectorAll('.board-badge-pole'))
         pole.getAnimations().forEach(animation=>animation.cancel());
       function trackDock(mark,duration=0){
@@ -1955,7 +2024,16 @@
         delete mark.element.dataset.motion;
         mark.element.classList.remove('replay-in-flight');
         const old=originsByIdentity.get(mark.motionKey??key);
-        if(old?.node===mark.node&&old.state===mark.state&&old.edgeDock===mark.edgeDock){trackDock(mark);continue;}
+        if(old?.node===mark.node&&old.edgeDock===mark.edgeDock){
+          const parked=!mark.edgeDock&&!mark.element.hasAttribute('data-connector-marker');
+          const shifted=Math.abs(old.x-mark.x)>.5||Math.abs(old.y-mark.y)>.5;
+          if(parked&&shifted&&!mark.element.hidden&&!hiddenBillKeys.has(mark.element.dataset.billColor)){
+            reflows.push({mark,old});
+            trackDock(mark);
+            continue;
+          }
+          if(old.state===mark.state){trackDock(mark);continue;}
+        }
         const frame=(x,y,size=1,offset)=>({
           transform:'translate('+(x-mark.x)+'px,'+(y-mark.y)+'px) scale('+size+')',offset
         });
@@ -2028,97 +2106,154 @@
           }else{trackDock(mark);continue;}
         }
         const visible=!mark.element.hidden&&!hiddenBillKeys.has(mark.element.dataset.billColor);
-        const icon=mark.element.firstElementChild?.dataset.icon;
+        const isBallot=!!mark.element.querySelector(':scope > [data-icon="vote"]');
         const event=byId.get(mark.cause);
-        const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote||event?.voteMethod==='voice')&&icon==='vote';
+        const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote||event?.voteMethod==='voice')&&isBallot;
         if(voteFirst)voteEnds.set(mark.cause,Math.max(voteEnds.get(mark.cause)??0,options.duration));
         motions.push({mark,frames,options,kind,voteFirst,visible});
       }
-      for(const motion of motions){
-        const {mark,options,kind,voteFirst,visible}=motion;
-        // Only the effects of this exact recorded vote wait for it. A scheduled vote or
-        // another bill's motion is not a release signal.
-        const delay=voteFirst?0:voteEnds.get(mark.cause)??0;
-        if(delay)Object.assign(options,{delay,fill:'backwards'});
-        motion.dockGroup=JSON.stringify([mark.node,delay]);
-        if(visible&&!voteFirst&&kind==='route'){
-          rendezvous.set(motion.dockGroup,Math.max(rendezvous.get(motion.dockGroup)??0,options.duration));
+      const gateNode='house-floor-access';
+      const takeover=motions.find(({mark,visible,kind})=>visible&&kind==='route'&&mark.node==='house'&&
+        mark.element.classList.contains('replay-published-bill')&&mark.via?.includes('3H.1')&&voteEnds.has(mark.cause));
+      if(motionEnabled){
+        if(takeover){
+          // Keep the departing rule history until the vote, then let it finish
+          // retiring before the released bill train leaves.
+          const {mark}=takeover, ballotEnd=voteEnds.get(mark.cause), bill=mark.element.dataset.billColor;
+          for(const [key,old] of origin)
+            if(old.node===gateNode&&old.element.dataset.ruleFor===bill&&!currentMarks.has(key))
+              retireBadge(key,old,ballotEnd,true);
+        }
+        if(exitBadges){
+          const continuing=new Set([...currentMarks].map(([key,mark])=>mark.motionKey??key));
+          for(const [key,old] of origin){
+            if(retired.has(key)||continuing.has(old.motionKey??key))continue;
+            const edge=old.element.dataset.retireBeforeEdge,prior=origin.get(old.trainLead),next=currentMarks.get(old.trainLead);
+            const movingToRetire=edge&&prior&&next&&route(prior,next).some(segment=>
+              segment.path.dataset.code===edge&&!segment.backwards);
+            const delay=movingToRetire?voteEnds.get(next.cause)??0:0;
+            retireBadge(key,old,delay);
+          }
         }
       }
-      for(const {mark,frames,options,kind,voteFirst,dockGroup} of motions){
-        const meeting=rendezvous.get(dockGroup);
-        // Same-phase badges still dock together; a recorded vote finishes before the next phase starts.
-        if(!voteFirst&&meeting!==undefined&&kind!=='in-place')options.duration=meeting;
+      const leaders=new Set(motions.filter(({mark,visible})=>visible&&mark.key===mark.trainLead)
+        .map(({mark})=>mark.trainLead));
+      const endOf=({options})=>(options.delay??0)+options.duration;
+      const wait=(options,delay)=>{if(delay)Object.assign(options,{delay,fill:'backwards'});};
+      function synchronizeRoutes(batch){
+        const groups=new Map();
+        const at=({mark,options})=>JSON.stringify([mark.node,options.delay??0]);
+        for(const motion of batch){
+          if(motion.visible&&!motion.voteFirst&&motion.kind==='route')
+            groups.set(at(motion),Math.max(groups.get(at(motion))??0,motion.options.duration));
+        }
+        for(const motion of batch){
+          if(!motion.voteFirst&&motion.kind!=='in-place'&&groups.has(at(motion)))
+            motion.options.duration=groups.get(at(motion));
+        }
+      }
+      for(const motion of motions){
+        const {mark,options,kind,voteFirst,visible}=motion;
+        wait(options,voteFirst?0:voteEnds.get(mark.cause)??0);
+        motion.afterTrain=visible&&!voteFirst&&kind==='arrival'&&mark.key!==mark.trainLead&&leaders.has(mark.trainLead);
+        motion.movingTrain=visible&&!voteFirst&&kind==='route'&&leaders.has(mark.trainLead);
+      }
+      const before=motions.filter(m=>!m.movingTrain&&!m.afterTrain);
+      const moving=motions.filter(m=>m.movingTrain);
+      synchronizeRoutes(before);
+      const ready=Math.max(exitEnd,0,...voteEnds.values(),...before.filter(m=>m.visible).map(endOf));
+      const oldHeights=new Map();
+      for(const mark of origin.values()){
+        const node=flowById.get(mark.node);
+        if(!node||mark.edgeDock||mark.motionParent||mark.element.hasAttribute('data-connector-marker')||
+           hiddenBillKeys.has(mark.element.dataset.billColor))continue;
+        const height=Math.max(0,node.top-mark.y-(mark.height??0)/2);
+        oldHeights.set(mark.node,Math.max(oldHeights.get(mark.node)??0,height));
+      }
+      const settleDuration=230,easing='ease-out';
+      const incoming=new Set(moving.filter(({mark})=>!mark.edgeDock).map(({mark})=>mark.node));
+      const parkedHeights=new Map();
+      for(const [key,mark] of currentMarks){
+        const old=originsByIdentity.get(mark.motionKey??key),node=flowById.get(mark.node);
+        if(!incoming.has(mark.node)||old?.node!==mark.node||!node||mark.edgeDock||mark.motionParent||
+           mark.element.hidden||mark.element.hasAttribute('data-connector-marker')||
+           hiddenBillKeys.has(mark.element.dataset.billColor))continue;
+        const height=Math.max(0,node.top-mark.y-mark.element.offsetHeight/2);
+        parkedHeights.set(mark.node,Math.max(parkedHeights.get(mark.node)??0,height));
+      }
+      const poleChanges=new Map();
+      for(const node of flowNodes){
+        const pole=document.getElementById('flow-'+node.id)?.querySelector('.board-badge-pole');
+        if(!pole||pole.parentElement.classList.contains('badge-pole-filtered')||
+           flow.classList.contains('board-badges-hidden'))continue;
+        const full=pole.offsetHeight,oldHeight=oldHeights.get(node.id)??0;
+        // The preflight pole reaches only the rearranged parked badges, never
+        // the empty slot for an incoming badge.
+        const parkedHeight=incoming.has(node.id)?Math.min(full,parkedHeights.get(node.id)??oldHeight):oldHeight;
+        const pre=Math.abs(parkedHeight-oldHeight)>1;
+        const post=Math.abs(full-parkedHeight)>1;
+        if(full&&(pre||post))poleChanges.set(node.id,{pole,full,oldHeight,parkedHeight,pre,post});
+      }
+      // An occupied receiving node makes room while the incoming train is
+      // still parked. Empty destinations have no rows to rearrange.
+      const prepare=new Set([...incoming].filter(node=>
+        reflows.some(({mark})=>mark.node===node)||poleChanges.get(node)?.pre));
+      const depart=ready+(motionEnabled&&prepare.size?settleDuration:0);
+      for(const motion of moving)wait(motion.options,Math.max(depart,motion.options.delay??0));
+      synchronizeRoutes(moving);
+      const trainEnds=new Map();
+      for(const motion of motions){
+        const {mark,visible,voteFirst,afterTrain}=motion;
+        if(visible&&mark.trainLead&&!voteFirst&&!afterTrain)
+          trainEnds.set(mark.trainLead,Math.max(trainEnds.get(mark.trainLead)??0,endOf(motion)));
+      }
+      for(const {mark,frames,options,kind,afterTrain} of motions){
+        if(afterTrain)wait(options,Math.max(options.delay??0,trainEnds.get(mark.trainLead)??0));
+        // A delayed arrival must not float at screen center before its turn.
+        if(kind==='arrival'&&options.delay){
+          frames.splice(0,1,{...frames[0],opacity:0},{...frames[0],offset:.001,opacity:1});
+          for(const frame of frames.slice(2))frame.opacity=1;
+        }
         trackDock(mark,kind==='in-place'?0:(options.delay??0)+options.duration);
-        canReplay=true;
         mark.element.dataset.motion=kind;
-        if(!reducedMotion.matches){
+        if(motionEnabled){
           const animation=mark.element.animate(frames,options);
           mark.element.classList.add('replay-in-flight');
           animation.onfinish=()=>mark.element.classList.remove('replay-in-flight');
         }else mark.element.classList.add('replay-static-change');
       }
-      if(!reducedMotion.matches){
-        // A 3H adoption has three visual phases: land its ballot, send its
-        // train, then lower the unrelated rule row. None is a new record.
-        const gateNode='house-floor-access';
-        const takeover=motions.find(({mark,visible,kind})=>visible&&kind==='route'&&mark.node==='house'&&
-          mark.element.classList.contains('replay-published-bill')&&mark.via?.includes('3H.1')&&voteEnds.has(mark.cause));
-        if(takeover){
-          const cause=takeover.mark.cause,billKey=takeover.mark.element.dataset.billColor;
-          const ballotEnd=voteEnds.get(cause);
-          const trainEnd=Math.max(...motions.filter(({mark,visible,kind})=>visible&&kind==='route'&&mark.cause===cause)
-            .map(({options})=>(options.delay??0)+options.duration));
-          const card=document.getElementById('flow-'+gateNode),pole=card.querySelector('.board-badge-pole');
-          let oldHeight=0;
-          const duration=230,easing='ease-out';
-          for(const [key,old] of origin){
-            if(old.node!==gateNode||hiddenBillKeys.has(old.element.dataset.billColor))continue;
-            if(old.element.dataset.ruleFor===billKey&&!currentMarks.has(key)){
-              const ghost=old.element.cloneNode(true);
-              delete ghost.dataset.event;delete ghost.dataset.boardMarkId;
-              ghost.dataset.retiringRule='';
-              ghost.classList.remove('replay-in-flight','board-day-highlight');
-              ghost.tabIndex=-1;ghost.setAttribute('aria-hidden','true');ghost.style.pointerEvents='none';
-              flow.append(ghost);
-              ghost.animate([{opacity:1},{opacity:0}],{delay:ballotEnd,duration:1,fill:'both',easing:'steps(1,end)'})
-                .onfinish=()=>ghost.remove();
-            }
-            const next=currentMarks.get(key);
-            if(!next||next.node!==gateNode||next.y<=old.y||!next.element.querySelector('[data-icon="debate-rules"]')||
-               next.element.dataset.billColor===billKey)continue;
-            const badge=next.element;
-            oldHeight=Math.max(oldHeight,flowById.get(gateNode).top-old.y-badge.offsetHeight/2);
-            badge.animate([{transform:'translate('+(old.x-next.x)+'px,'+(old.y-next.y)+'px)'},{transform:'none'}],
-              {delay:trainEnd,duration,fill:'backwards',easing});
-          }
-          if(pole&&oldHeight>pole.offsetHeight){
-            pole.animate([{height:oldHeight+'px'},{height:pole.offsetHeight+'px'}],
-              {delay:trainEnd,duration,fill:'backwards',easing});
-          }
+      if(motionEnabled){
+        // Receiving rows may move before departure; all other rearrangement
+        // still waits for the last arriving or attached badge.
+        const settleAt=Math.max(ready,...motions.filter(m=>m.visible).map(endOf));
+        for(const {mark,old} of reflows){
+          mark.element.animate([{transform:'translate('+(old.x-mark.x)+'px,'+(old.y-mark.y)+'px)'},{transform:'none'}],
+            {delay:prepare.has(mark.node)?ready:settleAt,duration:settleDuration,fill:'backwards',easing});
+        }
+        for(const {pole,full,oldHeight,parkedHeight,pre,post} of poleChanges.values()){
+          const before={height:oldHeight+'px'},parked={height:parkedHeight+'px'},docked={height:full+'px'};
+          if(pre&&post){
+            // One animation holds the parked height throughout flight, then
+            // extends only after the last incoming badge has landed.
+            const duration=settleAt-ready+settleDuration;
+            pole.animate([{...before,offset:0,easing},{...parked,offset:settleDuration/duration},
+              {...parked,offset:(settleAt-ready)/duration,easing},{...docked,offset:1}],
+              {delay:ready,duration,fill:'backwards'});
+          }else if(pre)pole.animate([before,docked],{delay:ready,duration:settleDuration,fill:'backwards',easing});
+          else pole.animate([before,docked],{delay:settleAt,duration:settleDuration,fill:'backwards',easing});
         }
         for(const [pole,docks] of dockMotions){
-          const settled=Math.max(0,...docks.filter(dock=>!dock.duration).map(dock=>dock.height));
-          const highest=Math.max(0,...docks.map(dock=>dock.height));
-          const lastArrival=Math.max(0,...docks.map(dock=>dock.duration));
-          const full=pole.offsetHeight,poleDuration=lastArrival&&highest>settled+1&&full?230:0;
-          if(poleDuration){
-            const base='scaleY('+Math.min(1,settled/full)+')';
-            // Hold the existing pole through the last docking; then extend from its base.
-            pole.animate([{transform:base},{transform:'scaleY(1)'}],
-              {delay:lastArrival,duration:poleDuration,fill:'backwards',easing:'ease-out'});
-          }
+          const node=pole.parentElement.id.slice('flow-'.length);
+          const poleDuration=poleChanges.get(node)?.post?settleDuration:0;
           for(const {referral,duration} of docks){
             if(referral&&duration){
               // The referral count belongs to the docked state, not the traveling badge.
               referral.animate([{opacity:0},{opacity:1}],
-                {delay:lastArrival+poleDuration,duration:1,fill:'backwards',easing:'steps(1,end)'});
+                {delay:settleAt+poleDuration,duration:1,fill:'backwards',easing:'steps(1,end)'});
             }
           }
         }
       }
-      again.disabled=!canReplay||reducedMotion.matches;
-      again.title=reducedMotion.matches?'Off while Reduce Motion is enabled':canReplay?'Replay this move without changing dates':'There was no movement at this stop';
     }
     function amendmentFace(badge,section,record){
       badge.classList.add('replay-amendment-section');
@@ -2212,10 +2347,13 @@
         if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,id,flowById.get(edge.to),record.id);
       }
     }
-    function show(index,pan,{snap=true,repaint=false,enforceActs=true}={}){
+    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false}={}){
+      if(!dayReplay)cancelDayReplay();
       if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
-      freeScrub=!snap;
-      if(snap){slider.value=sliderPosition(index);revealTimelineDate(index);}
+      if(!preview){
+        freeScrub=!snap;
+        if(snap){slider.value=sliderPosition(index);revealTimelineDate(index);}
+      }
       const stop=stops[index];
       const missing=enforceActs&&!stopInScope(stop)?[...stopActs(stop)].filter(act=>!selectedActs.has(act)):[];
       if(missing.length){
@@ -2224,18 +2362,19 @@
         syncTimelineScope();buildJumpDates(index);layoutTicks();
         if(snap)slider.value=sliderPosition(index);
       }
-      if(rendered&&index===selected&&!repaint&&!missing.length)return;
-      const previousSignature=forecastSignatures.get(selected);
-      const repeatForecast=rendered&&offsets[index]!==offsets[selected]&&previousSignature!==undefined&&
+      const sameStopRepaint=rendered&&index===boardIndex;
+      if(sameStopRepaint&&index===selected&&!preview&&!repaint&&!missing.length)return;
+      const previousSignature=forecastSignatures.get(boardIndex);
+      const repeatForecast=rendered&&offsets[index]!==offsets[boardIndex]&&previousSignature!==undefined&&
         forecastSignatures.get(index)===previousSignature;
-      const sameStopRepaint=rendered&&index===selected;
+      const exitBadges=rendered&&!sameStopRepaint&&!stop.prediction&&!stops[boardIndex].prediction;
       cancelDayFocus();
       for(const item of flow.querySelectorAll('[data-replay-step-focus]'))delete item.dataset.replayStepFocus;
       dayEntityStatus.textContent='';
       dayMarkerDates=new Map();
       currentMarks=new Map();
-      selected=index;
-      syncJumpDate(index);
+      boardIndex=index;
+      if(!preview){selected=index;syncJumpDate(index);}
       rendered=true;
       const records=stop.records.map(id=>byId.get(id)).filter(recordInScope);
       const prediction=stop.prediction;
@@ -2248,26 +2387,28 @@
         (multiple?', event '+(dayEvents.indexOf(index)+1)+' of '+dayEvents.length:'') +': '+(prediction||stop.today?stop.label:historyChoiceLabel(stop))+
         (stop.today&&recordInScope(byId.get('iran-funding-draft'))&&byId.get('iran-funding-draft').firstShownOnBoard===currentDate?
           ' · Added to the board today: Iran war funding draft amendment (published '+pretty(byId.get('iran-funding-draft').date)+').':'');
-      centerForecastChoice();
-      for(const [day,tick] of tickButtons){
-        if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
-        else tick.removeAttribute('aria-current');
+      if(!preview){
+        centerForecastChoice();
+        for(const [day,tick] of tickButtons){
+          if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
+          else tick.removeAttribute('aria-current');
+        }
+        for(const [day,dot] of forecastMarks){
+          if(prediction&&!prediction.scheduled&&day===offsets[index])dot.setAttribute('aria-current','date');
+          else dot.removeAttribute('aria-current');
+        }
+        for(const [day,tick] of scheduledMarks){
+          if(prediction?.scheduled&&day===offsets[index])tick.setAttribute('aria-current','date');
+          else tick.removeAttribute('aria-current');
+        }
+        slider.setAttribute('aria-valuetext',description);
+        const order=orderedStops();
+        prev.disabled=index===order[0];next.disabled=index===order.at(-1);
+        todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
+        updateTodaySelection(stop);
       }
-      for(const [day,dot] of forecastMarks){
-        if(prediction&&!prediction.scheduled&&day===offsets[index])dot.setAttribute('aria-current','date');
-        else dot.removeAttribute('aria-current');
-      }
-      for(const [day,tick] of scheduledMarks){
-        if(prediction?.scheduled&&day===offsets[index])tick.setAttribute('aria-current','date');
-        else tick.removeAttribute('aria-current');
-      }
-      slider.setAttribute('aria-valuetext',description);
-      const order=orderedStops();
-      prev.disabled=index===order[0];next.disabled=index===order.at(-1);
-      todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
-      updateTodaySelection(stop);
 
-      status.textContent=description+repeatedForecastNote(index);
+      status.textContent=preview?'Playing latest activity · '+description:description+repeatedForecastNote(index);
       const forecastNote=tagActs(document.getElementById('forecast-date-note'),prediction?predictionActs(prediction):[]);
       forecastNote.hidden=!prediction||!!prediction.scheduled;
       document.getElementById('forecast-date-disclaimer').textContent=sharedForecastBanner(index)+(!prediction?'':
@@ -2377,11 +2518,15 @@
       const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
       const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map();
       const completedRecords=new Set(through.flatMap(entry=>entry.records));
+      const recordSteps=new Map(),billEdgeSteps=new Map();
+      const retiresOn=(record,meta,key)=>meta?.retireBeforeEdge&&
+        (billEdgeSteps.get(key+':'+meta.retireBeforeEdge)??-1)>(recordSteps.get(record.id)??Infinity);
       let liveRule=null;
       const scopeStop=stop.today?through.at(-1):stop;
-      for(const earlier of through){
+      for(const [step,earlier] of through.entries()){
         // Confirmed evidence has its own styling, separate from forecast context.
         for(const id of earlier.records){
+          recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
           if(!recordInScope(event))continue;
           const law=enactedPublicLaw(event);
@@ -2431,6 +2576,11 @@
           for(const edge of event.processLink.edges??[])markTrailEdge(edge);
         }
         for(const [key,value] of Object.entries(earlier.chipStatus??{}))if(billInScope(key)){
+          const old=positions.get(key);
+          if(old&&old.node!==value.node){
+            const direct=paths.find(edge=>edge.tone==='forward'&&edge.from_===old.node&&edge.to===value.node);
+            for(const code of value.via?.length?value.via:direct?[direct.code]:[])billEdgeSteps.set(key+':'+code,step);
+          }
           positions.set(key,value);
           if(!dayMarkerDates.has('bill:'+key))dayMarkerDates.set('bill:'+key,eventDate(earlier));
         }
@@ -2454,11 +2604,13 @@
       for(const [key,position] of positions)cluster(position.edgeDock?'@'+position.edgeDock:chipNode(key),key).version=position;
       for(const [track,event] of standaloneMarkers){
         const key=event.boardMarker.billKey??event.lane,bill=positions.get(key);
+        if(retiresOn(event,event.boardMarker,key)){standaloneMarkers.delete(track);continue;}
         const carrying=completedRecords.has(event.boardMarker.carryAfter);
-        const node=carrying?bill?.node:event.processLink.nodes[0];
+        const follows=carrying||!!event.boardMarker.retireBeforeEdge;
+        const node=follows?bill?.node:event.processLink.nodes[0];
         if(event.boardMarker.inlineWithBill&&bill?.node===node&&!bill.edgeDock){
           const group=cluster(node,key);
-          (group.inlineDocuments??=[]).push({record:event,carrying});
+          (group.inlineDocuments??=[]).push({record:event,carrying,follows});
           standaloneMarkers.delete(track);
         }
       }
@@ -2471,8 +2623,11 @@
       }
       // Legacy Ukraine floor-access records stay on their own node after passage to the chamber.
       for(const action of [...(liveRule?[liveRule]:[]),...ukraineActions]){
-        const group=cluster(action.node??chipNode('ukraine'),'ukraine');
-        (group.ukraineActions??=[]).push(action);
+        const lifecycle=action.record.ukraineBadge.retireBeforeEdge;
+        if(retiresOn(action.record,action.record.ukraineBadge,'ukraine'))continue;
+        const bill=positions.get('ukraine');
+        const group=cluster(lifecycle?bill?.node??action.node:action.node??chipNode('ukraine'),'ukraine');
+        (group.ukraineActions??=[]).push(lifecycle&&bill?{...action,via:bill.via,entryFrom:bill.entryFrom,cause:bill.record}:action);
       }
       for(const record of trainStages){
         const stage=record.stageBadge,group=cluster(stage.dock,record.lane);
@@ -2635,6 +2790,10 @@
         const orderedGroups=nodeId==='senate-committee'?[...groups].reverse():groups;
         for(const [key,group] of orderedGroups){
           const layout=[];
+          function drawCell(item,...args){
+            trainLead=group.version?'bill:'+key:undefined;
+            try{item.draw(...args);}finally{trainLead=undefined;}
+          }
           const representedText=group.version&&(group.version.textRecord??group.version.record);
           if(group.version)layout.push({width:98,draw:(x,top)=>chip(key,node,group.version,x,top)});
           for(const {id,move,piece} of group.pieces){
@@ -2742,7 +2901,8 @@
           const ranks=new Map(ranked.map((item,index)=>[item,index+1]));
           const rest=layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item))
             .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??''));
-          const inline=(group.inlineDocuments??[]).map(({record,carrying})=>({width:134,draw:(x,y)=>{
+          const documents=(group.inlineDocuments??[]).map(({record,carrying,follows})=>({
+            tail:record.boardMarker.trainPosition==='tail',width:134,draw:(x,y)=>{
             const badge=documentBadge(record);
             const version=group.version;
             if(carrying){
@@ -2753,10 +2913,12 @@
             }
             flow.append(badge);
             const bill=chips.get(key);
+            if(record.boardMarker.retireBeforeEdge)badge.dataset.retireBeforeEdge=record.boardMarker.retireBeforeEdge;
             place('event:'+record.id,badge,node,x,y+(bill.offsetHeight-badge.offsetHeight)/2,
-              record.id,carrying?version.via:undefined,undefined,carrying?version.entryFrom:undefined,
-              carrying?version.record:record.id);
+              record.id,follows?version.via:undefined,undefined,follows?version.entryFrom:undefined,
+              follows?version.record:record.id);
           }}));
+          const inline=documents.filter(cell=>!cell.tail),tail=documents.filter(cell=>cell.tail);
           const ruleCells=(group.houseRules??[]).map(record=>({
             width:ukraineBadgeWidth(record),draw:(x,y)=>{
               const badge=ukraineActionBadge(record,'button',record.date===currentDate);
@@ -2779,37 +2941,40 @@
             }}];
           });
           const ordered=group.version?[layout[0],...inline,...ranked,...rest,...ruleCells,...conditionalCells]:rest;
-          const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
           if(key==='ukraine'){
-            // Keep floor setup in one chronological train, apart from the separate scheduled vote.
-            const rows=[ordered],keepSetupTogether=node.id==='senate-floor-access';
-            for(const {record,via,state,entryFrom} of group.ukraineActions??[]){
+            // A bill-led train stays on one row, regardless of length.
+            const rows=[ordered],keepSetupTogether=!!group.version||node.id==='senate-floor-access';
+            for(const {record,via,state,entryFrom,cause} of group.ukraineActions??[]){
               let row=rows.at(-1);
               const cell={width:ukraineBadgeWidth(record),draw:(x,y)=>{
                 const badge=ukraineActionBadge(record,'button',record.date===currentDate);
                 const rule=isDebateRule(record.ukraineBadge.kind);
                 flow.append(badge);
-                place('event:'+record.id,badge,node,x,y,state??record.id,via,rule?'document:hres518':undefined,entryFrom);
+                if(record.ukraineBadge.retireBeforeEdge)badge.dataset.retireBeforeEdge=record.ukraineBadge.retireBeforeEdge;
+                place('event:'+record.id,badge,node,x,y,state??record.id,via,rule?'document:hres518':undefined,entryFrom,cause??state??record.id);
               }};
               if(!keepSetupTogether&&row.length>=3){row=[];rows.push(row);}
               row.push(cell);
             }
+            rows.at(-1).push(...tail);
             // dockRow grows upwards; place the last visual row first.
             for(const row of rows.reverse()){
               const rowWidth=row.reduce((sum,item)=>sum+item.width,0)+gap*(row.length-1);
               const dock=dockRow(node,rowWidth,34);
               let x=dock.x;
-              for(const item of row){item.draw(x,dock.y);x+=item.width+gap;}
+              for(const item of row){drawCell(item,x,dock.y);x+=item.width+gap;}
             }
             continue;
           }
+          ordered.push(...tail);
           if(!ordered.length)continue;
+          const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
           const {x,y}=dockRow(node,width,nodeId==='senate-committee'?31:34);
           // Every train starts at its card's left edge, including standalone evidence.
           let left=x;
           for(const item of ordered){
             const rank=ranks.get(item);
-            item.draw(left,y,rank===1,ranked.length>1?rank:null);
+            drawCell(item,left,y,rank===1,ranked.length>1?rank:null);
             left+=item.width+gap;
           }
         }
@@ -2883,7 +3048,11 @@
       }
       orderBillLegend();
       updateBillFilters();
-      if(snap)revealTimelineDate(index);
+      const oldWidth=boardWidth();
+      trainWidth=Math.max(0,...dockedRows.map(row=>row.x+row.w+24));
+      flow.style.width=boardWidth()+'px';
+      if(boardWidth()!==oldWidth)zoom(scale,fitMode);
+      if(snap&&!preview)revealTimelineDate(index);
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
       const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)
         .filter(element=>element.classList.contains('replay-forecast-piece')):[];
@@ -2895,7 +3064,7 @@
         behavior:'instant'
       });
       for(const token of chips.values())token.classList.remove('replay-static-change');
-      lastOrigin=sameStopRepaint?currentMarks:previousMarks;
+      let lastOrigin=sameStopRepaint?currentMarks:previousMarks;
       if(repeatForecast){
         // A separate date deserves a fresh arrival for its forecast badges,
         // not a replay of historical records still sitting on the board.
@@ -2903,7 +3072,8 @@
         for(const [key,mark] of currentMarks)
           if(mark.element.classList.contains('replay-forecast-piece'))lastOrigin.delete(key);
       }
-      animateMarks(lastOrigin);
+      animateMarks(lastOrigin,{animate,exitBadges});
+      for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
     }
     function nearestStop(){
@@ -2913,11 +3083,18 @@
         if(Math.abs(at-Number(sliderPosition(i)))<Math.abs(at-Number(sliderPosition(nearest))))nearest=i;
       return nearest;
     }
+    let sliderSeekOrigin=null;
     slider.addEventListener('input',()=>{
+      // Remember where the seek started; previewing a drag has already changed selected.
+      sliderSeekOrigin??=selected;
       const index=nearestStop();
-      if(index!==selected)show(index,true,{snap:false});
+      if(index!==boardIndex||index!==selected)show(index,true,{snap:false});
     });
-    slider.addEventListener('change',()=>selectFromTimeline(nearestStop()));
+    slider.addEventListener('change',()=>{
+      const origin=sliderSeekOrigin??selected;
+      sliderSeekOrigin=null;
+      selectTimelineDay(nearestStop(),origin);
+    });
     slider.addEventListener('keydown',event=>{
       const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
       const order=orderedStops();
@@ -2926,16 +3103,93 @@
       else if(event.key==='End')index=order.at(-1);
       else if(event.key in direction)index=relativeStop(direction[event.key]);
       else return;
-      event.preventDefault();selectFromTimeline(index);
+      event.preventDefault();sliderSeekOrigin=null;selectFromTimeline(index);
     });
     function relativeStop(direction){
       const order=orderedStops();
       return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
     }
+    function cancelDayReplay(){
+      if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
+      dayReplayTimer=null;
+      previewingLatest=false;
+    }
+    function boardSettleDelay(){
+      // Wait for the full visible board sequence, including dock and pole phases.
+      const motion=flow.getAnimations({subtree:true}).reduce((longest,animation)=>{
+        const end=animation.effect?.getComputedTiming().endTime;
+        return Number.isFinite(end)?Math.max(longest,end-(animation.currentTime??0)):longest;
+      },0);
+      return Math.max(50,motion+24);
+    }
+    function playFrames(frames,{afterOpening=false,preview=false}={}){
+      cancelDayReplay();
+      previewingLatest=preview;
+      const frame=()=>{
+        dayReplayTimer=null;
+        show(frames.shift(),false,{enforceActs:false,dayReplay:true,preview});
+        if(!frames.length){
+          if(preview)dayReplayTimer=setTimeout(()=>{
+            show(selected,false,{repaint:true,enforceActs:false,animate:false});
+          },boardSettleDelay()+650);
+          return;
+        }
+        if(reducedMotion.matches)frames=[frames.at(-1)];
+        dayReplayTimer=setTimeout(frame,boardSettleDelay());
+      };
+      if(reducedMotion.matches){frames=[frames.at(-1)];frame();}
+      else if(afterOpening)dayReplayTimer=setTimeout(frame,boardSettleDelay());
+      else frame();
+    }
+    function playRecordedDay(events,{openingSpread=false,preview=false}={}){
+      const day=offsets[events[0]];
+      const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
+      if(before!==undefined&&!reducedMotion.matches)show(before,false,{animate:openingSpread,enforceActs:false,preview});
+      playFrames([...events],{afterOpening:openingSpread&&before!==undefined,preview});
+    }
+    function playableDay(){
+      const today=offsets[todayIndex];
+      const date=[...historyByDay.keys()].reverse().find(day=>day<=today&&inScopeHistory(day).length);
+      return date===undefined?[]:inScopeHistory(date);
+    }
+    function refreshPlayButton(){
+      const events=playableDay(), current=events.length&&offsets[events[0]]===offsets[todayIndex];
+      const date=events.length?pretty(eventDate(stops[events[0]])):'';
+      playLabel.textContent=current?"Play today's animation":date?'Play latest activity':'No activity to play';
+      playTodayButton.disabled=!events.length;
+      playTodayButton.title=current?"Play all of today's recorded events":date?
+        'No recorded events today. Play the latest recorded day, '+date+'.':'No recorded events match these Act filters.';
+    }
+    function playToday({openingSpread=false}={}){
+      cancelDayReplay();
+      fitBoardView();
+      const events=inScopeHistory(offsets[todayIndex]);
+      if(!events.length){show(todayIndex,false);return;}
+      playRecordedDay(events,{openingSpread});
+    }
+    function selectTimelineDay(index,origin=selected){
+      if(index===undefined)return;
+      if(index===todayIndex){playToday();return;}
+      const day=offsets[index],stop=stops[index];
+      if(day<=offsets[origin]||stop.prediction&&!stop.prediction.scheduled){
+        // A forecast is one chosen scenario, not a series of outcomes.
+        selectFromTimeline(index);
+        return;
+      }
+      fitBoardView();
+      if(stop.prediction?.scheduled)playFrames([...inScopeScheduled(day)]);
+      else playRecordedDay(inScopeHistory(day));
+    }
     function stepReplay(direction){
       const index=relativeStop(direction);
-      if(index===selected)return;
-      selectFromTimeline(index);
+      // A manual arrow click takes over from Today playback and moves exactly one stop.
+      cancelDayReplay();
+      if(index===undefined||index===selected&&index===boardIndex)return;
+      fitBoardView();
+      show(index,false);
+      focusReplayStep();
+    }
+    function focusReplayStep(){
       const stop=stops[selected],id=stop.records[0]??stop.prediction?.id;
       if(!id)return;
       const record=byId.get(id);
@@ -2961,7 +3215,13 @@
     }
     prev.addEventListener('click',()=>stepReplay(-1));
     next.addEventListener('click',()=>stepReplay(1));
-    todayButton.addEventListener('click',()=>selectFromTimeline(todayIndex));
+    todayButton.addEventListener('click',()=>playToday());
+    playTodayButton.addEventListener('click',()=>{
+      const events=playableDay();
+      if(!events.length)return;
+      fitBoardView();
+      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex]});
+    });
     function refreshToday(){
       refreshDayRecency();
       const date=realToday();
@@ -2990,24 +3250,24 @@
     }
     const requested=new URLSearchParams(location.search).get('replay');
     const requestedIndex=findRecord(requested);
-    // Plain loads show the latest recorded state; deep links and date-by-date replay stay exact.
-    const latestToday=stops.findLastIndex(stop=>!stop.today&&!stop.prediction&&
-      eventDate(stop)===todayStop.date&&stopInScope(stop));
-    const first=requestedIndex>=0&&(savedFilter===null||stopInScope(stops[requestedIndex]))?
-      requestedIndex:latestToday>=0?latestToday:todayLanding();
+    const exact=requestedIndex>=0&&(savedFilter===null||stopInScope(stops[requestedIndex]));
+    const first=exact?requestedIndex:todayLanding();
     replay.hidden=false;
     setBoardGeometry(narrowBoard.matches);
     narrowBoard.addEventListener('change',()=>{
       setBoardGeometry(narrowBoard.matches);
       zoom(fitMode?minimumScale():scale,fitMode);
       previousMarks=new Map();
-      show(selected,true,{repaint:true,enforceActs:false});
+      // Resizing the preview is not manual navigation and must not cancel
+      // any remaining Today frames.
+      show(boardIndex,true,{repaint:true,enforceActs:false,animate:false,dayReplay:dayReplayTimer!==null,preview:previewingLatest});
     });
     buildJumpDates(first>=0?first:todayIndex);
     updateScale();
     centerForecastChoice();
     zoom(minimumScale(),true);
-    show(first>=0?first:todayIndex,false,{enforceActs:first>=0});
+    if(exact)show(first,false);
+    else playToday({openingSpread:true});
     if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
@@ -3192,6 +3452,7 @@
   addAliases('hr1520','H.R. 1520');
   addAliases('organ-act','Charlotte Woodward Organ Transplant Discrimination Prevention Act');
   for(const key of ['hr8800','s4784','s4615','hr2913','hr11244'])addAliases(key,data.terms[key].name);
+  addAliases('hr11245','H.R. 11245','Foreign Intelligence Accountability Act');
   addAliases('hr8800','House version of the FY2027 defense bill','House-passed defense bill','House defense bill');
   addAliases('s4784','Senate defense bill','Senate version of the defense bill');
   addAliases('s4615','separate Senate intelligence bill','separate intelligence bill','Senate intelligence bill');
@@ -3330,7 +3591,7 @@
   function showLegislativeTerm(id){
     const d=data.terms[id];
     const billRecords={hr8800:['House-passed version','house-passed'],s4784:['Senate committee version','senate-bill'],s4615:['Senate intelligence committee version','intel-bill']};
-    inspector.replaceChildren(el('p','LEGISLATIVE REFERENCE','eyebrow'),el('h2',actNames[id]??d.name));
+    inspector.replaceChildren(el('p','LEGISLATIVE REFERENCE','eyebrow'),el('h2',actNames[id]??(id==='hr11245'?'H.R. 11245: Foreign Intelligence Accountability Act':d.name)));
     if(id==='hr2913'){
       inspector.append(fundingHeadsUp());
       paneBrief(inspector,rich(el('p'),d.definition));
@@ -3344,6 +3605,13 @@
     if(billRecords[id]){
       const [label,record]=billRecords[id];
       const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
+    }else if(id==='hr11245'){
+      const sponsor=el('p','Introduced December 8, 2026, by ');
+      sponsor.append(btn('U.S. Representative Eric A. “Rick” Crawford (R–AR-01)','person','bio-c001087','term'),
+        document.createTextNode('. Referred to House Judiciary and House Intelligence.'));
+      paneBrief(inspector,sponsor,rich(el('p'),'This is a separate surveillance bill, not the [[iaa|Intelligence Authorization Act (IAA)]] in Division F of [[hr11244]]. The proposed House rule would attach H.R. 11245 to the defense bill only if the House adopts the rule and passes both bills under it.'));
+      inspector.append(btn('Open the proposed attachment record','event','fia-conditional-attachment','plain'),
+        link('House Rules docket ↗','https://rules.house.gov/bill/119/hr-11245'));
     }else if(id==='hr11244'){
       inspector.append(btn('Open the House-published draft record','event','ndaa-11244-published','plain'));
     }else if(id==='hr2913'){
@@ -4004,6 +4272,7 @@
     }
     if(bill&&billTerms[bill.label])return [...numberedBillCrumbs(billTerms[bill.label]),{label:bill.version}];
     const eventBill=event&&eventBillScopes[event.id];
+    if(event?.id==='fia-conditional-attachment')return [termCrumb('hr11245'),{label:'Proposed attachment to H.R. 11244'}];
     if(eventBill)return [...numberedBillCrumbs(eventBill),{label:event.title}];
     const eventAct=event&&eventActScopes[event.id];
     if(eventAct)return [termCrumb(eventAct),{label:event.title}];

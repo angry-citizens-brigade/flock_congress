@@ -343,6 +343,11 @@
       "definition": "Congress can add new wording to an existing bill and vote on the result under the existing bill number.",
       "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
     },
+    "hr11245": {
+      "name": "H.R. 11245",
+      "definition": "The Foreign Intelligence Accountability Act would extend Title VII of the Foreign Intelligence Surveillance Act (FISA), including Section 702, through December 31, 2029. Section 702 lets U.S. agencies collect communications targeting non-U.S. persons abroad. Americans’ communications can also be collected if they communicate with a target. The bill would add oversight and restrictions on FBI searches and use of that information. It does not establish a general warrant requirement for FBI searches involving U.S. persons.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+    },
     "hr11244": {
       "name": "H.R. 11244",
       "definition": "The House-published FY2027 defense draft, introduced on December 8, 2026. The Senate Armed Services Committee posted its December text separately. H.R. 11244 has a different bill number and different text from H.R. 8800 and S. 4784. The published text is not itself a vote or a law.",
@@ -1847,6 +1852,7 @@
         "kind": "draft",
         "code": "H.R. 2913",
         "label": "Vote postponed",
+        "retireBeforeEdge": "3S.1",
         "verb": "postponed",
         "output": "the procedural vote on taking up H.R. 2913",
         "dock": "senate-floor-access"
@@ -4467,7 +4473,7 @@
         "label": "Rules meeting",
         "code": "H.R. 11244",
         "billKey": "ndaa-compromise",
-        "eventDayOnly": true,
+        "retireBeforeEdge": "4H.1",
         "inlineWithBill": true
       },
       "scheduled": false,
@@ -4519,6 +4525,8 @@
         "label": "Vote rescheduled",
         "code": "H.R. 2913",
         "billKey": "ukraine",
+        "inlineWithBill": true,
+        "trainPosition": "tail",
         "eventDayOnly": true
       }
     },
@@ -5051,7 +5059,7 @@
       "status": "Conditional · not attached",
       "authorship": "Official public record; authorship of individual provisions is not established.",
       "fact": "Section 3 of proposed H.Res. 1691 would direct the Clerk to add the separate Foreign Intelligence Accountability Act (H.R. 11245) to the defense bill after both bills pass under the rule.",
-      "why": "The House would vote on the two bills separately, but would send a combined text to the Senate if the conditions are met.",
+      "why": "H.R. 11245 would extend FISA Section 702 surveillance authority through December 31, 2029. The House would vote on it and the defense bill separately, then send combined text to the Senate only if both bills pass under the proposed rule.",
       "means": "This is a proposed route, not an attachment that has already happened. The full House has not adopted the rule or passed both bills.",
       "terms": [],
       "processLink": {
@@ -5065,6 +5073,10 @@
         [
           "Proposed rule, section 3",
           "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rule_hr11244_hr11245.pdf#page=2"
+        ],
+        [
+          "H.R. 11245 as introduced, including the extension in Section 19",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
         ]
       ],
       "track": "Conditional surveillance attachment",
