@@ -113,11 +113,24 @@ class BoardBrowserTests(unittest.TestCase):
                         const lead = carrier.querySelector('.act-carrier-lead');
                         if (lead?.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
                             lead.nextElementSibling?.tagName !== 'UL') throw new Error('missing Frankenstein bill lead-in');
-                        const rows=[...carrier.querySelectorAll('li')].map(row=>row.textContent);
-                        const odds=rows.slice(2).map(row=>row.match(/[(]([0-9]+)% chance of having some of its text wrapped in[)]/)?.[1]).filter(Boolean).map(Number);
-                        if(!rows[0].includes('(NDAA)') || !rows[1].includes('(IAA)') ||
-                            odds.some((value,i)=>i>0&&value>odds[i-1])) throw new Error('carrier list priority is incorrect');
+                        const rows=[...carrier.querySelectorAll('li')];
+                        const estimates=rows.filter(row=>row.hasAttribute('data-carrier-estimate'));
+                        const confirmed=rows.length-estimates.length;
+                        if(!rows[0].textContent.startsWith('Extending government funding') ||
+                            rows.slice(0,confirmed).some(row=>row.hasAttribute('data-carrier-estimate')) ||
+                            rows.slice(confirmed).some(row=>!row.hasAttribute('data-carrier-estimate')))
+                            throw new Error('Confirmed text must appear before forecasts, with funding first');
+                        const pinned=carrier.dataset.carrierForecast==='Organ'?0:1;
+                        const odds=estimates.slice(pinned+2).map(row=>Number(row.textContent.match(/[(]([0-9]+)% chance/)?.[1]));
+                        if(!estimates[pinned]?.textContent.includes('(NDAA)') || !estimates[pinned+1]?.textContent.includes('(IAA)') ||
+                            odds.some((value,i)=>!Number.isFinite(value)||(i>0&&value>odds[i-1])))
+                            throw new Error('Forecasts must keep the funding, NDAA, IAA, then descending odds order');
                     }
+                    const ukraineFunding=doc.querySelector('[data-carrier-forecast="Ukraine"] li').textContent;
+                    if(!ukraineFunding.includes('of its text stitched in). The first procedural vote') ||
+                        !ukraineFunding.includes('under H.R. 2913. If Congress') ||
+                        doc.querySelector('#act-filter').textContent.includes('of its text wrapped in'))
+                        throw new Error('Use stitched in throughout the dropdown and separate the funding sentences');
                     const fundingLinks=[...doc.querySelectorAll('.act-funding-highlight')];
                     if(fundingLinks.length!==2 || !fundingLinks.every(link=>link.textContent==='Extending government funding' &&
                         frame.contentWindow.getComputedStyle(link).backgroundColor===tone.backgroundColor))
@@ -125,12 +138,13 @@ class BoardBrowserTests(unittest.TestCase):
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in House-approved text):') ||
-                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (15% chance of having some of its text wrapped in)') ||
+                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (15% chance of having some of its text stitched in)') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]') ||
                         !!doc.querySelector('.board-key-events :is([data-icon="scheduled-vote"],[data-icon="committee-hold"])')) throw new Error('carrier menu or icon definitions missing');
                     const ndaaForecast=doc.querySelector('[data-carrier-forecast="NDAA"]').textContent;
-                    if (!ndaaForecast.includes('H.R. 11245') || !ndaaForecast.includes('65% chance') ||
+                    if (!doc.querySelector('[data-carrier-forecast="NDAA"] li')?.textContent.startsWith('Extending government funding') ||
+                        !ndaaForecast.includes('H.R. 11245') || !ndaaForecast.includes('65% chance') ||
                         !ndaaForecast.includes('only if the House adopts the rule and passes both bills') ||
                         !doc.querySelector('[data-standalone-iaa]').textContent.includes('No verified additions'))
                         throw new Error('Act picker must distinguish possible NDAA additions from standalone IAA');
@@ -542,6 +556,19 @@ class BoardBrowserTests(unittest.TestCase):
                   throw new Error('Play and Jump to Today must use the same text size and weight');
                 frame.contentWindow.setFixtureDay('2026-12-10');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                todayButton.click();
+                const hasEyes=id=>!!doc.querySelector('[data-board-mark-id="'+id+'"] > .bill-watch-flag');
+                const activeEyes=['bill:ndaa-compromise','event:ndaa-11244-rule-recommended',
+                  'event:fia-conditional-attachment','event:organ-senate-stopgap-cloture-filed','event:iran-funding-draft'];
+                if(!activeEyes.every(hasEyes)||['piece:sec219','piece:sec618','piece:sec622',
+                  'event:house-funding-substitute-1520','event:iran-house-cutoff-draft'].some(hasEyes))
+                  throw new Error('The current board should prioritize pending decisions, not older watch flags');
+                const archived=[...picker.options].find(o=>o.textContent.includes('Senate files to end debate'));
+                picker.value=archived.value;
+                picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                if(!['piece:sec219','piece:sec618','event:house-funding-substitute-1520'].every(hasEyes)||
+                    hasEyes('event:organ-senate-stopgap-cloture-filed'))
+                  throw new Error('Historical replay must preserve the old watch flags');
                 todayButton.click();
                 if(picker.selectedOptions[0].dataset.kind!=='today'||play.querySelector('[data-play-label]').textContent!=='Play latest activity')
                   throw new Error('On quiet days the Play button must have no date in its label');
