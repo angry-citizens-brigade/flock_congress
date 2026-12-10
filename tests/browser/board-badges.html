@@ -691,12 +691,19 @@ function run(frame) {
   const auditOtherActs=all('#act-filter input:checked').filter(input=>input.value!=='Ukraine');
   auditOtherActs.forEach(input=>input.click());
   q('#board-plus').click();
+  assert(fitBoard.getAttribute('aria-pressed')==='false', 'zoom in leaves fit mode before stepping');
   boardFrame.scrollLeft+=72;
   boardFrame.scrollTop+=33;
   stepExact('ArrowRight');
-  assert(picker.selectedOptions[0].dataset.kind==='scheduled' && zoomText.textContent===fitted &&
+  assert(picker.selectedOptions[0].dataset.kind==='scheduled' &&
     picker.selectedOptions[0].textContent.startsWith('Today · '),
-    'in Ukraine-only, Next goes directly from the filing to today’s scheduled event and fits the board');
+    'in Ukraine-only, Next goes directly from the filing to today’s scheduled event');
+  // A filtered board can be a different width from the initial all-Act board.
+  assert(fitBoard.getAttribute('aria-pressed')==='true' && q('#board-minus').disabled,
+    'Next fits the current filtered board');
+  const steppedScale=zoomText.textContent;
+  fitBoard.click();
+  assert(zoomText.textContent===steppedScale, 'manual Fit does not change the fitted zoom after Next');
   auditOtherActs.forEach(input=>input.click());
   fitBoard.click();setStop(filing);
   assert(q(board+' [data-board-mark-id="event:senate-procedure"]').dataset.boardNode==='senate-floor-access' && !wire('3S.1').classList.contains('replay-trail'),
