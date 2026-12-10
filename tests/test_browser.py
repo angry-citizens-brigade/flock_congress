@@ -185,6 +185,13 @@ class BoardBrowserTests(unittest.TestCase):
                         scheduleMark.dataset.boardNode !== 'senate-floor-access' || doc.querySelector('#evidence-dialog').open ||
                         !picker.selectedOptions[0].textContent.includes('reschedules'))
                         throw new Error('calendar did not center its historical badge at the Senate gate');
+                    const queue=['bill:ukraine','event:ukraine-senate-first-reading','event:ukraine-senate-calendar',
+                        'event:senate-procedure','event:senate-2913-cloture','event:senate-2913-rescheduled']
+                        .map(id=>doc.querySelector('.approval-flow [data-board-mark-id="'+id+'"]'));
+                    const mid=el=>el.offsetTop+el.offsetHeight/2;
+                    if(queue.some((el,i)=>!el || Math.abs(mid(el)-mid(queue[0]))>2 ||
+                        i>0&&el.offsetLeft<queue[i-1].offsetLeft+queue[i-1].offsetWidth))
+                        throw new Error('H.R. 2913 floor setup and its rescheduled badge must stay in one ordered row');
                     const icon=scheduleMark.querySelector('[data-icon="scheduled-vote"]');
                     const iconBox=icon.getBoundingClientRect(), scheduleBox=scheduleMark.getBoundingClientRect();
                     if (!scheduleMark.classList.contains('badge-metaphor-in-corner') ||
@@ -198,11 +205,9 @@ class BoardBrowserTests(unittest.TestCase):
                     go('falls short, 45–50');
                     const voteCard=doc.querySelector('[data-board-mark-id="event:senate-2913-cloture-failed"]');
                     if (voteCard?.dataset.boardNode !== 'senate-floor-access') throw new Error('failed vote moved past its gate');
-                    doc.querySelector('#replay-prev').click();
-                    const previousCue=doc.querySelector('[data-replay-step-focus]');
-                    if (!picker.selectedOptions[0].textContent.includes('Rules Committee recommends H.Res. 1691') ||
-                        previousCue?.dataset.boardMarkId !== 'event:ndaa-11244-rule-recommended')
-                        throw new Error('Previous from Ukraine vote must visibly mark the preceding NDAA rule');
+                    go('Rules Committee recommends H.Res. 1691');
+                    if (!doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]'))
+                        throw new Error('The exact rules recommendation stays reachable from Jump to');
                     const house = go('House Rules Committee meeting');
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access') throw new Error('missing historic committee meeting');
@@ -214,6 +219,24 @@ class BoardBrowserTests(unittest.TestCase):
                     const rule = doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]');
                     if (!conditional?.querySelector('.replay-conditional-arrow') || rule?.dataset.boardNode !== 'house-floor-access')
                         throw new Error('missing recommended rule or conditional attachment at 3H');
+                    conditional.click();
+                    const pane=doc.querySelector('#inspector');
+                    const billLink=pane.querySelector('h2 [data-event="lex-hr11245"]');
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 9, 2026')
+                        throw new Error('Show the full header date without inventing an unknown time');
+                    pane.querySelector('h2 [data-event="lex-hr11244"]').click();
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 8, 2026 · 6:49 p.m. ET')
+                        throw new Error('Show the verified Eastern timestamp with the full date');
+                    doc.querySelector('#evidence-dialog [data-back]').click();
+                    if(!billLink||!pane.querySelector('h2 [data-event="lex-hr11244"]'))
+                        throw new Error('Both numbered bills must link to distinct evidence profiles');
+                    pane.querySelector('h2 [data-event="lex-hr11245"]').click();
+                    if(!pane.querySelector('h2')?.textContent.includes('Foreign Intelligence Accountability Act')||
+                        !pane.textContent.includes('December 31, 2029')||
+                        !pane.querySelector('[data-person="bio-c001087"]')||
+                        !pane.querySelector('a[href*="BILLS-119hr11245ih"]'))
+                        throw new Error('The standalone surveillance bill needs its text, sponsor and scope');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     go('Senate files to end debate');
                     const organAtSenate=doc.querySelector('[data-board-mark-id="bill:organ"]');
                     const carriedFunding=doc.querySelector('[data-board-mark-id="event:house-funding-substitute-1520"]');
@@ -400,13 +423,39 @@ class BoardBrowserTests(unittest.TestCase):
             current = dist / "current-explorer.html"
             current.write_text(current.read_text().replace('<main id="timeline">',
                 fixture_clock.replace("2026-12-07", "2026-12-09") + '<main id="timeline">'))
-            (dist / "latest-board.html").write_text('''<!doctype html><body data-latest="pending">
+            (dist / "latest-board.html").write_text('''<!doctype html><meta charset=utf-8><body data-latest="pending">
             <iframe width="1300" height="850"></iframe>
             <script>
               const frame = document.querySelector('iframe');
-              frame.onload = () => {
+              frame.onload = async () => {
                 const doc = frame.contentDocument;
-                const selected = doc.querySelector('#forecast-select').selectedOptions[0].textContent;
+                const picker=doc.querySelector('#forecast-select');
+                const current=()=>picker.selectedOptions[0].textContent;
+                const seen=[current()];
+                const observer=new frame.contentWindow.MutationObserver(()=>seen.push(current()));
+                observer.observe(doc.querySelector('#replay-announcement'),{childList:true,subtree:true});
+                const until=async condition=>{
+                  for(let n=0;n<200;n++){
+                    if(condition())return;
+                    await new Promise(resolve=>setTimeout(resolve,60));
+                  }
+                  throw new Error('Replay did not reach the expected event: '+current());
+                };
+                try {
+                if(![...doc.querySelectorAll('.approval-flow [data-motion="arrival"]')].some(
+                   badge=>badge.getAnimations().length>0))
+                  throw new Error('Fresh load must spread existing badges into place before Today playback');
+                // Switch the preview into its narrow layout during playback.
+                frame.width=700;
+                await until(()=>current().includes('Senate files to end debate'));
+                const selected=current();
+                for(const id of ['forecast-select','replay-mobile-date']){
+                  const today=[...doc.getElementById(id).options].filter(option=>
+                    option.dataset.kind==='recorded'&&option.textContent.startsWith('Today · '));
+                  if(today.length<3||today[0].textContent!==selected||!today[1].textContent.includes('falls short, 45–50'))
+                    throw new Error('Both Jump to menus must put the last recorded event first within Today');
+                }
+                frame.width=1300;
                 const organ = doc.querySelector('[data-board-mark-id="bill:organ"]');
                 const rule = doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]');
                 const ballot = doc.querySelector('[data-board-mark-id="event:senate-2913-cloture-failed"]');
@@ -415,14 +464,150 @@ class BoardBrowserTests(unittest.TestCase):
                   document.body.dataset.latest=selected;
                   return;
                 }
-                const picker=doc.querySelector('#forecast-select');
+                if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
+                  throw new Error('Cold load skipped a recorded action on the way to the latest event');
+                const todaySequence=seen.filter(label=>label.startsWith('Today · '));
+                seen.length=0;
+                doc.querySelector('#replay-prev').click();
+                const previous=current();
+                if(!previous.includes('falls short, 45–50'))throw new Error('Previous must land on the immediately preceding event on Dec. 9');
+                const exiting=doc.querySelector('[data-badge-exit="event:organ-senate-stopgap-cloture-filed"]');
+                const exit=exiting?.getAnimations()[0];
+                const phases=exit?.effect.getKeyframes().map(({transform,opacity})=>[transform,opacity]);
+                if(JSON.stringify(phases)!==JSON.stringify([['scale(1)','1'],['scale(2)','1'],['scale(0.06)','1']]) ||
+                   !exiting.inert || exiting.hasAttribute('data-board-mark-id'))
+                  throw new Error('On Previous, the motion badge must double at full opacity, then shrink in place');
+                const puff=doc.querySelector('[data-badge-burst-effect="event:organ-senate-stopgap-cloture-filed"]');
+                const burst=puff?.getAnimations()[0];
+                if(!burst||burst.effect.getTiming().delay!==exit.effect.getComputedTiming().endTime||
+                   !puff.src.includes('comic-burst.png')||puff.alt!=='')
+                  throw new Error('The wordless burst must begin at the end of the shrink');
+                const rewindTrain=doc.querySelector('[data-board-mark-id="bill:organ"]')?.getAnimations()[0];
+                if(!rewindTrain || rewindTrain.effect.getTiming().delay<burst.effect.getComputedTiming().endTime)
+                  throw new Error('The rewinding train must stay put until the badge burst is finished');
+                exit.finish();
+
+                await new Promise(resolve=>setTimeout(resolve,2500));
+                if(current()!==previous||seen.some(label=>label!==previous))throw new Error('Previous queued extra actions');
+                seen.length=0;
+                doc.querySelector('#replay-next').click();
+                if(current()!==selected)throw new Error('Next must return to the single following event');
+                await new Promise(resolve=>setTimeout(resolve,2500));
+                if(current()!==selected||seen.some(label=>label!==selected))throw new Error('Next queued extra actions');
+                seen.length=0;
+                doc.querySelector('#replay-today').click();
+                await until(()=>current().includes('Senate files to end debate'));
+                if(todaySequence[0]!==seen.find(label=>label.startsWith('Today · '))||
+                   !seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
+                  throw new Error('Jump to Today did not start and replay the same day as cold load');
+                const dec8=[...picker.options].find(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 8'));
+                picker.value=dec8.value;
+                picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                seen.length=0;
+                const tick=[...doc.querySelectorAll('#replay-ticks button.replay-tick')].find(t=>
+                  t.querySelector('.replay-tick-label')?.textContent==='Dec 9'&&!t.hidden);
+                if(!tick)throw new Error('Missing Dec. 9 timeline date button');
+                tick.click();
+                await until(()=>current()===selected);
+                if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691'))||
+                   !seen.some(label=>label.includes('falls short, 45–50')))
+                  throw new Error('A forward date click must play through all recorded events on that day');
+                picker.value=dec8.value;
+                picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                seen.length=0;
+                const play=doc.querySelector('#replay-play-today');
+                if(!play?.textContent.includes("Play today's animation")||!play.querySelector('span')?.textContent.includes('▶'))
+                  throw new Error('Use a play icon and the Today label rather than Replay animation');
+                play.click();
+                await until(()=>current()===selected);
+                if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
+                  throw new Error('The play button must start today from an earlier selected date');
+                const todayButton=doc.querySelector('#replay-today');
+                const style=el=>frame.contentWindow.getComputedStyle(el);
+                if(style(play).fontSize!==style(todayButton).fontSize||style(play).fontWeight!==style(todayButton).fontWeight)
+                  throw new Error('Play and Jump to Today must use the same text size and weight');
+                frame.contentWindow.setFixtureDay('2026-12-10');
+                doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                todayButton.click();
+                if(picker.selectedOptions[0].dataset.kind!=='today'||play.querySelector('[data-play-label]').textContent!=='Play latest activity')
+                  throw new Error('On quiet days the Play button must have no date in its label');
+                const announcement=doc.querySelector('#replay-announcement');
+                const slider=doc.querySelector('#replay-scrubber');
+                const mobile=doc.querySelector('#replay-mobile-date');
+                const selection=()=>JSON.stringify([picker.value,mobile.value,slider.value,slider.getAttribute('aria-valuetext'),
+                  todayButton.getAttribute('aria-pressed'),[...doc.querySelectorAll('#replay-ticks [aria-current]')].map(t=>t.textContent)]);
+                const verifyLatestPreview=async()=>{
+                  const pinned=selection(), frames=[];
+                  const observe=new frame.contentWindow.MutationObserver(()=>{
+                    frames.push({message:announcement.textContent,selection:selection()});
+                  });
+                  observe.observe(announcement,{childList:true,subtree:true});
+                  play.click();
+                  const final=()=>announcement.textContent.startsWith('Playing latest activity')&&
+                    announcement.textContent.includes('Senate files to end debate');
+                  await until(final);
+                  if(!doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]'))
+                    throw new Error('Latest playback did not visibly render the final event');
+                  await until(()=>!announcement.textContent.startsWith('Playing latest activity'));
+                  observe.disconnect();
+                  if(selection()!==pinned||frames.some(f=>f.selection!==pinned)||
+                     !frames.some(f=>f.message.includes('Rules Committee recommends H.Res. 1691'))||
+                     !frames.some(f=>f.message.includes('falls short, 45–50')))
+                    throw new Error('Latest playback must run all the way through without moving the selected day');
+                };
+                await verifyLatestPreview();
+                picker.value=dec8.value;
+                picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                await verifyLatestPreview();
+                if(doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]'))
+                  throw new Error('Latest playback did not restore the board for the selected historical day');
+                frame.contentWindow.setFixtureDay('2026-12-09');
+                doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                const rail=doc.querySelector('#replay-scrubber');
+                const nov20=[...doc.querySelectorAll('#replay-ticks button.replay-tick')].find(t=>
+                  t.querySelector('.replay-tick-label')?.textContent==='Nov 20'&&!t.hidden);
+                if(!nov20)throw new Error('Missing Nov. 20 marker fixture');
+                const anchor=nov20.getBoundingClientRect().left+nov20.clientLeft+parseFloat(nov20.style.getPropertyValue('--tick-x'));
+                const y=rail.getBoundingClientRect().top+rail.getBoundingClientRect().height/2;
+                const win=frame.contentWindow;
+                const point={bubbles:true,cancelable:true,clientX:anchor,clientY:y,button:0,
+                  pointerType:'mouse',pointerId:26};
+                rail.dispatchEvent(new win.PointerEvent('pointerdown',{...point,buttons:1}));
+                win.dispatchEvent(new win.PointerEvent('pointerup',{...point,buttons:0}));
+                rail.dispatchEvent(new win.MouseEvent('click',{...point,detail:1}));
+                const markerSelection=current();
+                if(!markerSelection.includes('Nov 20')||!markerSelection.includes('House receives the Senate amendment'))
+                  throw new Error('The Nov. 20 rail marker must select the Nov. 20 event');
+                nov20.querySelector('.replay-event-count').click();
+                if(current()!==markerSelection)throw new Error('The count bubble and rail mark must select the same date');
+                observer.disconnect();
                 const go=label=>{
-                  picker.value=[...picker.options].find(o=>o.textContent.includes(label)).value;
+                  const choice=[...picker.options].find(o=>o.textContent.includes(label));
+                  if(!choice)throw new Error('Missing Jump to choice for '+label);
+                  picker.value=choice.value;
                   picker.dispatchEvent(new frame.contentWindow.Event('change'));
                 };
-                try {
+                  go('House publishes FY2027 NDAA draft as H.R. 11244');
+                  go('House Rules Committee meeting on H.R. 11244');
+                  const movingNdaa=doc.querySelector('[data-board-mark-id="bill:ndaa-compromise"]');
+                  const newMeeting=doc.querySelector('[data-board-mark-id="event:ndaa-11244-rules"]');
+                  const ndaaTiming=movingNdaa?.getAnimations()[0]?.effect.getTiming();
+                  const meetingAnimation=newMeeting?.getAnimations()[0];
+                  if(!ndaaTiming || !meetingAnimation || movingNdaa.dataset.motion!=='route' ||
+                     meetingAnimation.effect.getTiming().delay<ndaaTiming.delay+ndaaTiming.duration ||
+                     meetingAnimation.effect.getKeyframes()[0].opacity!=='0')
+                    throw new Error('New Rules meeting badge must stay hidden until the defense bill lands');
                   go('Senate reschedules H.R. 2913');
-                  doc.querySelector('#replay-next').click();
+                  for(const id of ['ndaa-11244-rules','senate-2913-cloture']){
+                    if(!doc.querySelector('[data-board-mark-id="event:'+id+'"]')||doc.querySelector('[data-badge-exit="event:'+id+'"]'))
+                      throw new Error('Unrelated actions must not retire '+id);
+                  }
+                  go('Rules Committee recommends H.Res. 1691');
+                  if(!doc.querySelector('[data-board-mark-id="event:ndaa-11244-rules"]')||
+                     !doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]'))
+                    throw new Error('Keep the Rules meeting beside the subsequent recommendation');
+                  go('Senate reschedules H.R. 2913');
+                  go('House approved its funding rewrite of H.R. 1520');
                   const approval=doc.querySelector('[data-board-mark-id="event:organ-house-stopgap-approved"]');
                   const label=doc.querySelector('[data-edge-code="4H.1"]');
                   const houseBill=doc.querySelector('[data-board-mark-id="bill:organ"]');
@@ -438,7 +623,7 @@ class BoardBrowserTests(unittest.TestCase):
                       houseBill.dataset.motion!=='route' || funding.dataset.motion!=='route')
                     throw new Error('The ballot must land first, then bill and funding badges must move together');
                   go('S. 4615 first published as an original Senate bill');
-                  doc.querySelector('#replay-next').click();
+                  go('Senate Intelligence Committee votes 14–3');
                   const intelligence=doc.querySelector('[data-board-mark-id="bill:intel"]');
                   const sect=doc.querySelector('[data-board-mark-id="piece:sec622"]');
                   const committee=doc.querySelector('[data-board-mark-id="event:intel-bill-committee-vote"]');
@@ -449,6 +634,25 @@ class BoardBrowserTests(unittest.TestCase):
                       intelligenceTiming.delay<committeeTiming.duration || sectionTiming.delay!==intelligenceTiming.delay ||
                       sectionTiming.duration!==intelligenceTiming.duration)
                     throw new Error('S. 4615 and §622 must glide together after the committee vote lands');
+                  const parkedOrgan=doc.querySelector('[data-board-mark-id="bill:organ"]');
+                  const committeePole=doc.querySelector('#flow-senate-committee .board-badge-pole');
+                  const room=timing(parkedOrgan), poleRoom=timing(committeePole);
+                  if(!room || !poleRoom || room.delay<committeeTiming.duration ||
+                     poleRoom.delay!==room.delay || intelligenceTiming.delay<room.delay+room.duration ||
+                     intelligenceTiming.delay<poleRoom.delay+poleRoom.duration)
+                    throw new Error('The occupied Senate committee row and pole must make room before S. 4615 departs');
+                  go('S. 4784 first published as an original Senate bill');
+                  go('Senate committee reports defense bill');
+                  const incomingBill=doc.querySelector('[data-board-mark-id="bill:senate"]');
+                  const incomingSection=doc.querySelector('[data-board-mark-id="piece:sec1217"]');
+                  const arriving=[timing(incomingBill),timing(incomingSection)];
+                  const floorPole=doc.querySelector('#flow-senate-floor-access .board-badge-pole');
+                  const extending=timing(floorPole);
+                  if(arriving.some(value=>!value)||!extending||
+                     extending.delay<Math.max(...arriving.map(x=>x.delay+x.duration)))
+                    throw new Error('The 3S pole must not extend toward S. 4784 or §1217 until they finish docking');
+
+
                   const falseReferral=[...doc.querySelectorAll('.flow-link.replay-trail')]
                     .some(e=>e.textContent.includes('Senate committee referral'));
                   if (falseReferral) throw new Error('Visual movement must not invent a committee referral');
@@ -472,7 +676,7 @@ class BoardBrowserTests(unittest.TestCase):
                     self.assertIn('data-result="pass"', current_body.group() if current_body else result.stdout)
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                        "--virtual-time-budget=8000",
+                        "--virtual-time-budget=90000",
                         "--user-data-dir=" + str(root / "chrome-latest"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/latest-board.html",
                     ], capture_output=True, text=True, timeout=45, check=True)

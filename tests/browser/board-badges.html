@@ -343,13 +343,15 @@ function run(frame) {
   q('#bill-hierarchy button[data-event="glossary"]').click();
   assert(q('#inspector h2').textContent==='Legislative glossary','the education pane links to the same glossary');
   q('#evidence-dialog [data-close-evidence]').click();
+  // The scrubber’s keyboard controls also step through individual actions.
+  const stepExact=key=>q('#replay-scrubber').dispatchEvent(new win.KeyboardEvent('keydown',{key,cancelable:true}));
   const mark=id=>q(board+' [data-board-mark-id="'+id+'"]');
   const wire=id=>q(board+' path[data-code="'+id+'"]');
   setStop(findStop(s=>s.includes('H.R. 8800 introduced in the House')));
   assert(mark('bill:house').dataset.boardNode==='draft'&&!mark('piece:sec219'),
     'the House defense bill starts at 1 without backdating §219');
   {
-    q('#replay-next').click();
+    stepExact('ArrowRight');
     assert(mark('bill:house').dataset.boardNode==='house-committee'&&mark('bill:house').dataset.motion==='route',
       'the House defense bill follows its same-day verified referral');
   }
@@ -371,7 +373,7 @@ function run(frame) {
     setStop(findStop(s=>s.includes(code+' first published')));
     assert(mark('bill:'+key).dataset.boardNode==='draft' && mark('piece:'+section).dataset.boardNode==='draft',
       'the original Senate bill and its published provision first appear at 1');
-    q('#replay-next').click();
+    stepExact('ArrowRight');
     if(key==='intel'){
       const vote=mark('event:intel-bill-committee-vote'), upper=q('[data-edge-code="2S.1"]'), lower=q('[data-edge-code="2S.2"]');
       const axis=Number(vote?.dataset.gateAxisY);
@@ -384,7 +386,7 @@ function run(frame) {
           text:vote?.textContent,top:vote?.offsetTop,height:vote?.offsetHeight,axis,upper:upper.offsetTop,upperHeight:upper.offsetHeight,lower:lower.offsetTop,
           node:mark('bill:intel')?.dataset.boardNode,motion:mark('bill:intel')?.dataset.motion,
           referral:wire('1.4').classList.contains('replay-trail'),report:wire('2S.1').classList.contains('replay-trail')}));
-      q('#replay-next').click();
+      stepExact('ArrowRight');
       assert(mark('event:intel-bill-committee-vote')?.dataset.edgeDock==='2S.1','the intelligence committee ballot stays at the gate');
     }
     assert(picker.selectedOptions[0].textContent.includes(dateLabel) &&
@@ -441,7 +443,7 @@ function run(frame) {
     replacementRule().offsetLeft>=rejectedRule().offsetLeft+rejectedRule().offsetWidth &&
     !rejectedRule().classList.contains('board-on-selected-date'),
     'the replacement proposal follows the old rejected rule without counting it as new');
-  q('#replay-next').click();
+  stepExact('ArrowRight');
   assert(!firstRule()&&!rejectedRule()&&!replacementRule(),'rule history never follows the bill to the chamber');
   assert(mark('bill:house').dataset.boardNode==='house'&&mark('piece:sec219').dataset.boardNode==='house' &&
     mark('bill:house').dataset.motion==='route'&&mark('piece:sec219').dataset.motion==='route' &&
@@ -449,7 +451,6 @@ function run(frame) {
   auditUkraine.click();
   const firstUkraine=findStop(s=>s.includes('Ukraine Support Act referred to nine House committees'));
   const introduced=findStop(s=>s.includes('H.R. 2913 introduced in the House'));
-  const next=q('#replay-next'),prev=q('#replay-prev');
   q('#replay-today').click();
   const aprTick=all('#replay-ticks button').find(tick=>tick.querySelector('.replay-tick-label')?.textContent.startsWith('Apr 14'));
   q('#board-plus').click();
@@ -471,15 +472,15 @@ function run(frame) {
   assert(zoomText.textContent===fitted,'Jump to fits the board before selecting an action');
   aprTick.click();
   zoomIn.click();
-  next.click();
-  assert(zoomText.textContent===fitted,'Next fits the board before stepping');
+  stepExact('ArrowRight');
+  assert(zoomText.textContent===fitted,'Scrubber keys fit the board before stepping');
   assert(picker.value===firstUkraine && mobile.value===firstUkraine &&
-    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'Next walks the bill along the referral edge');
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'The exact next action walks the bill along the referral edge');
   zoomIn.click();
-  prev.click();
+  stepExact('ArrowLeft');
   assert(zoomText.textContent===fitted && picker.value===introduced && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route',
-    'Previous reverses that same route');
-  next.click();
+    'The exact previous action reverses that same route');
+  stepExact('ArrowRight');
   assert(picker.selectedOptions[0].textContent.includes('2025') && picker.value===mobile.value,
     'both date menus select the same 2025 start');
   const referralBill=q(board+' [data-board-mark-id="bill:ukraine"]');
@@ -501,7 +502,7 @@ function run(frame) {
   setStop(ruleProposed);
   assert(q(board+' [data-board-mark-id="event:ukraine-rule-proposed"]').dataset.boardNode==='draft',
     'the resolution has its own introduced state');
-  next.click();
+  stepExact('ArrowRight');
   assert(q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]').dataset.motion==='route' &&
     !q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion,
     'only the resolution moves when the Rules Committee receives it');
@@ -527,7 +528,7 @@ function run(frame) {
     q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]').dataset.motion==='route' &&
     q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='house-committee',
     'discharge moves the resolution along the bypass, not the bill');
-  next.click();
+  stepExact('ArrowRight');
   const ruleDocument=q(board+' [data-board-mark-id="event:ukraine-rule-introduced"]');
   assert(picker.value===rule && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route' &&
     ruleDocument.firstElementChild.dataset.icon==='debate-rules' && !ruleDocument.dataset.motion,
@@ -609,12 +610,12 @@ function run(frame) {
   q('#evidence-dialog [data-close-evidence]').click();
   const passage=findStop(s=>s.includes('House passed the Ukraine Support Act'));
   setStop(rule);
-  next.click();
+  stepExact('ArrowRight');
   assert(picker.value===passage && mobile.value===passage, 'Next advances from rule adoption to bill passage on the same date');
-  prev.click();
+  stepExact('ArrowLeft');
   assert(picker.value===rule && mobile.value===rule &&
     q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'Previous reverses the same-day passage move');
-  next.click();
+  stepExact('ArrowRight');
   const ukraineBill=q(board+' [data-board-mark-id="bill:ukraine"]');
   assert(ukraineBill.dataset.boardNode==='house-pass-version', 'House passage uses 5H');
   gate(q(board+' [data-board-mark-id="event:ukraine-house-passed"]'),'4H.1');
@@ -630,7 +631,7 @@ function run(frame) {
   q('#evidence-dialog [data-close-evidence]').click();
   const received=findStop(s=>s.includes('Senate received the House-passed Ukraine bill'));
   setStop(passage);
-  next.click();
+  stepExact('ArrowRight');
   const receivedBill=q(board+' [data-board-mark-id="bill:ukraine"]');
   assert(picker.value===received && receivedBill.dataset.boardNode==='senate-floor-access' && !receivedBill.dataset.handoffEdge &&
     receivedBill.dataset.motion==='route' &&
@@ -680,7 +681,7 @@ function run(frame) {
   q('#board-plus').click();
   boardFrame.scrollLeft+=72;
   boardFrame.scrollTop+=33;
-  next.click();
+  stepExact('ArrowRight');
   assert(picker.selectedOptions[0].dataset.kind==='scheduled' && zoomText.textContent===fitted &&
     picker.selectedOptions[0].textContent.startsWith('Today · '),
     'in Ukraine-only, Next goes directly from the filing to today’s scheduled event and fits the board');
@@ -909,7 +910,7 @@ function run(frame) {
   const june = foot.querySelector('[data-history-record="luna-submitted-1393"]');
   assert(june.previousElementSibling.dateTime === '2026-06-29', 'verified date appears above badge');
   june.click();
-  assert(picker.value === findStop(s => s.includes('Jun 29')) && mobile.value === picker.value, 'historical badge changes both selectors');
+  assert(picker.value === findStop(s => s.includes('House Rules submission 1393')) && mobile.value === picker.value, 'historical badge changes both selectors');
   assert(d.activeElement.dataset.boardMarkId === 'event:luna-submitted-1393:sec219', 'focus exact submitted amendment');
   assert(mark('event:luna-submitted-1393:sec219').querySelector('.bill-watch-flag') && mark('piece:sec219').querySelector('.bill-watch-flag'),'the §219 provision and the concrete amendment are both flagged');
   q(board+' [data-board-mark-id="bill:house"]').click();
@@ -964,15 +965,15 @@ function run(frame) {
     !mark('event:senate-received-house:sec219') && !wire('3S.1').classList.contains('replay-trail'),
     'H.R. 8800 and §219 follow the full receipt wire together without duplicate text or Senate take-up');
   setStop(findStop(s=>s.includes('Nov 10')));
-  setStop(findStop(s => s.includes('Jun 29')));
+  setStop(findStop(s => s.includes('House Rules submission 1393')));
   assert(q(board+' [data-board-mark-id="event:luna-submitted-1393:sec219"]').textContent.includes('1393'), 'original submission label');
   assert(count.textContent === '3' && all(menu+' [data-activity]').length === 3, 'two submissions and the same-day rules report count separately');
   q('#replay-today').click();
   assert(picker.selectedOptions[0].dataset.kind==='scheduled' && ![...picker.options].some(option=>option.dataset.kind==='today'),
     'Jump to today opens the scheduled event without a duplicate replay stop');
-  next.click();
+  stepExact('ArrowRight');
   assert(picker.selectedOptions[0].textContent.includes('Dec 9'), 'one Next advances to the next date');
-  prev.click();
+  stepExact('ArrowLeft');
   assert(picker.selectedOptions[0].dataset.kind==='scheduled', 'one Previous returns to today’s first event');
   setEasternDay('2026-12-08');
   q('#replay-today').click();
@@ -1036,18 +1037,18 @@ function run(frame) {
   assert(!q('#replay-day-select') && julyTick.querySelector('.replay-event-count').textContent==='4',
     'the July timeline uses four activities instead of counting two snapshots');
   julyTick.click();
-  assert(picker.value === findStop(s => s.includes('Luna (R–FL)’s amendments')) &&
-    count.textContent === '4' && all(menu+' [data-activity]').length===4, 'timeline lands at the start of the selected day with all four entries');
+  assert(picker.value === findStop(s => s.includes('Roll call 278')) &&
+    count.textContent === '4' && all(menu+' [data-activity]').length===4, 'a forward date click in reduced motion lands on the last of four events');
   q('#replay-day-entity').click();
   q(menu+' [data-entity="archive:luna-floor-319"]').click();
   assert(picker.value === findStop(s => s.includes('House adopts amendment 319')) && count.textContent === '4' &&
     d.activeElement.dataset.boardMarkId==='event:luna-floor-319:sec219', 'earlier same-day activity centers its original badge');
   assert(d.activeElement.textContent.includes('1393'), 'adoption preserves the original visible identifier');
-  next.click();
+  stepExact('ArrowRight');
   assert(picker.value===findStop(s=>s.includes('House adopts amendment 320')) &&
     q(board+' [data-board-mark-id="event:luna-floor-320:sec219"]'),
     'a grouped day now has an individual stop for the other amendment');
-  prev.click();
+  stepExact('ArrowLeft');
   assert(picker.value===findStop(s=>s.includes('House adopts amendment 319')) &&
     !q(board+' [data-board-mark-id="event:luna-floor-320:sec219"]'), 'Previous restores the earlier evidence frame');
   setStop(findStop(s => s.includes('Roll call 278')));
@@ -1077,7 +1078,7 @@ function run(frame) {
   assert(toggler.textContent === 'Hide badges' && picker.value === scheduled &&
     win.getComputedStyle(q(board+' .replay-package-scheduled')).visibility === 'visible',
     'standalone button restores badges without changing date');
-  setStop(findStop(s=>s.includes('Jun 29')));
+  setStop(findStop(s=>s.includes('House Rules submission 1393')));
   setStop(scheduled);
   const movingLetters=all(board+' .replay-scoped-letter[data-motion]');
   assert(movingLetters.length>0 && movingLetters.every(letter=>letter.querySelector('button') &&
@@ -1092,8 +1093,8 @@ function motionRun(frame){
   const badge=q('#flow-revise').parentElement.querySelector('.replay-letter-inbox[data-board-node="revise"]');
   const badgeAnimation=badge?.getAnimations()[0], poleAnimation=pole?.getAnimations()[0];
   assert(badgeAnimation&&poleAnimation,'arrival animates both the badge and its pole');
-  const end=badgeAnimation.effect.getTiming().duration,timing=poleAnimation.effect.getTiming();
-  assert(timing.delay===end && timing.duration>0,'pole starts only after docking');
+  const timing=poleAnimation.effect.getTiming(),end=timing.delay;
+  assert(end>=badgeAnimation.effect.getComputedTiming().endTime && timing.duration>0,'pole starts after all badge motion and docking');
   function setTime(ms){
     for(const animation of [badgeAnimation,poleAnimation]){
       animation.pause();
@@ -1112,8 +1113,6 @@ function motionRun(frame){
   assert(start.height<.1&&transit.height<.1&&middle.height>start.height&&middle.height<docked.height,'pole holds during flight, then grows upward');
   assert(Math.abs(middle.bottom-bottom)<.5&&Math.abs(docked.bottom-bottom)<.5,'pole stays rooted to its node');
   assert(Math.abs(docked.top-(target.top+target.height/2))<2,'pole tip meets the docked badge row');
-  q('#replay-again').click();
-  assert(pole.getAnimations().length===1,'Replay replaces rather than stacks pole animations');
   const picker=q('#forecast-select');
   const locate=date=>[...picker.options].find(option=>option.textContent.includes(date)&&option.textContent.includes('Forecast: Possible House + Senate'));
   const first=locate('Dec 15'), second=locate('Dec 16');
@@ -1142,26 +1141,29 @@ function motionRun(frame){
   const getTiming=id=>q('[data-board-mark-id="'+id+'"]').getAnimations()[0]?.effect.getTiming();
   const ndaaVote=getTiming('event:house-ndaa-rule-adopted');
   const ndaaBill=getTiming('bill:house'), ndaaSection=getTiming('piece:sec219');
-  assert(ndaaVote?.delay===0&&ndaaBill?.delay===ndaaVote.duration&&ndaaSection?.delay===ndaaVote.duration&&
+  assert(ndaaVote?.delay===0&&ndaaBill?.delay>=ndaaVote.duration&&ndaaSection?.delay===ndaaBill?.delay&&
     ndaaBill.duration===ndaaSection.duration,'the NDAA bill and §219 wait for the same opening vote and dock together');
   const departing=[...d.querySelectorAll('[data-retiring-rule]')];
   assert(departing.length===3 && departing.every(badge=>badge.getAnimations()[0].effect.getTiming().delay===ndaaVote.duration &&
     win.getComputedStyle(badge).opacity==='1'),'all three rule history badges remain until the adoption ballot lands');
+  assert(departing.every(badge=>badge.getAnimations()[0].effect.getComputedTiming().endTime<=ndaaBill.delay),
+    'the train waits for all departing rule badges to finish fading');
   const otherRule=q('[data-board-mark-id="event:ukraine-rule-introduced"]');
   const settle=otherRule?.getAnimations()[0];
-  assert(settle?.effect.getTiming().delay===ndaaBill.delay+ndaaBill.duration,
+  assert(settle?.effect.getTiming().delay>=ndaaBill.delay+ndaaBill.duration,
     'H.Res. 518 lowers only after the NDAA bill and section dock');
   const retainedPole=q('#flow-house-floor-access .board-badge-pole');
   assert(retainedPole?.getAnimations()[0]?.effect.getTiming().delay===settle.effect.getTiming().delay,
     'the 3H pole lowers with the remaining rule badge');
-  d.querySelector('#replay-again').click();
-  assert(d.querySelectorAll('[data-retiring-rule]').length===3,'replay replaces the retained rule history rather than duplicating it');
   const options=[...picker.options];
   const introduction=options.find(o=>o.textContent.includes('H.R. 2913 introduced in the House'));
   const referral=options.find(o=>o.textContent.includes('Ukraine Support Act referred to nine House committees'));
   select(introduction);select(referral);
   const bubble=q('[data-board-mark-id="bill:ukraine"] .committee-referral-count');
   const rise=q('#flow-house-committee .board-badge-pole').getAnimations()[0]?.effect.getTiming();
+  const referredBill=q('[data-board-mark-id="bill:ukraine"]').getAnimations()[0];
+  assert(rise&&referredBill&&rise.delay>=referredBill.effect.getComputedTiming().endTime,
+    'the 2A pole extends to H.R. 2913 only after the bill lands on top of the existing stack');
   const appear=bubble.getAnimations()[0];
   assert(rise && appear && appear.effect.getTiming().delay===rise.delay+rise.duration &&
     win.getComputedStyle(bubble).opacity==='0','referral count waits until the pole has finished rising');
@@ -1177,13 +1179,13 @@ function motionRun(frame){
   const ruleMove=voteTiming(q('[data-board-mark-id="event:ukraine-rule-introduced"]'));
   const parkedBill=q('[data-board-mark-id="bill:ukraine"]');
   const from={x:parkedBill.offsetLeft+parkedBill.offsetWidth/2,y:parkedBill.offsetTop+parkedBill.offsetHeight/2};
-  assert(dischargeVote?.delay===0 && ruleMove?.delay===dischargeVote.duration &&
+  assert(dischargeVote?.delay===0 && ruleMove?.delay>=dischargeVote.duration &&
     !q('[data-board-mark-id="bill:ukraine"]').dataset.motion,
     'the discharge vote finishes before releasing the resolution, without moving the bill');
   select(adopt);
   const adoptionVote=voteTiming(q('[data-board-mark-id="event:ukraine-rule-vote"]'));
   const billMove=voteTiming(q('[data-board-mark-id="bill:ukraine"]'));
-  assert(adoptionVote?.delay===0 && billMove?.delay===adoptionVote.duration &&
+  assert(adoptionVote?.delay===0 && billMove?.delay>=adoptionVote.duration &&
     q('[data-board-mark-id="event:ukraine-rule-vote"] > [data-icon="vote"]') &&
     q('[data-board-mark-id="bill:ukraine"] > [data-icon="draft"]'),
     'the rule adoption ballot finishes before releasing the whole bill badge');
@@ -1204,9 +1206,9 @@ function motionRun(frame){
   const dockPole=q('#flow-house-pass-version .board-badge-pole');
   const shipTiming=ship.getAnimations()[0]?.effect.getTiming(), incomingTiming=incoming.getAnimations()[0]?.effect.getTiming();
   assert(ship.dataset.motion==='route'&&incoming.dataset.motion==='arrival'&&incomingTiming?.delay===0 &&
-    shipTiming?.delay===incomingTiming.duration && shipTiming.fill==='backwards',
+    shipTiming?.delay>=incomingTiming.duration && shipTiming.fill==='backwards',
     'passage vote finishes first; the bill stays at its old location until released');
-  assert(dockPole.getAnimations()[0]?.effect.getTiming().delay===shipTiming.delay+shipTiming.duration,
+  assert(dockPole.getAnimations()[0]?.effect.getTiming().delay>=shipTiming.delay+shipTiming.duration,
     'destination flagpole waits for the vote and the released bill');
   assert(ship.offsetLeft===q('#flow-house-pass-version').offsetLeft && incoming.dataset.edgeDock==='4H.1',
     'the traveling bill parks at the node’s left edge while the vote stays at its gate');

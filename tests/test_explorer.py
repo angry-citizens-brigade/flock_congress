@@ -650,7 +650,7 @@ class ExplorerTests(unittest.TestCase):
             controls = explorer.split('id="forecast-choice"', 1)[1].split('id="replay-announcement"', 1)[0]
             self.assertLess(controls.index('id="replay-prev"'), controls.index('id="replay-next"'))
             self.assertLess(controls.index('id="forecast-select"'), controls.index('id="replay-next"'))
-            self.assertIn('id="replay-again"', explorer)
+            self.assertIn('id="replay-play-today"', explorer)
             self.assertIn('id="replay-day-entity"', explorer)
             self.assertIn('id="replay-day-entity-list"', explorer)
             self.assertIn("<summary>Dated records</summary><p class=\"fine\">Sources are linked in each record.</p>", explorer)

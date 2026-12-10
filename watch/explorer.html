@@ -5,6 +5,7 @@
 <title>Flock Congress | Legislative Watch</title>
 <!-- SOCIAL_METADATA -->
 <link rel="stylesheet" href="explorer.css">
+<link rel="preload" as="image" href="comic-burst.png" data-badge-burst>
 <main id="timeline">
   <section class="process-panel" aria-labelledby="approval-title">
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
@@ -77,8 +78,8 @@
               <select id="forecast-select"></select>
             </div>
             <div class="replay-arrows" role="group" aria-label="Timeline navigation">
-              <button id="replay-prev" type="button" aria-label="Previous action" disabled>←</button>
-              <button id="replay-next" type="button" aria-label="Next action">→</button>
+              <button id="replay-prev" type="button" aria-label="Previous action" disabled title="Step back one event">←</button>
+              <button id="replay-next" type="button" aria-label="Next action" title="Step forward one event">→</button>
             </div>
           </div>
         </div>
@@ -173,7 +174,7 @@
         <div id="board-piece-key" role="group" aria-label="Bill colors and event icons"></div>
         <div class="board-tools">
           <div class="board-zoom" role="group" aria-label="Flowchart navigation">
-            <button type="button" id="replay-again">↻ Replay animation</button>
+            <button type="button" id="replay-play-today"><span aria-hidden="true">▶</span> <span data-play-label>Play today's animation</span></button>
             <button type="button" id="board-badge-visibility" aria-controls="flow-scroll">Hide badges</button>
             <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">✋ Pan</button>
             <button type="button" id="board-minus" aria-label="Zoom out">−</button>
