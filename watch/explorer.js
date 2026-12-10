@@ -881,8 +881,9 @@
         const namespace=scope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
-          historyChoiceLabel(stop)+(event?.timeEastern?' · '+event.timeEastern+' ET':'');
-        const label=(date===todayStop.date?'Today · ':'')+day+(stop.today?'':' · '+namespace+' · '+description);
+          historyChoiceLabel(stop);
+        const label=[event?.timeEastern?event.timeEastern+' ET':null,date===todayStop.date?'Today':null,day,
+          stop.today?null:namespace,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
         option.value=String(i);
         option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
@@ -3696,15 +3697,18 @@
     }
     inspector.append(terms);
   }
-  const fullRecordDay=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
-  const fullRecordDate=date=>fullRecordDay.format(new Date(date+'T00:00:00Z'));
   function recordTimestamp(record){
-    const date=record.date??record.start;
-    const time=el('time',fullRecordDate(date)+(record.timeEastern?' · '+record.timeEastern+' ET':''),'evidence-timestamp');
+    const date=record.date??record.start,today=realToday();
+    const label=day=>new Intl.DateTimeFormat('en-US',{
+      weekday:'short',month:'short',day:'numeric',timeZone:'UTC',
+      ...(day.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})
+    }).format(new Date(day+'T00:00:00Z'));
+    const time=el('time',[date===today?'Today':null,record.timeEastern?record.timeEastern+' ET':null,label(date)]
+      .filter(Boolean).join(' · '),'evidence-timestamp');
     time.dateTime=date;
     if(record.start&&record.end&&record.end!==date&&!record.date){
       const range=el('span',null,'evidence-timestamp');
-      const end=el('time',fullRecordDate(record.end));end.dateTime=record.end;
+      const end=el('time',label(record.end));end.dateTime=record.end;
       range.append(time,document.createTextNode(' to '),end);
       return range;
     }
