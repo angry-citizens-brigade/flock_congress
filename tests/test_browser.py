@@ -148,6 +148,18 @@ class BoardBrowserTests(unittest.TestCase):
                         !ndaaForecast.includes('only if the House adopts the rule and passes both bills') ||
                         !doc.querySelector('[data-standalone-iaa]').textContent.includes('No verified additions'))
                         throw new Error('Act picker must distinguish possible NDAA additions from standalone IAA');
+                    for (const width of [761, 1024, 1200, 1348, 1375]) {
+                        frame.width=width;
+                        const active = doc.querySelector('#replay-day-entity').getBoundingClientRect();
+                        const filters = doc.querySelector('[aria-controls="board-bill-filter-panel"]').getBoundingClientRect();
+                        const eyes = doc.querySelector('.board-watch-toggle').getBoundingClientRect();
+                        const legend = doc.querySelector('.board-key-events').getBoundingClientRect();
+                        if (eyes.right > filters.left || filters.right > active.left ||
+                            active.right > doc.documentElement.clientWidth || eyes.left < 0 ||
+                            ![eyes, filters, active].every(box => box.width > 0 && box.height >= 40) ||
+                            legend.width < doc.documentElement.clientWidth / 3)
+                            throw new Error('Overlapping or squeezed board controls at '+width+'px');
+                    }
                     for (const width of [1400, 1650, 1950]) {
                         frame.width=width;
                         const activity=doc.querySelector('#replay-day-entity').getBoundingClientRect();

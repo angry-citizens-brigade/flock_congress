@@ -972,6 +972,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 
 
+/* Desktop moves the guide into the header, so there is no 44px guide column.
+   Until the wide layout fits, give the legend and filters a full row. */
+@media(min-width:761px) and (width < 86rem){
+  .board-key-strip{grid-template-columns:minmax(0,1fr)}
+}
+
 /* Keep the legend and every desktop control on the same row. */
 @media(min-width:86rem){
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content;column-gap:.7rem}
