@@ -3067,6 +3067,24 @@
         trace.style.strokeDasharray=(length*receiptFraction)+' '+length;
         wires.append(trace);
       }
+      // Editorial attention changes independently of the recorded legislative path.
+      // Replay the watch decisions for this date, without rewriting previous stops.
+      const watchDecisions=new Map();
+      for(const review of data.watchReviews??[]){
+        if(review.from>currentDate)continue;
+        for(const id of review.retire??[])watchDecisions.set(id,null);
+        for(const [id,reason] of Object.entries(review.add??{}))watchDecisions.set(id,reason);
+      }
+      for(const [id,reason] of watchDecisions){
+        const badge=currentMarks.get(id)?.element;
+        if(!badge)continue;
+        const existing=badge.querySelector(':scope > .bill-watch-flag');
+        if(!reason&&existing){
+          existing.remove();
+          const label=badge.getAttribute('aria-label')?.replace(/ · On the watch list$/,'');
+          if(label){badge.setAttribute('aria-label',label);badge.title=label;}
+        }else if(reason&&!existing)flagWatchReason(badge,reason);
+      }
       orderBillLegend();
       updateBillFilters();
       const oldWidth=boardWidth();
@@ -3367,19 +3385,22 @@
   for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
     const forecast=data.carrierForecasts[section.dataset.carrierForecast];
     const list=el('ul',null,'act-carrier-items');
-    const pinned=['National Defense Authorization Act (NDAA)','Intelligence Authorization Act (IAA) provisions'];
+    const pinned=['Extending government funding','National Defense Authorization Act (NDAA)','Intelligence Authorization Act (IAA) provisions'];
     const priority=component=>pinned.includes(component.label)?pinned.indexOf(component.label):pinned.length;
-    const components=[...forecast.components].sort((a,b)=>priority(a)-priority(b)||(b.percent??-1)-(a.percent??-1));
+    const components=[...forecast.components].sort((a,b)=>Number(!a.status)-Number(!b.status)||
+      priority(a)-priority(b)||(b.percent??-1)-(a.percent??-1));
     for(const component of components){
       const bullet=el('li');
       bullet.title=component.why;
       if(component.percent!==undefined)bullet.dataset.carrierEstimate='';
       const source=link(component.label,component.source);
-      if(component.label==='Extending government funding'&&section.dataset.carrierForecast!=='NDAA')source.classList.add('act-funding-highlight');
-      bullet.append(source,document.createTextNode(' ('+(component.status??component.percent+'% chance of having some of its text wrapped in')+')'));
+      const fundingConsequences=component.label==='Extending government funding'&&section.dataset.carrierForecast!=='NDAA';
+      if(fundingConsequences)source.classList.add('act-funding-highlight');
+      const punctuation=fundingConsequences&&!component.showReason?':':'.';
+      bullet.append(source,document.createTextNode(' ('+(component.status??component.percent+'% chance of having some of its text stitched in')+')'+punctuation));
       if(component.showReason)bullet.append(el('span',' '+component.why,'act-carrier-reason'));
-      if(component.label==='Extending government funding'&&section.dataset.carrierForecast!=='NDAA'){
-        bullet.append(document.createTextNode(': If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
+      if(fundingConsequences){
+        bullet.append(document.createTextNode(' If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
           link('2018–19 holiday shutdown','https://www.gao.gov/federal-budgeting'),document.createTextNode(' affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?'));
       }
       list.append(bullet);

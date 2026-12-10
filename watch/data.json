@@ -1,5 +1,29 @@
 {
   "asOf": "2026-12-09",
+  "watchReviews": [
+    {
+      "from": "2026-12-10",
+      "add": {
+        "event:ndaa-11244-rule-recommended": "Watch whether the full House adopts H.Res. 1691. Only the committee recommendation is recorded.",
+        "event:fia-conditional-attachment": "Watch whether both bills pass under H.Res. 1691. Until then this is a proposed attachment, not part of the defense bill.",
+        "event:organ-senate-stopgap-cloture-filed": "Watch whether the Senate ends debate on agreeing to the House funding text. The filing is not a vote or agreement."
+      },
+      "retire": [
+        "event:house-funding-substitute-1520",
+        "piece:sec219",
+        "piece:sec1217",
+        "piece:sec622",
+        "piece:sec618-amdt6574",
+        "piece:sec618-amdt6691",
+        "piece:sec618",
+        "event:iran-house-cutoff-draft",
+        "event:senate-procedure",
+        "event:senate-2913-cloture",
+        "event:senate-2913-rescheduled",
+        "funding:vehicle"
+      ]
+    }
+  ],
   "lanes": [
     [
       "intel",
