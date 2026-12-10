@@ -222,10 +222,10 @@ class BoardBrowserTests(unittest.TestCase):
                     conditional.click();
                     const pane=doc.querySelector('#inspector');
                     const billLink=pane.querySelector('h2 [data-event="lex-hr11245"]');
-                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 9, 2026')
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='Today · Wed, Dec 9')
                         throw new Error('Show the full header date without inventing an unknown time');
                     pane.querySelector('h2 [data-event="lex-hr11244"]').click();
-                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 8, 2026 · 6:49 p.m. ET')
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='6:49 p.m. ET · Tue, Dec 8')
                         throw new Error('Show the verified Eastern timestamp with the full date');
                     doc.querySelector('#evidence-dialog [data-back]').click();
                     if(!billLink||!pane.querySelector('h2 [data-event="lex-hr11244"]'))
@@ -431,6 +431,7 @@ class BoardBrowserTests(unittest.TestCase):
                 const doc = frame.contentDocument;
                 const picker=doc.querySelector('#forecast-select');
                 const current=()=>picker.selectedOptions[0].textContent;
+                const isToday=label=>label.startsWith('Today · ')||label.includes(' ET · Today · ');
                 const seen=[current()];
                 const observer=new frame.contentWindow.MutationObserver(()=>seen.push(current()));
                 observer.observe(doc.querySelector('#replay-announcement'),{childList:true,subtree:true});
@@ -451,11 +452,20 @@ class BoardBrowserTests(unittest.TestCase):
                 const selected=current();
                 for(const id of ['forecast-select','replay-mobile-date']){
                   const today=[...doc.getElementById(id).options].filter(option=>
-                    option.dataset.kind==='recorded'&&option.textContent.startsWith('Today · '));
+                    option.dataset.kind==='recorded'&&isToday(option.textContent));
                   if(today.length<3||today[0].textContent!==selected||!today[1].textContent.includes('falls short, 45–50'))
                     throw new Error('Both Jump to menus must put the last recorded event first within Today');
                 }
                 frame.width=1300;
+                for(const id of ['forecast-select','replay-mobile-date']){
+                  const label=doc.getElementById(id).selectedOptions[0].textContent;
+                  if(!label.startsWith('7:46 p.m. ET · Today · Wed, Dec 9 · Organ · '))
+                    throw new Error('Both date menus must lead with Today and the verified time: '+label);
+                }
+                doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]').click();
+                if(doc.querySelector('#inspector > .evidence-timestamp')?.textContent!=='Today · 7:46 p.m. ET · Wed, Dec 9')
+                  throw new Error('Today must be followed by the verified time and abbreviated date');
+                doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                 const organ = doc.querySelector('[data-board-mark-id="bill:organ"]');
                 const rule = doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]');
                 const ballot = doc.querySelector('[data-board-mark-id="event:senate-2913-cloture-failed"]');
@@ -466,7 +476,7 @@ class BoardBrowserTests(unittest.TestCase):
                 }
                 if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
                   throw new Error('Cold load skipped a recorded action on the way to the latest event');
-                const todaySequence=seen.filter(label=>label.startsWith('Today · '));
+                const todaySequence=seen.filter(label=>isToday(label));
                 seen.length=0;
                 doc.querySelector('#replay-prev').click();
                 const previous=current();
@@ -497,7 +507,7 @@ class BoardBrowserTests(unittest.TestCase):
                 seen.length=0;
                 doc.querySelector('#replay-today').click();
                 await until(()=>current().includes('Senate files to end debate'));
-                if(todaySequence[0]!==seen.find(label=>label.startsWith('Today · '))||
+                if(todaySequence[0]!==seen.find(label=>isToday(label))||
                    !seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
                   throw new Error('Jump to Today did not start and replay the same day as cold load');
                 const dec8=[...picker.options].find(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 8'));
