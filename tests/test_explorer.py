@@ -136,7 +136,8 @@ class ExplorerTests(unittest.TestCase):
                         self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker"))
                         continue
                     if stop.get("ukraineHistory"):
-                        self.assertTrue(next(e for e in self.data["events"] if e["id"] == record)["ukraineBadge"])
+                        record_data = next(e for e in self.data["events"] if e["id"] == record)
+                        self.assertTrue(record_data.get("ukraineBadge") or record_data.get("schedule") and not record_data.get("scheduled"))
                         continue
                     self.assertIn(record, {"senate-6574", "senate-6691", "iran-funding-draft", "iran-draft-added-to-board"})
                     continue
@@ -311,10 +312,10 @@ class ExplorerTests(unittest.TestCase):
         stops = [s for s in self.data["replay"] if s.get("ukraineHistory")]
         ids = [id_ for s in stops if not s.get("displayBefore") for id_ in
                [*[step["records"][0] for step in stops if step.get("displayBefore") == s["records"][0]], s["records"][0]]]
-        self.assertEqual(len(ids), 14)
+        self.assertEqual(len(ids), 16)
         self.assertEqual(ids[:5], ["ukraine-bill-introduced", "ukraine-introduced",
                                   "ukraine-rule-proposed", "ukraine-rule-introduced", "ukraine-petition"])
-        self.assertEqual(ids[-2:], ["senate-procedure", "senate-2913-cloture"])
+        self.assertEqual(ids[-4:], ["senate-procedure", "senate-2913-cloture", "senate-2913-rescheduled", "senate-2913-cloture-failed"])
         self.assertEqual([events[k]["date"] for k in ids], sorted(events[k]["date"] for k in ids))
         self.assertEqual(events["ukraine-rule-introduced"]["date"], "2025-06-17")
         self.assertEqual(events["ukraine-senate-received"]["date"], "2026-06-08")
@@ -477,8 +478,8 @@ class ExplorerTests(unittest.TestCase):
 
     def test_legend_uses_event_order_and_current_board_positions(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote','committee-hold':'Awaiting committee report',law:'Became law'", js)
         self.assertIn("legend.append(eventLegend,billLegend)", js)
+        self.assertIn("What the badge means", js)
         self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
         self.assertIn("filterControls.append(watchToggle,billFilterToggle)", js)
         self.assertIn("billLegend.append(fogButton,filterControls,billFilterPanel)", js)

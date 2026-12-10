@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-08",
+  "asOf": "2026-12-09",
   "lanes": [
     [
       "intel",
@@ -476,6 +476,10 @@
       "name": "H.R. 1520",
       "definition": "The House passed the original organ-transplant bill. The Senate passed a changed version. The House later posted proposed government funding text under the same bill number. Posting that text neither changes the passed versions nor extends funding.",
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eh/html/BILLS-119hr1520eh.htm"
+    },
+    "scheduled-vote": {
+      "name": "Vote schedule",
+      "definition": "A calendar marks when a vote was expected, not its outcome. A superseded schedule is preserved in the replay. Look for a separate ballot badge for the recorded result."
     }
   },
   "events": [
@@ -4371,7 +4375,9 @@
         "icon": "frankenstein",
         "label": "Funding draft",
         "code": "H.R. 1520",
-        "inlineWithBill": true
+        "inlineWithBill": true,
+        "carryAfter": "organ-house-stopgap-approved",
+        "carriedLabel": "House funding text"
       }
     },
     {
@@ -4420,7 +4426,8 @@
         "icon": "draft",
         "label": "House draft",
         "code": "H.R. 11244",
-        "billKey": "ndaa-compromise"
+        "billKey": "ndaa-compromise",
+        "retireAt": "ndaa-11244-rules"
       },
       "timeEastern": "6:49 p.m.",
       "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
@@ -4430,13 +4437,13 @@
       "lane": "house",
       "track": "NDAA Rules meeting",
       "date": "2026-12-09",
-      "status": "Scheduled committee meeting · not a passage vote",
+      "status": "Committee meeting · no full House vote",
       "title": "House Rules Committee meeting on H.R. 11244",
       "actor": "House Committee on Rules",
       "authorship": "Official public record; authorship of individual provisions is not established.",
-      "fact": "The House Rules Committee lists H.R. 11244 for noon Eastern / 9 a.m. Pacific on Dec. 9.",
+      "fact": "The House Rules Committee scheduled the Dec. 9 meeting for noon Eastern. The committee subsequently voted to recommend H.Res. 1691.",
       "why": "The committee can recommend how the House debates the bill and which amendments can be offered. That is not House passage or a Senate action.",
-      "means": "Watch for a published rule, allowed amendments, and any subsequent House floor votes.",
+      "means": "The meeting remains in the replay. The committee recommendation is the next record, not a House vote.",
       "terms": [],
       "processLink": {
         "nodes": [
@@ -4459,9 +4466,11 @@
         "icon": "draft",
         "label": "Rules meeting",
         "code": "H.R. 11244",
-        "billKey": "ndaa-compromise"
+        "billKey": "ndaa-compromise",
+        "eventDayOnly": true,
+        "inlineWithBill": true
       },
-      "scheduled": true,
+      "scheduled": false,
       "schedule": {
         "startEastern": "12:00 p.m. EST"
       }
@@ -4470,13 +4479,13 @@
       "id": "senate-2913-rescheduled",
       "lane": "ukraine",
       "date": "2026-12-09",
-      "status": "Scheduled procedural vote · no result yet",
+      "status": "Historical schedule · vote result now recorded",
       "title": "Senate reschedules H.R. 2913 procedural vote",
       "actor": "U.S. Senate",
       "authorship": "Expected roll call series on the Senate Periodical Press Gallery schedule.",
       "fact": "The vote is expected second in the Dec. 9 series that begins at 11:45 a.m. Eastern / 8:45 a.m. Pacific, after the motion to take up S.Con.Res. 40. The exact start of the H.R. 2913 vote is not set.",
       "why": "This is a vote to limit debate on the motion to take up the bill. It does not take up or pass the bill, reveal replacement text, or decide the Iran funding cutoff.",
-      "means": "Until the Senate acts, H.R. 2913 stays at Senate floor access. Check the roll call and any posted replacement text separately.",
+      "means": "The vote later fell short, 45–50. See Senate roll call 300 for the recorded result.",
       "terms": [
         "hr2913",
         "stopgap"
@@ -4496,14 +4505,22 @@
           "senate-floor-access"
         ],
         "caption": "3S · Set up Senate floor debate",
-        "explanation": "The scheduled vote has not occurred."
+        "explanation": "Original schedule, superseded by the recorded roll call."
       },
-      "scheduled": true,
+      "scheduled": false,
       "schedule": {
         "seriesStartEastern": "11:45 a.m. EST",
         "eventAfterStart": "Senate procedural vote on H.R. 2913"
       },
-      "scheduleVehicle": "ukraine"
+      "scheduleVehicle": "ukraine",
+      "track": "Historical Ukraine procedural vote schedule",
+      "boardMarker": {
+        "icon": "scheduled-vote",
+        "label": "Vote rescheduled",
+        "code": "H.R. 2913",
+        "billKey": "ukraine",
+        "eventDayOnly": true
+      }
     },
     {
       "id": "organ-introduced",
@@ -4831,7 +4848,8 @@
         "icon": "amendment",
         "label": "S.Amdt. 7028",
         "code": "H.R. 1520",
-        "eventDayOnly": true
+        "eventDayOnly": true,
+        "inlineWithBill": true
       },
       "track": "organ-senate-amendment",
       "amendmentCode": "S.Amdt. 7028"
@@ -4930,6 +4948,217 @@
         "caption": "House posts the Senate transplant amendment for possible consideration",
         "explanation": "A listing is neither a floor action nor agreement with the Senate changes."
       }
+    },
+    {
+      "id": "organ-house-stopgap-approved",
+      "lane": "organ",
+      "date": "2026-12-09",
+      "title": "House approved its funding rewrite of H.R. 1520, 344–74",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded action",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The House adopted H.Res. 1689, 344–74. Under that resolution, the House agreed to the Senate amendment with its own replacement text. The House text extends most funding through March 19, 2027, keeps transplant protections in Division G, and includes $2.3 billion in Pentagon funding in sections 165–166.",
+      "why": "The revised bill is now the House’s funding package, not just the original transplant bill. It does not include the proposed Iran war funding cutoff. No separate cutoff vote took place.",
+      "means": "The Senate still needs to agree to this House text. The House vote did not extend funding by itself.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "house-pass-version"
+        ],
+        "caption": "House approved its funding rewrite of H.R. 1520, 344–74",
+        "explanation": "The Senate still needs to agree to this House text. The House vote did not extend funding by itself."
+      },
+      "sources": [
+        [
+          "House roll call 343 and named voters",
+          "https://clerk.house.gov/Votes/2026343"
+        ],
+        [
+          "House replacement text",
+          "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf"
+        ],
+        [
+          "Division G, retained transplant protections",
+          "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=183"
+        ]
+      ],
+      "timeEastern": "1:37 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1689",
+        "label": "House approved",
+        "dock": "house",
+        "edge": "4H.1",
+        "keepAtGate": true
+      },
+      "recordedVote": {
+        "tally": "344 yes, 74 no, 14 not voting; resolution adopted.",
+        "source": "https://clerk.house.gov/Votes/2026343"
+      }
+    },
+    {
+      "id": "ndaa-11244-rule-recommended",
+      "lane": "house",
+      "date": "2026-12-09",
+      "title": "Rules Committee recommends H.Res. 1691, 7–5",
+      "actor": "House Committee on Rules",
+      "status": "Recorded action",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The committee voted 7–5 to send H.Res. 1691 to the full House. The proposed rule would not let lawmakers offer floor amendments to H.R. 11244 or H.R. 11245. The committee also rejected a motion to allow a separate vote on the Crow Iran funding amendment, 5–7.",
+      "why": "The recommendation is not House adoption. If the House adopts the rule as written, members could not separately vote on the submitted Iran funding or Israel-related amendments under this rule.",
+      "means": "H.R. 11245, the Foreign Intelligence Accountability Act, is a separate surveillance bill. Section 3 would require the Clerk to add its text to H.R. 11244 only if both bills pass under this rule. The Intelligence Authorization Act is already Division F of the House defense draft. The House lists H.Res. 1691 for possible consideration Dec. 10. Votes are expected between 12:30 and 5:30 p.m. Eastern (9:30 a.m. and 2:30 p.m. Pacific), but the rule has no individual vote time.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Rules Committee recommends H.Res. 1691, 7–5",
+        "explanation": "H.R. 11245, the Foreign Intelligence Accountability Act, is a separate surveillance bill. Section 3 would require the Clerk to add its text to H.R. 11244 only if both bills pass under this rule. The Intelligence Authorization Act is already Division F of the House defense draft."
+      },
+      "sources": [
+        [
+          "Committee’s rule and amendment docket",
+          "https://rules.house.gov/bill/119/NDAA-FY-27"
+        ],
+        [
+          "Committee report and named votes",
+          "https://docs.house.gov/billsthisweek/20261207/RulesReport12092026.pdf#page=3"
+        ],
+        [
+          "House Majority Leader’s Dec. 10 floor agenda",
+          "https://www.majorityleader.gov/schedule/"
+        ]
+      ],
+      "stageBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 1691",
+        "label": "Closed rule recommended, 7–5",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "recordedVote": {
+        "tally": "7 yes, 5 no; committee recommended the rule.",
+        "source": "https://docs.house.gov/billsthisweek/20261207/RulesReport12092026.pdf#page=3"
+      },
+      "companionRecord": "fia-conditional-attachment"
+    },
+    {
+      "id": "fia-conditional-attachment",
+      "lane": "house",
+      "date": "2026-12-09",
+      "title": "H.R. 11245 could be attached to H.R. 11244",
+      "actor": "U.S. House of Representatives",
+      "status": "Conditional · not attached",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "Section 3 of proposed H.Res. 1691 would direct the Clerk to add the separate Foreign Intelligence Accountability Act (H.R. 11245) to the defense bill after both bills pass under the rule.",
+      "why": "The House would vote on the two bills separately, but would send a combined text to the Senate if the conditions are met.",
+      "means": "This is a proposed route, not an attachment that has already happened. The full House has not adopted the rule or passed both bills.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "H.R. 11245 could be attached to H.R. 11244",
+        "explanation": "This is a proposed route, not an attachment that has already happened. The full House has not adopted the rule or passed both bills."
+      },
+      "sources": [
+        [
+          "Proposed rule, section 3",
+          "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rule_hr11244_hr11245.pdf#page=2"
+        ]
+      ],
+      "track": "Conditional surveillance attachment",
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Conditional: FISA",
+        "code": "H.R. 11245",
+        "billKey": "ndaa-compromise",
+        "conditional": true
+      },
+      "timeline": false
+    },
+    {
+      "id": "senate-2913-cloture-failed",
+      "lane": "ukraine",
+      "date": "2026-12-09",
+      "title": "Senate vote to limit debate on taking up H.R. 2913 falls short, 45–50",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "The motion received 45 yes and 50 no votes, with five not voting. It needed 60 yes votes. Senate Majority Leader John Thune (R–SD) moved to reconsider.",
+      "why": "This vote blocked this attempt to move toward debating H.R. 2913. It was not a vote on Ukraine aid, passage, or cutting off Iran war funding.",
+      "means": "Keep H.R. 2913 at 3S. The motion to reconsider preserves a possible route, but no new vote or replacement text is confirmed.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate vote to limit debate on taking up H.R. 2913 falls short, 45–50",
+        "explanation": "Keep H.R. 2913 at 3S. The motion to reconsider preserves a possible route, but no new vote or replacement text is confirmed.",
+        "edges": [
+          "3S.2"
+        ]
+      },
+      "sources": [
+        [
+          "Senate roll call 300 and named voters",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm"
+        ],
+        [
+          "Senate floor log and motion to reconsider",
+          "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2"
+        ]
+      ],
+      "timeEastern": "6:48 p.m.",
+      "ukraineBadge": {
+        "kind": "vote",
+        "code": "H.R. 2913",
+        "label": "Cloture failed",
+        "dock": "senate-floor-access",
+        "edge": "3S.2"
+      },
+      "recordedVote": {
+        "tally": "45 yes, 50 no, 5 not voting; cloture not invoked.",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm"
+      }
+    },
+    {
+      "id": "organ-senate-stopgap-cloture-filed",
+      "lane": "organ",
+      "date": "2026-12-09",
+      "title": "Senate files to end debate on accepting the House’s H.R. 1520 text",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "status": "Recorded action",
+      "authorship": "Official public record; authorship of individual provisions is not established.",
+      "fact": "Senate Majority Leader John Thune (R–SD) filed to end debate on the motion to accept the House’s funding rewrite. The floor log records amendments 7052–7055, but the watch has not verified their text as carrying the Iran cutoff.",
+      "why": "Filing starts a procedural step. Nobody voted on the motion or accepted the House funding package at this step.",
+      "means": "Keep the bill at the Senate gate. No vote time or Iran cutoff filing is confirmed. Dec. 11 is the funding deadline, not a vote time.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate files to end debate on accepting the House’s H.R. 1520 text",
+        "explanation": "Keep the bill at the Senate gate. No vote time or Iran cutoff filing is confirmed. Dec. 11 is the funding deadline, not a vote time."
+      },
+      "sources": [
+        [
+          "Senate Daily Press, 7:46 p.m. Eastern",
+          "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2"
+        ],
+        [
+          "Senate Periodical Press schedule",
+          "https://www.periodicalpress.senate.gov/"
+        ]
+      ],
+      "timeEastern": "7:46 p.m.",
+      "stageBadge": {
+        "kind": "draft",
+        "code": "H.R. 1520",
+        "label": "Motion filed",
+        "dock": "senate-floor-access",
+        "keepInTrain": true
+      }
     }
   ],
   "next": [
@@ -4978,7 +5207,7 @@
       },
       "forecastLabel": "Watch for public compromise wording, not a scheduled release",
       "authorEntity": "negotiators",
-      "means": "Read the published text, then watch the Dec. 9 Rules Committee meeting and the official House and Senate schedules.",
+      "means": "Read the House text and the Rules Committee recommendation, then watch for the full House to act on H.Res. 1691.",
       "processLink": {
         "nodes": [
           "agreed-text"
@@ -4996,8 +5225,8 @@
       "terms": [
         "compromise"
       ],
-      "fact": "The House Rules Committee is scheduled for Dec. 9 at noon Eastern. It is not a vote to pass H.R. 11244.",
-      "possibleBill": "H.R. 11244 is the new published NDAA vehicle. Keep it separate from the House funding proposal under H.R. 1520 and the Senate’s postponed procedural vote on H.R. 2913.",
+      "fact": "The Rules Committee recommended H.Res. 1691, 7–5; the full House has not adopted it or passed H.R. 11244.",
+      "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
@@ -5023,6 +5252,10 @@
         [
           "Dec. 7 reporting: House and Senate funding approaches",
           "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
+        ],
+        [
+          "House Majority Leader’s Dec. 10 floor agenda",
+          "https://www.majorityleader.gov/schedule/"
         ]
       ],
       "forecast": {
@@ -5046,7 +5279,7 @@
       },
       "forecastLabel": "House vote to pass the bill",
       "authorEntity": "house",
-      "means": "Look for the official House schedule and then its recorded vote on whether to pass the bill. A vote about whether to start debate is not the vote to pass it.",
+      "means": "The House lists H.Res. 1691 for possible consideration Dec. 10, with no individual vote time. Check the rule vote separately from votes to pass the two bills.",
       "processLink": {
         "nodes": [
           "house-edits"
@@ -5064,8 +5297,8 @@
       "terms": [
         "compromise"
       ],
-      "fact": "No Senate passage vote on H.R. 11244 is confirmed. The postponed H.R. 2913 procedural vote is a separate funding route.",
-      "possibleBill": "H.R. 11244 is the new published NDAA vehicle. Keep it separate from the House funding proposal under H.R. 1520 and the Senate’s postponed procedural vote on H.R. 2913.",
+      "fact": "No Senate passage vote on H.R. 11244 is confirmed. The separate H.R. 2913 funding vehicle fell short at its procedural vote.",
+      "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
         [
@@ -13165,14 +13398,101 @@
           "version": "Committee voted to report",
           "node": "senate-committee",
           "record": "intel-bill-committee-vote",
-          "textRecord": "intel-bill-original"
+          "textRecord": "intel-bill-original",
+          "entryFrom": "draft"
         }
       },
       "pieceMoves": {
         "sec622": {
           "node": "senate-committee",
           "status": "In the committee bill",
-          "record": "intel-bill-committee-vote"
+          "record": "intel-bill-committee-vote",
+          "entryFrom": "draft"
+        }
+      }
+    },
+    {
+      "records": [
+        "ndaa-11244-rules"
+      ],
+      "label": "House Rules Committee meeting on H.R. 11244",
+      "auditNew": true,
+      "chipStatus": {
+        "ndaa-compromise": {
+          "label": "H.R. 11244",
+          "version": "House-published draft at Rules Committee",
+          "node": "house-floor-access",
+          "record": "ndaa-11244-rules",
+          "textRecord": "ndaa-11244-published",
+          "entryFrom": "agreed-text",
+          "motionKey": "event:ndaa-11244-published"
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-2913-rescheduled"
+      ],
+      "label": "Senate reschedules H.R. 2913 procedural vote",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "organ-house-stopgap-approved"
+      ],
+      "label": "House approved its funding rewrite of H.R. 1520, 344–74",
+      "auditNew": true,
+      "chipStatus": {
+        "organ": {
+          "label": "H.R. 1520",
+          "version": "House-approved funding and transplant text",
+          "node": "house-pass-version",
+          "record": "organ-house-stopgap-approved",
+          "textRecord": "house-funding-substitute-1520",
+          "entryFrom": "house-edits"
+        }
+      }
+    },
+    {
+      "records": [
+        "ndaa-11244-rule-recommended"
+      ],
+      "label": "Rules Committee recommends H.Res. 1691, 7–5",
+      "auditNew": true,
+      "chipStatus": {
+        "ndaa-compromise": {
+          "label": "H.R. 11244",
+          "version": "House-published defense draft",
+          "node": "house-floor-access",
+          "record": "ndaa-11244-rule-recommended",
+          "textRecord": "ndaa-11244-published",
+          "motionKey": "event:ndaa-11244-published"
+        }
+      }
+    },
+    {
+      "records": [
+        "senate-2913-cloture-failed"
+      ],
+      "label": "Senate vote to limit debate on taking up H.R. 2913 falls short, 45–50",
+      "ukraineHistory": true
+    },
+    {
+      "records": [
+        "organ-senate-stopgap-cloture-filed"
+      ],
+      "label": "Senate files to end debate on accepting the House’s H.R. 1520 text",
+      "auditNew": true,
+      "chipStatus": {
+        "organ": {
+          "label": "H.R. 1520",
+          "version": "House funding text; Senate has not agreed",
+          "node": "senate-floor-access",
+          "record": "organ-senate-stopgap-cloture-filed",
+          "textRecord": "house-funding-substitute-1520",
+          "via": [
+            "5H.1"
+          ]
         }
       }
     }
@@ -17209,80 +17529,81 @@
     }
   },
   "carrierForecasts": {
-    "asOf": "Dec. 8, 2026, Pacific",
+    "asOf": "Dec. 9, 2026, Pacific",
     "horizon": "through the Dec. 11 federal funding deadline",
     "Organ": {
       "components": [
         {
           "label": "Extending government funding",
-          "status": "in posted draft",
-          "why": "The posted House amendment would extend most funding through March 19, 2027. It has not become law.",
-          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf"
+          "status": "in House-approved text",
+          "why": "The House approved this package. It would extend most funding through March 19, 2027 if enacted. The Senate has not agreed to the House text.",
+          "source": "https://clerk.house.gov/Votes/2026343"
         },
         {
           "label": "National Defense Authorization Act (NDAA)",
           "percent": 5,
-          "why": "Thune backed bundling it, but the House posted H.R. 11244 separately and put it on the Rules agenda.",
+          "why": "The House put defense policy in a separate bill, H.R. 11244. The Senate moved toward the House funding text instead of adding the NDAA.",
           "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
         },
         {
           "label": "Intelligence Authorization Act (IAA) provisions",
           "percent": 5,
-          "why": "The new NDAA already contains an intelligence division. Selected language could move on its own or with the NDAA; the older wording is not automatically included.",
-          "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+          "why": "Intelligence provisions are already inside the separate House defense draft. No separate addition to H.R. 1520 is posted.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
         },
         {
           "label": "Farm Bill compromise provisions",
-          "percent": 10,
-          "why": "Agriculture committees published a deal, but the House stopgap offers shorter extensions rather than the full compromise.",
-          "source": "https://www.agriculture.senate.gov/newsroom/rep/press/release/senate-and-house-ag-committee-leaders-release-negotiated-farm-bill-call-on-congress-to-act"
+          "percent": 5,
+          "why": "The full compromise has its own bill, H.R. 11270. Short-term extensions in the House funding text are not the full Farm Bill.",
+          "source": "https://rules.house.gov/bill/119/hr-11270"
         },
         {
           "label": "FISA Section 702 surveillance renewal",
           "percent": 5,
-          "why": "Renewal is in the Senate discussions, but it is not in the posted House funding proposal.",
-          "source": "https://apnews.com/article/516ec15186510b1d87525d4340ddf67c"
+          "why": "The proposed House rule would attach the separate surveillance bill to the NDAA, not to H.R. 1520.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
         },
         {
           "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 20,
-          "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
-          "source": "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
+          "percent": 5,
+          "why": "The House approved H.R. 1520 without a cutoff. The Senate could still change the text, but no filed cutoff under this number has been verified.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "showReason": true
         },
         {
           "label": "Legislative Branch Appropriations Act, FY2027",
           "why": "The posted House package includes a full-year agreement; separate passage is also possible.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "in posted draft"
+          "status": "in House-approved text"
         },
         {
           "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
           "why": "The posted House package includes this full-year agreement, separate from the NDAA.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "in posted draft"
+          "status": "in House-approved text"
         },
         {
           "label": "Health program extensions",
           "why": "Some extensions are public in the House package; senators have also discussed adding health provisions.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "limited extensions in posted draft"
+          "status": "limited extensions in House-approved text"
         },
         {
           "label": "$2.3B in additional Pentagon funding",
-          "why": "Sections 165–166 include $2B for cybersecurity and AI and $300M for classified Air Force procurement. This funding is proposed, not enacted.",
+          "why": "Sections 165–166 include $2B for cybersecurity and AI and $300M for classified Air Force procurement. The House approved the text; this is not enacted funding.",
           "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=9",
-          "status": "in posted House draft"
+          "status": "in House-approved text"
         },
         {
           "label": "Disaster relief provisions",
-          "why": "Disaster relief has been discussed as another possible addition to a funding deal.",
-          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
-          "percent": 10
+          "why": "No new disaster package has been verified for this route. The Senate moved toward accepting the House text.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 5
         },
         {
           "label": "Water Resources Development Act provisions",
-          "why": "This is a lower-confidence scenario raised in funding negotiations.",
-          "source": "https://waterways.org/buying-time-or-cutting-a-deal-why-jan-3-matters-as-much-as-dec-11/",
+          "why": "No separate water-project addition has been verified for this route.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
           "percent": 5
         }
       ]
@@ -17291,78 +17612,112 @@
       "components": [
         {
           "label": "Extending government funding",
-          "percent": 45,
-          "why": "The Senate lists this as a possible funding vehicle. The House has a separate option and the Senate has not posted funding replacement text under this number.",
-          "source": "https://www.periodicalpress.senate.gov/#:~:text=11%3A45am"
+          "why": "The first procedural vote fell short, 45–50. Reconsideration is possible, but the Senate has turned to H.R. 1520 and no replacement text is confirmed under H.R. 2913.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 15,
+          "showReason": true
         },
         {
           "label": "National Defense Authorization Act (NDAA)",
-          "percent": 20,
-          "why": "Thune backed bundling it, but the House posted H.R. 11244 separately and put it on the Rules agenda.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
+          "percent": 5,
+          "why": "The House is moving its defense text separately, and the Senate did not clear the first vote on H.R. 2913.",
+          "source": "https://www.majorityleader.gov/schedule/"
         },
         {
           "label": "Intelligence Authorization Act (IAA) provisions",
-          "percent": 15,
-          "why": "The new NDAA already contains an intelligence division. Selected language could move on its own or with the NDAA; the older wording is not automatically included.",
-          "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+          "percent": 5,
+          "why": "The House put intelligence text in Division F of the separate NDAA draft, not in a verified H.R. 2913 replacement.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
         },
         {
           "label": "Farm Bill compromise provisions",
-          "percent": 20,
-          "why": "Agriculture committees published a deal, but the House stopgap offers shorter extensions rather than the full compromise.",
-          "source": "https://www.agriculture.senate.gov/newsroom/rep/press/release/senate-and-house-ag-committee-leaders-release-negotiated-farm-bill-call-on-congress-to-act"
+          "percent": 5,
+          "why": "The House lists a separate Farm Bill, H.R. 11270, and the Senate’s Ukraine vehicle stalled.",
+          "source": "https://rules.house.gov/bill/119/hr-11270"
         },
         {
           "label": "FISA Section 702 surveillance renewal",
-          "percent": 15,
-          "why": "Renewal is in the Senate discussions, but it is not in the posted House funding proposal.",
-          "source": "https://apnews.com/article/516ec15186510b1d87525d4340ddf67c"
+          "percent": 5,
+          "why": "The concrete House route for surveillance renewal is a conditional attachment to the NDAA.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
         },
         {
           "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 30,
-          "why": "Negotiators are discussing funding limits. The public draft includes the blockade, which is disputed, so any agreed language could be narrower.",
-          "source": "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
+          "percent": 5,
+          "why": "No filing under H.R. 2913 was verified. The 45–50 vote blocked the first step on that vehicle, not the cutoff itself.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "showReason": true
         },
         {
           "label": "Legislative Branch Appropriations Act, FY2027",
-          "why": "The posted House package includes a full-year agreement; separate passage is also possible.",
-          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "percent": 15
+          "why": "The annual bill is already in the House funding package; the separately released Senate funding text is not verified as filed under H.R. 2913.",
+          "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
+          "percent": 10
         },
         {
           "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
-          "why": "The posted House package includes this full-year agreement, separate from the NDAA.",
-          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "percent": 15
+          "why": "The annual bill is already in the House funding package; getting it under H.R. 2913 would require reviving that vehicle.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 10
         },
         {
           "label": "Health program extensions",
-          "why": "Some extensions are public in the House package; senators have also discussed adding health provisions.",
-          "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "percent": 20
+          "why": "Some health extensions are in the House package. None were verified in replacement text under H.R. 2913.",
+          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
+          "percent": 10
         },
         {
           "label": "Additional Pentagon appropriations",
-          "why": "The Senate discussions include more military spending. This is distinct from the NDAA, which sets defense policy.",
-          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
-          "percent": 25
+          "why": "The separately published Senate stopgap contains extra Pentagon funds, but it is not verified as a substitute filed under H.R. 2913.",
+          "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
+          "percent": 10
         },
         {
           "label": "Disaster relief provisions",
-          "why": "Disaster relief has been discussed as another possible addition to a funding deal.",
-          "source": "https://www.youtube.com/watch?v=2kx3VIWnzEY",
-          "percent": 15
+          "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 5
         },
         {
           "label": "Water Resources Development Act provisions",
-          "why": "This is a lower-confidence scenario raised in funding negotiations.",
-          "source": "https://waterways.org/buying-time-or-cutting-a-deal-why-jan-3-matters-as-much-as-dec-11/",
-          "percent": 10
+          "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 5
         }
       ]
     },
-    "expiresAfter": "2026-12-11"
+    "expiresAfter": "2026-12-11",
+    "NDAA": {
+      "lead": "What could still be added to H.R. 11244:",
+      "components": [
+        {
+          "label": "Foreign Intelligence Accountability Act (H.R. 11245; FISA Section 702 renewal)",
+          "percent": 65,
+          "why": "The proposed rule directs the Clerk to attach it only if the House adopts the rule and passes both bills. It is not attached in the posted H.R. 11244 text.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
+          "showReason": true
+        },
+        {
+          "label": "Extending government funding",
+          "percent": 5,
+          "why": "Funding already has a separate House-approved route under H.R. 1520. No funding extension is filed under this defense bill.",
+          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "showReason": false
+        },
+        {
+          "label": "Cutoff for offensive U.S. military funding against Iran",
+          "percent": 5,
+          "why": "The proposed closed rule would keep the submitted amendments off the House floor. An agreement to add a cutoff later is possible, but no such text is attached.",
+          "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
+          "showReason": true
+        },
+        {
+          "label": "Farm Bill compromise provisions",
+          "percent": 5,
+          "why": "The House is putting the Farm Bill on a separate track under H.R. 11270.",
+          "source": "https://rules.house.gov/bill/119/hr-11270"
+        }
+      ]
+    }
   }
 }
