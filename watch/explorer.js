@@ -3606,7 +3606,7 @@
       const [label,record]=billRecords[id];
       const row=el('p');row.append(btn('Open the '+label,'event','bill-version-'+record,'plain'));inspector.append(row);
     }else if(id==='hr11245'){
-      const sponsor=el('p','Introduced December 8, 2026, by ');
+      const sponsor=el('p','Introduced by ');
       sponsor.append(btn('U.S. Representative Eric A. “Rick” Crawford (R–AR-01)','person','bio-c001087','term'),
         document.createTextNode('. Referred to House Judiciary and House Intelligence.'));
       paneBrief(inspector,sponsor,rich(el('p'),'This is a separate surveillance bill, not the [[iaa|Intelligence Authorization Act (IAA)]] in Division F of [[hr11244]]. The proposed House rule would attach H.R. 11245 to the defense bill only if the House adopts the rule and passes both bills under it.'));
@@ -3696,6 +3696,20 @@
     }
     inspector.append(terms);
   }
+  const fullRecordDay=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+  const fullRecordDate=date=>fullRecordDay.format(new Date(date+'T00:00:00Z'));
+  function recordTimestamp(record){
+    const date=record.date??record.start;
+    const time=el('time',fullRecordDate(date)+(record.timeEastern?' · '+record.timeEastern+' ET':''),'evidence-timestamp');
+    time.dateTime=date;
+    if(record.start&&record.end&&record.end!==date&&!record.date){
+      const range=el('span',null,'evidence-timestamp');
+      const end=el('time',fullRecordDate(record.end));end.dateTime=record.end;
+      range.append(time,document.createTextNode(' to '),end);
+      return range;
+    }
+    return time;
+  }
   function changeTrail(route){
     const direct=replayNavigation.provision(route);
     const letter=letterScope(route);
@@ -3738,8 +3752,7 @@
           amendment?(record.supersedesBadge?'Adopted by House':'Amendment submitted'):
           id==='senate-received-house'?'Received by Senate':id==='luna-edits'?'House amended text':version?'Published text':stripMarkup(record.title));
         const item=el('li');
-        const timestamp=el('time',when(record)+(record.timeEastern?' · '+record.timeEastern+' ET':''));
-        timestamp.dateTime=record.date;
+        const timestamp=recordTimestamp(record);
         const control=btn(null,'historyRecord',id,'letter-jump-badge');
         control.dataset.historyMark=mark;
         control.dataset.billColor=law?.billKey??billKey??'neutral';
@@ -4031,7 +4044,7 @@
       const actions=el('div',null,'record-pane-actions');
       actions.append(location);heading.append(actions);
     }
-    inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+(e.date||e.start?when(e)+'  /  ':'')+e.status,'eyebrow'),heading);
+    inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
     const billKey=eventBillScopes[e.id]??(bill&&billTerms[bill.label]);
     if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
     else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
@@ -4351,9 +4364,13 @@
     else if(actionsByDetails.has(id))showAction(actionsByDetails.get(id));
     else record(byId.get(id)||byId.get('next-text'));
     for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed',String(b.dataset.event===id));
-    const scope=replayNavigation.provision(id)?.id??letterScope(id)?.piece??hierarchyScope(id)?.id;
+    const directProvision=replayNavigation.provision(id);
+    const scope=directProvision?.id??letterScope(id)?.piece??hierarchyScope(id)?.id;
     const roster=voteRosterRoute(id);
     const subject=byId.get(letterScope(id)?.id??billVersions.get(id)?.record??roster?.event?.id??id.replace(/^jump-info-/,''));
+    const dateRecord=subject??byId.get(directProvision?.move.record)??
+      (id==='lex-hr11244'?byId.get('ndaa-11244-published'):id.startsWith('lex-')?data.terms[id.slice(4)]:null);
+    if(dateRecord?.date||dateRecord?.start)inspector.prepend(recordTimestamp(dateRecord));
     const paneActs=uniqueActs(packageRoutes.has(id)?actsForPackage(packageRoutes.get(id)):
       scope?actsForPiece(scope):id.startsWith('lex-')?actsForTerm(id.slice(4)):actsForRecord(subject));
     const paneTitle=inspector.querySelector('h2');

@@ -256,6 +256,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .replay-heading{flex-wrap:wrap}
 
+.evidence-timestamp{font-size:clamp(1rem,.96rem + .25vw,1.22rem);font-weight:780;color:var(--deep);line-height:1.35;font-variant-numeric:tabular-nums}
+#inspector>.evidence-timestamp{display:block;margin:0 0 .4rem}
 .record-pane-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;margin:.35rem 0 .8rem}
 .record-pane-heading h2{min-width:0;margin:0;overflow-wrap:anywhere}
 #replay-scrubber{scroll-margin-top:1rem}
@@ -869,8 +871,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .change-trail h4{margin-block:.7rem .3rem}
 .change-trail-list{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.75rem;margin-block:.55rem}
 .change-trail-list li{display:grid;align-content:start;justify-items:start;gap:.14rem;max-width:14rem}
-.change-trail-list time,.change-trail-action{font-size:.76rem;color:var(--muted)}
-.change-trail-list time{font-weight:750}
+.change-trail-action{font-size:.76rem;color:var(--muted)}
 .change-trail-list button:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 
 #replay-day-entity{position:relative}

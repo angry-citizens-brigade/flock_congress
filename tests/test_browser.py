@@ -222,9 +222,15 @@ class BoardBrowserTests(unittest.TestCase):
                     conditional.click();
                     const pane=doc.querySelector('#inspector');
                     const billLink=pane.querySelector('h2 [data-event="lex-hr11245"]');
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 9, 2026')
+                        throw new Error('Show the full header date without inventing an unknown time');
+                    pane.querySelector('h2 [data-event="lex-hr11244"]').click();
+                    if(pane.querySelector(':scope > .evidence-timestamp')?.textContent!=='December 8, 2026 · 6:49 p.m. ET')
+                        throw new Error('Show the verified Eastern timestamp with the full date');
+                    doc.querySelector('#evidence-dialog [data-back]').click();
                     if(!billLink||!pane.querySelector('h2 [data-event="lex-hr11244"]'))
                         throw new Error('Both numbered bills must link to distinct evidence profiles');
-                    billLink.click();
+                    pane.querySelector('h2 [data-event="lex-hr11245"]').click();
                     if(!pane.querySelector('h2')?.textContent.includes('Foreign Intelligence Accountability Act')||
                         !pane.textContent.includes('December 31, 2029')||
                         !pane.querySelector('[data-person="bio-c001087"]')||
