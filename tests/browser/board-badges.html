@@ -378,7 +378,7 @@ function run(frame) {
       assert(vote?.dataset.edgeDock==='2S.1' && vote.querySelector('[data-icon="vote"]') && vote.textContent.includes('14–3') &&
         Math.abs(vote.offsetTop-axis-(axis-upper.offsetTop-upper.offsetHeight))<=1 &&
         vote.offsetTop+vote.offsetHeight<lower.offsetTop &&
-        mark('bill:intel').dataset.boardNode==='senate-committee' && !mark('bill:intel').dataset.motion &&
+        mark('bill:intel').dataset.boardNode==='senate-committee' && mark('bill:intel').dataset.motion==='route' && mark('piece:sec622').dataset.motion==='route' &&
         !wire('1.4').classList.contains('replay-trail') && !wire('2S.1').classList.contains('replay-trail'),
         'S. 4615 gate '+JSON.stringify({selected:picker.selectedOptions[0].textContent,dock:vote?.dataset.edgeDock,
           text:vote?.textContent,top:vote?.offsetTop,height:vote?.offsetHeight,axis,upper:upper.offsetTop,upperHeight:upper.offsetHeight,lower:lower.offsetTop,
