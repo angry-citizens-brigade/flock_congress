@@ -34,7 +34,7 @@ async function verify(width) {
   indicator.hidden=false;
   const h=indicator.getBoundingClientRect().height;
   const label=indicator.firstElementChild;
-  label.textContent='Two oh two · two two four · three one two one';
+  label.textContent='🎵 Two oh two · two two four · three one two one 🎵';
   const statusRect=indicator.getBoundingClientRect(),labelRect=label.getBoundingClientRect();
   if(h!==statusRect.height||labelRect.left<statusRect.left+10||labelRect.right>statusRect.right-10)
     throw Error('long messages must fit with padding and a fixed height');

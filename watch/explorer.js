@@ -1320,7 +1320,7 @@
       'Did you hear they’re eating the cats?',
       'Congressperson, what exactly do you do here?',
       'Checking for billionaires in the backyard',
-      'Two oh two · two two four · three one two one',
+      '🎵 Two oh two · two two four · three one two one 🎵',
       'We the People can see everything.'];
     const sourceStatus=el('div',null,'text-source-status');
     const sourceStatusText=el('span',sourceMessages[0]);
