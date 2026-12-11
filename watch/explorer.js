@@ -1321,7 +1321,7 @@
       'Congressperson, what exactly do you do here?',
       'Checking for billionaires in the backyard',
       '🎵 Two oh two · two two four · three one two one 🎵',
-      '“What red brick wall?”',
+      'What red brick wall?!!!',
       'We the People can see everything.'];
     const sourceStatus=el('div',null,'text-source-status');
     const sourceStatusText=el('span',sourceMessages[0]);
@@ -1374,7 +1374,7 @@
             const emphasis='they’re';
             const at=line.indexOf(emphasis);
             const preamble='We the People';
-            sourceDots.hidden=line.endsWith('.');
+            sourceDots.hidden=/[.!]$/.test(line);
             if(line.startsWith(preamble)){
               sourceStatusText.replaceChildren(el('span',preamble,'text-source-preamble'),line.slice(preamble.length));
             }else if(at<0)sourceStatusText.textContent=line;
