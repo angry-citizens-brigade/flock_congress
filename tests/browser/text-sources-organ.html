@@ -25,6 +25,21 @@ async function verify(width) {
   const receiver=doc.querySelector('[data-board-mark-id="bill:organ"]');
   if (!receiver || receiver.dataset.boardNode!=='senate-floor-access') throw Error('missing exact receiving badge at Senate setup');
   if (toggle.getAttribute('aria-pressed')!=='false' || !layer.hidden) throw Error('overlay is on by default');
+  const ribbon=toggle.querySelector('.text-sources-new-ribbon');
+  if(!ribbon||ribbon.getAttribute('aria-hidden')!=='true')throw Error('NEW ribbon must be decorative');
+  const ribbonRect=ribbon.getBoundingClientRect(),toggleRect=toggle.getBoundingClientRect();
+  if(Math.abs(ribbonRect.right-toggleRect.right)>1||Math.abs(ribbonRect.top-toggleRect.top)>1)
+    throw Error('NEW ribbon must sit on the upper right of Text sources');
+  const indicator=doc.querySelector('.text-source-status');
+  indicator.hidden=false;
+  const h=indicator.getBoundingClientRect().height;
+  const label=indicator.firstElementChild;
+  label.textContent='Two oh two · two two four · three one two one';
+  const statusRect=indicator.getBoundingClientRect(),labelRect=label.getBoundingClientRect();
+  if(h!==statusRect.height||labelRect.left<statusRect.left+10||labelRect.right>statusRect.right-10)
+    throw Error('long messages must fit with padding and a fixed height');
+  label.textContent='Drawing text sources';
+  indicator.hidden=true;
   const viewport=doc.querySelector('#flow-scroll');
   const before=[viewport.scrollLeft,viewport.scrollTop,receiver.offsetLeft,receiver.offsetTop,doc.querySelector('#board-scale').textContent];
   toggle.click();

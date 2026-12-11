@@ -1035,10 +1035,15 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* Verified relationships between document versions, not procedural connectors. */
 .text-source-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;color:#762848}
 .text-source-overlay[hidden]{display:none}
+.text-source-overlay:has(.source-pin-arriving){z-index:8}
+.text-source-pin.source-pin-arriving{z-index:1;pointer-events:none;will-change:transform}
 .text-source-wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .text-source-wires > g > path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-dasharray:5 4;stroke-linecap:round;stroke-linejoin:round}
 .text-source-wires :is(.text-source-arrow,.text-source-bridge){stroke-dasharray:none}
 .text-source-pin{position:absolute;display:inline-flex;align-items:center;gap:.23rem;pointer-events:auto;white-space:nowrap;background:#fff5fa;color:inherit;border:1px dashed currentColor;border-radius:.3rem;padding:.22rem .42rem;font-family:inherit;font-size:12px;font-weight:700;line-height:1.15}
+/* Corner ribbon is decorative; it cannot intercept the toggle or change its label. */
+#board-text-sources{position:relative;padding-inline:8px 25px}
+#board-text-sources .text-sources-new-ribbon{position:absolute;inset:-1px -1px auto auto;width:34.6667px;height:34.6667px;display:block;pointer-events:none}
 #board-text-sources[aria-pressed="true"]{background:#762848;color:#fff}
 @media(max-width:620px){
   #board-text-sources{grid-column:1/-1;grid-row:3;justify-self:start}
@@ -1047,8 +1052,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .text-source-wires g[data-bill-color]{color:var(--bill-ink)}
 .text-source-pin[data-bill-color]{color:var(--bill-ink);background:var(--bill-paper)}
 
-.text-source-status{position:absolute;top:.65rem;left:50%;transform:translateX(-50%);z-index:12;padding:.34rem .65rem;border:1px solid var(--line);border-radius:.4rem;background:var(--surface,#fffef9);color:#762848;font-size:.82rem;font-weight:700;pointer-events:none;white-space:nowrap}
+.text-source-status{position:absolute;top:.65rem;left:50%;transform:translateX(-50%);z-index:12;display:block;align-content:center;text-align:center;box-sizing:border-box;block-size:1.9rem;inline-size:min(25rem,calc(100% - 1rem));transform-origin:center;padding-inline:.9rem;border:1px solid var(--line);border-radius:.4rem;background:var(--surface,#fffef9);color:#762848;font-size:clamp(.7rem,3.1vw,.82rem);line-height:1;font-weight:700;pointer-events:none;white-space:normal}
 .text-source-status[hidden]{display:none}
+.text-source-announcement{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
 .text-source-operation-key{display:inline-flex;align-items:center;gap:.22rem}
 .text-source-operation{width:1em;height:1em;flex:none;vertical-align:middle}
@@ -1056,5 +1062,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .text-source-pin .text-source-operation{width:1.5em;height:1.5em}
 .text-source-pin .text-source-operation[data-text-operation="rewritten"]{width:2.25em}
-.text-source-dots{position:relative;display:inline-block;width:3ch;font-family:monospace;vertical-align:baseline;text-align:left}
+.text-source-dots[hidden]{display:none}
+.text-source-dots{display:inline-block;inline-size:3ch;font-family:monospace;line-height:inherit;text-align:left}
 .text-source-trace{fill:none;stroke:white;stroke-width:24;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100px 100px;stroke-dashoffset:100px}
+
+@font-face{font-family:FlockPreamble;src:url("UnifrakturMaguntia-Book.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+.text-source-preamble{font-family:FlockPreamble,Georgia,serif;font-size:1.34em;font-weight:400;line-height:inherit}
