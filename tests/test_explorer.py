@@ -445,7 +445,7 @@ class ExplorerTests(unittest.TestCase):
     def test_coded_record_badges_share_icon_first_renderer(self):
         js = (ROOT / "watch/explorer.js").read_text()
         self.assertIn("badge.replaceChildren(iconFace(kind),el('span',code,className))", js)
-        self.assertIn("codedIcon(token,'draft',version.label,'bill-code')", js)
+        self.assertIn("codedIcon(token,hasSources?'frankenstein':'draft',version.label,'bill-code')", js)
         self.assertIn("codedIcon(badge,'amendment',label,'amendment-section-code')", js)
         self.assertIn("badge.append(iconFace('letter'),bubble)", js)
         self.assertIn("pair.append(jumpFace(token,'draft',text,'bill:'+token.billKey)", js)

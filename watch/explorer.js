@@ -1266,6 +1266,7 @@
       for(const card of flow.querySelectorAll('.flow-step[data-badge-pole]'))
         card.classList.toggle('badge-pole-filtered',!visibleNodes.has(card.dataset.flowNode));
       syncDayEntities();
+      queueTextSources();
     }
     filterAll.addEventListener('click',()=>{
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
@@ -1278,9 +1279,176 @@
     const dayControls=dayEntitySummary.parentElement;
     const dayEntityPicker=dayControls.parentElement;
     const badgeVisibility=document.getElementById('board-badge-visibility');
+    const textSourcesToggle=document.getElementById('board-text-sources');
+    const sourceOverlay=el('div',null,'text-source-overlay');
+    sourceOverlay.id='board-text-source-layer';
+    sourceOverlay.hidden=true;
+    flow.append(sourceOverlay);
+    let sourceFrame=0;
+    function queueTextSources(){
+      clearTimeout(sourceFrame);
+      sourceFrame=setTimeout(()=>{
+        if(textSourcesToggle.getAttribute('aria-pressed')==='true'&&
+          [...currentMarks.values()].some(({element})=>element.dataset.textSourceRecord&&
+            element.getAnimations().some(animation=>animation.playState==='running'))){
+          sourceOverlay.hidden=true;
+          queueTextSources();
+        }else renderTextSources();
+      },32);
+    }
+    textSourcesToggle.addEventListener('click',()=>{
+      const on=textSourcesToggle.getAttribute('aria-pressed')!=='true';
+      textSourcesToggle.setAttribute('aria-pressed',String(on));
+      queueTextSources();
+    });
+    // Use board coordinates; this layer scales with the board and never moves the camera.
+    const svgNS='http://www.w3.org/2000/svg';
+    function circuitPath(a,b,obstacles,crossings){
+      const unique=v=>[...new Set(v)].sort((x,y)=>x-y);
+      const cols=unique([a.x,b.x,...obstacles.flatMap(o=>[o.l,o.r])]);
+      const rows=unique([a.y,b.y,...obstacles.flatMap(o=>[o.t,o.b])]);
+      const inside=(x,y)=>obstacles.some(o=>x>o.l&&x<o.r&&y>o.t&&y<o.b);
+      const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),d)>Math.max(Math.min(a,b),c);
+      const clear=(x,y,X,Y)=>!obstacles.some(o=>x===X?x>o.l&&x<o.r&&overlap(y,Y,o.t,o.b):
+        y>o.t&&y<o.b&&overlap(x,X,o.l,o.r));
+      if(inside(a.x,a.y)||inside(b.x,b.y))return null;
+      const priority=s=>s.cost+Math.abs(cols[s.i]-b.x)+Math.abs(rows[s.j]-b.y);
+      const states=new Map(),open=[];
+      const add=(i,j,dir,cost,from)=>{
+        const key=[i,j,dir].join(':');
+        if((states.get(key)?.cost??Infinity)<=cost)return;
+        const state={i,j,dir,cost,from,key};states.set(key,state);open.push(state);
+      };
+      add(cols.indexOf(a.x),rows.indexOf(a.y),-1,0,null);
+      while(open.length){
+        open.sort((p,q)=>priority(q)-priority(p));
+        const n=open.pop();
+        if(states.get(n.key)!==n)continue;
+        const x=cols[n.i],y=rows[n.j];
+        if(x===b.x&&y===b.y){
+          const points=[];
+          for(let p=n;p;p=p.from)points.unshift({x:cols[p.i],y:rows[p.j]});
+          return points.filter((p,i)=>!i||i===points.length-1||
+            (points[i-1].x!==points[i+1].x&&points[i-1].y!==points[i+1].y));
+        }
+        for(const [di,dj,dir] of [[0,1,0],[0,-1,0],[1,0,1],[-1,0,1]]){
+          const i=n.i+di,j=n.j+dj,X=cols[i],Y=rows[j];
+          if(X===undefined||Y===undefined||inside(X,Y)||!clear(x,y,X,Y))continue;
+          add(i,j,dir,n.cost+Math.abs(X-x)+Math.abs(Y-y)+(n.dir<0||n.dir===dir?0:32)+
+            crossings({x,y},{x:X,y:Y}).length*38,n);
+        }
+      }
+      return null;
+    }
+    function renderTextSources(){
+      sourceOverlay.replaceChildren();
+      sourceOverlay.hidden=true;
+      if(textSourcesToggle.getAttribute('aria-pressed')!=='true'||flow.classList.contains('board-badges-hidden'))return;
+      const visible=element=>!element.hidden&&!element.classList.contains('bill-filtered');
+      const targets=new Map();
+      for(const mark of currentMarks.values()){
+        const id=mark.element.dataset.textSourceRecord;
+        if(id&&visible(mark.element)&&(!targets.has(id)||mark.key?.startsWith('bill:')))targets.set(id,mark);
+      }
+      if(!targets.size)return;
+      const svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('class','text-source-wires');
+      sourceOverlay.append(svg);
+      sourceOverlay.hidden=false;
+      const pad=9;
+      const rect=(x,y,w,h)=>({l:x-pad,r:x+w+pad,t:y-pad,b:y+h+pad});
+      const obstacles=[...flow.querySelectorAll('.flow-step,.flow-link,.board-badge-pole')]
+        .filter(visible).map(e=>{
+          const box=e.getBoundingClientRect(),board=flow.getBoundingClientRect();
+          return rect((box.left-board.left)/scale,(box.top-board.top)/scale,e.offsetWidth,e.offsetHeight);
+        });
+      for(const m of currentMarks.values()){
+        if(visible(m.element)&&!m.motionParent)obstacles.push(rect(m.x,m.y,m.element.offsetWidth,m.element.offsetHeight));
+      }
+      const existing=[];
+      for(const wire of routePaths.values()){
+        const len=wire.getTotalLength(),steps=Math.max(1,Math.ceil(len/6));
+        let last=wire.getPointAtLength(0);
+        for(let i=1;i<=steps;i++){
+          const p=wire.getPointAtLength(len*i/steps);
+          const previous=existing.at(-1);
+          if(i>1&&previous&&Math.abs((last.x-previous[0].x)*(p.y-last.y)-(last.y-previous[0].y)*(p.x-last.x))<.001)previous[1]=p;
+          else existing.push([last,p]);
+          last=p;
+        }
+      }
+      const crossings=(a,b)=>{
+        const hits=[];
+        for(const [p,q] of existing){
+          const dx=b.x-a.x,dy=b.y-a.y,ex=q.x-p.x,ey=q.y-p.y,den=dx*ey-dy*ex;
+          if(Math.abs(den)<.01)continue;
+          const x=p.x-a.x,y=p.y-a.y,t=(x*ey-y*ex)/den,u=(x*dy-y*dx)/den;
+          if(t>=0&&t<=1&&u>=0&&u<=1)hits.push(t);
+        }
+        return hits.sort((a,b)=>a-b);
+      };
+      for(const [id,target] of targets){
+        for(const source of byId.get(id).textSources){
+          if(!billInScope(source.billKey)||hiddenBillKeys.has(source.billKey))continue;
+          const node=flowById.get(source.node);
+          if(!node)continue;
+          const mark=btn(source.label,'event',source.record,'text-source-pin');
+          mark.title=source.note;
+          let x=node.left,y=node.top-40;
+          sourceOverlay.append(mark);
+          const w=mark.offsetWidth,h=mark.offsetHeight;
+          while(obstacles.some(o=>x<o.r&&x+w>o.l&&y<o.b&&y+h>o.t))y-=h+14;
+          mark.style.left=x+'px';mark.style.top=y+'px';
+          obstacles.push(rect(x,y,w,h));
+          const a={x:x+w+pad,y:y+h/2};
+          const tw=target.element.offsetWidth,th=target.element.offsetHeight;
+          const faces=[
+            [{x:target.x+tw+pad,y:target.y+th/2},{x:1,y:0}],
+            [{x:target.x+tw/2,y:target.y-pad},{x:0,y:-1}],
+            [{x:target.x-pad,y:target.y+th/2},{x:-1,y:0}],
+            [{x:target.x+tw/2,y:target.y+th+pad},{x:0,y:1}]
+          ];
+          const choices=faces.map(([b,normal])=>({b,normal,points:circuitPath(a,b,obstacles,crossings)}))
+            .filter(x=>x.points).sort((a,b)=>cost(a.points)-cost(b.points));
+          function cost(points){
+            return 32*points.length+points.slice(1).reduce((s,p,i)=>s+Math.hypot(p.x-points[i].x,p.y-points[i].y)+38*crossings(points[i],p).length,0);
+          }
+          if(!choices.length){mark.remove();continue;}
+          const {b,normal,points}=choices[0];
+          points.unshift({x:a.x-pad,y:a.y});points.push({x:b.x-normal.x*pad,y:b.y-normal.y*pad});
+          let d='M'+points[0].x+','+points[0].y;
+          for(let i=1;i<points.length;i++){
+            const a=points[i-1],b=points[i],length=Math.hypot(b.x-a.x,b.y-a.y);
+            const dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
+            let after=0;
+            for(const t of crossings(a,b)){
+              const at=t*length,r=5;
+              if(at<after+r+1||at>length-r-1)continue;
+              const x=a.x+t*(b.x-a.x),y=a.y+t*(b.y-a.y);
+              const X=x+r*dx,Y=y+r*dy;
+              d+=' L'+(x-r*dx)+','+(y-r*dy)+' Q'+(x+7*dy)+','+(y-7*dx)+' '+X+','+Y;
+              after=at+r;
+            }
+            d+=' L'+b.x+','+b.y;
+          }
+          for(let i=1;i<points.length;i++)existing.push([points[i-1],points[i]]);
+          const line=document.createElementNS(svgNS,'path');
+          line.setAttribute('d',d);
+          line.dataset.textSource=source.record;
+          const end=points.at(-1),arrow=document.createElementNS(svgNS,'path');
+          const arm=(side)=>(end.x+normal.x*6+side*normal.y*4)+','+(end.y+normal.y*6-side*normal.x*4);
+          arrow.setAttribute('d','M'+arm(1)+' L'+end.x+','+end.y+' L'+arm(-1));
+          arrow.setAttribute('class','text-source-arrow');
+          svg.append(line,arrow);
+        }
+      }
+      sourceOverlay.hidden=!svg.childNodes.length;
+    }
     function setBadgesHidden(hidden){
       flow.classList.toggle('board-badges-hidden',hidden);
       badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
+      queueTextSources();
       if(hidden)cancelDayFocus();
     }
     badgeVisibility.addEventListener('click',()=>setBadgesHidden(!flow.classList.contains('board-badges-hidden')));
@@ -1512,7 +1680,8 @@
       return count+' '+kind+' '+(count===1?'activity':'activities');
     }
     function documentBadge(record,tag='button',scheduled=false){
-      const {icon,label,code,codeOnly}=record.boardMarker;
+      const {label,code,codeOnly}=record.boardMarker;
+      const icon=record.textSources?.length?'frankenstein':record.boardMarker.icon;
       const style=codeOnly?'replay-icon replay-chip replay-published-bill replay-stable-measure':
         'replay-icon replay-ukraine-action replay-coded-document';
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,style):el(tag,null,style),actsForRecord(record));
@@ -1521,6 +1690,7 @@
       if(scheduled)badge.firstElementChild.title=icon==='scheduled-vote'?iconDefinitions['scheduled-vote']:
         'Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
+      if(record.textSources?.length)badge.dataset.textSourceRecord=record.id;
       const billKey=record.boardMarker.billKey??(record.lane==='organ'?'organ':null);
       if(billKey)badge.dataset.billColor=billKey;
       badge.title=(scheduled?'Scheduled · ':'')+record.title;
@@ -1539,7 +1709,7 @@
       else if(record.boardMarker?.code)element=documentBadge(record,'span');
       else if(version&&meta?.icon!=='vote'){
         element=color(el('span',null,'replay-chip replay-published-bill'),record.lane);
-        codedIcon(element,'draft',version.label,'bill-code');
+        codedIcon(element,byId.get(version.textRecord??version.record)?.textSources?.length?'frankenstein':'draft',version.label,'bill-code');
       }else if(piece)element=eventIcon(record,meta.icon,piece,meta.actorLabel);
       else{
         element=tagActs(el('span',null,'replay-icon'),actsForRecord(record));
@@ -1950,7 +2120,11 @@
       const token=chips.get(key);
       const title=version.label+' · '+version.version;
       token.hidden=false;
-      codedIcon(token,'draft',version.label,'bill-code');
+      const versionId=version.textRecord??version.record;
+      const hasSources=!!byId.get(versionId)?.textSources?.length;
+      if(hasSources)token.dataset.textSourceRecord=versionId;
+      else delete token.dataset.textSourceRecord;
+      codedIcon(token,hasSources?'frankenstein':'draft',version.label,'bill-code');
       token.classList.add('replay-published-bill');
       color(token,key);
       const referralEvent=byId.get(version.record)??byId.get(version.textRecord);
@@ -1965,9 +2139,9 @@
         token.append(bubble);
       }
       const receiptLabel=version.edgeDock?' · Received by Senate; floor setup not recorded':'';
-      token.title='Published text · '+title+referralLabel+receiptLabel;
-      token.setAttribute('aria-label','Open published text · '+title+referralLabel+receiptLabel);
-      token.dataset.event='bill-version-'+(version.textRecord??version.record);
+      token.title=(hasSources?'Published text with confirmed stitching · ':'Published text · ')+title+referralLabel+receiptLabel;
+      token.setAttribute('aria-label','Open '+token.title);
+      token.dataset.event=hasSources?versionId:'bill-version-'+versionId;
       token.setAttribute('aria-haspopup','dialog');
       flagWatchReason(token,version.motionKey?byId.get(version.textRecord)?.watchReason:null);
       place('bill:'+key,token,node,x,y,version.record,version.via,version.motionKey,version.entryFrom);
@@ -3222,6 +3396,7 @@
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
+      queueTextSources();
     }
     function nearestStop(){
       const at=Number(slider.value),visible=orderedStops();
@@ -4287,6 +4462,15 @@
         card.append(btn(personLabel(id),'person',id,'term'));addContact(card,p);list.append(card);
       }
       inspector.append(el('h3',group.label),list);
+    }
+    if(e.textSources?.length){
+      const list=el('ul');
+      for(const source of e.textSources){
+        const item=el('li');
+        item.append(link(source.label,source.sourceUrl),document.createTextNode(' → '),link(source.destination,source.targetUrl),el('p',source.note));
+        list.append(item);
+      }
+      inspector.append(el('h3','Text sources'),list);
     }
     if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}

@@ -4422,6 +4422,18 @@
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ]
       ],
+      "textSources": [
+        {
+          "record": "organ-senate-passed",
+          "node": "senate-pass-version",
+          "billKey": "organ",
+          "label": "Nov. 19 Senate text · §§1–5",
+          "destination": "Dec. 8 House funding draft · Division G, §§101–105",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eas/html/BILLS-119hr1520eas.htm",
+          "targetUrl": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=183",
+          "note": "The Senate-passed transplant text reappears in the House funding draft with renumbered sections. This link describes matching text, not a procedural step or who wrote it."
+        }
+      ],
       "watchReason": "Watch whether the House adopts this funding replacement. The published draft is not passage and does not contain the proposed Iran war funding cutoff.",
       "boardMarker": {
         "icon": "frankenstein",
