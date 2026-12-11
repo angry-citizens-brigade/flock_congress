@@ -188,7 +188,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-quiet-date{position:absolute;top:0;height:28px;min-width:24px;display:grid;place-items:center;
   font-size:.72rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .replay-quiet-date[hidden]{display:none}
-.replay-controls .replay-tick,#replay-today,#replay-play-today{
+.replay-controls .replay-tick,#replay-today{
   box-sizing:border-box;display:flex;align-items:center;justify-content:center;
   gap:.18rem;min-width:30px;height:28px;padding:1px .24rem;border:1px solid transparent;
   border-radius:.3rem;background:transparent;color:var(--muted);font-size:.72rem;line-height:1.15;
@@ -516,7 +516,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
   }
   .board-zoom button{padding-inline:.33rem;white-space:nowrap}
   .board-zoom output{min-width:0}
-  #replay-play-today{grid-area:replay;justify-self:start}
   #board-pan{grid-area:pan}
   #board-minus{grid-area:minus}
   #board-scale{grid-area:scale}
@@ -551,7 +550,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* On narrow screens, one native menu replaces the entire timeline UI. */
 .replay-mobile-picker{display:none}
 @media(max-width:760px){
-  .replay .replay-controls,.replay #replay-scroll-hint,.replay .replay-navigation-row,.replay #replay-today{display:none}
+  .replay .replay-controls,.replay #replay-scroll-hint,.replay .replay-navigation-row{display:none}
   .replay-mobile-picker{display:grid;gap:.2rem;margin:.45rem 0 .2rem;min-width:0}
   .replay-mobile-picker label{font-size:.8rem;font-weight:750;color:var(--muted)}
   .replay-mobile-picker select{width:100%;min-width:0;min-height:44px;padding:.35rem .5rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font:inherit;text-overflow:ellipsis;scroll-margin-top:1rem}
@@ -617,9 +616,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
     --filter-gap:.35rem;
     grid-template-columns:max-content minmax(0,1fr);gap:var(--filter-gap)}
   .board-badge-toggle{width:100%;padding-inline:.35rem;font-size:.8rem;line-height:1.2}
-  .replay-mobile-picker #replay-play-today{grid-area:auto;justify-self:stretch;width:100%;min-height:44px;margin:0;padding:0 .55rem;
+  .replay-mobile-picker #replay-today{grid-area:auto;justify-self:stretch;width:100%;min-height:44px;margin:0;padding:0 .55rem;
     border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font-size:.8rem;font-weight:700}
-  .replay-mobile-picker #replay-play-today:disabled{opacity:.5}
+  .replay-mobile-picker #replay-today:disabled{opacity:.5}
   .replay .board-tools .board-zoom{
     display:grid;width:100%;margin-inline-start:0;
     grid-template-columns:minmax(49px,1.25fr) minmax(39px,1fr) minmax(30px,.7fr) minmax(29px,.65fr) minmax(30px,.7fr) minmax(0,1.35fr) minmax(0,1.15fr);
@@ -668,7 +667,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 
 @media(min-width:761px){
-  .forecast-choice #replay-play-today:disabled{opacity:.5}
+  .forecast-choice #replay-today:disabled{opacity:.5}
 }
 /* Jump menus share their labels and status colors. */
 .forecast-picker #forecast-select{width:min(35rem,48vw);overflow:hidden;text-overflow:ellipsis}
@@ -696,10 +695,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 
 @media(min-width:761px){
-  .forecast-choice :is(#replay-today,#replay-play-today){min-height:40px;height:40px;color:var(--deep);background:#edf3e9;border:1px solid #9fb4a3;border-radius:.4rem;padding:0 .6rem;white-space:nowrap;cursor:pointer}
-  .forecast-choice :is(#replay-today,#replay-play-today):hover{background:#dfece0}
+  .forecast-choice #replay-today{inline-size:8.75rem;min-height:40px;height:40px;color:var(--deep);background:#edf3e9;border:1px solid #9fb4a3;border-radius:.4rem;padding:0 .6rem;white-space:nowrap;cursor:pointer}
+  .forecast-choice #replay-today:hover{background:#dfece0}
   .forecast-choice #replay-today[aria-pressed="true"]{background:#e7f4ee;border-color:#92ac9d}
-  .forecast-choice :is(#replay-today,#replay-play-today):focus-visible{outline:2px solid var(--deep);outline-offset:2px}
+  .forecast-choice #replay-today:focus-visible{outline:2px solid var(--deep);outline-offset:2px}
 }
 
 /* Each badge trail gets its own row above the readable, full-width description. */
