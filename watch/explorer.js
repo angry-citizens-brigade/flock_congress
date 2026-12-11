@@ -1518,6 +1518,13 @@
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,style):el(tag,null,style),actsForRecord(record));
       if(codeOnly)codedIcon(badge,icon,code,'bill-code');
       else badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
+      if(record.boardMarker.omission){
+        badge.classList.add('replay-text-omission');
+        const text=badge.querySelector('.ukraine-badge-code');
+        const strike=el('s','§219');
+        text.replaceChildren(document.createTextNode(code.replace(/§219$/,'')),strike);
+      }
+      if(record.boardMarker.width)badge.style.width=record.boardMarker.width+'px';
       if(scheduled)badge.firstElementChild.title=icon==='scheduled-vote'?iconDefinitions['scheduled-vote']:
         'Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
@@ -2628,6 +2635,8 @@
           if(meta?.carryWithPiece)carriedRecords.add(id);
           if(event.boardMarker&&!completedRecords.has(event.boardMarker.retireAt)&&(!event.boardMarker.eventDayOnly||records.some(r=>r.id===id))&&
             !(event.lane==='organ'&&hiddenBillKeys.has('organ')))standaloneMarkers.set(event.track,event);
+          const companion=byId.get(event.companionRecord);
+          if(companion?.boardMarker?.appendTo===event.id)standaloneMarkers.set(companion.track,companion);
           const stage=event.stageBadge;
           if(isInlineHouseRule(stage)){
             const key=stage.billKey??event.lane;
@@ -2690,7 +2699,7 @@
         const key=event.boardMarker.billKey??event.lane,bill=positions.get(key);
         if(retiresOn(event,event.boardMarker,key)){standaloneMarkers.delete(track);continue;}
         const carrying=completedRecords.has(event.boardMarker.carryAfter);
-        const follows=carrying||!!event.boardMarker.retireBeforeEdge;
+        const follows=carrying||!!event.boardMarker.retireBeforeEdge||!!(event.boardMarker.appendTo&&bill);
         const node=follows?bill?.node:event.processLink.nodes[0];
         if(event.boardMarker.inlineWithBill&&bill?.node===node&&!bill.edgeDock){
           const group=cluster(node,key);
@@ -2762,14 +2771,24 @@
         dockBadge('law:'+law.publicLaw,badge,node,record.id);
       }
       const standaloneGateVotes=[];
+      const appended=new Map([...standaloneMarkers.values()].filter(event=>event.boardMarker.appendTo)
+        .map(event=>[event.boardMarker.appendTo,event]));
       for(const event of standaloneMarkers.values()){
+        if(event.boardMarker.appendTo&&[...standaloneMarkers.values()].some(parent=>parent.id===event.boardMarker.appendTo))continue;
         const node=flowById.get(event.processLink.nodes[0]);
         const {icon,label}=event.boardMarker;
         if(event.boardMarker.code){
           const badge=documentBadge(event);
           const options={via:event.processLink.edges,motionKey:event.boardMarker.motionKey};
           const {codeOnly,edge,voteLabel}=event.boardMarker;
-          if(edge&&event.recordedVote&&codeOnly&&voteLabel){
+          const companion=appended.get(event.id);
+          if(companion){
+            const note=documentBadge(companion);
+            flow.append(badge,note);
+            const {x,y}=dockRow(node,badge.offsetWidth+5+note.offsetWidth,Math.max(badge.offsetHeight,note.offsetHeight));
+            place('event:'+event.id,badge,node,x,y,event.id,options.via,options.motionKey);
+            place('event:'+companion.id,note,node,x+badge.offsetWidth+5,y,companion.id);
+          }else if(edge&&event.recordedVote&&codeOnly&&voteLabel){
             // The measure stays a document. The recorded vote is separate evidence on the wire.
             dockBadge('document:'+event.id,badge,node,event.id,options);
             const ballot=documentBadge({...event,boardMarker:{...event.boardMarker,icon:'vote',label:voteLabel,codeOnly:false}});
@@ -3005,7 +3024,7 @@
           const rest=layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item))
             .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??''));
           const documents=(group.inlineDocuments??[]).map(({record,carrying,follows})=>({
-            tail:record.boardMarker.trainPosition==='tail',width:134,draw:(x,y)=>{
+            tail:record.boardMarker.trainPosition==='tail',width:record.boardMarker.width??134,draw:(x,y)=>{
             const badge=documentBadge(record);
             const version=group.version;
             if(carrying){
