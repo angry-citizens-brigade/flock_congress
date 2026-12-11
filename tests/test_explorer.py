@@ -125,7 +125,7 @@ class ExplorerTests(unittest.TestCase):
 
     def test_replay_evidence_clusters_preserve_bill_and_proposal_identity(self):
         colors = self.data["billColors"]
-        self.assertEqual({"house", "senate", "intel", "ukraine", "organ", "ndaa-compromise"}, set(colors))
+        self.assertEqual({"house", "senate", "intel", "ukraine", "organ", "ndaa-compromise", "fia"}, set(colors))
         pieces = self.data["replayPieces"]
         evidence = self.data["replayEvidence"]
         board = self.data["replay"]
@@ -363,7 +363,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn('value="IAA" checked', html)
         self.assertIn('value="Ukraine" checked', html)
         self.assertIn('id="bill-guide-close"', html)
-        self.assertIn("p.scheduled?[p.act??'Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute))", js)
+        self.assertIn("p.scheduled?(p.acts??[p.act??'Ukraine']):p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute))", js)
         self.assertIn("scenario==='funding'?['Ukraine']:['NDAA','Ukraine']", js)
         self.assertNotIn(">Apply</button>", html)
         self.assertIn("actForm.addEventListener('change',()=>replayNavigation.applyActs(chosenActs()))", js)

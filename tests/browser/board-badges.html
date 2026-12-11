@@ -139,7 +139,7 @@ function run(frame) {
   fitBoard.click();
   assert(!q('#replay-day-entity-list input'), 'no visibility checkbox inside New activity');
   assert(toggler.getBoundingClientRect().height >= 40, 'tap target is visible at this width');
-  const palette={NDAA:'rgb(36, 72, 125)',IAA:'rgb(102, 54, 92)',Organ:'rgb(136, 70, 36)',Ukraine:'rgb(20, 89, 79)'};
+  const palette={NDAA:'rgb(36, 72, 125)',IAA:'rgb(102, 54, 92)',FIA:'rgb(117, 75, 16)',Organ:'rgb(136, 70, 36)',Ukraine:'rgb(20, 89, 79)'};
   const actTone=(element,act,property='color')=>
     element?.dataset.actColor===act && win.getComputedStyle(element)[property]===palette[act];
   const actSwatch=act=>{
@@ -150,7 +150,7 @@ function run(frame) {
       square.borderTopStyle==='solid' &&
       win.getComputedStyle(swatch).color===win.getComputedStyle(q('#act-filter summary')).color;
   };
-  const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
+  const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',FIA:'rgb(255, 240, 205)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
   const actPicker=q('#act-filter'),actSummary=q('#act-filter summary');
   assert(win.getComputedStyle(actSummary).backgroundColor==='rgb(255, 255, 255)', 'Act control has a white background');
   const actSquare=win.getComputedStyle(q('.act-summary-name'),'::before');
@@ -817,7 +817,7 @@ function run(frame) {
   assert(dateMenuHas('Ukraine Support Act referred to nine House committees') && dateMenuHas('Scheduled:') &&
     visibleTick('Apr 14'), 'checking immediately restores Ukraine across the menus and desktop timeline');
   const nda=q('#act-filter input[value="NDAA"]'), iaa=q('#act-filter input[value="IAA"]');
-  nda.click();iaa.click();q('#act-filter input[value="Organ"]').click();
+  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();
   assert(dateMenuHas('Funding only') && !dateMenuHas('Funding + defense bill') && !dateMenuHas('Possible House + Senate') &&
     !dateMenuHas('Luna (R–FL)’s amendments'), 'Ukraine-only retains its funding route and removes unrelated defense forecasts');
   setStop(firstUkraine);
@@ -845,7 +845,7 @@ function run(frame) {
 
 
 
-  nda.click();iaa.click();q('#act-filter input[value="Organ"]').click();
+  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();
   assert(!new win.URL(win.location.href).searchParams.has('acts'),'all acts restore the default URL');
   q('#act-filter summary').click();
   const fundingOnly = findStop(s => s.includes('Forecast: Funding only'));
