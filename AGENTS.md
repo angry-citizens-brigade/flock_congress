@@ -94,3 +94,7 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 - When correcting a claim, append or commit a visible correction with the reason and the primary source; do not silently backdate or rewrite evidence. Preserve prior versions. Verify generated pages from a fresh clone before pushing, use the project-specific account and a no-reply Git email, and keep unrelated Activate work out of this repo.
 
 - In the Act picker, put the Frankenstein icon immediately after the checkbox and the carrier lead after the bold title. List confirmed inclusions before any forecasts. Within each group put extending government funding first, then NDAA, then IAA where present; rank all remaining forecast items by descending probability. Use “chance of having some of its text stitched in” for every carrier forecast, and end the parenthetical with a period before a separate explanation. Nest tracked provisions under the act they belong to. For H.R. 11244, reserve 100%/0% labels for individual tracked provisions and scope them to the published draft, never to passage, future edits, or how much of the original act was copied. Do not expire that record with forecasts for other bills.
+
+## Text Sources
+
+Apply [the Text Sources design and evidence rules](docs/text-sources-rules.md) before changing its layout. Convert a new rule into a regression case before expanding the feature.

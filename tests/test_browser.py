@@ -26,6 +26,31 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_organ_text_sources_uses_an_overhead_nonprocedural_route(self):
+        with TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for name in ("README.md", "AGENTS.md"):
+                copyfile(HERE.parent / name, root / name)
+            copytree(HERE.parent / "watch", root / "watch")
+            build(root)
+            dist = root / "dist"
+            copyfile(HERE / "browser/text-sources-organ.html", dist / "text-sources-organ.html")
+            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = subprocess.run([
+                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                        "--force-prefers-reduced-motion", "--virtual-time-budget=10000",
+                        "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
+                        f"http://127.0.0.1:{server.server_port}/text-sources-organ.html",
+                    ], capture_output=True, text=True, timeout=150, check=True)
+                    body = re.search(r"<body[^>]*>", result.stdout)
+                    self.assertIn('data-result="pass"', body.group() if body else result.stdout)
+                finally:
+                    server.shutdown()
+                    thread.join()
+
     def test_dated_trails_and_badge_visibility_at_desktop_and_phone_widths(self):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
