@@ -626,6 +626,16 @@ function run(frame) {
   assert(win.getComputedStyle(ruleBadge).textAlign==='left' &&
     Math.abs(ruleBadge.children[1].getBoundingClientRect().left-ruleBadge.children[2].getBoundingClientRect().left)<1,
     'both lines of the ballot text share the same left edge');
+  const firstLegendAction=q('.board-legend-track .board-key-action');
+  assert(firstLegendAction?.dataset.event==='lex-frankenstein' &&
+    firstLegendAction.firstElementChild.dataset.icon==='frankenstein' &&
+    firstLegendAction.textContent==='Frankenstein bill',
+    'Frankenstein comes first in the board legend');
+  firstLegendAction.click();
+  assert(q('#inspector').textContent.includes('Frankenstein bill') &&
+    q('#inspector').textContent.includes('forecast'),
+    'Frankenstein opens the existing legend definition');
+  q('#evidence-dialog [data-close-evidence]').click();
   const legendRule=q('.board-key-action[data-event="lex-debate-rules"]');
   assert(legendRule?.textContent==='Debate rules' && legendRule.firstElementChild.dataset.icon==='debate-rules' &&
     !q('.board-key-action [data-icon="debate-rules-adopted"]'),
