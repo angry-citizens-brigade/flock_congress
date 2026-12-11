@@ -24,9 +24,9 @@ function run(frame) {
     Math.abs(toggleRect.top - panRect.top) < 1, 'visibility button sits directly left of Pan');
   const boardFrame=q('#flow-scroll'), graphNode=q('#flow-house');
   const framing=()=>[boardFrame.getBoundingClientRect(),graphNode.getBoundingClientRect(),q('#board-scale').textContent,win.scrollY];
-  function compareFraming(before,after){
+  function compareFraming(before,after,context=''){
     for(const i of [0,1])for(const key of ['x','y','width','height'])
-      assert(Math.abs(before[i][key]-after[i][key])<.6,'The graph view should not move or resize: '+key);
+      assert(Math.abs(before[i][key]-after[i][key])<.6,'The graph view should not move or resize: '+context+' '+i+' '+key+' '+before[i][key]+' to '+after[i][key]);
     assert(before[2]===after[2] && before[3]===after[3], 'The graph view preserves zoom and page scroll');
   }
   for(const action of [null,'#board-plus']){
@@ -42,6 +42,33 @@ function run(frame) {
   const doubleClick=target=>target.dispatchEvent(new win.MouseEvent('dblclick',{bubbles:true,cancelable:true,button:0}));
   fitBoard.click();
   const fitted=zoomText.textContent;
+  zoomIn.click();
+  boardFrame.scrollLeft+=76;
+  boardFrame.scrollTop+=34;
+  const toggledView=framing();
+  for(const selector of ['#board-watch-visible','#board-badge-visibility','#board-fog']){
+    q(selector).click();
+    compareFraming(toggledView,framing(),selector);
+    q(selector).click();
+    compareFraming(toggledView,framing(),selector);
+  }
+  q('[aria-controls="board-bill-filter-panel"]').click();
+  const withFiltersOpen=framing();
+  for(const control of [q('#board-bill-filter-panel .board-key-bill:not([hidden]) input'),q('#board-bill-filter-panel .board-key-toggle-all')]){
+    control.click();
+    compareFraming(withFiltersOpen,framing(),control.className);
+    control.click();
+    compareFraming(withFiltersOpen,framing(),control.className);
+  }
+  q('#bill-filter-close').click();
+  const actToggle=q('#act-filter input[value="IAA"]');
+  const preActToggle=framing();
+  actToggle.click();
+  compareFraming(preActToggle,framing(),'Act off');
+  actToggle.click();
+  compareFraming(preActToggle,framing(),'Act on');
+  fitBoard.click();
+
   zoomIn.click();
   const oneStep=framing();
   fitBoard.click();
