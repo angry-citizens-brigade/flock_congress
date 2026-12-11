@@ -6,7 +6,7 @@
   const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
-  const supportedActs=['NDAA','IAA','Organ','Ukraine'];
+  const supportedActs=['NDAA','IAA','FIA','Organ','Ukraine'];
   const scheduledUkraine=data.events.some(event=>event.id==='senate-2913-rescheduled')?'senate-2913-rescheduled':'senate-2913-cloture';
   const iconDefinitions={
     draft:'Published text: Proposed wording made public. Not a vote.',
@@ -30,6 +30,7 @@
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
     if(!selectedActs.size)return false;
+    if(e.sharedActs)return e.sharedActs.some(act=>selectedActs.has(act));
     if(e.track?.startsWith('Iran funding'))return selectedActs.has('Ukraine')||selectedActs.has('Organ')||selectedActs.has('NDAA'); // Related context, not attached.
     if(e.id==='house-funding-substitute-1520')return selectedActs.has('Organ');
     if(e.id==='funding-cliff')return selectedActs.has('NDAA')||selectedActs.has('Organ')||selectedActs.has('Ukraine');
@@ -38,6 +39,7 @@
     if(futureIds.has(e.id)||['funding-cliff','review-window','read-technology'].includes(e.id))return selectedActs.has('NDAA');
     if(e.id==='read-intel')return selectedActs.has('IAA');
     if(data.billColors[e.lane])return billInScope(e.lane);
+    if(selectedActs.size===1&&selectedActs.has('FIA'))return false;
     const pieces=data.replayEvidence[e.id]?.pieces??[];
     return pieces.length?pieces.some(pieceInScope):true;
   }
@@ -100,6 +102,7 @@
     actsForBill(billKeyByTerm[termBillScopes[id]??id]);
   function actsForRecord(record){
     if(!record)return [];
+    if(record.sharedActs)return record.sharedActs;
     if(data.letterRequests?.[record.id])return actsForLetter(record.id);
     const law=enactedPublicLaw(record);
     if(law)return actsForBill(law.billKey);
@@ -540,7 +543,7 @@
     const scheduledDocuments=data.events.filter(event=>event.scheduled&&event.schedule?.startEastern)
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
-        act:actForBillColor(event.boardMarker.billKey),announced:event.schedule.announced}));
+        act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced}));
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
@@ -587,16 +590,18 @@
     const todayStop={today:true,label:'Today’s board',records:[]};
     stops.push(todayStop);
     const evidenceOrder=new Map(historical.flatMap(stop=>stop.records).map((id,index)=>[id,index]));
-    const predictionActs=p=>p.scheduled?[p.act??'Ukraine']:p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
+    const predictionActs=p=>p.scheduled?(p.acts??[p.act??'Ukraine']):p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
     const stopActs=stop=>new Set(stop.today?[]:stop.prediction?predictionActs(stop.prediction):stop.records.flatMap(id=>{
       const event=byId.get(id);
+      if(event.sharedActs)return event.sharedActs;
       if(event.track?.startsWith('Iran funding'))return ['Organ','Ukraine','NDAA'];
       if(event.id==='house-funding-substitute-1520')return ['Organ'];
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
       return (data.replayEvidence[id]?.pieces??[]).flatMap(piece=>piece==='sec618'?['NDAA','IAA']:[actForBillColor(data.replayPieces[piece].billColor)]);
     }));
     const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.scheduled&&stop.prediction.date<todayStop.date;
-    const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?predictionActs(stop.prediction).every(act=>selectedActs.has(act)):
+    const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
+        predictionActs(stop.prediction).every(act=>selectedActs.has(act))):
       stop.records.some(id=>recordInScope(byId.get(id)))));
     const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.replayKey??stop.prediction?.id??stop.records[0];
     const chips=new Map(), positions=new Map(), pieces=new Map();
@@ -2719,6 +2724,8 @@
         const bill=positions.get(billKey);
         if(bill?.node==='house-floor-access'&&!bill.edgeDock)
           cluster(bill.node,billKey).houseRules=[...rules.values()];
+        else for(const record of rules.values())
+          if(record.sharedActs?.some(act=>selectedActs.has(act)))stages.push(record);
       }
       // Legacy Ukraine floor-access records stay on their own node after passage to the chamber.
       for(const action of [...(liveRule?[liveRule]:[]),...ukraineActions]){
@@ -2814,7 +2821,7 @@
       const forecastPieces=[...forecastPiecesFor(prediction)];
       for(const marker of scheduledDocuments){
         if(marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
-           selectedActs.has(marker.act)&&!forecastPieces.some(item=>item.id===marker.id))
+           predictionActs(marker).some(act=>selectedActs.has(act))&&!forecastPieces.some(item=>item.id===marker.id))
           forecastPieces.push(marker);
       }
       for(const marker of forecastPieces){
@@ -3800,7 +3807,8 @@
       sponsor.append(btn('U.S. Representative Eric A. “Rick” Crawford (R–AR-01)','person','bio-c001087','term'),
         document.createTextNode('. Referred to House Judiciary and House Intelligence.'));
       paneBrief(inspector,sponsor,rich(el('p'),'This is a separate surveillance bill, not the [[iaa|Intelligence Authorization Act (IAA)]] in Division F of [[hr11244]]. The proposed House rule would attach H.R. 11245 to the defense bill only if the House adopts the rule and passes both bills under it.'));
-      inspector.append(btn('Open the proposed attachment record','event','fia-conditional-attachment','plain'),
+      inspector.append(btn('Show the standalone introduction on the board','replayRecord','fia-house-introduced','plain'),
+        btn('Open the proposed attachment record','event','fia-conditional-attachment','plain'),
         link('House Rules docket ↗','https://rules.house.gov/bill/119/hr-11245'));
     }else if(id==='hr11244'){
       inspector.append(btn('Open the House-published draft record','event','ndaa-11244-published','plain'));
@@ -3912,7 +3920,7 @@
     const term=route.startsWith('lex-')?route.slice(4):null;
     const section=direct?.id??letter?.piece??(data.replayPieces[term]?term:null);
     const billFromPiece=id=>billTerms[data.replayPieces[id]?.hierarchy[0]?.[0]];
-    const bill=eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]?term:null);
+    const bill=eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]||term==='hr11245'?term:null);
     const sourceLetter=event&&data.letterRequests?.[event.id];
     const codes=bill?[bill]:sourceLetter?[...new Set(Object.values(sourceLetter.boardQueries??{}).flatMap(query=>
       query.status==='resolved'?query.targets.map(token=>billFromPiece(token.piece)).filter(Boolean):[]))]:[null];
@@ -3927,11 +3935,12 @@
       const trail=code==='hr2913'?[...data.replay.filter(stop=>stop.ukraineHistory&&!stop.displayBefore).flatMap(stop=>[
         ...data.replay.filter(step=>step.displayBefore===stop.records[0]),stop
       ]),...(byId.get(scheduledUkraine)?.scheduled?[{records:[scheduledUkraine]}]:[])]:[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date)||Number(!a.displayBefore)-Number(!b.displayBefore));
+      if(code==='hr11245')trail.push(...data.events.filter(record=>record.scheduled&&record.relatedBills?.includes(code)).map(record=>({records:[record.id]})));
       for(const stop of trail)for(const id of stop.records){
         const record=byId.get(id),meta=data.replayEvidence[id],version=stop.chipStatus?.[billKey];
         const isLetter=!!data.letterRequests?.[id];
         const citedPiece=meta?.pieces.find(piece=>billFromPiece(piece)===code);
-        if(code?eventBillScopes[id]!==code&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
+        if(code?eventBillScopes[id]!==code&&!record.relatedBills?.includes(code)&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
         const law=enactedPublicLaw(record);
         if(!record.date||!(meta||version||law||record.boardMarker||record.ukraineBadge||record.stageBadge))continue;
         const kind=law?'law':meta?.icon==='handoff'?'draft':meta?.icon??record.ukraineBadge?.kind??record.stageBadge?.kind??record.boardMarker?.icon??'draft';
@@ -4449,7 +4458,7 @@
     cr:'Continuing Resolution (CR)',
     'ukraine-support':'Ukraine Support Act'
   };
-  const billTerms={'H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
+  const billTerms={'H.R. 11245':'hr11245','H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
   const actByBill={hr11244:'ndaa',hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
   function termCrumb(key,label){
     return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};

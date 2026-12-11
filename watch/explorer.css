@@ -904,6 +904,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 /* The palette is repeated as visible Act names; shape and wording identify forecasts. */
 .act-summary-name{white-space:nowrap}
+/* Keep the board still when the fifth Act wraps on a narrow phone. */
+@media(max-width:360px){
+  .board-key-strip .act-filter summary{box-sizing:border-box;block-size:86px}
+}
+
 .act-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .3rem;max-width:100%}
 .act-pill{display:inline-block;border:1px solid var(--bill-ink);border-radius:999px;padding:.03rem .36rem;color:var(--bill-ink);background:var(--bill-paper);font-size:.7rem;font-weight:750;line-height:1.3;white-space:nowrap}
 .pane-act-tags{display:flex;margin:.2rem 0 .6rem}
@@ -931,6 +936,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-ukraine-action.replay-coded-document{height:34px}
 .replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}
 
+:where([data-act-color="FIA"]){--bill-ink:#754b10;--bill-paper:#fff0cd}
 :where([data-act-color="Organ"]){--bill-ink:#884624;--bill-paper:#f9e8dc}
 :root{--frankenstein-red:#ed625a}
 .replay-icon-face[data-icon="frankenstein"]{background:var(--frankenstein-red) url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
