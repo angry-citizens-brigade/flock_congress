@@ -509,8 +509,9 @@ function run(frame) {
   boardFrame.scrollLeft+=90;
   boardFrame.scrollTop+=46;
   assert(zoomText.textContent!==fitted,'start the date selection zoomed in');
+  const dateCamera=framing();
   aprTick.click();
-  assert(zoomText.textContent===fitted,'a date click fits the board first');
+  compareFraming(dateCamera,framing(),'date click');
   const railViewport=q('#replay-timeline-scroll');
   const selectedTick=q('#replay-ticks [aria-current="date"]');
   const railFloor=railViewport.getBoundingClientRect().top+railViewport.clientTop+railViewport.clientHeight;
@@ -520,17 +521,21 @@ function run(frame) {
     q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='draft' &&
     !q(board+' path[data-code="1.1"]').classList.contains('replay-trail'), 'the bill starts at introduction before the same-day referral');
   zoomIn.click();
+  const jumpCamera=framing();
   setStop(firstUkraine);
-  assert(zoomText.textContent===fitted,'Jump to fits the board before selecting an action');
+  compareFraming(jumpCamera,framing(),'Jump to');
   aprTick.click();
   zoomIn.click();
+  const keyCamera=framing();
   stepExact('ArrowRight');
-  assert(zoomText.textContent===fitted,'Scrubber keys fit the board before stepping');
+  compareFraming(keyCamera,framing(),'Scrubber key');
   assert(picker.value===firstUkraine && mobile.value===firstUkraine &&
     q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route', 'The exact next action walks the bill along the referral edge');
   zoomIn.click();
+  const prevCamera=framing();
   stepExact('ArrowLeft');
-  assert(zoomText.textContent===fitted && picker.value===introduced && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route',
+  compareFraming(prevCamera,framing(),'Backward scrubber key');
+  assert(picker.value===introduced && q(board+' [data-board-mark-id="bill:ukraine"]').dataset.motion==='route',
     'The exact previous action reverses that same route');
   stepExact('ArrowRight');
   assert(picker.selectedOptions[0].textContent.includes('2025') && picker.value===mobile.value,
@@ -734,16 +739,15 @@ function run(frame) {
   assert(fitBoard.getAttribute('aria-pressed')==='false', 'zoom in leaves fit mode before stepping');
   boardFrame.scrollLeft+=72;
   boardFrame.scrollTop+=33;
+  const filteredCamera=framing();
   stepExact('ArrowRight');
   assert(picker.selectedOptions[0].dataset.kind==='scheduled' &&
     picker.selectedOptions[0].textContent.startsWith('Today · '),
     'in Ukraine-only, Next goes directly from the filing to today’s scheduled event');
-  // A filtered board can be a different width from the initial all-Act board.
-  assert(fitBoard.getAttribute('aria-pressed')==='true' && q('#board-minus').disabled,
-    'Next fits the current filtered board');
-  const steppedScale=zoomText.textContent;
+  compareFraming(filteredCamera,framing(),'Next in filtered board');
   fitBoard.click();
-  assert(zoomText.textContent===steppedScale, 'manual Fit does not change the fitted zoom after Next');
+  assert(fitBoard.getAttribute('aria-pressed')==='true' && q('#board-minus').disabled,
+    'Fit to view remains available as an explicit action');
   auditOtherActs.forEach(input=>input.click());
   fitBoard.click();setStop(filing);
   assert(q(board+' [data-board-mark-id="event:senate-procedure"]').dataset.boardNode==='senate-floor-access' && !wire('3S.1').classList.contains('replay-trail'),

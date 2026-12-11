@@ -607,8 +607,6 @@
     const offsets=stops.map(stop=>eventDate(stop)?time(eventDate(stop))-start:0);
     let scaleDays;
     const todayButton=document.getElementById('replay-today');
-    const playTodayButton=document.getElementById('replay-play-today');
-    const playLabel=playTodayButton.querySelector('[data-play-label]');
     const todayMark=document.getElementById('replay-today-mark');
     const dateBreaks=document.getElementById('replay-date-breaks');
 
@@ -940,7 +938,6 @@
       return key==='house-passed'?'House passes H.R. 8800 · Roll call 278':stop.label;
     }
     function updateScale(){
-      todayButton.title='Jump to today, Eastern time';
       for(const [i,label] of weekdays.entries()){
         const date=new Date((start+offsets[todayIndex]+i)*86400000);
         label.textContent=shortWeekdays[date.getUTCDay()];
@@ -954,9 +951,12 @@
       }
       layoutTicks();
     }
+    // Replay moves the legislation, not the view the reader zoomed into.
+    function showTimelineFrame(index,options={}){
+      show(index,false,{...options,preserveCamera:!fitMode});
+    }
     function selectFromTimeline(index){
-      fitBoardView();
-      show(index,false);
+      showTimelineFrame(index);
     }
     function revealTimelineDate(index){
       if(scrollHint.hidden)return;
@@ -1089,7 +1089,6 @@
     timelineViewport.addEventListener('scroll',centerForecastChoice,{passive:true});
     forecastSize.observe(rail);forecastSize.observe(choice);
     choose.addEventListener('change',()=>selectFromTimeline(choose.value?Number(choose.value):todayIndex));
-    for(const control of [choose,mobileDate,slider])control.addEventListener('pointerdown',()=>fitBoardView());
 
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     let previousMarks=new Map(),currentMarks=new Map(),trainLead;
@@ -1799,10 +1798,9 @@
       if(narrowBoard.matches){
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
-        actHome.append(replayClock);
+        mobileDate.after(replayClock);
         filterControls.after(dayControls);
         tools.before(billFilterPanel,dayEntityList);
-        mobileDate.after(playTodayButton);
         fit.after(fogButton);
         tools.append(dayEntityStatus);
         mobileEvents.append(eventLegend);
@@ -1812,7 +1810,6 @@
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         wheelZoom.after(fogButton);
         billLegend.append(billFilterPanel,dayEntityPicker);
-        choice.append(playTodayButton);
         legend.prepend(eventLegend);
       }
       setBoardPanel(null);
@@ -2490,6 +2487,7 @@
         prev.disabled=index===order[0];next.disabled=index===order.at(-1);
         todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
         updateTodaySelection(stop);
+        refreshPlayButton();
       }
 
       status.textContent=preview?'Playing latest activity · '+description:description+repeatedForecastNote(index);
@@ -3211,7 +3209,7 @@
       // Remember where the seek started; previewing a drag has already changed selected.
       sliderSeekOrigin??=selected;
       const index=nearestStop();
-      if(index!==boardIndex||index!==selected)show(index,true,{snap:false});
+      if(index!==boardIndex||index!==selected)showTimelineFrame(index,{snap:false});
     });
     slider.addEventListener('change',()=>{
       const origin=sliderSeekOrigin??selected;
@@ -3250,10 +3248,10 @@
       previewingLatest=preview;
       const frame=()=>{
         dayReplayTimer=null;
-        show(frames.shift(),false,{enforceActs:false,dayReplay:true,preview});
+        showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview});
         if(!frames.length){
           if(preview)dayReplayTimer=setTimeout(()=>{
-            show(selected,false,{repaint:true,enforceActs:false,animate:false});
+            showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false});
           },boardSettleDelay()+650);
           return;
         }
@@ -3267,7 +3265,7 @@
     function playRecordedDay(events,{openingSpread=false,preview=false}={}){
       const day=offsets[events[0]];
       const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
-      if(before!==undefined&&!reducedMotion.matches)show(before,false,{animate:openingSpread,enforceActs:false,preview});
+      if(before!==undefined&&!reducedMotion.matches)showTimelineFrame(before,{animate:openingSpread,enforceActs:false,preview});
       playFrames([...events],{afterOpening:openingSpread&&before!==undefined,preview});
     }
     function playableDay(){
@@ -3276,18 +3274,19 @@
       return date===undefined?[]:inScopeHistory(date);
     }
     function refreshPlayButton(){
-      const events=playableDay(), current=events.length&&offsets[events[0]]===offsets[todayIndex];
-      const date=events.length?pretty(eventDate(stops[events[0]])):'';
-      playLabel.textContent=current?"Play today's animation":date?'Play latest activity':'No activity to play';
-      playTodayButton.disabled=!events.length;
-      playTodayButton.title=current?"Play all of today's recorded events":date?
-        'No recorded events today. Play the latest recorded day, '+date+'.':'No recorded events match these Act filters.';
+      const isToday=offsets[selected]===offsets[todayIndex];
+      const events=playableDay();
+      const latest=events.length?offsets[events[0]]:null;
+      todayButton.textContent=isToday?'Replay today':'Jump to today';
+      todayButton.disabled=isToday&&latest===null;
+      todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
+        'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
+        'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
     }
     function playToday({openingSpread=false}={}){
       cancelDayReplay();
-      fitBoardView();
       const events=inScopeHistory(offsets[todayIndex]);
-      if(!events.length){show(todayIndex,false);return;}
+      if(!events.length){showTimelineFrame(todayIndex);return;}
       playRecordedDay(events,{openingSpread});
     }
     function selectTimelineDay(index,origin=selected){
@@ -3299,7 +3298,6 @@
         selectFromTimeline(index);
         return;
       }
-      fitBoardView();
       if(stop.prediction?.scheduled)playFrames([...inScopeScheduled(day)]);
       else playRecordedDay(inScopeHistory(day));
     }
@@ -3308,8 +3306,7 @@
       // A manual arrow click takes over from Today playback and moves exactly one stop.
       cancelDayReplay();
       if(index===undefined||index===selected&&index===boardIndex)return;
-      fitBoardView();
-      show(index,false);
+      showTimelineFrame(index);
       focusReplayStep();
     }
     function focusReplayStep(){
@@ -3325,6 +3322,7 @@
       if(!target)return;
       target.dataset.replayStepFocus='';
       dayEntityStatus.textContent='Showing '+(record?.title??stop.label);
+      if(!fitMode)return;
       // At fit size the target still needs a visible cue; do not cancel its replay.
       // Only adjust the board viewport if the destination is outside it.
       const x=mark?mark.x+target.offsetWidth/2:node.left+128;
@@ -3338,11 +3336,10 @@
     }
     prev.addEventListener('click',()=>stepReplay(-1));
     next.addEventListener('click',()=>stepReplay(1));
-    todayButton.addEventListener('click',()=>playToday());
-    playTodayButton.addEventListener('click',()=>{
+    todayButton.addEventListener('click',()=>{
+      if(offsets[selected]!==offsets[todayIndex]){playToday();return;}
       const events=playableDay();
       if(!events.length)return;
-      fitBoardView();
       playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex]});
     });
     function refreshToday(){
@@ -3357,7 +3354,7 @@
       updateScale();
       buildJumpDates(nextSelection);
       centerForecastChoice();
-      show(nextSelection,false,{repaint:true,enforceActs:false});
+      showTimelineFrame(nextSelection,{repaint:true,enforceActs:false});
     }
     setInterval(refreshToday,60000);
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshToday();});
@@ -3383,7 +3380,7 @@
       previousMarks=new Map();
       // Resizing the preview is not manual navigation and must not cancel
       // any remaining Today frames.
-      show(boardIndex,true,{repaint:true,enforceActs:false,animate:false,dayReplay:dayReplayTimer!==null,preview:previewingLatest});
+      showTimelineFrame(boardIndex,{repaint:true,enforceActs:false,animate:false,dayReplay:dayReplayTimer!==null,preview:previewingLatest});
     });
     buildJumpDates(first>=0?first:todayIndex);
     updateScale();
@@ -3489,10 +3486,14 @@
       }
       list.append(bullet);
     }
-    for(const item of forecast.resolved??[]){
-      const note=el('p',null,'act-carrier-reason');
-      note.append(link(item.label,item.source),document.createTextNode(': '+item.reason));
-      section.append(note);
+    if(forecast.resolved?.length){
+      const resolved=el('ul',null,'act-carrier-items act-carrier-resolved');
+      for(const item of forecast.resolved){
+        const note=el('li');
+        note.append(link(item.label,item.source),document.createTextNode(': '+item.reason));
+        resolved.append(note);
+      }
+      section.append(resolved);
     }
     section.append(el('p',forecast.lead??'This bill will likely be Frankensteined to be the carrier of text from the following act(s):','act-carrier-lead'),list);
   }

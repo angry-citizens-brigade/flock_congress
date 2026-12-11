@@ -143,7 +143,7 @@ class BoardBrowserTests(unittest.TestCase):
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]') ||
                         !!doc.querySelector('.board-key-events :is([data-icon="scheduled-vote"],[data-icon="committee-hold"])')) throw new Error('carrier menu or icon definitions missing');
                     const ndaaForecast=doc.querySelector('[data-carrier-forecast="NDAA"]').textContent;
-                    if (!doc.querySelector('[data-carrier-forecast="NDAA"] li')?.textContent.startsWith('Extending government funding') ||
+                    if (!doc.querySelector('[data-carrier-forecast="NDAA"] .act-carrier-items:not(.act-carrier-resolved) li')?.textContent.startsWith('Extending government funding') ||
                         !ndaaForecast.includes('H.R. 11245') || ndaaForecast.includes('65% chance') ||
                         !ndaaForecast.includes('H.Res. 1691 was rejected') || !ndaaForecast.includes('H.R. 11245 is still separate') ||
                         !doc.querySelector('[data-standalone-iaa]').textContent.includes('No verified additions'))
@@ -519,9 +519,24 @@ class BoardBrowserTests(unittest.TestCase):
                 if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
                   throw new Error('Cold load skipped a recorded action on the way to the latest event');
                 const todaySequence=seen.filter(label=>isToday(label));
+                await new Promise(resolve=>setTimeout(resolve,100)); // Let the iframe resize and dialog focus settle.
+                const viewport=doc.querySelector('.flow-scroll');
+                for(let i=0;i<4;i++)doc.querySelector('#board-plus').click();
+                viewport.scrollLeft+=85;
+                viewport.scrollTop+=45;
+                const getCamera=()=>[doc.querySelector('#board-scale').textContent,viewport.scrollLeft,viewport.scrollTop];
+                const camera=JSON.stringify(getCamera());
+                if(doc.querySelector('#board-fit').getAttribute('aria-pressed')!=='false')
+                  throw new Error('Camera regression requires a manually zoomed board');
+                const assertCamera=()=>{if(JSON.stringify(getCamera())!==camera)
+                  throw new Error('Timeline moved the camera: '+camera+' to '+JSON.stringify(getCamera()));};
+                let cameraDrift=false;
+                const cameraWatch=setInterval(()=>{cameraDrift ||= JSON.stringify(getCamera())!==camera;},16);
+
                 seen.length=0;
                 doc.querySelector('#replay-prev').click();
                 const previous=current();
+                assertCamera();
                 if(!previous.includes('falls short, 45–50'))throw new Error('Previous must land on the immediately preceding event on Dec. 9');
                 const exiting=doc.querySelector('[data-badge-exit="event:organ-senate-stopgap-cloture-filed"]');
                 const exit=exiting?.getAnimations()[0];
@@ -546,6 +561,7 @@ class BoardBrowserTests(unittest.TestCase):
                 if(current()!==selected)throw new Error('Next must return to the single following event');
                 await new Promise(resolve=>setTimeout(resolve,2500));
                 if(current()!==selected||seen.some(label=>label!==selected))throw new Error('Next queued extra actions');
+                assertCamera();
                 seen.length=0;
                 doc.querySelector('#replay-today').click();
                 await until(()=>current().includes('Senate files to end debate'));
@@ -564,20 +580,23 @@ class BoardBrowserTests(unittest.TestCase):
                 if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691'))||
                    !seen.some(label=>label.includes('falls short, 45–50')))
                   throw new Error('A forward date click must play through all recorded events on that day');
+                assertCamera();
                 picker.value=dec8.value;
                 picker.dispatchEvent(new frame.contentWindow.Event('change'));
                 seen.length=0;
-                const play=doc.querySelector('#replay-play-today');
-                if(!play?.textContent.includes("Play today's animation")||!play.querySelector('span')?.textContent.includes('▶'))
-                  throw new Error('Use a play icon and the Today label rather than Replay animation');
+                const play=doc.querySelector('#replay-today');
+                const jumpWidth=play.getBoundingClientRect().width;
+                if(play.textContent!=='Jump to today') throw new Error('Earlier days must offer Jump to today');
                 play.click();
                 await until(()=>current()===selected);
+                if(play.textContent!=='Replay today'||play.getBoundingClientRect().width!==jumpWidth)
+                  throw new Error('The Today button must change its label without changing width');
                 if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
                   throw new Error('The play button must start today from an earlier selected date');
+                assertCamera();
+                clearInterval(cameraWatch);
+                if(cameraDrift)throw new Error('Timeline moved the camera during animation');
                 const todayButton=doc.querySelector('#replay-today');
-                const style=el=>frame.contentWindow.getComputedStyle(el);
-                if(style(play).fontSize!==style(todayButton).fontSize||style(play).fontWeight!==style(todayButton).fontWeight)
-                  throw new Error('Play and Jump to Today must use the same text size and weight');
                 frame.contentWindow.setFixtureDay('2026-12-10');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
@@ -604,7 +623,7 @@ class BoardBrowserTests(unittest.TestCase):
                 frame.contentWindow.setFixtureDay('2026-12-13');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
-                if(picker.selectedOptions[0].dataset.kind!=='today'||play.querySelector('[data-play-label]').textContent!=='Play latest activity')
+                if(picker.selectedOptions[0].dataset.kind!=='today'||play.textContent!=='Replay today'||!play.title.includes('latest recorded day'))
                   throw new Error('On quiet days the Play button must have no date in its label');
                 for(const id of ['forecast-select','replay-mobile-date'])
                   if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Sun, Dec 13 · 7:00 a.m. ET')
@@ -641,9 +660,10 @@ class BoardBrowserTests(unittest.TestCase):
                 await verifyLatestPreview();
                 picker.value=dec8.value;
                 picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                if(play.textContent!=='Jump to today') throw new Error('Historical view must offer Jump to today');
+                play.click();
+                if(picker.selectedOptions[0].dataset.kind!=='today') throw new Error('Jump must select even a quiet Today');
                 await verifyLatestPreview();
-                if(doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]'))
-                  throw new Error('Latest playback did not restore the board for the selected historical day');
                 frame.contentWindow.setFixtureDay('2026-12-09');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 const rail=doc.querySelector('#replay-scrubber');
