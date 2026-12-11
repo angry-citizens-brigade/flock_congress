@@ -382,6 +382,12 @@
       "definition": "Congress can add new wording to an existing bill and vote on the result under the existing bill number.",
       "url": "https://www.periodicalpress.senate.gov/thursday-december-3-2026/"
     },
+    "hconres126": {
+      "name": "H.Con.Res. 126",
+      "date": "2026-11-10",
+      "definition": "Rep. Thomas Massie’s (R–KY-04) standalone Iran War Powers withdrawal resolution. It directs removal of U.S. forces from hostilities with Iran, subject to exceptions. It is not a funding cutoff or part of the defense bill. A concurrent resolution requires both chambers to agree and is not sent to the president for signature.",
+      "url": "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+    },
     "hr11245": {
       "name": "H.R. 11245",
       "date": "2026-12-08",
@@ -5257,6 +5263,87 @@
       }
     },
     {
+      "id": "iran-withdrawal-house-introduced",
+      "lane": "iran-withdrawal",
+      "date": "2026-11-10",
+      "status": "Recorded House action",
+      "authorship": "Public sponsorship and legislative actions are documented. Individual drafting authorship is not established.",
+      "terms": [
+        "hconres126"
+      ],
+      "sources": [
+        [
+          "Introduced text and committee referral",
+          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+        ]
+      ],
+      "track": "Separate Iran withdrawal resolution",
+      "title": "H.Con.Res. 126 introduced in the House",
+      "actor": "Rep. Thomas Massie (R–KY-04)",
+      "authorEntity": "bio-m001184",
+      "fact": "[[bio-m001184]] introduced [[hconres126]], the standalone Iran War Powers withdrawal resolution.",
+      "why": "This starts the public trail. It does not end hostilities, cut funding, or show that the House agreed to the resolution.",
+      "means": "The Government Publishing Office lists Nov. 10 as the introduction date. The same source records the referral but gives no separate time for either action.",
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "1 · Bill text to consider",
+        "explanation": "The measure was introduced in the House. The referral appears as its own replay step on the same date."
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.Con.Res. 126",
+        "label": "Introduced in House",
+        "motionKey": "measure:hconres126"
+      }
+    },
+    {
+      "id": "iran-withdrawal-house-referred",
+      "lane": "iran-withdrawal",
+      "date": "2026-11-10",
+      "status": "Recorded House action",
+      "authorship": "Public sponsorship and legislative actions are documented. Individual drafting authorship is not established.",
+      "terms": [
+        "hconres126"
+      ],
+      "sources": [
+        [
+          "Introduced text and committee referral",
+          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+        ]
+      ],
+      "track": "Separate Iran withdrawal resolution",
+      "title": "H.Con.Res. 126 referred to House Foreign Affairs",
+      "actor": "U.S. House of Representatives",
+      "fact": "The House referred [[hconres126]] to the House Foreign Affairs Committee on the day [[bio-m001184]] introduced it.",
+      "why": "Referral means the committee received the resolution for review. It does not mean the committee voted for it or sent it to the floor.",
+      "means": "The next verified floor step is Dec. 10, when the House arranged debate by unanimous consent. The sources cited here do not show a committee approval.",
+      "processLink": {
+        "nodes": [
+          "house-committee"
+        ],
+        "caption": "2A · House committee review",
+        "explanation": "The introduced text names the House Foreign Affairs Committee. No committee report or vote is asserted.",
+        "edges": [
+          "1.1"
+        ]
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.Con.Res. 126",
+        "label": "Referred to Foreign Affairs",
+        "motionKey": "measure:hconres126"
+      },
+      "houseCommitteeReferrals": {
+        "date": "2026-11-10",
+        "source": "https://www.govinfo.gov/app/details/BILLS-119hconres126ih",
+        "committees": [
+          "Foreign Affairs"
+        ]
+      }
+    },
+    {
       "id": "iran-withdrawal-house-taken-up",
       "lane": "iran-withdrawal",
       "date": "2026-12-10",
@@ -5264,10 +5351,12 @@
       "actor": "U.S. House of Representatives",
       "status": "Recorded House action",
       "authorship": "Official public record. Individual drafting authorship is not established.",
-      "fact": "The House agreed without objection to the procedure and took up Rep. Thomas Massie’s (R–KY-04) Iran War Powers withdrawal resolution.",
+      "fact": "The House agreed without objection to an order allowing consideration of [[hconres126]], then took it up under that order. This was not committee approval or a vote on the resolution.",
       "why": "The House opened debate on a separate resolution. This was not adoption and was not a vote on cutting funds.",
       "means": "The House opened debate on a separate resolution. This was not adoption and was not a vote on cutting funds.",
-      "terms": [],
+      "terms": [
+        "hconres126"
+      ],
       "sources": [
         [
           "House Clerk floor action",
@@ -5293,7 +5382,8 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.Con.Res. 126",
-        "label": "House takes up resolution"
+        "label": "House takes up resolution",
+        "motionKey": "measure:hconres126"
       }
     },
     {
@@ -5304,10 +5394,12 @@
       "actor": "U.S. House of Representatives",
       "status": "Recorded House vote",
       "authorship": "Official public record. Individual drafting authorship is not established.",
-      "fact": "The House agreed to Rep. Thomas Massie’s (R–KY-04) Iran War Powers withdrawal resolution, 213–208. House Democratic Leader Hakeem Jeffries (D–NY-08) voted yes.",
+      "fact": "The House agreed to [[bio-m001184]]’s [[hconres126]], 213–208. House Democratic Leader Hakeem Jeffries (D–NY-08) voted yes.",
       "why": "The resolution directs withdrawal from hostilities with Iran, subject to exceptions. It still needs Senate agreement. It does not bar the use of appropriated funds.",
       "means": "The resolution directs withdrawal from hostilities with Iran, subject to exceptions. It still needs Senate agreement. It does not bar the use of appropriated funds.",
-      "terms": [],
+      "terms": [
+        "hconres126"
+      ],
       "sources": [
         [
           "House Clerk, roll call 354",
@@ -5333,7 +5425,9 @@
       "boardMarker": {
         "icon": "vote",
         "code": "H.Con.Res. 126",
-        "label": "House passes resolution, 213–208"
+        "label": "House passes resolution, 213–208",
+        "motionKey": "measure:hconres126",
+        "edge": "4H.1"
       },
       "recordedVote": {
         "tally": "213 yes, 208 no, 11 not voting; resolution agreed to.",
@@ -13798,6 +13892,20 @@
         "ndaa-11244-rule-rejected"
       ],
       "label": "House rejects H.Res. 1691, 197–224",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-withdrawal-house-introduced"
+      ],
+      "label": "H.Con.Res. 126 introduced in the House",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-withdrawal-house-referred"
+      ],
+      "label": "H.Con.Res. 126 referred to House Foreign Affairs",
       "auditNew": true
     },
     {

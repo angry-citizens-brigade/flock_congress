@@ -2546,13 +2546,13 @@
         dockedRows.push({x,y,w:width,h:height});
         return {x,y};
       }
-      function dockBadge(key,badge,node,state){
+      function dockBadge(key,badge,node,state,{via,motionKey}={}){
         flow.append(badge);
         const {x,y}=dockRow(node,badge.offsetWidth,badge.offsetHeight);
-        place(key,badge,node,x,y,state);
+        place(key,badge,node,x,y,state,via,motionKey);
       }
       const gateSlots=new Map();
-      function dockGateVote(key,badge,node,state,code,belowLabel=false){
+      function dockGateVote(key,badge,node,state,code,belowLabel=false,{via,motionKey}={}){
         const label=edgeLabels.get(code),wire=routePaths.get(code);
         if(!label||!wire)return false;
         const x=label.offsetLeft+label.offsetWidth/2,y=label.offsetTop+label.offsetHeight/2;
@@ -2576,7 +2576,7 @@
         badge.dataset.gateSlot=slot.count;
         const top=belowLabel&&!above?label.offsetTop+label.offsetHeight+gap+slot.depth:
           above?best.y+gap+slot.depth:best.y-gap-slot.depth-badge.offsetHeight;
-        place(key,badge,node,x-badge.offsetWidth/2,top,state);
+        place(key,badge,node,x-badge.offsetWidth/2,top,state,via,motionKey);
         gateSlots.set(code,{count:slot.count+1,depth:slot.depth+badge.offsetHeight+12});
         return true;
       }
@@ -2759,12 +2759,16 @@
         badge.title='Became law · '+code;
         dockBadge('law:'+law.publicLaw,badge,node,record.id);
       }
+      const standaloneGateVotes=[];
       for(const event of standaloneMarkers.values()){
         const node=flowById.get(event.processLink.nodes[0]);
         const {icon,label}=event.boardMarker;
         if(event.boardMarker.code){
           const badge=documentBadge(event);
-          dockBadge('event:'+event.id,badge,node,event.id);
+          const options={via:event.processLink.edges,motionKey:event.boardMarker.motionKey};
+          const edge=event.recordedVote&&event.boardMarker.edge;
+          if(edge)standaloneGateVotes.push({event,badge,node,edge,options});
+          else dockBadge('event:'+event.id,badge,node,event.id,options);
           continue;
         }
         const marker=tagActs(btn(null,'event',event.id,'replay-icon replay-draft-amendment'),actsForRecord(event));
@@ -3105,6 +3109,9 @@
         if(!dockGateVote('event:'+record.id,badge,owner,record.id,code,stage?.gateBelowLabel))
           dockBadge('event:'+record.id,badge,owner,record.id);
       }
+      for(const {event,badge,node,edge,options} of standaloneGateVotes)
+        if(!dockGateVote('event:'+event.id,badge,node,event.id,edge,true,options))
+          dockBadge('event:'+event.id,badge,node,event.id,options);
       for(const [code,entries] of edgeEvents){
         const edge=paths.find(e=>e.code===code),label=edgeLabels.get(code);
         if(!edge||!label)continue;
