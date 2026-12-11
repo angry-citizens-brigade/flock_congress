@@ -45,7 +45,7 @@ class BoardBrowserTests(unittest.TestCase):
                 # and before the release and committee meeting it tests separately below.
                 later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520",
                                  "ndaa-11244-rule-recommended", "fia-conditional-attachment", "senate-2913-cloture-failed"}
-                later_updates.update(row["id"] for row in data["events"] if row["lane"] == "organ")
+                later_updates.update(row["id"] for row in data["events"] if row["lane"] == "organ" or row.get("date", "") >= "2026-12-10" and row["id"] != "funding-cliff")
                 data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
                 data["replay"] = [step for step in data["replay"] if not
                                   ({vote["id"]} | later_updates).intersection(step["records"])]
@@ -138,14 +138,14 @@ class BoardBrowserTests(unittest.TestCase):
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in House-approved text):') ||
-                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (15% chance of having some of its text stitched in)') ||
+                        !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (5% chance of having some of its text stitched in)') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]') ||
                         !!doc.querySelector('.board-key-events :is([data-icon="scheduled-vote"],[data-icon="committee-hold"])')) throw new Error('carrier menu or icon definitions missing');
                     const ndaaForecast=doc.querySelector('[data-carrier-forecast="NDAA"]').textContent;
                     if (!doc.querySelector('[data-carrier-forecast="NDAA"] li')?.textContent.startsWith('Extending government funding') ||
-                        !ndaaForecast.includes('H.R. 11245') || !ndaaForecast.includes('65% chance') ||
-                        !ndaaForecast.includes('only if the House adopts the rule and passes both bills') ||
+                        !ndaaForecast.includes('H.R. 11245') || ndaaForecast.includes('65% chance') ||
+                        !ndaaForecast.includes('H.Res. 1691 was rejected') || !ndaaForecast.includes('H.R. 11245 is still separate') ||
                         !doc.querySelector('[data-standalone-iaa]').textContent.includes('No verified additions'))
                         throw new Error('Act picker must distinguish possible NDAA additions from standalone IAA');
                     for (const width of [761, 1024, 1200, 1348, 1375]) {
@@ -190,7 +190,7 @@ class BoardBrowserTests(unittest.TestCase):
                     if (carrierNames.join(',') !== 'NDAA,Organ,Ukraine')
                         throw new Error('closed Act menu must mark all selected carriers: '+carrierNames);
                     const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
-                    if (upcoming.some(o=>o.textContent.includes('H.R. 2913') || o.textContent.includes('Rules Committee')))
+                    if (upcoming.some(o=>o.textContent.includes('H.R. 2913') || o.textContent.includes('Committee meeting on H.R. 11244')))
                         throw new Error('superseded schedule showing as upcoming');
                     const go = (label) => {
                         const option = [...picker.options].find(o=>o.textContent.includes(label));
@@ -234,6 +234,18 @@ class BoardBrowserTests(unittest.TestCase):
                     go('Rules Committee recommends H.Res. 1691');
                     if (!doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]'))
                         throw new Error('The exact rules recommendation stays reachable from Jump to');
+                    if(!upcoming.some(o=>o.textContent.includes('Senate vote on ending debate on the House H.R. 1520')) ||
+                       !upcoming.some(o=>o.textContent.includes('Committee to consider new rules')))
+                        throw new Error('Both verified scheduled decisions must be available');
+                    go('House rejects H.Res. 1691');
+                    const rejection=doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-rejected"]');
+                    if(rejection?.dataset.boardNode!=='house-floor-access' ||
+                       doc.querySelector('[data-board-mark-id="event:fia-conditional-attachment"]') ||
+                       !doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]'))
+                        throw new Error('Rejection must stay at 3H and retire only the proposed attachment');
+                    go('House passes Iran withdrawal resolution');
+                    if(doc.querySelector('[data-board-mark-id="event:iran-withdrawal-house-passed"]')?.dataset.boardNode!=='house-pass-version')
+                        throw new Error('The separate Iran resolution must record House passage');
                     const house = go('House Rules Committee meeting');
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access') throw new Error('missing historic committee meeting');
@@ -570,10 +582,12 @@ class BoardBrowserTests(unittest.TestCase):
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
                 const hasEyes=id=>!!doc.querySelector('[data-board-mark-id="'+id+'"] > .bill-watch-flag');
-                const activeEyes=['bill:ndaa-compromise','event:ndaa-11244-rule-recommended',
-                  'event:fia-conditional-attachment','event:organ-senate-stopgap-cloture-filed','event:iran-funding-draft'];
+                await until(()=>current().includes('House agrees to H.Con.Res. 128'));
+                const activeEyes=['bill:ndaa-compromise','event:ndaa-11244-new-rules-meeting',
+                  'event:organ-senate-stopgap-cloture-scheduled','event:iran-funding-draft'];
                 if(!activeEyes.every(hasEyes)||['piece:sec219','piece:sec618','piece:sec622',
-                  'event:house-funding-substitute-1520','event:iran-house-cutoff-draft'].some(hasEyes))
+                  'event:house-funding-substitute-1520','event:iran-house-cutoff-draft','event:fia-conditional-attachment',
+                  'event:organ-senate-stopgap-cloture-filed','event:ndaa-11244-rule-recommended'].some(hasEyes))
                   throw new Error('The current board should prioritize pending decisions, not older watch flags');
                 const archived=[...picker.options].find(o=>o.textContent.includes('Senate files to end debate'));
                 picker.value=archived.value;
@@ -581,16 +595,18 @@ class BoardBrowserTests(unittest.TestCase):
                 if(!['piece:sec219','piece:sec618','event:house-funding-substitute-1520'].every(hasEyes)||
                     hasEyes('event:organ-senate-stopgap-cloture-filed'))
                   throw new Error('Historical replay must preserve the old watch flags');
+                frame.contentWindow.setFixtureDay('2026-12-13');
+                doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
                 if(picker.selectedOptions[0].dataset.kind!=='today'||play.querySelector('[data-play-label]').textContent!=='Play latest activity')
                   throw new Error('On quiet days the Play button must have no date in its label');
                 for(const id of ['forecast-select','replay-mobile-date'])
-                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Thu, Dec 10 · 7:00 a.m. ET')
+                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Sun, Dec 13 · 7:00 a.m. ET')
                     throw new Error('The calendar-only Today row shows the current Eastern time');
-                frame.contentWindow.setFixtureDay('2026-12-10','12:01:00');
+                frame.contentWindow.setFixtureDay('2026-12-13','12:01:00');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 for(const id of ['forecast-select','replay-mobile-date'])
-                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Thu, Dec 10 · 7:01 a.m. ET')
+                  if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Sun, Dec 13 · 7:01 a.m. ET')
                     throw new Error('The Today clock should update without changing the selected date');
                 const announcement=doc.querySelector('#replay-announcement');
                 const slider=doc.querySelector('#replay-scrubber');
@@ -605,15 +621,15 @@ class BoardBrowserTests(unittest.TestCase):
                   observe.observe(announcement,{childList:true,subtree:true});
                   play.click();
                   const final=()=>announcement.textContent.startsWith('Playing latest activity')&&
-                    announcement.textContent.includes('Senate files to end debate');
+                    announcement.textContent.includes('House agrees to H.Con.Res. 128');
                   await until(final);
-                  if(!doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]'))
+                  if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
                     throw new Error('Latest playback did not visibly render the final event');
                   await until(()=>!announcement.textContent.startsWith('Playing latest activity'));
                   observe.disconnect();
                   if(selection()!==pinned||frames.some(f=>f.selection!==pinned)||
-                     !frames.some(f=>f.message.includes('Rules Committee recommends H.Res. 1691'))||
-                     !frames.some(f=>f.message.includes('falls short, 45–50')))
+                     !frames.some(f=>f.message.includes('House rejects H.Res. 1691'))||
+                     !frames.some(f=>f.message.includes('House passes Iran withdrawal resolution')))
                     throw new Error('Latest playback must run all the way through without moving the selected day');
                 };
                 await verifyLatestPreview();

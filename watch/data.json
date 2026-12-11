@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-09",
+  "asOf": "2026-12-10",
   "watchReviews": [
     {
       "from": "2026-12-10",
@@ -21,6 +21,15 @@
         "event:senate-2913-cloture",
         "event:senate-2913-rescheduled",
         "funding:vehicle"
+      ]
+    },
+    {
+      "from": "2026-12-10",
+      "add": {},
+      "retire": [
+        "event:ndaa-11244-rule-recommended",
+        "event:fia-conditional-attachment",
+        "event:organ-senate-stopgap-cloture-filed"
       ]
     }
   ],
@@ -72,6 +81,12 @@
       "Organ transplant protections",
       "H.R. 1520 · original protections, Senate amendment and proposed funding text",
       984
+    ],
+    [
+      "iran-withdrawal",
+      "Iran War Powers withdrawal resolution",
+      "H.Con.Res. 126 · separate from any funding cutoff",
+      1044
     ]
   ],
   "terms": {
@@ -5112,7 +5127,8 @@
         "billKey": "ndaa-compromise",
         "conditional": true
       },
-      "timeline": false
+      "timeline": false,
+      "retireAfter": "ndaa-11244-rule-rejected"
     },
     {
       "id": "senate-2913-cloture-failed",
@@ -5196,6 +5212,249 @@
         "dock": "senate-floor-access",
         "keepInTrain": true
       }
+    },
+    {
+      "id": "ndaa-11244-rule-rejected",
+      "lane": "house",
+      "date": "2026-12-10",
+      "title": "House rejects H.Res. 1691, 197–224",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded House vote",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "The House rejected the joint debate rules for H.R. 11244 and H.R. 11245, 197–224.",
+      "why": "This blocked the rule’s plan to add the separate surveillance bill to the defense bill. It was not a vote on either bill or the proposed Iran funding cutoff.",
+      "means": "This blocked the rule’s plan to add the separate surveillance bill to the defense bill. It was not a vote on either bill or the proposed Iran funding cutoff.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk, roll call 351",
+          "https://clerk.house.gov/Votes/2026351?Page=1"
+        ],
+        [
+          "House Clerk floor action and time",
+          "https://clerk.house.gov/Home/ViewFloorActions"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House rejects H.Res. 1691, 197–224",
+        "explanation": "This blocked the rule’s plan to add the separate surveillance bill to the defense bill. It was not a vote on either bill or the proposed Iran funding cutoff."
+      },
+      "timeEastern": "3:33 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1691",
+        "label": "Rule rejected, 197–224",
+        "ruleOutcome": "rejected",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "recordedVote": {
+        "tally": "197 yes, 224 no; rule rejected.",
+        "source": "https://clerk.house.gov/Votes/2026351?Page=1"
+      }
+    },
+    {
+      "id": "iran-withdrawal-house-taken-up",
+      "lane": "iran-withdrawal",
+      "date": "2026-12-10",
+      "title": "House takes up H.Con.Res. 126 by unanimous consent",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded House action",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "The House agreed without objection to the procedure and took up Rep. Thomas Massie’s (R–KY-04) Iran War Powers withdrawal resolution.",
+      "why": "The House opened debate on a separate resolution. This was not adoption and was not a vote on cutting funds.",
+      "means": "The House opened debate on a separate resolution. This was not adoption and was not a vote on cutting funds.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk floor action",
+          "https://clerk.house.gov/Home/ViewFloorActions"
+        ],
+        [
+          "Introduced resolution",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "House takes up H.Con.Res. 126 by unanimous consent",
+        "explanation": "The House opened debate on a separate resolution. This was not adoption and was not a vote on cutting funds.",
+        "edges": [
+          "3H.1"
+        ]
+      },
+      "timeEastern": "3:59 p.m.",
+      "track": "Separate Iran withdrawal resolution",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.Con.Res. 126",
+        "label": "House takes up resolution"
+      }
+    },
+    {
+      "id": "iran-withdrawal-house-passed",
+      "lane": "iran-withdrawal",
+      "date": "2026-12-10",
+      "title": "House passes Iran withdrawal resolution H.Con.Res. 126, 213–208",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded House vote",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "The House agreed to Rep. Thomas Massie’s (R–KY-04) Iran War Powers withdrawal resolution, 213–208. House Democratic Leader Hakeem Jeffries (D–NY-08) voted yes.",
+      "why": "The resolution directs withdrawal from hostilities with Iran, subject to exceptions. It still needs Senate agreement. It does not bar the use of appropriated funds.",
+      "means": "The resolution directs withdrawal from hostilities with Iran, subject to exceptions. It still needs Senate agreement. It does not bar the use of appropriated funds.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk, roll call 354",
+          "https://clerk.house.gov/Votes/2026354"
+        ],
+        [
+          "Introduced resolution",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-pass-version"
+        ],
+        "caption": "House passes Iran withdrawal resolution H.Con.Res. 126, 213–208",
+        "explanation": "The resolution directs withdrawal from hostilities with Iran, subject to exceptions. It still needs Senate agreement. It does not bar the use of appropriated funds.",
+        "edges": [
+          "4H.1"
+        ]
+      },
+      "timeEastern": "5:39 p.m.",
+      "track": "Separate Iran withdrawal resolution",
+      "boardMarker": {
+        "icon": "vote",
+        "code": "H.Con.Res. 126",
+        "label": "House passes resolution, 213–208"
+      },
+      "recordedVote": {
+        "tally": "213 yes, 208 no, 11 not voting; resolution agreed to.",
+        "source": "https://clerk.house.gov/Votes/2026354"
+      }
+    },
+    {
+      "id": "organ-house-enrollment-correction",
+      "lane": "organ",
+      "date": "2026-12-10",
+      "title": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+      "actor": "U.S. House of Representatives",
+      "status": "House agreed without objection",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "The House agreed without objection to H.Con.Res. 128, a separate resolution providing for corrections to the enrollment of H.R. 1520.",
+      "why": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms.",
+      "means": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk floor action",
+          "https://clerk.house.gov/Home/ViewFloorActions"
+        ],
+        [
+          "119th Congress resolution record",
+          "https://www.congress.gov/bill/119th-congress/house-concurrent-resolution/128"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-edits"
+        ],
+        "caption": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+        "explanation": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms."
+      },
+      "timeEastern": "5:41 p.m.",
+      "track": "Separate enrollment correction",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.Con.Res. 128",
+        "label": "House agrees to correction",
+        "billKey": "organ"
+      }
+    },
+    {
+      "id": "organ-senate-stopgap-cloture-scheduled",
+      "lane": "organ",
+      "date": "2026-12-11",
+      "title": "Senate vote on ending debate on the House H.R. 1520 funding text",
+      "actor": "U.S. Senate",
+      "status": "Scheduled · no result",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "The Senate scheduled an 11:45 a.m. Eastern roll call on ending debate on whether to accept the House text.",
+      "why": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed.",
+      "means": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed.",
+      "terms": [],
+      "sources": [
+        [
+          "Official schedule",
+          "https://www.dailypress.senate.gov/"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Senate vote on ending debate on the House H.R. 1520 funding text",
+        "explanation": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed."
+      },
+      "timeEastern": "11:45 a.m.",
+      "scheduled": true,
+      "schedule": {
+        "startEastern": "11:45 a.m. EST",
+        "announced": "2026-12-10"
+      },
+      "boardMarker": {
+        "icon": "scheduled-vote",
+        "code": "H.R. 1520",
+        "label": "Vote to end debate",
+        "billKey": "organ"
+      },
+      "watchReason": "Watch the result of the procedural vote; final agreement is a separate step."
+    },
+    {
+      "id": "ndaa-11244-new-rules-meeting",
+      "lane": "house",
+      "date": "2026-12-14",
+      "title": "House Rules Committee to consider new rules for H.R. 11244 and H.R. 11245",
+      "actor": "House Committee on Rules",
+      "status": "Scheduled · no result",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "fact": "House Rules scheduled a 4 p.m. Eastern meeting for rules markup only on the FY2027 NDAA and the separate Foreign Intelligence Accountability Act, among other measures.",
+      "why": "No replacement rule is posted in the announcement. Neither bill has passed under this procedure, and no surveillance attachment is established.",
+      "means": "No replacement rule is posted in the announcement. Neither bill has passed under this procedure, and no surveillance attachment is established.",
+      "terms": [],
+      "sources": [
+        [
+          "Official schedule",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House Rules Committee to consider new rules for H.R. 11244 and H.R. 11245",
+        "explanation": "No replacement rule is posted in the announcement. Neither bill has passed under this procedure, and no surveillance attachment is established."
+      },
+      "timeEastern": "4:00 p.m.",
+      "scheduled": true,
+      "schedule": {
+        "startEastern": "4:00 p.m. EST",
+        "announced": "2026-12-10"
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.R. 11244",
+        "label": "Rules markup scheduled",
+        "billKey": "ndaa-compromise"
+      },
+      "watchReason": "Watch for replacement debate rules; the announcement does not say what they will allow."
     }
   ],
   "next": [
@@ -5262,7 +5521,7 @@
       "terms": [
         "compromise"
       ],
-      "fact": "The Rules Committee recommended H.Res. 1691, 7–5; the full House has not adopted it or passed H.R. 11244.",
+      "fact": "The House rejected H.Res. 1691. Rules will meet again on Dec. 14 at 4 p.m. Eastern for rules markup; there is no confirmed House passage vote date.",
       "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
@@ -13532,6 +13791,34 @@
           ]
         }
       }
+    },
+    {
+      "records": [
+        "ndaa-11244-rule-rejected"
+      ],
+      "label": "House rejects H.Res. 1691, 197–224",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-withdrawal-house-taken-up"
+      ],
+      "label": "House takes up H.Con.Res. 126 by unanimous consent",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-withdrawal-house-passed"
+      ],
+      "label": "House passes Iran withdrawal resolution H.Con.Res. 126, 213–208",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-house-enrollment-correction"
+      ],
+      "label": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+      "auditNew": true
     }
   ],
   "process": {
@@ -17566,7 +17853,7 @@
     }
   },
   "carrierForecasts": {
-    "asOf": "Dec. 9, 2026, Pacific",
+    "asOf": "Dec. 10, 2026, Pacific",
     "horizon": "through the Dec. 11 federal funding deadline",
     "Organ": {
       "components": [
@@ -17602,9 +17889,9 @@
         },
         {
           "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 5,
-          "why": "The House approved H.R. 1520 without a cutoff. The Senate could still change the text, but no filed cutoff under this number has been verified.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+          "percent": 2,
+          "why": "The Senate scheduled a vote to end debate on accepting the House text, which does not include the cutoff. No cutoff has been verified as filed under H.R. 1520.",
+          "source": "https://www.dailypress.senate.gov/",
           "showReason": true
         },
         {
@@ -17649,9 +17936,9 @@
       "components": [
         {
           "label": "Extending government funding",
-          "why": "The first procedural vote fell short, 45–50. Reconsideration is possible, but the Senate has turned to H.R. 1520 and no replacement text is confirmed under H.R. 2913.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 15,
+          "why": "The first procedural vote fell short, 45–50. The Senate has now scheduled a vote on ending debate on H.R. 1520 instead. No replacement funding text is confirmed under H.R. 2913.",
+          "source": "https://www.dailypress.senate.gov/",
+          "percent": 5,
           "showReason": true
         },
         {
@@ -17689,25 +17976,25 @@
           "label": "Legislative Branch Appropriations Act, FY2027",
           "why": "The annual bill is already in the House funding package; the separately released Senate funding text is not verified as filed under H.R. 2913.",
           "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
-          "percent": 10
+          "percent": 5
         },
         {
           "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
           "why": "The annual bill is already in the House funding package; getting it under H.R. 2913 would require reviving that vehicle.",
           "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 10
+          "percent": 5
         },
         {
           "label": "Health program extensions",
           "why": "Some health extensions are in the House package. None were verified in replacement text under H.R. 2913.",
           "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
-          "percent": 10
+          "percent": 5
         },
         {
           "label": "Additional Pentagon appropriations",
           "why": "The separately published Senate stopgap contains extra Pentagon funds, but it is not verified as a substitute filed under H.R. 2913.",
           "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
-          "percent": 10
+          "percent": 5
         },
         {
           "label": "Disaster relief provisions",
@@ -17728,13 +18015,6 @@
       "lead": "What could still be added to H.R. 11244:",
       "components": [
         {
-          "label": "Foreign Intelligence Accountability Act (H.R. 11245; FISA Section 702 renewal)",
-          "percent": 65,
-          "why": "The proposed rule directs the Clerk to attach it only if the House adopts the rule and passes both bills. It is not attached in the posted H.R. 11244 text.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
-          "showReason": true
-        },
-        {
           "label": "Extending government funding",
           "percent": 5,
           "why": "Funding already has a separate House-approved route under H.R. 1520. No funding extension is filed under this defense bill.",
@@ -17744,7 +18024,7 @@
         {
           "label": "Cutoff for offensive U.S. military funding against Iran",
           "percent": 5,
-          "why": "The proposed closed rule would keep the submitted amendments off the House floor. An agreement to add a cutoff later is possible, but no such text is attached.",
+          "why": "The first closed rule was rejected. The submitted amendments have not received a floor vote; no cutoff is in the House-published draft.",
           "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
           "showReason": true
         },
@@ -17753,6 +18033,14 @@
           "percent": 5,
           "why": "The House is putting the Farm Bill on a separate track under H.R. 11270.",
           "source": "https://rules.house.gov/bill/119/hr-11270"
+        }
+      ],
+      "resolved": [
+        {
+          "label": "Foreign Intelligence Accountability Act (H.R. 11245; FISA Section 702 renewal)",
+          "reason": "H.Res. 1691 was rejected. H.R. 11245 is still separate; no replacement attachment route is confirmed.",
+          "source": "https://clerk.house.gov/Votes/2026351?Page=1",
+          "previousPercent": 65
         }
       ]
     }

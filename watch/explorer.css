@@ -256,8 +256,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .replay-heading{flex-wrap:wrap}
 
-.evidence-timestamp{font-size:clamp(1rem,.96rem + .25vw,1.22rem);font-weight:780;color:var(--deep);line-height:1.35;font-variant-numeric:tabular-nums}
-#inspector>.evidence-timestamp{display:block;margin:0 0 .4rem}
+.evidence-timestamp{font-size:.84rem;font-weight:600;color:var(--muted);line-height:1.35;font-variant-numeric:tabular-nums}
+.evidence-date-part{white-space:nowrap}
+#inspector>.evidence-timestamp{display:block;margin:0 0 .4rem;font-size:1rem;font-weight:700;color:var(--deep)}
 .record-pane-heading{display:flex;align-items:baseline;justify-content:space-between;gap:.3rem 1rem;margin:.35rem 0 .8rem}
 .record-pane-heading h2{min-width:0;margin:0;overflow-wrap:anywhere}
 #replay-scrubber{scroll-margin-top:1rem}
@@ -336,7 +337,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 #board-piece-key{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.35rem .75rem;padding:.15rem 0;font-size:.875rem}
 .board-key-events,.board-key-bills{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .6rem;min-width:0}
-.board-key-events{column-gap:.32rem}
+.board-key-events{display:block;min-width:0}
+.board-legend-viewport{width:100%;min-width:0}
+.board-legend-track{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .32rem}
+.board-legend-hint{margin:.18rem 0 0;font-size:.72rem;line-height:1.3;color:var(--muted)}
+.board-legend-hint[hidden]{display:none}
+.board-legend-dragging,.board-legend-dragging *{cursor:grabbing!important;user-select:none}
 .board-key-bills{justify-content:flex-end;flex:1 1 13rem;flex-wrap:nowrap;margin-inline-start:auto;max-width:100%}
 .board-key-badge-scroll{display:flex;align-items:center;gap:.6rem;min-width:0;overflow-x:auto;padding:.2rem .15rem;scrollbar-width:thin;scroll-padding-inline:.15rem}
 .board-key-bill,.board-key-toggle-all{flex:none}
@@ -630,7 +636,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #board-badge-visibility{grid-area:badges;white-space:normal;line-height:1.1}
   #board-wheel-zoom{grid-area:wheel;justify-self:end}
   .board-mobile-events{display:block;grid-column:1/-1}
-  .board-mobile-events .board-key-events{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:space-evenly;align-items:center;row-gap:var(--mobile-control-gap);column-gap:.25rem}
+  .board-mobile-events .board-legend-track{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:space-evenly;align-items:center;row-gap:var(--mobile-control-gap);column-gap:.25rem}
   .board-mobile-events .board-key-event{min-width:0;white-space:normal;font-size:clamp(.72rem,3.2vw,.875rem)}
   .board-mobile-events .board-key-action{text-align:left;overflow-wrap:anywhere;line-height:1.2}
   .board-mobile-events .replay-icon-face{flex:0 0 1.05rem}
@@ -958,19 +964,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .act-funding-highlight{background:var(--frankenstein-red);color:#202c26;font-weight:750;padding-inline:.15em}
 
-/* A proposed attachment is a dotted connector, never a completed handoff. */
+/* The historical attachment was conditional. Arch above the adjacent corners, not across either label. */
 .replay-conditional-document { border-style: dotted !important; }
 .replay-conditional-arrow {
-  position: absolute; left: -26px; top: 50%; width: 21px;
-  border-top: 2px dotted currentColor; pointer-events: none;
+  position:absolute; left:-23px; top:-19px; width:36px; height:20px;
+  fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;
+  overflow:visible; pointer-events:none;
 }
-.replay-conditional-arrow::after {
-  content: ""; position: absolute; left: 0; top: -4px;
-  width: 6px; height: 6px; border-bottom: 2px solid currentColor;
-  border-left: 2px solid currentColor; transform: rotate(45deg);
-}
-
-
 
 /* Desktop moves the guide into the header, so there is no 44px guide column.
    Until the wide layout fits, give the legend and filters a full row. */
@@ -982,7 +982,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(min-width:86rem){
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content;column-gap:.7rem}
   #board-piece-key{min-width:0;flex-wrap:nowrap;justify-content:flex-start}
-  .board-key-events{flex:1 1 0;min-width:0;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:thin}
+  .board-key-events{flex:1 1 0;min-width:0}
+  .board-legend-viewport{overflow-x:auto;scrollbar-width:thin;padding-block-end:.85rem}
+  .board-legend-track{min-width:max-content;flex-wrap:nowrap;cursor:grab}
   .board-key-event{flex:none}
   .board-key-bills{min-width:max-content;flex:0 0 auto;flex-wrap:nowrap;margin-inline-start:0}
   .board-tools{grid-column:2;grid-row:1;justify-self:end}
@@ -1011,3 +1013,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .approval-flow [data-replay-step-focus]{
   outline:4px solid #d48620;outline-offset:4px
 }
+
+/* Dated document badges keep separate code and label rows even in the activity picker. */
+:is(.approval-flow,#replay-day-entity-list) .replay-coded-document.badge-metaphor-in-corner {
+  display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(2,minmax(0,1fr));
+}
+.replay-coded-document.badge-metaphor-in-corner>.ukraine-badge-code {grid-area:1/1}
+.replay-coded-document.badge-metaphor-in-corner>.ukraine-badge-label {grid-area:2/1}

@@ -535,15 +535,16 @@
         label:votes.length>1?'Separate defense bill: House and Senate vote windows overlap. Neither vote is scheduled; either chamber could go first.':
           'Separate defense bill: possible '+chambers+' vote. This date is not scheduled.'};
     });
-    const scheduledCommittee=data.events.filter(event=>event.scheduled&&event.schedule?.startEastern)
+    const scheduledDocuments=data.events.filter(event=>event.scheduled&&event.schedule?.startEastern)
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
-        label:event.title,scheduled:true,committee:true,code:event.boardMarker.code,act:'NDAA'}));
+        label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
+        act:actForBillColor(event.boardMarker.billKey),announced:event.schedule.announced}));
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       ...(byId.get(scheduledUkraine).scheduled?[{date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
         id:scheduledUkraine,node:'senate-floor-access',scheduled:true,lead:['5H.1']}]:[]),
-      ...scheduledCommittee,
+      ...scheduledDocuments,
       {date:houseForecast.start,label:'Funding extension only',id:'next-house',node:'senate-floor-access',
         packageRoute:'package-forecast-funding',lead:['5H.1'],menuLabel:'Funding only'},
       {date:houseForecast.start,label:'Funding extension + defense bill',id:'next-senate',node:'senate-floor-access',
@@ -1134,6 +1135,52 @@
     });
     const legend=document.getElementById('board-piece-key');
     const eventLegend=el('div',null,'board-key-events');
+    const legendViewport=el('div',null,'board-legend-viewport');
+    const legendTrack=el('div',null,'board-legend-track');
+    const legendHint=el('p','Click and hold the legend, then drag to pan.','board-legend-hint');
+    legendHint.hidden=true;
+    legendViewport.append(legendTrack);
+    eventLegend.append(legendViewport,legendHint);
+    const syncLegendHint=()=>{legendHint.hidden=legendViewport.scrollWidth<=legendViewport.clientWidth+1;};
+    const legendResize=new ResizeObserver(syncLegendHint);
+    legendResize.observe(legendViewport);
+    legendResize.observe(legendTrack);
+    let legendDrag=null,suppressLegendClick=false;
+    legendViewport.addEventListener('pointerdown',event=>{
+      if(event.pointerType!=='mouse'||event.button!==0||!legendTrack.contains(event.target))return;
+      suppressLegendClick=false;
+      if(legendHint.hidden)return;
+      legendDrag={id:event.pointerId,x:event.clientX,left:legendViewport.scrollLeft,moved:false};
+    });
+    function finishLegendDrag(event){
+      if(!legendDrag||event&&event.pointerId!==legendDrag.id)return;
+      suppressLegendClick=legendDrag.moved;
+      legendDrag=null;
+      legendViewport.classList.remove('board-legend-dragging');
+    }
+    window.addEventListener('pointermove',event=>{
+      if(!legendDrag||event.pointerId!==legendDrag.id)return;
+      if(!(event.buttons&1)){finishLegendDrag(event);return;}
+      const dx=event.clientX-legendDrag.x;
+      if(!legendDrag.moved){
+        if(Math.abs(dx)<5)return;
+        legendDrag.moved=true;
+        legendViewport.setPointerCapture(event.pointerId);
+        legendViewport.classList.add('board-legend-dragging');
+      }
+      if(event.cancelable)event.preventDefault();
+      legendViewport.scrollLeft=legendDrag.left-dx;
+    },{passive:false});
+    window.addEventListener('pointerup',finishLegendDrag);
+    window.addEventListener('pointercancel',finishLegendDrag);
+    window.addEventListener('blur',()=>finishLegendDrag());
+    legendViewport.addEventListener('lostpointercapture',finishLegendDrag);
+    legendViewport.addEventListener('click',event=>{
+      if(!event.detail||!suppressLegendClick)return;
+      suppressLegendClick=false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    },true);
     const billLegend=el('div',null,'board-key-bills');
     const badgeScroll=el('div',null,'board-key-badge-scroll');
     badgeScroll.setAttribute('role','group');
@@ -1156,7 +1203,6 @@
       return [act,{section,rows,title}];
     }));
     const captions={NDAA:'National Defense Authorization Act',IAA:'Intelligence Authorization Act',CR:'Continuing Resolution (temporary government funding)'};
-    const termByColor={house:'hr8800',senate:'s4784',intel:'s4615',ukraine:'hr2913',organ:'hr1520',package:'hr2913',proposal:'unverified-proposal'};
     function legendToggle(label,longestLabel){
       const button=el('button',null,'board-key-toggle-all');
       button.type='button';
@@ -1364,7 +1410,8 @@
       const upcoming=entry.status==='Scheduled'||entry.status==='Forecast';
       if(entry.status==='Scheduled'){
         actor=record?.actor??'U.S. Senate';verb='scheduled';
-        output=record?.boardMarker?.code?'a committee meeting on '+record.boardMarker.code:
+        output=record?.boardMarker?.icon==='scheduled-vote'?'a vote on ending debate on accepting the House H.R. 1520 text':
+          record?.boardMarker?.code?'a committee meeting on '+record.boardMarker.code:
           'a vote on whether to limit debate on taking up H.R. 2913';
         datePrefix='for ';tail=' This is not a vote to pass the bill.';
       }else if(entry.status==='Forecast'){
@@ -1392,7 +1439,8 @@
       if(entry.date){
         const [year]=entry.date.split('-');
         date.dateTime=entry.date;
-        date.textContent=boardAbsoluteDate(entry.date,realToday());
+        date.textContent=boardAbsoluteDate(entry.date,realToday())+
+          (entry.status==='Scheduled'&&record?.timeEastern?' at '+record.timeEastern+' ET':'');
         date.title=pretty(entry.date)+', '+year+' Eastern';
       }else date.textContent='(date not verified)';
       if(upcoming){
@@ -1406,7 +1454,7 @@
         }
         summary.append(' ',date);
       }
-      if(entry.status==='Scheduled'){
+      if(entry.status==='Scheduled'&&sourceRecord?.id===scheduledUkraine){
         const billTitle=link('An Act To authorize support for Ukraine, and for other purposes.',
           'https://www.govinfo.gov/content/pkg/BILLS-119hr2913pcs/html/BILLS-119hr2913pcs.htm');
         billTitle.className='board-day-source';
@@ -1471,7 +1519,8 @@
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action replay-coded-document'):
         el(tag,null,'replay-icon replay-ukraine-action replay-coded-document'),actsForRecord(record));
       badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
-      if(scheduled)badge.firstElementChild.title='Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
+      if(scheduled)badge.firstElementChild.title=icon==='scheduled-vote'?iconDefinitions['scheduled-vote']:
+        'Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
       const billKey=record.boardMarker.billKey??(record.lane==='organ'?'organ':null);
       if(billKey)badge.dataset.billColor=billKey;
@@ -1479,7 +1528,7 @@
       badge.setAttribute('aria-label',badge.title);
       if(tag==='button'){
         badge.setAttribute('aria-haspopup','dialog');
-        if(!scheduled)flagWatchReason(badge,record.watchReason);
+        flagWatchReason(badge,record.watchReason);
       }
       return badge;
     }
@@ -1530,7 +1579,7 @@
           id.startsWith('bill:')?'Bill · '+(positions.get(key)?.version??''):
           id.startsWith('piece:')?part.label+' · '+part.title:
           (part?part.label+' › ':'')+(record?.boardMarker?.label??record?.title??element.title));
-        const date=isForecast?dayPickerDate:record?.date??dayMarkerDates.get(id)??'';
+        const date=isForecast&&!record?.scheduled?dayPickerDate:record?.date??dayMarkerDates.get(id)??'';
         if(!title||date!==dayPickerDate)continue;
         const status=isForecast?(element.classList.contains('replay-package-scheduled')?'Scheduled':'Forecast'):
           'New this day';
@@ -1702,12 +1751,19 @@
         else hiddenBillKeys.add(key);
         updateBillFilters();
       });
-      const item=color(btn(null,'event','lex-'+(data.billColors[key]?.term??termByColor[key]),'board-key-label'+(projected?' board-key-projected':'')),key,key==='proposal'?actsForPiece('sec618'):actsForBill(key));
+      const item=color(el('button',null,'board-key-label'+(projected?' board-key-projected':'')),key,key==='proposal'?actsForPiece('sec618'):actsForBill(key));
+      item.type='button';
       item.append(el('small',act,'board-key-act'),el('span',label));
-      item.title=captions[act]?captions[act]+': '+caption:caption;
-      item.setAttribute('aria-haspopup','dialog');
+      const title=captions[act]?captions[act]+': '+caption:caption;
+      item.setAttribute('aria-label','Find '+label+' on the board');
+      item.addEventListener('click',()=>{
+        const target=billKeyMark(key);
+        if(!target)return;
+        if(hiddenBillKeys.delete(key))updateBillFilters();
+        centerBoardBadge(target,label,true);
+      });
       group.append(check,item);
-      group.hidden=true;billKeyLabels.set(key,{group,item,check});
+      group.hidden=true;billKeyLabels.set(key,{group,item,check,title});
     }
     // Move the actual controls so keyboard order matches the narrow visual layout.
     const narrowBoard=matchMedia('(max-width:760px)');
@@ -1783,16 +1839,24 @@
         info.setAttribute('aria-haspopup','dialog');
         item.append(info);
       }
-      eventLegend.append(item);
+      legendTrack.append(item);
+    }
+    function billKeyMark(key){
+      const exact=currentMarks.get(key==='proposal'?'piece:sec618':
+        key===packageForecast.color?'funding:vehicle':'bill:'+key);
+      if(exact&&!exact.element.hidden&&exact.element.dataset.billColor===key)return exact;
+      const code=data.billColors[key]?.label;
+      if(!code)return null;
+      return [...currentMarks.values()].reverse().find(({element})=>
+        !element.hidden&&element.dataset.billColor===key&&element.dataset.documentCode===code);
     }
     function orderBillLegend(){
       const placements=new Map();
-      for(const [id,mark] of currentMarks){
-        const key=mark.element.dataset.billColor;
-        if(!billKeyLabels.has(key)||!(id.startsWith('bill:')||key==='proposal'&&id.startsWith('piece:')||
-          key===packageForecast.color&&id==='funding:vehicle'||
-          mark.element.dataset.documentCode===data.billColors[key]?.label&&mark.element.dataset.documentCode))continue;
-        placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x]);
+      for(const [key,{item,title}] of billKeyLabels){
+        const mark=billKeyMark(key);
+        item.disabled=!mark;
+        item.title=mark?'Find on the board · '+title:'Not on the board at this point in replay · '+title;
+        if(mark)placements.set(key,[flowById.get(mark.node).left,mark.y,mark.x]);
       }
       const absent=[Infinity,Infinity,Infinity];
       const ordered=[...billKeyLabels].sort(([a],[b])=>{
@@ -2714,12 +2778,17 @@
         marker.setAttribute('aria-haspopup','dialog');
         dockBadge('event:'+event.id,marker,node,event.id);
       }
-      const forecastPieces=forecastPiecesFor(prediction);
+      const forecastPieces=[...forecastPiecesFor(prediction)];
+      for(const marker of scheduledDocuments){
+        if(marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
+           selectedActs.has(marker.act)&&!forecastPieces.some(item=>item.id===marker.id))
+          forecastPieces.push(marker);
+      }
       for(const marker of forecastPieces){
         const stage=document.getElementById('flow-'+marker.node);
         stage.classList.add('replay-projected');
         const node=flowById.get(marker.node);
-        if(marker.committee){
+        if(marker.document){
           const badge=documentBadge(byId.get(marker.id),'button',true);
           badge.classList.add('replay-forecast-piece','replay-package-scheduled');
           dockBadge('event:'+marker.id,badge,node,marker.id);
@@ -2950,12 +3019,13 @@
           }));
           const conditionalCells=(group.houseRules??[]).flatMap(record=>{
             const companion=byId.get(record.companionRecord);
-            if(!companion)return [];
+            if(!companion||completedRecords.has(companion.retireAfter))return [];
             return [{width:134,draw:(x,y)=>{
               const badge=documentBadge(companion);
               badge.classList.add('replay-conditional-document');
-              const arrow=el('span',null,'replay-conditional-arrow');
-              arrow.setAttribute('aria-hidden','true');
+              const arrow=svgEl('svg',{class:'replay-conditional-arrow',viewBox:'0 0 36 20','aria-hidden':'true'});
+              arrow.append(svgEl('path',{d:'M 3 17 C 6 2, 27 2, 32 17','stroke-dasharray':'2 3'}),
+                svgEl('path',{d:'M 27 14 L 32 17 L 35 12'}));
               badge.append(arrow);
               flow.append(badge);
               place('event:'+companion.id,badge,node,x,y,record.id);
@@ -3056,7 +3126,6 @@
           item.querySelector('.board-key-act').replaceChildren(actPills(scope));
         }
         group.hidden=!billInScope(key)||(key==='proposal'?false:key===packageForecast.color?!prediction?.packageRoute:!liveDocuments.has(key)&&(!token||token.hidden||token.dataset.billColor!==key));
-        if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute??(prediction?.scheduled?prediction.id:'lex-hr2913');
       }
       for(const id of clusters.keys())document.getElementById('flow-'+id)?.classList.add('replay-trail');
       for(const [code] of receiptDocks){
@@ -3405,6 +3474,11 @@
       }
       list.append(bullet);
     }
+    for(const item of forecast.resolved??[]){
+      const note=el('p',null,'act-carrier-reason');
+      note.append(link(item.label,item.source),document.createTextNode(': '+item.reason));
+      section.append(note);
+    }
     section.append(el('p',forecast.lead??'This bill will likely be Frankensteined to be the carrier of text from the following act(s):','act-carrier-lead'),list);
   }
   const forecastScope=data.carrierForecasts;
@@ -3744,8 +3818,10 @@
       weekday:'short',month:'short',day:'numeric',timeZone:'UTC',
       ...(day.slice(0,4)!==today.slice(0,4)?{year:'numeric'}:{})
     }).format(new Date(day+'T00:00:00Z'));
-    const time=el('time',[date===today?'Today':null,record.timeEastern?record.timeEastern+' ET':null,label(date)]
-      .filter(Boolean).join(' · '),'evidence-timestamp');
+    const time=el('time',null,'evidence-timestamp');
+    const prefix=[date===today?'Today':null,record.timeEastern?record.timeEastern+' ET':null].filter(Boolean);
+    if(prefix.length)time.append(document.createTextNode(prefix.join(' · ')+' · '));
+    time.append(el('span',label(date),'evidence-date-part'));
     time.dateTime=date;
     if(record.start&&record.end&&record.end!==date&&!record.date){
       const range=el('span',null,'evidence-timestamp');

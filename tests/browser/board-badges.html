@@ -202,6 +202,19 @@ function run(frame) {
   billClose.click();
   assert(billPanel.hidden && d.activeElement===billToggle,'close returns focus to Bill filters');
   q('#board-fit').click();
+  const billJumpDate=picker.value;
+  billToggle.click();
+  const senateFilter=q('#board-bill-filter-panel .board-key-label[data-bill-color="senate"]');
+  const senateCheck=senateFilter.previousElementSibling;
+  senateCheck.click();
+  assert(!billPanel.hidden && !senateCheck.checked && picker.value===billJumpDate,
+    'checkbox hides the bill but does not jump or close its menu');
+  senateFilter.click();
+  const focusedBill=q('.board-day-highlight[data-board-mark-id="bill:senate"]');
+  assert(focusedBill && d.activeElement===focusedBill && billPanel.hidden && senateCheck.checked &&
+    picker.value===billJumpDate && !q('#evidence-dialog').open,
+    'bill badge reveals and focuses its board mark without jumping dates or opening evidence');
+  q('#board-fit').click();
   for(const [text,act] of [['S. 4784 first published','NDAA'],['S. 4615 first published','IAA'],
     ['H.R. 2913 introduced in the House','Ukraine'],['Scheduled:','Ukraine']]){
     setStop(findStop(s=>s.includes(text)));

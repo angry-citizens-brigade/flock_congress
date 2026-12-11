@@ -173,7 +173,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("updateBillFilters()", js)
         self.assertIn("group.hidden=!billInScope(key)", js)
         self.assertIn("addBillKey('proposal','§618','NDAA · LETTER REFERENCE'", js)
-        self.assertIn("if(key===packageForecast.color)item.dataset.event=prediction?.packageRoute", js)
+        self.assertIn("key===packageForecast.color?'funding:vehicle'", js)
 
     def test_combined_package_is_forecast_only(self):
         package = self.data["packageForecast"]

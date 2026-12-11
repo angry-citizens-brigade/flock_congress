@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Move the legend scrollbar below the event labels and show a drag-to-pan hint when the legend overflows.
+
+- Replay the rejected defense and surveillance rule, the separate House Iran withdrawal vote, and the House funding correction. Track the two confirmed upcoming decisions and revise carrier odds.
+
+- Jump from bill filter badges to their board positions without changing the selected date, and keep change-trail timestamps compact. Curve the historical attachment arrow above the badge corners.
+
 - Put confirmed carrier text ahead of forecasts, prioritize government funding, and label potential additions as text that could be stitched in.
 
 - Focus watch eyes on current decisions while preserving older eyes in historical replay.
