@@ -149,7 +149,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         # Serve Explorer directly at /; keep the old route and its deep links working.
         for entry in ("index.html", "explorer.html"):
             (dest / entry).write_text(page, encoding="utf-8")
-        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-debate-rules.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png"):
+        for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-debate-rules.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png", "UnifrakturMaguntia-Book.ttf", "UnifrakturMaguntia-OFL.txt"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":

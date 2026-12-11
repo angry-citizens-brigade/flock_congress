@@ -1314,10 +1314,22 @@
     const dayEntityPicker=dayControls.parentElement;
     const badgeVisibility=document.getElementById('board-badge-visibility');
     const textSourcesToggle=document.getElementById('board-text-sources');
-    const sourceStatus=el('div','Drawing text sources','text-source-status');
+    const sourceMessages=['Drawing text sources','Congress is a mess','Bear with me',
+      'How have they functioned like this','This explains a lot',
+      'Use “Save As” next time, Grandpa','“iPhones are weird”',
+      'Did you hear they’re eating the cats?',
+      'Congressperson, what exactly do you do here?',
+      'Checking for billionaires in the backyard',
+      '🎵 Two oh two · two two four · three one two one 🎵',
+      'What red brick wall?!!!',
+      'We the People can see everything.'];
+    const sourceStatus=el('div',null,'text-source-status');
+    const sourceStatusText=el('span',sourceMessages[0]);
+    sourceStatusText.setAttribute('aria-hidden','true');
+    const sourceAnnouncement=el('span',sourceMessages[0],'text-source-announcement');
     const sourceDots=el('span','...','text-source-dots');
     sourceDots.setAttribute('aria-hidden','true');
-    sourceStatus.append(sourceDots);
+    sourceStatus.append(sourceStatusText,sourceDots,sourceAnnouncement);
     sourceStatus.setAttribute('role','status');
     sourceStatus.hidden=true;
     flowScroll.closest('.flow-viewport').append(sourceStatus);
@@ -1325,29 +1337,77 @@
     sourceOverlay.id='board-text-source-layer';
     sourceOverlay.hidden=true;
     flow.append(sourceOverlay);
-    let sourceFrame=0,sourceRequest=0,sourceDotFrame=0;
+    let sourceFrame=0,sourceRequest=0,sourceDotFrame=0,sourceStatusTimer=0,sourceStatusMotion=null;
+    const sourceStatusTransform=size=>'translateX(-50%) scale('+size+')';
     function setSourceStatus(visible){
       if(sourceStatus.hidden===!visible)return;
+      clearTimeout(sourceStatusTimer);
+      sourceStatusMotion?.cancel();
+      sourceStatusMotion=null;
       sourceStatus.hidden=!visible;
       cancelAnimationFrame(sourceDotFrame);
       if(!visible)return;
+      sourceStatusText.textContent=sourceMessages[0];
+      // Load the local display face ahead of its first appearance.
+      document.fonts?.load('16px FlockPreamble').catch(()=>{});
+      sourceAnnouncement.textContent=sourceMessages[0];
+      sourceDots.hidden=false;
       sourceDots.textContent=reducedMotion.matches?'...':'';
       if(reducedMotion.matches)return;
-      let index=0,last=null,held=0;
+      sourceStatusMotion=sourceStatus.animate([
+        {transform:sourceStatusTransform(0)},{transform:sourceStatusTransform(1)}
+      ],{duration:190,easing:'cubic-bezier(.2,.8,.25,1)'});
+      const dotStepMs=190, messageStepMs=2550;
+      let index=0,last=null,dotHeld=0,messageHeld=0,message=0;
       const dots=now=>{
         if(sourceStatus.hidden)return;
-        // An independent four-frame loop. A busy browser can slow it down
-        // but cannot skip dots or advance it along with the board.
-        if(last!==null)held+=Math.min(now-last,45);
+        // The dots and the line have separate clocks; neither holds up Done.
+        const elapsed=last===null?0:Math.min(now-last,45);
         last=now;
-        if(held>=130){
-          held=0;
+        dotHeld+=elapsed;
+        messageHeld+=elapsed;
+        if(dotHeld>=dotStepMs){
+          dotHeld-=dotStepMs;
           index=(index+1)%4;
           sourceDots.textContent='.'.repeat(index);
+        }
+        if(messageHeld>=messageStepMs){
+          messageHeld-=messageStepMs;
+          message=(message+1)%sourceMessages.length;
+          const line=sourceMessages[message];
+          const emphasis='they’re';
+          const at=line.indexOf(emphasis);
+          const preamble='We the People';
+          sourceDots.hidden=/[.!]$/.test(line);
+          if(line.startsWith(preamble)){
+            sourceStatusText.replaceChildren(el('span',preamble,'text-source-preamble'),line.slice(preamble.length));
+          }else if(at<0)sourceStatusText.textContent=line;
+          else sourceStatusText.replaceChildren(line.slice(0,at),el('em',emphasis),line.slice(at+emphasis.length));
         }
         sourceDotFrame=requestAnimationFrame(dots);
       };
       sourceDotFrame=requestAnimationFrame(dots);
+    }
+    function finishSourceStatus(request){
+      if(request!==sourceRequest||sourceStatus.hidden)return;
+      cancelAnimationFrame(sourceDotFrame);
+      sourceStatusMotion?.cancel();
+      sourceStatusText.textContent='Done!';
+      sourceAnnouncement.textContent='Done!';
+      sourceDots.hidden=true;
+      const hide=()=>{if(request===sourceRequest)setSourceStatus(false);};
+      if(reducedMotion.matches){
+        sourceStatusTimer=setTimeout(hide,420);
+        return;
+      }
+      sourceStatusMotion=sourceStatus.animate([
+        {transform:sourceStatusTransform(1),offset:0},
+        {transform:sourceStatusTransform(1),offset:.29,easing:'ease-out'},
+        {transform:sourceStatusTransform(1.12),offset:.48,easing:'ease-in-out'},
+        {transform:sourceStatusTransform(1),offset:.67,easing:'ease-in'},
+        {transform:sourceStatusTransform(0),offset:1}
+      ],{duration:710,fill:'forwards'});
+      sourceStatusMotion.finished.then(hide,()=>{});
     }
     function queueTextSources(){
       clearTimeout(sourceFrame);
@@ -1377,9 +1437,14 @@
         sourceFrame=setTimeout(()=>{
           if(request!==sourceRequest)return;
           if(boardMoving()){settle();return;}
-          const done=()=>{if(request===sourceRequest)setSourceStatus(false);};
-          renderTextSources(request,done).then(tracing=>{if(!tracing)done();},error=>{done();reportSourceError(error);});
-        },reducedMotion.matches?32:280);
+          const hide=()=>{if(request===sourceRequest)setSourceStatus(false);};
+          const done=()=>finishSourceStatus(request);
+          renderTextSources(request,done).then(tracing=>{
+            if(tracing||request!==sourceRequest)return;
+            if(sourceOverlay.querySelector('path[data-text-source]'))done();
+            else hide();
+          },error=>{hide();reportSourceError(error);});
+        },0);
       };
       // Let the replay click schedule all its motion before checking whether it is idle.
       if(reducedMotion.matches)settle();
@@ -1477,6 +1542,8 @@
       sourceOverlay.querySelector('.text-source-wires')?.remove();
       if(textSourcesToggle.getAttribute('aria-pressed')!=='true'||flow.classList.contains('board-badges-hidden')){
         sourceOverlay.hidden=true;
+        for(const pin of sourcePins.values())pin.remove();
+        sourcePins.clear();
         return;
       }
       const visible=element=>!element.hidden&&!element.classList.contains('bill-filtered');
@@ -1503,6 +1570,75 @@
       for(const m of currentMarks.values()){
         if(visible(m.element)&&!m.motionParent)obstacles.push(rect(m.x,m.y,m.element.offsetWidth,m.element.offsetHeight));
       }
+      const newPins=[],routes=[];
+      for(const [id,target] of targets){
+        const visibleSources=byId.get(id).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
+        for(const [sourceIndex,source] of visibleSources.entries()){
+          const node=flowById.get(source.node);
+          if(!node)continue;
+          // Key to donor evidence, not the current destination or replay index.
+          const key=JSON.stringify([source.record,source.node,source.label]);
+          const reused=sourcePins.get(key);
+          const mark=reused??btn(source.label,'event',source.record,'text-source-pin');
+          const alreadyPlaced=seenPins.has(key);
+          seenPins.add(key);
+          if(!reused){
+            const operationLabel=textSourceOperationLabels[source.operation];
+            mark.title=[operationLabel,source.note].filter(Boolean).join(' · ');
+            mark.setAttribute('aria-label',[operationLabel,source.label].filter(Boolean).join(' · '));
+            const label=el('span',source.label);
+            const icon=textSourceOperationIcon(source.operation);
+            mark.replaceChildren(...(icon?[icon,label]:[label]));
+            if(source.billKey!=='organ')mark.dataset.billColor=source.billKey;
+            sourcePins.set(key,mark);
+            newPins.push(mark);
+            sourceOverlay.append(mark);
+            const donor=[...currentMarks.values()].find(m=>visible(m.element)&&m.element.dataset.publishedRecord===source.record);
+            const free=(x,y)=>!obstacles.some(o=>x<o.r&&x+mark.offsetWidth>o.l&&y<o.b&&y+mark.offsetHeight>o.t);
+            let x=node.left,y=node.top-40;
+            let joined=false;
+            if(donor&&source.shortLabel){
+              const train=[...currentMarks.values()].filter(m=>visible(m.element)&&
+                (m.key===donor.key||m.trainLead===donor.key)&&m.node===donor.node&&!m.motionParent);
+              const tail=train.reduce((right,m)=>Math.max(right,m.x+m.element.offsetWidth),donor.x+donor.element.offsetWidth);
+              label.textContent=source.shortLabel;
+              const rowY=donor.y+(donor.element.offsetHeight-mark.offsetHeight)/2;
+              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;mark.dataset.sourceTrain=donor.key;}
+              else label.textContent=source.label;
+            }
+            if(!joined&&donor&&source.billKey!=='organ'){
+              const w=mark.offsetWidth,h=mark.offsetHeight,dw=donor.element.offsetWidth,dh=donor.element.offsetHeight;
+              const near=[[donor.x,donor.y-h-13],[donor.x+dw+13,donor.y],
+                [donor.x-w-13,donor.y],[donor.x,donor.y+dh+13]];
+              [x,y]=near.find(([x,y])=>x>=0&&y>=0&&free(x,y))??[donor.x,donor.y-h-13];
+            }
+            while(!free(x,y))y-=mark.offsetHeight+14;
+            mark.style.left=x+'px';mark.style.top=y+'px';
+          }
+          const x=mark.offsetLeft,y=mark.offsetTop,w=mark.offsetWidth,h=mark.offsetHeight;
+          if(!alreadyPlaced)obstacles.push(rect(x,y,w,h));
+          routes.push({source,sourceIndex,sourceCount:visibleSources.length,target,x,y,w,h});
+        }
+      }
+      for(const [key,mark] of sourcePins){
+        if(!seenPins.has(key)){mark.remove();sourcePins.delete(key);}
+      }
+      sourceOverlay.hidden=!seenPins.size;
+      if(!reducedMotion.matches){
+        const center=badgeArrivalCenter();
+        newPins.forEach((pin,index)=>{
+          const frames=badgeArrivalFrames(pin,pin.offsetLeft,pin.offsetTop,center,index,newPins.length);
+          pin.classList.add('source-pin-arriving');
+          const animation=pin.animate(frames,badgeArrivalOptions());
+          const landed=()=>pin.classList.remove('source-pin-arriving');
+          animation.finished.then(landed,landed);
+        });
+      }
+      const arrivals=[...sourcePins.values()].flatMap(pin=>pin.getAnimations());
+      // Yield a paint before route computation. Routing uses the parked coordinates
+      // and runs while the new pins fly in, never while blocking the first frame.
+      if(arrivals.length)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+      if(request!==sourceRequest)return false;
       const existing=[];
       for(const wire of routePaths.values()){
         const len=wire.getTotalLength(),steps=Math.max(1,Math.ceil(len/6));
@@ -1565,57 +1701,13 @@
         const lane=enclosingLane(p,q);
         return lane?lane.length*Math.abs(.5-lane.fraction)*1.7:0;
       }
-      for(const [id,target] of targets){
-        const visibleSources=byId.get(id).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
-        for(const [sourceIndex,source] of visibleSources.entries()){
-          const node=flowById.get(source.node);
-          if(!node)continue;
-          // Key to donor evidence, not the current destination or replay index.
-          const key=JSON.stringify([source.record,source.node,source.label]);
-          const reused=sourcePins.get(key);
-          const mark=reused??btn(source.label,'event',source.record,'text-source-pin');
-          const alreadyPlaced=seenPins.has(key);
-          seenPins.add(key);
-          if(!reused){
-            const operationLabel=textSourceOperationLabels[source.operation];
-            mark.title=[operationLabel,source.note].filter(Boolean).join(' · ');
-            mark.setAttribute('aria-label',[operationLabel,source.label].filter(Boolean).join(' · '));
-            const label=el('span',source.label);
-            const icon=textSourceOperationIcon(source.operation);
-            mark.replaceChildren(...(icon?[icon,label]:[label]));
-            if(source.billKey!=='organ')mark.dataset.billColor=source.billKey;
-            sourcePins.set(key,mark);
-            sourceOverlay.append(mark);
-            const donor=[...currentMarks.values()].find(m=>visible(m.element)&&m.element.dataset.publishedRecord===source.record);
-            const free=(x,y)=>!obstacles.some(o=>x<o.r&&x+mark.offsetWidth>o.l&&y<o.b&&y+mark.offsetHeight>o.t);
-            let x=node.left,y=node.top-40;
-            let joined=false;
-            if(donor&&source.shortLabel){
-              const train=[...currentMarks.values()].filter(m=>visible(m.element)&&
-                (m.key===donor.key||m.trainLead===donor.key)&&m.node===donor.node&&!m.motionParent);
-              const tail=train.reduce((right,m)=>Math.max(right,m.x+m.element.offsetWidth),donor.x+donor.element.offsetWidth);
-              label.textContent=source.shortLabel;
-              const rowY=donor.y+(donor.element.offsetHeight-mark.offsetHeight)/2;
-              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;mark.dataset.sourceTrain=donor.key;}
-              else label.textContent=source.label;
-            }
-            if(!joined&&donor&&source.billKey!=='organ'){
-              const w=mark.offsetWidth,h=mark.offsetHeight,dw=donor.element.offsetWidth,dh=donor.element.offsetHeight;
-              const near=[[donor.x,donor.y-h-13],[donor.x+dw+13,donor.y],
-                [donor.x-w-13,donor.y],[donor.x,donor.y+dh+13]];
-              [x,y]=near.find(([x,y])=>x>=0&&y>=0&&free(x,y))??[donor.x,donor.y-h-13];
-            }
-            while(!free(x,y))y-=mark.offsetHeight+14;
-            mark.style.left=x+'px';mark.style.top=y+'px';
-          }
-          const x=mark.offsetLeft,y=mark.offsetTop,w=mark.offsetWidth,h=mark.offsetHeight;
-          if(!alreadyPlaced)obstacles.push(rect(x,y,w,h));
+      for(const {source,sourceIndex,sourceCount,target,x,y,w,h} of routes){
           // Exit the donor on the side facing the receiving badge.
           const tw=target.element.offsetWidth,th=target.element.offsetHeight;
           const direction=target.x+tw/2<x+w/2?-1:1;
           const sourceFace={x:direction<0?x:x+w,y:y+h/2};
           const a={x:sourceFace.x+direction*(pad+5),y:sourceFace.y};
-          const port=(sourceIndex+1)/(visibleSources.length+1);
+          const port=(sourceIndex+1)/(sourceCount+1);
           const faces=[
             [{x:target.x+tw+pad,y:target.y+th*port},{x:1,y:0}],
             [{x:target.x+tw*port,y:target.y-pad},{x:0,y:-1}],
@@ -1785,12 +1877,9 @@
             ink.setAttribute('mask','url(#'+id+')');
             reveals.push({trace,ink,mask});
           }
-        }
       }
-      for(const [key,mark] of sourcePins){
-        if(!seenPins.has(key)){mark.remove();sourcePins.delete(key);}
-      }
-      sourceOverlay.hidden=!seenPins.size;
+      if(arrivals.length)await Promise.allSettled(arrivals.map(animation=>animation.finished));
+      if(request!==sourceRequest)return false;
       svg.style.visibility='';
       if(reveals.length){
         // Start after all routes exist. Advance by painted frames so a slow route
@@ -2564,8 +2653,7 @@
       const reverse=direct?null:paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===mark.node&&e.to===old.node);
       return direct||reverse?[{path:routePaths.get((direct??reverse).code),backwards:!!reverse}]:[];
     }
-    function animateMarks(origin,{animate=true,exitBadges=false}={}){
-      const motionEnabled=animate&&!reducedMotion.matches;
+    function badgeArrivalCenter(){
       const viewport=flowScroll.getBoundingClientRect();
       const board=flow.getBoundingClientRect();
       const center={
@@ -2573,6 +2661,22 @@
         y:((Math.max(0,viewport.top)+Math.min(innerHeight,viewport.bottom))/2-board.top)/scale
       };
       if(viewport.top>=innerHeight||viewport.bottom<=0)center.y=(flowScroll.scrollTop+flowScroll.clientHeight/2-boardPadY)/scale;
+      return center;
+    }
+    function badgeArrivalFrames(element,left,top,center,index,count){
+      const cols=Math.min(count,4),rows=Math.ceil(count/cols);
+      const step=Math.min(48,flowScroll.clientWidth/(cols+1));
+      const x=center.x+((index%cols)-(cols-1)/2)*step/scale-element.offsetWidth/2;
+      const y=center.y+(Math.floor(index/cols)-(rows-1)/2)*step/scale-element.offsetHeight/2;
+      const size=Math.max(2.4,Math.min(6,44/(scale*element.offsetHeight)));
+      const foreground='translate('+(x-left)+'px,'+(y-top)+'px) scale('+size+')';
+      return [{transform:foreground,offset:0},{transform:foreground,offset:.23},
+        {transform:'translate(0px,0px) scale(1)',offset:1}];
+    }
+    const badgeArrivalOptions=()=>({duration:790,easing:'cubic-bezier(.35,0,.24,1)'});
+    function animateMarks(origin,{animate=true,exitBadges=false}={}){
+      const motionEnabled=animate&&!reducedMotion.matches;
+      const center=badgeArrivalCenter();
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
       const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
       const trains=new Map(), dockMotions=new Map(), motions=[], reflows=[], voteEnds=new Map();
@@ -2675,14 +2779,8 @@
         });
         let frames,options,kind;
         if(!old){
-          const i=arrivals.indexOf(key),count=arrivals.length;
-          const cols=Math.min(count,4),rows=Math.ceil(count/cols);
-          const step=Math.min(48,flowScroll.clientWidth/(cols+1));
-          const x=center.x+((i%cols)-(cols-1)/2)*step/scale-mark.element.offsetWidth/2;
-          const y=center.y+(Math.floor(i/cols)-(rows-1)/2)*step/scale-mark.element.offsetHeight/2;
-          const size=Math.max(2.4,Math.min(6,44/(scale*mark.element.offsetHeight)));
-          frames=[frame(x,y,size,0),frame(x,y,size,.23),frame(mark.x,mark.y,1,1)];
-          options={duration:790,easing:'cubic-bezier(.35,0,.24,1)'};
+          frames=badgeArrivalFrames(mark.element,mark.x,mark.y,center,arrivals.indexOf(key),arrivals.length);
+          options=badgeArrivalOptions();
           kind='arrival';
         }else{
           const segments=route(old,mark);
