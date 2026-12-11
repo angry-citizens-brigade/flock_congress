@@ -129,8 +129,9 @@
   const flowScroll=document.getElementById('flow-scroll');
   const stripMarkup=s=>s.replace(/\[\[([\w-]+)(?:\|([^\]]+))?\]\]/g,(_,id,label)=>label??data.terms[id]?.name??id);
   const {width:fullFlowWidth,height:flowHeight}=data.process;
-  let flowWidth=fullFlowWidth,trainWidth=0;
+  let flowWidth=fullFlowWidth,trainWidth=0,trainTop=0,trainBottom=flowHeight;
   const boardWidth=()=>Math.max(flowWidth,trainWidth);
+  const boardHeight=()=>trainBottom-trainTop;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
@@ -320,7 +321,7 @@
     const viewportWidth=flowScroll.clientWidth||boardWidth();
     const viewportHeight=boardHeightCap();
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
-    return Math.min(1,(viewportWidth-1)/boardWidth(),(viewportHeight-1)/flowHeight);
+    return Math.min(1,(viewportWidth-1)/boardWidth(),(viewportHeight-1)/boardHeight());
   }
   function zoom(value,isFit,point){
     const frame=flowScroll.getBoundingClientRect();
@@ -336,21 +337,22 @@
     flow.style.setProperty('--board-watch-size',(watchSize/scale)+'px');
     flow.style.setProperty('--board-letter-count-min',(fitMode?0:14/scale)+'px');
     flow.style.setProperty('--board-letter-digit-min',(9/scale)+'px');
-    [boardPadX,boardPadY]=panningRoom();
+    const [panX,panY]=panningRoom();
+    boardPadX=panX;boardPadY=panY-trainTop*scale;
     flow.style.left=boardPadX+'px';
     flow.style.top=boardPadY+'px';
     boardSpace.classList.toggle('board-padded',boardPadX>0);
     boardSpace.style.width=(boardWidth()*scale+2*boardPadX)+'px';
-    boardSpace.style.height=(flowHeight*scale+2*boardPadY)+'px';
+    boardSpace.style.height=(boardHeight()*scale+2*panY)+'px';
     // Zoom the canvas inside its fitted frame; the page below must not move.
-    flowScroll.style.height=Math.ceil(flowHeight*min)+'px';
+    flowScroll.style.height=Math.ceil(boardHeight()*min)+'px';
     scaleText.textContent=Math.round(scale*100)+'%';
     minus.disabled=scale<=min;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
     const recenter=isFit;
     flowScroll.scrollLeft=recenter?boardPadX+(boardWidth()*scale-flowScroll.clientWidth)/2:
       before.x*scale+boardPadX-anchorX;
-    flowScroll.scrollTop=recenter?boardPadY+(flowHeight*scale-flowScroll.clientHeight)/2:
+    flowScroll.scrollTop=recenter?panY+(boardHeight()*scale-flowScroll.clientHeight)/2:
       before.y*scale+boardPadY-anchorY;
   }
   minus.addEventListener('click',()=>zoom(scale/1.3,false));
@@ -365,10 +367,10 @@
   fit.addEventListener('click',fitBoardView);
   function resizeBoardViewport(){
     if(!flowScroll.clientWidth)return;
-    const [x,y]=panningRoom();
-    if(fitMode&&(Math.abs(scale-minimumScale())>1e-6||x!==boardPadX||y!==boardPadY)){
+    const [x,y]=panningRoom(),originY=y-trainTop*scale;
+    if(fitMode&&(Math.abs(scale-minimumScale())>1e-6||x!==boardPadX||originY!==boardPadY)){
       zoom(minimumScale(),true);
-    }else if(x!==boardPadX||y!==boardPadY)zoom(scale,false);
+    }else if(x!==boardPadX||originY!==boardPadY)zoom(scale,false);
   }
   new ResizeObserver(resizeBoardViewport).observe(flowScroll);
   addEventListener('resize',resizeBoardViewport);
@@ -1538,6 +1540,9 @@
       }
       return badge;
     }
+    function publishedVersionIcon(version){
+      return byId.get(version.textRecord??version.record)?.boardMarker?.icon==='frankenstein'?'frankenstein':'draft';
+    }
     function archivedActivity(record,index){
       const stop=stops[index],meta=data.replayEvidence[record.id],piece=meta?.pieces?.find(pieceInScope);
       const version=Object.values(stop.chipStatus??{}).find(version=>version.record===record.id);
@@ -1546,7 +1551,7 @@
       else if(record.boardMarker?.code)element=documentBadge(record,'span');
       else if(version&&meta?.icon!=='vote'){
         element=color(el('span',null,'replay-chip replay-published-bill'),record.lane);
-        codedIcon(element,'draft',version.label,'bill-code');
+        codedIcon(element,publishedVersionIcon(version),version.label,'bill-code');
       }else if(piece)element=eventIcon(record,meta.icon,piece,meta.actorLabel);
       else{
         element=tagActs(el('span',null,'replay-icon'),actsForRecord(record));
@@ -1957,7 +1962,7 @@
       const token=chips.get(key);
       const title=version.label+' · '+version.version;
       token.hidden=false;
-      codedIcon(token,'draft',version.label,'bill-code');
+      codedIcon(token,publishedVersionIcon(version),version.label,'bill-code');
       token.classList.add('replay-published-bill');
       color(token,key);
       const referralEvent=byId.get(version.record)??byId.get(version.textRecord);
@@ -2437,7 +2442,7 @@
     }
     function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false}={}){
       const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
-        width:parseFloat(boardSpace.style.width)||0}:null;
+        width:parseFloat(boardSpace.style.width)||0,height:parseFloat(boardSpace.style.height)||0}:null;
       if(!dayReplay)cancelDayReplay();
       if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
       if(!preview){
@@ -3208,16 +3213,23 @@
       }
       orderBillLegend();
       updateBillFilters();
-      const oldWidth=boardWidth();
+      const oldWidth=boardWidth(),oldTop=trainTop,oldBottom=trainBottom;
       trainWidth=Math.max(0,...dockedRows.map(row=>row.x+row.w+24));
+      // Tall badge stacks can extend above the authored SVG's zero.
+      // Fit the real contents, not only the background diagram.
+      trainTop=Math.min(0,...dockedRows.map(row=>row.y-12));
+      trainBottom=Math.max(flowHeight,...dockedRows.map(row=>row.y+row.h+12));
       flow.style.width=boardWidth()+'px';
       if(camera){
         // An Act toggle can shorten the longest train. Keep the previous
         // scroll extent so the browser cannot clamp the reader's view.
         boardSpace.style.width=Math.max(camera.width,boardWidth()*scale+2*boardPadX)+'px';
+        boardSpace.style.height=Math.max(camera.height,boardPadY+trainBottom*scale+panningRoom()[1])+'px';
         flowScroll.scrollLeft=camera.left;
         flowScroll.scrollTop=camera.top;
-      }else if(boardWidth()!==oldWidth)zoom(scale,fitMode);
+      }else if(boardWidth()!==oldWidth||trainTop!==oldTop||trainBottom!==oldBottom){
+        zoom(fitMode?minimumScale():scale,fitMode);
+      }
       if(snap&&!preview)revealTimelineDate(index);
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
       const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)

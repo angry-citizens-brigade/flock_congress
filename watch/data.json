@@ -4475,7 +4475,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "draft",
+        "icon": "frankenstein",
         "label": "House draft",
         "code": "H.R. 11244",
         "billKey": "ndaa-compromise",
