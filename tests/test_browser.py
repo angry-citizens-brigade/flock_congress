@@ -306,13 +306,27 @@ class BoardBrowserTests(unittest.TestCase):
                        !doc.querySelector('path[data-code="1.1"]').classList.contains('replay-trail'))
                         throw new Error('FIA referral must follow the referral wire');
                     fia('fia-house-referred').click();
-                    if([...doc.querySelectorAll('#inspector .committee-referrals li')].map(x=>x.textContent).join(',')!==
+                    if(!doc.querySelector('#evidence-dialog').open||[...doc.querySelectorAll('#inspector .committee-referrals li')].map(x=>x.textContent).join(',')!==
                        'Judiciary,Permanent Select Committee on Intelligence')
                         throw new Error('FIA panel must name both committees');
                     doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     go('Rules ties 6–6 on allowing a warrant-amendment vote');
-                    if(!fia('fia-warrant-rule-vote')?.querySelector('[data-icon="vote"]'))
+                    const warrant=fia('fia-warrant-rule-vote');
+                    if(!warrant?.querySelector('[data-icon="vote"]'))
                         throw new Error('FIA warrant motion needs a separate committee vote record');
+                    const fiaFloorCard=doc.querySelector('#flow-house-floor-access');
+                    const cardPole=fiaFloorCard.querySelector('.board-badge-pole');
+                    const topOfWarrant=fiaFloorCard.offsetTop-warrant.offsetTop-warrant.offsetHeight/2;
+                    const visibleFloorMarks=[...doc.querySelectorAll('[data-board-node="house-floor-access"][data-board-mark-id]')]
+                        .filter(el=>!el.hidden&&!el.classList.contains('bill-filtered')&&el.offsetHeight);
+                    if(visibleFloorMarks.length===1&&Math.abs(cardPole.offsetHeight-topOfWarrant)>1)
+                        throw new Error('FIA-only pole must end at its topmost visible badge');
+                    warrant.click();
+                    if(!doc.querySelector('#evidence-dialog').open||
+                       !doc.querySelector('#inspector').textContent.includes('6 yes, 6 no')||
+                       !doc.querySelector('#inspect-crumbs').textContent.includes('Foreign Intelligence Accountability Act'))
+                        throw new Error('Clicking the FIA warrant badge must show its vote and standalone-bill breadcrumb');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     go('House rejects H.Res. 1691');
                     if(doc.querySelectorAll('[data-board-mark-id="event:ndaa-11244-rule-rejected"]').length!==1||
                         !fia('ndaa-11244-new-rules-meeting')||

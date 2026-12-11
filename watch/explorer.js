@@ -1268,10 +1268,21 @@
       filterAllText.textContent=allVisible?'Uncheck all':'Check all';
       filterAll.setAttribute('aria-label',allVisible?'Uncheck all bill badges':'Check all bill badges');
       if(dayHighlight?.classList.contains('bill-filtered'))cancelDayFocus();
-      const visibleNodes=new Set([...currentMarks.values()].filter(({element})=>
-        !element.hidden&&!hiddenBillKeys.has(element.dataset.billColor)).map(mark=>mark.node));
-      for(const card of flow.querySelectorAll('.flow-step[data-badge-pole]'))
-        card.classList.toggle('badge-pole-filtered',!visibleNodes.has(card.dataset.flowNode));
+      // A filtered badge may keep its reserved row, but cannot extend a visible pole.
+      const visibleHeights=new Map();
+      for(const mark of currentMarks.values()){
+        const {element}=mark, node=flowById.get(mark.node);
+        if(!node||mark.edgeDock||mark.motionParent||element.hidden||
+           element.hasAttribute('data-connector-marker')||element.classList.contains('bill-filtered'))continue;
+        const height=Math.max(0,node.top-mark.y-element.offsetHeight/2);
+        visibleHeights.set(mark.node,Math.max(visibleHeights.get(mark.node)??0,height));
+      }
+      for(const card of flow.querySelectorAll('.flow-step[data-badge-pole]')){
+        const height=visibleHeights.get(card.dataset.flowNode)??0;
+        card.classList.toggle('badge-pole-filtered',!height);
+        const pole=card.querySelector('.board-badge-pole');
+        if(pole)pole.style.height=height+'px';
+      }
       syncDayEntities();
     }
     filterAll.addEventListener('click',()=>{
@@ -2265,7 +2276,8 @@
       for(const mark of origin.values()){
         const node=flowById.get(mark.node);
         if(!node||mark.edgeDock||mark.motionParent||mark.element.hasAttribute('data-connector-marker')||
-           hiddenBillKeys.has(mark.element.dataset.billColor))continue;
+           hiddenBillKeys.has(mark.element.dataset.billColor)||
+           mark.element.dataset.actScope&&!mark.element.dataset.actScope.split(' ').some(act=>selectedActs.has(act)))continue;
         const height=Math.max(0,node.top-mark.y-(mark.height??0)/2);
         oldHeights.set(mark.node,Math.max(oldHeights.get(mark.node)??0,height));
       }
@@ -4464,7 +4476,9 @@
     return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};
   }
   function numberedBillCrumbs(key){
-    return [termCrumb(actByBill[key]),termCrumb(key)];
+    if(!data.terms[key])return [];
+    const parent=actByBill[key];
+    return parent?[termCrumb(parent),termCrumb(key)]:[termCrumb(key,key==='hr11245'?'Foreign Intelligence Accountability Act (H.R. 11245)':undefined)];
   }
   function provisionCrumbs(id,at,route){
     const piece=data.replayPieces[id];
