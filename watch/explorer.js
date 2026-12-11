@@ -210,6 +210,22 @@
   }
   const svgNS='http://www.w3.org/2000/svg';
   const svgEl=(name, attrs)=>{const a=document.createElementNS(svgNS,name);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
+  const textSourceOperationLabels={matching:'Matching text',rewritten:'Rewritten text'};
+  function textSourceOperationIcon(operation){
+    if(!textSourceOperationLabels[operation])return null;
+    const icon=svgEl('svg',{class:'text-source-operation','aria-hidden':'true',focusable:'false',
+      'data-text-operation':operation,viewBox:operation==='matching'?'0 0 20 20':'0 0 30 20',
+      fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round'});
+    if(operation==='matching'){
+      icon.append(svgEl('path',{d:'M6 14H3V2h10v3'}),svgEl('rect',{x:7,y:6,width:10,height:12,rx:1}));
+    }else{
+      // Rings at the bottom; the two blades open upward.
+      icon.append(svgEl('circle',{cx:4,cy:15,r:2.5}),svgEl('circle',{cx:12,cy:15,r:2.5}),
+        svgEl('path',{d:'M5.5 13 13.5 2 M10.5 13 2.5 2'}));
+      icon.append(svgEl('path',{d:'M18 15.5l1-4 6.5-6.5 3 3-6.5 6.5-4 1z M24 6.5l3 3'}));
+    }
+    return icon;
+  }
   const flow=el('section',null,'approval-flow');
   const boardSpace=el('div',null,'board-space');
   flow.style.width=flowWidth+'px';
@@ -1284,6 +1300,7 @@
         if(pole)pole.style.height=height+'px';
       }
       syncDayEntities();
+      queueTextSources();
     }
     filterAll.addEventListener('click',()=>{
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
@@ -1296,9 +1313,481 @@
     const dayControls=dayEntitySummary.parentElement;
     const dayEntityPicker=dayControls.parentElement;
     const badgeVisibility=document.getElementById('board-badge-visibility');
+    const textSourcesToggle=document.getElementById('board-text-sources');
+    const sourceStatus=el('div','Drawing text sources','text-source-status');
+    const sourceDots=el('span','...','text-source-dots');
+    sourceDots.setAttribute('aria-hidden','true');
+    sourceStatus.append(sourceDots);
+    sourceStatus.setAttribute('role','status');
+    sourceStatus.hidden=true;
+    flowScroll.closest('.flow-viewport').append(sourceStatus);
+    const sourceOverlay=el('div',null,'text-source-overlay');
+    sourceOverlay.id='board-text-source-layer';
+    sourceOverlay.hidden=true;
+    flow.append(sourceOverlay);
+    let sourceFrame=0,sourceRequest=0,sourceDotFrame=0;
+    function setSourceStatus(visible){
+      if(sourceStatus.hidden===!visible)return;
+      sourceStatus.hidden=!visible;
+      cancelAnimationFrame(sourceDotFrame);
+      if(!visible)return;
+      sourceDots.textContent=reducedMotion.matches?'...':'';
+      if(reducedMotion.matches)return;
+      let index=0,last=null,held=0;
+      const dots=now=>{
+        if(sourceStatus.hidden)return;
+        // An independent four-frame loop. A busy browser can slow it down
+        // but cannot skip dots or advance it along with the board.
+        if(last!==null)held+=Math.min(now-last,45);
+        last=now;
+        if(held>=130){
+          held=0;
+          index=(index+1)%4;
+          sourceDots.textContent='.'.repeat(index);
+        }
+        sourceDotFrame=requestAnimationFrame(dots);
+      };
+      sourceDotFrame=requestAnimationFrame(dots);
+    }
+    function queueTextSources(){
+      clearTimeout(sourceFrame);
+      const request=++sourceRequest;
+      const targets=()=>[...currentMarks.values()].filter(({element})=>element.dataset.textSourceRecord&&
+        !element.hidden&&!element.classList.contains('bill-filtered'));
+      const on=()=>textSourcesToggle.getAttribute('aria-pressed')==='true'&&
+        !flow.classList.contains('board-badges-hidden');
+      const boardMoving=()=>!reducedMotion.matches&&flow.getAnimations({subtree:true}).some(animation=>
+        Number.isFinite(animation.effect?.getComputedTiming().endTime)&&
+        (animation.pending||animation.playState==='running'));
+      setSourceStatus(false);
+      // Clear the previous routes before the destination moves, but leave pins parked.
+      sourceOverlay.querySelector('.text-source-wires')?.remove();
+      if(!on()||!targets().length){
+        sourceFrame=setTimeout(()=>renderTextSources(),0);
+        return;
+      }
+      const settle=()=>{
+        if(request!==sourceRequest)return;
+        if(boardMoving()){
+          setSourceStatus(false);
+          sourceFrame=setTimeout(settle,32);
+          return;
+        }
+        setSourceStatus(true);
+        sourceFrame=setTimeout(()=>{
+          if(request!==sourceRequest)return;
+          if(boardMoving()){settle();return;}
+          const done=()=>{if(request===sourceRequest)setSourceStatus(false);};
+          try{if(!renderTextSources(done))done();}catch(error){done();throw error;}
+        },reducedMotion.matches?32:280);
+      };
+      // Let the replay click schedule all its motion before checking whether it is idle.
+      if(reducedMotion.matches)settle();
+      else sourceFrame=setTimeout(settle,0);
+    }
+    textSourcesToggle.addEventListener('click',()=>{
+      const on=textSourcesToggle.getAttribute('aria-pressed')!=='true';
+      textSourcesToggle.setAttribute('aria-pressed',String(on));
+      queueTextSources();
+    });
+    // Use board coordinates; this layer scales with the board and never moves the camera.
+    const svgNS='http://www.w3.org/2000/svg';
+    const sourceLineGap=10;
+    function circuitPath(a,b,obstacles,crossings,laneClear,lanes,corridorCost){
+      const unique=v=>[...new Set(v)].sort((x,y)=>x-y);
+      const offsets=(items,P,Q)=>{
+        const ordered=[...items].filter(x=>x>Math.min(P,Q)-140&&x<Math.max(P,Q)+140).sort((a,b)=>a-b);
+        return ordered.flatMap((x,i)=>[x-sourceLineGap,x+sourceLineGap,
+          ...(ordered[i+1]-x>=2*sourceLineGap?[(x+ordered[i+1])/2]:[])]);
+      };
+      const cols=unique([a.x,b.x,...obstacles.flatMap(o=>[o.l,o.r]),...offsets(lanes.vertical,a.x,b.x)]);
+      const rows=unique([a.y,b.y,...obstacles.flatMap(o=>[o.t,o.b]),...offsets(lanes.horizontal,a.y,b.y)]);
+      const inside=(x,y)=>obstacles.some(o=>x>o.l&&x<o.r&&y>o.t&&y<o.b);
+      const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),d)>Math.max(Math.min(a,b),c);
+      const clear=(x,y,X,Y)=>!obstacles.some(o=>x===X?x>o.l&&x<o.r&&overlap(y,Y,o.t,o.b):
+        y>o.t&&y<o.b&&overlap(x,X,o.l,o.r));
+      if(inside(a.x,a.y)||inside(b.x,b.y))return null;
+      const states=new Map(),open=[];
+      let serial=0;
+      const before=(a,b)=>a.priority<b.priority||a.priority===b.priority&&a.serial>b.serial;
+      const add=(i,j,dir,cost,from)=>{
+        const key=(i*rows.length+j)*3+dir+1;
+        if((states.get(key)?.cost??Infinity)<=cost)return;
+        const state={i,j,dir,cost,from,key,priority:cost+Math.abs(cols[i]-b.x)+Math.abs(rows[j]-b.y),serial:serial++};
+        states.set(key,state);
+        let n=open.length;open.push(state);
+        while(n>0){
+          const parent=Math.floor((n-1)/2);
+          if(!before(state,open[parent]))break;
+          open[n]=open[parent];n=parent;
+        }
+        open[n]=state;
+      };
+      add(cols.indexOf(a.x),rows.indexOf(a.y),-1,0,null);
+      while(open.length){
+        const n=open[0],last=open.pop();
+        if(open.length){
+          let i=0;
+          while(i*2+1<open.length){
+            let child=i*2+1;
+            if(child+1<open.length&&before(open[child+1],open[child]))child++;
+            if(!before(open[child],last))break;
+            open[i]=open[child];i=child;
+          }
+          open[i]=last;
+        }
+        if(states.get(n.key)!==n)continue;
+        const x=cols[n.i],y=rows[n.j];
+        if(x===b.x&&y===b.y){
+          const points=[];
+          for(let p=n;p;p=p.from)points.unshift({x:cols[p.i],y:rows[p.j]});
+          return points.filter((p,i)=>!i||i===points.length-1||
+            (points[i-1].x!==points[i+1].x&&points[i-1].y!==points[i+1].y));
+        }
+        for(const [di,dj,dir] of [[0,1,0],[0,-1,0],[1,0,1],[-1,0,1]]){
+          const i=n.i+di,j=n.j+dj,X=cols[i],Y=rows[j];
+          if(X===undefined||Y===undefined||inside(X,Y)||!clear(x,y,X,Y)||
+             !laneClear({x,y},{x:X,y:Y}))continue;
+          add(i,j,dir,n.cost+Math.abs(X-x)+Math.abs(Y-y)+(n.dir<0||n.dir===dir?0:32)+
+            crossings({x,y},{x:X,y:Y}).length*38+corridorCost({x,y},{x:X,y:Y}),n);
+        }
+      }
+      return null;
+    }
+    const sourcePins=new Map();
+    let sourceRevealId=0;
+    function renderTextSources(onDrawn){
+      sourceOverlay.querySelector('.text-source-wires')?.remove();
+      if(textSourcesToggle.getAttribute('aria-pressed')!=='true'||flow.classList.contains('board-badges-hidden')){
+        sourceOverlay.hidden=true;
+        return;
+      }
+      const visible=element=>!element.hidden&&!element.classList.contains('bill-filtered');
+      const targets=new Map();
+      for(const mark of currentMarks.values()){
+        const id=mark.element.dataset.textSourceRecord;
+        if(id&&visible(mark.element)&&(!targets.has(id)||mark.key?.startsWith('bill:')))targets.set(id,mark);
+      }
+      const seenPins=new Set(),reveals=[];
+      const svg=document.createElementNS(svgNS,'svg');
+      svg.setAttribute('aria-hidden','true');
+      svg.setAttribute('class','text-source-wires');
+      sourceOverlay.prepend(svg);
+      // Do not hide an already visible overlay just to replace its wires.
+      if(targets.size)sourceOverlay.hidden=false;
+      const pad=9;
+      const rect=(x,y,w,h)=>({l:x-pad,r:x+w+pad,t:y-pad,b:y+h+pad});
+      const obstacles=[...flow.querySelectorAll('.flow-step,.flow-link,.board-badge-pole')]
+        .filter(visible).map(e=>{
+          const box=e.getBoundingClientRect(),board=flow.getBoundingClientRect();
+          return rect((box.left-board.left)/scale,(box.top-board.top)/scale,e.offsetWidth,e.offsetHeight);
+        });
+      for(const m of currentMarks.values()){
+        if(visible(m.element)&&!m.motionParent)obstacles.push(rect(m.x,m.y,m.element.offsetWidth,m.element.offsetHeight));
+      }
+      const existing=[];
+      for(const wire of routePaths.values()){
+        const len=wire.getTotalLength(),steps=Math.max(1,Math.ceil(len/6));
+        let last=wire.getPointAtLength(0);
+        for(let i=1;i<=steps;i++){
+          const p=wire.getPointAtLength(len*i/steps);
+          const previous=existing.at(-1);
+          if(i>1&&previous&&Math.abs((last.x-previous[0].x)*(p.y-last.y)-(last.y-previous[0].y)*(p.x-last.x))<.001)previous[1]=p;
+          else existing.push([last,p]);
+          last=p;
+        }
+      }
+      const crossings=(a,b)=>{
+        const hits=[];
+        for(const [p,q] of existing){
+          const dx=b.x-a.x,dy=b.y-a.y,ex=q.x-p.x,ey=q.y-p.y,den=dx*ey-dy*ex;
+          if(Math.abs(den)<.01)continue;
+          const x=p.x-a.x,y=p.y-a.y,t=(x*ey-y*ex)/den,u=(x*dy-y*dx)/den;
+          if(t>=0&&t<=1&&u>=0&&u<=1)hits.push(t);
+        }
+        return hits.sort((a,b)=>a-b);
+      };
+      const parallel=(p,q)=>Math.abs(p.x-q.x)<.01?'vertical':Math.abs(p.y-q.y)<.01?'horizontal':null;
+      const lanes={vertical:new Set(),horizontal:new Set()};
+      const segments={vertical:[],horizontal:[]};
+      const along=(point,axis)=>axis==='vertical'?point.y:point.x;
+      const across=(point,axis)=>axis==='vertical'?point.x:point.y;
+      function reserve(p,q){
+        const axis=parallel(p,q);
+        if(!axis||Math.abs(along(p,axis)-along(q,axis))<.01)return;
+        const cross=across(p,axis),a=along(p,axis),b=along(q,axis);
+        lanes[axis].add(cross);
+        segments[axis].push([cross,Math.min(a,b),Math.max(a,b)]);
+      }
+      for(const [p,q] of existing)reserve(p,q);
+      function laneClear(p,q){
+        const axis=parallel(p,q);
+        if(!axis)return true;
+        const cross=across(p,axis),a=along(p,axis),b=along(q,axis);
+        const lo=Math.min(a,b),hi=Math.max(a,b);
+        return !segments[axis].some(([x,m,n])=>Math.abs(x-cross)<sourceLineGap-.01&&Math.min(hi,n)-Math.max(lo,m)>.01);
+      }
+      function enclosingLane(p,q){
+        const axis=parallel(p,q);
+        if(!axis)return null;
+        const cross=across(p,axis),a=along(p,axis),b=along(q,axis);
+        const lo=Math.min(a,b),hi=Math.max(a,b);
+        let low=-Infinity,high=Infinity;
+        for(const [bound,m,n] of segments[axis]){
+          if(Math.min(hi,n)-Math.max(lo,m)<=.01)continue;
+          if(bound<cross)low=Math.max(low,bound);
+          else if(bound>cross)high=Math.min(high,bound);
+        }
+        return Number.isFinite(low)&&Number.isFinite(high)&&high-low>=2*sourceLineGap?
+          {axis,low,high,coordinate:cross,fraction:(cross-low)/(high-low),length:hi-lo}:null;
+      }
+      function corridorCost(p,q){
+        const lane=enclosingLane(p,q);
+        return lane?lane.length*Math.abs(.5-lane.fraction)*1.7:0;
+      }
+      for(const [id,target] of targets){
+        const visibleSources=byId.get(id).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
+        for(const [sourceIndex,source] of visibleSources.entries()){
+          const node=flowById.get(source.node);
+          if(!node)continue;
+          // Key to donor evidence, not the current destination or replay index.
+          const key=JSON.stringify([source.record,source.node,source.label]);
+          const reused=sourcePins.get(key);
+          const mark=reused??btn(source.label,'event',source.record,'text-source-pin');
+          const alreadyPlaced=seenPins.has(key);
+          seenPins.add(key);
+          if(!reused){
+            const operationLabel=textSourceOperationLabels[source.operation];
+            mark.title=[operationLabel,source.note].filter(Boolean).join(' · ');
+            mark.setAttribute('aria-label',[operationLabel,source.label].filter(Boolean).join(' · '));
+            const label=el('span',source.label);
+            const icon=textSourceOperationIcon(source.operation);
+            mark.replaceChildren(...(icon?[icon,label]:[label]));
+            if(source.billKey!=='organ')mark.dataset.billColor=source.billKey;
+            sourcePins.set(key,mark);
+            sourceOverlay.append(mark);
+            const donor=[...currentMarks.values()].find(m=>visible(m.element)&&m.element.dataset.publishedRecord===source.record);
+            const free=(x,y)=>!obstacles.some(o=>x<o.r&&x+mark.offsetWidth>o.l&&y<o.b&&y+mark.offsetHeight>o.t);
+            let x=node.left,y=node.top-40;
+            let joined=false;
+            if(donor&&source.shortLabel){
+              const train=[...currentMarks.values()].filter(m=>visible(m.element)&&
+                (m.key===donor.key||m.trainLead===donor.key)&&m.node===donor.node&&!m.motionParent);
+              const tail=train.reduce((right,m)=>Math.max(right,m.x+m.element.offsetWidth),donor.x+donor.element.offsetWidth);
+              label.textContent=source.shortLabel;
+              const rowY=donor.y+(donor.element.offsetHeight-mark.offsetHeight)/2;
+              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;mark.dataset.sourceTrain=donor.key;}
+              else label.textContent=source.label;
+            }
+            if(!joined&&donor&&source.billKey!=='organ'){
+              const w=mark.offsetWidth,h=mark.offsetHeight,dw=donor.element.offsetWidth,dh=donor.element.offsetHeight;
+              const near=[[donor.x,donor.y-h-13],[donor.x+dw+13,donor.y],
+                [donor.x-w-13,donor.y],[donor.x,donor.y+dh+13]];
+              [x,y]=near.find(([x,y])=>x>=0&&y>=0&&free(x,y))??[donor.x,donor.y-h-13];
+            }
+            while(!free(x,y))y-=mark.offsetHeight+14;
+            mark.style.left=x+'px';mark.style.top=y+'px';
+          }
+          const x=mark.offsetLeft,y=mark.offsetTop,w=mark.offsetWidth,h=mark.offsetHeight;
+          if(!alreadyPlaced)obstacles.push(rect(x,y,w,h));
+          // Exit the donor on the side facing the receiving badge.
+          const tw=target.element.offsetWidth,th=target.element.offsetHeight;
+          const direction=target.x+tw/2<x+w/2?-1:1;
+          const sourceFace={x:direction<0?x:x+w,y:y+h/2};
+          const a={x:sourceFace.x+direction*(pad+5),y:sourceFace.y};
+          const port=(sourceIndex+1)/(visibleSources.length+1);
+          const faces=[
+            [{x:target.x+tw+pad,y:target.y+th*port},{x:1,y:0}],
+            [{x:target.x+tw*port,y:target.y-pad},{x:0,y:-1}],
+            [{x:target.x-pad,y:target.y+th*port},{x:-1,y:0}],
+            [{x:target.x+tw*port,y:target.y+th+pad},{x:0,y:1}]
+          ].filter(([p,n])=>laneClear(p,{x:p.x-n.x*pad,y:p.y-n.y*pad}));
+          // Prefer one raised lane over the train, then enter the receiving badge from above.
+          // A crowded lane is rejected rather than drawing through a node, label, or badge.
+          const [top,topNormal]=faces.find(([,n])=>n.y===-1)??[];
+          const safe=(p,q)=>!obstacles.some(o=>p.x===q.x?
+            p.x>o.l&&p.x<o.r&&Math.max(p.y,q.y)>o.t&&Math.min(p.y,q.y)<o.b:
+            p.y>o.t&&p.y<o.b&&Math.max(p.x,q.x)>o.l&&Math.min(p.x,q.x)<o.r);
+          const topLane=Math.min(y,target.y)-pad;
+          const corridorRows=top?[...new Set(segments.horizontal.filter(([Y,lo,hi])=>
+            Y>topLane-170&&Y<topLane+105&&Math.min(hi,Math.max(a.x,top.x))-
+              Math.max(lo,Math.min(a.x,top.x))>=Math.min(42,Math.abs(top.x-a.x)/3)).map(([Y])=>Y))].sort((a,b)=>a-b):[];
+          const balanced=corridorRows.slice(1).map((high,i)=>[corridorRows[i],high])
+            .filter(([low,high])=>high-low>=2*sourceLineGap)
+            .flatMap(([low,high])=>[.5,1/3,2/3].map(fraction=>({Y:low+(high-low)*fraction,low,high,fraction})))
+            .filter(({Y})=>Y<=topLane-8&&Y>=topLane-145)
+            .sort((p,q)=>(p.fraction===.5?0:35)+Math.abs(p.Y-(topLane-42))-
+              (q.fraction===.5?0:35)-Math.abs(q.Y-(topLane-42)));
+          const over=top&&[...balanced,...[24,38,52,66,80,94,108,122].map(gap=>({Y:topLane-gap}))]
+            .map(lane=>({lane,points:[a,{x:a.x,y:lane.Y},{x:top.x,y:lane.Y},top]}))
+            .find(({points})=>points.slice(1).every((p,i)=>safe(points[i],p)&&laneClear(points[i],p)));
+          // Keep the long span in open space near the donor, then turn toward the receiving port.
+          const [side,sideNormal]=faces.find(([,n])=>n.x===-direction)??[];
+          const wayAcross=side&&source.billKey!=='organ'&&(()=>{
+            const loX=Math.min(a.x,side.x),hiX=Math.max(a.x,side.x);
+            const rowEdges=[...new Set(segments.horizontal.filter(([Y,l,r])=>
+              Y>a.y-365&&Y<a.y+160&&Math.min(hiX,r)-Math.max(loX,l)>30).map(([Y])=>Y))].sort((a,b)=>a-b);
+            const laneRows=rowEdges.slice(1).map((high,i)=>[rowEdges[i],high]).filter(([low,high])=>high-low>=2*sourceLineGap)
+              .flatMap(([low,high])=>[.5,1/3,2/3].map(fraction=>({Y:low+(high-low)*fraction,low,high,fraction})))
+              .filter(({Y})=>Y<a.y-17&&Y>a.y-310)
+              .sort((p,q)=>(p.fraction===.5?0:35)+Math.abs(p.Y-(a.y-60))-(q.fraction===.5?0:35)-Math.abs(q.Y-(a.y-60)));
+            const xBounds=[...lanes.vertical].filter(X=>Math.abs(X-side.x)<390).sort((a,b)=>a-b);
+            const turns=[...new Set([side.x,...xBounds.slice(1).map((X,i)=>(X+xBounds[i])/2),
+              ...xBounds.flatMap(X=>[X-sourceLineGap,X+sourceLineGap]),
+              ...obstacles.flatMap(o=>[o.l,o.r])])].filter(X=>Math.abs(X-side.x)<450&&
+                (direction>0?X<=side.x&&X>a.x:X>=side.x&&X<a.x))
+              .sort((x,y)=>Math.abs(x-side.x)-Math.abs(y-side.x));
+            const starts=[...new Set([a.x,...Array.from({length:16},(_,i)=>a.x+direction*(i+1)*22),
+              ...obstacles.flatMap(o=>[o.l,o.r])])].filter(X=>Math.abs(X-a.x)<380&&direction*(X-a.x)>=0)
+              .sort((x,y)=>Math.abs(x-a.x)-Math.abs(y-a.x));
+            for(const lane of laneRows)for(const A of starts){
+              const lift={x:A,y:lane.Y}, kick={x:A,y:a.y};
+              if(!safe(a,kick)||!laneClear(a,kick)||!safe(kick,lift)||!laneClear(kick,lift))continue;
+              for(const X of turns){
+                if(direction*(X-A)<=40)continue;
+                const points=[a,kick,lift,{x:X,y:lane.Y},{x:X,y:side.y},side]
+                  .filter((p,i,all)=>!i||p.x!==all[i-1].x||p.y!==all[i-1].y);
+                if(points.slice(1).every((p,i)=>safe(points[i],p)&&laneClear(points[i],p)))
+                  return {b:side,normal:sideNormal,lane,points};
+              }
+            }
+            return null;
+          })();
+          const choices=wayAcross?[wayAcross]:over?[{b:top,normal:topNormal,...over}]:
+            faces.map(([b,normal])=>({b,normal,points:circuitPath(a,b,obstacles,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost)}))
+              .filter(x=>x.points).sort((a,b)=>cost(a.points)-cost(b.points));
+          function cost(points){
+            return 32*points.length+points.slice(1).reduce((s,p,i)=>s+Math.hypot(p.x-points[i].x,p.y-points[i].y)+38*crossings(points[i],p).length,0);
+          }
+          // Another day can place a train next to a donor or receiver and block its
+          // preferred port. Try the other faces before giving up; don't move either badge.
+          let chosen=choices[0];
+          if(!chosen){
+            const middle={x:x+w/2,y:y+h/2};
+            const exits=[[sourceFace,{x:direction,y:0}],
+              [{x:middle.x,y},{x:0,y:-1}],[{x:middle.x,y:y+h},{x:0,y:1}],
+              [{x:direction<0?x+w:x,y:middle.y},{x:-direction,y:0}]];
+            const entrances=[[{x:target.x+tw*port,y:target.y},{x:0,y:-1}],
+              [{x:target.x+tw*port,y:target.y+th},{x:0,y:1}],
+              [{x:target.x,y:target.y+th*port},{x:-1,y:0}],
+              [{x:target.x+tw,y:target.y+th*port},{x:1,y:0}]];
+            searchPorts:
+            for(const margin of [pad,4]){
+              const inset=pad-margin;
+              const boxes=obstacles.map(o=>({l:o.l+inset,r:o.r-inset,t:o.t+inset,b:o.b-inset}));
+              const stub=(p,n)=>({x:p.x+n.x*margin,y:p.y+n.y*margin});
+              const stubClear=(face,end)=>laneClear(face,end)&&!boxes.some(o=>{
+                // The center of the short lead may only be inside its own padded badge.
+                if(face.x>o.l&&face.x<o.r&&face.y>o.t&&face.y<o.b&&
+                  (face.x===o.l+margin||face.x===o.r-margin||face.y===o.t+margin||face.y===o.b-margin))return false;
+                return face.x===end.x?face.x>o.l&&face.x<o.r&&Math.max(face.y,end.y)>o.t&&Math.min(face.y,end.y)<o.b:
+                  face.y>o.t&&face.y<o.b&&Math.max(face.x,end.x)>o.l&&Math.min(face.x,end.x)<o.r;
+              });
+              for(const [exit,out] of exits){
+                const start=stub(exit,out);
+                if(!stubClear(exit,start))continue;
+                for(const [enter,normal] of entrances){
+                  const b=stub(enter,normal);
+                  if(!stubClear(enter,b))continue;
+                  const points=circuitPath(start,b,boxes,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost);
+                  if(points){chosen={b,normal,points,startFace:exit,endFace:enter};break searchPorts;}
+                }
+              }
+            }
+          }
+          if(!chosen)continue; // Never draw a wire through a badge to force a connection.
+          const {b,normal,points,lane}=chosen;
+          points.unshift(chosen.startFace??sourceFace);points.push(chosen.endFace??{x:b.x-normal.x*pad,y:b.y-normal.y*pad});
+          const bridges=[];
+          let d='M'+points[0].x+','+points[0].y;
+          for(let i=1;i<points.length;i++){
+            const a=points[i-1],b=points[i],length=Math.hypot(b.x-a.x,b.y-a.y);
+            const dx=(b.x-a.x)/length,dy=(b.y-a.y)/length;
+            let after=0;
+            for(const t of crossings(a,b)){
+              const at=t*length,r=5;
+              if(at<after+r+1||at>length-r-1)continue;
+              const x=a.x+t*(b.x-a.x),y=a.y+t*(b.y-a.y);
+              const X=x+r*dx,Y=y+r*dy;
+              const start=(x-r*dx)+','+(y-r*dy),end=X+','+Y;
+              d+=' L'+start+' M'+end;
+              bridges.push('M'+start+' Q'+(x+(dx===0?9:0))+','+(y-(dy===0?9:0))+' '+end);
+              after=at+r;
+            }
+            d+=' L'+b.x+','+b.y;
+          }
+          for(let i=1;i<points.length;i++){existing.push([points[i-1],points[i]]);reserve(points[i-1],points[i]);}
+          const line=document.createElementNS(svgNS,'path');
+          line.setAttribute('d',d);
+          line.dataset.textSource=source.record;
+          line.dataset.routePoints=JSON.stringify(points);
+          const balancedLegs=points.slice(1).map((p,i)=>enclosingLane(points[i],p))
+            .filter(x=>x&&x.length>45&&x.fraction>=.30&&x.fraction<=.70);
+          const measured=balancedLegs.sort((p,q)=>q.length-p.length)[0];
+          if(lane?.fraction)line.dataset.corridor=JSON.stringify(lane);
+          else if(measured)line.dataset.corridor=JSON.stringify({...measured,Y:measured.coordinate});
+          const end=points.at(-1),arrow=document.createElementNS(svgNS,'path');
+          const arm=(side)=>(end.x+normal.x*6+side*normal.y*4)+','+(end.y+normal.y*6-side*normal.x*4);
+          arrow.setAttribute('d','M'+arm(1)+' L'+end.x+','+end.y+' L'+arm(-1));
+          arrow.setAttribute('class','text-source-arrow');
+          const ink=svgEl('g',{});
+          if(source.billKey!=='organ')ink.dataset.billColor=source.billKey;
+          svg.append(ink);
+          ink.append(line);
+          for(const d of bridges){
+            const bridge=document.createElementNS(svgNS,'path');
+            bridge.setAttribute('d',d);
+            bridge.setAttribute('class','text-source-bridge');
+            ink.append(bridge);
+          }
+          ink.append(arrow);
+          if(!reducedMotion.matches){
+            // A moving mask keeps the original dots and bridge arcs intact.
+            const id='text-source-reveal-'+(++sourceRevealId);
+            const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+            const x=Math.min(...xs)-18,y=Math.min(...ys)-18;
+            const mask=svgEl('mask',{id,maskUnits:'userSpaceOnUse',x,y,
+              width:Math.max(...xs)-x+18,height:Math.max(...ys)-y+18,'mask-type':'alpha'});
+            const trace=svgEl('path',{class:'text-source-trace',d:points.map((p,i)=>(i?'L':'M')+p.x+','+p.y).join(' '),pathLength:100});
+            mask.append(trace);
+            const defs=svg.querySelector('defs')??svgEl('defs',{});
+            if(!defs.parentNode)svg.prepend(defs);
+            defs.append(mask);
+            ink.setAttribute('mask','url(#'+id+')');
+            reveals.push({trace,ink,mask});
+          }
+        }
+      }
+      for(const [key,mark] of sourcePins){
+        if(!seenPins.has(key)){mark.remove();sourcePins.delete(key);}
+      }
+      sourceOverlay.hidden=!seenPins.size;
+      if(reveals.length){
+        // Start after all routes exist. Advance by painted frames so a slow route
+        // or busy tab can't jump from the first frame straight to the finished line.
+        let last=null,elapsed=0;
+        const reveal=now=>{
+          if(!svg.isConnected||sourceOverlay.hidden)return;
+          if(last!==null)elapsed+=Math.min(now-last,42);
+          last=now;
+          const progress=Math.min(1,elapsed/760);
+          const remaining=100*(1-progress*progress*(3-2*progress));
+          for(const {trace,ink,mask} of reveals){
+            if(progress===1){ink.removeAttribute('mask');mask.remove();}
+            else trace.style.strokeDashoffset=remaining+'px';
+          }
+          if(progress<1)requestAnimationFrame(reveal);
+          else onDrawn?.();
+        };
+        requestAnimationFrame(reveal);
+      }
+      return reveals.length>0;
+    }
     function setBadgesHidden(hidden){
       flow.classList.toggle('board-badges-hidden',hidden);
       badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
+      if(hidden)sourceOverlay.hidden=true;
+      queueTextSources();
       if(hidden)cancelDayFocus();
     }
     badgeVisibility.addEventListener('click',()=>setBadgesHidden(!flow.classList.contains('board-badges-hidden')));
@@ -1530,7 +2019,8 @@
       return count+' '+kind+' '+(count===1?'activity':'activities');
     }
     function documentBadge(record,tag='button',scheduled=false){
-      const {icon,label,code,codeOnly}=record.boardMarker;
+      const {label,code,codeOnly}=record.boardMarker;
+      const icon=record.textSources?.length?'frankenstein':record.boardMarker.icon;
       const style=codeOnly?'replay-icon replay-chip replay-published-bill replay-stable-measure':
         'replay-icon replay-ukraine-action replay-coded-document';
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,style):el(tag,null,style),actsForRecord(record));
@@ -1546,6 +2036,7 @@
       if(scheduled)badge.firstElementChild.title=icon==='scheduled-vote'?iconDefinitions['scheduled-vote']:
         'Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
+      if(record.textSources?.length)badge.dataset.textSourceRecord=record.id;
       const billKey=record.boardMarker.billKey??(record.lane==='organ'?'organ':null);
       if(billKey)badge.dataset.billColor=billKey;
       badge.title=(scheduled?'Scheduled · ':'')+record.title;
@@ -1557,7 +2048,7 @@
       return badge;
     }
     function publishedVersionIcon(version){
-      return byId.get(version.textRecord??version.record)?.boardMarker?.icon==='frankenstein'?'frankenstein':'draft';
+      return byId.get(version.textRecord??version.record)?.boardMarker?.icon==='frankenstein'||byId.get(version.textRecord??version.record)?.textSources?.length?'frankenstein':'draft';
     }
     function archivedActivity(record,index){
       const stop=stops[index],meta=data.replayEvidence[record.id],piece=meta?.pieces?.find(pieceInScope);
@@ -1978,6 +2469,11 @@
       const token=chips.get(key);
       const title=version.label+' · '+version.version;
       token.hidden=false;
+      const versionId=version.textRecord??version.record;
+      token.dataset.publishedRecord=versionId;
+      const hasSources=!!byId.get(versionId)?.textSources?.length;
+      if(hasSources)token.dataset.textSourceRecord=versionId;
+      else delete token.dataset.textSourceRecord;
       codedIcon(token,publishedVersionIcon(version),version.label,'bill-code');
       token.classList.add('replay-published-bill');
       color(token,key);
@@ -1993,8 +2489,8 @@
         token.append(bubble);
       }
       const receiptLabel=version.edgeDock?' · Received by Senate; floor setup not recorded':'';
-      token.title='Published text · '+title+referralLabel+receiptLabel;
-      token.setAttribute('aria-label','Open published text · '+title+referralLabel+receiptLabel);
+      token.title=(hasSources?'Published text with confirmed stitching · ':'Published text · ')+title+referralLabel+receiptLabel;
+      token.setAttribute('aria-label','Open '+token.title);
       const versionRoute='bill-version-'+(version.textRecord??version.record);
       token.dataset.event=billVersions.has(versionRoute)?versionRoute:(version.textRecord??versionRoute);
       token.setAttribute('aria-haspopup','dialog');
@@ -3273,6 +3769,7 @@
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
+      queueTextSources();
     }
     function nearestStop(){
       const at=Number(slider.value),visible=orderedStops();
@@ -4340,6 +4837,21 @@
         card.append(btn(personLabel(id),'person',id,'term'));addContact(card,p);list.append(card);
       }
       inspector.append(el('h3',group.label),list);
+    }
+    if(e.textSources?.length){
+      const list=el('ul');
+      for(const source of e.textSources){
+        const item=el('li');
+        const icon=textSourceOperationIcon(source.operation);
+        if(icon){
+          const key=el('strong',null,'text-source-operation-key');
+          key.append(icon,document.createTextNode(textSourceOperationLabels[source.operation]+':'));
+          item.append(key,document.createTextNode(' '));
+        }
+        item.append(link(source.label,source.sourceUrl),document.createTextNode(' → '),link(source.destination,source.targetUrl),el('p',source.note));
+        list.append(item);
+      }
+      inspector.append(el('h3','Text sources'),list);
     }
     if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}

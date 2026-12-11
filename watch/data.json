@@ -4428,6 +4428,19 @@
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ]
       ],
+      "textSources": [
+        {
+          "record": "organ-senate-passed",
+          "node": "senate-pass-version",
+          "billKey": "organ",
+          "label": "Nov. 19 Senate text · §§1–5",
+          "operation": "matching",
+          "destination": "Dec. 8 House funding draft · Division G, §§101–105",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eas/html/BILLS-119hr1520eas.htm",
+          "targetUrl": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=183",
+          "note": "The Senate-passed transplant text reappears in the House funding draft with renumbered sections. This link describes matching text, not a procedural step or who wrote it."
+        }
+      ],
       "watchReason": "Watch whether the House adopts this funding replacement. The published draft is not passage and does not contain the proposed Iran war funding cutoff.",
       "boardMarker": {
         "icon": "frankenstein",
@@ -4456,6 +4469,7 @@
           "agreed-text"
         ],
         "caption": "House draft",
+        "edges": ["7.1"],
         "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text."
       },
       "sources": [
@@ -4479,6 +4493,32 @@
           "H.R. 10796: separate technology initiative",
           "https://www.govinfo.gov/app/details/BILLS-119hr10796ih"
         ]
+      ],
+      "textSources": [
+        {
+          "record": "senate-bill",
+          "node": "senate-floor-access",
+          "billKey": "senate",
+          "label": "Senate defense bill (S. 4784) · §§1215(3)(C), 1216",
+          "operation": "matching",
+          "shortLabel": "§§1215(3)(C), 1216",
+          "destination": "House defense draft (H.R. 11244) · §§1217(3)(C), 1218(1)",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm",
+          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm",
+          "note": "The funding-cap clauses correspond: §1215(3)(C) to §1217(3)(C), and §1216 to §1218(1). The surrounding sections differ. This is not a match to the omitted Senate §1217."
+        },
+        {
+          "record": "intel-bill",
+          "node": "senate-floor-access",
+          "billKey": "intel",
+          "label": "Senate intelligence bill (S. 4615) · §621",
+          "operation": "rewritten",
+          "shortLabel": "§621",
+          "destination": "House defense draft (H.R. 11244) · Division F, §6612",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm",
+          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm",
+          "note": "The 48-hour notice provision was reworked: the draft uses issued guidance or direction as the trigger. It covers cuts to sharing. The earlier proposal to expand intelligence sharing (§622) is not linked as incorporated."
+        }
       ],
       "boardMarker": {
         "icon": "frankenstein",

@@ -1,0 +1,164 @@
+<!doctype html>
+<meta charset="utf-8">
+<body data-result="pending">
+<script>
+const timer = window.setTimeout.bind(window);
+const pause = ms => new Promise(resolve => timer(resolve, ms));
+async function until(check,label=String(check)) {
+  for (let i=0; i<80; i++) {
+    if (check()) return;
+    await pause(50);
+  }
+  throw new Error('timed out waiting for Text Sources: '+label);
+}
+async function verify(width) {
+  const frame = document.createElement('iframe');
+  frame.width=width;
+  frame.height=900;
+  const loaded = new Promise(resolve => frame.onload=resolve);
+  frame.src='/explorer.html?acts=Organ&replay=organ-senate-stopgap-cloture-filed';
+  document.body.append(frame);
+  await loaded;
+  const doc=frame.contentDocument;
+  const toggle=doc.querySelector('#board-text-sources');
+  const layer=doc.querySelector('#board-text-source-layer');
+  const receiver=doc.querySelector('[data-board-mark-id="bill:organ"]');
+  if (!receiver || receiver.dataset.boardNode!=='senate-floor-access') throw Error('missing exact receiving badge at Senate setup');
+  if (toggle.getAttribute('aria-pressed')!=='false' || !layer.hidden) throw Error('overlay is on by default');
+  const viewport=doc.querySelector('#flow-scroll');
+  const before=[viewport.scrollLeft,viewport.scrollTop,receiver.offsetLeft,receiver.offsetTop,doc.querySelector('#board-scale').textContent];
+  toggle.click();
+  const path=()=>layer.querySelector('[data-text-source="organ-senate-passed"]');
+  await until(path);
+  const wire=path();
+  const source=layer.querySelector('.text-source-pin');
+  const coords=d=>d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const vertices=coords(wire.getAttribute('d'));
+  const [targetX,targetY]=vertices.slice(-2);
+  if (source.dataset.event!=='organ-senate-passed' || vertices[0]!==source.offsetLeft) throw Error('wire must exit the donor version on the left');
+  if (targetX!==receiver.offsetLeft+receiver.offsetWidth/2 || targetY!==receiver.offsetTop) throw Error('arrow must enter the top of the receiving badge');
+  const hops=[...layer.querySelectorAll('.text-source-bridge')];
+  if (hops.length!==3 || !hops.every(hop=>{
+    const [x,y,cx,cy,X,Y]=coords(hop.getAttribute('d'));
+    return x!==X && y===Y && cy<y && cx>x-12 && cx<x+12 &&
+      wire.getAttribute('d').includes('L'+x+','+y+' M'+X+','+Y) &&
+      frame.contentWindow.getComputedStyle(hop).strokeDasharray==='none';
+  })) throw Error('the three crossings need closed upward bridges');
+  if (JSON.stringify(before)!==JSON.stringify([viewport.scrollLeft,viewport.scrollTop,receiver.offsetLeft,receiver.offsetTop,doc.querySelector('#board-scale').textContent])) throw Error('toggling sources must not move the board');
+  const sourcePosition=[source.offsetLeft,source.offsetTop];
+  let dropped=false;
+  const watch=new frame.contentWindow.MutationObserver(changes=>{
+    if(layer.hidden || !source.isConnected || changes.some(c=>[...c.removedNodes].includes(source))) dropped=true;
+  });
+  watch.observe(layer,{attributes:true,attributeFilter:['hidden'],childList:true});
+  const picker=doc.querySelector('#forecast-select');
+  const earlier=[...picker.options].find(o=>o.textContent.includes('House posts proposed funding text'));
+  if(!earlier)throw Error('missing Dec. 8 House funding draft stop');
+  picker.value=earlier.value;
+  picker.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+  await until(()=>path() && path()!==wire && path().getAttribute('d')!==wire.getAttribute('d'));
+  watch.disconnect();
+  if(dropped || layer.querySelector('.text-source-pin')!==source ||
+     source.offsetLeft!==sourcePosition[0] || source.offsetTop!==sourcePosition[1])
+    throw Error('the same donor badge must remain visible and parked while only the wire changes');
+  toggle.click();
+  await until(()=>layer.hidden);
+  frame.remove();
+}
+async function verifyDefense(width) {
+  const frame=document.createElement('iframe');
+  frame.width=width;
+  frame.height=900;
+  const loaded=new Promise(resolve=>frame.onload=resolve);
+  frame.src='/explorer.html?acts=NDAA,IAA&replay=ndaa-11244-published';
+  document.body.append(frame);
+  await loaded;
+  const doc=frame.contentDocument;
+  const edge=doc.querySelector('path[data-code="7.1"]');
+  const badge=()=>doc.querySelector('[data-board-mark-id="event:ndaa-11244-published"]');
+  if(!edge.classList.contains('replay-trail') || !badge()?.querySelector('[data-icon="frankenstein"]'))
+    throw Error('publication must light 7.1 and show the published carrier');
+  const toggle=doc.querySelector('#board-text-sources');
+  const progress=doc.querySelector('.text-source-status');
+  toggle.click();
+  if(progress?.hidden||progress.firstChild.textContent!=='Drawing text sources' || progress.querySelector('.text-source-dots')?.getAttribute('aria-hidden')!=='true'||progress.getAttribute('role')!=='status')
+    throw Error('drawing status must appear immediately on the board');
+  const viewport=doc.querySelector('.flow-viewport').getBoundingClientRect();
+  const box=progress.getBoundingClientRect();
+  if(Math.abs(box.left+box.width/2-(viewport.left+viewport.width/2))>2 || box.top<viewport.top || box.top>viewport.top+24)
+    throw Error('drawing status must be at the top center of the board');
+  const lines=()=>[...doc.querySelectorAll('#board-text-source-layer path[data-text-source]')];
+  await until(()=>lines().length===2&&progress.hidden);
+  const blue=lines().find(x=>x.dataset.textSource==='senate-bill');
+  const plum=lines().find(x=>x.dataset.textSource==='intel-bill');
+  if(!blue || !plum || frame.contentWindow.getComputedStyle(blue).stroke===frame.contentWindow.getComputedStyle(plum).stroke)
+    throw Error('both exact donor versions must render with distinct colors');
+  const segments=path=>{
+    const points=JSON.parse(path.dataset.routePoints);
+    return points.slice(1).map((p,i)=>[points[i],p]);
+  };
+  const background=[...doc.querySelectorAll('path.decision-wire[data-code]')].flatMap(path=>{
+    const total=path.getTotalLength(),n=Math.ceil(total/5);
+    const points=Array.from({length:n+1},(_,i)=>path.getPointAtLength(total*i/n));
+    return points.slice(1).map((p,i)=>[points[i],p]);
+  });
+  const overlaps=([a,b],[c,d])=>{
+    const shared=(key,other)=>Math.abs(a[key]-b[key])<.01&&Math.abs(c[key]-d[key])<.01&&
+      Math.min(Math.max(a[other],b[other]),Math.max(c[other],d[other]))-
+        Math.max(Math.min(a[other],b[other]),Math.min(c[other],d[other]))>.05&&Math.abs(a[key]-c[key])<9.9;
+    return shared('x','y')||shared('y','x');
+  };
+  const navy=segments(blue),violet=segments(plum);
+  if(navy.some(a=>violet.some(b=>overlaps(a,b)))||
+     [...navy,...violet].some(a=>background.some(b=>overlaps(a,b))))
+    throw Error('parallel donor and background route segments need 10 board pixels of separation');
+  if([...doc.querySelectorAll('.text-source-pin')].some(x=>/§622|§219/.test(x.textContent)))
+    throw Error('omitted sections must not masquerade as donors');
+  const verifiedCorridor=JSON.parse(blue.dataset.corridor??'null');
+  if(!verifiedCorridor||verifiedCorridor.fraction<.30||verifiedCorridor.fraction>.70||
+     Math.abs(verifiedCorridor.low+(verifiedCorridor.high-verifiedCorridor.low)*verifiedCorridor.fraction-verifiedCorridor.Y)>.05)
+    throw Error('blue source must use a measured fractional corridor');
+  for(const [train,label,operation] of [['bill:senate','§§1215(3)(C), 1216','matching'],['bill:intel','§621','rewritten']]){
+    const pin=doc.querySelector('[data-source-train="'+train+'"]');
+    if(!pin||pin.textContent!==label||!pin.getAttribute('aria-label')?.includes('Senate'))
+      throw Error('put the provision-only badge on its verified donor train: '+train);
+    const icon=pin.querySelector('svg[data-text-operation="'+operation+'"]');
+    if(!icon||icon.getAttribute('aria-hidden')!=='true'||!pin.getAttribute('aria-label')?.startsWith(operation==='matching'?'Matching text':'Rewritten text'))
+      throw Error('each provision badge needs an accessible, evidence-backed operation symbol: '+train);
+    if(operation==='rewritten'&&[...icon.querySelectorAll('circle')].some(ring=>Number(ring.getAttribute('cy'))<10))
+      throw Error('the scissors handles must be below the blades');
+  }
+  const pins=[...doc.querySelectorAll('.text-source-pin')];
+  if(pins.some(pin=>pin.querySelector('svg').clientHeight<=
+    parseFloat(frame.contentWindow.getComputedStyle(pin).fontSize)*.9))
+    throw Error('make source operation icons more legible');
+  const wireBefore=lines()[0],loading=doc.querySelector('.text-source-status');
+  const picker=doc.querySelector('#forecast-select');
+  const rules=[...picker.options].find(o=>o.textContent.includes('House Rules Committee meeting on H.R. 11244'));
+  if(!rules)throw Error('missing forward defense replay stop');
+  picker.value=rules.value;
+  picker.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+  if(loading.hidden||pins.some(pin=>!pin.isConnected))
+    throw Error('forward redraw must show progress without dropping donor pins');
+  await until(()=>lines().length===2&&lines()[0]!==wireBefore&&loading.hidden);
+  const receiver=doc.querySelector('[data-board-mark-id="bill:ndaa-compromise"]');
+  if(!receiver||receiver.dataset.boardNode!=='house-floor-access'||pins.some(pin=>!pin.isConnected))
+    throw Error('forward redraw must land on the moved draft without replacing donor pins');
+  const nextWire=lines()[0];
+  doc.querySelector('#replay-next').click();
+  await until(()=>lines().length===2&&lines()[0]!==nextWire&&loading.hidden);
+  const published=[...picker.options].find(o=>o.textContent.includes('House publishes FY2027 NDAA draft'));
+  picker.value=published.value;
+  picker.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));
+  await until(()=>badge()&&lines().length===2);
+  doc.querySelector('#replay-prev').click();
+  await until(()=>!badge()&&!edge.classList.contains('replay-trail')&&!lines().length);
+  frame.remove();
+}
+(async()=>{
+  try {
+    for (const width of [1280,390]) {await verify(width);await verifyDefense(width);}
+    document.body.dataset.result='pass';
+  } catch(error) {document.body.dataset.result=error.message;}
+})();
+</script>
