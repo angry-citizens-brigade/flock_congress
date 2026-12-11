@@ -1512,10 +1512,12 @@
       return count+' '+kind+' '+(count===1?'activity':'activities');
     }
     function documentBadge(record,tag='button',scheduled=false){
-      const {icon,label,code}=record.boardMarker;
-      const badge=tagActs(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action replay-coded-document'):
-        el(tag,null,'replay-icon replay-ukraine-action replay-coded-document'),actsForRecord(record));
-      badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
+      const {icon,label,code,codeOnly}=record.boardMarker;
+      const style=codeOnly?'replay-icon replay-chip replay-published-bill replay-stable-measure':
+        'replay-icon replay-ukraine-action replay-coded-document';
+      const badge=tagActs(tag==='button'?btn(null,'event',record.id,style):el(tag,null,style),actsForRecord(record));
+      if(codeOnly)codedIcon(badge,icon,code,'bill-code');
+      else badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
       if(scheduled)badge.firstElementChild.title=icon==='scheduled-vote'?iconDefinitions['scheduled-vote']:
         'Scheduled committee meeting: The committee plans to meet. This is not a floor vote.';
       badge.dataset.documentCode=code;
@@ -2766,8 +2768,13 @@
         if(event.boardMarker.code){
           const badge=documentBadge(event);
           const options={via:event.processLink.edges,motionKey:event.boardMarker.motionKey};
-          const edge=event.recordedVote&&event.boardMarker.edge;
-          if(edge)standaloneGateVotes.push({event,badge,node,edge,options});
+          const {codeOnly,edge,voteLabel}=event.boardMarker;
+          if(edge&&event.recordedVote&&codeOnly&&voteLabel){
+            // The measure stays a document. The recorded vote is separate evidence on the wire.
+            dockBadge('document:'+event.id,badge,node,event.id,options);
+            const ballot=documentBadge({...event,boardMarker:{...event.boardMarker,icon:'vote',label:voteLabel,codeOnly:false}});
+            standaloneGateVotes.push({event,badge:ballot,node,edge,options:{}});
+          }else if(edge&&event.recordedVote)standaloneGateVotes.push({event,badge,node,edge,options});
           else dockBadge('event:'+event.id,badge,node,event.id,options);
           continue;
         }
@@ -3015,29 +3022,41 @@
               follows?version.record:record.id);
           }}));
           const inline=documents.filter(cell=>!cell.tail),tail=documents.filter(cell=>cell.tail);
-          const ruleCells=(group.houseRules??[]).map(record=>({
-            width:ukraineBadgeWidth(record),draw:(x,y)=>{
-              const badge=ukraineActionBadge(record,'button',record.date===currentDate);
-              badge.dataset.ruleFor=key;
-              flow.append(badge);
-              place('event:'+record.id,badge,node,x,y,record.id);
-            }
-          }));
-          const conditionalCells=(group.houseRules??[]).flatMap(record=>{
+          // A companion stays directly after its own rule, ahead of later
+          // outcomes. For a retained proposal, change its status, not its slot.
+          const ruleCells=(group.houseRules??[]).flatMap(record=>{
+            const cells=[{
+              width:ukraineBadgeWidth(record),draw:(x,y)=>{
+                const badge=ukraineActionBadge(record,'button',record.date===currentDate);
+                badge.dataset.ruleFor=key;
+                flow.append(badge);
+                place('event:'+record.id,badge,node,x,y,record.id);
+              }
+            }];
             const companion=byId.get(record.companionRecord);
-            if(!companion||completedRecords.has(companion.retireAfter))return [];
-            return [{width:134,draw:(x,y)=>{
+            if(!companion)return cells;
+            const marker=companion.boardMarker;
+            const resolved=completedRecords.has(companion.retireAfter);
+            if(resolved&&!marker.keepWhenResolved)return cells;
+            cells.push({width:134,draw:(x,y)=>{
               const badge=documentBadge(companion);
               badge.classList.add('replay-conditional-document');
+              badge.classList.toggle('replay-attachment-blocked',resolved);
+              if(resolved){
+                badge.querySelector('.ukraine-badge-label').textContent=marker.resolvedLabel;
+                badge.title=marker.resolvedTitle;
+                badge.setAttribute('aria-label',badge.title);
+              }
               const arrow=svgEl('svg',{class:'replay-conditional-arrow',viewBox:'0 0 36 20','aria-hidden':'true'});
               arrow.append(svgEl('path',{d:'M 3 17 C 6 2, 27 2, 32 17','stroke-dasharray':'2 3'}),
-                svgEl('path',{d:'M 27 14 L 32 17 L 35 12'}));
+                svgEl('path',{d:resolved?'M 28 13 L 35 19 M 35 13 L 28 19':'M 27 14 L 32 17 L 35 12'}));
               badge.append(arrow);
               flow.append(badge);
               place('event:'+companion.id,badge,node,x,y,record.id);
-            }}];
+            }});
+            return cells;
           });
-          const ordered=group.version?[layout[0],...inline,...ranked,...rest,...ruleCells,...conditionalCells]:rest;
+          const ordered=group.version?[layout[0],...inline,...ranked,...rest,...ruleCells]:rest;
           if(key==='ukraine'){
             // A bill-led train stays on one row, regardless of length.
             const rows=[ordered],keepSetupTogether=!!group.version||node.id==='senate-floor-access';

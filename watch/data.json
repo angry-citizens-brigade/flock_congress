@@ -5128,10 +5128,13 @@
       "track": "Conditional surveillance attachment",
       "boardMarker": {
         "icon": "draft",
-        "label": "Conditional: FISA",
+        "label": "Not attached",
         "code": "H.R. 11245",
         "billKey": "ndaa-compromise",
-        "conditional": true
+        "conditional": true,
+        "keepWhenResolved": true,
+        "resolvedLabel": "Route blocked",
+        "resolvedTitle": "H.R. 11245 remained separate: the House rejected H.Res. 1691. Neither bill was rejected by this vote."
       },
       "timeline": false,
       "retireAfter": "ndaa-11244-rule-rejected"
@@ -5294,8 +5297,8 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.Con.Res. 126",
-        "label": "Introduced in House",
-        "motionKey": "measure:hconres126"
+        "motionKey": "measure:hconres126",
+        "codeOnly": true
       }
     },
     {
@@ -5332,8 +5335,8 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.Con.Res. 126",
-        "label": "Referred to Foreign Affairs",
-        "motionKey": "measure:hconres126"
+        "motionKey": "measure:hconres126",
+        "codeOnly": true
       },
       "houseCommitteeReferrals": {
         "date": "2026-11-10",
@@ -5341,6 +5344,50 @@
         "committees": [
           "Foreign Affairs"
         ]
+      }
+    },
+    {
+      "id": "iran-withdrawal-house-debate-consent",
+      "lane": "iran-withdrawal",
+      "date": "2026-12-10",
+      "timeEastern": "3:57 p.m.",
+      "title": "House sets H.Con.Res. 126 debate without objection",
+      "actor": "House Foreign Affairs Chair Brian Mast (R–FL-21)",
+      "authorEntity": "bio-m001199",
+      "status": "Agreed without objection · no recorded vote",
+      "authorship": "The floor request is attributed in the public record; individual drafting authorship is not established.",
+      "fact": "[[bio-m001199]] asked the full House to allow consideration of [[hconres126]] if he or his designee called it up. No one objected.",
+      "why": "This House order, not a recorded Foreign Affairs Committee vote, opened the way for floor debate. It did not pass the resolution.",
+      "means": "The order provided one hour of debate, divided among [[bio-m001199]], [[bio-m001137]] and [[bio-m001184]] or their designees. The House took up the resolution next, then held a separate recorded vote.",
+      "terms": [
+        "hconres126"
+      ],
+      "sources": [
+        [
+          "House Clerk floor action: order of procedure at 3:57:28 p.m. Eastern",
+          "https://clerk.house.gov/Home/ViewFloorActions"
+        ],
+        [
+          "Introduced text and committee referral",
+          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House sets debate by unanimous consent",
+        "explanation": "The full House agreed without objection to a floor debate order. No committee approval or counted vote is shown.",
+        "edges": [
+          "2A.2"
+        ]
+      },
+      "track": "Separate Iran withdrawal resolution",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.Con.Res. 126",
+        "motionKey": "measure:hconres126",
+        "codeOnly": true
       }
     },
     {
@@ -5382,8 +5429,8 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.Con.Res. 126",
-        "label": "House takes up resolution",
-        "motionKey": "measure:hconres126"
+        "motionKey": "measure:hconres126",
+        "codeOnly": true
       }
     },
     {
@@ -5423,11 +5470,12 @@
       "timeEastern": "5:39 p.m.",
       "track": "Separate Iran withdrawal resolution",
       "boardMarker": {
-        "icon": "vote",
+        "icon": "draft",
         "code": "H.Con.Res. 126",
-        "label": "House passes resolution, 213–208",
         "motionKey": "measure:hconres126",
-        "edge": "4H.1"
+        "edge": "4H.1",
+        "codeOnly": true,
+        "voteLabel": "House passes resolution, 213–208"
       },
       "recordedVote": {
         "tally": "213 yes, 208 no, 11 not voting; resolution agreed to.",
@@ -5546,8 +5594,9 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.R. 11244",
-        "label": "Rules markup scheduled",
-        "billKey": "ndaa-compromise"
+        "label": "Dec. 14 Rules meeting",
+        "billKey": "ndaa-compromise",
+        "trainPosition": "tail"
       },
       "watchReason": "Watch for replacement debate rules; the announcement does not say what they will allow."
     }
@@ -13910,6 +13959,13 @@
     },
     {
       "records": [
+        "iran-withdrawal-house-debate-consent"
+      ],
+      "label": "House sets H.Con.Res. 126 debate without objection",
+      "auditNew": true
+    },
+    {
+      "records": [
         "iran-withdrawal-house-taken-up"
       ],
       "label": "House takes up H.Con.Res. 126 by unanimous consent",
@@ -14577,6 +14633,16 @@
         "label": "Committee sends it forward",
         "left": 815,
         "top": 362,
+        "tone": "forward"
+      },
+      {
+        "code": "2A.2",
+        "from_": "house-committee",
+        "to": "house-floor-access",
+        "path": "M805 389 H826 V425 H964 V326 H998",
+        "label": "House sets debate by unanimous consent",
+        "left": 817,
+        "top": 438,
         "tone": "forward"
       },
       {
