@@ -1216,7 +1216,6 @@
     fogButton.id='board-fog';
     fogButton.setAttribute('aria-controls','flow-scroll');
     fogButton.addEventListener('click',()=>{
-      fitBoardView();
       const hidden=flow.classList.toggle('replay-fog-hidden');
       fogButton.dataset.fogState=hidden?'hidden':'visible';
       fogText.textContent=hidden?'Show fog':'Hide fog';
@@ -1235,7 +1234,7 @@
     watchToggle.append(watchCheck,watchGlyph);
     const filterControls=el('div',null,'board-filter-controls');
     const syncWatchEyes=()=>flow.classList.toggle('board-watch-hidden',!watchCheck.checked);
-    watchCheck.addEventListener('change',()=>{fitBoardView();syncWatchEyes();});
+    watchCheck.addEventListener('change',syncWatchEyes);
     syncWatchEyes();
     window.addEventListener('pageshow',syncWatchEyes);
     const billFilterToggle=el('button','Bill filters','board-badge-toggle');
@@ -1270,7 +1269,6 @@
       syncDayEntities();
     }
     filterAll.addEventListener('click',()=>{
-      fitBoardView();
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
       const shouldHide=visibleKeys.every(key=>!hiddenBillKeys.has(key));
       for(const key of visibleKeys)shouldHide?hiddenBillKeys.add(key):hiddenBillKeys.delete(key);
@@ -1286,7 +1284,7 @@
       badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
       if(hidden)cancelDayFocus();
     }
-    badgeVisibility.addEventListener('click',()=>{fitBoardView();setBadgesHidden(!flow.classList.contains('board-badges-hidden'));});
+    badgeVisibility.addEventListener('click',()=>setBadgesHidden(!flow.classList.contains('board-badges-hidden')));
     window.addEventListener('pageshow',()=>setBadgesHidden(flow.classList.contains('board-badges-hidden')));
     const dayEntityList=document.getElementById('replay-day-entity-list');
     const dayEntityHeader=el('div',null,'board-day-panel-header');
@@ -1746,7 +1744,6 @@
       check.type='checkbox';check.checked=true;
       check.setAttribute('aria-label','Show '+label+' on the board');
       check.addEventListener('change',()=>{
-        fitBoardView();
         if(check.checked)hiddenBillKeys.delete(key);
         else hiddenBillKeys.add(key);
         updateBillFilters();
@@ -2432,7 +2429,9 @@
         if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,id,flowById.get(edge.to),record.id);
       }
     }
-    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false}={}){
+    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false}={}){
+      const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
+        width:parseFloat(boardSpace.style.width)||0}:null;
       if(!dayReplay)cancelDayReplay();
       if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
       if(!preview){
@@ -3169,7 +3168,13 @@
       const oldWidth=boardWidth();
       trainWidth=Math.max(0,...dockedRows.map(row=>row.x+row.w+24));
       flow.style.width=boardWidth()+'px';
-      if(boardWidth()!==oldWidth)zoom(scale,fitMode);
+      if(camera){
+        // An Act toggle can shorten the longest train. Keep the previous
+        // scroll extent so the browser cannot clamp the reader's view.
+        boardSpace.style.width=Math.max(camera.width,boardWidth()*scale+2*boardPadX)+'px';
+        flowScroll.scrollLeft=camera.left;
+        flowScroll.scrollTop=camera.top;
+      }else if(boardWidth()!==oldWidth)zoom(scale,fitMode);
       if(snap&&!preview)revealTimelineDate(index);
       const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
       const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)
@@ -3397,7 +3402,7 @@
           orderedStops().find(i=>offsets[i]===offsets[selected])??todayLanding();
         reflectActSelection(stops[index].today?null:stopRoute(stops[index]));
         syncTimelineScope();buildJumpDates(index);layoutTicks();
-        show(index,false,{repaint:true,enforceActs:false});
+        show(index,false,{repaint:true,enforceActs:false,animate:false,preserveCamera:true});
       },
       provisionRoute(id,record){
         if(!data.replayPieces[id])return null;
@@ -3529,7 +3534,7 @@
     else url.searchParams.delete('replay');
     window.history.replaceState(window.history.state,'',url);
   }
-  actForm.addEventListener('change',()=>{fitBoardView();replayNavigation.applyActs(chosenActs());});
+  actForm.addEventListener('change',()=>replayNavigation.applyActs(chosenActs()));
   actForm.addEventListener('submit',event=>event.preventDefault());
   const replayNavigation=setupReplay();
   document.getElementById('replay-reload').addEventListener('click',()=>window.location.reload());

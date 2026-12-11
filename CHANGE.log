@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Preserve board zoom and pan when changing visibility or Act filters.
+
 - Keep the scheduled H.R. 1520 procedural vote at the end of its existing Senate setup train.
 
 - Move the legend scrollbar below the event labels and show a drag-to-pan hint when the legend overflows.
