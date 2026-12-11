@@ -632,8 +632,10 @@ class ExplorerTests(unittest.TestCase):
             copytree(ROOT / "docs" / "promo", root / "docs" / "promo")
             build(root)
             dist = root / "dist"
-            homepage = (dist / "index.html").read_text()
-            self.assertIn('href="explorer.html"', homepage)
+            homepage = (dist / "project" / "index.html").read_text()
+            self.assertIn('<base href="/">', homepage)
+            self.assertIn('rel="canonical" href="https://flock-congress.pages.dev/project/"', homepage)
+            self.assertIn('href="/">Explorer</a>', homepage)
             self.assertIn('<h1><img src="flock-congress-acb-sticker.png"', homepage)
             for name in ("bill-replay-cover.jpg", "luna-amendment-node.png", "luna-amendment-panel.png"):
                 self.assertIn(f'<img src="docs/promo/{name}" alt="', homepage)
@@ -643,6 +645,9 @@ class ExplorerTests(unittest.TestCase):
             self.assertEqual((dist / "docs/promo/bill-replay.mp4").read_bytes(),
                              (ROOT / "docs/promo/bill-replay.mp4").read_bytes())
             explorer = (dist / "explorer.html").read_text()
+            self.assertEqual(explorer, (dist / "index.html").read_text())
+            self.assertIn('rel="canonical" href="https://flock-congress.pages.dev/"', explorer)
+            self.assertIn('<a href="/project/">Project docs</a>', explorer.split('<footer class="project-footer">', 1)[1])
             self.assertIn('id="evidence"', explorer)
             self.assertNotIn("@@DATA@@", explorer)
             self.assertIn('<section class="process-panel" aria-labelledby="approval-title">', explorer)

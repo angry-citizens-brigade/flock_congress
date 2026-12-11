@@ -2,7 +2,7 @@
 
 An open source pilot app that tracks what Congress proposes, changes, and votes on, with sources you can check for yourself.
 
-[Try it out.](https://flock-congress.pages.dev/explorer) · [Release log](CHANGE.log)
+[Try it out.](https://flock-congress.pages.dev/) · [Release log](CHANGE.log)
 
 ## Supported devices
 
@@ -87,7 +87,7 @@ python3 -m unittest discover -s tests
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-Open [Track bills and provisions](http://127.0.0.1:8000/explorer.html) after starting the server. A push alone does not publish the site. Production uses the exact build verified on staging. See the [release procedure](docs/release.md) and [project guidance](AGENTS.md).
+Open [Track bills and provisions](http://127.0.0.1:8000/) after starting the server. A push alone does not publish the site. Production uses the exact build verified on staging. See the [release procedure](docs/release.md) and [project guidance](AGENTS.md).
 
 ## License
 

@@ -1023,3 +1023,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-coded-document.badge-metaphor-in-corner>.ukraine-badge-label {grid-area:2/1}
 
 .replay-text-omission .ukraine-badge-code s{text-decoration-thickness:2px}
+
+.project-footer{margin-top:1.25rem;padding-top:.75rem;border-top:1px solid var(--line);font-size:.875rem}

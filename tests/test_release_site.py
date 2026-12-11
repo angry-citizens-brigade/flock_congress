@@ -12,12 +12,19 @@ class ReleaseSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.commit = "a" * 40
-        for name in ("index.html", "explorer.html", "explorer.js", "explorer.css"):
-            (self.root / name).write_text(name)
+        for name in ("index.html", "explorer.html", "explorer.js", "explorer.css", "project/index.html"):
+            path = self.root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("explorer.html" if name == "index.html" else name)
         (self.root / MANIFEST).write_bytes(expected(self.root, self.commit))
 
     def test_accepts_exact_copy(self):
         verify(self.root, self.commit, lambda name: (self.root / name).read_bytes())
+
+    def test_rejects_different_homepage(self):
+        (self.root / "index.html").write_text("different board")
+        with self.assertRaisesRegex(ValueError, "homepage and legacy Explorer route"):
+            expected(self.root, self.commit)
 
     def test_rejects_mixed_deployment(self):
         def fetch(name):

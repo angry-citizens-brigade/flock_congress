@@ -67,7 +67,7 @@ python3 -m unittest discover -s tests -v
 python3 -m http.server 8000 --bind 127.0.0.1 --directory dist
 ```
 
-On Windows, use `py -3` if `python3` is unavailable. Open http://127.0.0.1:8000/ and check that the two tracks, source links, and the methodology are visible. The script writes `dist/`, which is generated output and should not be committed.
+On Windows, use `py -3` if `python3` is unavailable. Open http://127.0.0.1:8000/ and check that Explorer loads without a redirect. Follow its Project docs link to the project overview and methodology. The script writes `dist/`, which is generated output and should not be committed.
 
 While GitHub visibility is private, the clone requires an account explicitly granted access; knowing the URL is not enough. Once an authorized maintainer deliberately makes it public, cloning will not need a GitHub login.
 
