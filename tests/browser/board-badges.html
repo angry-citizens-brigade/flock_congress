@@ -502,6 +502,23 @@ function run(frame) {
     mark('event:house-ndaa-rule-adopted').dataset.edgeDock==='3H.1','the successful House rule releases bill and section through 3H');
   auditUkraine.click();
   const firstUkraine=findStop(s=>s.includes('Ukraine Support Act referred to nine House committees'));
+  const hcon126Intro=findStop(s=>s.includes('H.Con.Res. 126 introduced in the House'));
+  const hcon126Referral=findStop(s=>s.includes('H.Con.Res. 126 referred to House Foreign Affairs'));
+  const originalStop=picker.value;
+  setStop(hcon126Intro);
+  assert(q('[data-board-mark-id="event:iran-withdrawal-house-introduced"]')?.dataset.boardNode==='draft',
+    'H.Con.Res. 126 introduction docks at node 1');
+  setStop(hcon126Referral);
+  const iranReferral=q('[data-board-mark-id="event:iran-withdrawal-house-referred"]');
+  assert(iranReferral?.dataset.boardNode==='house-committee' &&
+    q(board+' path[data-code="1.1"]').classList.contains('replay-trail') &&
+    !q('[data-board-mark-id="event:iran-withdrawal-house-passed"]'),
+    'H.Con.Res. 126 referral docks at 2A without advancing to a vote');
+  iranReferral.click();
+  assert(q('#inspector .committee-referrals li')?.textContent==='Foreign Affairs',
+    'H.Con.Res. 126 referral links to the named committee');
+  q('#evidence-dialog [data-close-evidence]').click();
+  setStop(originalStop);
   const introduced=findStop(s=>s.includes('H.R. 2913 introduced in the House'));
   q('#replay-today').click();
   const aprTick=all('#replay-ticks button').find(tick=>tick.querySelector('.replay-tick-label')?.textContent.startsWith('Apr 14'));
@@ -987,7 +1004,7 @@ function run(frame) {
 
   q(board+' [data-board-mark-id="bill:house"]').click();
   q('.change-trail [data-history-record="removal-letter"]').click();
-  assert(picker.value === findStop(s => s.includes('Nov 10')), 'letter selects its own date');
+  assert(picker.value === findStop(s => s.includes('Signed letter: 12 senators')), 'letter selects its own date');
   assert(mark('piece:sec618').querySelector('.bill-watch-flag') && !q(board+' .replay-scoped-letter .bill-watch-flag'),'flag the original letter once, not every cross-reference');
   const inbox=mark('piece:sec618');
   q('#board-fit').click();
@@ -1016,7 +1033,8 @@ function run(frame) {
   assert(selectedColor.backgroundColor===passiveColor.color && selectedColor.color===passiveColor.backgroundColor,
     'selected day swaps the badge text and background colors');
   assert(d.activeElement.dataset.boardMarkId?.includes('removal-letter'), 'focus exact letter on bill trail');
-  assert(count.textContent === '1' && all(menu+' [data-activity="removal-letter"] button.board-day-badge').length > 1,
+  assert(count.textContent === '3' && all(menu+' [data-activity="removal-letter"]').length===1 &&
+    all(menu+' [data-activity="removal-letter"] button.board-day-badge').length > 1,
     'one letter activity can explain and navigate several badges without inflating the count');
   assert(q(menu+' [data-activity="removal-letter"] .board-day-reason'), 'new record includes why it matters');
   const globeCount=inbox.querySelector('.letter-inbox-count');
@@ -1040,7 +1058,7 @@ function run(frame) {
     mark('bill:house').dataset.event==='bill-version-house-passed' &&
     !mark('event:senate-received-house:sec219') && !wire('3S.1').classList.contains('replay-trail'),
     'H.R. 8800 and §219 follow the full receipt wire together without duplicate text or Senate take-up');
-  setStop(findStop(s=>s.includes('Nov 10')));
+  setStop(findStop(s=>s.includes('Signed letter: 12 senators')));
   setStop(findStop(s => s.includes('House Rules submission 1393')));
   assert(q(board+' [data-board-mark-id="event:luna-submitted-1393:sec219"]').textContent.includes('1393'), 'original submission label');
   assert(count.textContent === '3' && all(menu+' [data-activity]').length === 3, 'two submissions and the same-day rules report count separately');

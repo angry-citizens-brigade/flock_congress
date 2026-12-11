@@ -608,6 +608,9 @@ class BoardBrowserTests(unittest.TestCase):
                   'event:house-funding-substitute-1520','event:iran-house-cutoff-draft','event:fia-conditional-attachment',
                   'event:organ-senate-stopgap-cloture-filed','event:ndaa-11244-rule-recommended'].some(hasEyes))
                   throw new Error('The current board should prioritize pending decisions, not older watch flags');
+                const iranVote=doc.querySelector('[data-board-mark-id="event:iran-withdrawal-house-passed"]');
+                if(iranVote?.dataset.edgeDock!=='4H.1'||iranVote.dataset.boardNode!=='house-pass-version')
+                  throw new Error('H.Con.Res. 126 vote belongs under House passes this version');
                 const scheduledOrgan=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]');
                 const filedOrgan=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]');
                 if(scheduledOrgan?.dataset.boardNode!=='senate-floor-access' ||
