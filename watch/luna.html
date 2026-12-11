@@ -29,7 +29,7 @@
   a.addEventListener('click', ev=>{
     if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||!document.referrer)return;
     const ref=new URL(document.referrer);
-    if(ref.origin===location.origin && ref.pathname.endsWith('/explorer.html')){ev.preventDefault();history.back();}
+    if(ref.origin===location.origin && ['/', '/index.html', '/explorer', '/explorer.html'].includes(ref.pathname)){ev.preventDefault();history.back();}
   });
 })();
 </script>

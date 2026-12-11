@@ -9,7 +9,7 @@ import time
 from urllib.parse import quote
 
 MANIFEST = "release.json"
-PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css"}
+PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css", "project/index.html"}
 REPO = "angry-citizens-brigade/flock_congress"
 
 
@@ -28,6 +28,8 @@ def files(root):
             found[entry.as_posix()] = digest(path.read_bytes())
     if not PUBLIC_FILES.issubset(found):
         raise ValueError("The public entry points are missing")
+    if found["index.html"] != found["explorer.html"]:
+        raise ValueError("The homepage and legacy Explorer route must match")
     for name in ("explorer.js", "explorer.html"):
         data = (root / name).read_bytes()
         if any(marker in data for marker in (b"FlockTutorialPreview", b"tutorial-studio.js", b"restoreTutorialStop")):
@@ -57,8 +59,8 @@ def verify(root, commit, fetch=None):
 
 def live_fetch(origin, commit):
     def fetch(name):
-        if name == "index.html":
-            name = ""
+        if name == "index.html" or name.endswith("/index.html"):
+            name = name[:-len("index.html")]
         elif name.endswith(".html"):
             name = name[:-5]  # Cloudflare Pages clean URLs
         url = origin.rstrip("/") + "/" + quote(name, safe="/") + "?release=" + commit

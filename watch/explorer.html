@@ -3,7 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Flock Congress | Legislative Watch</title>
-<!-- SOCIAL_METADATA -->
+<meta name="description" content="Follow bills, votes, and changes to legislative text in the U.S. Congress, with links to the official records.">
+<link rel="canonical" href="https://flock-congress.pages.dev/">
 <link rel="stylesheet" href="explorer.css">
 <link rel="preload" as="image" href="comic-burst.png" data-badge-burst>
 <main id="timeline">
@@ -203,8 +204,11 @@
     <div id="inspector" tabindex="-1"></div>
   </dialog>
   <details class="records"><summary>Dated records</summary><p class="fine">Sources are linked in each record.</p><ol id="records"></ol></details>
-  <noscript><p>This interactive chart needs JavaScript. The <a href="index.html">source brief</a> remains available without it.</p></noscript>
+  <noscript><p>This interactive chart needs JavaScript. The <a href="/project/">source brief</a> remains available without it.</p></noscript>
   <details class="records" id="defense-comparables"><summary>What recent defense bills tell us about timing</summary><p>For FY2023–FY2026, House and Senate negotiators released their agreed wording Dec. 6 or 7. The final House votes followed 2–8 calendar days later; Senate votes followed 7–11 days later. The Senate went first in FY2024. These are four comparables, not a rule.</p><ul id="comparables-list"></ul></details>
+  <footer class="project-footer">
+    <nav aria-label="Project links"><a href="/project/">Project docs</a></nav>
+  </footer>
 </main>
 <script id="evidence" type="application/json">@@DATA@@</script>
 <script src="explorer.js" defer></script>

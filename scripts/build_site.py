@@ -95,14 +95,26 @@ def build(root=ROOT):
     changelog = root / "CHANGE.log"
     if changelog.is_file():
         (dest / "CHANGE.log").write_bytes(changelog.read_bytes())
-    for source, target, title in (("README.md", "index.html", "Flock Congress"), ("AGENTS.md", "methodology.html", "Flock Congress · Methodology")):
+    watch = root / "watch"
+    has_explorer = watch.is_dir()
+    project = "project/index.html" if has_explorer else "index.html"
+    for source, target, title in (("README.md", project, "Flock Congress · Project Docs"), ("AGENTS.md", "methodology.html", "Flock Congress · Methodology")):
         body = render((root / source).read_text(encoding="utf-8"))
-        explorer = '<a href="explorer.html">Legislative Watch</a>' if (root / "watch").is_dir() else ""
-        if explorer and target == "index.html":
-            body = body.replace("</h1>", '</h1><p><a href="explorer.html"><strong>Open the interactive legislative trail →</strong></a></p>', 1)
+        site_nav = '<a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a>'
+        project_meta = ""
+        if has_explorer:
+            site_nav = '<a href="/">Explorer</a><a href="/project/">Project docs</a><a href="/methodology.html">Methodology and handoff</a>'
+            if target == project:
+                project_meta = (
+                    '<base href="/">\n'
+                    '<link rel="canonical" href="https://flock-congress.pages.dev/project/">\n'
+                    '<meta name="description" content="Learn how Flock Congress tracks bills, votes, and changes to legislative text.">'
+                )
+                body = body.replace("</h1>", '</h1><p><a href="/"><strong>Open the interactive legislative trail →</strong></a></p>', 1)
         html = f"""<!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
+{project_meta}
 <style>
 body{{font:1rem/1.6 system-ui,sans-serif;margin:0;background:#f4f6f9;color:#182034}}
 nav,main{{max-width:60rem;margin:auto;padding:1rem 1.2rem}}
@@ -111,11 +123,13 @@ main img{{max-width:100%;height:auto}}
 li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:auto}}
 .table{{overflow:auto}}table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;vertical-align:top;padding:.6rem;border:1px solid #aab4c6}}
 </style>
-<nav aria-label="Site"><a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a>{explorer}</nav>
+<nav aria-label="Site">{site_nav}</nav>
 <main>{body}</main>
 </html>
 """
-        (dest / target).write_text(html, encoding="utf-8")
+        output = dest / target
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_text(html, encoding="utf-8")
 
     for folder, suffixes in (("screenshots", (".jpg",)), ("promo", (".jpg", ".png", ".mp4"))):
         for suffix in suffixes:
@@ -124,15 +138,17 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(asset.read_bytes())
 
-    watch = root / "watch"
-    if watch.is_dir():
+    if has_explorer:
         dataset = json.loads((watch / "data.json").read_text(encoding="utf-8"))
         evidence = json.dumps(dataset, ensure_ascii=True).replace("<", r"\u003c")
         page = (watch / "explorer.html").read_text(encoding="utf-8")
         for attr, asset in (("href", "explorer.css"), ("href", "comic-burst.png"), ("src", "explorer.js"), ("src", "flock-congress-acb-sticker.png")):
             version = sha256((watch / asset).read_bytes()).hexdigest()[:12]
             page = page.replace(f'{attr}="{asset}"', f'{attr}="{asset}?v={version}"')
-        (dest / "explorer.html").write_text(page.replace("@@DATA@@", evidence), encoding="utf-8")
+        page = page.replace("@@DATA@@", evidence)
+        # Serve Explorer directly at /; keep the old route and its deep links working.
+        for entry in ("index.html", "explorer.html"):
+            (dest / entry).write_text(page, encoding="utf-8")
         for asset in ("explorer.css", "explorer.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-debate-rules.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
