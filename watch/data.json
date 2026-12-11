@@ -4481,8 +4481,60 @@
         "billKey": "ndaa-compromise",
         "retireAt": "ndaa-11244-rules"
       },
+      "companionRecord": "ndaa-11244-omits-hr8800-sec219",
       "timeEastern": "6:49 p.m.",
       "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
+    },
+    {
+      "id": "ndaa-11244-omits-hr8800-sec219",
+      "lane": "house",
+      "date": "2026-12-08",
+      "timeEastern": "6:49 p.m.",
+      "title": "H.R. 8800 §219 · Left out of this draft",
+      "actor": "U.S. House of Representatives",
+      "status": "Published text comparison · not a vote",
+      "authorship": "The published versions establish the textual difference. They do not establish who made the change.",
+      "fact": "The July House-passed [[hr8800]] §219 contained the United States–Israel Defense Technology Cooperation Initiative. The December House draft [[hr11244]] does not contain that initiative. Its own §219 instead covers weapon-system modernization and cyber hardening.",
+      "why": "The December draft reuses the number §219 for a different subject. This badge refers to the July provision, not the December section or a separate vote to strike it.",
+      "means": "The December draft still contains separate cooperation provisions in §§1217–1219. Omitting the July §219 initiative does not mean all U.S.–Israel defense cooperation was dropped.",
+      "terms": [
+        "hr8800",
+        "hr11244",
+        "sec219"
+      ],
+      "sources": [
+        [
+          "July House-passed H.R. 8800 §219",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/xhtml/BILLS-119hr8800eh.html#:~:text=United%20States%E2%80%93Israel%20Defense%20Technology%20Cooperation%20Initiative"
+        ],
+        [
+          "December H.R. 11244 §219: different subject",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm#:~:text=Weapon%20system%20platform%20modernization%20and%20cyber%20hardening"
+        ],
+        [
+          "December defense cooperation provisions, §§1217–1219",
+          "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=1264"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "agreed-text"
+        ],
+        "caption": "July H.R. 8800 §219 omitted from December House draft",
+        "explanation": "Same section number, different text. This comparison is not a roll call."
+      },
+      "track": "H.R. 8800 §219 omission from H.R. 11244",
+      "timeline": false,
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.R. 8800 §219",
+        "label": "Left out of this draft",
+        "billKey": "ndaa-compromise",
+        "omission": true,
+        "width": 176,
+        "appendTo": "ndaa-11244-published",
+        "inlineWithBill": true
+      }
     },
     {
       "id": "ndaa-11244-rules",

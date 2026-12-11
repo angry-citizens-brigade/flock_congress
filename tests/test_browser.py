@@ -322,6 +322,20 @@ class BoardBrowserTests(unittest.TestCase):
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
                         throw new Error('funding, NDAA publication, and the scheduled meeting must stay separate');
                     }
+                    const omission=doc.querySelector('[data-board-mark-id="event:ndaa-11244-omits-hr8800-sec219"]');
+                    if(!omission?.textContent.includes('H.R. 8800 §219')||
+                        !omission.textContent.includes('Left out of this draft')||
+                        omission.querySelector('[data-icon="vote"]')||omission.dataset.boardNode!=='agreed-text'||
+                        Math.abs(omission.offsetTop-publication.offsetTop)>2||
+                        omission.offsetLeft<publication.offsetLeft+publication.offsetWidth)
+                        throw new Error('Source-qualified omission belongs beside the December published draft, not a ballot');
+                    omission.click();
+                    const omissionPane=doc.querySelector('#inspector');
+                    if(!omissionPane.textContent.includes('cyber hardening')||
+                       !omissionPane.querySelector('a[href*="BILLS-119hr8800eh"]')||
+                       !omissionPane.querySelector('a[href*="BILLS-119hr11244ih"]'))
+                        throw new Error('Omission panel must distinguish and cite both provisions numbered 219');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     const card = doc.querySelector('#replay-day-entity-list [data-activity="ndaa-11244-published"] .board-day-reason');
                     if (!card?.textContent.includes('starts sharing a new kind of intelligence report') ||
                         !card.textContent.includes('48 hours'))
