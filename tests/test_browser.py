@@ -258,6 +258,11 @@ class BoardBrowserTests(unittest.TestCase):
                     if(!ndaaLead?.querySelector('[data-icon="frankenstein"]') ||
                        !trainMark('event:ndaa-11244-rules')?.querySelector('[data-icon="draft"]'))
                         throw new Error('Only the carrier text uses Frankenstein, not the Rules meeting');
+                    ndaaLead.click();
+                    if(!doc.querySelector('#evidence-dialog').open ||
+                       !doc.querySelector('#inspector').textContent.includes('H.R. 11244'))
+                        throw new Error('The lead badge must open its published-text evidence');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
                     doc.querySelector('#board-fit').click();
                     const viewport=doc.querySelector('#flow-scroll').getBoundingClientRect();
                     const surface=doc.querySelector('.approval-flow');

@@ -1979,7 +1979,8 @@
       const receiptLabel=version.edgeDock?' · Received by Senate; floor setup not recorded':'';
       token.title='Published text · '+title+referralLabel+receiptLabel;
       token.setAttribute('aria-label','Open published text · '+title+referralLabel+receiptLabel);
-      token.dataset.event='bill-version-'+(version.textRecord??version.record);
+      const versionRoute='bill-version-'+(version.textRecord??version.record);
+      token.dataset.event=billVersions.has(versionRoute)?versionRoute:(version.textRecord??versionRoute);
       token.setAttribute('aria-haspopup','dialog');
       flagWatchReason(token,version.motionKey?byId.get(version.textRecord)?.watchReason:null);
       place('bill:'+key,token,node,x,y,version.record,version.via,version.motionKey,version.entryFrom);
