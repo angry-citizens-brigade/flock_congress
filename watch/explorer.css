@@ -767,6 +767,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .replay-chip.replay-published-bill,#replay-day-entity-list .board-day-chain-badges .replay-chip.replay-published-bill{width:98px;display:flex;align-items:center;justify-content:center;gap:.23rem}
 .replay-published-bill .replay-icon-face{width:16px;height:16px;flex:none}
+.replay-chip.replay-published-bill.replay-stable-measure{width:112px}
 .committee-referral-count{
   position:absolute;z-index:2;inset-block-start:-.4rem;inset-inline-end:-.3rem;
   display:grid;place-items:center;min-width:1.05rem;height:1.05rem;padding-inline:.2rem;
@@ -965,6 +966,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 /* The historical attachment was conditional. Arch above the adjacent corners, not across either label. */
 .replay-conditional-document { border-style: dotted !important; }
+.replay-attachment-blocked .replay-conditional-arrow { opacity:.55; }
 .replay-conditional-arrow {
   position:absolute; left:-23px; top:-19px; width:36px; height:20px;
   fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round;

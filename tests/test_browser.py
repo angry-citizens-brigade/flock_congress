@@ -237,15 +237,43 @@ class BoardBrowserTests(unittest.TestCase):
                     if(!upcoming.some(o=>o.textContent.includes('Senate vote on ending debate on the House H.R. 1520')) ||
                        !upcoming.some(o=>o.textContent.includes('Committee to consider new rules')))
                         throw new Error('Both verified scheduled decisions must be available');
+                    const trainIDs=['bill:ndaa-compromise','event:ndaa-11244-rules',
+                        'event:ndaa-11244-rule-recommended','event:fia-conditional-attachment'];
+                    const trainMark=id=>doc.querySelector('[data-board-mark-id="'+id+'"]');
+                    const beforeTrain=trainIDs.map(id=>trainMark(id)?.offsetLeft);
                     go('House rejects H.Res. 1691');
-                    const rejection=doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-rejected"]');
-                    if(rejection?.dataset.boardNode!=='house-floor-access' ||
-                       doc.querySelector('[data-board-mark-id="event:fia-conditional-attachment"]') ||
-                       !doc.querySelector('[data-board-mark-id="event:ndaa-11244-rule-recommended"]'))
-                        throw new Error('Rejection must stay at 3H and retire only the proposed attachment');
+                    const rejection=trainMark('event:ndaa-11244-rule-rejected');
+                    const blocked=trainMark('event:fia-conditional-attachment');
+                    const nextMeeting=trainMark('event:ndaa-11244-new-rules-meeting');
+                    if(trainIDs.some((id,i)=>!trainMark(id)||trainMark(id).offsetLeft!==beforeTrain[i]) ||
+                       rejection?.dataset.boardNode!=='house-floor-access' ||
+                       !blocked?.textContent.includes('Route blocked') ||
+                       !blocked.title.includes('remained separate') ||
+                       rejection.offsetLeft<blocked.offsetLeft+blocked.offsetWidth ||
+                       !nextMeeting?.textContent.includes('Dec. 14 Rules meeting') ||
+                       nextMeeting.offsetTop!==rejection.offsetTop ||
+                       nextMeeting.offsetLeft<rejection.offsetLeft+rejection.offsetWidth)
+                        throw new Error('Rejection and meeting must append at 3H without moving or removing existing train badges');
+                    const resolution=id=>doc.querySelector('[data-board-mark-id="event:iran-withdrawal-house-'+id+'"]');
+                    const isSimple=el=>el?.textContent.trim()==='H.Con.Res. 126' &&
+                        !!el.querySelector('[data-icon="draft"]') && !el.querySelector('.ukraine-badge-label');
+                    go('H.Con.Res. 126 referred to House Foreign Affairs');
+                    if(!isSimple(resolution('referred')))throw new Error('Referral badge should show only the book and resolution number');
+                    go('House sets H.Con.Res. 126 debate without objection');
+                    const consent=resolution('debate-consent');
+                    if(!isSimple(consent)||consent.dataset.edgeDock||consent.dataset.boardNode!=='house-floor-access'||
+                        consent.dataset.motion!=='route'||
+                        !doc.querySelector('path[data-code="2A.2"]').classList.contains('replay-trail')||resolution('passed'))
+                        throw new Error('Same book badge must travel on 2A.2 and stop at 3H');
+                    doc.querySelector('#replay-next').click();
+                    const floor=resolution('taken-up');
+                    if(!isSimple(floor)||floor.dataset.boardNode!=='house'||floor.dataset.motion!=='route')
+                        throw new Error('Next must carry the same icon and number on 3H.1 to 4H');
                     go('House passes Iran withdrawal resolution');
-                    if(doc.querySelector('[data-board-mark-id="event:iran-withdrawal-house-passed"]')?.dataset.boardNode!=='house-pass-version')
-                        throw new Error('The separate Iran resolution must record House passage');
+                    if(resolution('passed')?.dataset.boardNode!=='house-pass-version'||
+                       !resolution('passed').querySelector('[data-icon="vote"]')||
+                       !isSimple(doc.querySelector('[data-board-mark-id="document:iran-withdrawal-house-passed"]')))
+                        throw new Error('Keep the document at 5H and its recorded ballot separate');
                     const house = go('House Rules Committee meeting');
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access') throw new Error('missing historic committee meeting');

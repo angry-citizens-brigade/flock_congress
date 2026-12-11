@@ -75,17 +75,21 @@ class ExplorerTests(unittest.TestCase):
 
     def test_iran_withdrawal_replays_introduction_referral_and_floor_actions(self):
         by_id = {row["id"]: row for row in self.data["events"]}
-        ids = ["iran-withdrawal-house-" + x for x in ("introduced", "referred", "taken-up", "passed")]
-        intro, referral, floor, vote = (by_id[key] for key in ids)
+        ids = ["iran-withdrawal-house-" + x for x in ("introduced", "referred", "debate-consent", "taken-up", "passed")]
+        intro, referral, consent, floor, vote = (by_id[key] for key in ids)
         self.assertEqual([intro["date"], referral["date"]], ["2026-11-10"] * 2)
-        self.assertEqual([row["processLink"]["nodes"] for row in (intro, referral, floor, vote)],
-                         [["draft"], ["house-committee"], ["house"], ["house-pass-version"]])
+        self.assertEqual([row["processLink"]["nodes"] for row in (intro, referral, consent, floor, vote)],
+                         [["draft"], ["house-committee"], ["house-floor-access"], ["house"], ["house-pass-version"]])
         self.assertEqual(referral["houseCommitteeReferrals"]["committees"], ["Foreign Affairs"])
         self.assertEqual(referral["processLink"]["edges"], ["1.1"])
         self.assertNotIn("recordedVote", referral)
-        self.assertNotIn("2A.1", floor["processLink"]["edges"])
+        self.assertEqual(consent["processLink"]["edges"], ["2A.2"])
+        self.assertNotIn("recordedVote", consent)
+        self.assertTrue(all(row["boardMarker"]["codeOnly"] and row["boardMarker"]["icon"] == "draft"
+                            and "label" not in row["boardMarker"] for row in (intro, referral, consent, floor, vote)))
+        self.assertEqual(floor["processLink"]["edges"], ["3H.1"])
         self.assertEqual(vote["boardMarker"]["edge"], "4H.1")
-        self.assertEqual(len({row["boardMarker"]["motionKey"] for row in (intro, referral, floor, vote)}), 1)
+        self.assertEqual(len({row["boardMarker"]["motionKey"] for row in (intro, referral, consent, floor, vote)}), 1)
         replay_order = [key for step in self.data["replay"] for key in step["records"] if key in ids]
         self.assertEqual(replay_order, ids)
 
