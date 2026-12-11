@@ -35,6 +35,12 @@
   ],
   "lanes": [
     [
+      "fia",
+      "Foreign Intelligence Accountability Act",
+      "H.R. 11245 · standalone surveillance bill",
+      1104
+    ],
+    [
       "intel",
       "Senate intelligence bill",
       "Separate bill • S. 4615",
@@ -5103,6 +5109,130 @@
       }
     },
     {
+      "lane": "fia",
+      "date": "2026-12-08",
+      "status": "Recorded House action",
+      "authorship": "The sponsor and public action are documented; individual drafting authorship is not established.",
+      "terms": [
+        "hr11245"
+      ],
+      "sources": [
+        [
+          "Introduced bill and referral",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+        ]
+      ],
+      "track": "Standalone Foreign Intelligence Accountability Act",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.R. 11245",
+        "billKey": "fia",
+        "codeOnly": true,
+        "motionKey": "measure:hr11245"
+      },
+      "id": "fia-house-introduced",
+      "title": "H.R. 11245 introduced in the House",
+      "actor": "Rep. Eric A. “Rick” Crawford (R–AR-01)",
+      "authorEntity": "bio-c001087",
+      "fact": "[[bio-c001087]] introduced the [[hr11245|Foreign Intelligence Accountability Act (H.R. 11245)]].",
+      "why": "This is a standalone surveillance bill, not the Intelligence Authorization Act in the defense draft.",
+      "means": "Section 19 would extend FISA Title VII, including Section 702, through Dec. 31, 2029. The introduced text is not law and was not attached to H.R. 11244.",
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "Foreign Intelligence Accountability Act introduced",
+        "explanation": "The introduced text is public. Its House referrals appear on the next replay step."
+      }
+    },
+    {
+      "lane": "fia",
+      "date": "2026-12-08",
+      "status": "Recorded House action",
+      "authorship": "The sponsor and public action are documented; individual drafting authorship is not established.",
+      "terms": [
+        "hr11245"
+      ],
+      "sources": [
+        [
+          "Introduced bill and referral",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+        ]
+      ],
+      "track": "Standalone Foreign Intelligence Accountability Act",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.R. 11245",
+        "billKey": "fia",
+        "codeOnly": true,
+        "motionKey": "measure:hr11245"
+      },
+      "id": "fia-house-referred",
+      "title": "H.R. 11245 referred to House Judiciary and Intelligence",
+      "actor": "U.S. House of Representatives",
+      "fact": "The House referred [[hr11245]] to Judiciary and the Permanent Select Committee on Intelligence.",
+      "why": "The referrals tell us who received the bill, not who approved it.",
+      "means": "The introduced text does not give separate times for introduction and referral. The later Rules Committee actions concern floor procedure, not a reported bill from Judiciary or Intelligence.",
+      "processLink": {
+        "nodes": [
+          "house-committee"
+        ],
+        "caption": "Referred to committee(s)",
+        "explanation": "Two House referrals are documented; no recommendation from either referral committee is shown here.",
+        "edges": [
+          "1.1"
+        ]
+      },
+      "houseCommitteeReferrals": {
+        "date": "2026-12-08",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm",
+        "committees": [
+          "Judiciary",
+          "Permanent Select Committee on Intelligence"
+        ]
+      }
+    },
+    {
+      "lane": "fia",
+      "date": "2026-12-09",
+      "status": "Recorded Rules Committee vote",
+      "authorship": "The sponsor and public action are documented; individual drafting authorship is not established.",
+      "terms": [
+        "hr11245"
+      ],
+      "sources": [
+        [
+          "Rules Committee record vote 432 and submitted amendment No. 5",
+          "https://rules.house.gov/bill/119/hr-11245"
+        ]
+      ],
+      "track": "FIA Rules Committee warrant-amendment vote",
+      "boardMarker": {
+        "icon": "vote",
+        "code": "H.R. 11245",
+        "label": "Warrant motion tied 6–6",
+        "billKey": "fia"
+      },
+      "id": "fia-warrant-rule-vote",
+      "title": "Rules ties 6–6 on allowing a warrant-amendment vote on H.R. 11245",
+      "actor": "House Committee on Rules",
+      "authorEntity": "bio-s001205",
+      "fact": "[[bio-s001205]] moved to let the full House consider her amendment No. 5 to [[hr11245]]. Rules tied 6–6, so the motion failed.",
+      "why": "The amendment would have required a warrant for certain searches of U.S.-person communications collected under Section 702.",
+      "means": "The tie blocked consideration of this amendment under the proposed rule. It was not a full House vote on the amendment or on H.R. 11245.",
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Rules Committee did not allow a floor vote on the warrant amendment",
+        "explanation": "Rules voted on whether to permit consideration; it did not amend or pass the bill."
+      },
+      "recordedVote": {
+        "tally": "6 yes, 6 no; motion failed.",
+        "source": "https://rules.house.gov/bill/119/hr-11245"
+      }
+    },
+    {
       "id": "ndaa-11244-rule-recommended",
       "lane": "house",
       "date": "2026-12-09",
@@ -5146,7 +5276,14 @@
         "tally": "7 yes, 5 no; committee recommended the rule.",
         "source": "https://docs.house.gov/billsthisweek/20261207/RulesReport12092026.pdf#page=3"
       },
-      "companionRecord": "fia-conditional-attachment"
+      "companionRecord": "fia-conditional-attachment",
+      "sharedActs": [
+        "NDAA",
+        "FIA"
+      ],
+      "relatedBills": [
+        "hr11245"
+      ]
     },
     {
       "id": "fia-conditional-attachment",
@@ -5246,14 +5383,14 @@
       "authorship": "Official public record; authorship of individual provisions is not established.",
       "fact": "Senate Majority Leader John Thune (R–SD) filed to end debate on the motion to accept the House’s funding rewrite. The floor log records amendments 7052–7055, but the watch has not verified their text as carrying the Iran cutoff.",
       "why": "Filing starts a procedural step. Nobody voted on the motion or accepted the House funding package at this step.",
-      "means": "Keep the bill at the Senate gate. No vote time or Iran cutoff filing is confirmed. Dec. 11 is the funding deadline, not a vote time.",
+      "means": "The Senate took up the House text without objection before this filing. This step only starts the process of ending debate on accepting the text. At the time of filing, no roll-call time or Iran cutoff filing was confirmed.",
       "terms": [],
       "processLink": {
         "nodes": [
           "senate-floor-access"
         ],
         "caption": "Senate files to end debate on accepting the House’s H.R. 1520 text",
-        "explanation": "Keep the bill at the Senate gate. No vote time or Iran cutoff filing is confirmed. Dec. 11 is the funding deadline, not a vote time."
+        "explanation": "The Senate took up the House text without objection before this filing. This step only starts the process of ending debate on accepting the text. At the time of filing, no roll-call time or Iran cutoff filing was confirmed."
       },
       "sources": [
         [
@@ -5315,7 +5452,14 @@
       "recordedVote": {
         "tally": "197 yes, 224 no; rule rejected.",
         "source": "https://clerk.house.gov/Votes/2026351?Page=1"
-      }
+      },
+      "sharedActs": [
+        "NDAA",
+        "FIA"
+      ],
+      "relatedBills": [
+        "hr11245"
+      ]
     },
     {
       "id": "iran-withdrawal-house-introduced",
@@ -5581,8 +5725,8 @@
       "status": "Scheduled · no result",
       "authorship": "Official public record. Individual drafting authorship is not established.",
       "fact": "The Senate scheduled an 11:45 a.m. Eastern roll call on ending debate on whether to accept the House text.",
-      "why": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed.",
-      "means": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed.",
+      "why": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed.",
+      "means": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed.",
       "terms": [],
       "sources": [
         [
@@ -5595,7 +5739,7 @@
           "senate-floor-access"
         ],
         "caption": "Senate vote on ending debate on the House H.R. 1520 funding text",
-        "explanation": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed."
+        "explanation": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed."
       },
       "timeEastern": "11:45 a.m.",
       "scheduled": true,
@@ -5650,7 +5794,14 @@
         "billKey": "ndaa-compromise",
         "trainPosition": "tail"
       },
-      "watchReason": "Watch for replacement debate rules; the announcement does not say what they will allow."
+      "watchReason": "Watch for replacement debate rules; the announcement does not say what they will allow.",
+      "sharedActs": [
+        "NDAA",
+        "FIA"
+      ],
+      "relatedBills": [
+        "hr11245"
+      ]
     }
   ],
   "next": [
@@ -13947,6 +14098,27 @@
     },
     {
       "records": [
+        "fia-house-introduced"
+      ],
+      "label": "H.R. 11245 introduced in the House",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "fia-house-referred"
+      ],
+      "label": "H.R. 11245 referred to House Judiciary and Intelligence",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "fia-warrant-rule-vote"
+      ],
+      "label": "Rules ties 6–6 on allowing a warrant-amendment vote on H.R. 11245",
+      "auditNew": true
+    },
+    {
+      "records": [
         "ndaa-11244-rule-recommended"
       ],
       "label": "Rules Committee recommends H.Res. 1691, 7–5",
@@ -15053,6 +15225,12 @@
     ]
   },
   "billColors": {
+    "fia": {
+      "act": "FIA",
+      "label": "H.R. 11245",
+      "caption": "Standalone surveillance bill · introduction and procedural history",
+      "term": "hr11245"
+    },
     "ndaa-compromise": {
       "act": "NDAA",
       "label": "H.R. 11244",

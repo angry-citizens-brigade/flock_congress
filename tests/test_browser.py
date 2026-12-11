@@ -45,7 +45,7 @@ class BoardBrowserTests(unittest.TestCase):
                 # and before the release and committee meeting it tests separately below.
                 later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520",
                                  "ndaa-11244-rule-recommended", "fia-conditional-attachment", "senate-2913-cloture-failed"}
-                later_updates.update(row["id"] for row in data["events"] if row["lane"] == "organ" or row.get("date", "") >= "2026-12-10" and row["id"] != "funding-cliff")
+                later_updates.update(row["id"] for row in data["events"] if row["lane"] in {"organ", "fia"} or row.get("date", "") >= "2026-12-10" and row["id"] != "funding-cliff")
                 data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
                 data["replay"] = [step for step in data["replay"] if not
                                   ({vote["id"]} | later_updates).intersection(step["records"])]
@@ -136,7 +136,7 @@ class BoardBrowserTests(unittest.TestCase):
                         frame.contentWindow.getComputedStyle(link).backgroundColor===tone.backgroundColor))
                         throw new Error('funding links must share the Frankenstein red highlight');
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
-                    if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,Organ,Ukraine' ||
+                    if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,FIA,Organ,Ukraine' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in House-approved text):') ||
                         !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (5% chance of having some of its text stitched in)') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
@@ -293,6 +293,33 @@ class BoardBrowserTests(unittest.TestCase):
                        !resolution('passed').querySelector('[data-icon="vote"]')||
                        !isSimple(doc.querySelector('[data-board-mark-id="document:iran-withdrawal-house-passed"]')))
                         throw new Error('Keep the document at 5H and its recorded ballot separate');
+                    const onlyFIA=doc.querySelector('#act-filter input[value="FIA"]');
+                    const inputs=[...doc.querySelectorAll('#act-filter input')];
+                    if(!onlyFIA.checked)onlyFIA.click();
+                    for(const input of inputs)if(input!==onlyFIA&&input.checked)input.click();
+                    go('H.R. 11245 introduced in the House');
+                    const fia=id=>doc.querySelector('[data-board-mark-id="event:'+id+'"]');
+                    if(fia('fia-house-introduced')?.dataset.boardNode!=='draft')
+                        throw new Error('FIA has no standalone introduction');
+                    go('H.R. 11245 referred to House Judiciary and Intelligence');
+                    if(fia('fia-house-referred')?.dataset.boardNode!=='house-committee'||
+                       !doc.querySelector('path[data-code="1.1"]').classList.contains('replay-trail'))
+                        throw new Error('FIA referral must follow the referral wire');
+                    fia('fia-house-referred').click();
+                    if([...doc.querySelectorAll('#inspector .committee-referrals li')].map(x=>x.textContent).join(',')!==
+                       'Judiciary,Permanent Select Committee on Intelligence')
+                        throw new Error('FIA panel must name both committees');
+                    doc.querySelector('#evidence-dialog [data-close-evidence]').click();
+                    go('Rules ties 6–6 on allowing a warrant-amendment vote');
+                    if(!fia('fia-warrant-rule-vote')?.querySelector('[data-icon="vote"]'))
+                        throw new Error('FIA warrant motion needs a separate committee vote record');
+                    go('House rejects H.Res. 1691');
+                    if(doc.querySelectorAll('[data-board-mark-id="event:ndaa-11244-rule-rejected"]').length!==1||
+                        !fia('ndaa-11244-new-rules-meeting')||
+                        ![...picker.options].some(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('consider new rules'))||
+                        doc.querySelector('[data-board-mark-id="bill:ndaa-compromise"]')?.hidden===false)
+                        throw new Error('FIA-only must show shared Rules history but not the NDAA bill');
+                    for(const input of inputs)if(!input.checked)input.click();
                     const house = go('House Rules Committee meeting');
                     const meeting = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]');
                     if (!meeting || meeting.dataset.boardNode !== 'house-floor-access') throw new Error('missing historic committee meeting');
@@ -562,7 +589,7 @@ class BoardBrowserTests(unittest.TestCase):
                   if(!label.startsWith('Today · Wed, Dec 9 · Organ · 7:46 p.m. ET · Senate files'))
                     throw new Error('Both date menus must show date, Act, time, then event: '+label);
                   const noTime=[...menu.options].find(o=>o.textContent.includes('Rules Committee recommends H.Res. 1691'));
-                  if(!noTime?.textContent.startsWith('Today · Wed, Dec 9 · NDAA · Rules Committee recommends'))
+                  if(!noTime?.textContent.startsWith('Today · Wed, Dec 9 · NDAA + FIA · Rules Committee recommends'))
                     throw new Error('A missing time must not leave a placeholder or extra separator');
                 }
                 doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]').click();
