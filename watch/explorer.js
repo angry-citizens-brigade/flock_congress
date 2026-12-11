@@ -1357,29 +1357,32 @@
       sourceStatusMotion=sourceStatus.animate([
         {transform:sourceStatusTransform(0)},{transform:sourceStatusTransform(1)}
       ],{duration:190,easing:'cubic-bezier(.2,.8,.25,1)'});
-      const dotStepMs=190, cyclesPerMessage=3;
-      let index=0,last=null,held=0,loops=0,message=0;
+      const dotStepMs=190, messageStepMs=2550;
+      let index=0,last=null,dotHeld=0,messageHeld=0,message=0;
       const dots=now=>{
         if(sourceStatus.hidden)return;
-        // Advance independently of the board, without jumping over a dot count.
-        if(last!==null)held+=Math.min(now-last,45);
+        // The dots and the line have separate clocks; neither holds up Done.
+        const elapsed=last===null?0:Math.min(now-last,45);
         last=now;
-        if(held>=dotStepMs){
-          held-=dotStepMs;
+        dotHeld+=elapsed;
+        messageHeld+=elapsed;
+        if(dotHeld>=dotStepMs){
+          dotHeld-=dotStepMs;
           index=(index+1)%4;
           sourceDots.textContent='.'.repeat(index);
-          if(index===0&&++loops%cyclesPerMessage===0){
-            message=(message+1)%sourceMessages.length;
-            const line=sourceMessages[message];
-            const emphasis='they’re';
-            const at=line.indexOf(emphasis);
-            const preamble='We the People';
-            sourceDots.hidden=/[.!]$/.test(line);
-            if(line.startsWith(preamble)){
-              sourceStatusText.replaceChildren(el('span',preamble,'text-source-preamble'),line.slice(preamble.length));
-            }else if(at<0)sourceStatusText.textContent=line;
-            else sourceStatusText.replaceChildren(line.slice(0,at),el('em',emphasis),line.slice(at+emphasis.length));
-          }
+        }
+        if(messageHeld>=messageStepMs){
+          messageHeld-=messageStepMs;
+          message=(message+1)%sourceMessages.length;
+          const line=sourceMessages[message];
+          const emphasis='they’re';
+          const at=line.indexOf(emphasis);
+          const preamble='We the People';
+          sourceDots.hidden=/[.!]$/.test(line);
+          if(line.startsWith(preamble)){
+            sourceStatusText.replaceChildren(el('span',preamble,'text-source-preamble'),line.slice(preamble.length));
+          }else if(at<0)sourceStatusText.textContent=line;
+          else sourceStatusText.replaceChildren(line.slice(0,at),el('em',emphasis),line.slice(at+emphasis.length));
         }
         sourceDotFrame=requestAnimationFrame(dots);
       };
