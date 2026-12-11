@@ -83,16 +83,16 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 
 ## Provenance: how people and provisions are tracked
 
-### Required backward audit for newly found events
+### Close plot gaps in legislative histories
 
-A newly found event is a starting point, not the start of the measure's story. Before proposing a board update:
+Close plot gaps with evidence. Make unresolved gaps visible. When a bill, resolution, amendment or provision seems to jump between stages or documents, show what enabled the transition in plain English. If there was a documented bypass, name it; if the link or reason for a delay remains unknown, say so at the jump instead of letting the animation imply an answer. A newly found event is a starting point, not the start of the measure's story. Before proposing a board update:
 
 1. Identify the exact measure, amendment or provision, Congress, chamber, vehicle and text version. Start with the official record for the new event.
 2. Work backward through official action histories, introductions, referrals, committee actions, amendments or substitutes, floor procedures, votes, and chamber handoffs as applicable. Continue to the earliest verifiable public origin or an already audited milestone that reconnects the trail. Check the earlier text and prior vehicles for a provision that changed section number or moved; cite both versions. Do not infer copying or authorship from a text match.
 3. Compare the verified sequence with the board and add the relevant missing events in their original chronological positions, even when they predate the current reporting window. Use the existing node ID and title and the visible edge label. If a documented bypass does not fit an existing edge, flag the mismatch instead of routing it through an unverified step. Referral is not committee approval; floor consideration is not passage.
 4. In standups and on-demand reviews, separate confirmed backfills from open gaps. For an open gap, state what is unverified, which sources were checked, and what record would resolve it. Never invent a badge, date, vote or procedure to fill the space, and never use an incomplete record as proof that nothing happened.
 
-Example: [H.Con.Res. 126](https://www.govinfo.gov/app/details/BILLS-119hconres126ih) was introduced and referred to House Foreign Affairs on Nov. 10, 2026. That earlier history belongs before the Dec. 10 floor consideration and [House passage](https://clerk.house.gov/Votes/2026354), without inserting a committee approval that the cited records do not show.
+Example: [H.Con.Res. 126](https://www.govinfo.gov/app/details/BILLS-119hconres126ih) was introduced and referred to House Foreign Affairs on Nov. 10, 2026. That earlier history belongs before the Dec. 10 floor consideration and [House passage](https://clerk.house.gov/Votes/2026354), without inserting a committee approval that the cited records do not show. The [House floor record](https://clerk.house.gov/Home/ViewFloorActions) identifies what opened the floor: the House agreed without objection to an order allowing consideration.
 
 - A legislative event must carry its event date (or an explicit unknown), the actor and chamber when known, the action type, the bill/amendment or vote ID, the exact draft and provision location, and a primary-source permalink. Store the date we observed it separately. Mark time zones only where actually known.
 - Keep official text snapshots or stable official document IDs. Record the source URL, publication date when known, retrieval date, and content hash when saving a snapshot. Keep exact quotes and interpretations separate; link the before and after when claiming a change.
