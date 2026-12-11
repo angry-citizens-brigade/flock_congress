@@ -254,6 +254,20 @@ class BoardBrowserTests(unittest.TestCase):
                        nextMeeting.offsetTop!==rejection.offsetTop ||
                        nextMeeting.offsetLeft<rejection.offsetLeft+rejection.offsetWidth)
                         throw new Error('Rejection and meeting must append at 3H without moving or removing existing train badges');
+                    const ndaaLead=trainMark('bill:ndaa-compromise');
+                    if(!ndaaLead?.querySelector('[data-icon="frankenstein"]') ||
+                       !trainMark('event:ndaa-11244-rules')?.querySelector('[data-icon="draft"]'))
+                        throw new Error('Only the carrier text uses Frankenstein, not the Rules meeting');
+                    doc.querySelector('#board-fit').click();
+                    const viewport=doc.querySelector('#flow-scroll').getBoundingClientRect();
+                    const surface=doc.querySelector('.approval-flow');
+                    const board=surface.getBoundingClientRect(),scale=board.width/surface.offsetWidth;
+                    for(const badge of [...trainIDs.map(trainMark),rejection,nextMeeting]){
+                        const top=board.top+badge.offsetTop*scale,left=board.left+badge.offsetLeft*scale;
+                        if(top<viewport.top-1||top+badge.offsetHeight*scale>viewport.bottom+1||
+                           left<viewport.left-1||left+badge.offsetWidth*scale>viewport.right+1)
+                            throw new Error('Fit to view cropped the H.R. 11244 train');
+                    }
                     const resolution=id=>doc.querySelector('[data-board-mark-id="event:iran-withdrawal-house-'+id+'"]');
                     const isSimple=el=>el?.textContent.trim()==='H.Con.Res. 126' &&
                         !!el.querySelector('[data-icon="draft"]') && !el.querySelector('.ukraine-badge-label');
@@ -316,7 +330,7 @@ class BoardBrowserTests(unittest.TestCase):
                     picker.dispatchEvent(new Event('change'));
                     let publication = doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-published"]');
                     const funding = doc.querySelector('.approval-flow [data-board-mark-id="event:house-funding-substitute-1520"]');
-                    if (!publication?.textContent.includes('House draft') || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
+                    if (!publication?.textContent.includes('House draft') || !publication.querySelector('[data-icon="frankenstein"]') || publication.dataset.boardNode !== 'agreed-text' || !publication.querySelector('.bill-watch-flag') ||
                         !funding || funding.dataset.boardNode !== 'house-edits' ||
                         publication.dataset.documentCode === funding.dataset.documentCode ||
                         doc.querySelector('.approval-flow [data-board-mark-id="event:ndaa-11244-rules"]')) {
