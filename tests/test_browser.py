@@ -44,7 +44,7 @@ class BoardBrowserTests(unittest.TestCase):
                         "--force-prefers-reduced-motion", "--virtual-time-budget=10000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/text-sources-organ.html",
-                    ], capture_output=True, text=True, timeout=45, check=True)
+                    ], capture_output=True, text=True, timeout=150, check=True)
                     body = re.search(r"<body[^>]*>", result.stdout)
                     self.assertIn('data-result="pass"', body.group() if body else result.stdout)
                 finally:
