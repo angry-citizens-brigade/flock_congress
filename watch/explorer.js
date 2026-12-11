@@ -2789,9 +2789,14 @@
         stage.classList.add('replay-projected');
         const node=flowById.get(marker.node);
         if(marker.document){
-          const badge=documentBadge(byId.get(marker.id),'button',true);
+          const record=byId.get(marker.id);
+          const badge=documentBadge(record,'button',true);
           badge.classList.add('replay-forecast-piece','replay-package-scheduled');
-          dockBadge('event:'+marker.id,badge,node,marker.id);
+          const key=record.boardMarker.billKey,bill=positions.get(key);
+          if(record.boardMarker.trainPosition==='tail'&&bill?.node===node.id&&!bill.edgeDock){
+            const group=cluster(node.id,key);
+            (group.scheduledTail??=[]).push({record,badge});
+          }else dockBadge('event:'+marker.id,badge,node,marker.id);
           continue;
         }
         const kind=marker.icon??'vote';
@@ -3057,7 +3062,12 @@
             }
             continue;
           }
-          ordered.push(...tail);
+          ordered.push(...tail,...(group.scheduledTail??[]).map(({record,badge})=>({
+            width:134,draw:(x,y)=>{
+              flow.append(badge);
+              place('event:'+record.id,badge,node,x,y,record.id);
+            }
+          })));
           if(!ordered.length)continue;
           const width=ordered.reduce((sum,item)=>sum+item.width,0)+gap*Math.max(0,ordered.length-1);
           const {x,y}=dockRow(node,width,nodeId==='senate-committee'?31:34);

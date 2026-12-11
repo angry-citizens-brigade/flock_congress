@@ -5398,7 +5398,7 @@
       ],
       "processLink": {
         "nodes": [
-          "senate-edits"
+          "senate-floor-access"
         ],
         "caption": "Senate vote on ending debate on the House H.R. 1520 funding text",
         "explanation": "This is not the vote on accepting the House text, nor is it a vote on the proposed Iran funding cutoff. No final vote time was confirmed."
@@ -5413,7 +5413,8 @@
         "icon": "scheduled-vote",
         "code": "H.R. 1520",
         "label": "Vote to end debate",
-        "billKey": "organ"
+        "billKey": "organ",
+        "trainPosition": "tail"
       },
       "watchReason": "Watch the result of the procedural vote; final agreement is a separate step."
     },

@@ -589,6 +589,12 @@ class BoardBrowserTests(unittest.TestCase):
                   'event:house-funding-substitute-1520','event:iran-house-cutoff-draft','event:fia-conditional-attachment',
                   'event:organ-senate-stopgap-cloture-filed','event:ndaa-11244-rule-recommended'].some(hasEyes))
                   throw new Error('The current board should prioritize pending decisions, not older watch flags');
+                const scheduledOrgan=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]');
+                const filedOrgan=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-filed"]');
+                if(scheduledOrgan?.dataset.boardNode!=='senate-floor-access' ||
+                    scheduledOrgan.offsetTop!==filedOrgan?.offsetTop ||
+                    scheduledOrgan.offsetLeft<filedOrgan.offsetLeft+filedOrgan.offsetWidth)
+                  throw new Error('The upcoming Organ vote must follow the filing on the same 3S train');
                 const archived=[...picker.options].find(o=>o.textContent.includes('Senate files to end debate'));
                 picker.value=archived.value;
                 picker.dispatchEvent(new frame.contentWindow.Event('change'));
