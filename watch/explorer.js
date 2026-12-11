@@ -1363,7 +1363,7 @@
       // Clear the previous routes before the destination moves, but leave pins parked.
       sourceOverlay.querySelector('.text-source-wires')?.remove();
       if(!on()||!targets().length){
-        sourceFrame=setTimeout(()=>renderTextSources(),0);
+        sourceFrame=setTimeout(()=>renderTextSources(request).catch(reportSourceError),0);
         return;
       }
       const settle=()=>{
@@ -1378,7 +1378,7 @@
           if(request!==sourceRequest)return;
           if(boardMoving()){settle();return;}
           const done=()=>{if(request===sourceRequest)setSourceStatus(false);};
-          try{if(!renderTextSources(done))done();}catch(error){done();throw error;}
+          renderTextSources(request,done).then(tracing=>{if(!tracing)done();},error=>{done();reportSourceError(error);});
         },reducedMotion.matches?32:280);
       };
       // Let the replay click schedule all its motion before checking whether it is idle.
@@ -1393,7 +1393,11 @@
     // Use board coordinates; this layer scales with the board and never moves the camera.
     const svgNS='http://www.w3.org/2000/svg';
     const sourceLineGap=10;
-    function circuitPath(a,b,obstacles,crossings,laneClear,lanes,corridorCost){
+    const redrawSuperseded=Symbol('text source redraw superseded');
+    function reportSourceError(error){
+      if(error!==redrawSuperseded)console.error('Could not draw text sources',error);
+    }
+    async function circuitPath(a,b,obstacles,crossings,laneClear,lanes,corridorCost,checkpoint){
       const unique=v=>[...new Set(v)].sort((x,y)=>x-y);
       const offsets=(items,P,Q)=>{
         const ordered=[...items].filter(x=>x>Math.min(P,Q)-140&&x<Math.max(P,Q)+140).sort((a,b)=>a-b);
@@ -1424,7 +1428,10 @@
         open[n]=state;
       };
       add(cols.indexOf(a.x),rows.indexOf(a.y),-1,0,null);
+      let expanded=0;
       while(open.length){
+        const pause=++expanded%32===0&&checkpoint();
+        if(pause)await pause;
         const n=open[0],last=open.pop();
         if(open.length){
           let i=0;
@@ -1456,7 +1463,17 @@
     }
     const sourcePins=new Map();
     let sourceRevealId=0;
-    function renderTextSources(onDrawn){
+    async function renderTextSources(request,onDrawn){
+      if(request!==sourceRequest)return false;
+      let sliceStart=performance.now();
+      // Yield to the browser between short batches instead of blocking paints.
+      const checkpoint=()=>{
+        if(performance.now()-sliceStart<8)return null;
+        return new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+          if(request!==sourceRequest)throw redrawSuperseded;
+          sliceStart=performance.now();
+        });
+      };
       sourceOverlay.querySelector('.text-source-wires')?.remove();
       if(textSourcesToggle.getAttribute('aria-pressed')!=='true'||flow.classList.contains('board-badges-hidden')){
         sourceOverlay.hidden=true;
@@ -1472,6 +1489,7 @@
       const svg=document.createElementNS(svgNS,'svg');
       svg.setAttribute('aria-hidden','true');
       svg.setAttribute('class','text-source-wires');
+      svg.style.visibility='hidden';
       sourceOverlay.prepend(svg);
       // Do not hide an already visible overlay just to replace its wires.
       if(targets.size)sourceOverlay.hidden=false;
@@ -1490,6 +1508,8 @@
         const len=wire.getTotalLength(),steps=Math.max(1,Math.ceil(len/6));
         let last=wire.getPointAtLength(0);
         for(let i=1;i<=steps;i++){
+          const pause=i%32===0&&checkpoint();
+          if(pause)await pause;
           const p=wire.getPointAtLength(len*i/steps);
           const previous=existing.at(-1);
           if(i>1&&previous&&Math.abs((last.x-previous[0].x)*(p.y-last.y)-(last.y-previous[0].y)*(p.x-last.x))<.001)previous[1]=p;
@@ -1623,7 +1643,7 @@
             .find(({points})=>points.slice(1).every((p,i)=>safe(points[i],p)&&laneClear(points[i],p)));
           // Keep the long span in open space near the donor, then turn toward the receiving port.
           const [side,sideNormal]=faces.find(([,n])=>n.x===-direction)??[];
-          const wayAcross=side&&source.billKey!=='organ'&&(()=>{
+          const wayAcross=side&&source.billKey!=='organ'&&await (async()=>{
             const loX=Math.min(a.x,side.x),hiX=Math.max(a.x,side.x);
             const rowEdges=[...new Set(segments.horizontal.filter(([Y,l,r])=>
               Y>a.y-365&&Y<a.y+160&&Math.min(hiX,r)-Math.max(loX,l)>30).map(([Y])=>Y))].sort((a,b)=>a-b);
@@ -1641,6 +1661,8 @@
               ...obstacles.flatMap(o=>[o.l,o.r])])].filter(X=>Math.abs(X-a.x)<380&&direction*(X-a.x)>=0)
               .sort((x,y)=>Math.abs(x-a.x)-Math.abs(y-a.x));
             for(const lane of laneRows)for(const A of starts){
+              const pause=checkpoint();
+              if(pause)await pause;
               const lift={x:A,y:lane.Y}, kick={x:A,y:a.y};
               if(!safe(a,kick)||!laneClear(a,kick)||!safe(kick,lift)||!laneClear(kick,lift))continue;
               for(const X of turns){
@@ -1653,9 +1675,16 @@
             }
             return null;
           })();
-          const choices=wayAcross?[wayAcross]:over?[{b:top,normal:topNormal,...over}]:
-            faces.map(([b,normal])=>({b,normal,points:circuitPath(a,b,obstacles,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost)}))
-              .filter(x=>x.points).sort((a,b)=>cost(a.points)-cost(b.points));
+          const choices=wayAcross?[wayAcross]:over?[{b:top,normal:topNormal,...over}]:[];
+          if(!choices.length){
+            for(const [b,normal] of faces){
+              const pause=checkpoint();
+              if(pause)await pause;
+              const points=await circuitPath(a,b,obstacles,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost,checkpoint);
+              if(points)choices.push({b,normal,points});
+            }
+            choices.sort((a,b)=>cost(a.points)-cost(b.points));
+          }
           function cost(points){
             return 32*points.length+points.slice(1).reduce((s,p,i)=>s+Math.hypot(p.x-points[i].x,p.y-points[i].y)+38*crossings(points[i],p).length,0);
           }
@@ -1689,7 +1718,7 @@
                 for(const [enter,normal] of entrances){
                   const b=stub(enter,normal);
                   if(!stubClear(enter,b))continue;
-                  const points=circuitPath(start,b,boxes,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost);
+                  const points=await circuitPath(start,b,boxes,crossings,laneClear,lanes,source.billKey==='organ'?()=>0:corridorCost,checkpoint);
                   if(points){chosen={b,normal,points,startFace:exit,endFace:enter};break searchPorts;}
                 }
               }
@@ -1762,6 +1791,7 @@
         if(!seenPins.has(key)){mark.remove();sourcePins.delete(key);}
       }
       sourceOverlay.hidden=!seenPins.size;
+      svg.style.visibility='';
       if(reveals.length){
         // Start after all routes exist. Advance by painted frames so a slow route
         // or busy tab can't jump from the first frame straight to the finished line.
