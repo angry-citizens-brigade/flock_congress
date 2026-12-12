@@ -931,6 +931,14 @@ class BoardBrowserTests(unittest.TestCase):
                   }
                   if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
                     throw new Error('Choosing the enrollment correction must display its matching Organ badge');
+                  // Once the result is public, revisiting the correction must
+                  // not resurrect the earlier vote schedule or animate it.
+                  frame.contentWindow.setFixtureDay('2026-12-13');
+                  doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                  go('Senate files to end debate');
+                  go('House agrees to H.Con.Res. 128');
+                  if(doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]'))
+                    throw new Error('Do not animate or dock a resolved schedule during the separate correction step');
                   doc.querySelector('#replay-next').click();
                   if(!current().includes('85–14'))
                     throw new Error('Next should skip separate resolutions and advance to the next Organ vote');
