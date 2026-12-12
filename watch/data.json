@@ -5728,26 +5728,30 @@
       "actor": "U.S. House of Representatives",
       "status": "House agreed without objection",
       "authorship": "Official public record. Individual drafting authorship is not established.",
-      "fact": "The House agreed without objection to H.Con.Res. 128, a separate resolution providing for corrections to the enrollment of H.R. 1520.",
-      "why": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms.",
-      "means": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms.",
+      "fact": "The House agreed without objection on Dec. 10, 2026. The Senate agreed to the same resolution by unanimous consent on Dec. 11, 2026.",
+      "why": "The resolution changes only the formal title of the House funding rewrite of [[hr1520]] to “Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.” It does not change funding amounts, deadlines, or Division G’s transplant protections.",
+      "means": "Enrollment means preparing the final official copy of the bill. This resolution directs the House Clerk to put the revised title on that copy.",
       "terms": [],
       "sources": [
         [
-          "House Clerk floor action",
-          "https://clerk.house.gov/Home/ViewFloorActions"
+          "Read the official correction text (H.Con.Res. 128)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres128eh/html/BILLS-119hconres128eh.htm"
         ],
         [
-          "119th Congress resolution record",
-          "https://www.congress.gov/bill/119th-congress/house-concurrent-resolution/128"
+          "House agreed without objection · Dec. 10, 2026 (Congressional Record, H6849–H6850)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6849-2.htm"
+        ],
+        [
+          "Senate agreed by unanimous consent · Dec. 11, 2026 (Senate floor log)",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
         ]
       ],
       "processLink": {
         "nodes": [
           "house-edits"
         ],
-        "caption": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
-        "explanation": "The correction text and Senate agreement are not verified. This does not advance H.R. 1520 or establish a change to the funding terms."
+        "caption": "A separate title correction, not a vote on the funding rewrite",
+        "explanation": "This was separate from the Senate’s 82–14 vote to accept the funding text. Agreement on the correction is not a presidential signature or enactment."
       },
       "timeEastern": "5:41 p.m.",
       "track": "Separate enrollment correction",

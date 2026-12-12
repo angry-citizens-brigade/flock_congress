@@ -1001,6 +1001,19 @@ class BoardBrowserTests(unittest.TestCase):
                       throw new Error('House approval should lead to the next scoped Senate action');
                     assertSpacedTrain([bill(),fundingCar()],'House to Senate');
                   }
+                  go('House agrees to H.Con.Res. 128');
+                  correction().click();
+                  const titlePane=doc.querySelector('#evidence-dialog[open]');
+                  const titleSources=[...titlePane.querySelectorAll('a[href]')].map(a=>a.href);
+                  if(!titlePane.textContent.includes('changes only the formal title')||
+                     !titlePane.textContent.includes('Senate agreed to the same resolution')||
+                     !titlePane.textContent.includes('on Dec. 11, 2026')||
+                     titlePane.textContent.includes('are not verified')||
+                     !titleSources.some(url=>url.includes('BILLS-119hconres128eh.htm'))||
+                     !titleSources.some(url=>url.includes('CREC-2026-12-10-pt1-PgH6849-2.htm'))||
+                     !titleSources.some(url=>url.endsWith('/friday-december-11-2026/'))||
+                     titleSources.some(url=>url.includes('/Home/ViewFloorActions')))
+                    throw new Error('Title correction should explain the verified change and point to exact dated records');
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };
