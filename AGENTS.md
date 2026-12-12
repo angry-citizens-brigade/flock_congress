@@ -101,3 +101,5 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 ## Text Sources
 
 Apply [the Text Sources design and evidence rules](docs/text-sources-rules.md) before changing its layout. Convert a new rule into a regression case before expanding the feature.
+
+Make no mistake.
