@@ -594,6 +594,12 @@
       if(slices.length>1)provisionStops.push(...slices);
     }
     const replayFrames=allStops.flatMap(stop=>slicesByStop.get(stop)??[stop]);
+    // Keep schedule evidence on earlier board frames and in legacy indexes, but
+    // do not let a superseded appointment become a replay stop after its result.
+    const recordedIds=new Set(historical.flatMap(stop=>stop.records));
+    const scheduleResults=new Map(scheduledDocuments
+      .filter(marker=>recordedIds.has(marker.resolvedBy))
+      .map(marker=>[marker.id,marker.resolvedBy]));
     // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
     const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
@@ -615,7 +621,12 @@
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
       return (data.replayEvidence[id]?.pieces??[]).flatMap(piece=>piece==='sec618'?['NDAA','IAA']:[actForBillColor(data.replayPieces[piece].billColor)]);
     }));
-    const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.scheduled&&stop.prediction.date<todayStop.date;
+    const reachedScheduleResult=id=>{
+      const result=scheduleResults.get(id);
+      return result&&byId.get(result).date<=todayStop.date?result:null;
+    };
+    const forecastExpired=stop=>!!stop?.prediction&&(stop.prediction.scheduled?
+      !!reachedScheduleResult(stop.prediction.id):stop.prediction.date<todayStop.date);
     const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
         predictionActs(stop.prediction).every(act=>selectedActs.has(act))):
       stop.records.some(id=>recordInScope(byId.get(id)))));
@@ -4062,6 +4073,7 @@
     document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshToday();});
     function findRecord(id){
       if(!id)return -1;
+      id=reachedScheduleResult(id)??id;
       if(!forecastExpired(stops[selected])&&(stops[selected].prediction?.id===id||stops[selected].prediction?.votes?.some(vote=>vote.id===id)))return selected;
       return stops.findIndex(stop=>!forecastExpired(stop)&&(stop.records.includes(id)||stop.records.some(record=>byId.get(record)?.companionRecord===id)||stop.prediction?.packageRoute===id||stop.prediction?.replayKey===id||stop.prediction?.replayAliases?.includes(id)||stop.prediction?.id===id));
     }
