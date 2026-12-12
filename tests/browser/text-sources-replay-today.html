@@ -1,0 +1,97 @@
+<!doctype html>
+<meta charset="utf-8">
+<body data-result="pending">
+<script>
+const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(check,label){
+  for(let i=0;i<160;i++){
+    if(check())return;
+    await pause(50);
+  }
+  throw Error('Timed out: '+label);
+}
+async function verify(width,replayDate,quiet){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=900;
+  const loaded=new Promise(resolve=>frame.onload=resolve);
+  frame.src='/text-sources-replay-fixture.html?acts=Organ&fixtureDay='+replayDate+
+    '&replay='+ (quiet?'':'organ-senate-stopgap-concurred');
+  document.body.append(frame);
+  await loaded;
+  const doc=frame.contentDocument;
+  const picker=doc.querySelector('#forecast-select');
+  const today=doc.querySelector('#replay-today');
+  const indicator=doc.querySelector('.text-source-status');
+  const layer=doc.querySelector('#board-text-source-layer');
+  const wire=()=>layer.querySelector('path[data-text-source="organ-senate-passed"]');
+  const selection=()=>picker.selectedOptions[0];
+  if(today.textContent!=='Replay today'||today.disabled)throw Error('fixture needs available Replay today: '+today.textContent+' / '+selection()?.textContent+' / '+new frame.contentWindow.Date().toISOString());
+  await pause(600);
+  const sources=doc.querySelector('#board-text-sources'),win=frame.contentWindow;
+  const baseColor=win.getComputedStyle(sources).backgroundColor;
+  const ribbon=sources.querySelector('.text-sources-new-ribbon');
+  const deep=doc.createElement('span');
+  deep.style.color='var(--deep)';
+  sources.append(deep);
+  const activeColor=win.getComputedStyle(deep).color;
+  deep.remove();
+  sources.click();
+  if(baseColor===activeColor||win.getComputedStyle(sources).backgroundColor!==activeColor||
+     sources.querySelector('.text-sources-new-ribbon')!==ribbon)
+    throw Error('Only the active Text sources background should switch to board deep green');
+  await until(()=>wire()&&indicator.hidden,'initial Text Sources draw');
+  const pin=layer.querySelector('.text-source-pin');
+  const reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const animate=win.Element.prototype.animate;
+  const board=doc.querySelector('.approval-flow');
+  let draws=0,shows=0,entrances=0,wrongOrder=false,missingPin=false;
+  win.Element.prototype.animate=function(frames,options){
+    if(this===pin){
+      entrances++;
+      if(!indicator.hidden||wire()||!String(frames[0]?.transform).match(/scale\([2-6]/))wrongOrder=true;
+      if(board?.getAnimations({subtree:true}).some(a=>
+        Number.isFinite(a.effect?.getComputedTiming().endTime)&&
+        (a.pending||a.playState==='running')))wrongOrder=true;
+    }
+    return animate.call(this,frames,options);
+  };
+  const observer=new frame.contentWindow.MutationObserver(changes=>{
+    for(const mutation of changes){
+      if(mutation.target===layer)draws+=[...mutation.addedNodes].filter(n=>n.matches?.('.text-source-wires')).length;
+    }
+    const statusChanges=changes.filter(mutation=>mutation.target===indicator);
+    statusChanges.forEach((change,index)=>{
+      const hiddenAfter=index+1===statusChanges.length?indicator.hidden:statusChanges[index+1].oldValue!==null;
+      if(change.oldValue!==null&&!hiddenAfter)shows++;
+    });
+    if((draws||shows)&&pin.classList.contains('source-pin-arriving'))wrongOrder=true;
+    if(!pin.isConnected)missingPin=true;
+  });
+  observer.observe(layer,{childList:true,attributes:true,attributeFilter:['hidden']});
+  observer.observe(indicator,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
+  today.click();
+  if(!reduced&&win.getComputedStyle(pin).visibility!=='hidden')
+    throw Error('Replay today should reset the parked donor before playback');
+  if(wire())throw Error('Replay today must clear old routes before moving the destination');
+  await until(()=>wire()&&indicator.hidden,'finished replay Text Sources draw');
+  await pause(900);
+  observer.disconnect();
+  if(draws!==1||shows!==1||!wire())
+    throw Error(`Replay today must draw once; ${draws} wire layers, ${shows} status reveals, quiet day: ${quiet}`);
+  if(missingPin||!pin.isConnected||layer.querySelector('.text-source-pin')!==pin||
+     win.getComputedStyle(pin).visibility==='hidden')
+    throw Error('Replay today must return the existing donor to its parked position');
+  if(wrongOrder||entrances!==Number(!reduced))
+    throw Error(`Expected board motion, then donor arrival, then status and wires; got ${entrances} arrivals, wrong order: ${wrongOrder}`);
+  if(quiet?selection().dataset.kind!=='today':!selection().textContent.includes('82–14'))
+    throw Error('Replay today did not restore or land on its expected stop');
+  frame.remove();
+}
+(async()=>{
+  try {
+    await verify(1280,'2026-12-11',false);
+    await verify(390,'2026-12-12',true);
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>

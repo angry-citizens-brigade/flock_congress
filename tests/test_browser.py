@@ -51,6 +51,41 @@ class BoardBrowserTests(unittest.TestCase):
                     server.shutdown()
                     thread.join()
 
+    def test_replay_today_redraws_text_sources_once_after_the_day(self):
+        with TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for name in ("README.md", "AGENTS.md"):
+                copyfile(HERE.parent / name, root / name)
+            copytree(HERE.parent / "watch", root / "watch")
+            build(root)
+            dist = root / "dist"
+            copyfile(HERE / "browser/text-sources-replay-today.html", dist / "text-sources-replay-today.html")
+            fixture = (dist / "explorer.html").read_text()
+            fake_clock = """<script>
+            const RealDate=Date;
+            const fixtureNow=RealDate.parse(new URLSearchParams(location.search).get('fixtureDay')+'T18:00:00Z');
+            window.Date=class extends RealDate {
+              constructor(...args){super(...(args.length?args:[fixtureNow]));}
+              static now(){return fixtureNow;}
+            };
+            </script>"""
+            (dist / "text-sources-replay-fixture.html").write_text(fixture.replace("<meta charset=", fake_clock+"<meta charset=", 1))
+            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = subprocess.run([
+                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                        "--force-prefers-reduced-motion", "--virtual-time-budget=24000",
+                        "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
+                        f"http://127.0.0.1:{server.server_port}/text-sources-replay-today.html",
+                    ], capture_output=True, text=True, timeout=95, check=True)
+                    body = re.search(r"<body[^>]*>", result.stdout)
+                    self.assertIn('data-result="pass"', body.group() if body else result.stdout)
+                finally:
+                    server.shutdown()
+                    thread.join()
+
     def test_dated_trails_and_badge_visibility_at_desktop_and_phone_widths(self):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)

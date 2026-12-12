@@ -792,7 +792,7 @@
     todayTick.addEventListener('click',()=>playToday());
     tickRow.append(todayTick);
     let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
-    let previewingLatest=false;
+    let previewingLatest=false,deferDaySources=false;
     function layoutTicks(){
       if(!timelineViewport.clientWidth&&scaleDays)return;
       const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
@@ -1298,7 +1298,7 @@
     billFilterPanel.append(billFilterHeader,badgeScroll);
     filterControls.append(watchToggle,billFilterToggle);
     billLegend.append(fogButton,filterControls,billFilterPanel);
-    function updateBillFilters(){
+    function updateBillFilters({redrawSources=true}={}){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
       for(const [key,{check}] of billKeyLabels)check.checked=!hiddenBillKeys.has(key);
       for(const mark of flow.querySelectorAll('[data-bill-color]'))mark.classList.toggle('bill-filtered',hiddenBillKeys.has(mark.dataset.billColor));
@@ -1323,7 +1323,7 @@
         if(pole)pole.style.height=height+'px';
       }
       syncDayEntities();
-      queueTextSources();
+      if(redrawSources)queueTextSources();
     }
     filterAll.addEventListener('click',()=>{
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
@@ -1445,7 +1445,11 @@
       setSourceStatus(false);
       // Clear the previous routes before the destination moves, but leave pins parked.
       sourceOverlay.querySelector('.text-source-wires')?.remove();
-      if(!on()||!targets().length){
+      const visible=on();
+      // Temporary replay frames may precede the receiving badge's publication.
+      // Keep existing donor pins parked until the settled landing decides scope.
+      if(visible&&deferDaySources)return;
+      if(!visible||!targets().length){
         sourceFrame=setTimeout(()=>renderTextSources(request).catch(reportSourceError),0);
         return;
       }
@@ -1456,13 +1460,14 @@
           sourceFrame=setTimeout(settle,32);
           return;
         }
-        setSourceStatus(true);
+        const replayPins=sourceOverlay.classList.contains('text-source-pins-replaying');
+        if(!replayPins)setSourceStatus(true);
         sourceFrame=setTimeout(()=>{
           if(request!==sourceRequest)return;
           if(boardMoving()){settle();return;}
           const hide=()=>{if(request===sourceRequest)setSourceStatus(false);};
           const done=()=>finishSourceStatus(request);
-          renderTextSources(request,done).then(tracing=>{
+          renderTextSources(request,done,replayPins?()=>setSourceStatus(true):undefined).then(tracing=>{
             if(tracing||request!==sourceRequest)return;
             if(sourceOverlay.querySelector('path[data-text-source]'))done();
             else hide();
@@ -1551,8 +1556,9 @@
     }
     const sourcePins=new Map();
     let sourceRevealId=0;
-    async function renderTextSources(request,onDrawn){
+    async function renderTextSources(request,onDrawn,onArrived){
       if(request!==sourceRequest)return false;
+      const replayPins=sourceOverlay.classList.contains('text-source-pins-replaying');
       let sliceStart=performance.now();
       // Yield to the browser between short batches instead of blocking paints.
       const checkpoint=()=>{
@@ -1565,6 +1571,7 @@
       sourceOverlay.querySelector('.text-source-wires')?.remove();
       if(textSourcesToggle.getAttribute('aria-pressed')!=='true'||flow.classList.contains('board-badges-hidden')){
         sourceOverlay.hidden=true;
+        sourceOverlay.classList.remove('text-source-pins-replaying');
         for(const pin of sourcePins.values())pin.remove();
         sourcePins.clear();
         return;
@@ -1580,7 +1587,7 @@
       svg.setAttribute('aria-hidden','true');
       svg.setAttribute('class','text-source-wires');
       svg.style.visibility='hidden';
-      sourceOverlay.prepend(svg);
+      if(!replayPins)sourceOverlay.prepend(svg);
       // Do not hide an already visible overlay just to replace its wires.
       if(targets.size)sourceOverlay.hidden=false;
       const pad=9;
@@ -1647,10 +1654,12 @@
         if(!seenPins.has(key)){mark.remove();sourcePins.delete(key);}
       }
       sourceOverlay.hidden=!seenPins.size;
+      sourceOverlay.classList.remove('text-source-pins-replaying');
       if(!reducedMotion.matches){
         const center=badgeArrivalCenter();
-        newPins.forEach((pin,index)=>{
-          const frames=badgeArrivalFrames(pin,pin.offsetLeft,pin.offsetTop,center,index,newPins.length);
+        const entering=replayPins?[...sourcePins.values()]:newPins;
+        entering.forEach((pin,index)=>{
+          const frames=badgeArrivalFrames(pin,pin.offsetLeft,pin.offsetTop,center,index,entering.length);
           pin.classList.add('source-pin-arriving');
           const animation=pin.animate(frames,badgeArrivalOptions());
           const landed=()=>pin.classList.remove('source-pin-arriving');
@@ -1658,9 +1667,16 @@
         });
       }
       const arrivals=[...sourcePins.values()].flatMap(pin=>pin.getAnimations());
+      if(replayPins){
+        await Promise.allSettled(arrivals.map(animation=>animation.finished));
+        if(request!==sourceRequest||!seenPins.size)return false;
+        onArrived?.();
+        sourceOverlay.prepend(svg);
+        if(!reducedMotion.matches)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+      }
       // Yield a paint before route computation. Routing uses the parked coordinates
       // and runs while the new pins fly in, never while blocking the first frame.
-      if(arrivals.length)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+      if(arrivals.length&&!replayPins)await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
       if(request!==sourceRequest)return false;
       const existing=[];
       for(const wire of routePaths.values()){
@@ -3133,7 +3149,7 @@
     function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false}={}){
       const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
         width:parseFloat(boardSpace.style.width)||0,height:parseFloat(boardSpace.style.height)||0}:null;
-      if(!dayReplay)cancelDayReplay();
+      const cancelledReplay=!dayReplay&&cancelDayReplay();
       if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
       if(!preview){
         freeScrub=!snap;
@@ -3148,7 +3164,10 @@
         if(snap)slider.value=sliderPosition(index);
       }
       const sameStopRepaint=rendered&&index===boardIndex;
-      if(sameStopRepaint&&index===selected&&!preview&&!repaint&&!missing.length)return;
+      if(sameStopRepaint&&index===selected&&!preview&&!repaint&&!missing.length){
+        if(cancelledReplay)queueTextSources();
+        return;
+      }
       const previousSignature=forecastSignatures.get(boardIndex);
       const repeatForecast=rendered&&offsets[index]!==offsets[boardIndex]&&previousSignature!==undefined&&
         forecastSignatures.get(index)===previousSignature;
@@ -3908,7 +3927,7 @@
         }else if(reason&&!existing)flagWatchReason(badge,reason);
       }
       orderBillLegend();
-      updateBillFilters();
+      updateBillFilters({redrawSources:false});
       const oldWidth=boardWidth(),oldTop=trainTop,oldBottom=trainBottom;
       trainWidth=Math.max(0,...dockedRows.map(row=>row.x+row.w+24));
       // Tall badge stacks can extend above the authored SVG's zero.
@@ -3992,6 +4011,9 @@
       if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
       dayReplayTimer=null;
       previewingLatest=false;
+      const deferred=deferDaySources;
+      deferDaySources=false;
+      return deferred;
     }
     function boardSettleDelay(){
       // Wait for the full visible board sequence, including dock and pole phases.
@@ -4001,12 +4023,22 @@
       },0);
       return Math.max(50,motion+24);
     }
-    function playFrames(frames,{afterOpening=false,preview=false}={}){
+    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false}={}){
       cancelDayReplay();
       previewingLatest=preview;
+      deferDaySources=true;
+      if(replaySources&&textSourcesToggle.getAttribute('aria-pressed')==='true'){
+        sourceOverlay.classList.add('text-source-pins-replaying');
+        for(const pin of sourcePins.values())for(const motion of pin.getAnimations())motion.cancel();
+      }
+      queueTextSources();
+      if(before!==undefined&&!reducedMotion.matches)
+        showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview});
       const frame=()=>{
         dayReplayTimer=null;
-        showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview});
+        const last=frames.length===1;
+        if(last&&!preview)deferDaySources=false;
+        showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,repaint:last&&!preview});
         if(!frames.length){
           if(preview)dayReplayTimer=setTimeout(()=>{
             showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false});
@@ -4017,14 +4049,13 @@
         dayReplayTimer=setTimeout(frame,boardSettleDelay());
       };
       if(reducedMotion.matches){frames=[frames.at(-1)];frame();}
-      else if(afterOpening)dayReplayTimer=setTimeout(frame,boardSettleDelay());
+      else if(openingSpread&&before!==undefined)dayReplayTimer=setTimeout(frame,boardSettleDelay());
       else frame();
     }
-    function playRecordedDay(events,{openingSpread=false,preview=false}={}){
+    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false}={}){
       const day=offsets[events[0]];
       const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
-      if(before!==undefined&&!reducedMotion.matches)showTimelineFrame(before,{animate:openingSpread,enforceActs:false,preview});
-      playFrames([...events],{afterOpening:openingSpread&&before!==undefined,preview});
+      playFrames([...events],{before,openingSpread,preview,replaySources});
     }
     function playableDay(){
       const today=offsets[todayIndex];
@@ -4043,7 +4074,6 @@
     }
     function playToday({openingSpread=false}={}){
       if(!openingSpread)timelineFollowsSelection=true;
-      cancelDayReplay();
       const events=inScopeHistory(offsets[todayIndex]);
       if(!events.length){showTimelineFrame(todayIndex);return;}
       playRecordedDay(events,{openingSpread});
@@ -4064,8 +4094,10 @@
     function stepReplay(direction){
       const index=relativeStop(direction);
       // A manual arrow click takes over from Today playback and moves exactly one stop.
-      cancelDayReplay();
-      if(index===undefined||index===selected&&index===boardIndex)return;
+      if(index===undefined||index===selected&&index===boardIndex){
+        if(cancelDayReplay())queueTextSources();
+        return;
+      }
       selectFromTimeline(index);
       focusReplayStep();
     }
@@ -4100,7 +4132,7 @@
       if(offsets[selected]!==offsets[todayIndex]){playToday();return;}
       const events=playableDay();
       if(!events.length)return;
-      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex]});
+      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true});
     });
     function refreshToday(){
       refreshDayRecency();
