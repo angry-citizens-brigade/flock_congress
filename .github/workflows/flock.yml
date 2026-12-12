@@ -3,6 +3,15 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Verify only, deploy to staging, or also promote to production
+        type: choice
+        default: verify
+        options:
+          - verify
+          - staging
+          - production
 permissions:
   contents: read
 concurrency:
@@ -34,10 +43,24 @@ jobs:
           path: dist/
           if-no-files-found: error
           overwrite: true
-  staging:
-    name: Verify on staging
+  verify-release:
+    name: Verify authenticated release access
     if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress'
     needs: test-build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Verify the exact commit still matches main
+        env:
+          FLOCK_GITHUB_TOKEN: ${{ github.token }}
+        run: bash scripts/check_current_main.sh
+  staging:
+    name: Verify on staging
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress' && (inputs.target == 'staging' || inputs.target == 'production')
+    needs: verify-release
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment:
@@ -53,12 +76,13 @@ jobs:
           path: dist/
       - name: Deploy and compare the staged files with the build
         env:
+          FLOCK_GITHUB_TOKEN: ${{ github.token }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/deploy_pages.sh staging
   production:
     name: Promote the verified artifact
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress'
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && github.repository == 'angry-citizens-brigade/flock_congress' && inputs.target == 'production'
     needs: staging
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -75,6 +99,8 @@ jobs:
           path: dist/
       - name: Promote the same files and verify production
         env:
+          FLOCK_ALLOW_PRODUCTION: ${{ inputs.target == 'production' }}
+          FLOCK_GITHUB_TOKEN: ${{ github.token }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: bash scripts/deploy_pages.sh production

@@ -4,15 +4,14 @@ set -euo pipefail
 die() { echo "$*" >&2; exit 1; }
 target="$1"
 sha="${GITHUB_SHA:?}"
+[[ "$target" != production || "${FLOCK_ALLOW_PRODUCTION:-}" == true ]] || die 'Production promotion must be explicitly selected.'
 [[ "$target" == staging || "$target" == production ]] || die 'Choose staging or production.'
 [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || die 'A full commit SHA is required.'
-[[ "${GITHUB_REPOSITORY:?}" == angry-citizens-brigade/flock_congress ]] || die 'Only the public Flock repository can deploy.'
+[[ "${GITHUB_REPOSITORY:?}" == angry-citizens-brigade/flock_congress ]] || die 'Only the Brigade Flock repository can deploy.'
 [[ "${GITHUB_REF:?}" == refs/heads/main ]] || die 'Deploy only from main.'
 [[ "${GITHUB_EVENT_NAME:?}" == workflow_dispatch ]] || die 'A deliberate workflow dispatch is required.'
 [[ "$(git rev-parse HEAD)" == "$sha" ]] || die 'Checkout is not the requested commit.'
-[[ "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" == "$sha" ]] || {
-  echo "main moved after this release started; dispatch the current commit instead." >&2; exit 1;
-}
+bash scripts/check_current_main.sh
 python3 scripts/release_site.py verify dist "$sha"
 : "${CLOUDFLARE_API_TOKEN:?Configure the Cloudflare environment secret}"
 : "${CLOUDFLARE_ACCOUNT_ID:?Configure the Cloudflare account ID}"
@@ -37,6 +36,7 @@ else
   branch="$production_branch"
   origin=https://flock-congress.pages.dev
 fi
-[[ "$(git ls-remote --exit-code origin refs/heads/main | cut -f1)" == "$sha" ]] || die 'main moved before upload; dispatch again.'
+bash scripts/check_current_main.sh
+unset FLOCK_GITHUB_TOKEN GH_TOKEN GITHUB_TOKEN
 npx --yes wrangler@4.59.1 pages deploy dist --project-name "$project" --branch "$branch" --commit-hash "$sha" --commit-dirty=false
 python3 scripts/release_site.py verify dist "$sha" --origin "$origin"
