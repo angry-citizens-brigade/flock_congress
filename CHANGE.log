@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Keep Organ-only replay on related records and fit the Jump to dropdown to its longest option when space permits.
+
+- Open with the upcoming calendar in view without changing the selected replay or board camera.
+
 - Remove resolved vote schedules from replay navigation while preserving the original schedule in earlier board frames.
 
 - Replay the Senate’s 82–14 acceptance of the House funding rewrite separately from the debate and budget votes.
