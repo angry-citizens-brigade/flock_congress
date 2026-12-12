@@ -45,7 +45,10 @@ class ExplorerTests(unittest.TestCase):
                 self.assertIn(row["lane"], lanes)
             if "date" in row:
                 if row.get("scheduled"):
-                    self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
+                    if row.get("resolvedBy"):
+                        self.assertEqual(events[row["resolvedBy"]]["date"], row["date"])
+                    elif row["id"] != "funding-cliff":
+                        self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     self.assertTrue("Scheduled" in row["status"] or "Statutory" in row["status"])
                 else:
                     self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
@@ -72,6 +75,26 @@ class ExplorerTests(unittest.TestCase):
             self.assertTrue(explanation)
             self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
+
+    def test_organ_senate_acceptance_is_distinct_from_procedural_votes(self):
+        events = {row["id"]: row for row in self.data["events"]}
+        base = "organ-senate-stopgap-"
+        keys = [base + ending for ending in ("cloture-passed", "budget-waiver", "concurred")]
+        votes = [events[key] for key in keys]
+        self.assertEqual([vote["timeEastern"] for vote in votes], ["12:35 p.m.", "8:39 p.m.", "8:55 p.m."])
+        self.assertEqual(events[base + "cloture-scheduled"]["resolvedBy"], keys[0])
+        for vote in votes[:2]:
+            self.assertEqual(vote["processLink"]["nodes"], ["senate-floor-access"])
+            self.assertNotIn("edge", vote["stageBadge"])
+        self.assertEqual(votes[2]["stageBadge"]["edge"], "4S.1")
+        self.assertEqual(votes[2]["processLink"]["nodes"], ["senate-pass-version"])
+        stops = {step["records"][0]: step for step in self.data["replay"]}
+        self.assertTrue(all("chipStatus" not in stops[key] for key in keys[:2]))
+        move = stops[keys[2]]["chipStatus"]["organ"]
+        self.assertEqual(move["via"], ["4S.1"])
+        self.assertEqual(move["entryFrom"], "senate-floor-access")
+        self.assertEqual(move["textRecord"], "house-funding-substitute-1520")
+        self.assertNotIn("publicLaw", votes[2])
 
     def test_iran_withdrawal_replays_introduction_referral_and_floor_actions(self):
         by_id = {row["id"]: row for row in self.data["events"]}

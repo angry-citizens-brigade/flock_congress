@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-10",
+  "asOf": "2026-12-11",
   "watchReviews": [
     {
       "from": "2026-12-10",
@@ -4469,7 +4469,9 @@
           "agreed-text"
         ],
         "caption": "House draft",
-        "edges": ["7.1"],
+        "edges": [
+          "7.1"
+        ],
         "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text."
       },
       "sources": [
@@ -5770,8 +5772,8 @@
       "terms": [],
       "sources": [
         [
-          "Official schedule",
-          "https://www.dailypress.senate.gov/"
+          "Senate Daily Press, Dec. 11 schedule",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
         ]
       ],
       "processLink": {
@@ -5794,7 +5796,144 @@
         "billKey": "organ",
         "trainPosition": "tail"
       },
-      "watchReason": "Watch the result of the procedural vote; final agreement is a separate step."
+      "watchReason": "Watch the result of the procedural vote; final agreement is a separate step.",
+      "resolvedBy": "organ-senate-stopgap-cloture-passed"
+    },
+    {
+      "id": "organ-senate-stopgap-cloture-passed",
+      "lane": "organ",
+      "date": "2026-12-11",
+      "title": "Senate ends debate on accepting the House funding text, 85–14",
+      "actor": "U.S. Senate",
+      "status": "Recorded Senate vote",
+      "authorship": "Official public record; individual drafting authorship is not established.",
+      "fact": "The Senate voted 85–14 to end debate on whether to accept the House funding rewrite of [[hr1520]].",
+      "why": "Ending debate cleared a procedural hurdle; it did not accept the House text or decide the Iran war funding cutoff.",
+      "means": "Ending debate cleared a procedural hurdle; it did not accept the House text or decide the Iran war funding cutoff.",
+      "terms": [
+        "hr1520"
+      ],
+      "sources": [
+        [
+          "Senate roll call 303",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00303.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate ends debate on accepting the House funding text, 85–14",
+        "explanation": "Ending debate cleared a procedural hurdle; it did not accept the House text or decide the Iran war funding cutoff."
+      },
+      "timeEastern": "12:35 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.R. 1520",
+        "label": "Debate ended",
+        "dock": "senate-floor-access",
+        "keepInTrain": true
+      },
+      "recordedVote": {
+        "tally": "85 yes, 14 no, 1 not voting; debate limit agreed to.",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00303.htm"
+      }
+    },
+    {
+      "id": "organ-senate-stopgap-budget-waiver",
+      "lane": "organ",
+      "date": "2026-12-11",
+      "title": "Senate waives the budget objection to the House funding text, 70–25",
+      "actor": "U.S. Senate",
+      "status": "Recorded Senate vote",
+      "authorship": "Official public record; individual drafting authorship is not established.",
+      "fact": "The Senate voted 70–25 to waive the budget rule that Sen. Rand Paul (R–KY) invoked against the motion to accept the House text.",
+      "why": "This removed the budget objection. It did not approve the funding rewrite or decide the Iran war funding cutoff.",
+      "means": "This removed the budget objection. It did not approve the funding rewrite or decide the Iran war funding cutoff.",
+      "terms": [
+        "hr1520"
+      ],
+      "sources": [
+        [
+          "Senate Daily Press floor log",
+          "https://www.dailypress.senate.gov/"
+        ],
+        [
+          "Senate Periodical Press floor log",
+          "https://www.periodicalpress.senate.gov/"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate waives the budget objection to the House funding text, 70–25",
+        "explanation": "This removed the budget objection. It did not approve the funding rewrite or decide the Iran war funding cutoff."
+      },
+      "timeEastern": "8:39 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.R. 1520",
+        "label": "Budget rule waived",
+        "dock": "senate-floor-access",
+        "keepInTrain": true
+      },
+      "recordedVote": {
+        "tally": "70 yes, 25 no, 5 not voting; budget rule waived.",
+        "source": "https://www.dailypress.senate.gov/"
+      }
+    },
+    {
+      "id": "organ-senate-stopgap-concurred",
+      "lane": "organ",
+      "date": "2026-12-11",
+      "title": "Senate accepts the House funding rewrite, 82–14",
+      "actor": "U.S. Senate",
+      "status": "Recorded Senate vote",
+      "authorship": "Official public record; individual drafting authorship is not established.",
+      "fact": "The Senate voted 82–14 to accept the House funding rewrite of [[hr1520]]. Division A would extend most government funding through March 19, 2027; Division G retains the organ-transplant discrimination protections.",
+      "why": "Both chambers have agreed to the House wording. This is not a presidential signature or enactment. The accepted text does not include the proposed Iran war funding cutoff; the Senate did not hold a separate vote on it.",
+      "means": "Both chambers have agreed to the House wording. This is not a presidential signature or enactment. The accepted text does not include the proposed Iran war funding cutoff; the Senate did not hold a separate vote on it.",
+      "terms": [
+        "hr1520"
+      ],
+      "sources": [
+        [
+          "Senate Daily Press floor log",
+          "https://www.dailypress.senate.gov/"
+        ],
+        [
+          "Senate Periodical Press floor log",
+          "https://www.periodicalpress.senate.gov/"
+        ],
+        [
+          "House funding rewrite, official engrossed amendment",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-pass-version"
+        ],
+        "caption": "Senate accepts the House funding rewrite, 82–14",
+        "explanation": "Both chambers have agreed to the House wording. This is not a presidential signature or enactment. The accepted text does not include the proposed Iran war funding cutoff; the Senate did not hold a separate vote on it.",
+        "edges": [
+          "4S.1"
+        ]
+      },
+      "timeEastern": "8:55 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.R. 1520",
+        "label": "House text accepted",
+        "dock": "senate",
+        "edge": "4S.1",
+        "keepAtGate": true
+      },
+      "recordedVote": {
+        "tally": "82 yes, 14 no, 4 not voting; House text accepted.",
+        "source": "https://www.dailypress.senate.gov/"
+      }
     },
     {
       "id": "ndaa-11244-new-rules-meeting",
@@ -14248,6 +14387,40 @@
       ],
       "label": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
       "auditNew": true
+    },
+    {
+      "records": [
+        "organ-senate-stopgap-cloture-passed"
+      ],
+      "label": "Senate ends debate on accepting the House funding text, 85–14",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-senate-stopgap-budget-waiver"
+      ],
+      "label": "Senate waives the budget objection to the House funding text, 70–25",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-senate-stopgap-concurred"
+      ],
+      "label": "Senate accepts the House funding rewrite, 82–14",
+      "auditNew": true,
+      "chipStatus": {
+        "organ": {
+          "label": "H.R. 1520",
+          "version": "House funding text accepted by the Senate",
+          "node": "senate-pass-version",
+          "record": "organ-senate-stopgap-concurred",
+          "textRecord": "house-funding-substitute-1520",
+          "via": [
+            "4S.1"
+          ],
+          "entryFrom": "senate-floor-access"
+        }
+      }
     }
   ],
   "process": {
@@ -18304,38 +18477,8 @@
       "components": [
         {
           "label": "Extending government funding",
-          "status": "in House-approved text",
-          "why": "The House approved this package. It would extend most funding through March 19, 2027 if enacted. The Senate has not agreed to the House text.",
-          "source": "https://clerk.house.gov/Votes/2026343"
-        },
-        {
-          "label": "National Defense Authorization Act (NDAA)",
-          "percent": 5,
-          "why": "The House put defense policy in a separate bill, H.R. 11244. The Senate moved toward the House funding text instead of adding the NDAA.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
-        },
-        {
-          "label": "Intelligence Authorization Act (IAA) provisions",
-          "percent": 5,
-          "why": "Intelligence provisions are already inside the separate House defense draft. No separate addition to H.R. 1520 is posted.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
-        },
-        {
-          "label": "Farm Bill compromise provisions",
-          "percent": 5,
-          "why": "The full compromise has its own bill, H.R. 11270. Short-term extensions in the House funding text are not the full Farm Bill.",
-          "source": "https://rules.house.gov/bill/119/hr-11270"
-        },
-        {
-          "label": "FISA Section 702 surveillance renewal",
-          "percent": 5,
-          "why": "The proposed House rule would attach the separate surveillance bill to the NDAA, not to H.R. 1520.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
-        },
-        {
-          "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 2,
-          "why": "The Senate scheduled a vote to end debate on accepting the House text, which does not include the cutoff. No cutoff has been verified as filed under H.R. 1520.",
+          "status": "in congressionally approved text",
+          "why": "Congress approved the extension through March 19, 2027; enactment is a separate step.",
           "source": "https://www.dailypress.senate.gov/",
           "showReason": true
         },
@@ -18343,37 +18486,34 @@
           "label": "Legislative Branch Appropriations Act, FY2027",
           "why": "The posted House package includes a full-year agreement; separate passage is also possible.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "in House-approved text"
+          "status": "in congressionally approved text"
         },
         {
           "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
           "why": "The posted House package includes this full-year agreement, separate from the NDAA.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "in House-approved text"
+          "status": "in congressionally approved text"
         },
         {
           "label": "Health program extensions",
-          "why": "Some extensions are public in the House package; senators have also discussed adding health provisions.",
+          "why": "The accepted text contains limited health program extensions.",
           "source": "https://appropriations.house.gov/news/press-releases/committee-releases-bipartisan-measure-keep-government-open-enact-two-full-year",
-          "status": "limited extensions in House-approved text"
+          "status": "limited extensions in congressionally approved text"
         },
         {
           "label": "$2.3B in additional Pentagon funding",
-          "why": "Sections 165–166 include $2B for cybersecurity and AI and $300M for classified Air Force procurement. The House approved the text; this is not enacted funding.",
+          "why": "Sections 165–166 include $2B for cybersecurity and AI and $300M for classified Air Force procurement. Both chambers approved the text; this is not enacted funding.",
           "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=9",
-          "status": "in House-approved text"
-        },
+          "status": "in congressionally approved text"
+        }
+      ],
+      "lead": "Both chambers agreed to this funding text. It is not shown as enacted.",
+      "postAgreement": true,
+      "resolved": [
         {
-          "label": "Disaster relief provisions",
-          "why": "No new disaster package has been verified for this route. The Senate moved toward accepting the House text.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 5
-        },
-        {
-          "label": "Water Resources Development Act provisions",
-          "why": "No separate water-project addition has been verified for this route.",
-          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
-          "percent": 5
+          "label": "Iran war funding cutoff",
+          "source": "https://www.dailypress.senate.gov/",
+          "reason": "not included in the accepted House text; no separate Senate vote on the proposal."
         }
       ]
     },
