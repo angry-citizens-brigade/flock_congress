@@ -117,8 +117,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .capitol-switchboard-icon{display:grid;place-items:center;width:3rem;height:2.75rem;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#b4322d}
 .capitol-switchboard-icon svg{display:block;width:1.85rem;height:1.85rem}
 .capitol-switchboard:hover .capitol-switchboard-icon{background:#e2ede2;color:#9f2520}
-.capitol-switchboard-label{margin-block-start:.22rem;font-size:.7rem;font-weight:650}
-.capitol-switchboard-number{font-size:.8rem;font-variant-numeric:tabular-nums}
+.capitol-switchboard-label{margin-block-start:.22rem;font-size:.6rem;font-weight:650;letter-spacing:-.015em}
+.capitol-switchboard-number{font-size:.95rem;font-variant-numeric:tabular-nums}
 @media(max-width:760px){
   .replay-head{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:.55rem;align-items:start}
   .replay-head>:not(h1,.capitol-switchboard){grid-column:1/-1}
