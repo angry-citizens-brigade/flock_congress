@@ -619,7 +619,21 @@ class BoardBrowserTests(unittest.TestCase):
                 // Switch the preview into its narrow layout during playback.
                 frame.width=700;
                 await until(()=>current().includes('Senate files to end debate'));
+                const timeline=doc.querySelector('#replay-timeline-scroll');
+                if(Math.abs(timeline.scrollLeft-(timeline.scrollWidth-timeline.clientWidth))>2)
+                  throw new Error('The initial view should fit the end of the upcoming calendar after resize');
                 const selected=current();
+                frame.width=1300;
+                await until(()=>picker.getBoundingClientRect().width>700);
+                const controls=doc.querySelector('.replay-navigation-row').getBoundingClientRect();
+                const buttons=doc.querySelector('.replay-arrows').getBoundingClientRect();
+                if(Math.abs(controls.right-buttons.right)>2)
+                  throw new Error('Desktop Jump to buttons must sit at the right edge of their row');
+                const widthBefore=picker.getBoundingClientRect().width;
+                picker.selectedIndex=picker.options.length-1;
+                if(Math.abs(picker.getBoundingClientRect().width-widthBefore)>1)
+                  throw new Error('Jump to width must not change with the selected option');
+                picker.selectedIndex=[...picker.options].findIndex(o=>o.textContent===selected);
                 for(const id of ['forecast-select','replay-mobile-date']){
                   const today=[...doc.getElementById(id).options].filter(option=>
                     option.dataset.kind==='recorded'&&isToday(option.textContent));
@@ -908,6 +922,18 @@ class BoardBrowserTests(unittest.TestCase):
                   const falseReferral=[...doc.querySelectorAll('.flow-link.replay-trail')]
                     .some(e=>e.textContent.includes('Senate committee referral'));
                   if (falseReferral) throw new Error('Visual movement must not invent a committee referral');
+                  const actInputs=[...doc.querySelectorAll('#act-filter input')];
+                  for(const input of actInputs)if(input.checked!==(input.value==='Organ'))input.click();
+                  go('House agrees to H.Con.Res. 128');
+                  for(const id of ['forecast-select','replay-mobile-date']){
+                    const offAct=[...doc.getElementById(id).options].filter(o=>o.dataset.kind!=='today'&&o.dataset.actScope!=='Organ');
+                    if(offAct.length)throw new Error('Organ-only menu contains another Act: '+offAct[0].textContent);
+                  }
+                  if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
+                    throw new Error('Choosing the enrollment correction must display its matching Organ badge');
+                  doc.querySelector('#replay-next').click();
+                  if(!current().includes('85–14'))
+                    throw new Error('Next should skip separate resolutions and advance to the next Organ vote');
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };

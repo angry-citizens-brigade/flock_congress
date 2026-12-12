@@ -30,6 +30,9 @@
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
     if(!selectedActs.size)return false;
+    // The Organ-only trail follows the bill and its explicitly linked records,
+    // not standalone resolutions or cutoff proposals that were never attached.
+    if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
     if(e.sharedActs)return e.sharedActs.some(act=>selectedActs.has(act));
     if(e.track?.startsWith('Iran funding'))return selectedActs.has('Ukraine')||selectedActs.has('Organ')||selectedActs.has('NDAA'); // Related context, not attached.
     if(e.id==='house-funding-substitute-1520')return selectedActs.has('Organ');
@@ -684,6 +687,22 @@
     }
     const sliderPosition=index=>String(scaleDays.position(offsets[index])*10000);
     const timelineViewport=document.getElementById('replay-timeline-scroll');
+    // Start with the complete upcoming calendar in view. Earlier history stays
+    // reachable by scrolling back; the selected action and board stay put.
+    let timelineFollowsSelection=false,timelineInteracted=false;
+    const showInitialTimelineWindow=()=>{
+      if(!timelineFollowsSelection&&!timelineInteracted)
+        timelineViewport.scrollLeft=Math.max(0,timelineViewport.scrollWidth-timelineViewport.clientWidth);
+    };
+    showInitialTimelineWindow();
+    for(const type of ['pointerdown','wheel','keydown']){
+      timelineViewport.addEventListener(type,()=>{timelineInteracted=true;},{passive:true});
+    }
+    // Reload can restore the old overflow position after scripts run. Reset
+    // after initial paint, but let explicit gestures and back navigation win.
+    window.addEventListener('pageshow',event=>{
+      if(!event.persisted)requestAnimationFrame(()=>requestAnimationFrame(showInitialTimelineWindow));
+    },{once:true});
     const timelineRail=document.getElementById('replay-timeline-inner');
     const scrollHint=document.getElementById('replay-scroll-hint');
     let timelineDrag=null,ignoreTimelineClick=false,timelineRangeClick=false;
@@ -990,9 +1009,11 @@
       show(index,false,{...options,preserveCamera:!fitMode});
     }
     function selectFromTimeline(index){
+      timelineFollowsSelection=true;
       showTimelineFrame(index);
     }
     function revealTimelineDate(index){
+      if(!timelineFollowsSelection){showInitialTimelineWindow();return;}
       if(scrollHint.hidden)return;
       const location=parseFloat(timelineRail.style.getPropertyValue('--rail-gutter'))+8+
         scaleDays.position(offsets[index])*scaleDays.width;
@@ -1099,29 +1120,11 @@
     }
     syncTimelineScope();
     updateScale();
-    const rail=slider.parentElement.querySelector('.replay-rail'),historyLine=rail.firstElementChild;
-    function centerForecastChoice(){
-      if(!rail.clientWidth)return;
-      const head=choice.parentElement,style=getComputedStyle(head);
-      const start=head.getBoundingClientRect().left+parseFloat(style.paddingLeft);
-      const width=head.clientWidth-parseFloat(style.paddingLeft);
-      const target=(historyLine.getBoundingClientRect().right+rail.getBoundingClientRect().right)/2-start;
-      // Center the dropdown itself under the forecast rail, excluding arrows and label.
-      const picker=choose.parentElement;
-      const left=picker.hidden?width-choice.offsetWidth:target-choose.offsetLeft-choose.offsetWidth/2;
-      const groupWidth=choice.offsetWidth;
-      const inset=Math.max(0,Math.min(width-groupWidth,width-choice.offsetWidth-left));
-      head.style.setProperty('--forecast-inset',inset+'px');
-    }
-    const forecastSize=new ResizeObserver(centerForecastChoice);
     new ResizeObserver(()=>{
       layoutTicks();
       slider.value=sliderPosition(selected);
       revealTimelineDate(selected);
-      centerForecastChoice();
     }).observe(timelineViewport);
-    timelineViewport.addEventListener('scroll',centerForecastChoice,{passive:true});
-    forecastSize.observe(rail);forecastSize.observe(choice);
     choose.addEventListener('change',()=>selectFromTimeline(choose.value?Number(choose.value):todayIndex));
 
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -3136,7 +3139,6 @@
         (stop.today&&recordInScope(byId.get('iran-funding-draft'))&&byId.get('iran-funding-draft').firstShownOnBoard===currentDate?
           ' · Added to the board today: Iran war funding draft amendment (published '+pretty(byId.get('iran-funding-draft').date)+').':'');
       if(!preview){
-        centerForecastChoice();
         for(const [day,tick] of tickButtons){
           if(!prediction&&day===offsets[index])tick.setAttribute('aria-current','date');
           else tick.removeAttribute('aria-current');
@@ -3997,6 +3999,7 @@
         'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
     }
     function playToday({openingSpread=false}={}){
+      if(!openingSpread)timelineFollowsSelection=true;
       cancelDayReplay();
       const events=inScopeHistory(offsets[todayIndex]);
       if(!events.length){showTimelineFrame(todayIndex);return;}
@@ -4004,6 +4007,7 @@
     }
     function selectTimelineDay(index,origin=selected){
       if(index===undefined)return;
+      timelineFollowsSelection=true;
       if(index===todayIndex){playToday();return;}
       const day=offsets[index],stop=stops[index];
       if(day<=offsets[origin]||stop.prediction&&!stop.prediction.scheduled){
@@ -4019,7 +4023,7 @@
       // A manual arrow click takes over from Today playback and moves exactly one stop.
       cancelDayReplay();
       if(index===undefined||index===selected&&index===boardIndex)return;
-      showTimelineFrame(index);
+      selectFromTimeline(index);
       focusReplayStep();
     }
     function focusReplayStep(){
@@ -4066,7 +4070,6 @@
       syncTimelineScope();
       updateScale();
       buildJumpDates(nextSelection);
-      centerForecastChoice();
       showTimelineFrame(nextSelection,{repaint:true,enforceActs:false});
     }
     setInterval(refreshToday,60000);
@@ -4098,7 +4101,6 @@
     });
     buildJumpDates(first>=0?first:todayIndex);
     updateScale();
-    centerForecastChoice();
     zoom(minimumScale(),true);
     if(exact)show(first,false);
     else playToday({openingSpread:true});
@@ -4148,7 +4150,7 @@
       jumpHistory(id,markId,close){
         const index=stops.findIndex(stop=>stop.records.includes(id));
         if(index<0)return;
-        show(index,false);
+        selectFromTimeline(index);
         // Prefer the exact mark, then the explicit version or record button on this stop.
         const mark=currentMarks.get(markId)??[...currentMarks.values()].find(mark=>
           mark.cause===id&&mark.element.tagName==='BUTTON'&&!mark.element.hidden);
@@ -4161,6 +4163,7 @@
       jump(id){
         const stop=findRecord(id);
         if(stop<0)return;
+        timelineFollowsSelection=true;
         show(stop,true);
         focusSlider();
       }

@@ -237,13 +237,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .flow-viewport{position:relative}
 .forecast-date-note{position:absolute;inset:.45rem .8rem auto auto;z-index:12;max-width:min(38rem,calc(100% - 1.6rem));margin:0;padding:.35rem .6rem;border:1px dotted var(--bill-ink,#435048);border-radius:.35rem;background:var(--bill-paper,#eff3f0);color:var(--bill-ink,#435048);font-size:.78rem;line-height:1.35;pointer-events:none}
 #timeline{max-width:none;padding-inline:clamp(.7rem,1.6vw,1.9rem)}
-.replay-navigation-row{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem .65rem;min-height:40px;margin-top:.25rem}
-.forecast-choice{position:relative;display:flex;align-items:center;width:max-content;max-width:100%;min-width:0;gap:.65rem}
-@media(min-width:1080px){
-  .replay-navigation-row{padding-inline-end:var(--forecast-inset,0px)}
-}
+.replay-navigation-row{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem .65rem;min-height:40px;margin-top:.25rem}
+.replay-navigation-row #replay-scroll-hint{flex-basis:100%}
+.forecast-choice{position:relative;display:flex;align-items:center;width:max-content;max-width:100%;min-width:0;margin-inline-start:auto;gap:.65rem}
 .replay-arrows{display:flex;flex:none;gap:.3rem}
-.forecast-picker{display:flex;align-items:center;justify-content:center;flex:0 1 auto;min-width:0;max-width:100%;gap:.3rem .55rem}
+.forecast-picker{display:flex;align-items:center;flex:0 1 auto;min-width:0;max-width:100%;gap:.3rem .55rem}
 .forecast-picker label{flex:none;white-space:nowrap}
 .forecast-choice[hidden]{display:none}
 .forecast-choice label{font-size:.8rem;font-weight:750;color:var(--muted)}
@@ -553,7 +551,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .replay .replay-controls,.replay #replay-scroll-hint,.replay .replay-navigation-row{display:none}
   .replay-mobile-picker{display:grid;gap:.2rem;margin:.45rem 0 .2rem;min-width:0}
   .replay-mobile-picker label{font-size:.8rem;font-weight:750;color:var(--muted)}
-  .replay-mobile-picker select{width:100%;min-width:0;min-height:44px;padding:.35rem .5rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font:inherit;text-overflow:ellipsis;scroll-margin-top:1rem}
+  .replay-mobile-picker select{width:max-content;max-width:100%;min-width:0;min-height:44px;padding:.35rem .5rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font:inherit;text-overflow:ellipsis;scroll-margin-top:1rem}
   .replay-mobile-picker select[data-kind="forecast"],.replay-mobile-picker option[data-kind="forecast"]{color:var(--bill-ink,#435048);background:var(--bill-paper,#eff3f0);border-color:var(--bill-ink,#435048)}
   .replay-mobile-picker option[data-kind="scheduled"]{color:#173d33;background:#edf3e9}
 }
@@ -670,7 +668,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .forecast-choice #replay-today:disabled{opacity:.5}
 }
 /* Jump menus share their labels and status colors. */
-.forecast-picker #forecast-select{width:min(35rem,48vw);overflow:hidden;text-overflow:ellipsis}
+#forecast-select,#replay-mobile-date,
+#forecast-select option,#replay-mobile-date option{text-align:start;text-align-last:start}
+.forecast-picker #forecast-select{width:max-content;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .forecast-picker #forecast-select:not([data-kind="forecast"]){color:#173d33;background:#edf3e9;border-color:#9fb4a3}
 
 /* Desktop timeline and graph controls, grouped by what they act on. */
@@ -683,11 +683,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .replay-heading #bill-hierarchy .board-hierarchy-pane{inset-inline-start:auto;inset-inline-end:0}
   .forecast-choice .replay-clock{flex:none;gap:.2rem .45rem}
   .forecast-choice .replay-clock small{white-space:nowrap}
-  .forecast-picker #forecast-select{width:min(35rem,37vw)}
-}
-@media(min-width:761px) and (max-width:1000px){
-  .forecast-choice{flex-wrap:wrap;justify-content:flex-end}
-  .forecast-picker #forecast-select{width:min(30rem,44vw)}
 }
 @media(min-width:86rem){
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content}
