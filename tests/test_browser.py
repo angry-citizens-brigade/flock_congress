@@ -768,6 +768,16 @@ class BoardBrowserTests(unittest.TestCase):
                 for(const id of ['forecast-select','replay-mobile-date'])
                   if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Sun, Dec 13 · 7:01 a.m. ET')
                     throw new Error('The Today clock should update without changing the selected date');
+                // A schedule can stay on an earlier frame, but the recorded
+                // result replaces it in both menus and the playable timeline.
+                for(const id of ['forecast-select','replay-mobile-date'])
+                  if([...doc.getElementById(id).options].some(o=>
+                    o.dataset.kind==='scheduled'&&o.textContent.includes('Senate vote on ending debate')))
+                    throw new Error('Resolved Organ schedule must not remain a Jump to stop');
+                const dec11Ticks=[...doc.querySelectorAll('#replay-ticks .replay-tick:not([hidden])')].filter(t=>
+                  t.querySelector('.replay-tick-label')?.textContent==='Dec 11');
+                if(dec11Ticks.length!==1)
+                  throw new Error('Dec. 11 should show one timeline marker, not a second marker for the completed vote');
                 const announcement=doc.querySelector('#replay-announcement');
                 const slider=doc.querySelector('#replay-scrubber');
                 const mobile=doc.querySelector('#replay-mobile-date');
