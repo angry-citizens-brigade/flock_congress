@@ -559,7 +559,7 @@
     const scheduledDocuments=data.events.filter(event=>event.scheduled&&event.schedule?.startEastern)
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
-        act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced}));
+        act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced,resolvedBy:event.resolvedBy}));
     const projectedStops=[
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
@@ -3456,7 +3456,7 @@
       }
       const forecastPieces=[...forecastPiecesFor(prediction)];
       for(const marker of scheduledDocuments){
-        if(marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
+        if(!completedRecords.has(marker.resolvedBy)&&marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
            predictionActs(marker).some(act=>selectedActs.has(act))&&!forecastPieces.some(item=>item.id===marker.id))
           forecastPieces.push(marker);
       }
@@ -4182,7 +4182,7 @@
       const punctuation=fundingConsequences&&!component.showReason?':':'.';
       bullet.append(source,document.createTextNode(' ('+(component.status??component.percent+'% chance of having some of its text stitched in')+')'+punctuation));
       if(component.showReason)bullet.append(el('span',' '+component.why,'act-carrier-reason'));
-      if(fundingConsequences){
+      if(fundingConsequences&&!forecast.postAgreement){
         bullet.append(document.createTextNode(' If Congress doesn’t extend funding by Dec. 11 through this bill or another, some federal agencies would shut down and federal workers could see their paychecks delayed right before the holidays. The '),
           link('2018–19 holiday shutdown','https://www.gao.gov/federal-budgeting'),document.createTextNode(' affected about 800,000 federal employees. See why we need to pay attention to what our employees in Congress are doing?'));
       }
@@ -4203,9 +4203,10 @@
   function refreshCarrierForecasts(date=realToday()){
     const expired=date>forecastScope.expiresAfter;
     for(const item of actForm.querySelectorAll('[data-carrier-estimate]'))item.hidden=expired;
-    for(const lead of actForm.querySelectorAll('[data-carrier-forecast] .act-carrier-lead'))lead.hidden=expired;
+    for(const lead of actForm.querySelectorAll('[data-carrier-forecast] .act-carrier-lead'))
+      lead.hidden=expired&&!forecastScope[lead.closest('[data-carrier-forecast]').dataset.carrierForecast]?.postAgreement;
     document.getElementById('act-forecast-scope').textContent=expired?
-      'The Dec. 11 forecast window has ended. The listed provisions describe published or House-approved text, not whether it became law. Check the dated records for outcomes.':
+      'The Dec. 11 forecast window has ended. The listed provisions describe published or chamber-approved text, not whether it became law. Check the dated records for outcomes.':
       'Flock editorial estimates, not a statistical model, as of '+forecastScope.asOf+
       '. Each forecast percentage is our estimate that some wording shows up in published text under that bill number '+forecastScope.horizon+
       '. These aren’t passage odds. Items can appear together, so the odds don’t add to 100%. The 100% and 0% in Division F describe the posted draft only.';

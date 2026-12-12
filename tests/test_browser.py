@@ -125,7 +125,7 @@ class BoardBrowserTests(unittest.TestCase):
                         throw new Error('H.R. 11244 needs a checkbox-adjacent stamp and nested, explicitly draft-scoped percentages');
                     const pentagonRow = [...doc.querySelectorAll('[data-carrier-forecast="Organ"] li')]
                         .find(row => row.textContent.includes('$2.3B in additional Pentagon funding'));
-                    if (!pentagonRow?.textContent.includes('(in House-approved text)') ||
+                    if (!pentagonRow?.textContent.includes('(in congressionally approved text)') ||
                         pentagonRow.hasAttribute('data-carrier-estimate') ||
                         !pentagonRow.querySelector('a')?.href.endsWith('#page=9'))
                         throw new Error('posted Pentagon funds must not render as a forecast');
@@ -134,7 +134,12 @@ class BoardBrowserTests(unittest.TestCase):
                         parseFloat(tone.width) < parseFloat(tone.fontSize)*1.5 || tone.borderRadius !== '0px') {
                         throw new Error('carrier stamp should be a larger red square');
                     }
-                    for(const carrier of doc.querySelectorAll('[data-carrier-forecast="Organ"], [data-carrier-forecast="Ukraine"]')){
+                    const organCarrier=doc.querySelector('[data-carrier-forecast="Organ"]');
+                    if (!organCarrier.textContent.includes('Both chambers agreed') ||
+                        !organCarrier.textContent.includes('not shown as enacted') ||
+                        organCarrier.querySelector('[data-carrier-estimate]'))
+                      throw new Error('The accepted Organ text must not retain pre-vote odds');
+                    for(const carrier of doc.querySelectorAll('[data-carrier-forecast="Ukraine"]')){
                         const lead = carrier.querySelector('.act-carrier-lead');
                         if (lead?.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
                             lead.nextElementSibling?.tagName !== 'UL') throw new Error('missing Frankenstein bill lead-in');
@@ -162,7 +167,7 @@ class BoardBrowserTests(unittest.TestCase):
                         throw new Error('funding links must share the Frankenstein red highlight');
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
                     if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,FIA,Organ,Ukraine' ||
-                        !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in House-approved text):') ||
+                        !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in congressionally approved text).') ||
                         !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (5% chance of having some of its text stitched in)') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
                         !doc.querySelector('.board-key-action[data-event="lex-frankenstein"]') ||
@@ -565,7 +570,7 @@ class BoardBrowserTests(unittest.TestCase):
                     if (win.getComputedStyle(fundingEye).visibility!=='visible') throw new Error('funding eyes did not appear when checked');
                     watchBox.click();
                     fundingBadge.click();
-                    if (doc.querySelectorAll('#inspector .change-trail [data-history-record]').length!==15 ||
+                    if (doc.querySelectorAll('#inspector .change-trail [data-history-record]').length!==18 ||
                         fundingBadge.querySelector('[data-icon="frankenstein"]')?.title.includes('does not confirm')!==true)
                         throw new Error('missing Organ history or funding icon');
                     document.body.dataset.result = 'pass';
@@ -776,15 +781,19 @@ class BoardBrowserTests(unittest.TestCase):
                   observe.observe(announcement,{childList:true,subtree:true});
                   play.click();
                   const final=()=>announcement.textContent.startsWith('Playing latest activity')&&
-                    announcement.textContent.includes('House agrees to H.Con.Res. 128');
+                    announcement.textContent.includes('Senate accepts the House funding rewrite, 82–14');
                   await until(final);
-                  if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
-                    throw new Error('Latest playback did not visibly render the final event');
+                  const accepted=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-concurred"]');
+                  const organ=doc.querySelector('[data-board-mark-id="bill:organ"]');
+                  if(accepted?.dataset.edgeDock!=='4S.1'||organ?.dataset.boardNode!=='senate-pass-version'||
+                    doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]')||
+                    doc.querySelector('path[data-code="3S.1"]')?.classList.contains('replay-active'))
+                    throw new Error('Final acceptance should show the ballot and move the Organ bill to 5S without replaying take-up');
                   await until(()=>!announcement.textContent.startsWith('Playing latest activity'));
                   observe.disconnect();
                   if(selection()!==pinned||frames.some(f=>f.selection!==pinned)||
-                     !frames.some(f=>f.message.includes('House rejects H.Res. 1691'))||
-                     !frames.some(f=>f.message.includes('House passes Iran withdrawal resolution')))
+                     !frames.some(f=>f.message.includes('Senate ends debate on accepting the House funding text'))||
+                     !frames.some(f=>f.message.includes('Senate waives the budget objection')))
                     throw new Error('Latest playback must run all the way through without moving the selected day');
                 };
                 await verifyLatestPreview();
