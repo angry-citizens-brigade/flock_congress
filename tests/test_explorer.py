@@ -76,6 +76,21 @@ class ExplorerTests(unittest.TestCase):
             self.assertLessEqual(set(re.findall(r"\[\[([\w-]+)", explanation)), terms)
             self.assertTrue(label)
 
+    def test_historical_evidence_uses_permalinks_not_live_hubs(self):
+        from urllib.parse import urlsplit
+        for row in self.data["events"] + self.data["next"]:
+            links = [url for _, url in row["sources"]]
+            if row.get("recordedVote"):
+                links.append(row["recordedVote"]["source"])
+            for url in links:
+                parsed = urlsplit(url)
+                with self.subTest(record=row["id"], source=url):
+                    self.assertNotEqual(parsed.path, "/Home/ViewFloorActions")
+                    self.assertFalse(parsed.netloc in {
+                        "www.dailypress.senate.gov", "www.periodicalpress.senate.gov"
+                    } and parsed.path in {"", "/"})
+                    self.assertFalse(parsed.path.startswith("/app/details/BILLS-"))
+
     def test_organ_senate_acceptance_is_distinct_from_procedural_votes(self):
         events = {row["id"]: row for row in self.data["events"]}
         base = "organ-senate-stopgap-"

@@ -1014,6 +1014,23 @@ class BoardBrowserTests(unittest.TestCase):
                      !titleSources.some(url=>url.endsWith('/friday-december-11-2026/'))||
                      titleSources.some(url=>url.includes('/Home/ViewFloorActions')))
                     throw new Error('Title correction should explain the verified change and point to exact dated records');
+                  doc.querySelector('#evidence-dialog [data-close-evidence]').click();
+                  go('Senate waives the budget objection');
+                  doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-budget-waiver"]').click();
+                  const votePane=doc.querySelector('#inspector');
+                  const sentence='This removed the budget objection.';
+                  if(votePane.textContent.split(sentence).length!==2||
+                     !votePane.querySelector('a[href$="vote_119_2_00304.htm"]')||
+                     !votePane.textContent.includes('70 yes, 25 no'))
+                    throw new Error('Show one explanation and the direct official tally and voters');
+                  doc.querySelector('#evidence-dialog [data-close-evidence]').click();
+                  const historicalSchedule=doc.createElement('button');
+                  historicalSchedule.dataset.event='senate-2913-rescheduled';
+                  doc.body.append(historicalSchedule);
+                  historicalSchedule.click();
+                  if(!doc.querySelector('#evidence-dialog[open] #inspector h2')?.textContent.includes('reschedules H.R. 2913')||
+                     !doc.querySelector('#inspect-crumbs [data-event="lex-hr2913"]'))
+                    throw new Error('The historical Ukraine schedule needs a working pane and bill breadcrumb');
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };
