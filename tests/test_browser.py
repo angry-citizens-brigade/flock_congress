@@ -939,9 +939,68 @@ class BoardBrowserTests(unittest.TestCase):
                   go('House agrees to H.Con.Res. 128');
                   if(doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]'))
                     throw new Error('Do not animate or dock a resolved schedule during the separate correction step');
+                  const correction=()=>doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]');
+                  const arrivesAtOrgan=()=>{
+                    const badge=correction(),frames=badge?.getAnimations()[0]?.effect.getKeyframes();
+                    const start=frames?.[0]?.transform,finish=frames?.at(-1)?.transform;
+                    return badge?.dataset.boardNode==='senate-floor-access'&&badge.dataset.motion==='arrival'&&
+                      Number(start?.split('scale(')[1]?.split(')')[0])>2&&finish?.includes('scale(1)');
+                  };
+                  if(!arrivesAtOrgan())throw new Error('The correction should enter from the foreground and land on the Organ train');
+                  doc.querySelector('#replay-prev').click();
+                  if(correction())throw new Error('The title correction must not be present before its recorded action');
+                  doc.querySelector('#replay-next').click();
+                  if(!arrivesAtOrgan())throw new Error('Replaying the correction should repeat the same foreground entrance to the Organ train');
                   doc.querySelector('#replay-next').click();
                   if(!current().includes('85–14'))
                     throw new Error('Next should skip separate resolutions and advance to the next Organ vote');
+                  {
+                    const boardMark=id=>doc.querySelector('[data-board-mark-id="'+id+'"]');
+                    const eventMark=id=>boardMark('event:'+id);
+                    const debate=()=>eventMark('organ-senate-stopgap-cloture-passed');
+                    const budget=()=>eventMark('organ-senate-stopgap-budget-waiver');
+                    const motionOf=badge=>badge?.getAnimations()[0];
+                    const bill=()=>boardMark('bill:organ');
+                    const fundingCar=()=>eventMark('house-funding-substitute-1520');
+                    const assertSpacedTrain=(badges,description)=>{
+                      const journey=badges.map(motionOf);
+                      const timings=journey.map(a=>a?.effect.getTiming());
+                      if(timings.some(t=>!t||t.delay!==timings[0].delay||t.duration!==timings[0].duration))
+                        throw new Error(description+' badges must share a departure and arrival');
+                      for(const fraction of [0,.14,.25,.33,.45,.6,.75,.88,.99]){
+                        for(const [i,a] of journey.entries()){
+                          a.pause();
+                          a.currentTime=timings[i].delay+timings[i].duration*fraction;
+                        }
+                        const bounds=badges.map(b=>b.getBoundingClientRect());
+                        if(bounds.some((box,i)=>i>0&&(box.left<bounds[i-1].right-.35||
+                           Math.abs((box.top+box.height/2)-(bounds[i-1].top+bounds[i-1].height/2))>2)))
+                          throw new Error(description+' badges overlap or separate on the turn at '+fraction);
+                      }
+                      for(const a of journey)a.finish();
+                    };
+                    if(motionOf(correction())||parseFloat(debate().style.left)<=parseFloat(correction().style.left))
+                      throw new Error('The debate vote must append without shifting the title correction');
+                    doc.querySelector('#replay-next').click();
+                    if(!current().includes('70–25')||motionOf(correction())||
+                       parseFloat(budget().style.left)<=parseFloat(debate().style.left))
+                      throw new Error('The budget waiver must append after both the correction and the debate vote');
+                    doc.querySelector('#replay-next').click();
+                    if(!current().includes('82–14')||correction().dataset.motion!=='route'||
+                       debate().dataset.boardNode!=='senate-floor-access'||budget().dataset.boardNode!=='senate-floor-access')
+                      throw new Error('Only final acceptance moves the bill and its attached documents, not the preceding votes');
+                    const acceptance=eventMark('organ-senate-stopgap-concurred');
+                    if(!motionOf(acceptance)||motionOf(bill()).effect.getTiming().delay<motionOf(acceptance).effect.getTiming().duration)
+                      throw new Error('The acceptance ballot must land before any car moves');
+                    assertSpacedTrain([bill(),fundingCar(),correction()],'Accepting the House text');
+                    doc.querySelector('#replay-prev').click();
+                    assertSpacedTrain([bill(),fundingCar(),correction()],'Rewinding from the acceptance');
+                    go('House approved its funding rewrite');
+                    doc.querySelector('#replay-next').click();
+                    if(!current().includes('Senate files to end debate'))
+                      throw new Error('House approval should lead to the next scoped Senate action');
+                    assertSpacedTrain([bill(),fundingCar()],'House to Senate');
+                  }
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };

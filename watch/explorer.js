@@ -2771,6 +2771,9 @@
         const referral=mark.element.querySelector('.committee-referral-count');
         dockMotions.get(pole).push({height:Math.max(0,node.top-mark.y-mark.element.offsetHeight/2),duration,referral});
       }
+      const transformFrame=(mark,x,y,size,offset)=>({
+        transform:'translate('+(x-mark.x)+'px,'+(y-mark.y)+'px) scale('+size+')',offset
+      });
       for(const [key,mark] of currentMarks){
         if(mark.motionParent)continue;
         mark.element.getAnimations().forEach(animation=>animation.cancel());
@@ -2791,10 +2794,8 @@
           }
           if(old.state===mark.state){trackDock(mark);continue;}
         }
-        const frame=(x,y,size=1,offset)=>({
-          transform:'translate('+(x-mark.x)+'px,'+(y-mark.y)+'px) scale('+size+')',offset
-        });
-        let frames,options,kind;
+        const frame=(x,y,size=1,offset)=>transformFrame(mark,x,y,size,offset);
+        let frames,options,kind,routeFrames;
         if(!old){
           frames=badgeArrivalFrames(mark.element,mark.x,mark.y,center,arrivals.indexOf(key),arrivals.length);
           options=badgeArrivalOptions();
@@ -2833,9 +2834,10 @@
             track.push(finish);
             let travel=0;
             const distance=track.map((p,i)=>i?(travel+=Math.hypot(p.x-track[i-1].x,p.y-track[i-1].y)):0);
-            frames=[frame(old.x,old.y,1,0),frame(old.x,old.y,1.38,.14),frame(old.x,old.y,1,.25),
-              ...track.slice(1,-1).map((p,i)=>frame(p.x-halfWidth,p.y-halfHeight,1,.25+.74*distance[i+1]/travel)),
-              frame(mark.x,mark.y,1,1)];
+            routeFrames=[[old.x,old.y,1,0],[old.x,old.y,1.38,.14],[old.x,old.y,1,.25],
+              ...track.slice(1,-1).map((p,i)=>[p.x-halfWidth,p.y-halfHeight,1,.25+.74*distance[i+1]/travel]),
+              [mark.x,mark.y,1,1]];
+            frames=routeFrames.map(point=>frame(...point));
             const line=old.node+'>'+mark.node;
             const carriage=trains.get(line)??0;
             trains.set(line,carriage+1);
@@ -2850,8 +2852,9 @@
             // A documented move between non-adjacent stages is a visual transfer,
             // not evidence that the bill traveled along any intervening wire.
             const lift=Math.min(105,Math.abs(old.x-mark.x)/7+32);
-            frames=[frame(old.x,old.y,1,0),frame(old.x*.76+mark.x*.24,Math.min(old.y,mark.y)-lift,1,.27),
-              frame(old.x*.22+mark.x*.78,Math.min(old.y,mark.y)-lift,1,.73),frame(mark.x,mark.y,1,1)];
+            routeFrames=[[old.x,old.y,1,0],[old.x*.76+mark.x*.24,Math.min(old.y,mark.y)-lift,1,.27],
+              [old.x*.22+mark.x*.78,Math.min(old.y,mark.y)-lift,1,.73],[mark.x,mark.y,1,1]];
+            frames=routeFrames.map(point=>frame(...point));
             options={duration:820,easing:'ease-in-out'};
             kind='route';
           }else{trackDock(mark);continue;}
@@ -2861,7 +2864,7 @@
         const event=byId.get(mark.cause);
         const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote||event?.voteMethod==='voice')&&isBallot;
         if(voteFirst)voteEnds.set(mark.cause,Math.max(voteEnds.get(mark.cause)??0,options.duration));
-        motions.push({mark,frames,options,kind,voteFirst,visible});
+        motions.push({mark,old,frames,routeFrames,options,kind,voteFirst,visible});
       }
       const gateNode='house-floor-access';
       const takeover=motions.find(({mark,visible,kind})=>visible&&kind==='route'&&mark.node==='house'&&
@@ -2953,6 +2956,25 @@
       const depart=ready+(motionEnabled&&prepare.size?settleDuration:0);
       for(const motion of moving)wait(motion.options,Math.max(depart,motion.options.delay??0));
       synchronizeRoutes(moving);
+      const movingLeads=new Map(moving.filter(({mark})=>mark.key===mark.trainLead).map(m=>[m.mark.key,m]));
+      // Cars follow their lead's curve, including its pulse, not independent
+      // copies of the centerline. A shared duration alone lets cars overlap at bends.
+      for(const motion of moving){
+        const {mark,old}=motion,leader=movingLeads.get(mark.trainLead);
+        if(!leader?.routeFrames||leader===motion||leader.old.node!==old.node||leader.mark.node!==mark.node||
+           leader.old.edgeDock!==old.edgeDock||leader.mark.edgeDock!==mark.edgeDock)continue;
+        const lead=leader.mark,prior=leader.old;
+        const ox=(mark.element.offsetWidth-lead.element.offsetWidth)/2;
+        const oy=(mark.element.offsetHeight-lead.element.offsetHeight)/2;
+        const sx=old.x-prior.x+ox,sy=old.y-prior.y+oy;
+        const dx=mark.x-lead.x+ox,dy=mark.y-lead.y+oy;
+        motion.frames=leader.routeFrames.map(([x,y,size,offset])=>{
+          const progress=offset===1?1:leader.routeFrames.length>4?Math.max(0,(offset-.25)/.75):offset;
+          return transformFrame(mark,x+(sx+(dx-sx)*progress)*size-ox,
+            y+(sy+(dy-sy)*progress)*size-oy,size,offset);
+        });
+        motion.options={...leader.options};
+      }
       const trainEnds=new Map();
       for(const motion of motions){
         const {mark,visible,voteFirst,afterTrain}=motion;
@@ -3362,8 +3384,8 @@
         const key=event.boardMarker.billKey??event.lane,bill=positions.get(key);
         if(retiresOn(event,event.boardMarker,key)){standaloneMarkers.delete(track);continue;}
         const carrying=completedRecords.has(event.boardMarker.carryAfter);
-        const follows=carrying||!!event.boardMarker.retireBeforeEdge||!!(event.boardMarker.appendTo&&bill);
-        const node=follows?bill?.node:event.processLink.nodes[0];
+        const follows=carrying||!!event.boardMarker.dockWithBill||!!event.boardMarker.retireBeforeEdge||!!(event.boardMarker.appendTo&&bill);
+        const node=follows?bill?.node??event.processLink.nodes[0]:event.processLink.nodes[0];
         if(event.boardMarker.inlineWithBill&&bill?.node===node&&!bill.edgeDock){
           const group=cluster(node,key);
           (group.inlineDocuments??=[]).push({record:event,carrying,follows});
@@ -3664,7 +3686,7 @@
             }
           }
           for(const record of group.stages??[]){
-            layout.push({width:134,evidenceDate:record.date,draw:(x,y)=>{
+            layout.push({width:134,evidenceDate:record.date,eventOrder:evidenceOrder.get(record.id),draw:(x,y)=>{
               const badge=ukraineActionBadge(record);
               flow.append(badge);
               place('event:'+record.id,badge,node,x,y,record.id);
@@ -3687,10 +3709,9 @@
           const ranked=group.version?layout.slice(1).filter(item=>item.watchPriority!==null&&item.watchPriority!==undefined)
             .sort((a,b)=>a.watchPriority-b.watchPriority):[];
           const ranks=new Map(ranked.map((item,index)=>[item,index+1]));
-          const rest=layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item))
-            .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??''));
           const documents=(group.inlineDocuments??[]).map(({record,carrying,follows})=>({
-            tail:record.boardMarker.trainPosition==='tail',width:record.boardMarker.width??134,draw:(x,y)=>{
+            tail:record.boardMarker.trainPosition==='tail',chronological:!!record.boardMarker.dockWithBill,
+            evidenceDate:record.date,eventOrder:evidenceOrder.get(record.id),width:record.boardMarker.width??134,draw:(x,y)=>{
             const badge=documentBadge(record);
             const version=group.version;
             if(carrying){
@@ -3706,7 +3727,12 @@
               record.id,follows?version.via:undefined,undefined,follows?version.entryFrom:undefined,
               follows?version.record:record.id);
           }}));
-          const inline=documents.filter(cell=>!cell.tail),tail=documents.filter(cell=>cell.tail);
+          const rest=[...layout.filter((item,index)=>!(group.version&&index===0)&&!ranks.has(item)),
+            ...documents.filter(cell=>cell.chronological)]
+            .sort((a,b)=>(a.evidenceDate??'').localeCompare(b.evidenceDate??'')||
+              (a.eventOrder??-1)-(b.eventOrder??-1));
+          const inline=documents.filter(cell=>!cell.chronological&&!cell.tail);
+          const tail=documents.filter(cell=>!cell.chronological&&cell.tail);
           // A companion stays directly after its own rule, ahead of later
           // outcomes. For a retained proposal, change its status, not its slot.
           const ruleCells=(group.houseRules??[]).flatMap(record=>{

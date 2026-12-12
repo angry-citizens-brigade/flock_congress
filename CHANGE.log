@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Organ replay badges spaced through forward and reverse travel, append votes in order without moving parked badges, use the standard foreground entrance for the title correction, and clear the legend divider.
+
 - Keep superseded vote schedules off the replay board and align the desktop legend with its controls.
 
 - Keep Organ-only replay on related records and fit the Jump to dropdown to its longest option when space permits.
