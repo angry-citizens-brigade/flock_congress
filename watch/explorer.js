@@ -2692,7 +2692,7 @@
       const motionEnabled=animate&&!reducedMotion.matches;
       const center=badgeArrivalCenter();
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
-      const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
+      const arrivals=[...currentMarks].filter(([key,mark])=>!mark.motionParent&&!mark.contextOnly&&!originsByIdentity.has(mark.motionKey??key)).map(([key])=>key);
       const trains=new Map(), dockMotions=new Map(), motions=[], reflows=[], voteEnds=new Map();
       for(const temporary of flow.querySelectorAll('[data-hold-release],[data-badge-exit],[data-badge-burst-effect]'))temporary.remove();
       if(motionEnabled){
@@ -2778,6 +2778,9 @@
         delete mark.element.dataset.motion;
         mark.element.classList.remove('replay-in-flight');
         const old=originsByIdentity.get(mark.motionKey??key);
+        // An upcoming appointment can sit on the board as context. It is
+        // not a new badge for the recorded action selected in Jump to.
+        if(mark.contextOnly){trackDock(mark);continue;}
         if(old?.node===mark.node&&old.edgeDock===mark.edgeDock){
           const parked=!mark.edgeDock&&!mark.element.hasAttribute('data-connector-marker');
           const shifted=Math.abs(old.x-mark.x)>.5||Math.abs(old.y-mark.y)>.5;
@@ -3469,7 +3472,8 @@
       }
       const forecastPieces=[...forecastPiecesFor(prediction)];
       for(const marker of scheduledDocuments){
-        if(!completedRecords.has(marker.resolvedBy)&&marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
+        if(!completedRecords.has(marker.resolvedBy)&&!reachedScheduleResult(marker.id)&&
+           marker.announced&&marker.announced<=currentDate&&currentDate<=marker.date&&
            predictionActs(marker).some(act=>selectedActs.has(act))&&!forecastPieces.some(item=>item.id===marker.id))
           forecastPieces.push(marker);
       }
@@ -3906,6 +3910,10 @@
         lastOrigin=new Map(previousMarks);
         for(const [key,mark] of currentMarks)
           if(mark.element.classList.contains('replay-forecast-piece'))lastOrigin.delete(key);
+      }
+      for(const marker of scheduledDocuments){
+        const mark=currentMarks.get('event:'+marker.id);
+        if(mark&&prediction?.id!==marker.id)mark.contextOnly=true;
       }
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}

@@ -983,13 +983,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* Keep the legend and every desktop control on the same row. */
 @media(min-width:86rem){
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content;column-gap:.7rem}
-  #board-piece-key{min-width:0;flex-wrap:nowrap;justify-content:flex-start}
+  #board-piece-key{min-width:0;align-items:flex-start;flex-wrap:nowrap;justify-content:flex-start;padding-block:0}
   .board-key-events{flex:1 1 0;min-width:0}
-  .board-legend-viewport{overflow-x:auto;scrollbar-width:thin;padding-block-end:.85rem}
-  .board-legend-track{min-width:max-content;flex-wrap:nowrap;cursor:grab}
+  .board-legend-viewport{overflow-x:auto;scrollbar-width:thin;padding-block-end:.3rem}
+  .board-legend-track{min-width:max-content;min-height:40px;flex-wrap:nowrap;cursor:grab}
   .board-key-event{flex:none}
   .board-key-bills{min-width:max-content;flex:0 0 auto;flex-wrap:nowrap;margin-inline-start:0}
-  .board-tools{grid-column:2;grid-row:1;justify-self:end}
+  .board-tools{grid-column:2;grid-row:1;justify-self:end;align-self:start}
   .replay .board-zoom{flex-wrap:nowrap}
 }
 

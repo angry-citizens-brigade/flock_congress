@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep superseded vote schedules off the replay board and align the desktop legend with its controls.
+
 - Keep Organ-only replay on related records and fit the Jump to dropdown to its longest option when space permits.
 
 - Open with the upcoming calendar in view without changing the selected replay or board camera.
