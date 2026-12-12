@@ -1031,6 +1031,12 @@ class BoardBrowserTests(unittest.TestCase):
                   if(!doc.querySelector('#evidence-dialog[open] #inspector h2')?.textContent.includes('reschedules H.R. 2913')||
                      !doc.querySelector('#inspect-crumbs [data-event="lex-hr2913"]'))
                     throw new Error('The historical Ukraine schedule needs a working pane and bill breadcrumb');
+                  doc.querySelector('#evidence-dialog [data-close-evidence]').click();
+                  historicalSchedule.dataset.event='person-meeks';
+                  historicalSchedule.click();
+                  if(!doc.querySelector('#evidence-dialog[open] #inspector h2')?.textContent.includes('Meeks')||
+                     !doc.querySelector('#inspector a[href="tel:+12022253461"]'))
+                    throw new Error('The Gregory Meeks pane needs to open and show his official phone');
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };

@@ -192,7 +192,13 @@
       if(offset){frag.append(n.data.slice(offset));n.replaceWith(frag);}
     }
   }
-  function addContact(parent,p){const box=el('div',null,'office-links');box.append(link('D.C. '+p.phone,'tel:+1'+p.phone.replace(/\D/g,'')),link('Official office website ↗',p.site),link('Verify contact ↗',p.contactSource));parent.append(box);}
+  function addContact(parent,p){
+    const box=el('div',null,'office-links');
+    if(p.phone)box.append(link('D.C. '+p.phone,'tel:+1'+p.phone.replace(/\D/g,'')));
+    if(p.site)box.append(link('Official office website ↗',p.site));
+    if(p.contactSource)box.append(link('Verify contact ↗',p.contactSource));
+    if(box.childElementCount)parent.append(box);
+  }
   const when=e=>e.date?pretty(e.date)+(e.ukraineBadge?', '+e.date.slice(0,4):''):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
   const actionsByDetails=new Map(data.actionPlan.items.map(a=>[a.details,a]));
