@@ -112,6 +112,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #replay-reload{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;border:0;background:none;cursor:pointer}
 #replay-reload:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:.3rem}
 #approval-title img{position:absolute;inset:0 auto auto 0;display:block;width:100%;height:auto;transform:translateY(-5.6%)}
+.replay-head{position:relative}
+.replay-head>h1{max-width:calc(100% - 3.45rem)}
+.capitol-switchboard{position:absolute;inset-block-start:.85rem;inset-inline-end:clamp(.7rem,1.4vw,1.35rem);display:grid;place-items:center;width:3rem;height:2.75rem;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#b4322d}
+.capitol-switchboard svg{display:block;width:1.85rem;height:1.85rem}
+.capitol-switchboard:hover{background:#e2ede2;color:#9f2520}
+.capitol-switchboard:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+
 .process-intro{margin:.4rem 0 .7rem;color:var(--muted);font-size:.87rem}
 .flow-scroll{max-height:min(64vh,650px);overflow:auto;border:1px solid #ccd5c8;border-radius:.45rem;scrollbar-width:none;overscroll-behavior:contain;overflow-anchor:none}
 .flow-scroll::-webkit-scrollbar{display:none}
