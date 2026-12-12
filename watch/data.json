@@ -5755,7 +5755,10 @@
         "icon": "draft",
         "code": "H.Con.Res. 128",
         "label": "House agrees to correction",
-        "billKey": "organ"
+        "billKey": "organ",
+        "inlineWithBill": true,
+        "dockWithBill": true,
+        "trainPosition": "tail"
       }
     },
     {
