@@ -59,8 +59,11 @@
     'luna-edits':'hr8800','house-passed':'hr8800','senate-received-house':'hr8800','senate-procedure':'hr2913','senate-2913-cloture':'hr2913','senate-2913-rescheduled':'hr2913'
   };
   for(const event of data.events){
-    if(event.boardMarker?.billKey)eventBillScopes[event.id]=data.billColors[event.boardMarker.billKey].term;
-    else if(event.stageBadge?.billKey)eventBillScopes[event.id]=data.billColors[event.stageBadge.billKey].term;
+    if(event.boardMarker?.billKey){
+      const markerTerm=data.billColors[event.boardMarker.billKey].term;
+      // A board color does not override an explicit legislative namespace.
+      if(markerTerm)eventBillScopes[event.id]=markerTerm;
+    }else if(event.stageBadge?.billKey)eventBillScopes[event.id]=data.billColors[event.stageBadge.billKey].term;
     else if(event.lane==='organ')eventBillScopes[event.id]='hr1520';
     else if(event.ukraineBadge)eventBillScopes[event.id]='hr2913';
     else if(event.stageBadge||event.id.endsWith('-original')||event.id.startsWith('house-ndaa-'))
@@ -4945,10 +4948,24 @@
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
     const billKey=eventBillScopes[e.id]??(bill&&billTerms[bill.label]);
-    if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
-    else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
-    paneBrief(inspector,rich(el('p'),e.means));
-    if(!data.letterRequests?.[e.id])inspector.append(rich(el('p'),e.fact));
+    // Keep one instance of each explanation, whether it came from the
+    // lead, the reader brief, or the linked process node.
+    const shownCopy=new Set();
+    function newCopy(text,keep=true){
+      const key=text?.trim().replace(/\s+/g,' ');
+      if(!key||shownCopy.has(key)||!keep)return false;
+      shownCopy.add(key);
+      return true;
+    }
+    newCopy(e.title);
+    if(newCopy(e.why)){
+      if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
+      else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
+    }
+    const brief=[];
+    if(newCopy(e.means))brief.push(rich(el('p'),e.means));
+    if(newCopy(e.fact,!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
+    if(brief.length)paneBrief(inspector,...brief);
     if(e.possibleBill){
       const scopeNote=el('section',null,'process-context vehicle-watch-note');
       scopeNote.append(el('h3','Which bill number?'),rich(el('p'),e.possibleBill));
@@ -4999,7 +5016,8 @@
     if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
     if(e.processLink&&!scope){
       const panel=el('div',null,'process-context');
-      panel.append(el('strong',e.processLink.caption),el('p',e.processLink.explanation));
+      if(newCopy(e.processLink.caption))panel.append(el('strong',e.processLink.caption));
+      if(newCopy(e.processLink.explanation))panel.append(rich(el('p'),e.processLink.explanation));
       for(const id of e.processLink.nodes){const n=flowById.get(id);panel.append(btn(n.displayNumber===false?'Open '+n.title:'Flow '+n.code+': '+n.title,'event','process-'+id,'plain'));}
       inspector.append(panel);
     }
@@ -5204,7 +5222,7 @@
     if(event?.id==='fia-conditional-attachment')return [termCrumb('hr11245'),{label:'Proposed attachment to H.R. 11244'}];
     if(eventBill)return [...numberedBillCrumbs(eventBill),{label:event.title}];
     const eventAct=event&&eventActScopes[event.id];
-    if(eventAct)return [termCrumb(eventAct),{label:event.title}];
+    if(eventAct&&data.terms[eventAct])return [termCrumb(eventAct),{label:event.title}];
     if(id.startsWith('lex-')){
       const key=id.slice(4);
       const draftTerm=data.terms[key];

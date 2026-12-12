@@ -84,6 +84,8 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 
 ## Provenance: how people and provisions are tracked
 
+- In evidence panes, say each point once. Lead with the practical consequence, explain unfamiliar steps only when useful, and keep the source link close and specific. Link to the official document itself, dated proceedings, or a numbered roll call; use rolling schedules only when clearly labeled as live context. Date any uncertainty to the event, and replace outdated caveats only after checking the primary record.
+
 - A legislative event must carry its event date (or an explicit unknown), the actor and chamber when known, the action type, the bill/amendment or vote ID, the exact draft and provision location, and a primary-source permalink. Store the date we observed it separately. Mark time zones only where actually known.
 - Keep official text snapshots or stable official document IDs. Record the source URL, publication date when known, retrieval date, and content hash when saving a snapshot. Keep exact quotes and interpretations separate; link the before and after when claiming a change.
 - Compare wording, authority, recipients, limits, and oversight across vehicles. Preserve stable policy IDs through section-number changes; label possible matches as candidates until reviewed. An absent section in one vehicle is not proof it vanished everywhere.

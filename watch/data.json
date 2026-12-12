@@ -127,7 +127,7 @@
     "ukraine-support": {
       "name": "Ukraine Support Act",
       "definition": "The long title of H.R. 2913 says it authorizes support for Ukraine. The Ukraine Support Act is the short title of the bill as introduced and as passed by the House. It has not become law on this trail. A later package could reuse its bill number without retaining its Ukraine text.",
-      "url": "https://www.govinfo.gov/app/details/BILLS-119hr2913eh",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm",
       "related": [
         "hr2913",
         "cr"
@@ -392,7 +392,7 @@
       "name": "H.Con.Res. 126",
       "date": "2026-11-10",
       "definition": "Rep. Thomas Massie’s (R–KY-04) standalone Iran War Powers withdrawal resolution. It directs removal of U.S. forces from hostilities with Iran, subject to exceptions. It is not a funding cutoff or part of the defense bill. A concurrent resolution requires both chambers to agree and is not sent to the president for signature.",
-      "url": "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
     },
     "hr11245": {
       "name": "H.R. 11245",
@@ -515,7 +515,7 @@
     "hres518": {
       "name": "H.Res. 518",
       "definition": "The separate House rule governing consideration of H.R. 2913. Votes on this resolution were not votes to pass the Ukraine bill.",
-      "url": "https://www.govinfo.gov/app/details/BILLS-119hres518ih",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres518ih/html/BILLS-119hres518ih.htm",
       "related": [
         "hr2913"
       ]
@@ -622,7 +622,7 @@
       "sources": [
         [
           "Read the reported bill",
-          "https://www.govinfo.gov/app/details/BILLS-119hr8800rh"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr8800rh/html/BILLS-119hr8800rh.htm"
         ]
       ],
       "authorEntity": "hasc",
@@ -1876,16 +1876,16 @@
       },
       "sources": [
         [
-          "Senate Daily Press: Husted’s request and Dec. 7 adjournment",
-          "https://www.dailypress.senate.gov/?gsid=8d96234b-d2fa-4afb-aa51-605cc69e46f2"
+          "Senate Daily Press: Dec. 7 request and adjournment",
+          "https://www.dailypress.senate.gov/monday-december-7-2026/"
         ],
         [
           "Senate schedule: H.R. 2913 vote remains at a time to be determined",
           "https://www.democrats.senate.gov/2026/12/07/schedule-for-tuesday-december-8-2026"
         ],
         [
-          "Senate Periodical Press: Dec. 7 results and Dec. 8 schedule",
-          "https://www.periodicalpress.senate.gov/"
+          "Senate Periodical Press: Dec. 7 archive",
+          "https://www.periodicalpress.senate.gov/monday-december-7-2026/"
         ],
         [
           "Dec. 7 reporting on the postponement",
@@ -1944,7 +1944,7 @@
           ],
           [
             "Read H.R. 2913 as passed by the House",
-            "https://www.govinfo.gov/app/details/BILLS-119hr2913eh"
+            "https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm"
           ],
           [
             "How Congress handles replacement text and changes between the chambers",
@@ -2098,7 +2098,7 @@
       "sources": [
         [
           "Bill as introduced and committee referrals",
-          "https://www.govinfo.gov/app/details/BILLS-119hr2913ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913ih/html/BILLS-119hr2913ih.htm"
         ]
       ],
       "processLink": {
@@ -2136,7 +2136,7 @@
       "sources": [
         [
           "Bill as introduced and committee referrals",
-          "https://www.govinfo.gov/app/details/BILLS-119hr2913ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913ih/html/BILLS-119hr2913ih.htm"
         ]
       ],
       "processLink": {
@@ -2192,7 +2192,7 @@
       "sources": [
         [
           "House rule as introduced",
-          "https://www.govinfo.gov/app/details/BILLS-119hres518ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres518ih/html/BILLS-119hres518ih.htm"
         ]
       ],
       "processLink": {
@@ -2230,7 +2230,7 @@
       "sources": [
         [
           "House rule as introduced",
-          "https://www.govinfo.gov/app/details/BILLS-119hres518ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres518ih/html/BILLS-119hres518ih.htm"
         ]
       ],
       "processLink": {
@@ -2857,7 +2857,7 @@
         ],
         [
           "House-adopted rule",
-          "https://www.govinfo.gov/app/details/BILLS-119hres518eh"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres518eh/html/BILLS-119hres518eh.htm"
         ],
         [
           "Who managed the debate: Congressional Record",
@@ -3368,7 +3368,7 @@
         ],
         [
           "Exact House-passed Ukraine text",
-          "https://www.govinfo.gov/app/details/BILLS-119hr2913eh"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm"
         ]
       ],
       "processLink": {
@@ -4141,6 +4141,10 @@
       "terms": [],
       "sources": [
         [
+          "Read the reported floor rule (H.Res. 1398)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1398rh/html/BILLS-119hres1398rh.htm"
+        ],
+        [
           "House Rules Committee: H.Res. 1398",
           "https://rules.house.gov/bill/119/hr-8800"
         ]
@@ -4217,6 +4221,10 @@
       "means": "A new rule proposal is not a new version of the defense bill.",
       "terms": [],
       "sources": [
+        [
+          "Read the reported floor rule (H.Res. 1438)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1438rh/html/BILLS-119hres1438rh.htm"
+        ],
         [
           "House Rules Committee: H.Res. 1438",
           "https://rules.house.gov/bill/119/hr-8800"
@@ -4493,7 +4501,7 @@
         ],
         [
           "H.R. 10796: separate technology initiative",
-          "https://www.govinfo.gov/app/details/BILLS-119hr10796ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr10796ih/html/BILLS-119hr10796ih.htm"
         ]
       ],
       "textSources": [
@@ -4645,7 +4653,7 @@
       "sources": [
         [
           "Dec. 9 Senate floor schedule",
-          "https://www.periodicalpress.senate.gov/#:~:text=11%3A45am"
+          "https://www.democrats.senate.gov/2026/12/08/schedule-for-wednesday-december-9-2026"
         ],
         [
           "Watch the Senate floor",
@@ -5303,8 +5311,8 @@
           "https://docs.house.gov/billsthisweek/20261207/RulesReport12092026.pdf#page=3"
         ],
         [
-          "House Majority Leader’s Dec. 10 floor agenda",
-          "https://www.majorityleader.gov/schedule/"
+          "House floor documents for the week of Dec. 7",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
         ]
       ],
       "stageBadge": {
@@ -5398,8 +5406,8 @@
           "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm"
         ],
         [
-          "Senate floor log and motion to reconsider",
-          "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2"
+          "Dec. 9 Senate floor log and motion to reconsider",
+          "https://www.dailypress.senate.gov/wednesday-december-9-2026/"
         ]
       ],
       "timeEastern": "6:48 p.m.",
@@ -5423,9 +5431,9 @@
       "actor": "Senate Majority Leader John Thune (R–SD)",
       "status": "Recorded action",
       "authorship": "Official public record; authorship of individual provisions is not established.",
-      "fact": "Senate Majority Leader John Thune (R–SD) filed to end debate on the motion to accept the House’s funding rewrite. The floor log records amendments 7052–7055, but the watch has not verified their text as carrying the Iran cutoff.",
+      "fact": "Senate Majority Leader John Thune (R–SD) filed to end debate. His published Senate amendments (S.Amdt. 7051–7055) set or change when the bill would take effect, proposing one to five days after enactment. None contains the Iran funding cutoff.",
       "why": "Filing starts a procedural step. Nobody voted on the motion or accepted the House funding package at this step.",
-      "means": "The Senate took up the House text without objection before this filing. This step only starts the process of ending debate on accepting the text. At the time of filing, no roll-call time or Iran cutoff filing was confirmed.",
+      "means": "The Senate had already taken up the House text without objection. Filing to end debate was not a vote to accept it, or a vote on a funding cutoff.",
       "terms": [],
       "processLink": {
         "nodes": [
@@ -5436,12 +5444,16 @@
       },
       "sources": [
         [
-          "Senate Daily Press, 7:46 p.m. Eastern",
-          "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2"
+          "Read Senate amendments 7051–7055 (Congressional Record, Dec. 9)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/pdf/CREC-2026-12-09-senate.pdf#page=39"
         ],
         [
-          "Senate Periodical Press schedule",
-          "https://www.periodicalpress.senate.gov/"
+          "Senate Daily Press, Dec. 9 at 7:46 p.m. Eastern",
+          "https://www.dailypress.senate.gov/wednesday-december-9-2026/"
+        ],
+        [
+          "Official Dec. 9 Senate actions, including Thune’s amendments",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_09_2026_Senate_Floor.htm"
         ]
       ],
       "timeEastern": "7:46 p.m.",
@@ -5471,8 +5483,8 @@
           "https://clerk.house.gov/Votes/2026351?Page=1"
         ],
         [
-          "House Clerk floor action and time",
-          "https://clerk.house.gov/Home/ViewFloorActions"
+          "Dec. 10 House proceedings (Congressional Record)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10-dailydigest.pdf#page=3"
         ]
       ],
       "processLink": {
@@ -5515,7 +5527,7 @@
       "sources": [
         [
           "Introduced text and committee referral",
-          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
         ]
       ],
       "track": "Separate Iran withdrawal resolution",
@@ -5551,7 +5563,7 @@
       "sources": [
         [
           "Introduced text and committee referral",
-          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
         ]
       ],
       "track": "Separate Iran withdrawal resolution",
@@ -5578,7 +5590,7 @@
       },
       "houseCommitteeReferrals": {
         "date": "2026-11-10",
-        "source": "https://www.govinfo.gov/app/details/BILLS-119hconres126ih",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm",
         "committees": [
           "Foreign Affairs"
         ]
@@ -5602,12 +5614,12 @@
       ],
       "sources": [
         [
-          "House Clerk floor action: order of procedure at 3:57:28 p.m. Eastern",
-          "https://clerk.house.gov/Home/ViewFloorActions"
+          "Dec. 10 House debate order (Congressional Record, H6842)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842.htm"
         ],
         [
           "Introduced text and committee referral",
-          "https://www.govinfo.gov/app/details/BILLS-119hconres126ih"
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
         ]
       ],
       "processLink": {
@@ -5644,8 +5656,8 @@
       ],
       "sources": [
         [
-          "House Clerk floor action",
-          "https://clerk.house.gov/Home/ViewFloorActions"
+          "Dec. 10 House floor consideration (Congressional Record, H6842)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842-2.htm"
         ],
         [
           "Introduced resolution",
@@ -5691,8 +5703,8 @@
           "https://clerk.house.gov/Votes/2026354"
         ],
         [
-          "Introduced resolution",
-          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126ih/html/BILLS-119hconres126ih.htm"
+          "Read the House-passed resolution",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm"
         ]
       ],
       "processLink": {
@@ -5774,8 +5786,8 @@
       "status": "Scheduled · no result",
       "authorship": "Official public record. Individual drafting authorship is not established.",
       "fact": "The Senate scheduled an 11:45 a.m. Eastern roll call on ending debate on whether to accept the House text.",
-      "why": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed.",
-      "means": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed.",
+      "why": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. This is the announced schedule, not the time of the result.",
+      "means": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. This is the announced schedule, not the time of the result.",
       "terms": [],
       "sources": [
         [
@@ -5788,7 +5800,7 @@
           "senate-floor-access"
         ],
         "caption": "Senate vote on ending debate on the House H.R. 1520 funding text",
-        "explanation": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. No final vote time is confirmed."
+        "explanation": "The Senate already took up the House funding text without objection on Dec. 9. This roll call only decides whether to end debate on accepting that text. Agreement requires a separate Senate action, and the Iran funding cutoff is not on this roll call. This is the announced schedule, not the time of the result."
       },
       "timeEastern": "11:45 a.m.",
       "scheduled": true,
@@ -5862,12 +5874,8 @@
       ],
       "sources": [
         [
-          "Senate Daily Press floor log",
-          "https://www.dailypress.senate.gov/"
-        ],
-        [
-          "Senate Periodical Press floor log",
-          "https://www.periodicalpress.senate.gov/"
+          "Dec. 11 Senate floor log",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
         ]
       ],
       "processLink": {
@@ -5887,7 +5895,8 @@
       },
       "recordedVote": {
         "tally": "70 yes, 25 no, 5 not voting; budget rule waived.",
-        "source": "https://www.dailypress.senate.gov/"
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00304.htm",
+        "sourceLabel": "Official Senate roll call 304 and named voters"
       }
     },
     {
@@ -5906,12 +5915,8 @@
       ],
       "sources": [
         [
-          "Senate Daily Press floor log",
-          "https://www.dailypress.senate.gov/"
-        ],
-        [
-          "Senate Periodical Press floor log",
-          "https://www.periodicalpress.senate.gov/"
+          "Dec. 11 Senate floor log",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
         ],
         [
           "House funding rewrite, official engrossed amendment",
@@ -5939,7 +5944,8 @@
       },
       "recordedVote": {
         "tally": "82 yes, 14 no, 4 not voting; House text accepted.",
-        "source": "https://www.dailypress.senate.gov/"
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.htm",
+        "sourceLabel": "Official Senate roll call 305 and named voters"
       }
     },
     {
@@ -6081,10 +6087,6 @@
         [
           "Dec. 7 reporting: House and Senate funding approaches",
           "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
-        ],
-        [
-          "House Majority Leader’s Dec. 10 floor agenda",
-          "https://www.majorityleader.gov/schedule/"
         ]
       ],
       "forecast": {
@@ -15490,7 +15492,7 @@
     "originAct": "NDAA",
     "destinationAct": "CR",
     "originalTitle": "Ukraine Support Act",
-    "officialText": "https://www.govinfo.gov/app/details/BILLS-119hr2913eh",
+    "officialText": "https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm",
     "procedureRecord": "senate-procedure"
   },
   "replayEvidence": {
