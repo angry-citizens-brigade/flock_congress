@@ -984,7 +984,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(min-width:86rem){
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content;column-gap:.7rem}
   #board-piece-key{min-width:0;align-items:flex-start;flex-wrap:nowrap;justify-content:flex-start;padding-block:0}
-  .board-key-events{flex:1 1 0;min-width:0}
+  .board-key-events{position:relative;flex:1 1 0;min-width:0}
+  .board-legend-hint{position:absolute;z-index:1;inset-inline-start:0;inset-block-start:calc(100% - 1px);
+    margin:0;padding:0 .2rem;background:#f7faf2;border-radius:.2rem;pointer-events:none;white-space:nowrap}
   .board-legend-viewport{overflow-x:auto;scrollbar-width:thin;padding-block-end:.3rem}
   .board-legend-track{min-width:max-content;min-height:40px;flex-wrap:nowrap;cursor:grab}
   .board-key-event{flex:none}
