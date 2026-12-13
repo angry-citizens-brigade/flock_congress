@@ -90,7 +90,7 @@ async function verify(width,replayDate,quiet){
 (async()=>{
   try {
     await verify(1280,'2026-12-11',false);
-    await verify(390,'2026-12-12',true);
+    await verify(390,'2026-12-13',true);
     document.body.dataset.result='pass';
   }catch(error){document.body.dataset.result=error.message;}
 })();

@@ -840,20 +840,19 @@ class BoardBrowserTests(unittest.TestCase):
                   observe.observe(announcement,{childList:true,subtree:true});
                   play.click();
                   const final=()=>announcement.textContent.startsWith('Playing latest activity')&&
-                    announcement.textContent.includes('Senate accepts the House funding rewrite, 82–14');
+                    announcement.textContent.includes('President signs H.R. 1520 into law');
                   await until(final);
-                  const accepted=doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-concurred"]');
+                  const signature=doc.querySelector('[data-board-mark-id="event:organ-stopgap-signed"]');
                   const organ=doc.querySelector('[data-board-mark-id="bill:organ"]');
-                  if(accepted?.dataset.edgeDock!=='4S.1'||organ?.dataset.boardNode!=='senate-pass-version'||
-                    doc.querySelector('[data-board-mark-id="event:organ-senate-stopgap-cloture-scheduled"]')||
-                    doc.querySelector('path[data-code="3S.1"]')?.classList.contains('replay-active'))
-                    throw new Error('Final acceptance should show the ballot and move the Organ bill to 5S without replaying take-up');
+                  if(signature?.dataset.boardNode!=='signed'||organ?.dataset.boardNode!=='signed'||
+                    doc.querySelector('#flow-enrolled').classList.contains('replay-trail'))
+                    throw new Error('Signing moves Organ to Becomes law without inventing an enrolled-print event');
                   await until(()=>!announcement.textContent.startsWith('Playing latest activity'));
                   observe.disconnect();
                   if(selection()!==pinned||frames.some(f=>f.selection!==pinned)||
-                     !frames.some(f=>f.message.includes('Senate ends debate on accepting the House funding text'))||
-                     !frames.some(f=>f.message.includes('Senate waives the budget objection')))
-                    throw new Error('Latest playback must run all the way through without moving the selected day');
+                     !frames.some(f=>f.message.includes('President signs H.R. 1520 into law'))||
+                     frames.some(f=>f.message.startsWith('Playing latest activity')&&f.message.includes('82–14')))
+                    throw new Error('Quiet Today should replay the latest recorded day only, without moving selection');
                 };
                 await verifyLatestPreview();
                 picker.value=dec8.value;

@@ -102,7 +102,10 @@ class ExplorerTests(unittest.TestCase):
             self.assertEqual(vote["processLink"]["nodes"], ["senate-floor-access"])
             self.assertNotIn("edge", vote["stageBadge"])
         self.assertEqual(votes[2]["stageBadge"]["edge"], "4S.1")
-        self.assertEqual(votes[2]["processLink"]["nodes"], ["senate-pass-version"])
+        self.assertEqual(votes[2]["processLink"]["nodes"], ["senate-pass-version", "match"])
+        self.assertEqual(votes[2]["processLink"]["arcLanding"], {"from": "senate-pass-version", "to": "match"})
+        acceptance = next(row for row in self.data["replay"] if votes[2]["id"] in row["records"])
+        self.assertEqual(acceptance["chipStatus"]["organ"]["node"], "match")
         stops = {step["records"][0]: step for step in self.data["replay"]}
         self.assertTrue(all("chipStatus" not in stops[key] for key in keys[:2]))
         move = stops[keys[2]]["chipStatus"]["organ"]
@@ -273,6 +276,17 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn("senateCommitteeReferrals", events[id_])
             self.assertEqual(events[id_]["processLink"]["edges"], ["5H.1"])
             self.assertEqual(replay[id_]["chipStatus"][bill]["node"], "senate-floor-access")
+
+    def test_organ_signing_route_distinguishes_recorded_edges_from_transit(self):
+        record = next(row for row in self.data["events"] if row["id"] == "organ-stopgap-signed")
+        step = next(row for row in self.data["replay"] if record["id"] in row["records"])
+        self.assertEqual(record["processLink"]["nodes"], ["signed"])
+        self.assertEqual(record["processLink"]["edges"], ["10.1"])
+        self.assertEqual(record["boardMarker"]["icon"], "law")
+        self.assertEqual(record["boardMarker"]["connector"], "10.1")
+        self.assertNotIn("timeEastern", record)
+        self.assertNotIn("enactment", record)  # No numbered public-law print verified.
+        self.assertEqual(step["chipStatus"]["organ"]["via"], ["9.1", "9E.1", "10.1"])
 
     def test_retired_forecast_windows_are_not_active(self):
         rows = {row["id"]: row for row in self.data["next"]}
@@ -554,7 +568,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("legendToggle('Hide fog','Show fog')", js)
         self.assertIn("legendToggle('Uncheck all','Uncheck all')", js)
         self.assertIn("flow.classList.toggle('replay-fog-hidden')", js)
-        self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden)"), 4)
+        self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden,.replay-organ-agreement-revealed)"), 4)
 
     def test_board_wheel_zooms_by_default_with_scroll_opt_out(self):
         js = (ROOT / "watch/explorer.js").read_text()

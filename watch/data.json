@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-11",
+  "asOf": "2026-12-12",
   "watchReviews": [
     {
       "from": "2026-12-10",
@@ -5925,13 +5925,18 @@
       ],
       "processLink": {
         "nodes": [
-          "senate-pass-version"
+          "senate-pass-version",
+          "match"
         ],
         "caption": "Senate accepts the House funding rewrite, 82–14",
         "explanation": "Both chambers have agreed to the House wording. This is not a presidential signature or enactment. The accepted text does not include the proposed Iran war funding cutoff; the Senate did not hold a separate vote on it.",
         "edges": [
           "4S.1"
-        ]
+        ],
+        "arcLanding": {
+          "from": "senate-pass-version",
+          "to": "match"
+        }
       },
       "timeEastern": "8:55 p.m.",
       "stageBadge": {
@@ -5949,6 +5954,51 @@
       }
     },
     {
+      "id": "organ-stopgap-signed",
+      "lane": "organ",
+      "date": "2026-12-12",
+      "title": "President signs H.R. 1520 into law",
+      "actor": "President Donald Trump",
+      "authorship": "Official signing notice; drafting authorship is not established.",
+      "status": "Signed into law · date confirmed",
+      "fact": "The White House confirms that the President signed [[hr1520]] on Dec. 12. The notice gives a date, not a signing time.",
+      "why": "The stopgap keeps most federal agencies funded through March 19, 2027. The Senate's Dec. 11 vote agreed to the wording; the Dec. 12 signature made the bill law.",
+      "means": "A stopgap is a temporary funding measure. The House text did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The signing notice verifies enactment; the official enrolled print and public law number have not been verified here. The train passes through the usual enrollment and delivery steps without assigning either a date or a separate replay stop.",
+      "terms": [
+        "hr1520"
+      ],
+      "sources": [
+        [
+          "White House signing notice · Dec. 12",
+          "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+        ],
+        [
+          "House-approved wording · not the enrolled print",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "signed"
+        ],
+        "caption": "President signs H.R. 1520 into law",
+        "explanation": "The signature is documented. The animation follows the normal path through enrollment and delivery; those intermediate points do not represent separately verified replay stops.",
+        "edges": [
+          "10.1"
+        ]
+      },
+      "track": "Presidential signature",
+      "boardMarker": {
+        "icon": "law",
+        "code": "H.R. 1520",
+        "label": "Became law",
+        "billKey": "organ",
+        "inlineWithBill": true,
+        "trainPosition": "tail",
+        "connector": "10.1"
+      }
+    },
+    {
       "id": "ndaa-11244-new-rules-meeting",
       "lane": "house",
       "date": "2026-12-14",
@@ -5961,6 +6011,10 @@
       "means": "No replacement rule is posted in the announcement. Neither bill has passed under this procedure, and no surveillance attachment is established.",
       "terms": [],
       "sources": [
+        [
+          "Dec. 14 Rules Committee packet",
+          "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=118856"
+        ],
         [
           "Official schedule",
           "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"
@@ -5986,7 +6040,7 @@
         "billKey": "ndaa-compromise",
         "trainPosition": "tail"
       },
-      "watchReason": "Watch for replacement debate rules; the announcement does not say what they will allow.",
+      "watchReason": "Watch for a replacement debate rule. The defense and surveillance bills are listed separately; no floor vote time or attachment is confirmed.",
       "sharedActs": [
         "NDAA",
         "FIA"
@@ -14423,13 +14477,34 @@
         "organ": {
           "label": "H.R. 1520",
           "version": "House funding text accepted by the Senate",
-          "node": "senate-pass-version",
+          "node": "match",
           "record": "organ-senate-stopgap-concurred",
           "textRecord": "house-funding-substitute-1520",
           "via": [
             "4S.1"
           ],
           "entryFrom": "senate-floor-access"
+        }
+      }
+    },
+    {
+      "records": [
+        "organ-stopgap-signed"
+      ],
+      "label": "President signs H.R. 1520 into law",
+      "auditNew": true,
+      "chipStatus": {
+        "organ": {
+          "label": "H.R. 1520",
+          "version": "Signed into law on Dec. 12",
+          "node": "signed",
+          "record": "organ-stopgap-signed",
+          "textRecord": "house-funding-substitute-1520",
+          "via": [
+            "9.1",
+            "9E.1",
+            "10.1"
+          ]
         }
       }
     }
@@ -18607,6 +18682,12 @@
       ]
     },
     "expiresAfter": "2026-12-11",
+    "fundingOutcome": {
+      "date": "2026-12-12",
+      "Organ": "The President signed H.R. 1520 on Dec. 12. Temporary funding runs through March 19, 2027; the defense bill, intelligence authorization, and Iran war funding cutoff were not included.",
+      "Ukraine": "The Dec. 11 funding-vehicle forecast ended. H.R. 1520 became law instead. This does not resolve the separate Ukraine bill, H.R. 2913.",
+      "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+    },
     "NDAA": {
       "lead": "What could still be added to H.R. 11244:",
       "components": [

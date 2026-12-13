@@ -2682,12 +2682,18 @@
           segments.push({path:p,backwards});
           node=backwards?p.dataset.from:p.dataset.to;
         }
-        return node===to.node?segments:null;
+        if(node===to.node)return segments;
+        const arc=byId.get(to.cause)?.processLink?.arcLanding;
+        return arc?.from===node&&arc.to===to.node?[...segments,{arc}]:null;
       }
       const forward=traced(old,mark),back=forward?null:traced(mark,old);
       if(forward)return forward;
-      if(back)return back.reverse().map(({path,backwards})=>({path,backwards:!backwards}));
+      if(back)return back.reverse().map(segment=>({...segment,backwards:!segment.backwards}));
       // Only draw a journey on a known edge; never invent intervening legislative actions.
+      const explicitArc=byId.get(mark.cause)?.processLink?.arcLanding;
+      const reverseArc=byId.get(old.cause)?.processLink?.arcLanding;
+      if(explicitArc?.from===old.node&&explicitArc.to===mark.node)return [{arc:explicitArc}];
+      if(reverseArc?.from===mark.node&&reverseArc.to===old.node)return [{arc:reverseArc,backwards:true}];
       const direct=paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===old.node&&e.to===mark.node);
       const reverse=direct?null:paths.find(e=>!['influence','coordination'].includes(e.tone)&&e.from_===mark.node&&e.to===old.node);
       return direct||reverse?[{path:routePaths.get((direct??reverse).code),backwards:!!reverse}]:[];
@@ -2713,7 +2719,10 @@
         {transform:'translate(0px,0px) scale(1)',offset:1}];
     }
     const badgeArrivalOptions=()=>({duration:790,easing:'cubic-bezier(.35,0,.24,1)'});
+    let transitFogAnimations=[];
     function animateMarks(origin,{animate=true,exitBadges=false}={}){
+      transitFogAnimations.forEach(animation=>animation.cancel());
+      transitFogAnimations=[];
       const motionEnabled=animate&&!reducedMotion.matches;
       const center=badgeArrivalCenter();
       const originsByIdentity=new Map([...origin].map(([key,mark])=>[mark.motionKey??key,mark]));
@@ -2820,7 +2829,7 @@
           if(old.state===mark.state){trackDock(mark);continue;}
         }
         const frame=(x,y,size=1,offset)=>transformFrame(mark,x,y,size,offset);
-        let frames,options,kind,routeFrames;
+        let frames,options,kind,routeFrames,transit,sweepFog;
         if(!old){
           frames=badgeArrivalFrames(mark.element,mark.x,mark.y,center,arrivals.indexOf(key),arrivals.length);
           options=badgeArrivalOptions();
@@ -2831,13 +2840,13 @@
             const halfWidth=mark.element.offsetWidth/2,halfHeight=mark.element.offsetHeight/2;
             const start={x:old.x+halfWidth,y:old.y+halfHeight};
             const finish={x:mark.x+halfWidth,y:mark.y+halfHeight};
-            const track=[start];
+            const track=[start], spans=[];
             const usesArc=(from,to,code)=>to.entryFrom===from.node&&to.via?.[0]===code;
             const takeUp=usesArc(old,mark,'3H.1')||usesArc(mark,old,'3H.1');
             // Sweep over the junction, rather than jumping down to the start of a permanent wire.
-            function appendHandoffArc(from,to){
+            function appendHandoffArc(from,to,wide=false){
               const dx=to.x-from.x,top=Math.min(from.y,to.y);
-              const lift=Math.max(78,Math.min(270,Math.abs(dx)*.31+Math.abs(to.y-from.y)*.15));
+              const lift=Math.max(78,Math.min(wide?540:270,Math.abs(dx)*.31+Math.abs(to.y-from.y)*.15));
               const [a,b]=dx>=0?[.18,.86]:[.14,.82];
               const first={x:from.x+dx*a,y:top-lift},second={x:from.x+dx*b,y:top-lift};
               for(let i=1;i<40;i++){
@@ -2851,9 +2860,19 @@
               const {path,backwards}=segments[0];
               appendHandoffArc(start,path.getPointAtLength(backwards?path.getTotalLength():0));
             }
-            for(const {path,backwards,start:from=backwards?1:0,end:to=backwards?0:1} of takeUp?[]:segments){
+            for(const {arc,path,backwards,start:from=backwards?1:0,end:to=backwards?0:1} of takeUp?[]:segments){
+              if(arc){
+                const senate=flowById.get(arc.from);
+                const shoulder={x:senate.left+halfWidth,y:senate.top-23};
+                if(backwards){appendHandoffArc(track.at(-1),shoulder,true);track.push(shoulder);}
+                else{track.push(shoulder);appendHandoffArc(shoulder,finish,true);}
+                if(!backwards&&mark.key===mark.trainLead)sweepFog=true;
+                continue;
+              }
               const length=path.getTotalLength(),steps=Math.max(2,Math.ceil(length*Math.abs(to-from)/10));
+              const startIndex=track.length;
               for(let i=0;i<=steps;i++)track.push(path.getPointAtLength(length*(from+(to-from)*i/steps)));
+              spans.push({path,backwards,startIndex,endIndex:track.length-1});
             }
             if(usesArc(mark,old,'2B.1'))appendHandoffArc(track.at(-1),finish);
             track.push(finish);
@@ -2863,6 +2882,14 @@
               ...track.slice(1,-1).map((p,i)=>[p.x-halfWidth,p.y-halfHeight,1,.25+.74*distance[i+1]/travel]),
               [mark.x,mark.y,1,1]];
             frames=routeFrames.map(point=>frame(...point));
+            const traversal=byId.get(mark.cause)?.boardMarker?.connector||byId.get(old.cause)?.boardMarker?.connector;
+            if(traversal&&mark.key===mark.trainLead&&travel>0){
+              const at=i=>.25+.74*distance[i]/travel;
+              transit=spans.map(({path,backwards,startIndex,endIndex})=>({
+                path, target:backwards?path.dataset.from:path.dataset.to,
+                start:at(startIndex), end:at(endIndex)
+              }));
+            }
             const line=old.node+'>'+mark.node;
             const carriage=trains.get(line)??0;
             trains.set(line,carriage+1);
@@ -2889,7 +2916,7 @@
         const event=byId.get(mark.cause);
         const voteFirst=visible&&!!(event?.rollCall||event?.recordedVote||event?.voteMethod==='voice')&&isBallot;
         if(voteFirst)voteEnds.set(mark.cause,Math.max(voteEnds.get(mark.cause)??0,options.duration));
-        motions.push({mark,old,frames,routeFrames,options,kind,voteFirst,visible});
+        motions.push({mark,old,frames,routeFrames,options,kind,voteFirst,visible,transit,sweepFog});
       }
       const gateNode='house-floor-access';
       const takeover=motions.find(({mark,visible,kind})=>visible&&kind==='route'&&mark.node==='house'&&
@@ -2909,7 +2936,7 @@
             if(retired.has(key)||continuing.has(old.motionKey??key))continue;
             const edge=old.element.dataset.retireBeforeEdge,prior=origin.get(old.trainLead),next=currentMarks.get(old.trainLead);
             const movingToRetire=edge&&prior&&next&&route(prior,next).some(segment=>
-              segment.path.dataset.code===edge&&!segment.backwards);
+              segment.path?.dataset.code===edge&&!segment.backwards);
             const delay=movingToRetire?voteEnds.get(next.cause)??0:0;
             retireBadge(key,old,delay);
           }
@@ -3006,7 +3033,7 @@
         if(visible&&mark.trainLead&&!voteFirst&&!afterTrain)
           trainEnds.set(mark.trainLead,Math.max(trainEnds.get(mark.trainLead)??0,endOf(motion)));
       }
-      for(const {mark,frames,options,kind,afterTrain} of motions){
+      for(const {mark,frames,options,kind,afterTrain,transit,visible,sweepFog} of motions){
         if(afterTrain)wait(options,Math.max(options.delay??0,trainEnds.get(mark.trainLead)??0));
         // A delayed arrival must not float at screen center before its turn.
         if(kind==='arrival'&&options.delay){
@@ -3019,6 +3046,38 @@
           const animation=mark.element.animate(frames,options);
           mark.element.classList.add('replay-in-flight');
           animation.onfinish=()=>mark.element.classList.remove('replay-in-flight');
+          if(visible&&sweepFog&&!flow.classList.contains('replay-fog-hidden')){
+            const sweep=options.duration;
+            for(const element of flow.querySelectorAll('.flow-step,.flow-link,.decision-wire,.decision-bridge')){
+              if(element.matches('.replay-trail,.replay-active,.replay-projected,.replay-forecast-edge,.replay-forecast-lead'))continue;
+              const wire=element.matches('.decision-wire,.decision-bridge');
+              const x=wire?element.getBBox().x:element.offsetLeft;
+              const position=Math.max(0,Math.min(1,x/data.process.width));
+              const opacity=wire ? .19 : element.matches('.flow-link') ? .43 : .36;
+              transitFogAnimations.push(element.animate([{opacity},{opacity:1}],
+                {delay:(options.delay??0)+position*Math.max(0,sweep-240),duration:240,fill:'backwards',easing:'ease-out'}));
+            }
+          }
+          if(visible&&transit&&!flow.matches('.replay-fog-hidden,.replay-organ-agreement-revealed')){
+            // Reveal transit only as the train approaches. Never give
+            // an inferred wire or node the persistent verified styling.
+            const reveal=(element,at)=>{
+              if(!element||element.matches('.replay-trail,.replay-active'))return;
+              const opacity=Number(getComputedStyle(element).opacity);
+              if(opacity>=1)return;
+              const approach=Math.max(0,(at-.1)*options.duration);
+              const duration=Math.max(220,options.duration-approach+220);
+              transitFogAnimations.push(element.animate(
+                [{opacity},{opacity:1,offset:Math.min(.4,150/duration)},
+                  {opacity:1,offset:Math.max(.6,1-150/duration)},{opacity}],
+                {delay:(options.delay??0)+approach,duration,easing:'linear'}));
+            };
+            for(const {path,target,start,end} of transit){
+              reveal(path,start);
+              reveal(edgeLabels.get(path.dataset.code),start);
+              reveal(document.getElementById('flow-'+target),end);
+            }
+          }
         }else mark.element.classList.add('replay-static-change');
       }
       if(motionEnabled){
@@ -3320,8 +3379,10 @@
       positions.clear();pieces.clear();
       const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
       const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
-      const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map();
+      const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map(), signingConnectors=new Map();
       const completedRecords=new Set(through.flatMap(entry=>entry.records));
+      flow.classList.toggle('replay-organ-agreement-revealed',
+        completedRecords.has('organ-senate-stopgap-concurred')&&billInScope('organ'));
       const recordSteps=new Map(),billEdgeSteps=new Map();
       const retiresOn=(record,meta,key)=>meta?.retireBeforeEdge&&
         (billEdgeSteps.get(key+':'+meta.retireBeforeEdge)??-1)>(recordSteps.get(record.id)??Infinity);
@@ -3350,6 +3411,8 @@
             !(event.lane==='organ'&&hiddenBillKeys.has('organ')))standaloneMarkers.set(event.track,event);
           const companion=byId.get(event.companionRecord);
           if(companion?.boardMarker?.appendTo===event.id)standaloneMarkers.set(companion.track,companion);
+          if(event.boardMarker?.connector&&event.boardMarker.icon==='law'&&
+             billInScope(event.boardMarker.billKey)) signingConnectors.set(event.id,event);
           const stage=event.stageBadge;
           if(isInlineHouseRule(stage)){
             const key=stage.billKey??event.lane;
@@ -3484,6 +3547,15 @@
         badge.setAttribute('aria-haspopup','dialog');
         badge.title='Became law · '+code;
         dockBadge('law:'+law.publicLaw,badge,node,record.id);
+      }
+      for(const event of signingConnectors.values()){
+        const code=event.boardMarker.connector,node=flowById.get(event.processLink.nodes[0]);
+        const badge=color(btn(null,'event',event.id,'replay-icon replay-signing-connector'),event.boardMarker.billKey);
+        badge.append(iconFace('signing'));
+        badge.title='Signs · '+event.boardMarker.code;
+        badge.setAttribute('aria-label',badge.title);
+        badge.setAttribute('aria-haspopup','dialog');
+        dockGateVote('signing-connector:'+event.id,badge,node,event.id,code);
       }
       const standaloneGateVotes=[];
       const appended=new Map([...standaloneMarkers.values()].filter(event=>event.boardMarker.appendTo)
@@ -4292,10 +4364,25 @@
   const forecastScope=data.carrierForecasts;
   function refreshCarrierForecasts(date=realToday()){
     const expired=date>forecastScope.expiresAfter;
+    const outcome=forecastScope.fundingOutcome;
+    const signed=!!outcome&&date>=outcome.date;
+    for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
+      const summary=signed?outcome[section.dataset.carrierForecast]:null;
+      let line=section.querySelector('.act-carrier-outcome');
+      if(!line){
+        line=el('p',null,'act-carrier-outcome');
+        section.append(line);
+      }
+      line.hidden=!summary;
+      if(summary&&!line.hasChildNodes())line.append(document.createTextNode(summary+' '),link('Signing notice',outcome.source));
+      for(const list of section.querySelectorAll('.act-carrier-items'))list.hidden=!!summary;
+    }
     for(const item of actForm.querySelectorAll('[data-carrier-estimate]'))item.hidden=expired;
     for(const lead of actForm.querySelectorAll('[data-carrier-forecast] .act-carrier-lead'))
-      lead.hidden=expired&&!forecastScope[lead.closest('[data-carrier-forecast]').dataset.carrierForecast]?.postAgreement;
-    document.getElementById('act-forecast-scope').textContent=expired?
+      lead.hidden=(signed&&!!outcome[lead.closest('[data-carrier-forecast]').dataset.carrierForecast])||
+        (expired&&!forecastScope[lead.closest('[data-carrier-forecast]').dataset.carrierForecast]?.postAgreement);
+    document.getElementById('act-forecast-scope').textContent=signed?
+      'The Dec. 11 funding forecast has ended. See the dated records for the actual outcomes.':expired?
       'The Dec. 11 forecast window has ended. The listed provisions describe published or chamber-approved text, not whether it became law. Check the dated records for outcomes.':
       'Flock editorial estimates, not a statistical model, as of '+forecastScope.asOf+
       '. Each forecast percentage is our estimate that some wording shows up in published text under that bill number '+forecastScope.horizon+
