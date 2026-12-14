@@ -1174,7 +1174,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-note>span{font-size:.85rem;color:var(--muted,#53625b)}
 .custody-act-key{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.22rem;
   margin-inline-start:auto;font-size:.71rem;pointer-events:none}
-.custody-act-key .board-key-label{display:inline-flex;align-items:center;gap:.25rem;white-space:nowrap}
+.custody-act-key .bill{color:var(--bill-ink);white-space:nowrap}
 .custody-title-change{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 8px;flex:0 0 100%;margin:0;font-size:.82rem;color:var(--muted,#53625b)}
 .custody-title-change dt{font-weight:750;color:var(--deep,#173d33)}
 .custody-title-change dd{margin:0;overflow-wrap:anywhere}
@@ -1207,7 +1207,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   width:1em;height:1em
 }
 .custody-canvas :is(.custody-train,.custody-parked) .custody-mark .replay-icon-face{width:1.16em;height:1.16em}
-.custody-canvas .custody-train .bill{padding-block:.32em}
+.custody-canvas .custody-train .bill,.custody-act-key .bill{padding:.32em .54em;gap:.3em}
 .custody-mark.custody-proposal,.custody-mark[data-custody-stale]{border-style:dotted}
 .custody-mark:is(.decision,.custody-procedure,.custody-consent,.custody-finalization),.custody-edge-vote{border-style:solid;border-radius:0}
 .custody-parked[data-act-color] .custody-mark{background:var(--bill-paper,#f8f4e8);border-color:var(--bill-ink,#c1ae87);color:var(--bill-ink,#392c16)}

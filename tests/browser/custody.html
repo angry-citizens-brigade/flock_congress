@@ -21,6 +21,9 @@ function check(frame,i){
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
     const styles=element=>doc.defaultView.getComputedStyle(element);
+    assert(styles(key.querySelector('.bill')).borderTopLeftRadius===
+      styles(region.querySelector('.custody-train .bill')).borderTopLeftRadius,
+      'Act legend chips use the same corner geometry as train lead badges');
     const canvas=region.querySelector('.custody-canvas'), visibleZoom=parseFloat(styles(canvas).zoom);
     for(const el of canvas.querySelectorAll('.custody-lane,.custody-card > strong,.custody-card > span,.custody-edge-label,.custody-mark,.custody-parked-id')){
       assert(parseFloat(styles(el).fontSize)*visibleZoom>=5*96/72-.05,

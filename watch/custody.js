@@ -700,7 +700,7 @@
     actKey.setAttribute('aria-label','Act color key');
     actKey.setAttribute('aria-live','off');
     for(const act of acts){
-      const pill=el('span',act,'board-key-label');
+      const pill=el('span',act,'custody-mark bill');
       pill.dataset.actColor=act;
       const swatch=el('span',null,'custody-act-swatch');
       swatch.setAttribute('aria-hidden','true');
