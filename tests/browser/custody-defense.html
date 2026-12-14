@@ -109,6 +109,7 @@ const frames=[
           assert(donor&&bond.dataset.sourceBond===pin.dataset.sourceEdition&&
             edge(bond.getPointAtLength(0),rect(donor))&&edge(bond.getPointAtLength(bond.getTotalLength()),rect(pin)),
             'thick bond connects the exact archived text badge to its provision chip');
+          assert(bond.getTotalLength()<=72.1,'long solid bond for '+pin.dataset.sourceEdition);
           assert(edge(points[0],rect(pin))&&edge(points.at(-1),rect(receiver)),
             'dotted wire starts at its provision chip and ends at the exact receiver');
           assert(+doc.defaultView.getComputedStyle(bond).strokeWidth.slice(0,-2)>

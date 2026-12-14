@@ -905,15 +905,21 @@
         const own=pad(from,sourcePad);
         const withoutDonor=obstacles.filter(o=>!(o.l===own.l&&o.r===own.r&&o.t===own.t&&o.b===own.b));
         let place;
-        // Keep the solid colored bond short and attached to the exact text badge.
-        // A wider search for a pin is cheaper than moving the timeline's train.
-        for(const gap of [12,20,30,44,66,96,140,200,300,420,560]){
-          place=[
-            [from.r+gap,midY-h/2,{x:from.r,y:midY},{x:from.r+gap,y:midY}],
-            [midX-w/2,from.t-h-gap,{x:midX,y:from.t},{x:midX,y:from.t-gap}],
-            [midX-w/2,from.b+gap,{x:midX,y:from.b},{x:midX,y:from.b+gap}],
-            [from.l-w-gap,midY-h/2,{x:from.l,y:midY},{x:from.l-gap,y:midY}]
-          ].find(([x,y,a,b])=>x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
+        // Slide along the exact donor face to find a nearby clear slot.
+        // Only the dotted route spans the rest of the board.
+        for(const gap of [12,18,26,38,54,72]){
+          place=[0,.25,-.25,.5,-.5,.75,-.75,1,-1].flatMap(slide=>{
+            const x=midX-w/2+slide*((from.r-from.l+w)/2-5);
+            const y=midY-h/2+slide*((from.b-from.t+h)/2-5);
+            const X=(Math.max(x,from.l)+Math.min(x+w,from.r))/2;
+            const Y=(Math.max(y,from.t)+Math.min(y+h,from.b))/2;
+            return [
+              [from.r+gap,y,{x:from.r,y:Y},{x:from.r+gap,y:Y}],
+              [x,from.t-h-gap,{x:X,y:from.t},{x:X,y:from.t-gap}],
+              [x,from.b+gap,{x:X,y:from.b},{x:X,y:from.b+gap}],
+              [from.l-w-gap,y,{x:from.l,y:Y},{x:from.l-gap,y:Y}]
+            ];
+          }).find(([x,y,a,b])=>x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
             clearSegment(a,b,withoutDonor.filter(o=>!(a.x===from.l&&b.x<a.x&&
               o.pole!==undefined&&Math.abs(o.pole-a.x)<.2)))&&laneClear(a,b)&&!crossing(a,b).length&&
             !obstacles.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))));
