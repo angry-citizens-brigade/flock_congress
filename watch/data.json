@@ -2276,6 +2276,7 @@
     },
     {
       "id": "iran-funding-draft",
+      "custodyWatchReason": "This is the separate public Senate draft to cut off funding for offensive military operations against Iran. Publication did not attach it to any bill.",
       "lane": "iran-funding",
       "track": "Iran funding",
       "date": "2026-12-01",
@@ -2624,6 +2625,7 @@
     },
     {
       "id": "ukraine-discharge-vote",
+      "custodyWatchReason": "The House discharged the debate rule from Rules Committee, not the underlying Ukraine bill. This cleared an obstacle to floor consideration; it did not pass the bill.",
       "lane": "ukraine",
       "date": "2026-06-03",
       "title": "House discharged the Ukraine bill rule, 218–204",
@@ -4323,6 +4325,7 @@
     },
     {
       "id": "intel-bill-committee-vote",
+      "custodyWatchReason": "The Intelligence Committee voted to report the standalone intelligence bill. It was not full Senate passage, and it is a different document from the later Division F in H.R. 11244.",
       "lane": "intel",
       "date": "2026-05-20",
       "status": "Committee vote · not Senate passage",
@@ -4660,6 +4663,7 @@
     },
     {
       "id": "iran-house-cutoff-draft",
+      "custodyWatchReason": "This is the public House draft to cut off funding for offensive military operations against Iran. No formal filing or attachment to a numbered bill is verified.",
       "lane": "iran-funding",
       "track": "Iran funding · House draft",
       "date": "2026-12-03",
@@ -4835,7 +4839,8 @@
       },
       "companionRecord": "ndaa-11244-omits-hr8800-sec219",
       "timeEastern": "6:49 p.m.",
-      "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
+      "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel.",
+      "custodyWatchReason": "Compare the new draft with the July defense bill: the broad military technology proposal is omitted and §219 now covers another topic. §§1217–1219 still address military cooperation, and §6612 would require notice for certain cuts in intelligence sharing, not increases."
     },
     {
       "id": "ndaa-11244-house-referral",
@@ -5442,6 +5447,7 @@
     },
     {
       "id": "organ-house-stopgap-approved",
+      "custodyWatchReason": "The House used H.R. 1520 for a funding package; the original organ protections appear in Division G. The House approved its rewrite, not a standalone vote on the cutoff.",
       "lane": "organ",
       "date": "2026-12-09",
       "title": "House approved its funding rewrite of H.R. 1520, 344–74",
@@ -5593,6 +5599,8 @@
         "billKey": "fia"
       },
       "id": "fia-warrant-rule-vote",
+      "custodyWatchReason": "The 6–6 committee vote left the warrant amendment out of the rule. That was about access to a floor vote, not a House vote on the amendment itself.",
+      "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27",
       "title": "Rules ties 6–6 on allowing a warrant-amendment vote on H.R. 11245",
       "actor": "House Committee on Rules",
       "authorEntity": "bio-s001205",
@@ -5613,6 +5621,8 @@
     },
     {
       "id": "ndaa-11244-rule-recommended",
+      "custodyWatchReason": "The closed rule would have blocked floor amendments. Rules Committee vote 430 rejected, 5 yes to 7 no, allowing a vote on Rep. Jason Crow’s proposed Iran force restriction. That was not a House vote on whether to adopt the restriction.",
+      "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27#:~:text=Record%20Vote%20No.%20430",
       "lane": "house",
       "date": "2026-12-09",
       "title": "Rules Committee recommends H.Res. 1691, 7–5",
@@ -5666,6 +5676,8 @@
     },
     {
       "id": "fia-conditional-attachment",
+      "custodyWatchReason": "The Dec. 9 rule proposed adding the separately passed surveillance bill to H.R. 11244 at engrossment. It was a condition, not a merger. The House rejected this rule on Dec. 10.",
+      "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27",
       "lane": "house",
       "date": "2026-12-09",
       "title": "H.R. 11245 could be attached to H.R. 11244",
@@ -5709,6 +5721,7 @@
     },
     {
       "id": "senate-2913-cloture-failed",
+      "custodyWatchReason": "The 45 yes to 50 no result blocked this attempt to take up the Ukraine bill. The Senate did not vote on the bill itself or adopt any funding substitute.",
       "lane": "ukraine",
       "date": "2026-12-09",
       "title": "Senate vote to limit debate on taking up H.R. 2913 falls short, 45–50",
@@ -5796,6 +5809,8 @@
     },
     {
       "id": "ndaa-11244-rule-rejected",
+      "custodyWatchReason": "The House rejected this route to floor debate, including its conditional direction to attach the surveillance text. That was not a rejection of either underlying bill.",
+      "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27",
       "lane": "house",
       "date": "2026-12-10",
       "title": "House rejects H.Res. 1691, 197–224",
@@ -6014,6 +6029,7 @@
     },
     {
       "id": "iran-withdrawal-house-passed",
+      "custodyWatchReason": "The House approved a resolution directing withdrawal from hostilities with Iran, 213 yes to 208 no. It is not a funding cutoff or an enacted law.",
       "lane": "iran-withdrawal",
       "date": "2026-12-10",
       "title": "House passes Iran withdrawal resolution H.Con.Res. 126, 213–208",
@@ -6310,6 +6326,7 @@
     },
     {
       "id": "organ-senate-stopgap-concurred",
+      "custodyWatchReason": "This was final Senate agreement to the House funding text, 82 yes to 14 no. The earlier vote to end debate was not final approval.",
       "lane": "organ",
       "date": "2026-12-11",
       "title": "Senate accepts the House funding rewrite, 82–14",
@@ -6364,6 +6381,7 @@
     },
     {
       "id": "organ-stopgap-signed",
+      "custodyWatchReason": "This is the enacted outcome, not a forecast. The stopgap funds most agencies through March 19, 2027, without the proposed Iran war funding cutoff.",
       "lane": "organ",
       "date": "2026-12-12",
       "title": "President signs H.R. 1520 into law",
@@ -6454,6 +6472,8 @@
         "trainPosition": "tail"
       },
       "watchReason": "Watch for a replacement debate rule. The defense and surveillance bills are listed separately; no floor vote time or attachment is confirmed.",
+      "custodyWatchReason": "Watch what the new rules would let the full House vote on: an Iran force restriction, a surveillance warrant requirement, or attaching the surveillance bill to the defense bill. The meeting is scheduled for rule markup only; no outcome is recorded.",
+      "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27",
       "custodyScheduleTrains": [
         "ndaa-compromise",
         "fia"

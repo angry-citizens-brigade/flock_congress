@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show editorial watch eyes on consequential Custody events, with an explanation in the evidence panel.
+
 ## v.1.0.0
 
 - Open directly on the Custody board without a mode button. Existing replay links still work.

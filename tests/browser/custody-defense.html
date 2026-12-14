@@ -12,11 +12,12 @@ const frames=[
   ['FIA','fia-warrant-rule-vote',1280],
   ['NDAA,IAA,FIA','ndaa-11244-new-rules-meeting',1280],
   ['NDAA,FIA','ndaa-11244-new-rules-meeting',390],
-  ['FIA','ndaa-11244-new-rules-meeting',1280]
+  ['FIA','ndaa-11244-new-rules-meeting',1280],
+  ['NDAA','ndaa-11244-rule-rejected',1280,'watch']
 ];
 (async()=>{
   try{
-    for(const [acts,replay,width] of frames){
+    for(const [acts,replay,width,scenario] of frames){
       const iframe=document.createElement('iframe');
       iframe.width=width;iframe.height=850;
       const ready=new Promise(resolve=>iframe.onload=resolve);
@@ -30,6 +31,21 @@ const frames=[
       assert(!q('#custody-scroll').hidden&&q('#flow-scroll').hidden,'custody opens for '+replay);
       assert(!/^\d[A-Z].*·/.test(q('.custody-current-title')?.textContent??q('.custody-note').textContent),
         'reader headings do not expose old node codes');
+      if(scenario==='watch'){
+        const eyes=q('.board-watch-toggle input');
+        const rejected=mark('ndaa-compromise','ndaa-11244-rule-rejected');
+        const eye=()=>doc.defaultView.getComputedStyle(rejected,'::after').content;
+        assert(eyes&&rejected?.hasAttribute('data-custody-watch'),'editorial watch matches the decision badge');
+        eyes.checked=false;eyes.dispatchEvent(new doc.defaultView.Event('change'));
+        assert(!eye().includes('👀'),'eyes hidden when watch is off');
+        eyes.checked=true;eyes.dispatchEvent(new doc.defaultView.Event('change'));
+        assert(eye().includes('👀'),'eyes shown when watch is on');
+        rejected.click();
+        const why=q('.pane-watch-reason');
+        assert(why?.textContent.includes('Why this is flagged')&&why.querySelector('a')?.hostname==='rules.house.gov',
+          'the eye opens a concrete rationale and primary source');
+        iframe.remove();continue;
+      }
       if(replay==='ndaa-11244-rule-rejected'){
         assert(q('.custody-focus').dataset.custodyNode==='hf'&&q('.custody-note').textContent.includes('not the defense bill'),
           'focus the House vote without moving the defense bill');

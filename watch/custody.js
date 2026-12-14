@@ -643,6 +643,7 @@
     const fontFloor=5*96/72;
     function diagramFonts(scale){
       root.style.setProperty('--custody-font-floor',fontFloor/scale+'px');
+      root.style.setProperty('--custody-eye-size',13/scale+'px');
       root.style.setProperty('--custody-label-width',Math.ceil(52/scale)+'px');
     }
     function trainExtent(){
@@ -716,6 +717,11 @@
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       if(mark)b.prepend(icon(mark));
+      const watchReason=event.custodyWatchReason??event.watchReason;
+      if(watchReason){
+        b.dataset.custodyWatch='';
+        b.title=stripMarkup(watchReason);
+      }
       return b;
     };
     function render(animate=false){
