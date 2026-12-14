@@ -1249,9 +1249,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* Text lineage is distinct from chamber handoff arrows. */
 .custody-source-layer{position:absolute;inset:0;pointer-events:none;z-index:4}
 .custody-source-layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.custody-source-layer>svg path{fill:none;stroke:#426595;stroke-width:2;stroke-dasharray:4 5}
+.custody-source-layer>svg path{fill:none;stroke:#426595;stroke-width:var(--custody-source-stroke,2px);stroke-dasharray:var(--custody-source-dash,4px)}
 .custody-source-layer>svg path[data-source-act="IAA"]{stroke:#774468}
 .custody-source-pin{font-size:max(12px,var(--custody-font-floor));color:var(--bill-ink);background:var(--bill-paper)}
 
- .custody-source-status{z-index:8}
+.custody-source-status{z-index:8}
 .custody-source-status[hidden]{display:none}

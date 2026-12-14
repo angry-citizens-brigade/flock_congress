@@ -643,6 +643,8 @@
     const fontFloor=5*96/72;
     function diagramFonts(scale){
       root.style.setProperty('--custody-font-floor',fontFloor/scale+'px');
+      root.style.setProperty('--custody-source-stroke',Math.max(2,1.15/scale)+'px');
+      root.style.setProperty('--custody-source-dash',Math.max(4,2.4/scale)+'px');
       root.style.setProperty('--custody-label-width',Math.ceil(52/scale)+'px');
     }
     function trainExtent(){
