@@ -39,7 +39,31 @@ const frames=[
         const scroll=q('#custody-scroll'), coords=()=>[scroll.scrollLeft,scroll.scrollTop,receiver.getBoundingClientRect().left].join(':');
         const before=coords();
         assert(toggle.getAttribute('aria-pressed')==='false'&&!q('.custody-source-layer'),'source overlay starts off');
+        const drawing=q('.custody-source-status'), note=q('.custody-note');
+        const assertDrawingPlacement=()=>{
+          const label=drawing.getBoundingClientRect(), description=note.getBoundingClientRect();
+          assert(label.height>0&&label.top>=description.bottom+3,
+            'the drawing status is below the full event description at '+width);
+          assert(label.bottom<=scroll.getBoundingClientRect().bottom,
+            'the drawing status stays inside the board at '+width);
+        };
+        const drawingVisible=new Promise((resolve,reject)=>{
+          const observer=new doc.defaultView.MutationObserver(()=>{
+            if(drawing.hidden)return;
+            observer.disconnect();
+            try{
+              assertDrawingPlacement();
+              const saved=scroll.scrollTop;
+              scroll.scrollTop+=30;
+              assertDrawingPlacement();
+              scroll.scrollTop=saved;
+              resolve();
+            }catch(err){reject(err);}
+          });
+          observer.observe(drawing,{attributes:true,attributeFilter:['hidden']});
+        });
         toggle.click();
+        await drawingVisible;
         const sources=acts.includes('IAA')?2:1;
         for(let tries=0;tries<80&&doc.querySelectorAll('.custody-source-layer path[data-text-source]').length<sources;tries++)
           await new Promise(r=>setTimeout(r,30));

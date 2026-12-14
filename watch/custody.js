@@ -733,7 +733,8 @@
       pill.dataset.actColor=act==='N/A'?'neutral':act;
       actKey.append(pill);
     }
-    anchor.append(root);space.append(anchor);board.append(status,space);
+    const noteDock=el('div',null,'custody-note-dock');
+    noteDock.append(status);anchor.append(root);space.append(anchor);board.append(noteDock,space);
     const ns='http://www.w3.org/2000/svg';
     const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
     const locate=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';return e;};
@@ -748,7 +749,7 @@
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
     sourceStatus.hidden=true;
     sourceStatus.setAttribute('role','status');
-    board.append(sourceStatus);
+    noteDock.append(sourceStatus);
     navAnchor.setAttribute('aria-controls',open?'custody-scroll':'board-text-source-layer');
     function refreshTextSources(previousWires=new Map()){
       const epoch=++sourceEpoch;
