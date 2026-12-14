@@ -696,12 +696,12 @@ class BoardBrowserTests(unittest.TestCase):
                 const seen=[current()];
                 const observer=new frame.contentWindow.MutationObserver(()=>seen.push(current()));
                 observer.observe(doc.querySelector('#replay-announcement'),{childList:true,subtree:true});
-                const until=async condition=>{
+                const until=async (condition,label)=>{
                   for(let n=0;n<200;n++){
                     if(condition())return;
                     await new Promise(resolve=>setTimeout(resolve,60));
                   }
-                  throw new Error('Replay did not reach the expected event: '+current());
+                  throw new Error('Replay wait '+label+' did not complete: '+current());
                 };
                 try {
                 if(![...doc.querySelectorAll('.approval-flow [data-motion="arrival"]')].some(
@@ -709,14 +709,18 @@ class BoardBrowserTests(unittest.TestCase):
                   throw new Error('Fresh load must spread existing badges into place before Today playback');
                 // Switch the preview into its narrow layout during playback.
                 frame.width=700;
-                await until(()=>current().includes('Senate files to end debate'));
+                await until(()=>current().includes('Senate files to end debate'),'initial replay');
                 const timeline=doc.querySelector('#replay-timeline-scroll');
                 if(Math.abs(timeline.scrollLeft-(timeline.scrollWidth-timeline.clientWidth))>2)
                   throw new Error('The initial view should fit the end of the upcoming calendar after resize');
                 const selected=current();
                 frame.width=1300;
+                // Flush the iframe layout, then deliver the same resize
+                // event a browser sends when the viewport changes.
+                void frame.offsetWidth;
+                frame.contentWindow.dispatchEvent(new frame.contentWindow.Event('resize'));
                 await until(()=>picker.getBoundingClientRect().width>0&&
-                  doc.querySelector('.forecast-choice .replay-arrows')?.getBoundingClientRect().width>0);
+                  doc.querySelector('.forecast-choice .replay-arrows')?.getBoundingClientRect().width>0,'desktop controls');
                 const controls=doc.querySelector('.replay-navigation-row').getBoundingClientRect();
                 const buttons=doc.querySelector('.replay-arrows').getBoundingClientRect();
                 if(Math.abs(controls.right-buttons.right)>2)
@@ -891,13 +895,13 @@ class BoardBrowserTests(unittest.TestCase):
                   play.click();
                   const final=()=>announcement.textContent.startsWith('Playing latest activity')&&
                     announcement.textContent.includes('President signs H.R. 1520 into law');
-                  await until(final);
+                  await until(final,'quiet-day final record');
                   const signature=doc.querySelector('[data-board-mark-id="event:organ-stopgap-signed"]');
                   const organ=doc.querySelector('[data-board-mark-id="bill:organ"]');
                   if(signature?.dataset.boardNode!=='signed'||organ?.dataset.boardNode!=='signed'||
                     doc.querySelector('#flow-enrolled').classList.contains('replay-trail'))
                     throw new Error('Signing moves Organ to Becomes law without inventing an enrolled-print event');
-                  await until(()=>!announcement.textContent.startsWith('Playing latest activity'));
+                  await until(()=>!announcement.textContent.startsWith('Playing latest activity'),'quiet-day board restoration');
                   observe.disconnect();
                   if(selection()!==pinned||frames.some(f=>f.selection!==pinned)||
                      !frames.some(f=>f.message.includes('President signs H.R. 1520 into law'))||
