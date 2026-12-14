@@ -16,7 +16,8 @@ const frames=[
   ['NDAA,IAA','ndaa-11244-published',1280,'sources'],
   ['NDAA,IAA','ndaa-11244-published',390,'sources'],
   ['NDAA','ndaa-11244-published',1280,'sources'],
-  ['NDAA,IAA,FIA,Organ,Ukraine','ndaa-11244-published',1280,'sources']
+  ['NDAA,IAA,FIA,Organ,Ukraine','ndaa-11244-published',1280,'sources'],
+  ['NDAA','ndaa-11244-rule-rejected',1280,'watch']
 ];
 (async()=>{
   try{
@@ -191,6 +192,21 @@ const frames=[
         assert(at('ndaa-compromise')==='hd','rewind routes back to the introduction node');
         toggle.click();
         assert(!q('.custody-source-layer'),'off removes overlay');
+        iframe.remove();continue;
+      }
+      if(scenario==='watch'){
+        const eyes=q('.board-watch-toggle input');
+        const rejected=mark('ndaa-compromise','ndaa-11244-rule-rejected');
+        const eye=()=>doc.defaultView.getComputedStyle(rejected,'::after').content;
+        assert(eyes&&rejected?.hasAttribute('data-custody-watch'),'editorial watch matches the decision badge');
+        eyes.checked=false;eyes.dispatchEvent(new doc.defaultView.Event('change'));
+        assert(!eye().includes('👀'),'eyes hidden when watch is off');
+        eyes.checked=true;eyes.dispatchEvent(new doc.defaultView.Event('change'));
+        assert(eye().includes('👀'),'eyes shown when watch is on');
+        rejected.click();
+        const why=q('.pane-watch-reason');
+        assert(why?.textContent.includes('Why this is flagged')&&why.querySelector('a')?.hostname==='rules.house.gov',
+          'the eye opens a concrete rationale and primary source');
         iframe.remove();continue;
       }
       if(replay==='ndaa-11244-rule-rejected'){

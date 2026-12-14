@@ -1200,7 +1200,10 @@
     watchToggle.title='Show watch eyes on the graph';
     watchToggle.append(watchCheck,watchGlyph);
     const filterControls=el('div',null,'board-filter-controls');
-    const syncWatchEyes=()=>flow.classList.toggle('board-watch-hidden',!watchCheck.checked);
+    const syncWatchEyes=()=>{
+      flow.classList.toggle('board-watch-hidden',!watchCheck.checked);
+      document.getElementById('custody-scroll')?.classList.toggle('board-watch-hidden',!watchCheck.checked);
+    };
     watchCheck.addEventListener('change',syncWatchEyes);
     syncWatchEyes();
     window.addEventListener('pageshow',syncWatchEyes);
@@ -5614,6 +5617,13 @@
     }
     showMeasureTitles(id,subject??byId.get(directProvision?.move.record),scope,
       inspector.querySelector('.pane-act-tags')??paneTitle?.closest('.record-pane-heading')??paneTitle);
+    const watchReason=subject?.custodyWatchReason??subject?.watchReason;
+    if(watchReason){
+      const watch=el('section',null,'pane-watch-reason');
+      watch.append(el('h3','Why this is flagged'),el('p',watchReason));
+      if(subject.watchSource)watch.append(link('Official committee record ↗',subject.watchSource));
+      inspector.append(watch);
+    }
     const marks=[];
     if(subject?.boardMarker?.icon==='scheduled-vote'||subject?.scheduled&&subject.scheduleVehicle==='ukraine')
       marks.push('scheduled-vote');

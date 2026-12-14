@@ -426,9 +426,9 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("replayFrames.slice(0,replayFrames.indexOf(frame)+1)", js)
         self.assertIn("version?'bill-version-'+record.id", js)
 
-    def test_outside_click_closes_ephemeral_panes_but_keeps_act_picker(self):
+    def test_outside_click_closes_ephemeral_panes_and_act_picker(self):
         js = (ROOT / "watch/explorer.js").read_text()
-        self.assertNotIn("actDetails.open&&!actDetails.contains(event.target)", js)
+        self.assertIn("actDetails.open&&!actDetails.contains(event.target)", js)
         self.assertIn("getElementById('act-filter-close').addEventListener('click',dismissActPicker)", js)
         self.assertIn("guideDetails.open&&!guideDetails.contains(event.target)", js)
         self.assertIn("dialog!==dialogBackdrop(event)", js)

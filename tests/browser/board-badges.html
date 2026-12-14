@@ -174,7 +174,8 @@ function run(frame) {
   }
   const originalScale=zoomText.textContent;
   q('#board-plus').click();
-  assert(actPicker.open && zoomText.textContent!==originalScale,'outside clicks work without dismissing the Act picker');
+  assert(!actPicker.open && zoomText.textContent!==originalScale,'outside clicks dismiss the Act picker and still zoom');
+  actSummary.click();
   const closeActs=q('#act-filter-close'), closeRect=closeActs.getBoundingClientRect();
   const formRect=closeActs.closest('form').getBoundingClientRect();
   assert(closeRect.width>=44&&closeRect.height>=44&&formRect.right-closeRect.right<8&&closeRect.top-formRect.top<8,

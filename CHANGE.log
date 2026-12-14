@@ -3,6 +3,8 @@
 ## Unreleased
 
 - Show verified source text links for introduced H.R. 11244 when Text Sources is enabled on Custody.
+- Show editorial watch eyes on consequential Custody events, with an explanation in the evidence panel.
+- Match the Act color key to the selection and dismiss the Act menu on outside clicks.
 
 ## v.1.0.0
 
