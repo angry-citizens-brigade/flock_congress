@@ -15,7 +15,8 @@ const frames=[
   ['FIA','ndaa-11244-new-rules-meeting',1280],
   ['NDAA,IAA','ndaa-11244-published',1280,'sources'],
   ['NDAA,IAA','ndaa-11244-published',390,'sources'],
-  ['NDAA','ndaa-11244-published',1280,'sources']
+  ['NDAA','ndaa-11244-published',1280,'sources'],
+  ['NDAA,IAA,FIA,Organ,Ukraine','ndaa-11244-published',1280,'sources']
 ];
 (async()=>{
   try{
@@ -40,7 +41,7 @@ const frames=[
         assert(toggle.getAttribute('aria-pressed')==='false'&&!q('.custody-source-layer'),'source overlay starts off');
         toggle.click();
         const sources=acts.includes('IAA')?2:1;
-        for(let tries=0;tries<20&&doc.querySelectorAll('.custody-source-layer path[data-text-source]').length<sources;tries++)
+        for(let tries=0;tries<80&&doc.querySelectorAll('.custody-source-layer path[data-text-source]').length<sources;tries++)
           await new Promise(r=>setTimeout(r,30));
         const pins=[...doc.querySelectorAll('.custody-source-pin')];
         const routes=[...doc.querySelectorAll('.custody-source-layer path[data-text-source]')];
@@ -48,6 +49,67 @@ const frames=[
         assert(pins[0].querySelector('[data-text-operation="matching"]'),'defense cap match');
         if(sources===2)assert(pins[1].querySelector('[data-text-operation="rewritten"]'),'intelligence notice rewrite');
         assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
+        const canvas=q('.custody-canvas'),origin=canvas.getBoundingClientRect();
+        const scale=Number(doc.defaultView.getComputedStyle(canvas).zoom)||origin.width/canvas.offsetWidth;
+        const rect=element=>{const r=element.getBoundingClientRect();return {
+          left:(r.left-origin.left)/scale,right:(r.right-origin.left)/scale,
+          top:(r.top-origin.top)/scale,bottom:(r.bottom-origin.top)/scale};};
+        const edge=(point,box)=>point.x>=box.left-.8&&point.x<=box.right+.8&&
+          point.y>=box.top-.8&&point.y<=box.bottom+.8&&Math.min(...[
+            point.x-box.left,point.x-box.right,point.y-box.top,point.y-box.bottom].map(Math.abs))<.9;
+        const contains=(point,box)=>point.x>box.left+1&&point.x<box.right-1&&
+          point.y>box.top+1&&point.y<box.bottom-1;
+        const segments=points=>points.slice(1).map((b,i)=>[points[i],b]);
+        const procedure=[...doc.querySelectorAll('.custody-wires polyline[data-custody-edge]')]
+          .flatMap(w=>segments(w.getAttribute('points').split(' ').map(pair=>{
+            const [x,y]=pair.split(',').map(Number);return {x,y};})));
+        for(const header of canvas.querySelectorAll('.custody-chamber-title')){
+          const r=rect(header);
+          assert(r.left<42,'chamber titles sit left of their former start');
+          assert(![...canvas.querySelectorAll('.custody-mark,.custody-source-pin')].map(rect).some(b=>
+            r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top),'no badge covers a chamber title at '+width);
+        }
+        const routeSegments=[];
+        for(const wire of routes){
+          const pin=pins.find(p=>p.dataset.textComparison===wire.dataset.textSource);
+          const donor=q('[data-custody-version="'+pin.dataset.sourceEdition+'"]');
+          const bond=wire.parentElement.querySelector('[data-source-bond]');
+          const points=JSON.parse(wire.dataset.routePoints);
+          assert(donor&&bond.dataset.sourceBond===pin.dataset.sourceEdition&&
+            edge(bond.getPointAtLength(0),rect(donor))&&edge(bond.getPointAtLength(bond.getTotalLength()),rect(pin)),
+            'thick bond connects the exact archived text badge to its provision chip');
+          assert(edge(points[0],rect(pin))&&edge(points.at(-1),rect(receiver)),
+            'dotted wire starts at its provision chip and ends at the exact receiver');
+          assert(+doc.defaultView.getComputedStyle(bond).strokeWidth.slice(0,-2)>
+            +doc.defaultView.getComputedStyle(wire).strokeWidth.slice(0,-2),'bond is thicker than the dotted route');
+          const blocked=[...canvas.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-source-pin,.custody-chamber-title')]
+            .filter(el=>el.getBoundingClientRect().width>0).map(el=>[rect(el),el.textContent]);
+          for(const line of [wire,...wire.parentElement.querySelectorAll('.custody-source-bridge')])
+            for(let n=2;n<line.getTotalLength()-1;n+=4)
+              {const hit=blocked.find(([box])=>contains(line.getPointAtLength(n),box));assert(!hit,'overlap at '+width+' '+wire.dataset.textSource+' '+line.getAttribute('class')+' '+JSON.stringify([hit,line.getPointAtLength(n),line.getAttribute('d')]));}
+          let crossings=0;
+          const inside=(x,a,b)=>x>Math.min(a,b)+.1&&x<Math.max(a,b)-.1;
+          for(const [a,b] of segments(points)){
+            const v=a.x===b.x;
+            const hits=new Set();
+            for(const [c,d] of [...procedure,...routeSegments]){
+              if(v===(c.x===d.x))continue;
+              const x=v?a.x:c.x,y=v?c.y:a.y;
+              if(v?inside(y,a.y,b.y)&&inside(x,c.x,d.x):inside(x,a.x,b.x)&&inside(y,c.y,d.y))
+                hits.add(x.toFixed(2)+':'+y.toFixed(2));
+            }
+            crossings+=hits.size;
+          }
+          const arcs=[...wire.parentElement.querySelectorAll('.custody-source-bridge')];
+          assert(arcs.length===crossings,'one raised bridge per crossing, not a flat intersection at '+width);
+          for(const arc of arcs){
+            const n=arc.getTotalLength(),a=arc.getPointAtLength(0),b=arc.getPointAtLength(n),mid=arc.getPointAtLength(n/2);
+            assert(doc.defaultView.getComputedStyle(arc).strokeDasharray==='none'&&
+              (Math.abs(a.x-b.x)<.1?mid.x>a.x:mid.y<a.y),'solid bridges arch right or up');
+          }
+          routeSegments.push(...segments(points));
+        }
+
         assert(coords()===before,'overlay did not move the train or camera');
         pins.at(-1).click();
         const selected=doc.activeElement;

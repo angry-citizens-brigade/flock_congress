@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // The topology models places that can hold a measure, not milestones.
-  const laneLeft=42;
+  const laneLeft=42,chamberHeaderLeft=12;
   const nodes={
     hd:[130,234,'House introduction','File or publish a House measure for consideration'],
     hc:[650,234,'House Policy Committee','Receives referrals and considers text'],
@@ -761,23 +761,37 @@
       };
       const pad=(r,n)=>({l:r.l-n,r:r.r+n,t:r.t-n,b:r.b+n});
       const overlaps=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
-      const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-train button,.custody-context button')]
-        .map(e=>pad(bounds(e),sourcePad));
+      const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-parked-id,.custody-context-badge,.custody-chamber-title')]
+        .filter(e=>e.getBoundingClientRect().width>0).map(e=>pad(bounds(e),sourcePad));
       const routePoints=[];
-      for(const e of root.querySelectorAll('.custody-wires path')){
-        if(!e.hasAttribute('d'))continue;
-        const n=e.getTotalLength();
-        const first=e.getPointAtLength(0);
-        let start=first,prior=first,axis=null;
-        for(let i=1;i<=Math.ceil(n);i++){
-          const point=e.getPointAtLength(Math.min(n,i));
-          const next=Math.abs(point.x-prior.x)<.03?'v':Math.abs(point.y-prior.y)<.03?'h':null;
-          if(axis!==next){if(axis)routePoints.push([start,prior,axis]);start=prior;axis=next;}
-          prior=point;
+      const addSegment=(a,b)=>{
+        if(a.x===b.x&&a.y!==b.y)routePoints.push([a,b,'v']);
+        if(a.y===b.y&&a.x!==b.x)routePoints.push([a,b,'h']);
+      };
+      for(const e of root.querySelectorAll('.custody-wires polyline[data-custody-edge]')){
+        const points=e.getAttribute('points').trim().split(/\s+/).map(pair=>{
+          const [x,y]=pair.split(',').map(Number);return {x,y};
+        });
+        for(let j=1;j<points.length;j++)addSegment(points[j-1],points[j]);
+        // A provenance wire may jump a procedure stroke, never its arrowhead.
+        const end=points.at(-1),prior=points.at(-2);
+        if(end&&prior){
+          const dx=Math.sign(end.x-prior.x),dy=Math.sign(end.y-prior.y);
+          const x=end.x-18*dx,y=end.y-18*dy;
+          obstacles.push({l:Math.min(x,end.x)-(dy?11:0),r:Math.max(x,end.x)+(dy?11:0),
+            t:Math.min(y,end.y)-(dx?11:0),b:Math.max(y,end.y)+(dx?11:0)});
         }
-        if(axis)routePoints.push([start,prior,axis]);
       }
-      const lanes={vertical:new Set(),horizontal:new Set()};
+      for(const stack of root.querySelectorAll('.custody-stack')){
+        const r=bounds(stack),extension=parseFloat(stack.style.getPropertyValue('--custody-pole-extension'))||0;
+        const y1=stack.classList.contains('down')?r.t-16-extension:r.t;
+        const y2=stack.classList.contains('down')?r.b:r.b+16+extension;
+        // Treat flag poles as narrow obstacles, not procedure edges.
+        obstacles.push({l:r.l-sourcePad,r:r.l+2+sourcePad,t:y1-sourcePad,b:y2+sourcePad,pole:r.l});
+      }
+      const worldMargin=Math.ceil(28/zoom);
+      const lanes={vertical:new Set([-worldMargin/2,cameraWidth+worldMargin/2]),
+        horizontal:new Set([-worldMargin/2,root.offsetHeight+worldMargin/2])};
       const reserveAxis=(a,axis)=>lanes[axis==='v'?'vertical':'horizontal'].add(axis==='v'?a.x:a.y);
       for(const [a,,axis] of routePoints)reserveAxis(a,axis);
       const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d))>.05;
@@ -792,6 +806,7 @@
           x>=Math.min(p.x,q.x)&&x<=Math.max(p.x,q.x)&&y>=Math.min(p.y,q.y)&&y<=Math.max(p.y,q.y)?[{x,y}]:[];
       });
       const sources=byId.get(sourceTarget).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
+      const placements=[];
       for(const [i,source] of sources.entries()){
         // The reporting/calendar actions and the carried original badge cite
         // the same edition in different GovInfo display formats.
@@ -810,19 +825,47 @@
         pin.title=source.note;
         layer.append(pin);
         const from=bounds(donor),w=pin.offsetWidth,h=pin.offsetHeight;
-        const place=[[from.r+10,from.t],[from.l,from.t-h-10],
-          [from.l,from.b+10],[from.l-w-10,from.t]].find(([x,y])=>x>=0&&y>=0&&
-            x+w<=cameraWidth&&!obstacles.some(o=>overlaps(o,{l:x,r:x+w,t:y,b:y+h})));
+        const midX=(from.l+from.r)/2,midY=(from.t+from.b)/2;
+        const clearSegment=(a,b,rs)=>!rs.some(o=>a.x===b.x?
+          a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
+          a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
+        const own=pad(from,sourcePad);
+        const withoutDonor=obstacles.filter(o=>!(o.l===own.l&&o.r===own.r&&o.t===own.t&&o.b===own.b));
+        let place;
+        // Keep the solid colored bond short and attached to the exact text badge.
+        // A wider search for a pin is cheaper than moving the timeline's train.
+        for(const gap of [12,20,30,44,66,96,140,200,300]){
+          place=[
+            [from.r+gap,midY-h/2,{x:from.r,y:midY},{x:from.r+gap,y:midY}],
+            [midX-w/2,from.t-h-gap,{x:midX,y:from.t},{x:midX,y:from.t-gap}],
+            [midX-w/2,from.b+gap,{x:midX,y:from.b},{x:midX,y:from.b+gap}],
+            [from.l-w-gap,midY-h/2,{x:from.l,y:midY},{x:from.l-gap,y:midY}]
+          ].find(([x,y,a,b])=>x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
+            clearSegment(a,b,withoutDonor.filter(o=>!(a.x===from.l&&b.x<a.x&&
+              o.pole!==undefined&&Math.abs(o.pole-a.x)<.2)))&&laneClear(a,b)&&!crossing(a,b).length&&
+            !obstacles.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))));
+          if(place)break;
+        }
         if(!place){pin.remove();continue;}
-        const [x,y]=place;locate(pin,x,y);
+        const [x,y,bondStart,bondEnd]=place;locate(pin,x,y);
         const p={l:x,r:x+w,t:y,b:y+h},t=bounds(receiver);
+        // The dashed run cannot cross its own solid bond or a different donor’s bond.
+        const bond={l:Math.min(bondStart.x,bondEnd.x)-3,r:Math.max(bondStart.x,bondEnd.x)+3,
+          t:Math.min(bondStart.y,bondEnd.y)-3,b:Math.max(bondStart.y,bondEnd.y)+3};
+        obstacles.push(pad(p,sourcePad),bond);
+        placements.push({i,source,exactEdition,pin,p,t,w,h,bond,bondStart,bondEnd});
+      }
+      for(const {i,source,exactEdition,pin,p,t,w,h,bond,bondStart,bondEnd} of placements){
+        const clearSegment=(a,b,rs)=>!rs.some(o=>a.x===b.x?
+          a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
+          a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
         const fromRight=t.l>p.l;
         const exits=fromRight?[[p.r,p.t+h/2,1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]]:
           [[p.l,p.t+h/2,-1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]];
         const ratio=(i+1)/(sources.length+1);
         const ends=[[t.l+(t.r-t.l)*ratio,t.t,0,-1],[t.r,t.t+(t.b-t.t)*ratio,1,0],
           [t.l+(t.r-t.l)*ratio,t.b,0,1],[t.l,t.t+(t.b-t.t)*ratio,-1,0]];
-        const boxes=[...obstacles,pad(p,sourcePad)];
+        const boxes=obstacles;
         let slice=performance.now(),chosen=null;
         const checkpoint=()=>performance.now()-slice<8?null:new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
           if(epoch!==sourceEpoch)throw Error('Superseded text source route');slice=performance.now();
@@ -832,33 +875,54 @@
           if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
           const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,()=>0,checkpoint);
           if(epoch!==sourceEpoch)return;
-          if(points?.every(p=>p.x>=0&&p.y>=0&&p.x<=cameraWidth&&p.y<=root.offsetHeight)){
-            chosen=[{x,y},...points,{x:X,y:Y}].filter((p,i,all)=>!i||p.x!==all[i-1].x||p.y!==all[i-1].y);
-            break search;
+          if(points?.every(p=>p.x>=-worldMargin&&p.y>=-worldMargin&&p.x<=cameraWidth+worldMargin&&p.y<=root.offsetHeight+worldMargin)){
+            const route=[{x,y},...points,{x:X,y:Y}]
+              .filter((p,i,all)=>!i||p.x!==all[i-1].x||p.y!==all[i-1].y)
+              .filter((p,i,all)=>!i||i===all.length-1||
+                !(all[i-1].x===p.x&&all[i+1].x===p.x||all[i-1].y===p.y&&all[i+1].y===p.y));
+            if(!clearSegment(route[0],route[1],boxes.filter(o=>!overlaps(o,pad(p,sourcePad))))||
+               !clearSegment(route.at(-2),route.at(-1),obstacles.filter(o=>!overlaps(o,t))))continue;
+            const arcs=makeBridgePath(route);
+            if(arcs){chosen={route,...arcs};break search;}
           }
         }
-        obstacles.push(pad(p,sourcePad));
-        if(!chosen)continue;
-        let d='M'+chosen[0].x+' '+chosen[0].y;
-        for(let j=1;j<chosen.length;j++){
-          const a=chosen[j-1],b=chosen[j],vert=a.x===b.x,len=Math.hypot(b.x-a.x,b.y-a.y);
-          const hits=crossing(a,b).map(p=>Math.hypot(p.x-a.x,p.y-a.y)).sort((m,n)=>m-n);
+        if(!chosen){pin.remove();continue;}
+        const {route,d,bridges}=chosen;
+        for(let j=1;j<route.length;j++){
+          const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
+          routePoints.push([a,b,axis]);reserveAxis(a,axis);
+        }
+        const attributes={'data-source-act':source.billKey==='intel'?'IAA':'NDAA'};
+        const group=svg('g',attributes);
+        group.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
+          'data-route-points':JSON.stringify(route)}));
+        for(const arc of bridges)group.append(svg('path',{d:arc,class:'custody-source-bridge'}));
+        group.append(svg('path',{d:'M'+bondStart.x+' '+bondStart.y+'L'+bondEnd.x+' '+bondEnd.y,
+          class:'custody-source-bond','data-source-bond':exactEdition}));
+        wires.append(group);
+      }
+      function makeBridgePath(points){
+        const radius=Math.max(5,2.1/zoom),rise=radius*1.8;
+        let d='M'+points[0].x+' '+points[0].y;
+        const bridges=[];
+        for(let j=1;j<points.length;j++){
+          const a=points[j-1],b=points[j],vert=a.x===b.x,len=Math.hypot(b.x-a.x,b.y-a.y);
+          if(!len)continue;
           const dx=(b.x-a.x)/len,dy=(b.y-a.y)/len;
-          let last=0;
-          for(const h of hits){
-            if(h<last+5||h>len-5)continue;
-            const x=a.x+dx*h,y=a.y+dy*h;
-            d+='L'+(x-dx*4)+' '+(y-dy*4)+'Q'+(x+(vert?7:0))+' '+(y-(vert?0:7))+' '+(x+dx*4)+' '+(y+dy*4);
-            last=h;
+          const hits=[...new Set(crossing(a,b).map(p=>Math.hypot(p.x-a.x,p.y-a.y)).map(n=>Math.round(n*100)/100))].sort((m,n)=>m-n);
+          let last=-radius;
+          for(const at of hits){
+            // No flat crossings: a bend or crowded pair needs another route.
+            if(at<radius+1||at>len-radius-1||at-last<2*radius+1)return null;
+            const x=a.x+dx*at,y=a.y+dy*at;
+            const start=(x-dx*radius)+' '+(y-dy*radius),end=(x+dx*radius)+' '+(y+dy*radius);
+            d+='L'+start+'M'+end;
+            bridges.push('M'+start+'Q'+(x+(vert?rise:0))+' '+(y-(vert?0:rise))+' '+end);
+            last=at;
           }
           d+='L'+b.x+' '+b.y;
         }
-        for(let j=1;j<chosen.length;j++){
-          const a=chosen[j-1],b=chosen[j],axis=a.x===b.x?'v':'h';
-          routePoints.push([a,b,axis]);reserveAxis(a,axis);
-        }
-        wires.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
-          'data-source-act':source.billKey==='intel'?'IAA':'NDAA'}));
+        return {d,bridges};
       }
     }
     function render(animate=false){
@@ -1021,7 +1085,9 @@
         root.append(labels);labelAnchors.push({labels,route,pathElement});
       }
       for(const [lane,y] of [['HOUSE',148],['SENATE',734]]){
-        const header=locate(el('div',lane,'custody-lane'),laneLeft,y);
+        const header=locate(el('div',null,'custody-lane'),laneLeft,y);
+        const title=el('span',lane,'custody-chamber-title');
+        title.style.left=(chamberHeaderLeft-laneLeft)+'px';header.append(title);
         header.dataset.custodyLane=lane;
         header.style.width=(nodes.he[0]+width-laneLeft)+'px';
         root.append(header);
@@ -1234,6 +1300,10 @@
         // reposition the title based on which badges are on the board.
         const badgeHeight=Math.ceil(1.9*Math.max(15,fontFloor/zoom))+2;
         house.style.top=Math.min(148,nodes.hd[1]-16-badgeHeight-house.offsetHeight-8)+'px';
+        const houseTitle=house.querySelector('.custody-chamber-title');
+        // Low fitted zoom needs more board units for the same readable text.
+        // Lift just the title if its fixed left gutter is narrower than the word.
+        houseTitle.style.top=(chamberHeaderLeft+houseTitle.offsetWidth+12>nodes.hd[0]?-badgeHeight-6:0)+'px';
         executive.style.width=cardWidth+'px';
         executive.style.top=Math.min(nodes.pr[1]-70,nodes.pr[1]-executive.offsetHeight-12)+'px';
         placeLabels();
