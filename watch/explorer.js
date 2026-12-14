@@ -5814,8 +5814,9 @@
     dismissActPicker();
     event.stopPropagation();
   });
-  // Keep Act controls available while the reader works elsewhere on the board.
+  // An outside click dismisses the menu without stealing focus or consuming the click.
   document.addEventListener('click',event=>{
+    if(actDetails.open&&!actDetails.contains(event.target))actDetails.open=false;
     if(guideDetails.open&&!guideDetails.contains(event.target))guideDetails.open=false;
   },true);
   function dialogBackdrop(event){

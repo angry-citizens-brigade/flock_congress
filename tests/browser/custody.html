@@ -511,6 +511,22 @@ function check(frame,i){
       q('button[aria-label="Fit the custody board"]').click();fitsBoard();
     }
     if(i===3){
+      const menu=q('#act-filter'),summary=menu.querySelector('summary');
+      const organ=menu.querySelector('input[value="Organ"]');
+      const outside=q('.custody-act-key-guide');
+      summary.click();
+      assert(menu.open,'the Act summary opens the menu');
+      menu.querySelector('fieldset').click();
+      assert(menu.open,'clicking inside the Act menu leaves it open');
+      outside.focus();
+      outside.click();
+      assert(!menu.open&&organ.checked&&keyColors()==='Organ,N/A',
+        'clicking outside closes the Act menu without changing the selection');
+      assert(q('#evidence-dialog').open,'the outside click still opens its intended panel');
+      q('[data-close-evidence]').click();
+      summary.click();
+      organ.dispatchEvent(new doc.defaultView.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+      assert(!menu.open&&doc.activeElement===summary,'Escape still closes the menu and restores focus');
       const selectAct=(name,on)=>{
         const input=q('#act-filter input[value="'+name+'"]');
         input.checked=on;
