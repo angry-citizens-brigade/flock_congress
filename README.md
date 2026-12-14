@@ -69,7 +69,8 @@ Congress doesn’t use this repository. We use Git to preserve our own record of
 
 ## Read the board
 
-- Use **Act** to choose the subjects you’re following, or **Bill filters** to show or hide individual documents on the board. The Act menu puts text already in a published version above guesses about what might be added. A published draft is not a vote or a law.
+- Use **Act** to choose the subjects you’re following. The Act menu puts text already in a published version above guesses about what might be added. A published draft is not a vote or a law.
+- Explorer opens on the Custody board. The [numbered board and its Text Sources overlay](https://flock-congress.pages.dev/explorer?board=legacy) are still available at their own link.
 - **Today** is the default, using Eastern time. Use **Jump to:** or the timeline to pick a date or record. The previous and next arrows step one event at a time. On a quiet day, **Play latest activity** animates the most recent recorded day without changing your selected date.
 - **New activity on this day** explains what appeared on the selected date. Choose a badge in the list to find it on the map. The dated change trail in a detail panel can take you to an earlier record. Neither changes what Congress did.
 - Turn on **👀** to see bills, provisions, or decisions worth watching. Eyes are off by default. Older flags remain in their historical replay; they don’t necessarily describe what to watch today. Use **Hide badges** to see the process diagram on its own.

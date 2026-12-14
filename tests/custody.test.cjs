@@ -1,0 +1,115 @@
+'use strict';
+const assert=require('node:assert/strict');
+const data=require('../watch/data.json');
+global.window={};
+require('../watch/custody.js');
+const {model,routeLayout,routePoints,motionFrames}=window.FlockCustody;
+const byId=new Map([...data.events,...data.next].map(e=>[e.id,e]));
+const ordered=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
+const opts={recordInScope:()=>true,billInScope:key=>key==='organ',hiddenBillKeys:new Set()};
+function snapshot(id,options=opts){
+  const index=ordered.findIndex(f=>f.records.includes(id));
+  assert(index>=0,id);
+  return model(data,byId,ordered.slice(0,index+1),options);
+}
+const lookup=(s,key)=>[...s.routes.values()].flatMap(r=>r.events).find(x=>x.event.id===key);
+const houseVote=snapshot('organ-house-passed');
+assert.equal(houseVote.trains.get('organ').at,'hf','passage is not receipt');
+assert(houseVote.trains.get('organ').parked.get('hf').decisions.some(e=>e.id==='organ-house-passed'));
+const firstReceipt=snapshot('organ-senate-referral');
+assert.equal(firstReceipt.trains.get('organ').at,'sc');
+assert.equal(lookup(firstReceipt,'organ-senate-referral').vote.id,'organ-house-passed');
+assert(!firstReceipt.trains.get('organ').parked.get('hf').decisions.some(e=>e.id==='organ-house-passed'));
+const senateAmend=snapshot('organ-senate-amendment');
+assert.equal(senateAmend.trains.get('organ').at,'sf');
+assert.deepEqual(senateAmend.trains.get('organ').editions.map(v=>v.stamp.id),['organ-introduced','organ-senate-amendment']);
+const houseReceipt=snapshot('organ-house-received');
+assert.equal(houseReceipt.trains.get('organ').at,'hf');
+assert.equal(houseReceipt.trains.get('organ').editions.at(-1).label,'S.Amdt. 7028 · Senate organ transplant text');
+const draft=snapshot('house-funding-substitute-1520');
+assert.equal(draft.trains.get('organ').editions.at(-1).label,'S.Amdt. 7028 · Senate organ transplant text','proposal does not swap active text');
+assert.equal(draft.trains.get('organ').proposed.id,'house-funding-substitute-1520');
+const funding=snapshot('organ-senate-stopgap-cloture-filed');
+assert.equal(funding.trains.get('organ').at,'sf');
+assert.equal(funding.trains.get('organ').editions.at(-1).label,'Government funding rewrite');
+assert.equal(funding.trains.get('organ').proposed,null);
+assert.equal(funding.trains.get('organ').editions.at(-1).record.id,'house-funding-substitute-1520');
+assert.equal(funding.trains.get('organ').record.id,'organ-introduced','lead badge keeps its original evidence');
+assert.equal(funding.trains.get('organ').texts.length,0,'old amendment does not ride the replacement text');
+assert.equal(lookup(funding,'organ-senate-stopgap-cloture-filed').vote.id,'organ-house-stopgap-approved');
+const agreement=snapshot('organ-senate-stopgap-concurred');
+assert.equal(agreement.trains.get('organ').at,'sf','concurrence is not a documented clerk receipt');
+assert(agreement.trains.get('organ').parked.get('sf').decisions.some(e=>e.id==='organ-senate-stopgap-concurred'));
+assert.equal(snapshot('organ-house-enrollment-correction').trains.get('hconres128').at,'hf');
+assert.equal(snapshot('organ-house-enrollment-correction').trains.get('organ').at,'sf');
+const correctionReceipt=snapshot('organ-correction-senate-received');
+assert.equal(correctionReceipt.trains.get('hconres128').at,'sf');
+assert.equal(correctionReceipt.trains.get('organ').at,'sf');
+assert(lookup(correctionReceipt,'organ-correction-senate-received'));
+assert.equal(snapshot('organ-correction-senate-agreed').trains.get('hconres128').agreed.id,'organ-correction-senate-agreed');
+assert(!lookup(agreement,'organ-stopgap-signed'));
+const enacted=snapshot('organ-stopgap-signed');
+assert.equal(enacted.trains.get('organ').at,'law');
+assert(!enacted.trains.has('hconres128'),'the resolution does not enter the signing route');
+const via=enacted.trains.get('organ').via;
+assert.deepEqual(via,['sf','he','pr','law']);
+const vertices=routePoints(via);
+assert.equal(vertices.length,12,'preserve every vertex from all three SVG legs');
+const motion=motionFrames(vertices,vertices.at(-1));
+assert.equal(motion[0].offset,0);
+assert.deepEqual(motion.at(-1),{offset:1,transform:'translate(0px,0px)'});
+assert(motion.every((k,i)=>!i||k.offset>motion[i-1].offset),'distance-weight the travel on the wire');
+assert(enacted.routes.get('he:pr').events.some(r=>r.kind==='inferred'));
+assert(enacted.routes.get('pr:law').events.some(r=>r.kind==='outcome'));
+assert.equal(snapshot('organ-stopgap-signed',{...opts,hiddenBillKeys:new Set(['organ'])}).trains.size,0);
+console.log('Custody replay: passage, receipt, amendment, concurrence, enrollment and signing passed.');
+
+// Synthetic conference transfer exercises a new route and confirms that only
+// explicitly transmitted text travels. It is never included in the Explorer data.
+const fixtureEvent={id:'fixture-committee-referral',lane:'organ',custodyRoute:{
+  from:'hf',to:'sc',label:'Send bill to Senate committee',
+  documents:['organ-senate-amendment'],vote:'organ-house-passed'
+}};
+const nextEvent={id:'fixture-senate-receipt',lane:'organ',custodyRoute:{
+  from:'sc',to:'sf',label:'Report to Senate floor'
+}};
+const records=new Map([...byId,[fixtureEvent.id,fixtureEvent],[nextEvent.id,nextEvent]]);
+const atPass=ordered.findIndex(f=>f.records.includes('organ-house-passed'));
+const base=ordered.slice(0,atPass+1);
+const conference=model(data,records,[...base,{records:[fixtureEvent.id]}],opts);
+assert.equal(conference.trains.get('organ').at,'sc');
+assert.equal(conference.trains.get('organ').texts[0].event.id,'organ-senate-amendment');
+assert.equal(lookup(conference,fixtureEvent.id).vote.id,'organ-house-passed');
+const atSenate=model(data,records,[...base,{records:[fixtureEvent.id]},{records:[nextEvent.id]}],opts);
+assert.equal(atSenate.trains.get('organ').at,'sf');
+assert.equal(atSenate.trains.get('organ').texts.length,0,'not named as transmitted on the next leg');
+assert.deepEqual(atSenate.routes.get('sc:sf').events.map(x=>x.label),[nextEvent.custodyRoute.label]);
+assert.equal(model(data,records,[...base,{records:[nextEvent.id]}],opts).trains.get('organ').at,'hf',
+  'a routing record cannot move a bill from a holder it has not entered');
+console.log('Custody routing: verified origin, matching vote and explicitly sent documents passed.');
+
+const full=model(data,byId,ordered,{recordInScope:()=>true,billInScope:()=>true,hiddenBillKeys:new Set()});
+const geometry=routeLayout(full.routes.values());
+const enrollment=geometry.get('sf:he'),house=geometry.get('he:pr'),senate=geometry.get('se:pr');
+assert.equal(enrollment[0][1],820,'enrollment exits the top of Senate Floor');
+assert.equal(enrollment.at(-1)[1],314,'enrollment enters the bottom of the House Clerk');
+assert.equal(enrollment[1][1],(314+527)/2,'enrollment splits the clear gap above the middle row');
+assert.equal(house[1][0],(1974+2290)/2,'presentment turns halfway across the gutter');
+assert.equal(senate[1][0],house[1][0],'separate approaches can share a column without overlapping');
+assert(Math.abs(house.at(-1)[1]-(527+80/3))<1e-8,'upper presentment uses the one-third port');
+assert(Math.abs(senate.at(-1)[1]-(527+160/3))<1e-8,'lower presentment uses the two-thirds port');
+const referral=geometry.get('hd:hc'), returnToIntroduction=geometry.get('hc:hd');
+assert(referral.every(point=>point[1]===234+80/2),'ordinary House referral runs center to center');
+assert(returnToIntroduction.every(point=>point[1]<234+80/2),'alternate return route remains separate');
+const segments=[];
+for(const [id,path] of geometry)for(let i=1;i<path.length;i++){
+  const [x,y]=path[i-1],[u,v]=path[i];
+  assert(x===u||y===v,'orthogonal path '+id);
+  if(x===u&&y===v)continue;
+  const vertical=x===u,axis=vertical?x:y;
+  const lo=Math.min(vertical?y:x,vertical?v:u),hi=Math.max(vertical?y:x,vertical?v:u);
+  for(const line of segments)if(line.id!==id&&line.vertical===vertical&&Math.abs(line.axis-axis)<1e-6)
+    assert(Math.min(line.hi,hi)-Math.max(line.lo,lo)<1e-6,id+' overlaps '+line.id);
+  segments.push({id,vertical,axis,lo,hi});
+}
+console.log('Custody geometry: centered corridors, spaced ports and no shared wire segments.');

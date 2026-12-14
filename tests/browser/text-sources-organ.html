@@ -16,7 +16,7 @@ async function verify(width) {
   frame.width=width;
   frame.height=900;
   const loaded = new Promise(resolve => frame.onload=resolve);
-  frame.src='/explorer.html?acts=Organ&replay=organ-senate-stopgap-cloture-filed';
+  frame.src='/explorer.html?board=legacy&acts=Organ&replay=organ-senate-stopgap-cloture-filed';
   document.body.append(frame);
   await loaded;
   const doc=frame.contentDocument;
@@ -85,7 +85,7 @@ async function verifyDefense(width) {
   frame.width=width;
   frame.height=900;
   const loaded=new Promise(resolve=>frame.onload=resolve);
-  frame.src='/explorer.html?acts=NDAA,IAA&replay=ndaa-11244-published';
+  frame.src='/explorer.html?board=legacy&acts=NDAA,IAA&replay=ndaa-11244-published';
   document.body.append(frame);
   await loaded;
   const doc=frame.contentDocument;

@@ -1,0 +1,1343 @@
+(() => {
+  'use strict';
+  // The topology models places that can hold a measure, not milestones.
+  const laneLeft=42;
+  const nodes={
+    hd:[130,234,'House introduction','File or publish a House measure for consideration'],
+    hc:[650,234,'House Policy Committee','Receives referrals and considers text'],
+    hf:[1170,234,'House Floor','Considers, amends and acts on the measure'],
+    he:[1730,234,'House Enrolling Clerk','Prepares the final text of House-origin measures'],
+    sd:[130,820,'Senate introduction','File or publish a Senate measure for consideration'],
+    sc:[650,820,'Senate Policy Committee','Receives referrals and considers text'],
+    sf:[1170,820,'Senate Floor','Considers, amends and acts on the measure'],
+    se:[1730,820,'Senate Enrolling Clerk','Prepares the final text of Senate-origin measures'],
+    cf:[1730,527,'House–Senate Conference','Optional negotiations between chambers'],
+    pr:[2290,527,'President','Receives the final enrolled bill'],
+    law:[2850,400,'Becomes law','Enactment is documented'],
+    dead:[2850,654,'Does not become law','The measure did not take effect']
+  };
+  const background=[
+    ['hd','hc','Refer to committee'],['sd','sc','Refer to committee'],
+    ['hc','hf','Report to the House'],['sc','sf','Report to the Senate'],
+    ['hf','he','Send agreed House-origin bill to enrollment'],['sf','se','Send agreed Senate-origin bill to enrollment'],
+    ['he','pr','Present House-origin bill'],['se','pr','Present Senate-origin bill'],
+    ['pr','law','Sign or become law without signature'],['pr','dead','Pocket veto or veto stands']
+  ];
+  const direct={
+    'house-committee':'hc','house-discharge':'hf','house-floor-access':'hf',house:'hf',
+    'house-pass-version':'hf','house-edits':'hf','house-stop':'hf',
+    'senate-committee':'sc','senate-floor-access':'sf',senate:'sf','intel-track':'sf',
+    'senate-pass-version':'sf','senate-edits':'sf','senate-stop':'sf','senate-filibuster':'sf',
+    president:'pr', signed:'law', override:'law', 'veto-holds':'dead'
+  };
+  const isHouse=label=>/^H\s*\./i.test(label);
+  function locationFor(id,label){
+    if(id==='draft')return isHouse(label)?'hd':'sd';
+    if(id==='enrolled')return isHouse(label)?'he':'se';
+    // Agreement unlocks enrollment; it is not evidence of delivery to the clerk.
+    return direct[id];
+  }
+  // A vote is promoted from the local stack only on a matching confirmed receipt.
+  const receiptVotes={
+    'senate-received-house':'house-passed','ukraine-senate-received':'ukraine-house-passed',
+    'organ-house-referral':'House refers to committee',
+    'organ-house-report':'Committee reports to House',
+    'organ-senate-referral':'organ-house-passed','organ-house-received':'organ-senate-passed',
+    'organ-senate-stopgap-cloture-filed':'organ-house-stopgap-approved'
+  };
+  const routeLabels={
+    'organ-senate-referral':'Senate receives; refers to committee',
+    'organ-house-received':'House receives Senate amendment',
+    'organ-senate-stopgap-cloture-filed':'Senate takes up House funding text',
+    'organ-senate-take-up':'Discharge committee; take up bill',
+    'organ-stopgap-signed':'Signs into law'
+  };
+  const knownDecision=new Set(['organ-house-markup','organ-house-passed','organ-senate-passed','organ-senate-amendment','organ-house-stopgap-approved','organ-senate-stopgap-cloture-passed','organ-senate-stopgap-budget-waiver','organ-senate-stopgap-concurred','organ-house-enrollment-correction']);
+  const textIcons=new Set(['draft','amendment','letter']);
+  const inferred='Timing not verified';
+  const editions={
+    'organ-introduced':['Original organ transplant bill','draft'],
+    'organ-senate-amendment':['S.Amdt. 7028 · Senate organ transplant text','amendment'],
+    'organ-house-stopgap-approved':['Government funding rewrite','frankenstein']
+  };
+  // Keep context only when it explains the current action. This list affects
+  // visibility, not the chronological evidence store or the text train.
+  const stepContext={
+    'organ-house-passed':['organ-house-take-up'],
+    'organ-senate-passed':['organ-senate-amendment']
+  };
+  const organHeadline={
+    'organ-introduced':['H.R. 1520 - Original organ transplant bill - introduced in the House'],
+    'house-funding-substitute-1520':['Same bill number, new proposal','The House published a temporary government funding rewrite. It is not yet the approved text.'],
+    'organ-house-stopgap-approved':['House approves the government funding rewrite','Still H.R. 1520. The transplant protections are now in Division G; the Senate has not yet agreed.'],
+    'organ-house-enrollment-correction':['House agrees to a separate title correction','Rep. Dan Newhouse brought H.Con.Res. 128 to the House floor. The House agreed without objection. H.R. 1520 stays in the Senate.'],
+    'organ-correction-senate-received':['Senate receives H.Con.Res. 128','The House requests Senate agreement on the title correction. This message does not move H.R. 1520.'],
+    'organ-correction-senate-agreed':['Senate agrees to H.Con.Res. 128 by unanimous consent','Both chambers approved the title correction. It applies when the House Clerk prepares the final copy; the funding text is unchanged.'],
+    'organ-senate-stopgap-cloture-filed':['Senate takes up the House funding rewrite','The Senate starts the process of ending debate. It has not accepted the text yet.'],
+    'organ-senate-stopgap-cloture-passed':['Senate ends debate, 85–14','The bill stays on the Senate floor. This was not approval of the text.'],
+    'organ-senate-stopgap-budget-waiver':['Senate waives the budget objection, 70–25','The bill stays on the Senate floor. A separate vote still decides the text.'],
+    'organ-senate-stopgap-concurred':['Senate accepts the House text, 82–14','Both chambers now agree. The House enrolling clerk prepares the final copy; the delivery time is not established here.'],
+    'organ-stopgap-signed':['President signs H.R. 1520 into law','The approved funding text becomes law. The dashed enrollment and delivery legs have no separately verified dates.']
+  };
+  // Reviewed custody readings for the existing defense and intelligence records.
+  // These override the numbered board's process stages, which also include
+  // debate gates and proposals that do not transfer custody.
+  const standaloneBills={'iran-withdrawal':{label:'H.Con.Res. 126',act:'neutral'}};
+  const billOf=(data,key)=>data.billColors[key]??standaloneBills[key];
+  const defenseStops={
+    'iran-withdrawal-house-introduced':{bill:'iran-withdrawal',seed:true,to:'hd',edition:['Introduced withdrawal resolution','draft']},
+    'iran-withdrawal-house-referred':{bill:'iran-withdrawal',seed:true,to:'hc',label:'Referred to House Foreign Affairs',
+      context:'H.Con.Res. 126 goes to House Foreign Affairs for review. This is not committee approval or an amendment to the defense bill.'},
+    'iran-withdrawal-house-debate-consent':{bill:'iran-withdrawal',stay:true,focus:'hf',action:'House sets debate without objection',
+      context:'The House set terms for future consideration. This was not a committee report, a transfer, or a passage vote.'},
+    'iran-withdrawal-house-taken-up':{bill:'iran-withdrawal',seed:true,to:'hf',label:'House takes up H.Con.Res. 126 under its floor order',
+      context:'The floor order opened consideration. No Foreign Affairs Committee approval is recorded.'},
+    'iran-withdrawal-house-passed':{bill:'iran-withdrawal',seed:true,to:'hf',edition:['House-approved resolution','draft'],
+      action:'House agrees to H.Con.Res. 126',context:'This was the House vote on the resolution. It was not a vote on the defense bill or a funding cutoff.'},
+    'house-ndaa-introduced':{edition:['Introduced House text','draft']},
+    'house-draft':{edition:['House committee-reported text','draft'],to:'hf',label:'Armed Services reports H.R. 8800',
+      context:'The committee reported the bill to the House. This does not start floor debate.'},
+    'house-passed':{edition:['House-passed text','draft'],action:'House passes H.R. 8800',
+      context:'The House passed its own text. The Senate receipt is a separate step.'},
+    'senate-received-house':{label:'Senate receives the House-passed H.R. 8800',
+      context:'The Senate received the House-passed text. No Senate vote or start of debate is recorded at this stop.'},
+    'senate-bill-original':{to:'sc',edition:['Original Senate defense bill','draft'],
+      context:'This original bill came from Senate Armed Services. Its same-day print is a text reference, not a separate introduction or referral.'},
+    'senate-bill':{from:'sc',to:'sf',label:'S. 4784 reported and placed on calendar',
+      context:'The Senate Armed Services Committee reported an original bill. Calendar placement is not floor debate or passage.'},
+    'intel-bill-original':{to:'sc',edition:['Original Senate intelligence bill','draft'],
+      context:'This is the Intelligence Committee’s original bill from the same-day print. No separate pre-vote publication is verified.'},
+    'intel-bill-committee-vote':{stay:true,local:'sc',
+      context:'The Intelligence Committee voted to report its own bill. The full Senate did not vote.'},
+    'intel-bill':{from:'sc',to:'sf',label:'S. 4615 reported and placed on calendar',
+      headline:'Senate committee reports S. 4615; it is placed on the calendar',
+      context:'This standalone bill can be taken up separately. Calendar placement is not floor debate or passage.'},
+    'senate-6574':{proposal:'S.Amdt. 6574 · Submitted'},
+    'senate-6691':{proposal:'S.Amdt. 6691 · Submitted'},
+    'luna-submitted-1393':{proposal:'No. 1393 · Submitted'},
+    'luna-submitted-1394':{proposal:'No. 1394 · Submitted'},
+    'luna-edits':{action:'Luna’s floor amendments 319 and 320'},
+    'luna-floor-319':{action:'No. 1393 (floor No. 319) · Adopted in a group'},
+    'luna-floor-320':{action:'No. 1394 (floor No. 320) · Adopted in a group'},
+    'ukraine-bill-introduced':{edition:['Introduced Ukraine text','draft']},
+    'ukraine-introduced':{label:'Referred to nine House committees',context:'Referral sends the bill to committees; it does not recommend passage.'},
+    'ukraine-rule-proposed':{action:'H.Res. 518 · Debate rule introduced',context:'A separate resolution proposes how the House would debate H.R. 2913.'},
+    'ukraine-rule-introduced':{action:'H.Res. 518 · Referred to House Rules',context:'The debate rule, not H.R. 2913, goes to the Rules Committee.'},
+    'ukraine-petition':{action:'Discharge Petition No. 8 · Opened',context:'The petition asks to get H.Res. 518 out of the Rules Committee; it does not move H.R. 2913.'},
+    'ukraine-petition-threshold':{action:'Discharge Petition No. 8 · 218 signatures'},
+    'ukraine-discharge-vote':{action:'H.Res. 518 · Discharged from Rules',context:'The House took the debate rule out of committee, not the Ukraine bill.'},
+    'ukraine-rule-vote':{label:'H.Res. 518 adopted; House takes up H.R. 2913',bypassReport:true,routeVote:true,
+      context:'Adopting the debate rule brought the bill to the House floor. A separate vote passed the bill.'},
+    'ukraine-house-passed':{edition:['House-passed Ukraine text','draft'],action:'House passes H.R. 2913',
+      context:'The House passed the bill. The Senate receipt is a separate stop.'},
+    'ukraine-senate-received':{label:'Senate receives the House-passed H.R. 2913',
+      context:'The Senate received the House text. Receipt did not begin debate or pass the bill.'},
+    'ukraine-senate-first-reading':{action:'First reading · H.R. 2913',context:'The clerk read the title. The Senate did not take up the bill.'},
+    'ukraine-senate-calendar':{action:'Second reading · Calendar No. 462',context:'Calendar placement makes the bill available for consideration. It does not start debate.'},
+    'senate-procedure':{action:'Cloture filed on taking up H.R. 2913',context:'A motion to limit debate on whether to take up the bill. This is neither the cloture vote nor a vote on passage.'},
+    'senate-2913-cloture':{action:'Cloture vote postponed',icon:'scheduled-vote'},
+    'senate-2913-rescheduled':{action:'Cloture vote rescheduled',icon:'scheduled-vote',
+      context:'The vote was listed second in a series starting at 11:45 a.m. Eastern. This was not its exact start time or its result.'},
+    'senate-2913-cloture-failed':{action:'Cloture on taking up H.R. 2913 failed',context:'The motion needed 60 yes votes. The Senate did not take up H.R. 2913 or vote on passage.'},
+    'fia-house-introduced':{bill:'fia',seed:true,to:'hd',edition:['Introduced surveillance bill','draft']},
+    'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to Judiciary and Intelligence'},
+    'fia-warrant-rule-vote':{bill:'fia',stay:true,focus:false},
+    'ndaa-11244-published':{bill:'ndaa-compromise',seed:true,to:'hd',edition:['Introduced defense package','frankenstein'],
+      context:'The introduced package already includes Division F. The 6:49 p.m. Eastern timestamp is for the House text posting, not the formal introduction or referral.'},
+    'ndaa-11244-house-referral':{bill:'ndaa-compromise',seed:true,from:'hd',to:'hc',
+      label:'Referred to Armed Services and Budget',
+      context:'The House referred the introduced bill on Dec. 8. The official record does not give a referral time.'},
+    'ndaa-11244-rules':{bill:'ndaa-compromise',stay:true,focus:false,
+      context:'The House Rules Committee met to set terms for debate. That meeting did not move or pass H.R. 11244.'},
+    'ndaa-11244-rule-recommended':{bill:'ndaa-compromise',stay:true,focus:false,
+      context:'The Rules Committee recommended a debate rule. The bill remains at its last documented custody stop.'},
+    'ndaa-11244-rule-rejected':{bill:'ndaa-compromise',stay:true,focus:'hf',
+      context:'The full House rejected the debate rule, not the defense bill. H.R. 11244 does not move, and H.R. 11245 is not added.'}
+  };
+  // A public draft can originate in a chamber without a verified formal
+  // filing, a bill to carry it, or a transfer to another holder.
+  const draftOrigins={
+    'iran-funding-draft':'sd',
+    'iran-house-cutoff-draft':'hd'
+  };
+  const custodyBill=e=>defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
+  const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
+  function voteCounts(e){
+    if(e.rollCall?.byParty){
+      const parties=Object.values(e.rollCall.byParty);
+      if(parties.length&&parties.every(p=>Number.isInteger(p.yes)&&Number.isInteger(p.no)))
+        return ['yes','no'].map(key=>parties.reduce((n,p)=>n+p[key],0));
+    }
+    const match=e.recordedVote?.tally?.match(/\b(\d+) yes, (\d+) no\b/);
+    if(match)return match.slice(1).map(Number);
+    // The Organ committee's official report supplies this count without roll-call data.
+    return e.id==='organ-house-markup'?[46,1]:null;
+  }
+  function voteLabel(e,label){
+    const counts=voteCounts(e);
+    if(counts){
+      const [yes,no]=counts,pair=yes+' yes, '+no+' no';
+      const short=new RegExp('\\b'+yes+'[–-]'+no+'\\b');
+      return short.test(label)?label.replace(short,pair):label+' · '+pair;
+    }
+    const method=e.voteMethod==='voice'?'Voice vote':
+      ['organ-senate-amendment','organ-senate-passed'].includes(e.id)?'Without objection':null;
+    return method&&!label.toLowerCase().includes(method.toLowerCase())?label+' · '+method:label;
+  }
+  function localLabel(e){
+    const label=voteLabel(e,defenseStops[e.id]?.action??e.stageBadge?.label??e.boardMarker?.label??e.ukraineBadge?.label??legalLabel(e));
+    const code=e.stageBadge?.code;
+    return defenseBills.has(custodyBill(e))&&code&&!label.includes(code)?code+' · '+label:label;
+  }
+  const legalLabel=e=>e?.processLink?.caption??e?.title??e?.status??'Official record';
+  const ballot=e=>!!(e?.rollCall||e?.recordedVote||e?.stageBadge?.kind==='vote');
+  function model(data,byId,frames,{recordInScope,billInScope,hiddenBillKeys}){
+    const trains=new Map(), appearance=new Map(), routes=new Map(background.map(([from,to,label])=>[from+':'+to,{from,to,label,events:[]}]));
+    // A holder visit starts at a verified move, not at each replay stop.
+    const move=(train,to,event,via)=>{
+      train.at=to;train.heldSince=appearance.get(event.id);train.via=via;
+    };
+    const active=(key)=>!!billOf(data,key)&&billInScope(key)&&!hiddenBillKeys.has(key);
+    const add=(from,to,event,kind='routing',vote=null,label=routeLabels[event?.id]??legalLabel(event),billKey=event?.custodyRoute?.billKey??event?.boardMarker?.billKey??event?.lane)=>{
+      if(!from||!to||from===to||from==='cf'||to==='cf')return;
+      const id=from+':'+to;
+      if(!routes.has(id))routes.set(id,{from,to,events:[]});
+      const route=routes.get(id);
+      if(!route.events.some(x=>x.event?.id===event?.id&&x.label===label))route.events.push({event,kind,vote,label,billKey});
+    };
+    for(const frame of frames){
+      if(frame.prediction||frame.today)continue;
+      const events=frame.records.map(id=>byId.get(id)).filter(e=>e&&recordInScope(e));
+      for(const event of events)if(!appearance.has(event.id))appearance.set(event.id,appearance.size);
+      for(const event of events){
+        const c=event.custodyCompanion;
+        if(!c||!active(event.lane))continue;
+        if(c.stage==='start'&&!trains.has(c.key)){
+          trains.set(c.key,{key:c.key,actKey:event.lane,label:c.label,at:'hf',
+            heldSince:appearance.get(event.id),parked:new Map(),texts:[],editions:[],proposals:[],record:event,via:null});
+        }
+        const companion=trains.get(c.key);
+        if(c.stage==='receipt'&&companion?.at==='hf'){
+          add('hf','sf',event,'routing',null,'Senate receives '+companion.label,event.lane);
+          move(companion,'sf',event,['hf','sf']);companion.receipt=event;
+        }
+        if(c.stage==='agree'&&companion?.at==='sf'){
+          companion.agreed=event;companion.via=null;
+        }
+      }
+      const moved=new Set(), handled=new Set();
+      // Reviewed overrides allow additional methods without inventing routes from
+      // captions or because a document happens to name the destination.
+      for(const event of events){
+        const r=event.custodyRoute, train=trains.get(r?.billKey??event.lane);
+        if(!r||!train||!nodes[r.from]||!nodes[r.to]||train.at!==r.from||r.from===r.to||r.from==='cf'||r.to==='cf')continue;
+        const vote=byId.get(r.vote);
+        add(r.from,r.to,event,r.kind==='outcome'?'outcome':'routing',
+          ballot(vote)&&recordInScope(vote)?vote:null,r.label??legalLabel(event),train.key);
+        if(vote)for(const pile of train.parked.values())
+          pile.decisions=pile.decisions.filter(x=>x.id!==vote.id);
+        train.texts=(r.documents??[]).map(id=>byId.get(id)).filter(e=>e&&recordInScope(e))
+          .map(e=>({event:e,icon:e.custodyDocumentKind??'draft',label:e.amendmentCode??e.boardMarker?.code??legalLabel(e)}));
+        move(train,r.to,event,[r.from,r.to]);moved.add(train.key);handled.add(event.id);
+      }
+      const starts=events.flatMap(event=>{
+        const meta=defenseStops[event.id];
+        return meta?.seed?[[meta.bill,{record:event.id}]]:[];
+      });
+      for(const [key,version] of [...Object.entries(frame.chipStatus??{}),...starts]){
+        if(!active(key))continue;
+        const bill=billOf(data,key), event=byId.get(version.record)??events[0];
+        if(!event||!recordInScope(event)||handled.has(event.id))continue;
+        let train=trains.get(key);
+        const reviewed=defenseStops[event.id];
+        const target=reviewed?.to??locationFor(version.node,bill.label);
+        if(!train){
+          if(!target)continue;
+          train={key,label:bill.label,at:target,heldSince:appearance.get(event.id),parked:new Map(),texts:[],editions:[],proposals:[],record:event,via:null};
+          trains.set(key,train);
+        }
+        const old=train.at, bound=byId.get(receiptVotes[event.id]);
+        if(reviewed?.edition){
+          const [label,icon]=reviewed.edition;
+          train.editions.push({stamp:event,record:event,label,icon});
+        }else if(key==='organ'&&editions[event.id]){
+          const [label,icon]=editions[event.id];
+          train.editions.push({stamp:event,record:byId.get(version.textRecord)??event,label,icon});
+          if(event.id==='organ-house-stopgap-approved')train.proposed=null;
+        }
+        if(event.id==='organ-stopgap-signed'){
+          const clerk=isHouse(bill.label)?'he':'se';
+          add(old,clerk,event,'inferred',null,'Enrollment · '+inferred,key);
+          add(clerk,'pr',event,'inferred',null,'Presentment · '+inferred,key);
+          add('pr','law',event,'outcome',null,'Signs into law',key);
+          for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
+          train.enactment=event;
+          move(train,'law',event,[old,clerk,'pr','law']);handled.add(event.id);moved.add(key);
+        }else if(reviewed?.from&&target!==old){
+          // The record can establish an exact handoff without establishing its time.
+          add(reviewed.from,target,event,'routing',null,reviewed.label,key);
+          move(train,target,event,old===reviewed.from?[old,target]:null);moved.add(key);handled.add(event.id);
+        }else if(!reviewed?.stay&&target&&target!==old){
+          // Legacy nodes sometimes mark a vote, not a transfer. Cross-chamber
+          // movement requires an explicit receipt or a reviewed custody record.
+          const cross=old[0]!==target[0];
+          if(!cross||event.processLink?.handoff||bound){
+            add(old,target,event,'routing',bound&&ballot(bound)?bound:null,reviewed?.label??routeLabels[event.id]??legalLabel(event),key);
+            if(bound)for(const pile of train.parked.values())
+              pile.decisions=pile.decisions.filter(x=>x.id!==bound.id);
+            move(train,target,event,[old,target]);moved.add(key);handled.add(event.id);
+          }
+        }
+      }
+      for(const e of events){
+        const queries=data.letterRequests?.[e.id]?.boardQueries;
+        if(queries){
+          const references=new Map();
+          // Multiple candidate amendments on the same bill are one letter car.
+          // A related text that the letter does not identify is not a target.
+          for(const [piece,query] of Object.entries(queries))
+            for(const {billKey} of query.targets){
+              if(!references.has(billKey))references.set(billKey,new Set());
+              references.get(billKey).add(piece);
+            }
+          for(const [billKey,pieces] of references){
+            const train=trains.get(billKey);
+            if(!train)continue;
+            train.letters??=new Map();
+            train.letters.set(e.id,{event:e,pieces:[...pieces]});
+          }
+          continue;
+        }
+        if(handled.has(e.id)||e.custodyCompanion)continue;
+        const key=custodyBill(e);
+        const train=trains.get(key);
+        if(!train)continue;
+        if(e.id==='house-funding-substitute-1520'||defenseStops[e.id]?.proposal){
+          if(!train.proposals.some(p=>p.id===e.id))train.proposals.push(e);
+          if(e.id==='house-funding-substitute-1520')train.proposed=e;
+          continue;
+        }
+        const at=defenseStops[e.id]?.local??train.at;
+        if(!train.parked.has(at))train.parked.set(at,{decisions:[],procedure:[],finalization:[],text:[]});
+        const pile=train.parked.get(at);
+        const icon=e.boardMarker?.icon??data.replayEvidence[e.id]?.icon;
+        const kind=e.custodyKind==='finalization'?'finalization':
+          ballot(e)||knownDecision.has(e.id)?'decisions':
+          textIcons.has(icon)&&e.id!==train.record?.id?'text':'procedure';
+        if(e.id!==train.record?.id||kind==='decisions'||kind==='finalization')
+          if(!pile[kind].some(x=>x.id===e.id))pile[kind].push(e);
+        if(!moved.has(key))train.via=null;
+      }
+    }
+    return {trains,routes,appearance};
+  }
+  const width=244,height=80,W=3160,H=1130;
+  const pos=(id)=>({x:nodes[id][0],y:nodes[id][1]});
+  const midpoint=(a,b)=>(a+b)/2;
+  const fraction=(a,b,slot,n)=>a+(b-a)*(slot+1)/(n+1);
+  function routeLayout(edges,{width:cardWidth=width,height:cardHeight=height}={}){
+    const faces=new Map(),peers=new Map(),rails=new Map(),plans=new Map();
+    const push=(map,key,item)=>{if(!map.has(key))map.set(key,[]);map.get(key).push(item);};
+    const boxes=Object.keys(nodes).map(pos);
+    const baseEdges=new Set(background.map(([from,to])=>from+':'+to));
+    const laneYs=[...new Set(background.filter(([from,to])=>pos(from).y===pos(to).y)
+      .map(([from])=>pos(from).y))].sort((a,b)=>a-b);
+    const north=laneYs[0],south=laneYs.at(-1),divider=midpoint(north+cardHeight,south);
+    const middle=boxes.filter(box=>box.y<=divider&&box.y+cardHeight>=divider);
+    const gapTop=middle.length?Math.min(...middle.map(p=>p.y)):divider;
+    const gapBottom=middle.length?Math.max(...middle.map(p=>p.y+cardHeight)):divider;
+    const side=(vertical,positive)=>vertical?(positive?'bottom':'top'):(positive?'right':'left');
+    for(const {from,to} of edges){
+      const id=from+':'+to;
+      if(plans.has(id))continue;
+      const a=pos(from),b=pos(to);
+      const across=a.y!==b.y&&[a.y,b.y].every(y=>y===north||y===south);
+      const skips=a.y===b.y&&boxes.some(p=>p.y===a.y&&p.x>Math.min(a.x,b.x)&&p.x<Math.max(a.x,b.x));
+      const vertical=a.x===b.x||across||skips;
+      const start=side(vertical,skips?a.y>divider:vertical?b.y>a.y:b.x>a.x);
+      const end=skips?start:side(vertical,vertical?b.y<a.y:b.x<a.x);
+      const plan={id,a,b,vertical,start,end};
+      plans.set(id,plan);
+      const startFace=from+':'+start,endFace=to+':'+end;
+      push(faces,startFace,{plan,key:'p',other:b});
+      push(faces,endFace,{plan,key:'q',other:a});
+      if(a.x===b.x&&a.y!==b.y){
+        push(peers,startFace,endFace);push(peers,endFace,startFace);
+      }
+      if(across&&a.x!==b.x){
+        const corridor=b.y===north?[north+cardHeight,gapTop]:[gapBottom,south];
+        push(rails,'y:'+corridor.join(':'),{plan,corridor});
+      }else if(skips){
+        const corridor=start==='top'?[0,a.y]:[a.y+cardHeight,Math.max(H,south+cardHeight+160)];
+        push(rails,'y:'+corridor.join(':'),{plan,corridor});
+      }
+    }
+    const allocated=new Set();
+    for(const face of faces.keys()){
+      if(allocated.has(face))continue;
+      const group=new Set([face]);
+      for(const member of group)for(const peer of peers.get(member)??[])group.add(peer);
+      const ports=[...group].flatMap(member=>faces.get(member));
+      const axis=ports[0].plan.vertical?'x':'y';
+      // Aligned facing cards share the same slot grid. If only one side
+      // needs a turning lane, reserve that slot on both sides so the
+      // straight arrows don't cross into it halfway between the cards.
+      const slots=[...new Map(ports.map(port=>[port.plan.id,port])).values()];
+      slots.sort((u,v)=>u.other[axis]-v.other[axis]||u.plan.id.localeCompare(v.plan.id));
+      const rank=new Map(slots.map(({plan},i)=>[plan.id,i]));
+      // Keep the ordinary same-row connection on the cards' centerline.
+      // Alternate routes use the space on either side of that line.
+      const center=axis==='y'?slots.findIndex(({plan})=>plan.a.y===plan.b.y&&baseEdges.has(plan.id)):-1;
+      function portY(at,i){
+        const middle=at.y+cardHeight/2;
+        if(center<0)return fraction(at.y,at.y+cardHeight,i,slots.length);
+        if(i===center)return middle;
+        return i<center?fraction(at.y,middle,i,center):
+          fraction(middle,at.y+cardHeight,i-center-1,slots.length-center-1);
+      }
+      for(const {plan,key} of ports){
+        const at=key==='p'?plan.a:plan.b,side=key==='p'?plan.start:plan.end;
+        const i=rank.get(plan.id);
+        plan[key]=plan.vertical
+          ?[fraction(at.x,at.x+cardWidth,i,slots.length),at.y+(side==='bottom'?cardHeight:0)]
+          :[at.x+(side==='right'?cardWidth:0),portY(at,i)];
+      }
+      for(const member of group)allocated.add(member);
+    }
+    for(const slots of rails.values()){
+      slots.sort((u,v)=>u.plan.id.localeCompare(v.plan.id));
+      slots.forEach(({plan,corridor},i)=>plan.rail=fraction(...corridor,i,slots.length));
+    }
+    return new Map([...plans].map(([id,{p,q,vertical,rail}])=>{
+      if(vertical&&p[0]===q[0]&&rail===undefined)return [id,[p,q]];
+      if(vertical){
+        const y=rail??midpoint(p[1],q[1]);
+        return [id,[p,[p[0],y],[q[0],y],q]];
+      }
+      const x=midpoint(p[0],q[0]);
+      return [id,[p,[x,p[1]],[x,q[1]],q]];
+    }));
+  }
+  function routePoints(via,geometry){
+    const legs=via.slice(1).map((to,i)=>({from:via[i],to}));
+    const layout=geometry??routeLayout(legs);
+    return legs.flatMap(({from,to})=>layout.get(from+':'+to));
+  }
+  function labelAnchor(path,from,to){
+    const first=path[0],last=path.at(-1);
+    // On a same-row route use the center of the horizontal gap. For a
+    // cornered route use the center of its middle corridor, not an endpoint.
+    const horizontal=first[1]===last[1]&&path[1][1]===first[1]
+      ||pos(from).y===pos(to).y&&first[0]!==last[0]&&path[1][0]!==first[0];
+    if(horizontal)return {lx:midpoint(first[0],last[0]),ly:Math.min(first[1],last[1]),alignment:'horizontal'};
+    const a=path.length===2?first:path[1],b=path.length===2?last:path[2];
+    return {lx:midpoint(a[0],b[0]),ly:midpoint(a[1],b[1]),alignment:a[0]===b[0]?'vertical':'horizontal'};
+  }
+  function motionFrames(waypoints,end){
+    const path=waypoints.filter(([x,y],i)=>!i||x!==waypoints[i-1][0]||y!==waypoints[i-1][1]);
+    const lengths=[0];
+    for(let i=1;i<path.length;i++)lengths.push(lengths.at(-1)+Math.hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1]));
+    const length=lengths.at(-1)||1;
+    return path.map(([x,y],i)=>({offset:lengths[i]/length,
+      transform:'translate('+(x-end[0])+'px,'+(y-end[1])+'px)'}));
+  }
+  function bindBoardGestures({viewport,panButton,wheelButton,getScale,zoom}){
+    let gestureStartScale=null,drag=null,suppressClick=false;
+    const wheelOn=()=>wheelButton.getAttribute('aria-pressed')==='true';
+    wheelButton.addEventListener('click',()=>{
+      if(!viewport.hidden)wheelButton.setAttribute('aria-pressed',String(!wheelOn()));
+    });
+    viewport.addEventListener('wheel',event=>{
+      // Keep horizontal gestures and Shift-scroll available for panning.
+      // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
+      if(!event.ctrlKey&&(!wheelOn()||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
+      if(!event.deltaY)return;
+      event.preventDefault();
+      if(gestureStartScale!==null)return;
+      const unit=event.deltaMode===1?16:event.deltaMode===2?viewport.clientHeight:1;
+      const delta=Math.max(-120,Math.min(120,event.deltaY*unit));
+      zoom(getScale()*Math.exp(-delta*(event.ctrlKey ? .012 : .0035)),false,event);
+    },{passive:false});
+    // Safari offers separate gesture events for a trackpad pinch.
+    viewport.addEventListener('gesturestart',event=>{
+      event.preventDefault();
+      gestureStartScale=getScale();
+    },{passive:false});
+    viewport.addEventListener('gesturechange',event=>{
+      if(gestureStartScale===null)return;
+      event.preventDefault();
+      if(Number.isFinite(event.scale))zoom(gestureStartScale*event.scale,false,event);
+    },{passive:false});
+    viewport.addEventListener('gestureend',event=>{
+      if(gestureStartScale===null)return;
+      event.preventDefault();
+      gestureStartScale=null;
+    },{passive:false});
+    function endDrag(event){
+      if(!drag||(event&&event.pointerId!==drag.id))return;
+      if(drag.moved)suppressClick=true;
+      const id=drag.id;drag=null;
+      if(viewport.hasPointerCapture(id))viewport.releasePointerCapture(id);
+      viewport.classList.remove('board-pressing','board-dragging');
+    }
+    function setPan(enabled){
+      endDrag();
+      panButton.setAttribute('aria-pressed',String(enabled));
+      viewport.classList.toggle('board-panning',enabled);
+    }
+    panButton.addEventListener('click',()=>{if(!viewport.hidden)setPan(panButton.getAttribute('aria-pressed')!=='true');});
+    addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&!viewport.hidden&&panButton.getAttribute('aria-pressed')==='true'&&!viewport.ownerDocument.querySelector('dialog[open]'))setPan(false);
+    });
+    viewport.addEventListener('pointerdown',event=>{
+      suppressClick=false;
+      if(event.pointerType!=='mouse'||event.button!==0||drag||
+         event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return;
+      const frame=viewport.getBoundingClientRect();
+      if(event.clientX>=frame.left+viewport.clientLeft+viewport.clientWidth||
+         event.clientY>=frame.top+viewport.clientTop+viewport.clientHeight)return;
+      if(viewport.scrollWidth<=viewport.clientWidth&&viewport.scrollHeight<=viewport.clientHeight)return;
+      if(event.target.closest?.('.custody-note'))return;
+      drag={id:event.pointerId,x:event.clientX,y:event.clientY,
+        left:viewport.scrollLeft,top:viewport.scrollTop,moved:false};
+      viewport.classList.add('board-pressing');
+    });
+    addEventListener('pointermove',event=>{
+      if(!drag||event.pointerId!==drag.id)return;
+      if(!(event.buttons&1)){endDrag(event);return;}
+      const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+      if(!drag.moved){
+        if(Math.hypot(dx,dy)<5)return;
+        drag.moved=true;
+        try{viewport.setPointerCapture(event.pointerId);}catch(error){if(error.name!=='NotFoundError')throw error;}
+        viewport.classList.add('board-dragging');
+      }
+      if(event.cancelable)event.preventDefault();
+      viewport.scrollLeft=drag.left-dx;
+      viewport.scrollTop=drag.top-dy;
+    },{passive:false});
+    addEventListener('pointerup',endDrag);
+    addEventListener('pointercancel',endDrag);
+    addEventListener('blur',()=>endDrag());
+    viewport.addEventListener('lostpointercapture',endDrag);
+    viewport.addEventListener('click',event=>{
+      if(!suppressClick||event.detail===0)return;
+      suppressClick=false;
+      event.preventDefault();event.stopImmediatePropagation();
+    },true);
+    viewport.addEventListener('dblclick',event=>{
+      if(event.button!==0||event.shiftKey||event.metaKey||event.ctrlKey||event.altKey||
+         event.target.closest?.('button,a,input,select,textarea,[role="button"]'))return;
+      event.preventDefault();
+      zoom(getScale()*1.3,false);
+    });
+    return {setPan,endDrag};
+
+  }
+  const badgeSelector='button[data-event]';
+  function stageKey(badge){
+    if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
+    if(badge.closest('.custody-draft-origin'))return JSON.stringify(['draft-origin',badge.dataset.event,'amendment']);
+    const labels=badge.closest('[data-custody-labels]');
+    if(labels){
+      const edge=labels.dataset.custodyLabels;
+      const role=badge.classList.contains('custody-edge-vote')?'vote':badge.textContent.trim();
+      return JSON.stringify(['edge',edge,badge.dataset.event,role]);
+    }
+    const bill=badge.dataset.custodyCompanion??badge.closest('[data-bill]')?.dataset.bill;
+    const role=badge.dataset.custodyVersion??badge.querySelector('[data-icon]')?.dataset.icon;
+    return JSON.stringify(['train',bill,badge.dataset.event,role]);
+  }
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,actsForRecord=()=>[],onRender=()=>{}}){
+    const open=new URLSearchParams(location.search).get('board')!=='legacy';
+    let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
+    let lastVisit=null,paneReturn=null;
+    const space=el('div',null,'custody-space'),anchor=el('div',null,'custody-anchor');
+    const root=el('section',null,'custody-canvas');
+    // Reserve ports from the full board history. Filtering Acts or rewinding
+    // must not slide an already-drawn arrow to a different entry point.
+    const dateOf=f=>f.date??byId.get(f.records?.[0])?.date??'';
+    const historyFrames=[...data.replay].sort((a,b)=>dateOf(a).localeCompare(dateOf(b)));
+    const routeInventory=model(data,byId,historyFrames,{
+      recordInScope:()=>true,billInScope:()=>true,hiddenBillKeys:new Set()
+    }).routes;
+    const knownGeometry=routeLayout(routeInventory.values());
+    const foreground=el('div',null,'custody-pop-layer');
+    foreground.setAttribute('aria-hidden','true');foreground.inert=true;document.body.append(foreground);
+    const motions=new Set();
+    let motionUntil=0;
+    function track(motion,done=()=>{}){
+      motions.add(motion);
+      motion.finished.catch(()=>{}).then(()=>{motions.delete(motion);done();});
+    }
+    function cancelMotion(){
+      for(const motion of motions)motion.cancel();
+      motions.clear();foreground.replaceChildren();motionUntil=0;
+    }
+    function paintSnapshot(badge){
+      const view=badge.getBoundingClientRect(),style=getComputedStyle(badge),copy=badge.cloneNode(true);
+      for(const attr of ['background','color','border','border-radius','padding','font','box-shadow','gap','align-items','text-align','white-space','overflow-wrap','word-break','letter-spacing'])
+        copy.style.setProperty(attr,style.getPropertyValue(attr));
+      const icon=copy.querySelector('.replay-icon-face');
+      if(icon){
+        const original=getComputedStyle(badge.querySelector('.replay-icon-face'));
+        icon.style.width=original.width;icon.style.height=original.height;icon.style.flex='none';
+      }
+      // Preserve the original wrap at its measured border-box size. A
+      // retiring edge badge must not inherit the train's no-wrap styling.
+      copy.style.boxSizing='border-box';
+      copy.style.width=view.width/zoom+'px';copy.style.height=view.height/zoom+'px';
+      copy.style.zoom=zoom;
+      copy.style.margin=0;
+      copy.removeAttribute('id');copy.tabIndex=-1;
+      delete copy.dataset.custodyVisited;
+      delete copy.dataset.custodyPop;delete copy.dataset.custodyPopScope;delete copy.dataset.custodyPopRecord;
+      return {copy,view};
+    }
+    function badgeMap(snapshot=false){
+      return new Map([...root.querySelectorAll(badgeSelector)].map(b=>[stageKey(b),snapshot?paintSnapshot(b):b]));
+    }
+    function paintLastVisit(){
+      root.querySelector('[data-custody-visited]')?.removeAttribute('data-custody-visited');
+      const badge=lastVisit&&[...root.querySelectorAll(badgeSelector)].find(b=>stageKey(b)===lastVisit);
+      if(badge)badge.dataset.custodyVisited='';
+      return badge;
+    }
+    function rememberVisit(trigger){
+      if(!open||badgeHidden||!trigger?.matches(badgeSelector)||!root.contains(trigger))return;
+      lastVisit=stageKey(trigger);
+      paneReturn={stop:frame?.stop,left:board.scrollLeft,top:board.scrollTop,x:scrollX,y:scrollY};
+      paintLastVisit();
+    }
+    function restoreVisit(){
+      const position=paneReturn;
+      paneReturn=null;
+      if(!position||!open||frame?.stop!==position.stop)return;
+      const badge=paintLastVisit();
+      badge?.focus({preventScroll:true});
+      board.scrollTo({left:position.left,top:position.top,behavior:'instant'});
+      scrollTo({left:position.x,top:position.y,behavior:'instant'});
+    }
+    function switchAt(node,at,appearing,done=()=>{}){
+      const before=appearing?'hidden':'visible',after=appearing?'visible':'hidden';
+      node.dataset.custodyPop=appearing?'in':'out';
+      track(node.animate([{visibility:before},{visibility:after}],
+        {duration:at,fill:'backwards',easing:'steps(1, end)'}),()=>{
+        delete node.dataset.custodyPop;done();
+      });
+    }
+    function retire(key,picture,at){
+      const {copy,view}=picture;
+      const shell=el('div',null,'custody-retiring-badge');
+      shell.dataset.custodyPopScope=JSON.parse(key)[0];
+      shell.dataset.custodyPopRecord=JSON.parse(key).at(-2);
+      shell.style.left=view.left+'px';shell.style.top=view.top+'px';
+      shell.style.width=view.width+'px';shell.style.height=view.height+'px';
+      shell.append(copy);foreground.append(shell);
+      switchAt(shell,at,false,()=>shell.remove());
+    }
+    let panX=0,panY=0,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
+    let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
+    // Five typographic points at the rendered CSS size, not five points
+    // before applying the camera's zoom.
+    const fontFloor=5*96/72;
+    function diagramFonts(scale){
+      root.style.setProperty('--custody-font-floor',fontFloor/scale+'px');
+      root.style.setProperty('--custody-label-width',Math.ceil(52/scale)+'px');
+    }
+    function trainExtent(){
+      return Math.max(diagramWidth,...[...root.querySelectorAll('.custody-stack,.custody-context')].map(r=>r.offsetLeft+r.offsetWidth+24));
+    }
+    function clearTrainStacks(){
+      const clearance=8,placed=[];
+      const stacks=[...root.querySelectorAll('.custody-stack')].sort((a,b)=>a.offsetLeft-b.offsetLeft);
+      for(const row of stacks){
+        const node=root.querySelector('[data-custody-node="'+row.dataset.custodyHolder+'"]');
+        const down=row.classList.contains('down');
+        const base=node.offsetTop+(down?node.offsetHeight+16:-16);
+        const left=row.offsetLeft,right=left+row.offsetWidth,h=row.offsetHeight;
+        let anchor=base,top=down?anchor:anchor-h;
+        // If a long row from the previous node reaches this pole, keep the
+        // next flag in its lane but extend its pole until both rows clear.
+        const near=placed.filter(p=>left<p.right+clearance&&right>p.left-clearance);
+        for(let hit; (hit=near.find(p=>top<p.bottom+clearance&&top+h>p.top-clearance));){
+          anchor=down?hit.bottom+clearance:hit.top-clearance;
+          top=down?anchor:anchor-h;
+        }
+        row.style.top=anchor+'px';
+        row.style.setProperty('--custody-pole-extension',Math.abs(anchor-base)+'px');
+        placed.push({left,right,top,bottom:top+h});
+      }
+    }
+    function sizeTrainWorld(){
+      clearTrainStacks();
+      cameraWidth=trainExtent();
+      root.style.width=cameraWidth+'px';
+      space.style.width=Math.ceil(cameraWidth*zoom+2*panX)+'px';
+      const bottom=Math.max(diagramHeight,...[...root.querySelectorAll('.custody-stack.down,.custody-labels')].map(el=>el.offsetTop+el.offsetHeight+16));
+      root.style.height=bottom+'px';
+      space.style.height=Math.ceil(bottom*zoom+2*panY)+'px';
+      const senate=root.querySelector('.custody-lane[data-custody-lane="SENATE"]');
+      if(senate)senate.style.top=Math.min(734,nodes.sd[1]-senate.offsetHeight-12)+'px';
+      return bottom;
+    }
+    function fittedEvidence(ids){
+      const marks=[...root.querySelectorAll(badgeSelector)].filter(b=>ids.has(b.dataset.event));
+      const bounds=marks.map(b=>b.getBoundingClientRect()).filter(r=>r.width>0);
+      if(!bounds.length)return;
+      const view=board.getBoundingClientRect();
+      const right=Math.max(...bounds.map(r=>r.right)),left=Math.min(...bounds.map(r=>r.left));
+      const top=Math.min(...bounds.map(r=>r.top)),bottom=Math.max(...bounds.map(r=>r.bottom));
+      const contentTop=status.getBoundingClientRect().bottom;
+      const dx=right>view.right?right-view.right+8:left<view.left?left-view.left-8:0;
+      const dy=bottom>view.bottom?bottom-view.bottom+6:top<contentTop?top-contentTop-6:0;
+      if(Math.abs(dx)>2||Math.abs(dy)>2)board.scrollBy({left:dx,top:dy,behavior:'instant'});
+    }
+    root.style.width=W+'px';root.style.height=H+'px';
+    const status=el('div',null,'custody-note');
+    status.setAttribute('aria-live','polite');
+    anchor.append(root);space.append(anchor);board.append(status,space);
+    const ns='http://www.w3.org/2000/svg';
+    const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
+    const locate=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';return e;};
+    const icon=(name)=>{const e=el('span',null,'replay-icon-face');e.dataset.icon=name;e.setAttribute('aria-hidden','true');return e;};
+    const record=(event,label,kind,mark)=>{
+      const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
+      if(mark)b.prepend(icon(mark));
+      return b;
+    };
+    function render(animate=false){
+      if(!frame||!open)return;
+      const {frames,stop}=frame;
+      const frameChanged=displayedStop!==stop;
+      const rewind=frames.length<displayedFrameCount;
+      cancelMotion();
+      const animateStep=animate&&frameChanged&&displayedStop!==null&&!badgeHidden
+        &&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const oldMarks=animateStep?badgeMap(true):new Map();
+      const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
+        .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
+      const {trains,routes,appearance}=model(data,byId,frames,{recordInScope,billInScope,hiddenBillKeys});
+      const indexedRoutes=new Map([...routeInventory,...routes]);
+      let geometry=[...routes.keys()].every(id=>knownGeometry.has(id))?knownGeometry:routeLayout(indexedRoutes.values());
+      let cardWidth=width,cardHeight=height;
+      const currentIds=new Set(stop.records??[]);
+      const relevant=new Set([...currentIds].flatMap(id=>[id,...(stepContext[id]??[])]));
+      const current=[...currentIds].map(id=>byId.get(id)).filter(e=>e&&recordInScope(e));
+      const event=current.find(e=>trains.has(custodyBill(e)))??current[0];
+      const focusedTrain=trains.get(event?.custodyCompanion?.key??custodyBill(event));
+      const review=defenseStops[event?.id];
+      const draftOrigin=draftOrigins[event?.id];
+      const focusNode=draftOrigin||(focusedTrain&&(review?.focus??review?.local??focusedTrain.at));
+      // A later frame may add an independent draft, but cannot erase an
+      // earlier publication. Rewind still stops before unpublished drafts.
+      const publishedDrafts=Object.entries(draftOrigins).filter(([id])=>appearance.has(id));
+      const reached=new Set([...trains.values()].map(t=>t.at));
+      for(const r of routes.values())if(r.events.length){reached.add(r.from);reached.add(r.to);}
+      for(const [,holder] of publishedDrafts)reached.add(holder);
+      if(focusNode)reached.add(focusNode);
+      root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden');
+      const [headline,context]=organHeadline[event?.id]??[
+        review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
+        draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
+      ];
+      if(stop.prediction)status.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
+        el('span',stop.prediction.scheduled?'Listed on the official schedule. No result or bill movement is recorded.':'Only verified custody is shown.'));
+      else if(headline&&event)status.replaceChildren(record(event,voteLabel(event,headline),'custody-current-title'),...(context?[el('span',context)]:[]));
+      else if(stop.today)status.replaceChildren(el('strong','Today'),el('span','Showing the latest recorded custody. No new activity at this stop.'));
+      else status.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
+      const titles=event?.custodyCompanion?.titles;
+      if(titles&&!stop.prediction){
+        const change=el('dl',null,'custody-title-change');
+        change.append(el('dt','From'),el('dd',titles.from),el('dt','To'),el('dd',titles.to));
+        status.append(change);
+      }
+
+      const oldBounds=new Map([...root.querySelectorAll('.custody-train.active')].map(row=>{
+        const bounds=row.querySelector(':scope > .custody-text-train > .bill').getBoundingClientRect();
+        const canvas=root.getBoundingClientRect();
+        return [row.dataset.bill,[(bounds.left+bounds.width/2-canvas.left)/zoom,(bounds.top+bounds.height/2-canvas.top)/zoom]];
+      }));
+      root.style.height=H+'px';root.style.width=W+'px';
+      const initialCamera=!built;
+      if(initialCamera)resizeCamera();
+      root.replaceChildren();
+      const wires=svg('svg',{class:'custody-wires',viewBox:'0 0 '+W+' '+H,width:W,height:H,'aria-hidden':'true'});
+      const defs=svg('defs');
+      for(const [key,color] of [['base','#789484'],['route','#356452'],['outcome','#3c7152'],['inferred','#9b7239']]){
+        const m=svg('marker',{id:'custody-arr-'+key,markerWidth:9,markerHeight:8,refX:8,refY:4,orient:'auto'});
+        m.append(svg('path',{d:'M0 0L9 4L0 8Z',fill:color}));defs.append(m);
+      }
+      wires.append(defs);root.append(wires);
+      const edgeKeys=new Set(), labelAnchors=[];
+      const gap=12;
+      const intersects=(r,q)=>r.x<q.x+q.w+gap&&r.x+r.w+gap>q.x&&
+        r.y<q.y+q.h+gap&&r.y+r.h+gap>q.y;
+      function placeLabels(){
+        const occupied=Object.values(nodes).map(([x,y])=>({x,y,w:cardWidth,h:cardHeight}));
+        // Measure the entire stack; new rows always stay below the background
+        // label, and neither the first row nor the last can cover a card.
+        for(const {labels,route,pathElement} of labelAnchors){
+          const path=geometry.get(route.from+':'+route.to);
+          pathElement.setAttribute('points',path.map(a=>a.join(',')).join(' '));
+          const {lx,ly,alignment}=labelAnchor(path,route.from,route.to);
+          labels.classList.toggle('anchored',!!alignment);
+          labels.classList.toggle('horizontal',alignment==='horizontal');
+          labels.classList.toggle('vertical',alignment==='vertical');
+          labels.style.width='';
+          const w=Math.ceil(labels.getBoundingClientRect().width/zoom);
+          labels.style.width=w+'px';
+          const h=Math.ceil(labels.getBoundingClientRect().height/zoom);
+          const baseline=labels.querySelector('.baseline');
+          const leadHeight=baseline?baseline.getBoundingClientRect().height/zoom:h;
+          const wireClearance=parseFloat(getComputedStyle(labels).getPropertyValue('--custody-wire-clearance'));
+          const topOffset=alignment==='vertical'?leadHeight/2:
+            alignment==='horizontal'?leadHeight+wireClearance:h;
+          const desired={x:Math.round(lx-w/2),y:Math.round(ly-topOffset),w,h};
+          const offsets=[0,-24,24,-48,48,-72,72,-104,104,-144,144,-200,200,-280,280];
+          const fits=r=>r.x>=16&&r.y>=20&&r.x+r.w<=W-16&&r.y+r.h<=H-16&&
+            !occupied.some(q=>intersects(r,q));
+          let slot=null,score=Infinity;
+          // Slide along a horizontal wire before moving a label across it.
+          for(const dx of offsets)for(const dy of offsets){
+            const r={...desired,x:desired.x+dx,y:desired.y+dy};
+            const cost=Math.abs(dx)*1.12+Math.abs(dy)+(alignment==='horizontal'&&dy?W:0);
+            if(cost<score&&fits(r)){slot=r;score=cost;}
+          }
+          if(!slot){
+            for(let y=20;y<=H-h-16&&!slot;y+=24)for(let x=16;x<=W-w-16;x+=24){
+              const r={x,y,w,h};if(fits(r)){slot=r;break;}
+            }
+          }
+          // Capacity reserve below the graph, never over a card.
+          if(!slot){
+            const y=Math.max(H,...occupied.map(r=>r.y+r.h+gap));
+            slot={...desired,y};
+          }
+          locate(labels,slot.x,slot.y);occupied.push(slot);
+        }
+      }
+      for(const [id,route] of routes){
+        // An enacted bill keeps the uncertainty of its documented route
+        // on later dates; do not turn an undated leg into a solid transfer.
+        const rows=route.events.filter(row=>relevant.has(row.event.id)||
+          (row.kind==='inferred'&&trains.get(row.billKey)?.enactment?.id===row.event.id));
+        if(!route.label&&!rows.length)continue;
+
+        const path=geometry.get(id), kind=rows.at(-1)?.kind??'base';
+        const currentRoute=rows.some(row=>currentIds.has(row.event.id)&&row.kind!=='inferred');
+        const tone=kind==='routing'?'route':kind;
+        const fogged=!route.events.length;
+        const pathElement=svg('polyline',{points:path.map(a=>a.join(',')).join(' '),class:'custody-wire '+tone+(currentRoute?' current':rows.length?' history':fogged?' custody-fogged':''),'marker-end':'url(#custody-arr-'+tone+')','data-custody-edge':id});
+        wires.append(pathElement);
+        if(!route.label&&!rows.length)continue;
+        const {lx,ly,alignment}=labelAnchor(path,route.from,route.to);
+        const labels=locate(el('div',null,'custody-labels'),lx,ly);
+        labels.dataset.custodyLabels=id;
+        if(alignment)labels.classList.add('anchored',alignment);
+        if(fogged)labels.classList.add('custody-fogged');
+        // The House order here bypassed any documented committee report.
+        // Do not show the generic report caption as part of that explanation.
+        if(route.label&&!rows.some(row=>defenseStops[row.event.id]?.bypassReport||row.event.id==='iran-withdrawal-house-taken-up'))
+          labels.append(el('span',route.label,'custody-edge-label baseline'));
+        for(const row of rows){
+          const routeVote=defenseStops[row.event.id]?.routeVote;
+          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':null);
+          const act=billOf(data,row.billKey)?.act;
+          if(act)b.dataset.actColor=act;
+          if(currentIds.has(row.event.id)&&row.kind!=='inferred')b.dataset.custodyCurrent='';
+          else b.dataset.custodyHistory='';
+          // An earlier passage vote can establish what was sent, but is
+          // not part of the other chamber's receiving action. Only pair a
+          // cross-chamber edge with a vote explicitly recorded for that move.
+          const crossChamber=/^[hs]/.test(route.from)&&/^[hs]/.test(route.to)&&route.from[0]!==route.to[0];
+          const showVote=row.vote&&(!crossChamber||row.event.custodyRoute?.vote===row.vote.id);
+          if(showVote){
+            const vb=record(row.vote,voteCounts(row.vote)?voteLabel(row.vote,'Vote'):'','custody-edge-vote','vote');
+            if(act)vb.dataset.actColor=act;
+            if(!currentIds.has(row.event.id))vb.dataset.custodyHistory='';
+            vb.setAttribute('aria-label',stripMarkup(voteLabel(row.vote,legalLabel(row.vote))));
+            vb.title=stripMarkup(voteLabel(row.vote,legalLabel(row.vote)));
+            const pair=el('div',null,'custody-edge-pair');pair.append(vb,b);labels.append(pair);
+          }else{if(row.kind==='outcome')b.prepend(icon('law'));labels.append(b);}
+          edgeKeys.add(row.event.id);if(showVote)edgeKeys.add(row.vote.id);
+        }
+        root.append(labels);labelAnchors.push({labels,route,pathElement});
+      }
+      for(const [lane,y] of [['HOUSE',148],['SENATE',734]]){
+        const header=locate(el('div',lane,'custody-lane'),laneLeft,y);
+        header.dataset.custodyLane=lane;
+        header.style.width=(nodes.he[0]+width-laneLeft)+'px';
+        root.append(header);
+      }
+      const executive=locate(el('div','EXECUTIVE','custody-lane custody-executive'),nodes.pr[0],nodes.pr[1]-70);
+      executive.style.width=width+'px';
+      root.append(executive);
+      for(const [id,[x,y,title,subtitle]] of Object.entries(nodes)){
+        const n=locate(el('section',null,'flow-step custody-card '+(id==='dead'?'stall':id==='law'?'outcome':'decision')),x,y);
+        n.dataset.custodyNode=id;if(id==='cf')n.classList.add('custody-floating');if(!reached.has(id))n.classList.add('custody-fogged');if(id===focusNode)n.classList.add('custody-focus');n.append(el('strong',title),el('span',subtitle));root.append(n);
+      }
+      if(!trains.size)root.append(locate(el('p','No in-scope bill at this replay stop.','custody-empty'),42,130));
+      const appointment=stop.prediction?.scheduled?byId.get(stop.prediction.id):null;
+      const scheduledTrains=appointment?.custodyScheduleTrains;
+      const stacks=new Map(), nextTrains=new Map(), activeRows=new Map(), badgeOrder=new WeakMap();
+      const stack=(id)=>{
+        if(stacks.has(id))return stacks.get(id);
+        const p=pos(id),down=id[0]==='s', k=locate(el('div',null,'custody-stack '+(down?'down':'up')),p.x,p.y+(down?cardHeight+16:-16));
+        k.dataset.flagDirection=down?'down':'up';k.dataset.custodyHolder=id;root.append(k);stacks.set(id,k);return k;
+      };
+      function insertBadge(row,badge,first){
+        badgeOrder.set(badge,first);
+        const later=[...row.children].find(b=>(badgeOrder.get(b)??-Infinity)>first);
+        row.insertBefore(badge,later??null);
+      }
+      const arrivals=[];
+      if(!badgeHidden)for(const train of trains.values()){
+        for(const id of new Set([...train.parked.keys(),train.at])){
+          const here=id===train.at;
+          const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
+            .map(([kind,items])=>[kind,items.filter(e=>{
+              if(here)return appearance.get(e.id)>=train.heldSince;
+              return kind!=='procedure'&&relevant.has(e.id);
+            })]));
+          if(!here&&!Object.values(pile).some(a=>a.length))continue;
+          const parent=here&&train.actKey&&trains.get(train.actKey)?.at===id?activeRows.get(train.actKey):null;
+          const strip=el('div',null,here?'custody-train active':'custody-parked');
+          strip.dataset.actColor=billOf(data,train.actKey??train.key).act;
+          strip.dataset.bill=train.key;
+          const tail=[];
+          const rank=e=>appearance.get(e.id)??Infinity;
+          const appendInOrder=(badge,first)=>tail.push({badge,first});
+          if(here){
+            const docs=el('div',null,'custody-text-train');
+            const activeEdition=train.editions.at(-1);
+            const origin=train.editions.find(v=>v.stamp.id===train.record.id&&v.record.id===train.record.id);
+            const lead=record(train.record,train.label,'bill',origin?.icon??'draft');
+            lead.dataset.custodyVersion=train.record.id;
+            if(origin)lead.dataset.edition=origin.label;
+            if(origin&&origin===activeEdition)lead.dataset.currentEdition='';
+            if(activeEdition&&origin!==activeEdition)lead.dataset.custodyStale='version';
+            if(currentIds.has(train.record.id))lead.dataset.custodyCurrent='';
+            docs.append(lead);
+            // Text history is append-only. Event relevance prunes procedure,
+            // never the original, an earlier edition, or a recorded proposal.
+            for(const v of train.editions){
+              if(v===origin)continue;
+              const evidence=v.stamp.id==='organ-house-stopgap-approved'?v.stamp:v.record;
+              const car=record(evidence,v.label,'document custody-moving-text',v.icon);
+              car.dataset.edition=v.label;
+              car.dataset.custodyVersion=v.stamp.id;
+              car.setAttribute('aria-label',v.label+' ('+(v===activeEdition?'current text':'previous text')+')');
+              if(v===activeEdition)car.dataset.currentEdition='';
+              else car.dataset.custodyStale='version';
+              if(currentIds.has(v.stamp.id))car.dataset.custodyCurrent='';
+              appendInOrder(car,rank(v.stamp));
+            }
+            for(const proposal of train.proposals){
+              const label=defenseStops[proposal.id]?.proposal;
+              const car=record(proposal,label??'Proposed funding rewrite','custody-proposal custody-moving-text',label?'amendment':'draft');
+              car.dataset.custodyVersion=proposal.id;
+              if(!label&&activeEdition&&rank(activeEdition.stamp)>rank(proposal))car.dataset.custodyStale='version';
+              if(currentIds.has(proposal.id))car.dataset.custodyCurrent='';
+              appendInOrder(car,rank(proposal));
+            }
+            for(const x of train.texts){
+              const car=record(x.event,x.label,'document custody-moving-text',x.icon);
+              appendInOrder(car,rank(x.event));
+            }
+            for(const {event,pieces} of train.letters?.values()??[]){
+              const queries=data.letterRequests[event.id].boardQueries;
+              const subject='Re: Leave out · '+pieces.map(piece=>queries[piece].subject??piece.replace(/^sec/,'§')).join(' + ');
+              const car=record(event,subject,'custody-letter','letter');
+              car.setAttribute('aria-label','Signed letter for '+train.label+' · '+subject);
+              if(currentIds.has(event.id))car.dataset.custodyCurrent='';
+              appendInOrder(car,rank(event));
+            }
+            strip.append(docs);
+            const old=lastTrains.get(train.key);
+            if(animateStep&&old&&old.at!==id){
+              const backward=old.via?.[0]===id&&old.via.at(-1)===old.at;
+              const forward=train.via?.[0]===old.at&&train.via.at(-1)===id;
+              // Follow observed wire geometry, reversing the precise path on a
+              // single rewind. A multi-event jump must not animate a fake edge.
+              if(backward||forward){
+                const via=forward?train.via:old.via;
+                arrivals.push({docs,strip,oldBounds:oldBounds.get(train.key),via,forward,terminal:via.length>2});
+              }
+            }
+            nextTrains.set(train.key,{at:id,via:train.via?.slice()});
+          }
+          if(here&&train.actKey&&id==='hf'){
+            const consent=record(train.record,'House agreed without objection','custody-consent','consent');
+            consent.title='Approval without a vote';
+            if(currentIds.has(train.record.id))consent.dataset.custodyCurrent='';
+            else consent.dataset.custodyStale='';
+            appendInOrder(consent,rank(train.record));
+          }
+          if(here&&train.agreed){
+            const consent=record(train.agreed,train.label+' · Agreed by unanimous consent','custody-consent','consent');
+            consent.dataset.custodyCompanion=train.key;
+            if(currentIds.has(train.agreed.id))consent.dataset.custodyCurrent='';
+            else consent.dataset.custodyStale='';
+            if(parent)insertBadge(parent,consent,rank(train.agreed));
+            else appendInOrder(consent,rank(train.agreed));
+          }
+          if(here&&id==='law'&&train.enactment){
+            appendInOrder(record(train.enactment,'Became law','custody-enacted','law'),rank(train.enactment));
+          }
+          for(const e of pile.decisions.filter(e=>!edgeKeys.has(e.id))){
+            const v=record(e,localLabel(e),'decision','vote');
+            if(currentIds.has(e.id))v.dataset.custodyCurrent='';
+            else v.dataset.custodyStale='';
+            appendInOrder(v,rank(e));
+          }
+          for(const [kind,mark] of [['procedure','debate-rules'],['finalization','magnifier'],['text','draft']]){
+            for(const e of pile[kind]){
+              const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
+                (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):mark));
+              if(currentIds.has(e.id))badge.dataset.custodyCurrent='';
+              else badge.dataset.custodyStale='';
+              appendInOrder(badge,rank(e));
+            }
+          }
+          // When the same action produces a new edition, show the decision
+          // before its resulting text. Preserve every earlier car's order.
+          const result=entry=>Number(entry.badge.hasAttribute('data-edition'));
+          for(const {badge,first} of tail.sort((a,b)=>a.first-b.first||result(a)-result(b))){
+            badgeOrder.set(badge,first);strip.append(badge);
+          }
+          if(here&&scheduledTrains?.includes(train.key)){
+            const badge=record(appointment,['Scheduled',appointment.schedule?.startEastern,'House Rules Committee'].filter(Boolean).join(' · '),
+              'custody-scheduled','debate-rules');
+            badge.dataset.custodyCurrent='';
+            badge.setAttribute('aria-label','Scheduled for '+train.label+' · '+appointment.schedule.startEastern+' · '+appointment.title);
+            badge.title=appointment.title+' · Scheduled; no action taken';
+            strip.append(badge);
+          }
+          if(strip.childElementCount){
+            // Same holder: dock the independently sourced resolution after the
+            // bill's last car, rather than starting a second row.
+            if(parent){
+              strip.classList.add('custody-companion-tail');
+              insertBadge(parent,strip,rank(train.receipt??train.record));
+            }else stack(id).append(strip);
+            if(here)activeRows.set(train.key,strip);
+          }
+        }
+      }
+      if(!badgeHidden)for(const [id,holder] of publishedDrafts){
+        const row=el('div',null,'custody-parked custody-draft-origin');
+        const badge=record(byId.get(id),'Iran funding cutoff · public draft','custody-proposal','amendment');
+        if(currentIds.has(id))badge.dataset.custodyCurrent='';
+        row.append(badge);stack(holder).append(row);
+      }
+      const visibleRecordIds=new Set([...root.querySelectorAll('button[data-event]')].map(b=>b.dataset.event));
+      const related=current.filter(e=>voteCounts(e)&&!visibleRecordIds.has(e.id));
+      const standaloneAppointment=scheduledTrains?null:appointment;
+      if(!badgeHidden&&(related.length||standaloneAppointment)){
+        const tray=locate(el('div',null,'custody-context'),laneLeft,42);
+        tray.append(el('strong',standaloneAppointment?'Upcoming · no action taken':'Related evidence · separate from the bill trains'));
+        for(const e of related){
+          const badge=record(e,voteLabel(e,e.title),'custody-context-badge','vote');
+          const scope=actsForRecord(e);
+          if(scope.length===1)badge.dataset.actColor=scope[0];
+          tray.append(badge);
+        }
+        if(standaloneAppointment){
+          const schedule=standaloneAppointment.schedule;
+          const badge=record(standaloneAppointment,[schedule?.startEastern,standaloneAppointment.title].filter(Boolean).join(' · '),
+            'custody-context-badge custody-scheduled','debate-rules');
+          badge.dataset.custodyCurrent='';
+          for(const act of new Set(actsForRecord(standaloneAppointment))){
+            const swatch=el('span',null,'custody-act-swatch');
+            swatch.dataset.actColor=act;swatch.title=act;swatch.setAttribute('aria-label',act);
+            badge.append(swatch);
+          }
+          tray.append(badge);
+        }
+        root.append(tray);
+      }
+      paintLastVisit();
+      reflowDiagram=()=>{
+        // At overview scales, make room to wrap legible node text without
+        // letting it spill through the card or bury the arrowheads.
+        const cards=[...root.querySelectorAll('.custody-card')];
+        cardWidth=Math.min(452,Math.max(width,Math.ceil(48/zoom)));
+        root.style.setProperty('--custody-card-width',cardWidth+'px');
+        root.style.setProperty('--custody-card-height','auto');
+        cardHeight=Math.max(height,...cards.map(card=>card.offsetHeight));
+        root.style.setProperty('--custody-card-height',cardHeight+'px');
+        diagramWidth=Math.max(W,nodes.law[0]+cardWidth+16);
+        diagramHeight=Math.max(H,nodes.sd[1]+cardHeight+100);
+        geometry=cardWidth===width&&cardHeight===height&&[...routes.keys()].every(id=>knownGeometry.has(id))?
+          knownGeometry:routeLayout(indexedRoutes.values(),{width:cardWidth,height:cardHeight});
+        for(const lane of root.querySelectorAll('.custody-lane:not(.custody-executive)'))
+          lane.style.width=(nodes.he[0]+cardWidth-laneLeft)+'px';
+        const house=root.querySelector('[data-custody-lane="HOUSE"]');
+        // Reserve room for the introduction flag at this zoom, but never
+        // reposition the title based on which badges are on the board.
+        const badgeHeight=Math.ceil(1.9*Math.max(15,fontFloor/zoom))+2;
+        house.style.top=Math.min(148,nodes.hd[1]-16-badgeHeight-house.offsetHeight-8)+'px';
+        executive.style.width=cardWidth+'px';
+        executive.style.top=Math.min(nodes.pr[1]-70,nodes.pr[1]-executive.offsetHeight-12)+'px';
+        placeLabels();
+      };
+      diagramFonts(zoom);
+      reflowDiagram();
+      resizeCamera(initialCamera);
+      if(fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
+      const newMarks=animateStep?badgeMap():new Map();
+      const leave=[...oldMarks.keys()].filter(key=>!newMarks.has(key)).reverse();
+      const enter=[...newMarks.keys()].filter(key=>!oldMarks.has(key));
+      const boardRect=board.getBoundingClientRect();
+      foreground.style.clipPath='inset('+[
+        Math.max(0,boardRect.top+headerHeight),Math.max(0,innerWidth-boardRect.right),
+        Math.max(0,innerHeight-boardRect.bottom),Math.max(0,boardRect.left)
+      ].map(x=>x+'px').join(' ')+')';
+      const badgeBeat=110,gateBeat=140;
+      const stageSigning=!rewind&&event?.id==='organ-stopgap-signed'
+        &&arrivals.some(a=>a.terminal&&a.oldBounds);
+      const fogOn=fogButton.dataset.fogState!=='hidden';
+      function revealAt(node,at,property,before,after){
+        if(node)track(node.animate([{[property]:before},{[property]:after}],
+          {duration:at,fill:'backwards',easing:'steps(1, end)'}));
+      }
+      function activateNode(id,at){
+        if(fogOn)revealAt(root.querySelector('[data-custody-node="'+id+'"]'),at,'opacity',.43,1);
+      }
+      const edgeOf=key=>{const [scope,edge]=JSON.parse(key);return scope==='edge'?edge:null;};
+      const leaveEdge=leave.filter(edgeOf),leaveLocal=leave.filter(key=>!edgeOf(key));
+      const enterEdge=enter.filter(edgeOf),enterLocal=enter.filter(key=>!edgeOf(key));
+      const newWires=new Map([...wires.querySelectorAll('[data-custody-edge]')].map(w=>[w.dataset.custodyEdge,w]));
+      let delay=0;
+      function holdWire(edge,end){
+        const was=oldWires.get(edge),now=newWires.get(edge);
+        if(was&&now&&was.getAttribute('class')===now.getAttribute('class'))return;
+        if(now)track(now.animate([{visibility:'hidden'},{visibility:'hidden'}],{duration:end}));
+        if(was){
+          was.removeAttribute('data-custody-edge');
+          was.dataset.custodyGatePreview=edge;
+          wires.append(was);
+          track(was.animate([{visibility:'visible'},{visibility:'visible'}],{duration:end}),
+            ()=>was.remove());
+        }
+      }
+      function flyOut(keys){
+        const gates=new Map();
+        for(const key of keys){
+          delay+=badgeBeat;
+          retire(key,oldMarks.get(key),delay);
+          if(edgeOf(key))gates.set(edgeOf(key),delay);
+        }
+        if(rewind)for(const [edge,end] of gates)holdWire(edge,end);
+      }
+      function flyIn(keys){
+        const gates=new Map();
+        for(const key of keys){
+          const badge=newMarks.get(key);
+          delay+=badgeBeat;
+          badge.dataset.custodyPopScope=JSON.parse(key)[0];
+          badge.dataset.custodyPopRecord=JSON.parse(key).at(-2);
+          switchAt(badge,delay,true,()=>{
+            delete badge.dataset.custodyPopScope;delete badge.dataset.custodyPopRecord;
+          });
+          if(edgeOf(key))gates.set(edgeOf(key),delay);
+        }
+        if(!rewind)for(const [edge,end] of gates){
+          if(stageSigning&&edge==='pr:law'){
+            holdWire(edge,end+gateBeat);
+            activateNode('law',end+gateBeat);
+            for(const child of status.children)revealAt(child,end,'visibility','hidden','visible');
+          }else holdWire(edge,end);
+        }
+      }
+      // In forward play, the label lands before the train moves.
+      // In rewind, the train returns while the gate is still open.
+      if(!rewind){
+        flyOut(leaveEdge);
+        if(stageSigning){
+          const inferredEdges=enterEdge.filter(key=>newMarks.get(key).classList.contains('inferred'));
+          flyIn(inferredEdges);
+          // Inferred enrollment and presentment stay dashed. Reveal the
+          // places they connect before showing the verified signing action.
+          delay+=gateBeat;
+          activateNode('he',delay);
+          activateNode('pr',delay);
+          delay+=gateBeat;
+          flyIn(enterEdge.filter(key=>!inferredEdges.includes(key)));
+        }else flyIn(enterEdge);
+      }
+      flyOut(leaveLocal);
+      if(!rewind&&enterEdge.length&&arrivals.length)delay+=gateBeat;
+      const routeStart=delay;
+      let travel=0;
+      for(const {docs,strip,oldBounds:prior,via,forward,terminal} of arrivals){
+        if(!prior)continue;
+        const bounds=docs.querySelector('.bill').getBoundingClientRect(),canvas=root.getBoundingClientRect();
+        const next=[(bounds.left+bounds.width/2-canvas.left)/zoom,(bounds.top+bounds.height/2-canvas.top)/zoom];
+        const legs=routePoints(via,geometry);
+        if(!forward)legs.reverse();
+        const frames=motionFrames([prior,...legs,next],next);
+        const temporary=[];
+        for(const [i,to] of via.slice(1).entries()){
+          const from=via[i];
+          if(newWires.has(from+':'+to)||rewind&&leaveEdge.some(key=>edgeOf(key)===from+':'+to))continue;
+          const trail=svg('polyline',{class:'custody-wire custody-motion-guide',
+            points:geometry.get(from+':'+to).map(a=>a.join(',')).join(' ')});
+          wires.append(trail);temporary.push(trail);
+        }
+        const stack=strip.parentElement.closest('.custody-stack');
+        const ownsPole=strip.parentElement===stack;
+        if(ownsPole)stack.classList.add('custody-in-flight');
+        const duration=terminal?1750:850;
+        travel=Math.max(travel,duration);
+        const cars=[docs,...strip.querySelectorAll(':scope > .custody-moving-text')]
+          .filter(car=>car===docs||oldMarks.has(stageKey(car)));
+        for(const car of cars){
+          const motion=car.animate(frames,{duration,delay:routeStart,easing:'linear',fill:'backwards'});
+          track(motion,car!==docs?undefined:()=>{
+            if(ownsPole)stack.classList.remove('custody-in-flight');
+            temporary.forEach(x=>x.remove());
+          });
+        }
+      }
+      delay+=travel;
+      if(rewind&&leaveEdge.length&&travel)delay+=gateBeat;
+      flyIn(enterLocal);
+      if(rewind){flyOut(leaveEdge);flyIn(enterEdge);}
+      motionUntil=animateStep&&delay?performance.now()+delay:0;
+      lastTrains=nextTrains;
+      displayedStop=stop;displayedFrameCount=frames.length;
+      onRender();
+    }
+    const tools=navAnchor.parentElement;
+    const nav=el('span',null,'custody-nav');nav.hidden=!open;
+    const zoomLevel=el('output','100%');zoomLevel.setAttribute('aria-live','polite');
+    const controls=[['−','Zoom custody board out',1/1.3],['+','Zoom custody board in',1.3],
+      ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
+      const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
+      button.addEventListener('click',()=>factor===null?resizeCamera(true):paint(zoom*factor,false));
+      nav.append(button);return button;
+    });
+    controls[2].setAttribute('aria-pressed','true');
+    nav.append(zoomLevel);navAnchor.before(nav);
+    const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
+    const minimum=()=>Math.min(1,(board.clientWidth-1)/W,Math.max(1,cap()-fitHeader-2)/H);
+    function paint(value,recenter,point,oldHeader=headerHeight){
+      if(!open||!board.clientWidth)return;
+      const rect=board.getBoundingClientRect(),vw=board.clientWidth;
+      const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
+      const oldLeft=board.scrollLeft,oldTop=board.scrollTop;
+      const x=Number.isFinite(point?.clientX)?Math.max(0,Math.min(vw,point.clientX-rect.left-board.clientLeft)):vw/2;
+      const oldH=Math.max(1,board.clientHeight-oldHeader);
+      const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
+      const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
+      const min=minimum();
+      zoom=recenter?min:Math.max(min,Math.min(1.6,value));
+      fitMode=zoom===min;
+      root.style.zoom=zoom;
+      diagramFonts(zoom);
+      reflowDiagram();
+      const contentHeight=sizeTrainWorld();
+      const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*min),
+        vw<620?Math.min(300,Math.floor(cap())):0);
+      board.style.height=(height+headerHeight)+'px';
+      panX=Math.ceil(vw/2)+2;panY=Math.ceil(height/2)+2;
+      sizeTrainWorld();
+      anchor.style.left=panX+'px';anchor.style.top=panY+'px';
+      zoomLevel.textContent=Math.round(zoom*100)+'%';
+      controls[0].disabled=fitMode;controls[1].disabled=zoom>=1.6;
+      controls[2].setAttribute('aria-pressed',String(fitMode));
+      const preserveScreen=!recenter&&!point&&oldZoom===zoom;
+      board.scrollTo({
+        left:recenter?panX+(W*zoom-vw)/2:preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
+        top:recenter?panY+(contentHeight*zoom-height)/2:
+          preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
+        behavior:'instant'
+      });
+      built=true;
+    }
+    let lastWidth=0,lastCap=0;
+    function resizeCamera(recenter=false){
+      if(!open||!board.clientWidth)return;
+      const width=board.clientWidth,limit=cap(),head=status.offsetHeight;
+      if(!recenter&&built&&head===headerHeight&&width===lastWidth&&limit===lastCap){
+        sizeTrainWorld();
+        return;
+      }
+      const resized=width!==lastWidth||limit!==lastCap,oldHeader=headerHeight;
+      headerHeight=head;lastWidth=width;lastCap=limit;
+      // Use a stable layout for Fit. Long, readable trains can extend into
+      // the panning room without shrinking the entire board on each step.
+      if(recenter||!built||resized)fitHeader=head;
+      paint(zoom,recenter||!built||resized&&fitMode,undefined,oldHeader);
+    }
+    if('ResizeObserver' in window)new ResizeObserver(()=>resizeCamera()).observe(board);
+    addEventListener('resize',()=>resizeCamera());
+    const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint});
+    board.hidden=!open;legacy.hidden=open;
+    const panOn=panButton.getAttribute('aria-pressed')==='true';
+    gestures.setPan(panOn);legacy.classList.toggle('board-panning',panOn);
+    for(const control of [panButton,wheelButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
+    tools.classList.toggle('custody-tools',open);
+    fogButton.addEventListener('click',()=>root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden'));
+    badgeVisibility.addEventListener('click',()=>{queueMicrotask(()=>{badgeHidden=legacy.querySelector('.board-badges-hidden')!==null;if(open)render();});});
+    function currentBadge(billKey){
+      const train=[...root.querySelectorAll('.custody-train.active')].find(row=>row.dataset.bill===billKey);
+      return train?.querySelector(':scope > [data-current-edition], :scope > .custody-text-train > [data-current-edition]')
+        ??train?.querySelector(':scope > .custody-text-train > .bill');
+    }
+    function staleBadgeInfo(id,trigger){
+      if(!open||badgeHidden)return null;
+      // The same evidence can back both a document and an action. For an
+      // explicit click, use the actual badge rather than guessing from its ID.
+      const badge=trigger
+        ?(root.contains(trigger)&&trigger.matches('.custody-mark[data-custody-stale]')?trigger:null)
+        :[...root.querySelectorAll('.custody-mark[data-custody-stale=version]')].find(b=>b.dataset.event===id);
+      if(!badge)return null;
+      const billKey=badge.dataset.custodyCompanion??badge.closest('[data-bill]')?.dataset.bill;
+      const target=currentBadge(billKey);
+      return {billKey,label:target!==badge?target?.textContent.trim():null,
+        isVersion:badge.dataset.custodyStale==='version'};
+    }
+    function focusCurrentBadge(billKey,beforeFocus){
+      return focusBadge(currentBadge(billKey),beforeFocus);
+    }
+    function focusBadge(badge,beforeFocus){
+      if(!open||badgeHidden||!badge||!root.contains(badge))return false;
+      beforeFocus();
+      cancelMotion();
+      board.scrollIntoView({block:'nearest',inline:'nearest'});
+      const view=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
+      board.scrollBy({left:(rect.left+rect.right)/2-view.left-board.clientLeft-board.clientWidth/2,
+        top:(rect.top+rect.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2,
+        behavior:'instant'});
+      badge.classList.add('custody-jump-focus');
+      badge.addEventListener('blur',()=>badge.classList.remove('custody-jump-focus'),{once:true});
+      badge.focus({preventScroll:true});
+      return true;
+    }
+    function badgesOnDay(date){
+      if(!open||badgeHidden)return [];
+      return [...root.querySelectorAll(badgeSelector)].flatMap((element,i)=>{
+        // An edition can link to an older source. Date it by the action
+        // that added it, not the publication date of its evidence link.
+        const record=byId.get(element.dataset.custodyVersion??element.dataset.event);
+        const introduced=record?.firstShownOnBoard??record?.date;
+        if(introduced!==date)return [];
+        const {x,y}=element.getBoundingClientRect();
+        const act=element.closest('[data-act-color]')?.dataset.actColor;
+        return [{id:'custody:'+i,mark:{element,x,y},record,act,
+          title:element.textContent.trim()||element.getAttribute('aria-label')||record.title}];
+      });
+    }
+    function activityTargets(ids){
+      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>ids.has(badge.dataset.event));
+      const focus=root.querySelector('.custody-focus');
+      return marks.length?marks:focus?[focus]:[];
+    }
+    return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},activityView:()=>board,activityTargets,
+      fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
+  }
+  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures};
+})();

@@ -26,6 +26,62 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
+        self.check_custody_fixture("custody.html")
+
+    def test_custody_defense_and_intelligence_are_independent(self):
+        self.check_custody_fixture("custody-defense.html")
+
+    def check_custody_fixture(self, fixture):
+        with TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for name in ("README.md", "AGENTS.md"):
+                copyfile(HERE.parent / name, root / name)
+            copytree(HERE.parent / "watch", root / "watch")
+            build(root)
+            dist = root / "dist"
+            copyfile(HERE / "browser" / fixture, dist / fixture)
+            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = subprocess.run([
+                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                        "--force-prefers-reduced-motion", "--virtual-time-budget=15000",
+                        "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
+                        f"http://127.0.0.1:{server.server_port}/{fixture}",
+                    ], capture_output=True, text=True, timeout=95, check=True)
+                    body = re.search(r"<body[^>]*>", result.stdout)
+                    self.assertIn('data-result="pass"', body.group() if body else result.stdout)
+                finally:
+                    server.shutdown()
+                    thread.join()
+
+    def test_custody_badges_pop_in_playback_order(self):
+        with TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            for name in ("README.md", "AGENTS.md"):
+                copyfile(HERE.parent / name, root / name)
+            copytree(HERE.parent / "watch", root / "watch")
+            build(root)
+            dist = root / "dist"
+            copyfile(HERE / "browser/custody-motion.html", dist / "test-custody-motion.html")
+            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
+                thread = Thread(target=server.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    result = subprocess.run([
+                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                        "--virtual-time-budget=15000",
+                        "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
+                        f"http://127.0.0.1:{server.server_port}/test-custody-motion.html",
+                    ], capture_output=True, text=True, timeout=95, check=True)
+                    body = re.search(r"<body[^>]*>", result.stdout)
+                    self.assertIn('data-result="pass"', body.group() if body else result.stdout)
+                finally:
+                    server.shutdown()
+                    thread.join()
+
     def test_organ_text_sources_uses_an_overhead_nonprocedural_route(self):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
@@ -103,7 +159,7 @@ class BoardBrowserTests(unittest.TestCase):
                 vote.update(previous)
                 # This fixture reconstructs the board before the Dec. 7 postponement
                 # and before the release and committee meeting it tests separately below.
-                later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-rules", "house-funding-substitute-1520",
+                later_updates = {"senate-2913-rescheduled", "iran-house-cutoff-draft", "ndaa-11244-published", "ndaa-11244-house-referral", "ndaa-11244-rules", "house-funding-substitute-1520",
                                  "ndaa-11244-rule-recommended", "fia-conditional-attachment", "senate-2913-cloture-failed"}
                 later_updates.update(row["id"] for row in data["events"] if row["lane"] in {"organ", "fia"} or row.get("date", "") >= "2026-12-10" and row["id"] != "funding-cliff")
                 data["events"] = [row for row in data["events"] if row["id"] not in later_updates]
@@ -117,7 +173,7 @@ class BoardBrowserTests(unittest.TestCase):
                 data_path.write_text(json.dumps(data))
                 build(root)
             (dist / "forecast-current.html").write_text("""<!doctype html><meta charset="utf-8"><body data-result="pending">
-            <iframe src="current-explorer.html?acts=Ukraine&replay=senate-2913-cloture" width="1200" height="900"></iframe>
+            <iframe src="current-explorer.html?board=legacy&acts=Ukraine&replay=senate-2913-cloture" width="1200" height="900"></iframe>
             <script>
             const frame = document.querySelector('iframe');
             frame.onload = () => {
@@ -659,11 +715,12 @@ class BoardBrowserTests(unittest.TestCase):
                   throw new Error('The initial view should fit the end of the upcoming calendar after resize');
                 const selected=current();
                 frame.width=1300;
-                await until(()=>picker.getBoundingClientRect().width>700);
+                await until(()=>picker.getBoundingClientRect().width>0&&
+                  doc.querySelector('.forecast-choice .replay-arrows')?.getBoundingClientRect().width>0);
                 const controls=doc.querySelector('.replay-navigation-row').getBoundingClientRect();
                 const buttons=doc.querySelector('.replay-arrows').getBoundingClientRect();
                 if(Math.abs(controls.right-buttons.right)>2)
-                  throw new Error('Desktop Jump to buttons must sit at the right edge of their row');
+                  throw new Error('Desktop Jump to buttons must sit at the right edge of their row: '+[controls.right,buttons.right,controls.width,picker.getBoundingClientRect().width]);
                 const widthBefore=picker.getBoundingClientRect().width;
                 picker.selectedIndex=picker.options.length-1;
                 if(Math.abs(picker.getBoundingClientRect().width-widthBefore)>1)
@@ -699,7 +756,6 @@ class BoardBrowserTests(unittest.TestCase):
                 }
                 if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
                   throw new Error('Cold load skipped a recorded action on the way to the latest event');
-                const todaySequence=seen.filter(label=>isToday(label));
                 await new Promise(resolve=>setTimeout(resolve,100)); // Let the iframe resize and dialog focus settle.
                 const viewport=doc.querySelector('.flow-scroll');
                 for(let i=0;i<4;i++)doc.querySelector('#board-plus').click();
@@ -743,12 +799,8 @@ class BoardBrowserTests(unittest.TestCase):
                 await new Promise(resolve=>setTimeout(resolve,2500));
                 if(current()!==selected||seen.some(label=>label!==selected))throw new Error('Next queued extra actions');
                 assertCamera();
-                seen.length=0;
-                doc.querySelector('#replay-today').click();
-                await until(()=>current().includes('Senate files to end debate'));
-                if(todaySequence[0]!==seen.find(label=>isToday(label))||
-                   !seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
-                  throw new Error('Jump to Today did not start and replay the same day as cold load');
+                clearInterval(cameraWatch);
+                if(cameraDrift)throw new Error('Timeline moved the camera during manual stepping');
                 const dec8=[...picker.options].find(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 8'));
                 picker.value=dec8.value;
                 picker.dispatchEvent(new frame.contentWindow.Event('change'));
@@ -757,11 +809,10 @@ class BoardBrowserTests(unittest.TestCase):
                   t.querySelector('.replay-tick-label')?.textContent==='Dec 9'&&!t.hidden);
                 if(!tick)throw new Error('Missing Dec. 9 timeline date button');
                 tick.click();
-                await until(()=>current()===selected);
-                if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691'))||
-                   !seen.some(label=>label.includes('falls short, 45–50')))
-                  throw new Error('A forward date click must play through all recorded events on that day');
-                assertCamera();
+                if(current()!==selected||doc.querySelector('.approval-flow').getAnimations({subtree:true}).length)
+                  throw new Error('A forward date click must show the last recorded event without animation');
+                await new Promise(resolve=>setTimeout(resolve,350));
+                if(seen.some(label=>label!==selected))throw new Error('A date click queued another stop');
                 picker.value=dec8.value;
                 picker.dispatchEvent(new frame.contentWindow.Event('change'));
                 seen.length=0;
@@ -769,20 +820,19 @@ class BoardBrowserTests(unittest.TestCase):
                 const jumpWidth=play.getBoundingClientRect().width;
                 if(play.textContent!=='Jump to today') throw new Error('Earlier days must offer Jump to today');
                 play.click();
-                await until(()=>current()===selected);
-                if(play.textContent!=='Replay today'||play.getBoundingClientRect().width!==jumpWidth)
+                if(current()!==selected||doc.querySelector('.approval-flow').getAnimations({subtree:true}).length)
+                  throw new Error('Jump to today must show the last event straight away without animation');
+                if(play.textContent!=='Replay day'||play.getBoundingClientRect().width!==jumpWidth)
                   throw new Error('The Today button must change its label without changing width');
-                if(!seen.some(label=>label.includes('Rules Committee recommends H.Res. 1691')))
-                  throw new Error('The play button must start today from an earlier selected date');
-                assertCamera();
-                clearInterval(cameraWatch);
-                if(cameraDrift)throw new Error('Timeline moved the camera during animation');
+                if(doc.querySelector('#board-fit').getAttribute('aria-pressed')!=='true')
+                  throw new Error('Jump to today must fit the board immediately');
                 const todayButton=doc.querySelector('#replay-today');
                 frame.contentWindow.setFixtureDay('2026-12-10');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
                 const hasEyes=id=>!!doc.querySelector('[data-board-mark-id="'+id+'"] > .bill-watch-flag');
-                await until(()=>current().includes('House agrees to H.Con.Res. 128'));
+                if(!current().includes('Senate receives H.Con.Res. 128'))
+                  throw new Error('Jump to a new Today must show its last recorded event');
                 const activeEyes=['bill:ndaa-compromise','event:ndaa-11244-new-rules-meeting',
                   'event:organ-senate-stopgap-cloture-scheduled','event:iran-funding-draft'];
                 if(!activeEyes.every(hasEyes)||['piece:sec219','piece:sec618','piece:sec622',
@@ -807,7 +857,7 @@ class BoardBrowserTests(unittest.TestCase):
                 frame.contentWindow.setFixtureDay('2026-12-13');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
                 todayButton.click();
-                if(picker.selectedOptions[0].dataset.kind!=='today'||play.textContent!=='Replay today'||!play.title.includes('latest recorded day'))
+                if(picker.selectedOptions[0].dataset.kind!=='today'||play.textContent!=='Replay day'||!play.title.includes('latest recorded day'))
                   throw new Error('On quiet days the Play button must have no date in its label');
                 for(const id of ['forecast-select','replay-mobile-date'])
                   if(doc.getElementById(id).selectedOptions[0].textContent!=='Today · Sun, Dec 13 · 7:00 a.m. ET')
@@ -863,6 +913,16 @@ class BoardBrowserTests(unittest.TestCase):
                 await verifyLatestPreview();
                 frame.contentWindow.setFixtureDay('2026-12-09');
                 doc.dispatchEvent(new frame.contentWindow.Event('visibilitychange'));
+                // Test the painted rail and count hit targets from the
+                // immediately preceding stop; instant multi-day jumps are
+                // covered in the Custody motion fixture.
+                const selectBeforeNov20=()=>{
+                  const prior=[...picker.options].find(o=>o.textContent.includes('Senate passes the amended H.R. 1520'));
+                  if(!prior)throw new Error('Missing Nov. 19 predecessor fixture');
+                  picker.value=prior.value;
+                  picker.dispatchEvent(new frame.contentWindow.Event('change'));
+                };
+                selectBeforeNov20();
                 const rail=doc.querySelector('#replay-scrubber');
                 const nov20=[...doc.querySelectorAll('#replay-ticks button.replay-tick')].find(t=>
                   t.querySelector('.replay-tick-label')?.textContent==='Nov 20'&&!t.hidden);
@@ -878,6 +938,7 @@ class BoardBrowserTests(unittest.TestCase):
                 const markerSelection=current();
                 if(!markerSelection.includes('Nov 20')||!markerSelection.includes('House receives the Senate amendment'))
                   throw new Error('The Nov. 20 rail marker must select the Nov. 20 event');
+                selectBeforeNov20();
                 nov20.querySelector('.replay-event-count').click();
                 if(current()!==markerSelection)throw new Error('The count bubble and rail mark must select the same date');
                 observer.disconnect();
@@ -922,7 +983,7 @@ class BoardBrowserTests(unittest.TestCase):
                       bill.delay!==text.delay || bill.duration!==text.duration ||
                       houseBill.dataset.motion!=='route' || funding.dataset.motion!=='route')
                     throw new Error('The ballot must land first, then bill and funding badges must move together');
-                  go('S. 4615 first published as an original Senate bill');
+                  go('Original text of S. 4615');
                   go('Senate Intelligence Committee votes 14–3');
                   const intelligence=doc.querySelector('[data-board-mark-id="bill:intel"]');
                   const sect=doc.querySelector('[data-board-mark-id="piece:sec622"]');
@@ -941,7 +1002,7 @@ class BoardBrowserTests(unittest.TestCase):
                      poleRoom.delay!==room.delay || intelligenceTiming.delay<room.delay+room.duration ||
                      intelligenceTiming.delay<poleRoom.delay+poleRoom.duration)
                     throw new Error('The occupied Senate committee row and pole must make room before S. 4615 departs');
-                  go('S. 4784 first published as an original Senate bill');
+                  go('Original text of S. 4784');
                   go('Senate committee reports defense bill');
                   const incomingBill=doc.querySelector('[data-board-mark-id="bill:senate"]');
                   const incomingSection=doc.querySelector('[data-board-mark-id="piece:sec1217"]');
@@ -986,8 +1047,11 @@ class BoardBrowserTests(unittest.TestCase):
                   doc.querySelector('#replay-next').click();
                   if(!arrivesAtOrgan())throw new Error('Replaying the correction should repeat the same foreground entrance to the Organ train');
                   doc.querySelector('#replay-next').click();
+                  if(!current().includes('Senate receives H.Con.Res. 128'))
+                    throw new Error('Next opens the distinct documented receipt before the next Organ vote');
+                  doc.querySelector('#replay-next').click();
                   if(!current().includes('85–14'))
-                    throw new Error('Next should skip separate resolutions and advance to the next Organ vote');
+                    throw new Error('The separate receipt does not replace the next Organ vote');
                   {
                     const boardMark=id=>doc.querySelector('[data-board-mark-id="'+id+'"]');
                     const eventMark=id=>boardMark('event:'+id);
@@ -1074,7 +1138,7 @@ class BoardBrowserTests(unittest.TestCase):
                   document.body.dataset.latest='pass';
                 } catch(error) { document.body.dataset.latest=error.message; }
               };
-              frame.src = 'current-explorer.html';
+              frame.src = 'current-explorer.html?board=legacy';
             </script>''')
 
             with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:

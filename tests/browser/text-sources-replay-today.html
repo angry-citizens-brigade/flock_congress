@@ -14,7 +14,7 @@ async function verify(width,replayDate,quiet){
   const frame=document.createElement('iframe');
   frame.width=width;frame.height=900;
   const loaded=new Promise(resolve=>frame.onload=resolve);
-  frame.src='/text-sources-replay-fixture.html?acts=Organ&fixtureDay='+replayDate+
+  frame.src='/text-sources-replay-fixture.html?board=legacy&acts=Organ&fixtureDay='+replayDate+
     '&replay='+ (quiet?'':'organ-senate-stopgap-concurred');
   document.body.append(frame);
   await loaded;
@@ -25,7 +25,7 @@ async function verify(width,replayDate,quiet){
   const layer=doc.querySelector('#board-text-source-layer');
   const wire=()=>layer.querySelector('path[data-text-source="organ-senate-passed"]');
   const selection=()=>picker.selectedOptions[0];
-  if(today.textContent!=='Replay today'||today.disabled)throw Error('fixture needs available Replay today: '+today.textContent+' / '+selection()?.textContent+' / '+new frame.contentWindow.Date().toISOString());
+  if(today.textContent!=='Replay day'||today.disabled)throw Error('fixture needs available Replay day: '+today.textContent+' / '+selection()?.textContent+' / '+new frame.contentWindow.Date().toISOString());
   await pause(600);
   const sources=doc.querySelector('#board-text-sources'),win=frame.contentWindow;
   const baseColor=win.getComputedStyle(sources).backgroundColor;
@@ -83,14 +83,43 @@ async function verify(width,replayDate,quiet){
     throw Error('Replay today must return the existing donor to its parked position');
   if(wrongOrder||entrances!==Number(!reduced))
     throw Error(`Expected board motion, then donor arrival, then status and wires; got ${entrances} arrivals, wrong order: ${wrongOrder}`);
-  if(quiet?selection().dataset.kind!=='today':!selection().textContent.includes('82–14'))
+  if(quiet?selection().dataset.kind!=='today':!selection().textContent.includes('Senate agrees to H.Con.Res. 128 by unanimous consent'))
     throw Error('Replay today did not restore or land on its expected stop');
+  frame.remove();
+}
+async function verifyCustodyFit(replayDate,quiet){
+  const frame=document.createElement('iframe');
+  frame.width=1190;frame.height=850;
+  const loaded=new Promise(resolve=>frame.onload=resolve);
+  frame.src='/text-sources-replay-fixture.html?board=custody&acts=Organ&fixtureDay='+replayDate+
+    '&replay=organ-correction-senate-agreed';
+  document.body.append(frame);
+  await loaded;
+  const q=s=>frame.contentDocument.querySelector(s);
+  const zoom=q('[aria-label="Zoom custody board in"]'),fit=q('[aria-label="Fit the custody board"]');
+  const today=q('#replay-today'),selection=()=>q('#forecast-select').selectedOptions[0];
+  zoom.click();
+  if(fit.getAttribute('aria-pressed')!=='false')throw Error('fixture starts zoomed in');
+  today.click();
+  await until(()=>fit.getAttribute('aria-pressed')==='true','Jump to today fits the final custody board');
+  if(quiet?selection().dataset.kind!=='today':!selection().textContent.includes('President signs'))
+    throw Error('Jump to today must fit its final stop');
+  zoom.click();
+  today.click();
+  if(quiet&&fit.getAttribute('aria-pressed')!=='false')
+    throw Error('quiet preview must fit only after restoring Today');
+  await until(()=>fit.getAttribute('aria-pressed')==='true','Replay today fits the final custody board');
+  if(quiet?selection().dataset.kind!=='today':!selection().textContent.includes('President signs'))
+    throw Error('Replay today must fit its final stop');
+  if(!q('[data-custody-holder="law"] .custody-enacted'))throw Error('fit must preserve enactment on the final board');
   frame.remove();
 }
 (async()=>{
   try {
     await verify(1280,'2026-12-11',false);
     await verify(390,'2026-12-13',true);
+    await verifyCustodyFit('2026-12-12',false);
+    await verifyCustodyFit('2026-12-13',true);
     document.body.dataset.result='pass';
   }catch(error){document.body.dataset.result=error.message;}
 })();

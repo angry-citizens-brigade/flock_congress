@@ -1,0 +1,203 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<iframe src="explorer.html?board=custody&acts=Organ&replay=organ-introduced" width="1190" height="850"></iframe>
+<script>
+const frame=document.querySelector('iframe');
+frame.onload=async()=>{
+  try{
+    const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
+    const assert=(condition,message)=>{if(!condition)throw Error(message);};
+    assert(!win.matchMedia('(prefers-reduced-motion: reduce)').matches,'motion test needs animations');
+    const next=q('#replay-next'),prev=q('#replay-prev'),root=q('.custody-canvas');
+    const snapshot=()=>JSON.stringify({
+      rows:[...root.querySelectorAll('.custody-stack')].map(row=>[row.dataset.custodyHolder,
+        [...row.querySelectorAll('button')].map(b=>[b.dataset.event,b.textContent,b.hasAttribute('data-custody-stale')])]),
+      edges:[...root.querySelectorAll('[data-custody-edge]:not(.custody-motion-guide)')].map(e=>[
+        e.dataset.custodyEdge,e.getAttribute('class'),e.getAttribute('points')]),
+      labels:[...root.querySelectorAll('.custody-edge-label,.custody-edge-vote')].map(b=>[b.dataset.event,b.textContent]),
+      note:q('.custody-current-title')?.textContent
+    });
+    const changes=dir=>[...doc.querySelectorAll('[data-custody-pop="'+dir+'"]')].map(node=>{
+      const effect=node.getAnimations()[0].effect,timing=effect.getTiming(),frames=effect.getKeyframes();
+      assert(frames.length===2&&frames.every(k=>!k.transform&&k.opacity===undefined)
+        &&timing.easing==='steps(1)', 'badges switch visibility in place; they never fly or fade');
+      assert(frames[0].visibility===(dir==='in'?'hidden':'visible')
+        &&frames[1].visibility===(dir==='in'?'visible':'hidden'),'wrong visibility change');
+      return {id:node.dataset.custodyPopRecord,scope:node.dataset.custodyPopScope,at:timing.duration};
+    }).sort((a,b)=>a.at-b.at);
+    function assertInverse(a,b){
+      assert(a.length===b.length,'different count in opposite direction');
+      a.forEach((change,i)=>{
+        const inverse=b.at(-1-i);
+        assert(change.id===inverse.id&&change.scope===inverse.scope,
+          'different reverse order: '+change.id+' vs '+inverse.id);
+        if(i)assert(change.at>a[i-1].at,'badge changes must not bunch up');
+      });
+    }
+    const trainTiming=()=>root.querySelector('.custody-train.active[data-bill=organ] > .custody-text-train')
+      ?.getAnimations()[0]?.effect.getTiming();
+    function checkSigningPhases(reverse){
+      const train=trainTiming(),dir=reverse?'out':'in';
+      const edge=changes(dir).filter(b=>b.scope==='edge');
+      const law=changes(dir).find(b=>b.scope==='train'&&b.id==='organ-stopgap-signed');
+      assert(train&&edge.length&&law,'signing has gates, train and a destination badge');
+      const originBadges=changes(reverse?'in':'out').filter(b=>b.scope==='train');
+      assert(originBadges.length,'signing has origin-node badges to retire or restore');
+      const firstOrigin=Math.min(...originBadges.map(b=>b.at));
+      const lastOrigin=Math.max(...originBadges.map(b=>b.at));
+      if(reverse){
+        assert(lastOrigin<=edge[0].at+.01&&firstOrigin+.01>=train.delay+train.duration,
+          'rewind: restore origin badges after returning, while the gate is still open');
+        assert(law.at<=train.delay+.01,'rewind: the law badge leaves before the train returns');
+        assert(edge.every(b=>b.at>train.delay+train.duration),'rewind: gates remain until the train returns');
+        assert(root.querySelector('[data-custody-gate-preview="pr:law"]')?.getAnimations().length,
+          'rewind: the signing path is held visibly open');
+      }else{
+        assert(edge.every(b=>b.at<train.delay),'forward: all gate badges land before the train moves');
+        assert(edge.every(b=>b.at<=firstOrigin+.01)&&lastOrigin<=train.delay+.01,
+          'forward: pave the path before retiring origin badges and sending the train');
+        assert(law.at+.01>=train.delay+train.duration,'forward: the law badge waits for the train to dock');
+        const timing=selector=>q(selector)?.getAnimations()[0]?.effect.getTiming().duration;
+        const enrollment=timing('[data-custody-labels="sf:he"] button.inferred');
+        const presentment=timing('[data-custody-labels="he:pr"] button.inferred');
+        const clerk=timing('[data-custody-node="he"]'),president=timing('[data-custody-node="pr"]');
+        const signing=timing('[data-custody-labels="pr:law"] button.outcome');
+        const path=timing('[data-custody-edge="pr:law"]');
+        assert(enrollment===timing('[data-custody-edge="sf:he"]')
+          &&presentment===timing('[data-custody-edge="he:pr"]'),
+          'forward: inferred labels arrive with their dashed wires');
+        assert(Math.max(enrollment,presentment)<clerk&&clerk===president&&president<signing
+          &&signing<path&&path<train.delay&&timing('[data-custody-node="law"]')===path,
+          'forward: dashed paths, connected nodes, signing, law path, then train');
+      }
+    }
+    const box=node=>{const r=node.getBoundingClientRect();return [r.left,r.top,r.width,r.height];};
+    const sameBox=(a,b)=>a.every((x,i)=>Math.abs(x-b[i])<1.5);
+    const lines=node=>{
+      const range=doc.createRange();range.selectNodeContents(node);
+      return [...range.getClientRects()];
+    };
+    let verifiedWrap=false;
+    const states=[snapshot()],moves=[];
+    for(let i=0;i<24&&!next.disabled;i++){
+      const referral=q('.custody-edge-label[data-event="organ-house-referral"]');
+      const priorLines=referral?lines(referral).length:0;
+      const priorReferral=referral?box(referral):null;
+      next.click();
+      if(priorLines>1&&q('.custody-current-title')?.textContent.includes('votes 46 yes, 1 no')){
+        const ghost=q('.custody-retiring-badge[data-custody-pop-record="organ-house-referral"] > button');
+        assert(ghost&&lines(ghost).length===priorLines,'outgoing referral text keeps the same line breaks');
+        assert(sameBox(priorReferral,box(ghost)),
+          'painted referral badge jumped: '+priorReferral+' → '+box(ghost));
+        const bounds=ghost.getBoundingClientRect();
+        assert(lines(ghost).every(r=>r.left>=bounds.left-1&&r.right<=bounds.right+1
+          &&r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1),'outgoing text fits wholly inside the badge');
+        verifiedWrap=true;
+      }
+      states.push(snapshot());
+      moves.push([changes('in'),changes('out')]);
+      if(q('.custody-current-title').textContent.includes('signs H.R. 1520')){checkSigningPhases(false);break;}
+    }
+    assert(states.length===22,'walked every recorded action from introduction to signing');
+    assert(verifiedWrap,'exercised the long referral badge disappearing before the 46–1 vote');
+    assert(moves.some(([ins])=>ins.length>=2),'same-stop append test exercises multiple badges');
+    assert(moves.some(([,outs])=>outs.length>=2),'handoff test exercises multiple retirements');
+    for(let i=moves.length-1;i>=0;i--){
+      const leavingReceipt=q('.custody-current-title')?.textContent.startsWith('Senate receives H.Con.Res. 128');
+      const consent=q('.custody-canvas [data-custody-companion="hconres128"][data-event="organ-correction-senate-agreed"]');
+      const consentFrame=q('.custody-current-title')?.textContent.includes('by unanimous consent');
+      const resolution=q('.custody-train[data-bill="hconres128"] .bill');
+      const original=consentFrame&&consent?box(consent):null;
+      const docked=consentFrame&&resolution?box(resolution):null;
+      const zoomBefore=q('.custody-nav output').textContent;
+      prev.click();
+      if(leavingReceipt){
+        const wire=q('[data-custody-gate-preview="hf:sf"]');
+        const receipt=changes('out').find(b=>b.id==='organ-correction-senate-received');
+        const returnTrip=q('.custody-train.active[data-bill=hconres128] .custody-text-train')
+          ?.getAnimations()[0]?.effect.getTiming();
+        assert(returnTrip&&receipt?.at>=returnTrip.delay+returnTrip.duration,
+          'resolution receipt stays open until the resolution gets back to the House');
+        assert(!q('[data-custody-edge="hf:sf"]')&&wire?.getAnimations()[0]?.effect.getTiming().duration===receipt.at,
+          'receipt arrow and label retire together with no replacement arrow');
+      }
+      if(original){
+        const retiring=q('.custody-retiring-badge[data-custody-pop-record="organ-correction-senate-agreed"]');
+        assert(retiring&&sameBox(original,box(retiring.firstElementChild)),'consent badge disappears without moving');
+        assert(q('.custody-nav output').textContent===zoomBefore,'a shorter badge row must not refit the zoom');
+        assert(sameBox(docked,box(q('.custody-train[data-bill="hconres128"] .bill'))),'the resolution badge stays still');
+      }
+      if(i===moves.length-1)checkSigningPhases(true);
+      assert(snapshot()===states[i],'rewind state differs at stop '+i);
+      assertInverse(moves[i][0],changes('out'));
+      assertInverse(moves[i][1],changes('in'));
+    }
+    assert(prev.disabled,'back to introduction');
+    const picker=q('#forecast-select');
+    const valueFor=fragment=>[...picker.options].find(option=>option.textContent.includes(fragment)).value;
+    const jump=value=>{picker.value=value;picker.dispatchEvent(new win.Event('change'));};
+    const first10=valueFor('House agrees to H.Con.Res. 128');
+    const last10=valueFor('Senate receives H.Con.Res. 128');
+    const last12=valueFor('President signs H.R. 1520');
+    const tick=fragment=>[...doc.querySelectorAll('#replay-ticks button')]
+      .find(el=>el.getAttribute('aria-label')?.startsWith('Jump to '+fragment));
+    const until=async(condition,label)=>{
+      for(let i=0;i<120;i++){
+        if(condition())return;
+        await new Promise(resolve=>win.setTimeout(resolve,50));
+      }
+      throw Error(label);
+    };
+    const dateJump=(start,end,button)=>{
+      jump(start);
+      assert(button,'destination date tick exists');
+      button.click();
+      assert(picker.value===end,'date click must immediately select the last event');
+      assert(!root.getAnimations({subtree:true}).length&&!q('[data-custody-pop]'),
+        'jumping dates must not animate badges, routes or trains');
+    };
+    dateJump(first10,last12,tick('Dec 12'));
+    dateJump(last12,last10,tick('Dec 10'));
+    const today=q('#replay-today'),fit=q('[aria-label="Fit the custody board"]');
+    const zoom=q('[aria-label="Zoom custody board in"]'),board=q('#custody-scroll');
+    const panel=q('.offscreen-activity'),replayDay=panel.querySelector('button');
+    assert(today.textContent==='Jump to today'&&!q('#replay-selected-day'),
+      'past dates show just one Today/replay control');
+    fit.click();jump(first10);
+    assert(panel.hidden&&win.getComputedStyle(panel).display==='none','in-frame action needs no recovery prompt');
+    zoom.click();
+    board.scrollLeft=board.scrollWidth;
+    const panned=board.scrollLeft;
+    jump(last10);
+    assert(!panel.hidden&&win.getComputedStyle(panel).display!=='none'&&
+      panel.textContent.includes('Activity out of screen')&&Math.abs(board.scrollLeft-panned)<1,
+      'manual navigation catches off-screen events without moving the reader’s view');
+    const playOrder=[...picker.options].filter(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 10'))
+      .map(o=>o.value).reverse();
+    const seen=[];
+    const listener=new win.MutationObserver(()=>{if(seen.at(-1)!==picker.value)seen.push(picker.value);});
+    listener.observe(root,{childList:true});
+    replayDay.click();
+    assert(panel.hidden&&fit.getAttribute('aria-pressed')==='true','recovery fits before the replay begins');
+    assert(picker.value===first10&&root.getAnimations({subtree:true}).length,
+      'Replay day animates from the first event on the selected date');
+    await until(()=>picker.value===last10,'replay did not reach the final event of the selected date');
+    await until(()=>seen.at(-1)===last10,'did not observe the final replay frame');
+    listener.disconnect();
+    assert(JSON.stringify(seen)===JSON.stringify(playOrder),
+      'Replay day must play only that date in order: '+seen+' vs '+playOrder);
+    zoom.click();
+    today.click();
+    assert(fit.getAttribute('aria-pressed')==='true'&&!root.getAnimations({subtree:true}).length,
+      'Jump to today fits the settled board without playing anything');
+    assert(today.textContent==='Replay day'&&panel.hidden,'the same control changes to Replay day on Today');
+    const endValue=picker.value;
+    q('#replay-first').click();
+    assert(prev.disabled&&q('#replay-first').disabled&&!root.getAnimations({subtree:true}).length,
+      'the first button skips instantly, without rewinding through earlier frames');
+    q('#replay-last').click();
+    assert(picker.value===endValue&&next.disabled&&!root.getAnimations({subtree:true}).length,
+      'the last button skips instantly, without playing intervening frames');
+    document.body.dataset.result='pass';
+  }catch(e){document.body.dataset.result=e.message;}
+};
+</script>

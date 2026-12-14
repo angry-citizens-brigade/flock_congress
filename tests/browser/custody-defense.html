@@ -1,0 +1,466 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(value,message)=>{if(!value)throw Error(message);};
+const frames=[
+  ['NDAA,IAA','ndaa-11244-rule-rejected',1280],
+  ['NDAA,IAA','ndaa-11244-rule-rejected',390],
+  ['IAA','intel-bill',390],
+  ['NDAA','senate-ndaa-cloture-failed',390],
+  ['NDAA','senate-received-house',1280],
+  ['Ukraine','ukraine-house-passed',1280],
+  ['Ukraine','ukraine-house-passed',390],
+  ['FIA','fia-warrant-rule-vote',1280],
+  ['NDAA,IAA,FIA','ndaa-11244-new-rules-meeting',1280],
+  ['NDAA,FIA','ndaa-11244-new-rules-meeting',390],
+  ['FIA','ndaa-11244-new-rules-meeting',1280]
+];
+(async()=>{
+  try{
+    for(const [acts,replay,width] of frames){
+      const iframe=document.createElement('iframe');
+      iframe.width=width;iframe.height=850;
+      const ready=new Promise(resolve=>iframe.onload=resolve);
+      iframe.src='explorer.html?board=custody&acts='+acts+'&replay='+replay;
+      document.body.append(iframe);await ready;
+      const doc=iframe.contentDocument,q=s=>doc.querySelector(s);
+      const row=k=>q('.custody-train.active[data-bill="'+k+'"]');
+      const at=k=>row(k)?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+      const mark=(k,id)=>row(k)?.querySelector('[data-event="'+id+'"]');
+      const editions=k=>[...row(k).querySelectorAll('[data-edition]')].map(b=>b.dataset.edition);
+      assert(!q('#custody-scroll').hidden&&q('#flow-scroll').hidden,'custody opens for '+replay);
+      assert(!/^\d[A-Z].*·/.test(q('.custody-current-title')?.textContent??q('.custody-note').textContent),
+        'reader headings do not expose old node codes');
+      if(replay==='ndaa-11244-rule-rejected'){
+        assert(q('.custody-focus').dataset.custodyNode==='hf'&&q('.custody-note').textContent.includes('not the defense bill'),
+          'focus the House vote without moving the defense bill');
+        assert(at('house')==='sf'&&at('senate')==='sf'&&at('intel')==='sf'&&at('ndaa-compromise')==='hc',
+          'four independent trains at their last verified holders');
+        assert(mark('ndaa-compromise','ndaa-11244-published')?.querySelector('[data-icon="frankenstein"]'),
+          'the December package gets its own original text badge');
+        assert(mark('ndaa-compromise','ndaa-11244-rule-rejected')?.textContent.includes('H.Res. 1691')
+          &&!mark('house','ndaa-11244-rule-rejected')&&!mark('intel','ndaa-11244-rule-rejected'),
+          'rejected joint rules attach to the correct defense package, not H.R. 8800 or the IAA');
+        assert(!q('[data-custody-edge="hc:sf"],.custody-enacted'),'no merger or enactment');
+        const picker=q('#forecast-select'), mobile=q('#replay-mobile-date');
+        const jump=fragment=>{
+          const option=[...picker.options].find(o=>o.textContent.includes(fragment));
+          assert(option,'menu option exists: '+fragment);
+          picker.value=option.value;picker.dispatchEvent(new doc.defaultView.Event('change'));
+          return option;
+        };
+        const allOptions=[...picker.options];
+        const expected=allOptions.filter(o=>o.dataset.kind==='recorded');
+        assert(expected.length>=34,'combined replay includes its full historical run');
+        // Advancing the Dec. 8 referral adds a train to a crowded node.
+        // Check the diagram's coordinates, separately from the pan position.
+        q('[aria-label="Zoom custody board in"]').click();
+        jump('House publishes FY2027 NDAA draft as H.R. 11244');
+        const divider=()=>q('[data-custody-lane="HOUSE"]').offsetTop;
+        const initialDivider=divider();
+        jump('House refers H.R. 11244 to Armed Services and Budget');
+        assert(divider()===initialDivider,
+          'the House title and its divider stay fixed when another flag stacks by the committee');
+        assert(+doc.defaultView.getComputedStyle(row('ndaa-compromise').closest('.custody-stack')).zIndex>
+          (+doc.defaultView.getComputedStyle(q('[data-custody-lane="HOUSE"]')).zIndex||0),
+          'the flag stack paints over the divider');
+        q('[aria-label="Fit the custody board"]').click();
+        jump('House passes H.R. 8800');
+        q('#replay-day-entity').click();
+        const activity=q('#replay-day-entity-list');
+        const activityBadges=[...activity.querySelectorAll('button[data-entity]')];
+        const names=activityBadges.map(b=>b.textContent.trim());
+        assert(names.some(t=>t.includes('216 yes, 212 no'))&&names.includes('House-passed text'),
+          'passage vote and resulting text are separate new Custody badges: '+names.join(' / '));
+        assert(!names.includes('H.R. 8800')&&!names.includes('House committee-reported text')&&
+          !names.some(t=>t.includes('Submitted')),'no carried-forward badges in activity menu');
+        assert(+q('#replay-day-entity-count').textContent===names.length,'activity count matches actual badge count');
+        const beforeChoice=picker.value;
+        activityBadges[names.indexOf('House-passed text')].click();
+        assert(doc.activeElement.matches('.custody-canvas [data-edition="House-passed text"]')&&
+          picker.value===beforeChoice&&activity.hidden,'a menu badge focuses its exact Custody car without changing the replay stop');
+        jump('H.R. 8800 introduced in the House');
+        const visited=new Set();
+        for(let count=0;count<=allOptions.length;count++){
+          const option=picker.selectedOptions[0];
+          assert(option&&!visited.has(option.value),'Next advances exactly one menu stop');
+          visited.add(option.value);
+          assert(mobile.value===option.value&&mobile.selectedOptions[0].textContent===option.textContent,
+            'desktop and phone menus agree at every replay frame');
+          if(option.dataset.kind==='recorded'){
+            const title=q('.custody-current-title');
+            const marks=[...doc.querySelectorAll('.custody-canvas button[data-event="'+title?.dataset.event+'"]')];
+            assert(marks.length,'menu record has a real board mark: '+option.textContent);
+            const viewport=q('#custody-scroll').getBoundingClientRect();
+            const note=q('.custody-note').getBoundingClientRect();
+            for(const mark of marks){
+              const r=mark.getBoundingClientRect();
+              assert(r.width>0&&r.left>=viewport.left-2&&r.right<=viewport.right+2
+                &&r.top>=note.bottom-2&&r.bottom<=viewport.bottom+2,
+                'record mark fits in the board: '+option.textContent+' / '+mark.textContent+' @ '+width+' '+[r.left,r.top,r.right,r.bottom,viewport.left,note.bottom,viewport.right,viewport.bottom].map(Math.round).join(','));
+            }
+          }else if(option.dataset.kind==='scheduled'){
+            assert(q('.custody-canvas .custody-scheduled')?.textContent.includes('House Rules Committee')
+              &&q('.custody-note').textContent.includes('No result'),'scheduled meeting shows on board, without a result');
+          }
+          assert(!/[🟦🟪🟩🟨🟫◻️]/u.test(option.textContent),'menu wording does not use emoji for color');
+          assert(doc.defaultView.getComputedStyle(width>760?picker:mobile).backgroundImage==='none',
+            'selected menu uses a full-field tint rather than a stripe');
+          if(q('#replay-next').disabled)break;
+          q('#replay-next').click();
+        }
+        assert(allOptions.every(o=>visited.has(o.value)),'forward arrows visit every menu option');
+        const firstStop=q('#replay-first'),lastStop=q('#replay-last');
+        const navArrows=[...doc.querySelectorAll('.replay-arrows svg')];
+        const pathShapes=navArrows.map(svg=>svg.querySelector('path:not(.timeline-stop-line)').getAttribute('d'));
+        assert(navArrows.length===4&&new Set(pathShapes).size===1&&navArrows.every((svg,i)=>
+          !!svg.querySelector('.timeline-stop-line')===(i===0||i===3)
+          &&[...svg.querySelectorAll('path')].every(path=>
+            doc.defaultView.getComputedStyle(path).strokeWidth==='2px')),
+          'all four controls use the same arrow geometry and stroke; only endpoints add a stop line');
+        const [earliest,...later]=[...visited];
+        const latest=later.at(-1);
+        assert(firstStop.getBoundingClientRect().width>=44&&lastStop.disabled&&!firstStop.disabled,
+          'both endpoint controls are visible, with the last disabled at the end');
+        firstStop.click();
+        assert(picker.value===earliest&&mobile.value===earliest&&firstStop.disabled&&!lastStop.disabled,
+          'the first button instantly selects the first in-scope event and updates both menus');
+        lastStop.click();
+        assert(picker.value===latest&&mobile.value===latest&&lastStop.disabled,
+          'the last button instantly selects the same in-scope endpoint as Next');
+        for(const value of [...visited].reverse().slice(1)){
+          q('#replay-prev').click();
+          assert(picker.value===value,'Previous exactly reverses the forward replay');
+        }
+        assert(q('#replay-prev').disabled,'rewind returns to the first event');
+        jump('4:37 p.m. ET · House passes H.R. 8800');
+        assert(!q('.custody-overflow')&&!row('house').querySelector('[hidden]'),
+          'the longest House train keeps every badge visible, without an ellipsis');
+        assert(row('house').lastElementChild?.textContent==='House-passed text'
+          &&row('house').querySelector('.decision[data-event="house-passed"]')?.textContent
+            ==='House passes H.R. 8800 · 216 yes, 212 no',
+          'House passage keeps the exact bill text and the plain-English tally as separate badges');
+        const badgeStyle=doc.defaultView.getComputedStyle(row('house').querySelector('.bill'));
+        const zoom=parseFloat(doc.defaultView.getComputedStyle(q('.custody-canvas')).zoom);
+        assert(parseFloat(badgeStyle.fontSize)*zoom>=5*96/72-.05,
+          'train badge type stays at or above five rendered points at Fit');
+        const board=q('#custody-scroll');
+        const passageDoc=row('house').querySelector('[data-edition][data-event="house-passed"]');
+        const passageVote=row('house').querySelector('.decision[data-event="house-passed"]');
+        assert(passageVote.nextElementSibling===passageDoc&&row('house').lastElementChild===passageDoc,
+          'the House passage vote goes immediately before the resulting text at the tail');
+        board.scrollLeft+=21;board.scrollTop+=13;
+        const start=[board.scrollLeft,board.scrollTop];
+        const stop=picker.value;
+        passageDoc.click();
+        assert(q('#evidence-dialog').open,'opens the text evidence');
+        q('[data-close-evidence]').click();
+        assert(passageDoc.hasAttribute('data-custody-visited')&&!passageVote.hasAttribute('data-custody-visited'),
+          'the exact last badge is marked even when two badges share a record');
+        assert(doc.activeElement===passageDoc&&board.scrollLeft===start[0]&&board.scrollTop===start[1]
+          &&picker.value===stop,'closing restores focus and camera without changing the timeline');
+        assert(doc.defaultView.getComputedStyle(passageDoc).outlineStyle==='solid','the last-opened badge has a visible ring');
+        passageVote.click();
+        q('#evidence-dialog').dispatchEvent(new doc.defaultView.Event('cancel',{cancelable:true}));
+        assert(!q('#evidence-dialog').open&&doc.activeElement===passageVote
+          &&passageVote.hasAttribute('data-custody-visited')&&!passageDoc.hasAttribute('data-custody-visited'),
+          'Escape returns to the vote badge and replaces the previous highlight');
+        q('#replay-prev').click();
+        assert(!q('.custody-canvas [data-custody-visited]'),'an absent badge does not highlight a different one');
+        q('#replay-next').click();
+        assert(row('house').querySelector('.decision[data-custody-visited]')?.dataset.event==='house-passed',
+          'the highlight follows the same badge when you return to its timeline stop');
+        for(const [entry,recordId,phrases] of [
+          ['Rules Committee reports H.Res. 1398','house-ndaa-rule-first',['312 listed amendments','SAVE America Act','had not adopted']],
+          ['House rejects H.Res. 1398','house-ndaa-rule-rejected',['312 listed amendments','never took effect']],
+          ['Rules Committee reports H.Res. 1438','house-ndaa-rule-second',['320 listed amendments','had not adopted']],
+          ['House adopts H.Res. 1438','house-ndaa-rule-adopted',['320 listed amendments','319 and 320','its own passage vote']],
+          ['Rules Committee recommends H.Res. 1691','ndaa-11244-rule-recommended',['could not offer floor amendments','if both bills passed','still had to adopt']],
+          ['House rejects H.Res. 1691','ndaa-11244-rule-rejected',['could not offer floor amendments','was not attached']]
+        ]){
+          jump(entry);
+          q('.custody-current-title').click();
+          const block=q('#inspector .rule-readout');
+          assert(q('#evidence-dialog').open&&q('.custody-current-title').dataset.event===recordId&&block
+            &&phrases.every(phrase=>block.textContent.toLowerCase().includes(phrase.toLowerCase())),
+            'the plain-language terms and step-specific outcome are in the panel: '+recordId);
+          assert(block.querySelector('a[href^="https://www.govinfo.gov/"]')
+            &&![...q('#inspector').querySelectorAll('h3')].some(h=>h.textContent==='What to watch'),
+            'rules cite the official text instead of showing generic bill stakes: '+recordId);
+          const roster=q('#inspector [data-group-roster="houseRules"]');
+          if(['house-ndaa-rule-first','house-ndaa-rule-second','ndaa-11244-rule-recommended'].includes(recordId)){
+            const members=[...roster.querySelectorAll('.person-card')];
+            assert(members.length===13&&members[0].textContent.includes('Virginia Foxx (R–NC-05)')
+              &&members[0].textContent.includes('Chair')&&members[0].textContent.includes('$328,227')
+              &&members.some(card=>card.textContent.includes('McGovern (D–MA-02)')&&card.textContent.includes('Ranking member')),
+              'verified House Rules roster has 13 cards with the chair first');
+            assert(roster.textContent.includes('independent spending')
+              &&members.every(card=>card.querySelector('a[href^="https://www.trackaipac.com/tracker/people/"]')
+                &&card.querySelector('a[href^="tel:+1"]')&&card.querySelector('a[href^="https://clerk.house.gov/"]')),
+              'every card distinguishes and sources its total and links official contact details');
+            members[0].querySelector('button').click();
+            assert(q('#inspector').textContent.includes('$328,227')&&q('#inspector').textContent.includes('Listed memberships'),
+              'the member’s full profile has the same total and committee membership');
+          }else assert(!roster,'a full House floor vote does not have the committee as its actor');
+          q('[data-close-evidence]').click();
+        }
+        const letterOption=jump('Signed letter: 12 senators');
+        const letterCars=[...doc.querySelectorAll('.custody-canvas .custody-letter[data-event="removal-letter"]')];
+        assert(letterOption.dataset.actColor==='NDAA'&&letterCars.length===2
+          &&row('house').lastElementChild.textContent==='Re: Leave out · §219'
+          &&row('senate').lastElementChild.textContent==='Re: Leave out · §1217 + IAA draft §618'
+          &&!mark('intel','removal-letter')&&!q('.custody-context [data-event="removal-letter"]'),
+          'the same letter is appended once to each cited bill, with no floating or IAA copy');
+        const opened=[];
+        for(const car of letterCars){
+          car.click();
+          assert(q('#evidence-dialog').open,'the appended envelope opens its source');
+          opened.push(q('#inspector a[href*="leadership_ndaa_israel_provisions_letter.pdf"]')?.href);
+          q('[data-close-evidence]').click();
+        }
+        assert(opened[0]&&opened[0]===opened[1],'both copies open the same original letter');
+        q('#replay-prev').click();
+        assert(!q('.custody-canvas .custody-letter'),'rewind removes both letter cars before their date');
+        q('#replay-next').click();
+        assert(doc.querySelectorAll('.custody-canvas .custody-letter').length===2,'replay restores both copies');
+        jump('H.Con.Res. 126 introduced');
+        assert(at('iran-withdrawal')==='hd'&&at('house')==='sf'&&row('iran-withdrawal').dataset.actColor==='neutral',
+          'the Iran withdrawal resolution starts its own neutral train');
+        q('#replay-next').click();
+        assert(at('iran-withdrawal')==='hc'&&q('[data-custody-labels="hd:hc"] [data-event="iran-withdrawal-house-referred"]')
+          ?.textContent==='Referred to House Foreign Affairs','the second Nov. 10 step is a verified committee referral');
+        jump('House sets H.Con.Res. 126 debate');
+        assert(at('iran-withdrawal')==='hc'&&q('.custody-focus').dataset.custodyNode==='hf',
+          'the House sets debate without moving the train or inventing a committee vote');
+        q('#replay-next').click();
+        assert(at('iran-withdrawal')==='hf'&&q('[data-custody-labels="hc:hf"] [data-event="iran-withdrawal-house-taken-up"]')
+          &&!q('[data-custody-labels="hc:hf"] .baseline'),'actual floor consideration moves the resolution without showing a committee report');
+        const resolutionFlag=row('iran-withdrawal'),compromiseFlag=row('ndaa-compromise');
+        const resolutionBox=resolutionFlag.getBoundingClientRect(),compromiseBox=compromiseFlag.getBoundingClientRect();
+        assert(resolutionBox.left<compromiseBox.right&&resolutionBox.bottom<compromiseBox.top,
+          'the House Floor flag clears the long H.R. 11244 train');
+        assert(parseFloat(doc.defaultView.getComputedStyle(resolutionFlag.closest('.custody-stack'))
+          .getPropertyValue('--custody-pole-extension'))>0,'the pole extends to support the lifted flag');
+        q('#replay-next').click();
+        assert(at('iran-withdrawal')==='hf'&&row('iran-withdrawal').lastElementChild.textContent==='House-approved resolution'
+          &&row('iran-withdrawal').querySelector('.decision').textContent.includes('213 yes, 208 no')
+          &&at('house')==='sf','passage records the tally and House print, without moving the resolution or the NDAA');
+        jump('Original text of S. 4784');
+        assert(at('senate')==='sc'&&!q('[data-custody-edge="sd:sc"].current'),
+          'original committee bill starts at committee, not a fictitious floor introduction');
+        q('#replay-next').click();
+        assert(at('senate')==='sf'&&q('[data-custody-edge="sc:sf"].current'),
+          'the recorded report moves the original bill along the committee-to-calendar route');
+        const related=[
+          ['Senators publish the Iran','iran-funding-draft','sd'],
+          ['Rep. Pat Ryan publishes','iran-house-cutoff-draft','hd']
+        ];
+        for(const [fragment,id,holder] of related){
+          const option=jump(fragment);
+          const mark=q('[data-custody-holder="'+holder+'"] .custody-draft-origin [data-event="'+id+'"]');
+          assert(mark&&mark.getBoundingClientRect().width>0&&!mark.closest('.custody-train')
+            &&mark.textContent==='Iran funding cutoff · public draft'
+            &&q('[data-custody-node="'+holder+'"].custody-focus'),'public draft is parked in its chamber of origin: '+id);
+          assert(!q('.custody-wire.current')&&at('house')==='sf'&&at('intel')==='sf',
+            'related evidence does not invent a tracked bill transfer');
+          assert(!mark.dataset.actColor&&option.textContent.includes('No Act')&&option.dataset.actColor==='neutral',
+            'unattached records use the neutral fill rather than inheriting another bill color');
+          mark.click();assert(q('#evidence-dialog').open,'related badge opens its own evidence: '+id);
+          q('[data-close-evidence]').click();
+        }
+        const draftCount=()=>doc.querySelectorAll('.custody-draft-origin button').length;
+        assert(draftCount()===2&&q('[data-custody-holder="sd"] .custody-draft-origin button')
+          &&!q('[data-custody-node="sd"].custody-fogged'),'the Senate draft stays parked and the House draft is added');
+        q('#replay-next').click();
+        assert(draftCount()===2,'both public drafts persist beyond their own events');
+        q('#replay-prev').click();
+        q('#replay-prev').click();
+        assert(draftCount()===1&&q('[data-custody-holder="sd"] .custody-draft-origin button'),
+          'rewind before the House publication removes only the House draft');
+        q('#replay-prev').click();
+        assert(!draftCount(),'no draft appears before its publication');
+        for(const [label,scope] of [['House publishes FY2027 NDAA draft','NDAA'],
+          ['reports a separate intelligence bill','IAA'],['House rejects H.Res. 1691','NDAA FIA']]){
+          const option=jump(label),shown=width>760?picker:mobile;
+          assert(option.dataset.actScope===scope&&shown.dataset.actScope===scope
+            &&mobile.selectedOptions[0].dataset.actScope===scope,
+            'both menus display the correct scope');
+          const fill=doc.defaultView.getComputedStyle(shown).backgroundColor;
+          if(scope==='NDAA')assert(fill==='rgb(231, 239, 255)','NDAA field matches its badge palette');
+          if(scope==='IAA')assert(fill==='rgb(246, 233, 243)','IAA field matches its badge palette');
+          if(scope==='NDAA FIA')assert(shown.style.getPropertyValue('--jump-paper').includes('--fia-paper'),
+            'joint records blend both Act colors across the whole field');
+        }
+        picker.value=[...picker.options].find(o=>o.textContent.includes('House publishes FY2027 NDAA draft')).value;
+        picker.dispatchEvent(new doc.defaultView.Event('change'));
+        assert(at('ndaa-compromise')==='hd'
+          &&mark('ndaa-compromise','ndaa-11244-published').querySelector('[data-icon="frankenstein"]')
+          &&!q('[data-custody-edge="hd:hc"].current'),
+          'the new package starts at House Introduction before showing the referral');
+        mark('ndaa-compromise','ndaa-11244-published').click();
+        const lead=q('#inspector h3 + p');
+        assert(lead?.textContent.startsWith('H.R. 11244 gets the Frankenstein badge')
+          &&lead.textContent.includes('Division F')&&lead.textContent.includes('not mean')
+          &&lead.querySelector('[data-entity="s4615"]'),
+          'the package panel explains the badge before providing the individual policy details');
+        q('[data-close-evidence]').click();
+        q('#replay-next').click();
+        assert(at('ndaa-compromise')==='hc'&&editions('ndaa-compromise').length===1
+          &&q('[data-custody-labels="hd:hc"] [data-event="ndaa-11244-house-referral"]')
+          &&!picker.selectedOptions[0].textContent.includes('6:49')
+          &&q('.custody-note').textContent.includes('does not give a referral time'),
+          'the same badge follows the separately sourced referral without borrowing the posting time');
+        q('#replay-prev').click();
+        assert(at('ndaa-compromise')==='hd'&&!q('.custody-canvas [data-event="ndaa-11244-house-referral"]'),
+          'rewind removes only the referral and restores the original package at introduction');
+      }else if(replay==='intel-bill'){
+        assert(at('intel')==='sf'&&q('[data-custody-edge="sc:sf"].current')&&!q('[data-custody-edge="sd:sc"].current'),
+          'original IAA reaches the calendar without an invented separate referral');
+        assert(editions('intel').length===1&&!row('senate')&&!row('ndaa-compromise'),'IAA-only filter shows the original text once');
+        assert(mark('intel','intel-bill-original').hasAttribute('data-current-edition')
+          &&!mark('intel','intel-bill-original').hasAttribute('data-custody-stale'),
+          'reporting the original IAA does not supersede its text');
+        q('#replay-prev').click();
+        assert(at('intel')==='sc'&&q('[data-custody-holder="sc"] [data-event="intel-bill-committee-vote"]')
+          &&!q('[data-custody-edge="sd:sc"].current'),'committee vote does not move the published bill or invent a referral');
+        q('#replay-prev').click();
+        assert(q('.custody-current-title').textContent==='Original text of S. 4615'
+          &&q('.custody-note').textContent.includes('No separate pre-vote publication'),
+          'original calendar print is a text reference, not an invented pre-vote release');
+        q('#replay-next').click();q('#replay-next').click();
+        assert(at('intel')==='sf','IAA calendar step replays forward');
+      }else if(replay==='senate-ndaa-cloture-failed'){
+        assert(at('senate')==='sf'&&mark('senate','senate-ndaa-cloture-failed'),'failed cloture leaves the bill at the Senate');
+        assert(mark('senate','senate-6574')?.classList.contains('custody-proposal')
+          &&mark('senate','senate-6691')?.classList.contains('custody-proposal'),'filed amendments are not adopted text');
+        assert(!row('intel'),'NDAA-only filter excludes standalone IAA');
+        assert(mark('senate','senate-ndaa-cloture-failed')?.textContent.includes('50 yes, 46 no'),
+          'Senate votes spell out both sides');
+      }else if(replay==='ukraine-house-passed'){
+        const original=mark('ukraine','ukraine-bill-introduced');
+        const current=row('ukraine').querySelector('[data-edition][data-event="ukraine-house-passed"]');
+        assert(original?.dataset.custodyStale==='version'&&doc.defaultView.getComputedStyle(original).borderTopStyle==='dotted'
+          &&current?.hasAttribute('data-current-edition')&&doc.defaultView.getComputedStyle(current).borderTopStyle==='solid',
+          'Ukraine older text is dotted, while the House-passed edition stays solid');
+        assert([...row('ukraine').querySelectorAll('.decision')].some(b=>b.textContent.includes('226 yes, 195 no')),
+          'Ukraine passage has a distinct labeled vote');
+        const history=[
+          ['ukraine-bill-introduced','hd'],['ukraine-introduced','hc'],
+          ['ukraine-rule-proposed','hc'],['ukraine-rule-introduced','hc'],
+          ['ukraine-petition','hc'],['ukraine-petition-threshold','hc'],['ukraine-discharge-vote','hc'],
+          ['ukraine-rule-vote','hf'],['ukraine-house-passed','hf'],['ukraine-senate-received','sf'],
+          ['ukraine-senate-first-reading','sf'],['ukraine-senate-calendar','sf'],['senate-procedure','sf'],
+          ['senate-2913-cloture','sf'],['senate-2913-rescheduled','sf'],['senate-2913-cloture-failed','sf']
+        ];
+        const verifyUkraine=([id,holder])=>{
+          const title=q('.custody-current-title')?.dataset.event;
+          assert(title===id&&at('ukraine')===holder,'Ukraine replay stop and holder: '+id+' / '+title+' / '+at('ukraine'));
+          assert(q('.custody-canvas [data-event="'+id+'"]'),'Ukraine dropdown entry has an on-board badge: '+id);
+          assert(!q('.custody-enacted')&&!q('[data-custody-edge="sf:he"].current'),'no passage or enrollment from Senate procedure');
+        };
+        const own=new Set(history.map(([id])=>id));
+        const stepToUkraine=(arrow,id)=>{
+          const control=q(arrow);
+          for(let i=0;i<12;i++){
+            assert(!control.disabled,'Ukraine stop reachable: '+id);
+            control.click();
+            const landed=q('.custody-current-title')?.dataset.event;
+            if(landed===id)return;
+            assert(!own.has(landed),'Ukraine stops stay in order: '+landed+' before '+id);
+          }
+          throw Error('Ukraine stop not reached: '+id);
+        };
+        q('#replay-first').click();
+        history.forEach((entry,i)=>{
+          if(i)stepToUkraine('#replay-next',entry[0]);
+          verifyUkraine(entry);
+          if(entry[0]==='ukraine-rule-vote'){
+            const gate=q('[data-custody-labels="hc:hf"]');
+            assert(gate?.textContent.includes('216 yes, 204 no')&&!gate.querySelector('.baseline'),
+              'the adopted rule opens the floor without implying a committee report');
+          }
+          if(entry[0]==='senate-2913-rescheduled')
+            assert(mark('ukraine',entry[0])?.querySelector('[data-icon="scheduled-vote"]'),
+              'the rescheduled vote has a schedule icon, not a vote tally');
+          if(entry[0]==='ukraine-senate-received'){
+            const handoff=q('[data-custody-labels="hf:sf"]');
+            assert(handoff.querySelectorAll('button').length===1&&
+              handoff.querySelector('button').dataset.event===entry[0]&&
+              !q('.custody-canvas [data-event="ukraine-house-passed"].decision'),
+              'June 8 shows receipt only, not the June 4 House vote');
+          }
+        });
+        assert(mark('ukraine','senate-2913-cloture-failed')?.textContent.includes('45 yes, 50 no')&&
+          editions('ukraine').join('|')==='Introduced Ukraine text|House-passed Ukraine text',
+          'failed cloture leaves both text versions intact with a separate vote badge');
+        for(const entry of history.slice(0,-1).reverse()){
+          stepToUkraine('#replay-prev',entry[0]);
+          verifyUkraine(entry);
+          if(entry[0]==='ukraine-house-passed')
+            assert(row('ukraine').querySelector('.decision[data-event="ukraine-house-passed"]')?.textContent.includes('226 yes, 195 no'),
+              'rewind restores the House vote at its own stop');
+        }
+      }else if(replay==='ndaa-11244-new-rules-meeting'){
+        if(acts==='FIA'){
+          const notes=doc.querySelectorAll('.custody-canvas .custody-draft-origin');
+          assert(notes.length===2&&!row('ndaa-compromise')&&!row('intel'),
+            'FIA-only shows the two Iran funding drafts as context without importing other bill trains');
+        }
+        const keys=acts.includes('NDAA')?['ndaa-compromise','fia']:['fia'];
+        const badges=[...doc.querySelectorAll('.custody-canvas .custody-scheduled')];
+        assert(badges.length===keys.length&&!q('.custody-context .custody-scheduled'),
+          'there is one copy on each in-scope train, never a standalone duplicate');
+        for(const key of keys){
+          const badge=mark(key,replay);
+          assert(at(key)==='hc'&&badge===row(key).lastElementChild&&badge.textContent.includes('4:00 p.m. EST'),
+            'the scheduled meeting trails the correct bill without moving it: '+key);
+          badge.click();
+          assert(q('#evidence-dialog').open&&q('#inspector').textContent.includes('H.R. 11244 and H.R. 11245'),
+            'both copies open the same source-linked meeting, not separate hearings');
+          q('#evidence-dialog [data-close-evidence]').click();
+        }
+        const options=[...q('#forecast-select').options];
+        assert(options.filter(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('H.R. 11244 and H.R. 11245')).length===1,
+          'copies do not create an extra timeline stop');
+        assert(+q('#replay-day-entity-count').textContent===keys.length,
+          'the exact-badge menu links to each train copy');
+        q('#replay-prev').click();
+        assert(!q('.custody-canvas .custody-scheduled')&&keys.every(k=>at(k)==='hc'),
+          'rewinding removes the schedule copies, not the bills');
+      }else if(replay==='fia-warrant-rule-vote'){
+        const original=mark('fia','fia-house-introduced');
+        const ink='rgb(154, 50, 29)',paper='rgb(255, 227, 217)';
+        for(const surface of [original,q('#forecast-select').selectedOptions[0]]){
+          const style=doc.defaultView.getComputedStyle(surface);
+          assert(style.color===ink&&style.backgroundColor===paper,
+            'FIA uses the same burnt-orange palette in the train and the timeline');
+        }
+        assert(at('fia')==='hc'&&original?.hasAttribute('data-current-edition')&&!original.hasAttribute('data-custody-stale'),
+          'FIA keeps the original text current; a warrant-rule vote is not a new text or a transfer');
+        assert(mark('fia','fia-warrant-rule-vote')?.textContent.includes('6 yes, 6 no'),
+          'FIA committee tally identifies yes and no');
+      }else{
+        assert(at('house')==='sf'&&q('[data-custody-edge="hf:sf"].current'),'House bill moves only on verified Senate receipt');
+        q('#replay-day-entity').click();
+        const links=doc.querySelectorAll('#replay-day-entity-list button[data-entity]');
+        assert(links.length===1&&links[0].textContent.includes('Senate receives'),
+          'only the receiving badge is new; the train and its text carried forward');
+        links[0].click();
+        assert(doc.activeElement.matches('.custody-canvas .custody-edge-label[data-event="senate-received-house"]'),
+          'receiving badge opens the exact edge, not the moved bill');
+        const old=JSON.stringify(editions('house'));
+        assert(old===JSON.stringify(['Introduced House text','House committee-reported text','House-passed text']),
+          'House text appends three distinct editions, without duplicating the passed text at receipt');
+        const borders=[...row('house').querySelectorAll('[data-edition]')].map(b=>doc.defaultView.getComputedStyle(b).borderTopStyle);
+        assert(JSON.stringify(borders)===JSON.stringify(['dotted','dotted','solid']),
+          'both superseded NDAA editions are dotted; the House-passed one stays solid');
+        q('#replay-prev').click();
+        assert(at('house')==='hf'&&at('senate')==='sf'
+          &&!q('[data-custody-edge="hf:sf"]')&&JSON.stringify(editions('house'))===old,
+          'rewind removes only the receipt; the House-passed edition remains');
+      }
+      iframe.remove();
+    }
+    document.body.dataset.result='pass';
+  }catch(e){document.body.dataset.result=e.message;}
+})();
+</script>

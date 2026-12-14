@@ -194,7 +194,7 @@ class ExplorerTests(unittest.TestCase):
                 if record not in evidence:
                     if stop.get("auditNew"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)
-                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker"))
+                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker") or record_data.get("custodyCompanion"))
                         continue
                     if stop.get("ukraineHistory"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)
@@ -571,11 +571,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden,.replay-organ-agreement-revealed)"), 4)
 
     def test_board_wheel_zooms_by_default_with_scroll_opt_out(self):
-        js = (ROOT / "watch/explorer.js").read_text()
-        self.assertIn("let wheelZoomEnabled=true", js)
-        self.assertIn("if(!event.ctrlKey&&(!wheelZoomEnabled||event.shiftKey", js)
-        self.assertIn("addEventListener('gesturechange'", js)
-        self.assertIn("before.x*scale+boardPadX-anchorX", js)
+        legacy = (ROOT / "watch/explorer.js").read_text()
+        gestures = (ROOT / "watch/custody.js").read_text()
+        html = (ROOT / "watch/explorer.html").read_text()
+        self.assertIn('id="board-wheel-zoom" aria-pressed="true"', html)
+        self.assertIn("bindBoardGestures({viewport:flowScroll", legacy)
+        self.assertIn("bindBoardGestures({viewport:board", gestures)
+        self.assertIn("if(!event.ctrlKey&&(!wheelOn()||event.shiftKey", gestures)
+        self.assertIn("addEventListener('gesturechange'", gestures)
+        self.assertIn("before.x*scale+boardPadX-anchorX", legacy)
 
     def test_replay_previous_respects_visible_order(self):
         js = (ROOT / "watch/explorer.js").read_text()
@@ -708,7 +712,7 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
-            self.assertIn('<strong id="replay-label">Track our employees&#39; hot mess</strong>',
+            self.assertIn('<strong id="replay-label">Track our war-mongering employees&#39; hot mess</strong>',
                           replay_header)
             self.assertEqual((dist / "flock-congress-acb-sticker.png").read_bytes(),
                              (root / "watch" / "flock-congress-acb-sticker.png").read_bytes())

@@ -1,5 +1,291 @@
 {
   "asOf": "2026-12-12",
+  "houseProcedures": {
+    "hres1398": {
+      "heading": "What H.Res. 1398 proposed for H.R. 8800",
+      "details": [
+        [
+          "Starting text",
+          "Use Rules Committee Print 119–33 as the starting bill text without a separate vote on that replacement."
+        ],
+        [
+          "Debate and amendments",
+          "Allow one hour of general debate and 312 listed amendments; no unlisted policy amendments. Listed amendments could be grouped for one vote. Keep one motion to send the bill back to committee before passage."
+        ],
+        [
+          "Attachment",
+          "If H.R. 8800 passed, direct the Clerk to append the House-passed SAVE America Act (S. 1383) to the copy sent to the Senate."
+        ]
+      ],
+      "links": [
+        [
+          "Read the reported rule, §§1–5 and 14",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1398rh/html/BILLS-119hres1398rh.htm"
+        ],
+        [
+          "See the permitted amendments in Part A",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt718/html/CRPT-119hrpt718.htm"
+        ]
+      ]
+    },
+    "hres1438": {
+      "heading": "What H.Res. 1438 set out for H.R. 8800",
+      "details": [
+        [
+          "Starting text",
+          "Use the same Rules Committee Print 119–33 without a separate vote on the replacement."
+        ],
+        [
+          "Debate and amendments",
+          "Allow one hour of general debate and 320 listed amendments, up from 312 under the rejected June rule. Unlisted policy amendments were still blocked. The list included Rep. Luna’s amendments 319 and 320."
+        ],
+        [
+          "Attachment",
+          "Keep the instruction to append the House-passed SAVE America Act (S. 1383) to the defense bill’s final House copy if the defense bill passed."
+        ]
+      ],
+      "links": [
+        [
+          "Read the reported rule, §§1–5 and 11",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1438rh/html/BILLS-119hres1438rh.htm"
+        ],
+        [
+          "See the permitted amendments in Part A",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm"
+        ]
+      ]
+    },
+    "hres1691": {
+      "heading": "What H.Res. 1691 proposed",
+      "details": [
+        [
+          "Debate and amendments",
+          "Give the defense bill (H.R. 11244) and surveillance bill (H.R. 11245) one hour of general debate each. Members could not offer floor amendments under this rule; each bill still had one motion to send it back to committee."
+        ],
+        [
+          "Attachment",
+          "If both bills passed, direct the Clerk to add the House-passed surveillance bill to the defense bill and adjust the combined title. The rule itself would not pass either bill."
+        ],
+        [
+          "Amendments left out",
+          "Rules did not permit Rep. Crow’s proposal to prohibit use of force against Iran or Rep. Scanlon’s proposal to require warrants for covered searches of Americans’ information collected under Section 702. Those were decisions about allowing floor consideration, not House votes on either proposal."
+        ]
+      ],
+      "links": [
+        [
+          "Read the reported rule, §§1–3",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1691rh/xhtml/BILLS-119hres1691rh.html"
+        ],
+        [
+          "See the committee report and amendment votes",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt926/html/CRPT-119hrpt926.htm"
+        ]
+      ]
+    },
+    "hres518": {
+      "heading": "What H.Res. 518 set out for the Ukraine bill",
+      "details": [
+        [
+          "Debate and amendments",
+          "Take up H.R. 2913 immediately after adopting the rule. Allow 30 minutes each for the House Foreign Affairs Committee chair, [[bio-m001199]], and ranking member, [[bio-m001137]], or their designees. The rule did not assign one of them to support the bill and the other to oppose it. Allow no floor amendments and one motion to send the bill back to committee before passage."
+        ],
+        [
+          "Handoff",
+          "If the House passed the bill, require the Clerk to notify the Senate within one week. A vote to discharge the rule did not adopt it or pass the bill."
+        ]
+      ],
+      "links": [
+        [
+          "Read the introduced rule",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres518ih/html/BILLS-119hres518ih.htm"
+        ]
+      ]
+    },
+    "fiaWarrant": {
+      "heading": "What the warrant motion would have allowed",
+      "details": [
+        [
+          "Allowed a floor decision",
+          "Rep. Mary Gay Scanlon asked Rules to let the full House consider her amendment requiring a warrant for covered searches of Americans’ communications or information collected under Section 702. A yes vote in Rules would only have allowed the amendment to be offered."
+        ]
+      ],
+      "links": [
+        [
+          "See Rules Committee vote 432 and the amendment summary",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt926/html/CRPT-119hrpt926.htm#:~:text=Rules%20Committee%20record%20vote%20No.%20432"
+        ]
+      ]
+    },
+    "organSuspension": {
+      "heading": "What suspension of the rules did",
+      "details": [
+        [
+          "Debate and amendments",
+          "Give each side 20 minutes, allow no floor amendments to the motion, and require two-thirds of members voting to pass the bill. The motion combined taking up and passing the bill rather than using a separate House resolution to set debate terms."
+        ]
+      ],
+      "links": [
+        [
+          "Read the House floor proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2025-06-23/html/CREC-2025-06-23-pt1-PgH2858.htm"
+        ],
+        [
+          "See House Practice on suspension of the rules",
+          "https://www.govinfo.gov/content/pkg/GPO-HPRACTICE-118/pdf/GPO-HPRACTICE-118-54.pdf#page=1"
+        ]
+      ]
+    },
+    "organSenateConsent": {
+      "heading": "What the Senate agreed to do",
+      "details": [
+        [
+          "Skip the remaining committee step",
+          "Sen. Ashley Moody asked the Senate to release H.R. 1520 from the Health, Education, Labor, and Pensions Committee and take it up immediately, despite the usual debate procedure. No senator objected."
+        ],
+        [
+          "Separate request",
+          "Moody then made a separate unanimous-consent request to adopt her replacement text and pass the amended bill."
+        ]
+      ],
+      "links": [
+        [
+          "Read the Senate proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-11-19/html/CREC-2026-11-19-pt1-PgS5788.htm"
+        ]
+      ]
+    },
+    "dec14Meeting": {
+      "heading": "What was scheduled",
+      "details": [
+        [
+          "Rules only",
+          "The committee scheduled a meeting to consider debate rules for H.R. 11244 and H.R. 11245. That announcement does not set the debate time, determine which amendments can be offered, or itself combine the bills. H.Res. 1691 was a separate, rejected proposal."
+        ]
+      ],
+      "links": [
+        [
+          "Open the date-specific committee packet",
+          "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=118856"
+        ]
+      ]
+    },
+    "hres1689": {
+      "heading": "What H.Res. 1689 did to the transplant bill",
+      "details": [
+        [
+          "One decision did both jobs",
+          "Adopting the resolution counted as taking up H.R. 1520 and agreeing to the Senate’s amendment with a House replacement. There was no separate House passage vote on the replacement."
+        ],
+        [
+          "What replaced it",
+          "The resolution itself contains the new funding package. It extends most funding through March 19, 2027, keeps the transplant protections in Division G, and includes $2.3 billion in Pentagon funding in sections 165–166."
+        ]
+      ],
+      "links": [
+        [
+          "Read the adopted resolution and replacement text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hres1689eh/html/BILLS-119hres1689eh.htm"
+        ]
+      ]
+    },
+    "iranConsent": {
+      "heading": "What the House’s debate order allowed",
+      "details": [
+        [
+          "Floor access",
+          "Let the Foreign Affairs chair or his designee call up H.Con.Res. 126."
+        ],
+        [
+          "Debate and amendments",
+          "Set one hour of debate, split among Reps. Brian Mast, Gregory Meeks and Thomas Massie or their designees. The order moved from debate to an adoption vote with no intervening motions or floor amendments."
+        ]
+      ],
+      "links": [
+        [
+          "Read the order in the Congressional Record",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/html/CREC-2026-12-10-pt1-PgH6842.htm"
+        ]
+      ]
+    }
+  },
+  "procedureByRecord": {
+    "house-ndaa-rule-first": [
+      "hres1398",
+      "At this stop the committee had recommended the rule. The full House had not adopted it."
+    ],
+    "house-ndaa-rule-rejected": [
+      "hres1398",
+      "The House rejected the rule, 198 yes to 224 no. Its debate, amendment and attachment instructions never took effect. This was not a vote on the defense bill."
+    ],
+    "house-ndaa-rule-second": [
+      "hres1438",
+      "The committee recommended the July rule. The full House had not adopted it at this stop."
+    ],
+    "house-ndaa-rule-adopted": [
+      "hres1438",
+      "The House adopted the rule, 214 yes to 211 no. That opened the floor process; H.R. 8800 still needed its own passage vote."
+    ],
+    "ndaa-11244-rules": [
+      "hres1691",
+      "This meeting considered the terms of floor debate. The committee’s recommendation and the full House vote are separate replay stops."
+    ],
+    "ndaa-11244-rule-recommended": [
+      "hres1691",
+      "Rules recommended the proposal, 7 yes to 5 no. The full House still had to adopt it for any of these directions to apply."
+    ],
+    "ndaa-11244-rule-rejected": [
+      "hres1691",
+      "The House rejected the rule, 197 yes to 224 no. Neither bill passed or failed on this vote, and the surveillance text was not attached under this proposal."
+    ],
+    "ndaa-11244-new-rules-meeting": [
+      "dec14Meeting",
+      "Scheduled meeting only. No rule adopted at this stop."
+    ],
+    "ukraine-rule-proposed": [
+      "hres518",
+      "Introducing the rule did not put the Ukraine bill on the floor."
+    ],
+    "ukraine-rule-introduced": [
+      "hres518",
+      "Introducing the rule did not put the Ukraine bill on the floor."
+    ],
+    "ukraine-discharge-vote": [
+      "hres518",
+      "The House discharged the rule from committee. It still had to adopt the rule separately."
+    ],
+    "ukraine-rule-vote": [
+      "hres518",
+      "The House adopted the rule. The vote to pass H.R. 2913 was a separate roll call."
+    ],
+    "fia-warrant-rule-vote": [
+      "fiaWarrant",
+      "The committee tied, 6 yes to 6 no, so the motion to allow floor consideration failed. The House did not vote on the warrant requirement."
+    ],
+    "organ-house-take-up": [
+      "organSuspension",
+      "This was the path used to take up the original transplant bill. The House’s voice-vote result is a separate replay stop."
+    ],
+    "organ-senate-take-up": [
+      "organSenateConsent",
+      "At this stop the Senate had taken up the bill; the substitute and passage followed."
+    ],
+    "organ-house-stopgap-approved": [
+      "hres1689",
+      "The House adopted it, 344 yes to 74 no. This approved the House replacement; it was not yet an agreement on identical text with the Senate."
+    ],
+    "iran-withdrawal-house-debate-consent": [
+      "iranConsent",
+      "No one objected to the debate order. The House did not adopt the withdrawal resolution at this step."
+    ],
+    "iran-withdrawal-house-taken-up": [
+      "iranConsent",
+      "The House took up the resolution under the earlier order. The adoption vote came later."
+    ],
+    "fia-conditional-attachment": [
+      "hres1691",
+      "This was an instruction inside the proposed rule, not an attachment already made."
+    ]
+  },
   "watchReviews": [
     {
       "from": "2026-12-10",
@@ -537,6 +823,11 @@
     "scheduled-vote": {
       "name": "Vote schedule",
       "definition": "A calendar marks when a vote was expected, not its outcome. A superseded schedule is preserved in the replay. Look for a separate ballot badge for the recorded result."
+    },
+    "houseRules": {
+      "name": "House Rules Committee",
+      "definition": "The House committee that recommends rules for floor debate and determines which amendments those rules would allow. The full House decides whether to adopt a proposed rule.",
+      "url": "https://rules.house.gov/about/rules-committee-members"
     }
   },
   "events": [
@@ -2016,8 +2307,8 @@
         "nodes": [
           "unattached-draft"
         ],
-        "caption": "No act or bill attached",
-        "explanation": "U.S. senators published the proposal. The draft names Senator Tammy Duckworth as the intended proposer, but leaves the bill and amendment numbers blank."
+        "caption": "Senate public draft · no verified filing",
+        "explanation": "Not a letter or a formal referral. The text names Senator Tammy Duckworth as the intended proposer and leaves the bill and amendment numbers blank."
       },
       "sources": [
         [
@@ -4079,13 +4370,13 @@
       "id": "intel-bill-original",
       "lane": "intel",
       "date": "2026-05-20",
-      "title": "S. 4615 first published as an original Senate bill",
+      "title": "Original text of S. 4615",
       "actor": "Senate Select Committee on Intelligence",
       "status": "Recorded action",
       "authorship": "Official public record.",
-      "fact": "The committee reported an original bill; this is the first official text in this replay.",
-      "why": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
-      "means": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "fact": "The committee’s original numbered bill text appears in the same-day official print.",
+      "why": "The original bill text is from the May 20 calendar print. It is shown for comparison; a separate release before the committee vote is not documented.",
+      "means": "The original bill text is from the May 20 calendar print. It is shown for comparison; a separate release before the committee vote is not documented.",
       "terms": [],
       "sources": [
         [
@@ -4097,21 +4388,21 @@
         "nodes": [
           "draft"
         ],
-        "caption": "S. 4615 first published as an original Senate bill",
-        "explanation": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times."
+        "caption": "Original text of S. 4615",
+        "explanation": "The original bill text is from the May 20 calendar print. It is shown for comparison; a separate release before the committee vote is not documented."
       }
     },
     {
       "id": "senate-bill-original",
       "lane": "senate",
       "date": "2026-06-15",
-      "title": "S. 4784 first published as an original Senate bill",
+      "title": "Original text of S. 4784",
       "actor": "Senate Armed Services Committee",
       "status": "Recorded action",
       "authorship": "Official public record.",
-      "fact": "The committee reported an original bill; this is the first official text in this replay.",
-      "why": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
-      "means": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times.",
+      "fact": "The committee’s original numbered bill text appears in the same-day official print.",
+      "why": "The original bill text is from the June 15 committee print. It is shown for comparison; a separate release before the committee report is not documented.",
+      "means": "The original bill text is from the June 15 committee print. It is shown for comparison; a separate release before the committee report is not documented.",
       "terms": [],
       "sources": [
         [
@@ -4123,8 +4414,8 @@
         "nodes": [
           "draft"
         ],
-        "caption": "S. 4784 first published as an original Senate bill",
-        "explanation": "The source records the original bill and its same-day placement on the Senate calendar, but not separate times."
+        "caption": "Original text of S. 4784",
+        "explanation": "The original bill text is from the June 15 committee print. It is shown for comparison; a separate release before the committee report is not documented."
       }
     },
     {
@@ -4372,7 +4663,7 @@
       "lane": "iran-funding",
       "track": "Iran funding · House draft",
       "date": "2026-12-03",
-      "status": "Published amendment draft · not attached",
+      "status": "Published amendment draft · no verified filing",
       "title": "Rep. Pat Ryan publishes a House Iran funding cutoff draft",
       "actor": "Rep. Pat Ryan (D–NY-18)",
       "authorship": "Official public record; authorship of individual provisions is not established.",
@@ -4384,8 +4675,8 @@
         "nodes": [
           "unattached-draft"
         ],
-        "caption": "Published amendment draft · not attached",
-        "explanation": "The public draft leaves the bill number blank. No filing on either funding vehicle, vote or adoption is verified."
+        "caption": "House public draft · no verified filing",
+        "explanation": "Not a letter or a formal referral. Rep. Pat Ryan proposed it for an upcoming government funding bill; the draft names no specific bill."
       },
       "sources": [
         [
@@ -4468,9 +4759,10 @@
       "title": "House publishes FY2027 NDAA draft as H.R. 11244",
       "actor": "U.S. House of Representatives",
       "authorship": "Official public record; authorship of individual provisions is not established.",
-      "fact": "H.R. 11244 is the House-published defense draft. The Senate Armed Services Committee posted its own December text separately; this card describes only the House text. H.R. 11244 omits the earlier broad U.S.–Israel military-technology proposal in House §219 and Senate §1217. The new §§1217–1218 expand existing U.S.–Israel programs; §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners.",
-      "why": "Section 6612 would require notice when the U.S. cuts intelligence sharing, not when it increases it. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce what they share with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both the House and Senate. But if the U.S. starts sharing a new kind of intelligence report with Israel, or sends more of the reports it already shares, this section wouldn’t require a notice. It doesn’t require the U.S. to share more or make officials get Congress’s permission to cut back.",
-      "means": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text.",
+      "fact": "The House draft omits the earlier broad U.S.–Israel military-technology initiative in House §219 and Senate §1217; that initiative remains a separate proposal in H.R. 10796. New §1217 covers underground facilities and raises the annual cap from $80M to $100M; §1218 raises the counter-drone cap from $70M to $100M. Both extend through FY2029. §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners. The Senate Armed Services Committee posted its own December text separately. Neither chamber had passed this House text at this step.",
+      "why": "H.R. 11244 gets the Frankenstein badge because it combines defense authorization (NDAA) and intelligence authorization (IAA) in one bill. The intelligence text is in Division F. That does not mean the standalone Senate intelligence bill, [[s4615|S. 4615]], was copied word for word.",
+      "activityWhy": "Section 6612 would require notice to Congress within 48 hours of certain directed cuts to intelligence sharing. No notice is required under this provision if the U.S. shares more or starts sharing a new kind of intelligence report.",
+      "means": "Section 6612 would require notice for cuts to intelligence sharing, not increases. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce sharing with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both chambers. Sharing more reports or a new kind of report would not require notice. The section would not require more sharing or make officials get Congress’s permission to cut back.",
       "terms": [],
       "processLink": {
         "nodes": [
@@ -4486,6 +4778,10 @@
         [
           "Official House posting and bill number",
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "Introduced text and House referrals",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
         ],
         [
           "Separate December Senate Armed Services release",
@@ -4540,6 +4836,39 @@
       "companionRecord": "ndaa-11244-omits-hr8800-sec219",
       "timeEastern": "6:49 p.m.",
       "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel."
+    },
+    {
+      "id": "ndaa-11244-house-referral",
+      "lane": "house",
+      "track": "New NDAA",
+      "date": "2026-12-08",
+      "status": "Recorded referral · time not recorded",
+      "title": "House refers H.R. 11244 to Armed Services and Budget",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official public record; no change to the bill text.",
+      "fact": "The House referred the bill to Armed Services and, for provisions within its jurisdiction, to Budget. The Congressional Record lists both referrals on Dec. 8 but does not give their time.",
+      "why": "This moves the same bill to committee. It is not a committee vote, a new edition, or approval of the bill.",
+      "means": "Armed Services and Budget received the same introduced text to consider within their respective jurisdictions.",
+      "terms": [],
+      "processLink": {
+        "nodes": ["house-committee"],
+        "edges": ["1.1"],
+        "caption": "Same-day House referral"
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Referred to Armed Services and Budget",
+        "billKey": "ndaa-compromise",
+        "retireAt": "ndaa-11244-rules"
+      },
+      "houseCommitteeReferrals": {
+        "date": "2026-12-08",
+        "committees": ["Armed Services", "Budget"],
+        "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-pt1-PgH6599-2.pdf#page=1"
+      },
+      "sources": [
+        ["Dec. 8 Congressional Record: introductions and referrals", "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-pt1-PgH6599-2.pdf#page=1"]
+      ]
     },
     {
       "id": "ndaa-11244-omits-hr8800-sec219",
@@ -5737,14 +6066,18 @@
       "lane": "organ",
       "date": "2026-12-10",
       "title": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
-      "actor": "U.S. House of Representatives",
+      "actor": "Rep. Dan Newhouse (R–WA); U.S. House of Representatives",
       "status": "House agreed without objection",
       "authorship": "Official public record. Individual drafting authorship is not established.",
-      "fact": "The House agreed without objection on Dec. 10, 2026. The Senate agreed to the same resolution by unanimous consent on Dec. 11, 2026.",
+      "fact": "Rep. Dan Newhouse brought H.Con.Res. 128 directly to the House floor and asked for immediate consideration. The House agreed without objection.",
       "why": "The resolution changes only the formal title of the House funding rewrite of [[hr1520]] to “Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.” It does not change funding amounts, deadlines, or Division G’s transplant protections.",
-      "means": "Enrollment means preparing the final official copy of the bill. This resolution directs the House Clerk to put the revised title on that copy.",
+      "means": "Enrollment means preparing the final official copy of the bill. This resolution directs the House Clerk to put the revised title on that copy. The Senate agreed to the same resolution by unanimous consent on Dec. 11, 2026.",
       "terms": [],
       "sources": [
+        [
+          "Previous formal title in the Dec. 9 House-approved text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm"
+        ],
         [
           "Read the official correction text (H.Con.Res. 128)",
           "https://www.govinfo.gov/content/pkg/BILLS-119hconres128eh/html/BILLS-119hconres128eh.htm"
@@ -5762,8 +6095,8 @@
         "nodes": [
           "house-edits"
         ],
-        "caption": "A separate title correction, not a vote on the funding rewrite",
-        "explanation": "This was separate from the Senate’s 82–14 vote to accept the funding text. Agreement on the correction is not a presidential signature or enactment."
+        "caption": "House agrees to a separate title correction",
+        "explanation": "This is the House’s action on H.Con.Res. 128 alone. It neither transfers H.R. 1520 nor changes the funding text."
       },
       "timeEastern": "5:41 p.m.",
       "track": "Separate enrollment correction",
@@ -5775,6 +6108,82 @@
         "inlineWithBill": true,
         "dockWithBill": true,
         "trainPosition": "tail"
+      },
+      "custodyCompanion": {
+        "key": "hconres128",
+        "label": "H.Con.Res. 128",
+        "stage": "start",
+        "titles": {
+          "from": "An Act to prohibit discrimination on the basis of mental or physical disability in cases of organ transplants.",
+          "to": "Making continuing appropriations and extensions for fiscal year 2027, and for other purposes."
+        }
+      }
+    },
+    {
+      "id": "organ-correction-senate-received",
+      "lane": "organ",
+      "date": "2026-12-10",
+      "timeEastern": "6:42 p.m.",
+      "title": "Senate receives H.Con.Res. 128 from the House",
+      "actor": "U.S. House of Representatives; U.S. Senate",
+      "status": "House message received by the Senate",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "terms": [],
+      "fact": "The Senate received the House’s message asking it to agree to H.Con.Res. 128. This was a message about the separate title correction, not a second transfer of [[hr1520]].",
+      "why": "The Senate now has the resolution; it has not yet agreed to it.",
+      "means": "This message requests agreement on the title change, not reconsideration of the funding language.",
+      "sources": [
+        [
+          "Senate proceedings, Messages from the House (Dec. 10, page 57 of the Senate PDF)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10-senate.pdf#page=57"
+        ],
+        [
+          "Read the official correction text (H.Con.Res. 128)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres128eh/html/BILLS-119hconres128eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate"
+        ],
+        "caption": "Senate receives H.Con.Res. 128 from the House"
+      },
+      "custodyCompanion": {
+        "key": "hconres128",
+        "stage": "receipt"
+      }
+    },
+    {
+      "id": "organ-correction-senate-agreed",
+      "lane": "organ",
+      "date": "2026-12-11",
+      "title": "Senate agrees to H.Con.Res. 128 by unanimous consent",
+      "actor": "U.S. Senate",
+      "status": "Both chambers agreed to the title correction",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "terms": [],
+      "fact": "The Senate agreed to H.Con.Res. 128 by unanimous consent. This was separate from its 82–14 roll call on the H.R. 1520 funding text.",
+      "why": "Both chambers approved the title change. The instruction applies when the House Clerk prepares the final copy; this is not itself delivery to the clerk or presidential action.",
+      "means": "Unanimous consent means no senator objected. There was no separate recorded roll call on the title correction.",
+      "sources": [
+        [
+          "Senate Daily Press Gallery, Dec. 11 floor log",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
+        ],
+        [
+          "Read the official correction text (H.Con.Res. 128)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres128eh/html/BILLS-119hconres128eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate"
+        ],
+        "caption": "Senate agrees to H.Con.Res. 128 by unanimous consent"
+      },
+      "custodyCompanion": {
+        "key": "hconres128",
+        "stage": "agree"
       }
     },
     {
@@ -6041,6 +6450,10 @@
         "trainPosition": "tail"
       },
       "watchReason": "Watch for a replacement debate rule. The defense and surveillance bills are listed separately; no floor vote time or attachment is confirmed.",
+      "custodyScheduleTrains": [
+        "ndaa-compromise",
+        "fia"
+      ],
       "sharedActs": [
         "NDAA",
         "FIA"
@@ -7763,7 +8176,12 @@
       "phone": "202-225-2161",
       "contactSource": "https://clerk.house.gov/members/N000191",
       "site": "https://clerk.house.gov/members/N000191",
-      "bioguide": "N000191"
+      "bioguide": "N000191",
+      "campaignSupport": {
+        "amountUsd": 436119,
+        "source": "https://www.trackaipac.com/tracker/people/member-joe-neguse-co-02-d",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-h001100": {
       "name": "Jeff Hurd",
@@ -8309,7 +8727,12 @@
       "phone": "202-225-5901",
       "contactSource": "https://clerk.house.gov/members/J000311",
       "site": "https://clerk.house.gov/members/J000311",
-      "bioguide": "J000311"
+      "bioguide": "J000311",
+      "campaignSupport": {
+        "amountUsd": 346453,
+        "source": "https://www.trackaipac.com/tracker/people/member-brian-jack-ga-03-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-j000288": {
       "name": "Henry C. \"Hank\" Johnson, Jr.",
@@ -8374,7 +8797,12 @@
       "phone": "202-225-6531",
       "contactSource": "https://clerk.house.gov/members/S001189",
       "site": "https://austinscott.house.gov/",
-      "bioguide": "S001189"
+      "bioguide": "S001189",
+      "campaignSupport": {
+        "amountUsd": 81267,
+        "source": "https://www.trackaipac.com/tracker/people/member-austin-scott-ga-08-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-c001116": {
       "name": "Andrew S. Clyde",
@@ -8907,7 +9335,12 @@
       "phone": "202-225-5315",
       "contactSource": "https://clerk.house.gov/members/H001093",
       "site": "https://clerk.house.gov/members/H001093",
-      "bioguide": "H001093"
+      "bioguide": "H001093",
+      "campaignSupport": {
+        "amountUsd": 41894,
+        "source": "https://www.trackaipac.com/tracker/people/member-erin-houchin-in-09-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-m000871": {
       "name": "Tracey Mann",
@@ -9128,7 +9561,12 @@
       "phone": "202-225-6101",
       "contactSource": "https://clerk.house.gov/members/M000312",
       "site": "https://clerk.house.gov/members/M000312",
-      "bioguide": "M000312"
+      "bioguide": "M000312",
+      "campaignSupport": {
+        "amountUsd": 77342,
+        "source": "https://www.trackaipac.com/tracker/people/member-jim-mcgovern-ma-02-d",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-t000482": {
       "name": "Lori Trahan",
@@ -9609,7 +10047,12 @@
       "phone": "202-225-2165",
       "contactSource": "https://clerk.house.gov/members/F000470",
       "site": "https://clerk.house.gov/members/F000470",
-      "bioguide": "F000470"
+      "bioguide": "F000470",
+      "campaignSupport": {
+        "amountUsd": 88692,
+        "source": "https://www.trackaipac.com/tracker/people/member-michelle-fischbach-mn-07-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-s001212": {
       "name": "Pete Stauber",
@@ -9882,7 +10325,12 @@
       "phone": "202-225-2071",
       "contactSource": "https://clerk.house.gov/members/F000450",
       "site": "https://clerk.house.gov/members/F000450",
-      "bioguide": "F000450"
+      "bioguide": "F000450",
+      "campaignSupport": {
+        "amountUsd": 328227,
+        "source": "https://www.trackaipac.com/tracker/people/member-virginia-foxx-nc-05-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-m001240": {
       "name": "Addison P. McDowell",
@@ -10262,8 +10710,8 @@
       "bioguide": "V000136"
     },
     "bio-l000273": {
-      "name": "Teresa Leger Fernandez",
-      "familyName": "Leger Fernandez",
+      "name": "Teresa Leger Fernández",
+      "familyName": "Leger Fernández",
       "officeRole": "Representative",
       "title": "Representative",
       "party": "D",
@@ -10272,7 +10720,12 @@
       "phone": "202-225-6190",
       "contactSource": "https://clerk.house.gov/members/L000273",
       "site": "https://clerk.house.gov/members/L000273",
-      "bioguide": "L000273"
+      "bioguide": "L000273",
+      "campaignSupport": {
+        "amountUsd": 92398,
+        "source": "https://www.trackaipac.com/tracker/people/member-teresa-leger-fernandez-nm-03-d",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-t000468": {
       "name": "Dina Titus",
@@ -10610,7 +11063,12 @@
       "phone": "202-225-3161",
       "contactSource": "https://clerk.house.gov/members/L000600",
       "site": "https://clerk.house.gov/members/L000600",
-      "bioguide": "L000600"
+      "bioguide": "L000600",
+      "campaignSupport": {
+        "amountUsd": 106455,
+        "source": "https://www.trackaipac.com/tracker/people/member-nick-langworthy-ny-23-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-t000478": {
       "name": "Claudia Tenney",
@@ -11052,7 +11510,12 @@
       "phone": "202-225-2011",
       "contactSource": "https://clerk.house.gov/members/S001205",
       "site": "https://clerk.house.gov/members/S001205",
-      "bioguide": "S001205"
+      "bioguide": "S001205",
+      "campaignSupport": {
+        "amountUsd": 76911,
+        "source": "https://www.trackaipac.com/tracker/people/member-mary-gay-scanlon-pa-05-d",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-h001085": {
       "name": "Chrissy Houlahan",
@@ -11312,7 +11775,12 @@
       "phone": "202-225-5501",
       "contactSource": "https://clerk.house.gov/members/N000190",
       "site": "https://clerk.house.gov/members/N000190",
-      "bioguide": "N000190"
+      "bioguide": "N000190",
+      "campaignSupport": {
+        "amountUsd": 11200,
+        "source": "https://www.trackaipac.com/tracker/people/member-ralph-norman-sc-05-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-c000537": {
       "name": "James E. Clyburn",
@@ -11741,7 +12209,12 @@
       "phone": "202-225-4236",
       "contactSource": "https://clerk.house.gov/members/R000614",
       "site": "https://clerk.house.gov/members/R000614",
-      "bioguide": "R000614"
+      "bioguide": "R000614",
+      "campaignSupport": {
+        "amountUsd": 17000,
+        "source": "https://www.trackaipac.com/tracker/people/member-chip-roy-tx-21-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-n000026": {
       "name": "Troy E. Nehls",
@@ -12118,7 +12591,12 @@
       "phone": "202-225-3861",
       "contactSource": "https://clerk.house.gov/members/G000568",
       "site": "https://clerk.house.gov/members/G000568",
-      "bioguide": "G000568"
+      "bioguide": "G000568",
+      "campaignSupport": {
+        "amountUsd": 61886,
+        "source": "https://www.trackaipac.com/tracker/people/member-morgan-griffith-va-09-r",
+        "checkedOn": "2026-12-13"
+      }
     },
     "bio-s001230": {
       "name": "Suhas Subramanyam",
@@ -13911,7 +14389,7 @@
       "records": [
         "intel-bill-original"
       ],
-      "label": "S. 4615 first published as an original Senate bill",
+      "label": "Original text of S. 4615",
       "auditNew": true,
       "displayBefore": "intel-bill",
       "chipStatus": {
@@ -13934,7 +14412,7 @@
       "records": [
         "senate-bill-original"
       ],
-      "label": "S. 4784 first published as an original Senate bill",
+      "label": "Original text of S. 4784",
       "auditNew": true,
       "displayBefore": "senate-bill",
       "chipStatus": {
@@ -14065,6 +14543,11 @@
         "ndaa-11244-published"
       ],
       "label": "House publishes FY2027 NDAA draft as H.R. 11244",
+      "auditNew": true
+    },
+    {
+      "records": ["ndaa-11244-house-referral"],
+      "label": "House refers H.R. 11244 to Armed Services and Budget",
       "auditNew": true
     },
     {
@@ -14455,6 +14938,13 @@
     },
     {
       "records": [
+        "organ-correction-senate-received"
+      ],
+      "label": "Senate receives H.Con.Res. 128 from the House",
+      "auditNew": true
+    },
+    {
+      "records": [
         "organ-senate-stopgap-cloture-passed"
       ],
       "label": "Senate ends debate on accepting the House funding text, 85–14",
@@ -14486,6 +14976,13 @@
           "entryFrom": "senate-floor-access"
         }
       }
+    },
+    {
+      "records": [
+        "organ-correction-senate-agreed"
+      ],
+      "label": "Senate agrees to H.Con.Res. 128 by unanimous consent",
+      "auditNew": true
     },
     {
       "records": [
@@ -15690,6 +16187,7 @@
       ],
       "boardQueries": {
         "sec219": {
+          "subject": "§219",
           "status": "confirmed",
           "targets": [
             {
@@ -15700,6 +16198,7 @@
           ]
         },
         "sec1217": {
+          "subject": "§1217",
           "status": "confirmed",
           "targets": [
             {
@@ -15710,6 +16209,7 @@
           ]
         },
         "sec618": {
+          "subject": "IAA draft §618",
           "status": "ambiguous",
           "targets": [
             {
@@ -18554,6 +19054,73 @@
       "asOf": "2026-12-05",
       "note": "There is no verified full roster of negotiators for this wording. Committee membership does not tell us who took part.",
       "unverified": true
+    },
+    "houseRules": {
+      "source": "https://rules.house.gov/about/rules-committee-members",
+      "asOf": "2026-12-09",
+      "note": "Committee membership does not establish attendance, an individual vote, or authorship.",
+      "showCampaignSupport": true,
+      "members": [
+        {
+          "id": "bio-f000450",
+          "role": "Chair"
+        },
+        {
+          "id": "bio-f000470",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-n000190",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-r000614",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-h001093",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-l000600",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-s001189",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-g000568",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-j000311",
+          "role": "Majority member"
+        },
+        {
+          "id": "bio-m000312",
+          "role": "Ranking member"
+        },
+        {
+          "id": "bio-s001205",
+          "role": "Minority member"
+        },
+        {
+          "id": "bio-n000191",
+          "role": "Minority member"
+        },
+        {
+          "id": "bio-l000273",
+          "role": "Minority member"
+        }
+      ],
+      "eventSources": {
+        "house-ndaa-rule-first": "https://rules.house.gov/bill/119/hr-8800#:~:text=Rules%20Committee%20Record%20Vote%20No.%20384",
+        "house-ndaa-rule-second": "https://rules.house.gov/bill/119/hr-8800#:~:text=Rules%20Committee%20Record%20Vote%20No.%20405",
+        "ndaa-11244-rules": "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rulesreport12092026.pdf#page=5",
+        "fia-warrant-rule-vote": "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rulesreport12092026.pdf#page=5",
+        "ndaa-11244-rule-recommended": "https://rules.house.gov/sites/evo-subsites/republicans-rules.house.gov/files/documents/rulesreport12092026.pdf#page=5"
+      }
     }
   },
   "carrierForecasts": {

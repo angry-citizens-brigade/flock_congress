@@ -2,6 +2,47 @@
 
 ## Unreleased
 
+## v.1.0.0
+
+- Open directly on the Custody board without a mode button. Existing replay links still work.
+- Use the Act picker to filter the Custody board. There is no separate Bill Filters menu.
+
+- Give the Ukraine Support Act a verified Custody replay from introduction through failed Senate cloture, distinguishing rule, petition, vote and schedule badges.
+
+- Append the same scheduled Rules Committee meeting to the separate H.R. 11244 and H.R. 11245 trains without moving either bill.
+
+- On Custody, New activity lists and navigates only to badges added on the selected day and present at the current stop.
+
+- Show a fit-and-replay prompt for off-screen activity. Use one timeline button for Jump to today and Replay day.
+
+- Add instant first and last timeline stops beside the previous and next action buttons.
+
+- Replay the introduced H.R. 11244 package at House Introduction before its documented same-day committee referral.
+
+- Keep the House and Senate Iran funding cutoff drafts at their respective origins once published, without depicting a formal filing or bill transfer.
+
+- Keep text across the Custody map at least five rendered points, including node descriptions and route labels.
+
+- List the dated House Rules Committee roster and sourced campaign support on NDAA rule records.
+
+- Jump to the last event on a timeline date instantly; play the day only with the Replay control.
+
+- Append the Nov. 10 signed letter to each NDAA train it cites and spell out which provisions the signers asked to leave out.
+
+- Give H.Con.Res. 126 its own train from introduction and Foreign Affairs referral through House passage.
+
+- Keep train badges at least 5 pt at the rendered zoom, scaling icons and padding with their type.
+
+- Lead procedure evidence panes with the debate limits, permitted amendments, attachment instructions, and outcome at that step.
+
+- Highlight the last-opened Custody badge and return to the same spot when its evidence closes.
+
+- Make NDAA and IAA replay evidence fit on the Custody board, show scheduled meetings separately, and tint both Jump to menus with the Act palette.
+
+- Spell out yes and no vote counts across Custody, and mark superseded text editions with dotted borders. Keep the full train visible.
+
+- Add an experimental custody-board view that keeps offices and chambers fixed, distinguishes confirmed handoffs from decisions, and groups procedure and finalization records.
+
 - Add the Dec. 12 H.R. 1520 signing with a through-route and enactment icons, close the Organ and Ukraine funding forecasts, and link the dated House Rules packet.
 
 - Use dated primary sources and direct bill text in evidence panes. Show each explanation once and distinguish the Senate’s effective-date amendments from the separate Iran funding proposal.

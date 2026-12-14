@@ -139,7 +139,7 @@ function run(frame) {
   fitBoard.click();
   assert(!q('#replay-day-entity-list input'), 'no visibility checkbox inside New activity');
   assert(toggler.getBoundingClientRect().height >= 40, 'tap target is visible at this width');
-  const palette={NDAA:'rgb(36, 72, 125)',IAA:'rgb(102, 54, 92)',FIA:'rgb(117, 75, 16)',Organ:'rgb(136, 70, 36)',Ukraine:'rgb(20, 89, 79)'};
+  const palette={NDAA:'rgb(36, 72, 125)',IAA:'rgb(102, 54, 92)',FIA:'rgb(154, 50, 29)',Organ:'rgb(136, 70, 36)',Ukraine:'rgb(20, 89, 79)'};
   const actTone=(element,act,property='color')=>
     element?.dataset.actColor===act && win.getComputedStyle(element)[property]===palette[act];
   const actSwatch=act=>{
@@ -150,7 +150,7 @@ function run(frame) {
       square.borderTopStyle==='solid' &&
       win.getComputedStyle(swatch).color===win.getComputedStyle(q('#act-filter summary')).color;
   };
-  const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',FIA:'rgb(255, 240, 205)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
+  const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',FIA:'rgb(255, 227, 217)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
   const actPicker=q('#act-filter'),actSummary=q('#act-filter summary');
   assert(win.getComputedStyle(actSummary).backgroundColor==='rgb(255, 255, 255)', 'Act control has a white background');
   const actSquare=win.getComputedStyle(q('.act-summary-name'),'::before');
@@ -202,7 +202,7 @@ function run(frame) {
     ['Forecast: Funding + defense bill','Wed, Dec 9 · NDAA + Ukraine · '],
     ['Forecast: Funding only','Wed, Dec 9 · Ukraine · '],
     ['Scheduled:','Today · Mon, Dec 7 · Ukraine · '],
-    ['S. 4615 first published','Wed, May 20 · IAA · '],
+    ['Original text of S. 4615','Wed, May 20 · IAA · '],
     ['Senators publish the Iran war funding draft amendment','Tue, Dec 1 · No Act · '],
     ['Signed letter: 12 senators','Tue, Nov 10 · NDAA · '],
     ['H.R. 2913 introduced in the House','Mon, Apr 14, 2025 · Ukraine · ']
@@ -242,7 +242,7 @@ function run(frame) {
     picker.value===billJumpDate && !q('#evidence-dialog').open,
     'bill badge reveals and focuses its board mark without jumping dates or opening evidence');
   q('#board-fit').click();
-  for(const [text,act] of [['S. 4784 first published','NDAA'],['S. 4615 first published','IAA'],
+  for(const [text,act] of [['Original text of S. 4784','NDAA'],['Original text of S. 4615','IAA'],
     ['H.R. 2913 introduced in the House','Ukraine'],['Scheduled:','Ukraine']]){
     setStop(findStop(s=>s.includes(text)));
     assert([picker,mobile].every(menu=>actTone(menu,act) && win.getComputedStyle(menu).backgroundColor===papers[act] &&
@@ -410,7 +410,7 @@ function run(frame) {
     ['S. 4615','intel','sec622','Senate committee reports a separate intelligence bill'],
     ['S. 4784','senate','sec1217','Senate committee reports defense bill']
   ]){
-    setStop(findStop(s=>s.includes(code+' first published')));
+    setStop(findStop(s=>s.includes('Original text of '+code)));
     assert(mark('bill:'+key).dataset.boardNode==='draft' && mark('piece:'+section).dataset.boardNode==='draft',
       'the original Senate bill and its published provision first appear at 1');
     stepExact('ArrowRight');
@@ -534,14 +534,17 @@ function run(frame) {
   const railFloor=railViewport.getBoundingClientRect().top+railViewport.clientTop+railViewport.clientHeight;
   assert(!railViewport.getClientRects().length || (selectedTick && railFloor-selectedTick.getBoundingClientRect().bottom>=8),
     'the selected date badge clears the timeline scrollbar');
-  assert(picker.value===introduced && mobile.value===introduced &&
-    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='draft' &&
-    !q(board+' path[data-code="1.1"]').classList.contains('replay-trail'), 'the bill starts at introduction before the same-day referral');
+  assert(picker.value===firstUkraine && mobile.value===firstUkraine &&
+    q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='house-committee',
+    'clicking an earlier date lands on the last event, the same-day referral');
+  setStop(introduced);
+  assert(q(board+' [data-board-mark-id="bill:ukraine"]').dataset.boardNode==='draft' &&
+    !q(board+' path[data-code="1.1"]').classList.contains('replay-trail'), 'an exact introduction jump precedes the referral');
   zoomIn.click();
   const jumpCamera=framing();
   setStop(firstUkraine);
   compareFraming(jumpCamera,framing(),'Jump to');
-  aprTick.click();
+  setStop(introduced);
   zoomIn.click();
   const keyCamera=framing();
   stepExact('ArrowRight');
@@ -590,7 +593,7 @@ function run(frame) {
   assert(!q(board+' path[data-code="1.3"]').classList.contains('replay-trail'),
     'a proposed rule does not light the discharge-petition bypass before the petition is filed');
   proposed.click();
-  assert(q('#inspector').textContent.includes('It did not adopt the rules or pass the bill.'),
+  assert(q('#inspector .rule-readout').textContent.includes('Introducing the rule did not put the Ukraine bill on the floor.'),
     'proposed rule pane explains what the badge does not mean');
   q('#evidence-dialog [data-close-evidence]').click();
   const rule=findStop(s=>s.includes('House adopted the Ukraine bill rule'));
@@ -689,7 +692,7 @@ function run(frame) {
     'the petition pane explains the bypass, not the debate terms');
   q('#evidence-dialog [data-close-evidence]').click();
   q(board+' [data-board-mark-id="event:ukraine-discharge-vote"]').click();
-  assert(q('#inspector').textContent.includes('Both of those took separate votes.'),
+  assert(q('#inspector .rule-readout').textContent.includes('It still had to adopt the rule separately.'),
     'the discharge pane distinguishes removing the rule from committee from adopting it');
   q('#evidence-dialog [data-close-evidence]').click();
   const passage=findStop(s=>s.includes('House passed the Ukraine Support Act'));
@@ -1334,7 +1337,7 @@ function start(){
         document.body.setAttribute('data-expired-link','pass');
       } catch(error) {document.body.setAttribute('data-expired-link',error.message);}
     },{once:true});
-    deepLink.src='explorer.html?acts=NDAA&replay=next-text';
+    deepLink.src='explorer.html?board=legacy&acts=NDAA&replay=next-text';
     document.body.append(deepLink);
   }
   for (const width of [1200,390,320]) {
@@ -1345,7 +1348,7 @@ function start(){
       try {(location.search ? motionRun : run)(frame); document.body.setAttribute('data-result-'+width, 'pass');}
       catch (error) {document.body.setAttribute('data-result-'+width, (error.stack||error.message).split('\n').slice(0,2).join(' '));}
     }, {once:true});
-    frame.src = location.search ? 'explorer.html?replay=removal-letter' : 'explorer.html';
+    frame.src = location.search ? 'explorer.html?board=legacy&replay=removal-letter' : 'explorer.html?board=legacy';
     document.body.append(frame);
   }
 }

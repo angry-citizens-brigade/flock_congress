@@ -26,12 +26,12 @@
           <strong class="capitol-switchboard-number">(202) 224-3121</strong>
         </a>
         <div class="replay-heading">
-          <strong id="replay-label">Track our employees&#39; hot mess</strong>
+          <strong id="replay-label">Track our war-mongering employees&#39; hot mess</strong>
           <div class="replay-clock">
             <button id="replay-today" type="button">Jump to today</button>
           </div>
           <details class="act-filter" id="act-filter">
-            <summary>Act: <span id="act-selection">NDAA + IAA + Organ + Ukraine</span></summary>
+            <summary>Act: <span id="act-selection">NDAA + IAA + FIA + Organ + Ukraine</span></summary>
             <form>
               <div class="act-filter-header">
                 <strong id="act-filter-heading">Select acts to show</strong>
@@ -94,8 +94,10 @@
               <select id="forecast-select"></select>
             </div>
             <div class="replay-arrows" role="group" aria-label="Timeline navigation">
-              <button id="replay-prev" type="button" aria-label="Previous action" disabled title="Step back one event">←</button>
-              <button id="replay-next" type="button" aria-label="Next action" title="Step forward one event">→</button>
+              <button id="replay-first" type="button" aria-label="Skip to beginning of timeline" title="Skip to beginning of timeline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path class="timeline-stop-line" d="M3.5 5v14"/><path d="M18 12H6m5-5-5 5 5 5" transform="translate(1.5 0)"/></svg></button>
+              <button id="replay-prev" type="button" aria-label="Previous action" disabled title="Step back one event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12H6m5-5-5 5 5 5"/></svg></button>
+              <button id="replay-next" type="button" aria-label="Next action" title="Step forward one event"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 12H6m5-5-5 5 5 5" transform="translate(24 0) scale(-1 1)"/></svg></button>
+              <button id="replay-last" type="button" aria-label="Skip to end of timeline" title="Skip to end of timeline" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><g transform="translate(24 0) scale(-1 1)"><path class="timeline-stop-line" d="M3.5 5v14"/><path d="M18 12H6m5-5-5 5 5 5" transform="translate(1.5 0)"/></g></svg></button>
             </div>
           </div>
         </div>
@@ -211,6 +213,7 @@
       </div>
       <div class="flow-viewport">
         <p id="forecast-date-note" class="forecast-date-note" hidden><strong>Forecast mode:</strong> <span id="forecast-date-disclaimer"></span></p>
+        <div class="flow-scroll custody-scroll" id="custody-scroll" tabindex="0" role="region" aria-label="Legislative custody board" hidden></div>
         <div class="flow-scroll" id="flow-scroll" tabindex="0" role="region" aria-label="Scrollable numbered decision flow"></div>
       </div>
     </section>
@@ -227,5 +230,6 @@
   </footer>
 </main>
 <script id="evidence" type="application/json">@@DATA@@</script>
+<script src="custody.js" defer></script>
 <script src="explorer.js" defer></script>
 </html>

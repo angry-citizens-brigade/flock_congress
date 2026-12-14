@@ -7,6 +7,7 @@
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
   const supportedActs=['NDAA','IAA','FIA','Organ','Ukraine'];
+  const iranFundingContextActs=['NDAA','IAA','FIA','Ukraine'];
   const scheduledUkraine=data.events.some(event=>event.id==='senate-2913-rescheduled')?'senate-2913-rescheduled':'senate-2913-cloture';
   const iconDefinitions={
     draft:'Published text: Proposed wording made public. Not a vote.',
@@ -25,7 +26,8 @@
   const selectedActs=new Set(savedFilter===''?[]:supportedActs.filter(act=>savedActs.includes(act)));
   if(savedFilter!==''&&!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
   const actForBillColor=key=>data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA');
-  const billInScope=key=>key==='proposal'?selectedActs.has('IAA')||selectedActs.has('NDAA'):
+  const billInScope=key=>key==='iran-withdrawal'?recordInScope(byId.get('iran-withdrawal-house-introduced')):
+    key==='proposal'?selectedActs.has('IAA')||selectedActs.has('NDAA'):
     key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
@@ -34,7 +36,7 @@
     // not standalone resolutions or cutoff proposals that were never attached.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
     if(e.sharedActs)return e.sharedActs.some(act=>selectedActs.has(act));
-    if(e.track?.startsWith('Iran funding'))return selectedActs.has('Ukraine')||selectedActs.has('Organ')||selectedActs.has('NDAA'); // Related context, not attached.
+    if(e.track?.startsWith('Iran funding'))return iranFundingContextActs.some(act=>selectedActs.has(act)); // Related context, not attached.
     if(e.id==='house-funding-substitute-1520')return selectedActs.has('Organ');
     if(e.id==='funding-cliff')return selectedActs.has('NDAA')||selectedActs.has('Organ')||selectedActs.has('Ukraine');
     if(e.id==='senate-2913-rescheduled')return selectedActs.has('Ukraine');
@@ -117,6 +119,15 @@
   }
   const actsForPackage=scenario=>scenario==='funding'?['Ukraine']:['NDAA','Ukraine'];
   const uniqueActs=acts=>supportedActs.filter(act=>acts.includes(act));
+  function tintJumpOption(element,scope){
+    // Single-Act entries use the same paper, ink and border as their badges.
+    // Multi-Act entries get one quiet blended fill, not flags or stripes.
+    const papers=scope.map(act=>'var(--'+act.toLowerCase()+'-paper)');
+    const blend=(prior,paper,i)=>'color-mix(in srgb,'+prior+' '+Math.round(i*100/(i+1))+'%,'+paper+')';
+    if(papers.length>1)element.style.setProperty('--jump-paper',papers.reduce(blend));
+    else element.style.removeProperty('--jump-paper');
+    return element;
+  }
   const scopeOf=element=>element?.dataset.actScope?.split(' ').filter(Boolean)??[];
   function tagActs(element,acts){
     const scope=uniqueActs(acts);
@@ -143,6 +154,7 @@
   const boardHeight=()=>trainBottom-trainTop;
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
+  let custodyNavigation;
   const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
   const link=(label,href)=>{
     const a=el('a',label);a.href=href;
@@ -338,7 +350,6 @@
   const minus=document.getElementById('board-minus'),plus=document.getElementById('board-plus');
   const fit=document.getElementById('board-fit'),scaleText=document.getElementById('board-scale');
   let scale=1,fitMode=true,boardPadX=0,boardPadY=0;
-  let panEnabled=false,drag=null,suppressClick=false;
   function boardHeightCap(){
     return parseFloat(getComputedStyle(flowScroll).maxHeight)||
       (matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650));
@@ -388,12 +399,6 @@
   }
   minus.addEventListener('click',()=>zoom(scale/1.3,false));
   plus.addEventListener('click',()=>zoom(scale*1.3,false));
-  flowScroll.addEventListener('dblclick',event=>{
-    if(event.button!==0||event.shiftKey||event.metaKey||event.ctrlKey||event.altKey||
-       event.target.closest?.('button,a,input,select,textarea,[role="button"]'))return;
-    event.preventDefault();
-    if(!plus.disabled)plus.click();
-  });
   const fitBoardView=()=>zoom(minimumScale(),true);
   fit.addEventListener('click',fitBoardView);
   function resizeBoardViewport(){
@@ -406,91 +411,8 @@
   new ResizeObserver(resizeBoardViewport).observe(flowScroll);
   addEventListener('resize',resizeBoardViewport);
   zoom(minimumScale(),true);
-  const wheelButton=document.getElementById('board-wheel-zoom');
-  let wheelZoomEnabled=true,gestureStartScale=null;
-  wheelButton.addEventListener('click',()=>{
-    wheelZoomEnabled=!wheelZoomEnabled;
-    wheelButton.setAttribute('aria-pressed',String(wheelZoomEnabled));
-  });
-  flowScroll.addEventListener('wheel',event=>{
-    // Keep horizontal gestures and Shift-scroll available for panning.
-    // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
-    if(!event.ctrlKey&&(!wheelZoomEnabled||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
-    if(!event.deltaY)return;
-    event.preventDefault();
-    if(gestureStartScale!==null)return;
-    const unit=event.deltaMode===1?16:event.deltaMode===2?flowScroll.clientHeight:1;
-    const delta=Math.max(-120,Math.min(120,event.deltaY*unit));
-    zoom(scale*Math.exp(-delta*(event.ctrlKey ? .012 : .0035)),false,event);
-  },{passive:false});
-  // Safari offers separate gesture events for a trackpad pinch.
-  flowScroll.addEventListener('gesturestart',event=>{
-    event.preventDefault();
-    gestureStartScale=scale;
-  },{passive:false});
-  flowScroll.addEventListener('gesturechange',event=>{
-    if(gestureStartScale===null)return;
-    event.preventDefault();
-    if(Number.isFinite(event.scale))zoom(gestureStartScale*event.scale,false,event);
-  },{passive:false});
-  flowScroll.addEventListener('gestureend',event=>{
-    if(gestureStartScale===null)return;
-    event.preventDefault();
-    gestureStartScale=null;
-  },{passive:false});
-  const panButton=document.getElementById('board-pan');
-  function endDrag(event){
-    if(!drag||(event&&event.pointerId!==drag.id))return;
-    if(drag.moved)suppressClick=true;
-    if(flowScroll.hasPointerCapture(drag.id))flowScroll.releasePointerCapture(drag.id);
-    flowScroll.classList.remove('board-pressing','board-dragging');
-    drag=null;
-  }
-  function setPan(enabled){
-    endDrag();
-    panEnabled=enabled;
-    panButton.setAttribute('aria-pressed',String(enabled));
-    flowScroll.classList.toggle('board-panning',enabled);
-  }
-  panButton.addEventListener('click',()=>setPan(!panEnabled));
-  addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&panEnabled&&!evidenceDialog.open)setPan(false);
-  });
-  flowScroll.addEventListener('pointerdown',event=>{
-    suppressClick=false;
-    if(event.pointerType!=='mouse'||event.button!==0||drag||
-       event.shiftKey||event.metaKey||event.ctrlKey||event.altKey)return;
-    const frame=flowScroll.getBoundingClientRect();
-    if(event.clientX>=frame.left+flowScroll.clientLeft+flowScroll.clientWidth||
-       event.clientY>=frame.top+flowScroll.clientTop+flowScroll.clientHeight)return;
-    if(flowScroll.scrollWidth<=flowScroll.clientWidth&&flowScroll.scrollHeight<=flowScroll.clientHeight)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,
-      left:flowScroll.scrollLeft,top:flowScroll.scrollTop,moved:false};
-    flowScroll.classList.add('board-pressing');
-  });
-  addEventListener('pointermove',event=>{
-    if(!drag||event.pointerId!==drag.id)return;
-    if(!(event.buttons&1)){endDrag(event);return;}
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(!drag.moved){
-      if(Math.hypot(dx,dy)<5)return;
-      drag.moved=true;
-      flowScroll.setPointerCapture(event.pointerId);
-      flowScroll.classList.add('board-dragging');
-    }
-    if(event.cancelable)event.preventDefault();
-    flowScroll.scrollLeft=drag.left-dx;
-    flowScroll.scrollTop=drag.top-dy;
-  },{passive:false});
-  addEventListener('pointerup',endDrag);
-  addEventListener('pointercancel',endDrag);
-  addEventListener('blur',()=>endDrag());
-  flowScroll.addEventListener('lostpointercapture',endDrag);
-  flowScroll.addEventListener('click',event=>{
-    if(!suppressClick||event.detail===0)return;
-    suppressClick=false;
-    event.preventDefault();event.stopImmediatePropagation();
-  },true);
+  const wheelButton=document.getElementById('board-wheel-zoom'),panButton=document.getElementById('board-pan');
+  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,wheelButton,getScale:()=>scale,zoom});
 
   const forecastDays=14;
   // Keep older event gaps compact; from Today onward, every calendar day
@@ -541,6 +463,7 @@
     const status=document.getElementById('replay-announcement');
     const choose=document.getElementById('forecast-select'),choice=document.getElementById('forecast-choice');
     const prev=document.getElementById('replay-prev'),next=document.getElementById('replay-next');
+    const firstButton=document.getElementById('replay-first'),lastButton=document.getElementById('replay-last');
     const textForecast=byId.get('next-text').forecast;
     const houseForecast=byId.get('next-house').forecast;
     const senateForecast=byId.get('next-senate').forecast;
@@ -628,7 +551,7 @@
     const stopActs=stop=>new Set(stop.today?[]:stop.prediction?predictionActs(stop.prediction):stop.records.flatMap(id=>{
       const event=byId.get(id);
       if(event.sharedActs)return event.sharedActs;
-      if(event.track?.startsWith('Iran funding'))return ['Organ','Ukraine','NDAA'];
+      if(event.track?.startsWith('Iran funding'))return iranFundingContextActs;
       if(event.id==='house-funding-substitute-1520')return ['Organ'];
       if(data.billColors[event.lane])return [actForBillColor(event.lane)];
       return (data.replayEvidence[id]?.pieces??[]).flatMap(piece=>piece==='sec618'?['NDAA','IAA']:[actForBillColor(data.replayPieces[piece].billColor)]);
@@ -789,7 +712,7 @@
     todayTick.hidden=true;
     const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
     todayTick.append(todayTickLabel);
-    todayTick.addEventListener('click',()=>playToday());
+    todayTick.addEventListener('click',()=>selectTimelineDay(todayIndex));
     tickRow.append(todayTick);
     let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
     let previewingLatest=false,deferDaySources=false;
@@ -961,7 +884,7 @@
           historyChoiceLabel(stop);
         const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
         const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
-        const option=tagActs(el('option',label),scope);
+        const option=tintJumpOption(tagActs(el('option',label),scope),scope);
         option.value=String(i);
         option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
@@ -977,7 +900,8 @@
       for(const menu of [choose,mobileDate]){
         menu.value=String(index);
         menu.dataset.kind=menu.selectedOptions[0]?.dataset.kind??'recorded';
-        tagActs(menu,scopeOf(menu.selectedOptions[0]));
+        const scope=scopeOf(menu.selectedOptions[0]);
+        tintJumpOption(tagActs(menu,scope),scope);
         menu.title=menu.selectedOptions[0]?.textContent??'';
       }
     }
@@ -1016,6 +940,7 @@
     // Replay moves the legislation, not the view the reader zoomed into.
     function showTimelineFrame(index,options={}){
       show(index,false,{...options,preserveCamera:!fitMode});
+      if(options.snap!==false&&!options.deferActivityCheck)checkOffscreenActivity(options.dayReplay);
     }
     function selectFromTimeline(index){
       timelineFollowsSelection=true;
@@ -1081,7 +1006,12 @@
       if(!historyByDay.has(day))historyByDay.set(day,[]);
       historyByDay.get(day).push(i);
     }
-    mobileDate.addEventListener('change',()=>selectFromTimeline(Number(mobileDate.value)));
+    function selectMenuEvent(menu){
+      const index=menu.value?Number(menu.value):todayIndex;
+      if(index===todayIndex)selectTimelineDay(index);
+      else selectFromTimeline(index);
+    }
+    mobileDate.addEventListener('change',()=>selectMenuEvent(mobileDate));
     for(let i=historyEnd+1;i<todayIndex;i++){
       const day=offsets[i];
       if(stops[i].prediction.scheduled){
@@ -1134,7 +1064,7 @@
       slider.value=sliderPosition(selected);
       revealTimelineDate(selected);
     }).observe(timelineViewport);
-    choose.addEventListener('change',()=>selectFromTimeline(choose.value?Number(choose.value):todayIndex));
+    choose.addEventListener('change',()=>selectMenuEvent(choose));
 
     const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
     let previousMarks=new Map(),currentMarks=new Map(),trainLead;
@@ -1322,8 +1252,8 @@
         const pole=card.querySelector('.board-badge-pole');
         if(pole)pole.style.height=height+'px';
       }
-      syncDayEntities();
-      if(redrawSources)queueTextSources();
+      if(!flowScroll.hidden)syncDayEntities();
+      if(redrawSources){queueTextSources();custody.refresh();}
     }
     filterAll.addEventListener('click',()=>{
       const visibleKeys=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden).map(([key])=>key);
@@ -1336,6 +1266,14 @@
     const dayControls=dayEntitySummary.parentElement;
     const dayEntityPicker=dayControls.parentElement;
     const badgeVisibility=document.getElementById('board-badge-visibility');
+    const custody=window.FlockCustody.mount({
+      board:document.getElementById('custody-scroll'), legacy:flowScroll,
+      navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
+      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,
+      actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
+    });
+    custodyNavigation=custody;
+    if(flowScroll.hidden){billFilterToggle.remove();billFilterPanel.remove();}
     const textSourcesToggle=document.getElementById('board-text-sources');
     const sourceMessages=['Drawing text sources','Congress is a mess','Bear with me',
       'How have they functioned like this','This explains a lot',
@@ -1356,6 +1294,48 @@
     sourceStatus.setAttribute('role','status');
     sourceStatus.hidden=true;
     flowScroll.closest('.flow-viewport').append(sourceStatus);
+    const activityPanel=el('div',null,'text-source-status offscreen-activity');
+    const activityStatus=el('span','Activity out of screen');
+    activityStatus.setAttribute('role','status');
+    const activityReplay=el('button','Zoom out and replay');
+    activityReplay.type='button';
+    activityPanel.append(activityStatus,activityReplay);
+    activityPanel.hidden=true;
+    sourceStatus.after(activityPanel);
+    let offscreenDay=null;
+    function hideOffscreenActivity(){
+      offscreenDay=null;
+      activityPanel.hidden=true;
+    }
+    function checkOffscreenActivity(dayReplay=false){
+      if(!dayReplay)hideOffscreenActivity();
+      const stop=stops[boardIndex];
+      if(!stop?.records.length||stop.prediction||stop.today)return;
+      const view=flowScroll.hidden?custody.activityView():flowScroll;
+      if(view.classList.contains('board-dragging')||!view.clientWidth)return;
+      const ids=new Set(stop.records);
+      const header=view.querySelector('.custody-note')?.offsetHeight??0;
+      const candidates=flowScroll.hidden?custody.activityTargets(ids):
+        [...currentMarks.values()].filter(mark=>!mark.contextOnly&&!mark.element.hidden&&
+          !mark.element.classList.contains('bill-filtered')&&(ids.has(mark.state)||ids.has(mark.cause))).map(mark=>mark.element);
+      const box=view.getBoundingClientRect();
+      const left=box.left+view.clientLeft,top=box.top+view.clientTop;
+      const right=left+view.clientWidth,bottom=top+view.clientHeight;
+      const bounds=candidates.map(target=>target.getBoundingClientRect()).filter(r=>r.width&&r.height);
+      if(!bounds.length||!bounds.some(r=>r.right<=left||r.left>=right||r.bottom<=top+header||r.top>=bottom))return;
+      offscreenDay=offsets[boardIndex];
+      activityPanel.style.setProperty('--activity-header',(view.offsetTop+header)+'px');
+      activityPanel.hidden=false;
+    }
+    activityReplay.addEventListener('click',()=>{
+      if(offscreenDay===null)return;
+      const events=inScopeHistory(offscreenDay);
+      if(!events.length){hideOffscreenActivity();return;}
+      hideOffscreenActivity();
+      fitVisibleBoard();
+      playRecordedDay(events,{replaySources:true,fitOnFinish:true});
+      todayButton.focus({preventScroll:true});
+    });
     const sourceOverlay=el('div',null,'text-source-overlay');
     sourceOverlay.id='board-text-source-layer';
     sourceOverlay.hidden=true;
@@ -1432,7 +1412,7 @@
       ],{duration:710,fill:'forwards'});
       sourceStatusMotion.finished.then(hide,()=>{});
     }
-    function queueTextSources(){
+    function queueTextSources(animate=true){
       clearTimeout(sourceFrame);
       const request=++sourceRequest;
       const targets=()=>[...currentMarks.values()].filter(({element})=>element.dataset.textSourceRecord&&
@@ -1449,6 +1429,12 @@
       // Temporary replay frames may precede the receiving badge's publication.
       // Keep existing donor pins parked until the settled landing decides scope.
       if(visible&&deferDaySources)return;
+      if(!animate){
+        sourceOverlay.classList.remove('text-source-pins-replaying');
+        for(const pin of sourcePins.values())for(const motion of pin.getAnimations())motion.cancel();
+        sourceFrame=setTimeout(()=>renderTextSources(request,undefined,undefined,false).catch(reportSourceError),0);
+        return;
+      }
       if(!visible||!targets().length){
         sourceFrame=setTimeout(()=>renderTextSources(request).catch(reportSourceError),0);
         return;
@@ -1556,7 +1542,7 @@
     }
     const sourcePins=new Map();
     let sourceRevealId=0;
-    async function renderTextSources(request,onDrawn,onArrived){
+    async function renderTextSources(request,onDrawn,onArrived,animate=true){
       if(request!==sourceRequest)return false;
       const replayPins=sourceOverlay.classList.contains('text-source-pins-replaying');
       let sliceStart=performance.now();
@@ -1655,7 +1641,7 @@
       }
       sourceOverlay.hidden=!seenPins.size;
       sourceOverlay.classList.remove('text-source-pins-replaying');
-      if(!reducedMotion.matches){
+      if(animate&&!reducedMotion.matches){
         const center=badgeArrivalCenter();
         const entering=replayPins?[...sourcePins.values()]:newPins;
         entering.forEach((pin,index)=>{
@@ -1901,7 +1887,7 @@
             ink.append(bridge);
           }
           ink.append(arrow);
-          if(!reducedMotion.matches){
+          if(animate&&!reducedMotion.matches){
             // A moving mask keeps the original dots and bridge arcs intact.
             const id='text-source-reveal-'+(++sourceRevealId);
             const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
@@ -2132,8 +2118,9 @@
         summary.append(' · ',age);
       }
       line.append(summary);
-      if(record?.why&&!upcoming){
-        const context=rich(el('p',null,'board-day-reason'),record.why);
+      const activityWhy=record?.activityWhy??record?.why;
+      if(activityWhy&&!upcoming){
+        const context=rich(el('p',null,'board-day-reason'),activityWhy);
         context.prepend(el('strong','Why it matters: '));
         line.append(context);
       }
@@ -2231,8 +2218,17 @@
         status:'New this day',group:'From another replay step on this day',date:record.date,
         headline:stripMarkup(record.title),record};
     }
-    function syncDayEntities(){
-      dayEntities.clear();
+    function custodyDayGroups(){
+      const groups=new Map();
+      for(const badge of custody.badgesOnDay(dayPickerDate)){
+        const {record}=badge;
+        if(!groups.has(record.id))groups.set(record.id,[]);
+        groups.get(record.id).push({...badge,group:'Custody board',date:dayPickerDate,
+          status:record.scheduled?'Scheduled':'New this day',headline:stripMarkup(record.title)});
+      }
+      return groups;
+    }
+    function legacyDayGroups(){
       const groups=new Map();
       for(const [id,mark] of currentMarks){
         if(mark.motionOnly)continue;
@@ -2270,17 +2266,24 @@
       for(const [id,{record,index}] of activitiesOnDay(day)){
         if(!groups.has(id))groups.set(id,[archivedActivity(record,index)]);
       }
+      return groups;
+    }
+    function syncDayEntities(){
+      dayEntities.clear();
+      const custodyView=flowScroll.hidden;
+      const groups=custodyView?custodyDayGroups():legacyDayGroups();
       refreshTimelineActivityCounts();
       dayEntityList.replaceChildren(dayEntityHeader);
       const forecastOnly=stops[boardIndex].prediction&&!stops[boardIndex].prediction.scheduled;
+      const count=custodyView?[...groups.values()].reduce((n,row)=>n+row.length,0):groups.size;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
       tagActs(dayActivityCount,forecastOnly?predictionActs(stops[boardIndex].prediction):[]);
-      dayActivityCount.textContent=groups.size;
-      dayActivityCount.hidden=!groups.size;
-      dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(groups.size,'forecast')+' on the selected day; not recorded activity':
-        'New activity: '+groups.size+(groups.size===1?' item':' items')+' on the selected day');
-      if(!groups.size)dayEntityList.append(el('small','No new activity on this date.'));
+      dayActivityCount.textContent=count;
+      dayActivityCount.hidden=!count;
+      dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
+        'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day');
+      if(!count)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
       // One headline and count per record. Each newly appearing mark remains independently navigable.
       const rows=[...groups].sort(([,a],[,b])=>(evidenceOrder.get(a[0].record?.id)??Infinity)-
         (evidenceOrder.get(b[0].record?.id)??Infinity));
@@ -2289,7 +2292,7 @@
         const line=el('div',null,'board-day-chain-row'),badges=el('div',null,'board-day-chain-badges');
         line.dataset.activity=activity;
         line.append(badges);
-        const rowActs=uniqueActs(row.flatMap(entry=>scopeOf(entry.mark.element)));
+        const rowActs=uniqueActs(row.flatMap(entry=>entry.act?[entry.act]:custodyView?actsForRecord(entry.record):scopeOf(entry.mark.element)));
         if(rowActs.length){
           badges.dataset.floatingAct='';
           const tags=actPills(rowActs);
@@ -2308,13 +2311,18 @@
             entry.mark.element.dataset.trainEvent?' · On the bill trail':'';
           const rankHint=entry.mark.element.dataset.watchRank?' · Section priority '+entry.mark.element.dataset.watchRank:'';
           badge.setAttribute('aria-label',entry.group+' · '+entry.title+locationLabel+' · '+entry.status+rankHint);
-          badge.setAttribute('aria-controls','flow-scroll');
+          badge.setAttribute('aria-controls',custodyView?'custody-scroll':'flow-scroll');
           badge.title=data.replayPieces[entry.mark.element.dataset.piece]?.watchReason??entry.title;
           // Use the original board badge's children, colors, and classes. The wrapper only jumps.
           const source=entry.mark.element;
           const face=el('span',null,source.className);
           face.classList.remove('replay-in-flight','replay-static-change','board-day-highlight','board-on-selected-date');
           face.classList.add('board-day-face');
+          if(custodyView){
+            const style=getComputedStyle(source);
+            for(const property of ['background-color','color','border-color','border-style','border-width','border-radius'])
+              face.style.setProperty(property,style.getPropertyValue(property));
+          }
           if(source.classList.contains('replay-amendment-section')&&source.style.width)face.style.width=source.style.width;
           for(const key of ['billColor','actColor','actScope','edgeDock','packageNode'])
             if(source.dataset[key])face.dataset[key]=source.dataset[key];
@@ -2339,6 +2347,11 @@
       if(event.target.closest('.vote-roster-link'))setBoardPanel(null);
       const entry=dayEntities.get(event.target.closest('button')?.dataset.entity);
       if(!entry)return;
+      if(entry.id.startsWith('custody:')){
+        if(custody.focusBadge(entry.mark.element,()=>{setBoardPanel(null);hideOffscreenActivity();}))
+          dayEntityStatus.textContent='Centered on '+entry.title;
+        return;
+      }
       if(entry.index===undefined){centerBoardBadge(entry.mark,entry.title);return;}
       // This badge belongs to another step on the same day. Do not jump to another date.
       show(entry.index,false);
@@ -2473,27 +2486,36 @@
       active.focus();
     });
     tools.after(mobileEvents);
+    let arrangedNarrow;
     const arrangeBoardControls=()=>{
-      if(narrowBoard.matches){
+      const narrow=narrowBoard.matches;
+      if(arrangedNarrow===narrow)return;
+      arrangedNarrow=narrow;
+      if(narrow){
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         mobileDate.after(replayClock);
+        replayClock.after(dateArrows);
         filterControls.after(dayControls);
-        tools.before(billFilterPanel,dayEntityList);
+        if(!flowScroll.hidden)tools.before(billFilterPanel);
+        tools.before(dayEntityList);
         fit.after(fogButton);
         tools.append(dayEntityStatus);
         mobileEvents.append(eventLegend);
       }else{
         actHome.append(hierarchyGuide,actControl);
-        dateArrows.before(replayClock);
+        choice.append(replayClock,dateArrows);
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         wheelZoom.after(fogButton);
-        billLegend.append(billFilterPanel,dayEntityPicker);
+        if(!flowScroll.hidden)billLegend.append(billFilterPanel);
+        billLegend.append(dayEntityPicker);
         legend.prepend(eventLegend);
       }
       setBoardPanel(null);
     };
     narrowBoard.addEventListener('change',arrangeBoardControls);
+    addEventListener('resize',arrangeBoardControls);
+    new ResizeObserver(arrangeBoardControls).observe(document.documentElement);
     arrangeBoardControls();
     for(const [key,{label,act,caption}] of Object.entries(data.billColors))addBillKey(key,label,act,caption);
     addBillKey(packageForecast.color,packageForecast.bill,packageForecast.destinationAct,'Possible bill for the combined package, not confirmed',true);
@@ -3205,7 +3227,7 @@
         if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,id,flowById.get(edge.to),record.id);
       }
     }
-    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false}={}){
+    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false,staticSources=false}={}){
       const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
         width:parseFloat(boardSpace.style.width)||0,height:parseFloat(boardSpace.style.height)||0}:null;
       const cancelledReplay=!dayReplay&&cancelDayReplay();
@@ -3224,7 +3246,7 @@
       }
       const sameStopRepaint=rendered&&index===boardIndex;
       if(sameStopRepaint&&index===selected&&!preview&&!repaint&&!missing.length){
-        if(cancelledReplay)queueTextSources();
+        if(cancelledReplay)queueTextSources(!staticSources);
         return;
       }
       const previousSignature=forecastSignatures.get(boardIndex);
@@ -3265,7 +3287,8 @@
         }
         slider.setAttribute('aria-valuetext',description);
         const order=orderedStops();
-        prev.disabled=index===order[0];next.disabled=index===order.at(-1);
+        firstButton.disabled=prev.disabled=index===order[0];
+        lastButton.disabled=next.disabled=index===order.at(-1);
         todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
         updateTodaySelection(stop);
         refreshPlayButton();
@@ -3998,7 +4021,7 @@
           if(label){badge.setAttribute('aria-label',label);badge.title=label;}
         }else if(reason&&!existing)flagWatchReason(badge,reason);
       }
-      orderBillLegend();
+      if(!flowScroll.hidden)orderBillLegend();
       updateBillFilters({redrawSources:false});
       const oldWidth=boardWidth(),oldTop=trainTop,oldBottom=trainBottom;
       trainWidth=Math.max(0,...dockedRows.map(row=>row.x+row.w+24));
@@ -4044,7 +4067,8 @@
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
-      queueTextSources();
+      custody.setFrame(through, stop, animate);
+      queueTextSources(!staticSources);
     }
     function nearestStop(){
       const at=Number(slider.value),visible=orderedStops();
@@ -4053,27 +4077,20 @@
         if(Math.abs(at-Number(sliderPosition(i)))<Math.abs(at-Number(sliderPosition(nearest))))nearest=i;
       return nearest;
     }
-    let sliderSeekOrigin=null;
     slider.addEventListener('input',()=>{
-      // Remember where the seek started; previewing a drag has already changed selected.
-      sliderSeekOrigin??=selected;
       const index=nearestStop();
-      if(index!==boardIndex||index!==selected)showTimelineFrame(index,{snap:false});
+      if(index!==boardIndex||index!==selected)showTimelineFrame(index,{snap:false,animate:false,staticSources:true});
     });
     slider.addEventListener('change',()=>{
-      const origin=sliderSeekOrigin??selected;
-      sliderSeekOrigin=null;
-      selectTimelineDay(nearestStop(),origin);
+      selectTimelineDay(nearestStop());
     });
     slider.addEventListener('keydown',event=>{
       const direction={ArrowLeft:-1,ArrowDown:-1,ArrowRight:1,ArrowUp:1};
-      const order=orderedStops();
-      let index;
-      if(event.key==='Home')index=order[0];
-      else if(event.key==='End')index=order.at(-1);
-      else if(event.key in direction)index=relativeStop(direction[event.key]);
-      else return;
-      event.preventDefault();sliderSeekOrigin=null;selectFromTimeline(index);
+      if(event.key==='Home'||event.key==='End'){
+        event.preventDefault();jumpTimelineBoundary(event.key==='End');
+      }else if(event.key in direction){
+        event.preventDefault();selectFromTimeline(relativeStop(direction[event.key]));
+      }
     });
     function relativeStop(direction){
       const order=orderedStops();
@@ -4089,13 +4106,25 @@
     }
     function boardSettleDelay(){
       // Wait for the full visible board sequence, including dock and pole phases.
+      if(flowScroll.hidden)return Math.max(50,custody.remainingMotion()+24);
       const motion=flow.getAnimations({subtree:true}).reduce((longest,animation)=>{
         const end=animation.effect?.getComputedTiming().endTime;
         return Number.isFinite(end)?Math.max(longest,end-(animation.currentTime??0)):longest;
       },0);
       return Math.max(50,motion+24);
     }
-    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false}={}){
+    function fitVisibleBoard(){
+      if(flowScroll.hidden)custody.fit();
+      else fitBoardView();
+    }
+    function afterBoardSettles(done,extra=0){
+      if(!extra&&reducedMotion.matches){done();return;}
+      dayReplayTimer=setTimeout(()=>{
+        dayReplayTimer=null;
+        done();
+      },boardSettleDelay()+extra);
+    }
+    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false}={}){
       cancelDayReplay();
       previewingLatest=preview;
       deferDaySources=true;
@@ -4105,16 +4134,18 @@
       }
       queueTextSources();
       if(before!==undefined&&!reducedMotion.matches)
-        showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview});
+        showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview,deferActivityCheck:true});
       const frame=()=>{
         dayReplayTimer=null;
         const last=frames.length===1;
         if(last&&!preview)deferDaySources=false;
         showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,repaint:last&&!preview});
         if(!frames.length){
-          if(preview)dayReplayTimer=setTimeout(()=>{
-            showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false});
-          },boardSettleDelay()+650);
+          if(preview)afterBoardSettles(()=>{
+            showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false,deferActivityCheck:true});
+            if(fitOnFinish)fitVisibleBoard();
+          },650);
+          else if(fitOnFinish)afterBoardSettles(fitVisibleBoard);
           return;
         }
         if(reducedMotion.matches)frames=[frames.at(-1)];
@@ -4124,10 +4155,10 @@
       else if(openingSpread&&before!==undefined)dayReplayTimer=setTimeout(frame,boardSettleDelay());
       else frame();
     }
-    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false}={}){
+    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false,fitOnFinish=false}={}){
       const day=offsets[events[0]];
       const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
-      playFrames([...events],{before,openingSpread,preview,replaySources});
+      playFrames([...events],{before,openingSpread,preview,replaySources,fitOnFinish});
     }
     function playableDay(){
       const today=offsets[todayIndex];
@@ -4138,30 +4169,38 @@
       const isToday=offsets[selected]===offsets[todayIndex];
       const events=playableDay();
       const latest=events.length?offsets[events[0]]:null;
-      todayButton.textContent=isToday?'Replay today':'Jump to today';
+      todayButton.textContent=isToday?'Replay day':'Jump to today';
       todayButton.disabled=isToday&&latest===null;
       todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
         'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
         'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
     }
-    function playToday({openingSpread=false}={}){
-      if(!openingSpread)timelineFollowsSelection=true;
+    function playOnLoad(){
       const events=inScopeHistory(offsets[todayIndex]);
-      if(!events.length){showTimelineFrame(todayIndex);return;}
-      playRecordedDay(events,{openingSpread});
-    }
-    function selectTimelineDay(index,origin=selected){
-      if(index===undefined)return;
-      timelineFollowsSelection=true;
-      if(index===todayIndex){playToday();return;}
-      const day=offsets[index],stop=stops[index];
-      if(day<=offsets[origin]||stop.prediction&&!stop.prediction.scheduled){
-        // A forecast is one chosen scenario, not a series of outcomes.
-        selectFromTimeline(index);
+      if(!events.length){
+        showTimelineFrame(todayIndex);
         return;
       }
-      if(stop.prediction?.scheduled)playFrames([...inScopeScheduled(day)]);
-      else playRecordedDay(inScopeHistory(day));
+      playRecordedDay(events,{openingSpread:true});
+    }
+    function selectTimelineDay(index){
+      if(index===undefined)return;
+      timelineFollowsSelection=true;
+      const day=offsets[index],stop=stops[index];
+      // A forecast marker selects that scenario, not the other scenarios beside it.
+      const candidates=stop.prediction&&!stop.prediction.scheduled?[]:
+        stop.prediction?.scheduled?inScopeScheduled(day):inScopeHistory(day);
+      const target=candidates.at(-1)??(index===todayIndex?todayLanding():index);
+      // Repaint even on the same stop to clear any in-flight replay effects.
+      showTimelineFrame(target,{animate:false,repaint:true,staticSources:true,deferActivityCheck:true});
+      if(day===offsets[todayIndex])fitVisibleBoard();
+      checkOffscreenActivity();
+    }
+    function jumpTimelineBoundary(end){
+      const index=orderedStops().at(end?-1:0);
+      if(index===undefined)return;
+      timelineFollowsSelection=true;
+      showTimelineFrame(index,{animate:false,repaint:true,staticSources:true});
     }
     function stepReplay(direction){
       const index=relativeStop(direction);
@@ -4200,11 +4239,14 @@
     }
     prev.addEventListener('click',()=>stepReplay(-1));
     next.addEventListener('click',()=>stepReplay(1));
+    firstButton.addEventListener('click',()=>jumpTimelineBoundary(false));
+    lastButton.addEventListener('click',()=>jumpTimelineBoundary(true));
     todayButton.addEventListener('click',()=>{
-      if(offsets[selected]!==offsets[todayIndex]){playToday();return;}
+      if(offsets[selected]!==offsets[todayIndex]){selectTimelineDay(todayIndex);return;}
       const events=playableDay();
       if(!events.length)return;
-      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true});
+      hideOffscreenActivity();
+      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true,fitOnFinish:true});
     });
     function refreshToday(){
       refreshDayRecency();
@@ -4250,7 +4292,7 @@
     updateScale();
     zoom(minimumScale(),true);
     if(exact)show(first,false);
-    else playToday({openingSpread:true});
+    else playOnLoad();
     if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,
@@ -4571,23 +4613,39 @@
     box.append(el('h3',heading),el('p',concern),sources);
     return box;
   }
-  function addGroupRoster(root,id){
+  function addGroupRoster(root,id,{asOf,source}={}){
     const roster=data.groupRosters?.[id];
     if(!roster)return;
     const box=el('section',null,'group-roster');
+    box.dataset.groupRoster=id;
     box.append(el('h3',roster.unverified?'Membership':'Members ('+roster.members.length+')'));
     box.append(el('p',roster.note));
-    if(roster.source)box.append(el('p','Roster as of '+pretty(roster.asOf)+', '+roster.asOf.slice(0,4),'card-meta'),link('Check the official roster ↗',roster.source));
+    const rosterDate=asOf??roster.asOf;
+    const rosterSource=source??roster.source;
+    if(rosterSource)box.append(el('p','Roster as of '+pretty(rosterDate)+', '+rosterDate.slice(0,4),'card-meta'),link('Check the official roster ↗',rosterSource));
+    if(roster.showCampaignSupport){
+      const disclosure=el('p','The totals can include contributions and independent spending. The source does not publish a split on these profiles; the amounts are not direct donations or evidence of motive. ');
+      disclosure.append(link('Track AIPAC methodology ↗',data.campaignSupportSnapshot.methodology));
+      box.append(disclosure);
+    }
     if(roster.members.length){
       const label=el('label','Find a member','group-roster-search');
       const input=el('input');input.type='search';input.placeholder='Name, state, party, or role';
       label.append(input);
       const count=el('p',null,'card-meta');count.setAttribute('role','status');
-      const list=el('ul',null,'group-member-list');
+      const list=el('ul',null,roster.showCampaignSupport?'person-list':'group-member-list');
       const rows=roster.members.map(member=>{
-        const person=data.people[member.id],item=el('li');
-        item.append(btn(personLabel(member.id),'person',member.id,'term'));
+        const person=data.people[member.id],item=el('li',null,roster.showCampaignSupport?'person-card':undefined);
+        const label=roster.showCampaignSupport?
+          'Rep. '+person.name+' ('+person.party+'–'+person.state+'-'+person.district.padStart(2,'0')+')':personLabel(member.id);
+        item.append(btn(label,'person',member.id,'term'));
         if(member.role)item.append(el('small',member.role));
+        if(roster.showCampaignSupport){
+          addContact(item,person);
+          const support=person.campaignSupport;
+          if(support)item.append(link('Tracked pro-Israel support: '+formatSupport(support.amountUsd),support.source),
+            el('small','Track AIPAC · checked '+pretty(support.checkedOn)+', '+support.checkedOn.slice(0,4)));
+        }
         list.append(item);
         return {item,search:[person.name,familyName(person),person.state,person.party,person.officeRole,member.role].join(' ').toLowerCase()};
       });
@@ -5057,6 +5115,21 @@
     disclosure.append(list,link('Read the official table of contents ↗',e.sources[1][1]+'#:~:text=Table%20of%20Contents.%2D%2DThe%20table%20of%20contents'));
     return disclosure;
   }
+  function procedureReadout(event){
+    const match=data.procedureByRecord?.[event.id];
+    const rule=match&&data.houseProcedures?.[match[0]];
+    if(!rule)return null;
+    const panel=el('section',null,'process-context rule-readout');
+    panel.append(el('h3',rule.heading));
+    const terms=el('dl');
+    for(const [label,details] of rule.details)terms.append(el('dt',label),rich(el('dd'),details));
+    const disposition=el('p');
+    disposition.append(el('strong','What happened at this step: '),document.createTextNode(match[1]));
+    const sources=el('ul');
+    for(const [label,url] of rule.links){const item=el('li');item.append(link(label+' ↗',url));sources.append(item);}
+    panel.append(terms,disposition,sources);
+    return panel;
+  }
   function record(e,bill,scope){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
@@ -5083,13 +5156,15 @@
       return true;
     }
     newCopy(e.title);
-    if(newCopy(e.why)){
+    const rule=procedureReadout(e);
+    if(rule)inspector.append(rule);
+    if(newCopy(e.why,!rule)){
       if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
       else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
     }
     const brief=[];
-    if(newCopy(e.means))brief.push(rich(el('p'),e.means));
-    if(newCopy(e.fact,!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
+    if(newCopy(e.means,!rule))brief.push(rich(el('p'),e.means));
+    if(newCopy(e.fact,!rule&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
     if(brief.length)paneBrief(inspector,...brief);
     if(e.possibleBill){
       const scopeNote=el('section',null,'process-context vehicle-watch-note');
@@ -5101,7 +5176,7 @@
       const watch=el('section',null,'process-context vehicle-watch-note');
       watch.append(el('h3','What to watch'),rich(el('p'),'Check whether the wording in [['+(e.id==='senate-6691'?'sec618-amdt6691':'sec618-amdt6574')+'|§618]] appears in a later [[s4784|defense bill]] or [[s4615|intelligence bill]]. Submitting this amendment did not change either bill.'));
       inspector.append(watch);
-    }else if(billConcerns[billKey])inspector.append(billConcern(billKey,'What to watch'));
+    }else if(!rule&&billConcerns[billKey])inspector.append(billConcern(billKey,'What to watch'));
     if(e.draftSection&&!scope){
       const note=el('section',null,'process-context vehicle-watch-note');
       note.append(el('h3','Why we’re watching'),el('p','Senators released the wording publicly, but the draft has no identified bill or formal amendment number. Until it is filed or appears in a published bill, we can’t verify where it would go or whether senators will vote on it.'));
@@ -5142,7 +5217,7 @@
     if(e.processLink&&!scope){
       const panel=el('div',null,'process-context');
       if(newCopy(e.processLink.caption))panel.append(el('strong',e.processLink.caption));
-      if(newCopy(e.processLink.explanation))panel.append(rich(el('p'),e.processLink.explanation));
+      if(newCopy(e.processLink.explanation,!rule))panel.append(rich(el('p'),e.processLink.explanation));
       for(const id of e.processLink.nodes){const n=flowById.get(id);panel.append(btn(n.displayNumber===false?'Open '+n.title:'Flow '+n.code+': '+n.title,'event','process-'+id,'plain'));}
       inspector.append(panel);
     }
@@ -5150,6 +5225,8 @@
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
+    const rulesSource=data.groupRosters?.houseRules?.eventSources?.[e.id];
+    if(rulesSource)addGroupRoster(inspector,'houseRules',{asOf:e.date,source:rulesSource});
     if(e.firstShownOnBoard)inspector.append(el('p','Published '+pretty(e.date)+' · Added to the staging board '+pretty(e.firstShownOnBoard),'card-meta'));
     for(const group of (data.letterRequests?.[e.id]?[]:e.people??[])){
       const list=el('ul',null,'person-list');
@@ -5232,17 +5309,18 @@
       inspector.append(el('h3','Read the older drafts now; compare in either order once the new wording is out'),list);
     }
   }
+  const formatSupport=value=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
   function addCampaignSupport(parent,p){
     const support=p.campaignSupport;
     const snapshot=data.campaignSupportSnapshot;
     if(!support||!snapshot)return;
-    const amount=new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(support.amountUsd);
+    const amount=formatSupport(support.amountUsd),checkedOn=support.checkedOn??snapshot.checkedOn;
     const caveat=el('p','Track AIPAC’s total can include campaign contributions and ');
     caveat.append(link('independent spending',snapshot.independentSpending),
-      document.createTextNode('. It is not a direct AIPAC donation total. '),
+      document.createTextNode('. This total is not a direct AIPAC donation amount. '),
       link('How the tracker counts it',snapshot.methodology),document.createTextNode('.'));
     parent.append(el('h3','Campaign finance'),link('Tracked pro-Israel campaign support: '+amount,support.source),
-      el('p','Track AIPAC profile snapshot · checked '+pretty(snapshot.checkedOn)+', '+snapshot.checkedOn.slice(0,4),'card-meta'),
+      el('p','Track AIPAC profile snapshot · checked '+pretty(checkedOn)+', '+checkedOn.slice(0,4),'card-meta'),
       caveat);
   }
   function showPerson(id){
@@ -5399,10 +5477,11 @@
     path=[timeline];depth=0;save('replaceState');showRoute(false);
   }
   evidenceDialog.addEventListener('cancel',event=>{event.preventDefault();closeEvidence();});
-  function showRoute(focus=false){
+  function showRoute(focus=false,trigger){
     const id=path[path.length-1];
     if(id===timeline){
       evidenceDialog.close();inspector.replaceChildren();refreshNavigation();
+      custodyNavigation?.restoreVisit();
       for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed','false');
       return;
     }
@@ -5452,6 +5531,18 @@
       }
       inspector.append(definitions);
     }
+    custodyNavigation?.rememberVisit(trigger);
+    const stale=custodyNavigation?.staleBadgeInfo(id,trigger);
+    if(stale){
+      const banner=el('aside',null,'custody-stale-banner');
+      banner.setAttribute('aria-label','Badge status');
+      banner.append(el('strong',stale.isVersion?'Version out of date':'Earlier action'));
+      if(stale.label){
+        const target=btn(stale.label+' on the board','custodyJump',stale.billKey,'plain');
+        banner.append(document.createTextNode('See '),target);
+      }
+      inspector.prepend(banner);
+    }
     const trail=changeTrail(id);
     if(trail)inspector.append(trail);
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
@@ -5466,10 +5557,10 @@
     if(focus){evidenceDialog.scrollTop=0;inspector.focus({preventScroll:true});}
   }
   const save=(kind)=>history[kind]({flockPath:path,flockDepth:depth},'',routeURL(path[path.length-1]));
-  function navigate(id){
+  function navigate(id,trigger){
     if(!validRoute(id))return;
-    if(id===path[path.length-1]){showRoute(true);return;}
-    path=[...path,id];depth++;save('pushState');showRoute(true);
+    if(id===path[path.length-1]){showRoute(true,trigger);return;}
+    path=[...path,id];depth++;save('pushState');showRoute(true,trigger);
   }
   function backTo(index){
     if(index<0||index>=path.length-1)return;
@@ -5549,7 +5640,8 @@
       if(b.closest('#definition'))b.closest('#definition').close();
       const extra=ev.target.closest('[data-more-letter-scope]');
       const term=b.dataset.letterProvision;
-      navigate(extra?.dataset.moreLetterScope??(term?legislativeRoute(term,'removal-letter'):null)??b.dataset.event);
+      navigate(extra?.dataset.moreLetterScope??(term?legislativeRoute(term,'removal-letter'):null)??b.dataset.event,
+        b.matches('.custody-mark')?b:undefined);
       if(extra){
         const details=inspector.querySelector('.letter-extra-sections');
         if(details){details.open=true;details.querySelector('summary').focus();}
@@ -5567,6 +5659,10 @@
     }
     if(b.dataset.historyRecord){
       replayNavigation.jumpHistory(b.dataset.historyRecord,b.dataset.historyMark,closeEvidence);
+      return;
+    }
+    if(b.dataset.custodyJump){
+      custodyNavigation?.focusCurrentBadge(b.dataset.custodyJump,closeEvidence);
       return;
     }
     if(b.dataset.jumpBadge){

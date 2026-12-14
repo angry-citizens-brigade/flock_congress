@@ -1,0 +1,506 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<iframe src="explorer.html?acts=Organ&replay=organ-senate-stopgap-concurred" width="1160" height="850"></iframe>
+<iframe src="explorer.html?board=custody&acts=Organ&replay=organ-stopgap-signed" width="390" height="850"></iframe>
+<iframe src="index.html?replay=organ-introduced" width="1440" height="860"></iframe>
+<iframe src="explorer.html?board=custody&acts=Organ&replay=organ-introduced" width="1200" height="850"></iframe>
+<script>
+const frames=[...document.querySelectorAll('iframe')];
+let done=0;
+function check(frame,i){
+  try{
+    const doc=frame.contentDocument,q=s=>doc.querySelector(s);
+    const assert=(value,label)=>{if(!value)throw Error(label);};
+    const region=q('#custody-scroll');
+    assert(region&&!region.hidden&&q('#flow-scroll').hidden,'custody deep link');
+    assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
+    if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
+      'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
+    assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
+    const styles=element=>doc.defaultView.getComputedStyle(element);
+    const canvas=region.querySelector('.custody-canvas'), visibleZoom=parseFloat(styles(canvas).zoom);
+    for(const el of canvas.querySelectorAll('.custody-lane,.custody-card > strong,.custody-card > span,.custody-edge-label,.custody-mark,.custody-parked-id')){
+      assert(parseFloat(styles(el).fontSize)*visibleZoom>=5*96/72-.05,
+        'all board type stays at or above five rendered points: '+el.textContent);
+    }
+    const subtitle=styles(region.querySelector('[data-custody-node="hc"] > span')).fontSize;
+    const sectionHeadings=[...region.querySelectorAll('.custody-lane,.custody-executive')];
+    assert(sectionHeadings.length===3&&sectionHeadings.every(el=>Math.abs(parseFloat(styles(el).fontSize)-2*parseFloat(subtitle))<.05
+      &&styles(el).fontWeight==='400'),'House, Senate and Executive are twice the description size, at regular weight: '+[i,subtitle,...sectionHeadings.map(e=>[e.textContent,styles(e).fontSize,styles(e).fontWeight])]);
+    const executive=q('.custody-executive'), president=q('[data-custody-node="pr"]');
+    const heading=styles(executive), laneHeading=styles(sectionHeadings[0]);
+    assert(q('[data-custody-node="hd"]').offsetLeft-sectionHeadings[0].offsetLeft===88
+      &&q('[data-custody-node="sd"]').offsetLeft-sectionHeadings[1].offsetLeft===88
+      &&president.offsetLeft===2290,'restore the original map inset in both lanes');
+    assert(heading.borderBottom===laneHeading.borderBottom
+      &&heading.borderTopStyle==='none'&&heading.borderLeftStyle==='none'&&heading.borderRightStyle==='none'
+      &&heading.backgroundColor==='rgba(0, 0, 0, 0)'
+      &&executive.offsetLeft===president.offsetLeft&&executive.offsetWidth===president.offsetWidth
+      &&executive.getBoundingClientRect().bottom<president.getBoundingClientRect().top,
+      'Executive reuses the lane divider above an unchanged President card, with no surrounding box');
+
+
+    const conference=region.querySelector('[data-custody-node="cf"]');
+    const house=region.querySelector('[data-custody-node="he"]'),senate=region.querySelector('[data-custody-node="se"]');
+    assert(conference?.offsetLeft===house.offsetLeft&&conference.offsetTop===(house.offsetTop+senate.offsetTop)/2,
+      'floating conference is centered between the enrolling clerks');
+    assert(!region.querySelector('[data-custody-edge^="cf:"],[data-custody-edge$=":cf"]'),'conference has no arrows');
+    function clearance(){
+      const nodes=[...region.querySelectorAll('.custody-card')].map(el=>el.getBoundingClientRect());
+      const labels=[...region.querySelectorAll('.custody-labels')];
+      const touch=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;
+      for(const label of labels)
+        assert(!nodes.some(node=>touch(label.getBoundingClientRect(),node)),'label covers node: '+label.textContent);
+      for(const stack of labels.filter(el=>el.classList.contains('horizontal'))){
+        const baseline=stack.querySelector('.baseline'), badge=baseline?.nextElementSibling;
+        if(!badge)continue;
+        const canvas=q('.custody-canvas').getBoundingClientRect();
+        const scale=q('.custody-wires').getBoundingClientRect().width/3160;
+        const points=q('[data-custody-edge="'+stack.dataset.custodyLabels+'"]').points;
+        const y=canvas.top+points.getItem(0).y*scale;
+        const above=y-baseline.getBoundingClientRect().bottom,below=badge.getBoundingClientRect().top-y;
+        assert(above>0&&below>0&&Math.abs(above-below)<1.1,
+          'horizontal badge clears the wire by the same amount as its label: '+stack.dataset.custodyLabels);
+      }
+      for(const [j,label] of labels.entries())
+        assert(!labels.slice(0,j).some(other=>touch(label.getBoundingClientRect(),other.getBoundingClientRect())),
+          'labels overlap: '+label.textContent);
+    }
+    const pixel=doc.createElement('canvas').getContext('2d');
+    function opaqueBadges(){
+      for(const badge of region.querySelector('.custody-canvas').querySelectorAll('.custody-edge-label,.custody-edge-vote,.custody-mark,.custody-parked-id')){
+        pixel.clearRect(0,0,1,1);
+        pixel.fillStyle=styles(badge).backgroundColor;
+        pixel.fillRect(0,0,1,1);
+        let opacity=1;
+        for(let el=badge;el!==region;el=el.parentElement)opacity*=Number(styles(el).opacity);
+        assert(opacity===1&&pixel.getImageData(0,0,1,1).data[3]===255,
+          'wire can show through badge: '+[badge.textContent,styles(badge).backgroundColor,opacity]);
+      }
+    }
+    function alignment(){
+      // At phone widths the type floor can consume the corridor. The
+      // clearance check still requires every label to avoid nodes and labels.
+      if(frame.width<620)return;
+      const canvas=region.querySelector('.custody-canvas').getBoundingClientRect();
+      const scale=region.querySelector('.custody-wires').getBoundingClientRect().width/3160;
+      for(const edge of ['hd:hc','hc:hf','hf:he','sd:sc','sc:sf','sf:se','he:pr','se:pr']){
+        const p=region.querySelector('[data-custody-edge="'+edge+'"]').points;
+        const r=region.querySelector('[data-custody-labels="'+edge+'"] .baseline').getBoundingClientRect();
+        if(edge==='hd:hc'){
+          const center=q('[data-custody-node=hd]').offsetTop+q('[data-custody-node=hd]').offsetHeight/2;
+          assert(Array.from(p).every(point=>point.y===center),'House referral connects card centers');
+        }
+        if(edge.endsWith(':pr')){
+          const expected=(p.getItem(1).y+p.getItem(2).y)/2;
+          assert(Math.abs((r.top+r.height/2-canvas.top)-expected*scale)<=1.25,'vertical midpoint: '+edge+' '+((r.top+r.height/2-canvas.top)/scale)+' vs '+expected+' on viewport '+i);
+        }else{
+          const expected=(p.getItem(0).x+p.getItem(p.length-1).x)/2;
+          assert(Math.abs((r.left+r.width/2-canvas.left)-expected*scale)<=1.25,'horizontal midpoint: '+edge);
+        }
+      }
+    }
+    function fitsBoard(){
+      const rect=region.querySelector('.custody-canvas').getBoundingClientRect();
+      const clip=region.getBoundingClientRect(),note=region.querySelector('.custody-note');
+      const diagram=region.querySelector('.custody-wires').getBoundingClientRect();
+      assert(diagram.left>=clip.left-2&&diagram.right<=clip.right+2
+        &&rect.height+note.offsetHeight<=region.clientHeight+1,'diagram fits without user action: '+[i,diagram.left,diagram.right,clip.left,clip.right,rect.height,note.offsetHeight,region.clientHeight].map(Math.round).join(','));
+      // Wide trains retain the font floor and may extend beyond the SVG.
+      if(rect.width<=region.clientWidth+1)
+        assert(Math.abs((rect.left+rect.right-clip.left-clip.right)/2)<2,'fit centers a short train');
+      assert(rect.top>=note.getBoundingClientRect().bottom-2&&rect.bottom<=clip.bottom+2,
+        'fit centers vertically');
+      assert(region.scrollLeft>=region.clientWidth/2-2
+        &&region.scrollWidth-region.clientWidth-region.scrollLeft>=region.clientWidth/2-2
+        &&region.scrollTop>0&&region.scrollHeight-region.clientHeight-region.scrollTop>0,
+        'fit reserves panning room around all four sides');
+    }
+    fitsBoard();
+    clearance();
+    alignment();
+    opaqueBadges();
+    const activeTrain=q('.custody-train.active');
+    assert(activeTrain&&doc.defaultView.getComputedStyle(activeTrain,'::before').content==='none',
+      'no separate arrowhead beside the bill train');
+    assert(region.querySelector('.custody-wire[marker-end]'),'routing edges retain their arrowheads');
+    if(i===3){
+      const replayStates=[],fullStates=[];
+      const fullRow=()=>{
+        const row=q('.custody-train.active[data-bill=organ]');
+        return [row.closest('.custody-stack').dataset.custodyHolder,
+          [...row.querySelectorAll('button')].map(b=>[b.dataset.event,b.textContent.trim(),b.querySelector('[data-icon]')?.dataset.icon])];
+      };
+      // Identity includes the evidence pane target, not only the painted label.
+      const textBadges=()=>[...region.querySelectorAll('.custody-train.active[data-bill=organ] [data-custody-version]')]
+        .filter(b=>b.closest('.custody-train.active').dataset.bill==='organ')
+        .map(b=>[b.dataset.custodyVersion,b.dataset.event,b.textContent.trim(),b.querySelector('[data-icon]')?.dataset.icon]);
+      const companionStates=[];
+      const companion=()=>q('.custody-train.active[data-bill=hconres128]');
+      const correctionState=()=>[companion()?.closest('.custody-stack').dataset.flagDirection??null,companion()?.textContent??null,companion()?.parentElement.dataset.bill??null];
+      let seenReceipt=false,seenConsent=false,seenHousePosting=false,seenCorrection=false,seenDraft=false,seenRewrite=false,seenSigning=false,seenHouseAppend=false,seenSenateCleanup=false,count=0;
+      for(;count<30;count++){
+        opaqueBadges();
+        clearance();
+        const active=region.querySelectorAll('.custody-train.active[data-bill=organ]');
+        assert(active.length===1,'one H.R. 1520 train at every stop');
+        const title=q('.custody-lane:not(.custody-executive)');
+        const titleText=doc.createRange();titleText.selectNodeContents(title);
+        const r=titleText.getBoundingClientRect(),b=active[0].querySelector('.bill').getBoundingClientRect();
+        assert(r.right<=b.left||r.left>=b.right||r.bottom<=b.top||r.top>=b.bottom,
+          'the House heading does not overlap the lead badge');
+        assert(!region.querySelector('.custody-parked .bill'),'no parked copy at any stop');
+        assert(!region.querySelector('.custody-pool,[data-pool]'),'individual badges, never counted pools');
+        const text=region.querySelector('.custody-note').textContent;
+        const wires=[...region.querySelectorAll('.custody-wire[data-custody-edge]')];
+        const widths=new Set(wires.map(w=>doc.defaultView.getComputedStyle(w).strokeWidth));
+        assert(widths.size===1&&widths.has('2px'),'all board arrows use the background stroke weight: '+text);
+        const current=textBadges();
+        const style=b=>doc.defaultView.getComputedStyle(b).borderTopStyle;
+        const lead=active[0].querySelector('.bill');
+        const edition=active[0].querySelector('[data-current-edition]');
+        assert(style(lead)===(edition&&lead!==edition?'dotted':'solid'),
+          'the original bill is dotted only when a newer edition is current');
+        if(edition)assert(style(edition)==='solid','current text stays solid');
+        const procedureKinds='.decision,.custody-procedure,.custody-consent,.custody-finalization,.custody-edge-vote';
+        for(const earlier of active[0].querySelectorAll('.custody-mark[data-custody-stale],.custody-proposal'))
+          if(!earlier.matches(procedureKinds))assert(style(earlier)==='dotted','stale and proposed text uses a dotted border');
+        for(const procedure of region.querySelectorAll("button:is("+procedureKinds+")"))
+          assert(style(procedure)==='solid'&&doc.defaultView.getComputedStyle(procedure).borderTopLeftRadius==='0px',
+            'procedural badges are solid and square, including older votes: '+procedure.textContent);
+
+        assert(current[0][3]==='draft','the original H.R. 1520 badge always keeps its book');
+        const rewrite=current.find(b=>b[0]==='organ-house-stopgap-approved');
+        if(rewrite)assert(rewrite[3]==='frankenstein','only the approved funding rewrite uses Frankenstein');
+        const previous=replayStates.at(-1)??[];
+        assert(JSON.stringify(current.slice(0,previous.length))===JSON.stringify(previous),
+          'text badges must append without dropping, relabeling, or retargeting any previous badge: '+text);
+        assert(new Set(current.map(b=>b[0])).size===current.length,'unique text badge identities');
+        replayStates.push(current);companionStates.push(correctionState());
+        const [holder,badges]=fullRow(),last=fullStates.at(-1);
+        if(holder===last?.[0])assert(JSON.stringify(badges.slice(0,last[1].length))===JSON.stringify(last[1]),
+          'the entire badge row appends while the bill stays with '+holder+': '+text);
+        fullStates.push([holder,badges]);
+        if(count===0){
+          assert(current.length===1&&current[0][2]==='H.R. 1520'
+            &&active[0].querySelectorAll('button').length===1,'one ID-only introduction badge');
+          assert(region.querySelector('.custody-note .custody-current-title').textContent===
+            'H.R. 1520 - Original organ transplant bill - introduced in the House','full wording goes in the description title');
+        }
+        if(current.some(b=>b[0]==='organ-house-stopgap-approved'))
+          assert(current.map(b=>b[0]).join('|')===
+            'organ-introduced|organ-senate-amendment|house-funding-substitute-1520|organ-house-stopgap-approved',
+            'all text badges persist in arrival order through signing');
+        if(text.includes('House passes H.R. 1520 by voice vote')){
+          const children=[...active[0].children];
+          const procedure=children.findIndex(el=>el.dataset.event==='organ-house-take-up'&&el.matches('button.custody-procedure'));
+          const vote=children.findIndex(el=>el.dataset.event==='organ-house-passed');
+          assert(procedure>0&&vote>procedure,'House vote appends after the individual House take-up badge');
+          seenHouseAppend=true;
+        }
+        if(text.includes('Senate passes the amended H.R. 1520')){
+          const order=[...active[0].querySelectorAll('.decision')].map(x=>x.dataset.event);
+          assert(order.join('|')==='organ-senate-amendment|organ-senate-passed','passage appends without rewriting the adoption badge');
+          assert(active[0].querySelector('[data-custody-version="organ-introduced"]'),'first edition stays in place across this same-stop append');
+        }
+        if(text.includes('Senate adopts substitute amendment 7028')){
+          assert([...active[0].querySelectorAll('[data-edition]')].map(x=>x.dataset.edition).join('|')===
+            'Original organ transplant bill|S.Amdt. 7028 · Senate organ transplant text','new Senate text follows the unchanged original edition');
+        }
+        if(text.includes('Senate receives H.R. 1520 and sends it to HELP Committee')){
+          const edge=region.querySelector('[data-custody-edge="hf:sc"]');
+          const pts=[...Array(edge.points.length)].map((_,j)=>edge.points.getItem(j));
+          const labels=region.querySelector('[data-custody-labels="hf:sc"]');
+          assert(labels.querySelector('[data-event="organ-senate-referral"]')
+            &&!labels.querySelector('.custody-edge-vote'),'June 24 shows the Senate referral without duplicating the June 23 House vote');
+          const box=labels.getBoundingClientRect();
+          const svg=region.querySelector('.custody-wires').getBoundingClientRect(),z=svg.width/3160;
+          const floor=q('[data-custody-node="hf"]');
+          assert(pts[0].x===pts[1].x&&pts[0].y===floor.offsetTop+floor.offsetHeight,'handoff exits the bottom edge of House Floor');
+          assert(pts[2].x===pts[3].x&&pts[3].y===820,'handoff enters top of Senate Committee');
+          assert(Math.abs((box.left+box.width/2-svg.left)/z-(pts[1].x+pts[2].x)/2)<2,'label is centered on its own horizontal corridor');
+        }
+        if(text.includes('Senate accepts the House text, 82 yes, 14 no')){
+          const voteIds=[...active[0].querySelectorAll('.decision')].map(el=>el.dataset.event);
+          assert(voteIds.join('|')==='organ-senate-stopgap-cloture-passed|organ-senate-stopgap-budget-waiver|organ-senate-stopgap-concurred',
+            'all three Senate actions remain in order until the bill moves');
+          assert(!region.querySelector('[data-event="organ-house-enrollment-correction"].custody-finalization'),'no phantom clerk custody');
+          seenSenateCleanup=true;
+        }
+        if(q('#forecast-select')?.selectedOptions[0]?.textContent.includes('House posts the Senate transplant amendment')){
+          seenHousePosting=current.map(b=>b[0]).join('|')==='organ-introduced|organ-senate-amendment'
+            &&!!active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]');
+        }
+        if(text.includes('Same bill number, new proposal')){
+          const procedure=active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]');
+          const proposal=active[0].querySelector('[data-custody-version="house-funding-substitute-1520"]');
+          assert(procedure?.querySelector('[data-icon="debate-rules"]')
+            &&procedure.nextElementSibling===proposal,
+            'Dec. 8 appends the proposal after the unchanged Nov. 25 talking-head badge');
+
+          seenDraft=current.map(b=>b[0]).join('|')==='organ-introduced|organ-senate-amendment|house-funding-substitute-1520'
+            &&active[0].querySelector('[data-current-edition]')?.dataset.custodyVersion==='organ-senate-amendment';
+        }
+        if(text.includes('House approves the government funding rewrite')){
+          const row=[...active[0].children];
+          const draft=row.findIndex(el=>el.classList.contains('custody-proposal'));
+          const enacted=row.findIndex(el=>el.dataset.edition==='Government funding rewrite');
+          seenRewrite=draft>0&&enacted>draft
+            &&row[draft].dataset.event==='house-funding-substitute-1520'
+            &&row[enacted].dataset.event==='organ-house-stopgap-approved';
+          assert(row[0].textContent.trim()==='H.R. 1520','original bill badge is never rewritten');
+        }
+        if(text.includes('Senate takes up the House funding rewrite')){
+          assert(!active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]'),
+            'confirmed handoff does not carry local House procedure to the Senate');
+        }
+        if(text.includes('Senate takes up the House funding rewrite')){
+          const handoff=q('[data-custody-labels="hf:sf"]');
+          assert(handoff?.querySelector('[data-event="organ-senate-stopgap-cloture-filed"]')
+            &&!handoff.querySelector('.custody-edge-vote'),'later Senate handoff has no duplicate House vote');
+          const rewrite=active[0].querySelector('[data-current-edition]');
+          assert(rewrite?.dataset.event==='organ-house-stopgap-approved',
+            'the rewrite still opens the House approval and its official sources');
+        }
+        if(text.includes('House agrees to a separate title correction')){
+          const titles=[...region.querySelectorAll('.custody-note .custody-title-change dd')].map(el=>el.textContent);
+          assert(titles.join('|')==='An Act to prohibit discrimination on the basis of mental or physical disability in cases of organ transplants.|Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.',
+            'the correction description gives both exact formal titles');
+          assert(active[0].parentElement.dataset.flagDirection==='down'
+            &&q('.custody-focus')?.dataset.custodyNode==='hf','House action focuses the correction without moving H.R. 1520');
+          assert(companion()?.parentElement.dataset.flagDirection==='up'
+            &&companion().querySelector('.bill').textContent==='H.Con.Res. 128',
+            'the resolution starts with its own House floor train');
+          const houseConsent=companion().querySelector('.custody-consent');
+          assert(houseConsent?.textContent==='House agreed without objection'
+            &&houseConsent.previousElementSibling?.classList.contains('custody-text-train')
+            &&houseConsent.querySelector('[data-icon="consent"]')
+            &&!companion().querySelector('[data-icon="vote"]'),
+            'the thumbs-up appends on the House approval stop without suggesting a vote');
+          assert(!q('[data-custody-edge="hf:sf"]')&&!q('[data-custody-labels="hf:sf"]'),
+            'House agreement does not show an arrow for the earlier bill handoff or future resolution receipt');
+          assert(!region.querySelector('[data-event="organ-correction-senate-received"]'),'no premature Senate receipt');
+          seenCorrection=true;
+        }
+        if(text.includes('Senate receives H.Con.Res. 128')){
+          const labels=q('[data-custody-labels="hf:sf"]');
+          assert(companion()?.closest('.custody-stack').dataset.flagDirection==='down'
+            &&companion().parentElement===active[0]&&active[0].lastElementChild===companion(),
+            'the received resolution docks at the tail of H.R. 1520, not on a second row');
+          const end=companion().previousElementSibling.getBoundingClientRect();
+          const dock=companion().getBoundingClientRect();
+          assert(dock.left>=end.right&&Math.abs((dock.top+dock.bottom-end.top-end.bottom)/2)<2,
+            'the resolution badge is to the right and vertically centered with the train');
+          assert(labels?.querySelector('[data-event="organ-correction-senate-received"]')
+            && !labels.querySelector('[data-event="organ-senate-stopgap-cloture-filed"]'),'shared arrow shows only the current transfer label');
+          clearance();seenReceipt=true;
+        }
+        if(text.includes('Senate ends debate, 85 yes, 14 no')){
+          const debate=q('.custody-train.active[data-bill=organ] > [data-event="organ-senate-stopgap-cloture-passed"]');
+          assert(debate&&debate.previousElementSibling===companion()&&debate===active[0].lastElementChild,
+            'Dec. 11 Debate ended appends after the Dec. 10 resolution, at the tail');
+          assert(debate.getBoundingClientRect().left>=companion().getBoundingClientRect().right,
+            'Debate ended is visibly right of the resolution');
+        }
+        if(text.includes('Senate waives the budget objection, 70 yes, 25 no')){
+          const waiver=active[0].querySelector(':scope > [data-event="organ-senate-stopgap-budget-waiver"]');
+          assert(waiver&&style(waiver)==='solid'&&style(waiver.previousElementSibling)==='solid',
+            'the current and earlier procedural votes are both solid');
+          assert(waiver?.previousElementSibling?.dataset.event==='organ-senate-stopgap-cloture-passed'
+            &&waiver===active[0].lastElementChild,'Dec. 11 Budget rule waived appends after Debate ended instead of replacing it');
+        }
+        if(text.includes('Senate agrees to H.Con.Res. 128 by unanimous consent')){
+          assert(!q('[data-custody-edge="hf:sf"]')&&!q('[data-custody-labels="hf:sf"]'),
+            'the Dec. 10 receipt wire and label do not return on Dec. 11 consent');
+
+          const consent=active[0].lastElementChild;
+          assert(consent?.dataset.custodyCompanion==='hconres128'&&consent.dataset.event==='organ-correction-senate-agreed'
+            &&consent.textContent==='H.Con.Res. 128 · Agreed by unanimous consent'
+            &&consent.previousElementSibling?.dataset.event==='organ-senate-stopgap-concurred',
+            'consent names the resolution and appends after the main bill votes');
+          seenConsent=true;
+        }
+        if(text.includes('signs H.R. 1520 into law')){
+          assert(!companion(),'resolution does not ride to the President or become law');
+          const points=id=>Array.from(q('[data-custody-edge="'+id+'"]').points);
+          const enrollment=points('sf:he'),house=points('he:pr'),senate=points('se:pr');
+          const floor=q('[data-custody-node=sf]'),clerk=q('[data-custody-node=he]'),conferenceTop=q('[data-custody-node=cf]').offsetTop;
+          assert(enrollment[0].y===floor.offsetTop&&enrollment[3].y===clerk.offsetTop+clerk.offsetHeight
+            &&enrollment[1].y>enrollment[3].y&&enrollment[1].y<conferenceTop,
+            'enrollment uses the top of Senate Floor and the bottom of the House Clerk, across the clear gap');
+          const gutter=(q('[data-custody-node=he]').offsetLeft+q('[data-custody-node=he]').offsetWidth+q('[data-custody-node=pr]').offsetLeft)/2;
+          const president=q('[data-custody-node=pr]');
+          assert(house[1].x===gutter&&senate[1].x===gutter
+            &&Math.abs(house[3].y-(president.offsetTop+president.offsetHeight/3))<.001
+            &&Math.abs(senate[3].y-(president.offsetTop+2*president.offsetHeight/3))<.001,
+            'two presentment routes turn at the gutter midpoint and enter at even spacing');
+          clearance();alignment();
+
+          seenSigning=!!region.querySelector('[data-custody-edge="pr:law"].current')&&!!region.querySelector('.custody-train.active [data-icon=law]');
+          break;
+        }
+        const next=q('#replay-next');assert(!next.disabled,'replay reaches signing before Next disables');
+        next.click();
+      }
+      assert(count>=21&&seenHousePosting&&seenCorrection&&seenReceipt&&seenConsent&&seenDraft&&seenRewrite&&seenSigning&&seenHouseAppend&&seenSenateCleanup,'full replay makes the draft, rewrite and signing visible');
+      for(let j=replayStates.length-2;j>=0;j--){
+        q('#replay-prev').click();
+        assert(JSON.stringify(textBadges())===JSON.stringify(replayStates[j]),'rewind restores exact text badges at stop '+j);
+        assert(JSON.stringify(fullRow())===JSON.stringify(fullStates[j]),'rewind restores the entire row at stop '+j);
+        assert(JSON.stringify(correctionState())===JSON.stringify(companionStates[j]),
+          'rewind restores the resolution and its location at stop '+j);
+      }
+      if(++done===4&&document.body.dataset.result==='pending')document.body.dataset.result='pass';
+      return;
+    }
+    if(i===2){
+      const win=doc.defaultView,canvas=q('.custody-canvas');
+      const pan=q('#board-pan'),wheel=q('#board-wheel-zoom');
+      const fit=q('button[aria-label="Fit the custody board"]');
+      const r=region.getBoundingClientRect(),x=r.left+region.clientWidth*.25,y=r.bottom-25;
+      const pointOnCanvas=()=>{const b=canvas.getBoundingClientRect();return [(x-b.left)/b.width,(y-b.top)/b.height];};
+      const roll=(extra={})=>{
+        const e=new win.WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-100,clientX:x,clientY:y,...extra});
+        canvas.dispatchEvent(e);return e.defaultPrevented;
+      };
+      assert(wheel.getAttribute('aria-pressed')==='true'&&pan.getAttribute('aria-pressed')==='false','production gesture defaults');
+      let origin=pointOnCanvas(),startWidth=canvas.getBoundingClientRect().width,frameH=region.clientHeight;
+      assert(roll()&&canvas.getBoundingClientRect().width>startWidth,'wheel zooms on load');
+      assert(pointOnCanvas().every((n,j)=>Math.abs(n-origin[j])<.004)&&region.clientHeight===frameH,
+        'wheel zoom holds the cursor anchor and board frame');
+      wheel.click();
+      startWidth=canvas.getBoundingClientRect().width;
+      assert(!roll()&&!roll({shiftKey:true})&&!roll({deltaX:-120}),'wheel opt-out and pan gestures are not intercepted');
+      assert(canvas.getBoundingClientRect().width===startWidth&&roll({ctrlKey:true}),
+        'pinch remains available with wheel zoom off');
+      wheel.click();fit.click();fitsBoard();
+      const left=region.scrollLeft,top=region.scrollTop;
+      const badge=region.querySelector('.custody-train.active .bill');
+      const pointer=(target,type,dx,dy,buttons)=>target.dispatchEvent(new win.PointerEvent(type,{
+        bubbles:true,cancelable:true,pointerId:81,pointerType:'mouse',button:0,buttons,clientX:x+dx,clientY:y+dy
+      }));
+      pointer(badge,'pointerdown',0,0,1);
+      pointer(win,'pointermove',2,1,1);
+      assert(region.scrollLeft===left,'a small pointer movement remains a click');
+      pointer(win,'pointermove',45,-38,1);
+      pointer(win,'pointerup',45,-38,0);
+      badge.dispatchEvent(new win.MouseEvent('click',{detail:1,bubbles:true,cancelable:true}));
+      assert(Math.abs(region.scrollLeft-(left-45))<2&&Math.abs(region.scrollTop-(top+38))<2
+        &&!q('#evidence-dialog').open,'drag works at Fit even on a badge without opening evidence');
+      const afterDrag=[region.scrollLeft,region.scrollTop];
+      q('#replay-next').click();
+      assert(afterDrag.every((pos,j)=>Math.abs(pos-[region.scrollLeft,region.scrollTop][j])<2),
+        'advancing replay does not reset the viewport');
+      pan.click();assert(region.classList.contains('board-panning'),'Pan mode uses the same affordance');
+      win.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape'}));
+      assert(!region.classList.contains('board-panning'),'Escape exits Pan mode');
+      fit.click();fitsBoard();
+      const opacity=id=>win.getComputedStyle(q('[data-custody-node="'+id+'"]')).opacity;
+      assert(opacity('se')!=='1'&&opacity('cf')===opacity('se'),'detached conference shares the fog');
+      q('#board-fog').click();assert(opacity('se')==='1'&&opacity('cf')==='1','Hide fog reveals the map including Conference');
+      q('#board-fog').click();assert(opacity('se')!=='1','Show fog restores the map');
+      q('button[aria-label="Fit the custody board"]').click();
+      clearance();alignment();
+      if(++done===4&&document.body.dataset.result==='pending')document.body.dataset.result='pass';
+      return;
+    }
+    const host=region.querySelector('[data-bill=organ].active')?.parentElement;
+    assert(host?.dataset.flagDirection===(i===0?'down':'up'),'flag direction');
+    const lead=host.querySelector('.custody-train.active .bill');
+    const pole=frame.contentWindow.getComputedStyle(host,'::after');
+    assert(pole.left==='0px'&&Math.abs(host.getBoundingClientRect().left-lead.getBoundingClientRect().left)<1,
+      'pole is flush with badge left edge');
+    if(i===1)assert(pole.top==='0px'&&Math.abs(host.getBoundingClientRect().top-lead.getBoundingClientRect().top)<1,
+      'upward pole ends flush with badge top');
+    assert(!region.querySelector('[data-custody-node=match]'),'agreement is not a node');
+    assert(!region.querySelector('[data-event=organ-house-stopgap-approved].custody-edge-vote'),'past handoff label is hidden');
+    assert(!region.querySelector('[data-custody-edge="hf:sf"]'),'past dynamic route is hidden');
+    const train=region.querySelector('.custody-train.active');
+    const organ=frame.contentWindow.getComputedStyle(train.querySelector('.bill'));
+    assert(organ.backgroundColor==='rgb(249, 232, 220)','train uses the Organ palette');
+    assert(frame.contentWindow.getComputedStyle(train).flexWrap==='nowrap','badge train does not wrap');
+    assert(!region.querySelector('[data-event="organ-house-enrollment-correction"].custody-finalization'),'correction is not a clerk finalization badge');
+    for(const id of ['organ-introduced','organ-senate-amendment','house-funding-substitute-1520']){
+      const earlier=train.querySelector('[data-custody-version="'+id+'"]');
+      const current=train.querySelector('[data-current-edition]');
+      const replay=new URL(frame.contentWindow.location.href).searchParams.get('replay');
+      earlier.click();
+      const banner=q('#inspector > :first-child');
+      assert(q('#evidence-dialog').open&&banner.matches('.custody-stale-banner')
+        &&banner.querySelector('strong').textContent==='Version out of date','the old version pane leads with its banner: '+id);
+      const jump=banner.querySelector('[data-custody-jump]');
+      assert(jump?.textContent==='Government funding rewrite on the board','banner names the current text');
+      jump.click();
+      assert(!q('#evidence-dialog').open&&doc.activeElement===current
+        &&new URL(frame.contentWindow.location.href).searchParams.get('replay')===replay,
+        'banner focuses the exact current badge without changing replay');
+      const mark=current.getBoundingClientRect(),view=region.getBoundingClientRect();
+      assert(mark.left>=view.left-2&&mark.right<=view.right+2,'current badge is scrolled into view');
+      current.click();
+      assert(q('#evidence-dialog').open&&!q('.custody-stale-banner'),'the current version has no old-version banner');
+      q('[data-close-evidence]').click();
+    }
+    q('button[aria-label="Fit the custody board"]').click();
+    if(i===0){
+      region.querySelector('.custody-train [data-event=organ-senate-stopgap-cloture-passed]').click();
+      assert(q('.custody-stale-banner strong')?.textContent==='Earlier action','historical votes are not called old text');
+      q('[data-close-evidence]').click();
+      assert(region.querySelector('.custody-train [data-event=organ-senate-stopgap-concurred]'),'local vote');
+      assert(region.querySelectorAll('.custody-train.active[data-bill=organ]').length===1
+        &&train.querySelectorAll('[data-current-edition]').length===1,'one live train and one current edition');
+      assert(!region.querySelector('.custody-parked .bill'),'parked records have no bill badges');
+      assert(region.querySelector('.custody-note').textContent.includes('Senate accepts the House text, 82 yes, 14 no'),'current action explained');
+      assert(!region.querySelector('[data-event=organ-stopgap-signed]'),'future signing invisible');
+      q('#replay-prev').click();
+      const decision=region.querySelector('.custody-train [data-event=organ-senate-stopgap-budget-waiver]');
+      assert(decision&&!region.querySelector('.custody-train [data-event=organ-senate-stopgap-concurred]'),'rewind restores the earlier vote and removes the later one');
+      let clickError='';
+      doc.defaultView.addEventListener('error',e=>{clickError=e.message;},{once:true});
+      decision.click();
+      assert(q('#evidence-dialog').open,'evidence pane opens '+clickError);
+      q('[data-close-evidence]').click();
+      q('#replay-next').click();q('#replay-next').click();q('#replay-next').click();
+      assert(region.querySelector('[data-event=organ-stopgap-signed].outcome'),'timeline advances to signing');clearance();
+      q('#replay-prev').click();
+      assert(!region.querySelector('[data-event=organ-stopgap-signed]'),'rewind removes future labels');
+      q('#board-badge-visibility').click();
+    }else{
+      assert(region.querySelector('[data-custody-edge="he:pr"].inferred'),'undated presentment labeled');
+      for(const id of ['se','dead','cf'])
+        assert(styles(q('[data-custody-node="'+id+'"]')).opacity<1,'unused node stays fogged: '+id);
+      for(const edge of ['sf:se','se:pr','pr:dead']){
+        assert(styles(q('[data-custody-edge="'+edge+'"]')).opacity<1,'unused wire stays fogged: '+edge);
+        assert(styles(q('[data-custody-labels="'+edge+'"] .baseline')).getPropertyValue('--badge-strength').trim()==='48%',
+          'unused edge label stays muted and opaque: '+edge);
+      }
+      for(const id of ['he','pr','law'])
+        assert(styles(q('[data-custody-node="'+id+'"]')).opacity==='1','signing route node stays active: '+id);
+      q('#board-fog').click();
+      assert(styles(q('[data-custody-node="dead"]')).opacity==='1','manual fog override still works');
+      q('#board-fog').click();
+      const jump=q('#forecast-select'), signed=jump.value;
+      jump.value=jump.querySelector('option[data-kind="today"]').value;
+      jump.dispatchEvent(new doc.defaultView.Event('change'));
+      assert(jump.selectedOptions[0].dataset.kind==='today','selected the calendar-only Today stop');
+      const carried=region.querySelector('[data-custody-holder="law"] .custody-enacted');
+      assert(carried?.dataset.event==='organ-stopgap-signed'&&carried.textContent==='Became law',
+        'Today keeps the enactment badge with its original signing evidence');
+      assert(!region.querySelector('[data-event="organ-stopgap-signed"].outcome'),
+        'Today does not replay the signing as a new action');
+      assert(region.querySelector('[data-custody-edge="he:pr"].inferred'),'Today keeps undated presentment dashed');
+      carried.click();assert(q('#evidence-dialog').open,'carried enactment opens the evidence');
+      q('[data-close-evidence]').click();
+      jump.value=signed;jump.dispatchEvent(new doc.defaultView.Event('change'));
+      q('button[aria-label="Zoom custody board in"]').click();
+      assert(region.scrollWidth>region.clientWidth,'board remains scrollable after zoom on phone');
+      q('button[aria-label="Fit the custody board"]').click();fitsBoard();
+    }
+    queueMicrotask(()=>{
+      try{
+        if(i===0)assert(!region.querySelector('.custody-train,.custody-parked'),'hide badges');
+        if(++done===4&&document.body.dataset.result==='pending')document.body.dataset.result='pass';
+      }catch(e){document.body.dataset.result=e.message;}
+    });
+  }catch(e){document.body.dataset.result=e.message;}
+}
+frames.forEach((f,i)=>f.addEventListener('load',()=>check(f,i),{once:true}));
+</script>
