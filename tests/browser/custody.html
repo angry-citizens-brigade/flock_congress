@@ -42,9 +42,19 @@ function check(frame,i){
       &&styles(el).fontWeight==='400'),'House, Senate and Executive are twice the description size, at regular weight: '+[i,subtitle,...sectionHeadings.map(e=>[e.textContent,styles(e).fontSize,styles(e).fontWeight])]);
     const executive=q('.custody-executive'), president=q('[data-custody-node="pr"]');
     const heading=styles(executive), laneHeading=styles(sectionHeadings[0]);
-    assert(q('[data-custody-node="hd"]').offsetLeft-sectionHeadings[0].offsetLeft===88
-      &&q('[data-custody-node="sd"]').offsetLeft-sectionHeadings[1].offsetLeft===88
-      &&president.offsetLeft===2290,'restore the original map inset in both lanes');
+    assert(q('[data-custody-node="hd"]').offsetLeft===130&&q('[data-custody-node="sd"]').offsetLeft===130
+      &&president.offsetLeft===2290,'header alignment does not shift the nodes');
+    const chamberLabels=sectionHeadings.slice(0,2).map(lane=>{
+      const bounds=lane.getBoundingClientRect(),title=lane.firstElementChild.getBoundingClientRect();
+      return {bounds,title,gap:bounds.bottom-title.bottom};
+    });
+    const [houseLabel,senateLabel]=chamberLabels;
+    assert(chamberLabels.every(({bounds,title})=>Math.abs(bounds.left-title.left)<.8),
+      'each divider starts flush with its title');
+    assert(Math.abs(houseLabel.title.right-senateLabel.title.right)<.8&&
+      (region.clientWidth<620||houseLabel.title.right<q('[data-custody-node="hd"]').getBoundingClientRect().left),
+      'chamber titles share a right alignment guide left of the introduction cards');
+    assert(Math.abs(houseLabel.gap-senateLabel.gap)<.8,'both titles sit equally high above their dividers');
     assert(heading.borderBottom===laneHeading.borderBottom
       &&heading.borderTopStyle==='none'&&heading.borderLeftStyle==='none'&&heading.borderRightStyle==='none'
       &&heading.backgroundColor==='rgba(0, 0, 0, 0)'
@@ -120,8 +130,11 @@ function check(frame,i){
       assert(diagram.left>=clip.left-2&&diagram.right<=clip.right+2
         &&rect.height+note.offsetHeight<=region.clientHeight+1,'diagram fits without user action: '+[i,diagram.left,diagram.right,clip.left,clip.right,rect.height,note.offsetHeight,region.clientHeight].map(Math.round).join(','));
       // Wide trains retain the font floor and may extend beyond the SVG.
-      if(rect.width<=region.clientWidth+1)
-        assert(Math.abs((rect.left+rect.right-clip.left-clip.right)/2)<2,'fit centers a short train');
+      const titles=region.querySelectorAll('.custody-chamber-title');
+      const left=Math.min(rect.left,...[...titles].map(title=>title.getBoundingClientRect().left));
+      assert(left>=clip.left-2,'fit keeps the leftmost heading visible');
+      if(rect.right-left<=region.clientWidth+1)
+        assert(Math.abs((left+rect.right-clip.left-clip.right)/2)<2,'fit centers the short train and headings');
       assert(rect.top>=note.getBoundingClientRect().bottom-2&&rect.bottom<=clip.bottom+2,
         'fit centers vertically');
       assert(region.scrollLeft>=region.clientWidth/2-2

@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   // The topology models places that can hold a measure, not milestones.
-  const laneLeft=42,chamberHeaderLeft=12;
+  const laneLeft=42;
   const nodes={
     hd:[130,234,'House introduction','File or publish a House measure for consideration'],
     hc:[650,234,'House Policy Committee','Receives referrals and considers text'],
@@ -598,6 +598,8 @@
       recordInScope:()=>true,billInScope:()=>true,hiddenBillKeys:new Set()
     }).routes;
     const knownGeometry=routeLayout(routeInventory.values());
+    const chamberRight=nodes.hd[0]-16;
+    let chamberLeft=0,chamberTextUnits=0;
     const foreground=el('div',null,'custody-pop-layer');
     foreground.setAttribute('aria-hidden','true');foreground.inert=true;document.body.append(foreground);
     const motions=new Set();
@@ -1220,7 +1222,7 @@
       for(const [lane,y] of [['HOUSE',148],['SENATE',734]]){
         const header=locate(el('div',null,'custody-lane'),laneLeft,y);
         const title=el('span',lane,'custody-chamber-title');
-        title.style.left=(chamberHeaderLeft-laneLeft)+'px';header.append(title);
+        header.append(title);
         header.dataset.custodyLane=lane;
         header.style.width=(nodes.he[0]+width-laneLeft)+'px';
         root.append(header);
@@ -1426,17 +1428,29 @@
         diagramHeight=Math.max(H,nodes.sd[1]+cardHeight+100);
         geometry=cardWidth===width&&cardHeight===height&&[...routes.keys()].every(id=>knownGeometry.has(id))?
           knownGeometry:routeLayout(indexedRoutes.values(),{width:cardWidth,height:cardHeight});
-        for(const lane of root.querySelectorAll('.custody-lane:not(.custody-executive)'))
-          lane.style.width=(nodes.he[0]+cardWidth-laneLeft)+'px';
+        // Both headings end on the same guide to the left of introduction.
+        // The divider begins at its own title, not at the common right guide.
+        const lanes=[...root.querySelectorAll('.custody-lane[data-custody-lane]')];
+        const titleWidths=lanes.map(lane=>lane.firstElementChild.getBoundingClientRect().width/zoom);
+        const titleWidth=Math.max(...titleWidths);
+        // At phone widths the readable type spans more board units. Keep
+        // the type inside the viewport without squeezing the entire board.
+        const right=board.clientWidth<620?Math.max(chamberRight,titleWidth+4):chamberRight;
+        chamberLeft=Math.min(0,right-titleWidth);
+        chamberTextUnits=titleWidth/Math.max(15,fontFloor/zoom);
+        for(const [i,lane] of lanes.entries()){
+          const left=right-titleWidths[i];
+          lane.style.left=left+'px';
+          lane.style.width=(nodes.he[0]+cardWidth-left)+'px';
+        }
         const house=root.querySelector('[data-custody-lane="HOUSE"]');
         // Reserve room for the introduction flag at this zoom, but never
         // reposition the title based on which badges are on the board.
         const badgeHeight=Math.ceil(1.9*Math.max(15,fontFloor/zoom))+2;
-        house.style.top=Math.min(148,nodes.hd[1]-16-badgeHeight-house.offsetHeight-8)+'px';
-        const houseTitle=house.querySelector('.custody-chamber-title');
-        // Low fitted zoom needs more board units for the same readable text.
-        // Lift just the title if its fixed left gutter is narrower than the word.
-        houseTitle.style.top=(chamberHeaderLeft+houseTitle.offsetWidth+12>nodes.hd[0]?-badgeHeight-6:0)+'px';
+        // On narrow screens the full-size word reaches into the flag gutter.
+        // Lift the whole heading, including its divider, so the gap stays matched.
+        const narrowGutter=right>nodes.hd[0]-12?badgeHeight+6:0;
+        house.style.top=(Math.min(148,nodes.hd[1]-16-badgeHeight-house.offsetHeight-8)-narrowGutter)+'px';
         executive.style.width=cardWidth+'px';
         executive.style.top=Math.min(nodes.pr[1]-70,nodes.pr[1]-executive.offsetHeight-12)+'px';
         placeLabels();
@@ -1584,8 +1598,20 @@
     controls[2].setAttribute('aria-pressed','true');
     nav.append(zoomLevel);navAnchor.before(nav);
     const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
-    const minimum=()=>Math.min(1,(board.clientWidth-1)/W,Math.max(1,cap()-fitHeader-2)/H);
-    function paint(value,recenter,point,oldHeader=headerHeight){
+    function minimum(){
+      const vw=board.clientWidth;
+      const base=Math.min(1,(vw-1)/W,Math.max(1,cap()-fitHeader-2)/H);
+      const diagramWithHeadings=scale=>W*scale+
+        Math.max(0,chamberTextUnits*Math.max(15*scale,fontFloor)-chamberRight*scale);
+      if(vw<620||diagramWithHeadings(base)<=vw-1)return base;
+      let lo=0,hi=base;
+      for(let i=0;i<16;i++){
+        const mid=(lo+hi)/2;
+        if(diagramWithHeadings(mid)<=vw-1)lo=mid;else hi=mid;
+      }
+      return Math.max(lo,.01);
+    }
+    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
       const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
@@ -1596,7 +1622,7 @@
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
       const min=minimum();
       zoom=recenter?min:Math.max(min,Math.min(1.6,value));
-      fitMode=zoom===min;
+      fitMode=keepFit||Math.abs(zoom-min)<.0005;
       root.style.zoom=zoom;
       diagramFonts(zoom);
       reflowDiagram();
@@ -1604,7 +1630,7 @@
       const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*min),
         vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
-      panX=Math.ceil(vw/2)+2;panY=Math.ceil(height/2)+2;
+      panX=Math.ceil(vw/2-chamberLeft*zoom)+2;panY=Math.ceil(height/2)+2;
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
@@ -1613,7 +1639,7 @@
       controls[2].setAttribute('aria-pressed',String(fitMode));
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
       board.scrollTo({
-        left:recenter?panX+(W*zoom-vw)/2:preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
+        left:recenter?panX+((W+chamberLeft)*zoom-vw)/2:preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
         top:recenter?panY+(contentHeight*zoom-height)/2:
           preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
         behavior:'instant'
@@ -1633,7 +1659,7 @@
       // Use a stable layout for Fit. Long, readable trains can extend into
       // the panning room without shrinking the entire board on each step.
       if(recenter||!built||resized)fitHeader=head;
-      paint(zoom,recenter||!built||resized&&fitMode,undefined,oldHeader);
+      paint(zoom,recenter||!built||resized&&fitMode,undefined,oldHeader,fitMode);
     }
     if('ResizeObserver' in window)new ResizeObserver(()=>resizeCamera()).observe(board);
     addEventListener('resize',()=>resizeCamera());
