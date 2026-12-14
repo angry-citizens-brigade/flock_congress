@@ -948,7 +948,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* Act tint fills each menu field and option wherever the native picker supports it. */
 :is(#forecast-select,#replay-mobile-date):is([data-kind="recorded"],:not([data-act-scope=""])[data-act-scope]),
 :is(#forecast-select,#replay-mobile-date) option[data-act-color]{
-  color:var(--bill-ink);background:var(--jump-paper,var(--bill-paper));border-color:var(--bill-ink)
+  color:var(--bill-ink);background:var(--bill-paper);border-color:var(--bill-ink)
 }
 
 /* Preserve enough label space in both the graph and the activity pane. */

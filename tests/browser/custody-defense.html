@@ -287,8 +287,8 @@ const frames=[
           const fill=doc.defaultView.getComputedStyle(shown).backgroundColor;
           if(scope==='NDAA')assert(fill==='rgb(231, 239, 255)','NDAA field matches its badge palette');
           if(scope==='IAA')assert(fill==='rgb(246, 233, 243)','IAA field matches its badge palette');
-          if(scope==='NDAA FIA')assert(shown.style.getPropertyValue('--jump-paper').includes('--fia-paper'),
-            'joint records blend both Act colors across the whole field');
+          if(scope==='NDAA FIA')assert(doc.defaultView.getComputedStyle(shown).backgroundColor==='rgb(239, 243, 240)',
+            'joint records use a neutral field instead of implying a single Act');
         }
         picker.value=[...picker.options].find(o=>o.textContent.includes('House publishes FY2027 NDAA draft')).value;
         picker.dispatchEvent(new doc.defaultView.Event('change'));

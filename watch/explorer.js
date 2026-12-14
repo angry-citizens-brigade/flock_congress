@@ -119,15 +119,6 @@
   }
   const actsForPackage=scenario=>scenario==='funding'?['Ukraine']:['NDAA','Ukraine'];
   const uniqueActs=acts=>supportedActs.filter(act=>acts.includes(act));
-  function tintJumpOption(element,scope){
-    // Single-Act entries use the same paper, ink and border as their badges.
-    // Multi-Act entries get one quiet blended fill, not flags or stripes.
-    const papers=scope.map(act=>'var(--'+act.toLowerCase()+'-paper)');
-    const blend=(prior,paper,i)=>'color-mix(in srgb,'+prior+' '+Math.round(i*100/(i+1))+'%,'+paper+')';
-    if(papers.length>1)element.style.setProperty('--jump-paper',papers.reduce(blend));
-    else element.style.removeProperty('--jump-paper');
-    return element;
-  }
   const scopeOf=element=>element?.dataset.actScope?.split(' ').filter(Boolean)??[];
   function tagActs(element,acts){
     const scope=uniqueActs(acts);
@@ -884,7 +875,7 @@
           historyChoiceLabel(stop);
         const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
         const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
-        const option=tintJumpOption(tagActs(el('option',label),scope),scope);
+        const option=tagActs(el('option',label),scope);
         option.value=String(i);
         option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
@@ -901,7 +892,7 @@
         menu.value=String(index);
         menu.dataset.kind=menu.selectedOptions[0]?.dataset.kind??'recorded';
         const scope=scopeOf(menu.selectedOptions[0]);
-        tintJumpOption(tagActs(menu,scope),scope);
+        tagActs(menu,scope);
         menu.title=menu.selectedOptions[0]?.textContent??'';
       }
     }
