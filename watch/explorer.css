@@ -1108,7 +1108,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #custody-scroll[hidden],#flow-scroll[hidden]{display:none}
 .custody-tools #board-text-sources,.custody-tools #board-minus,
 .custody-tools #board-plus,.custody-tools #board-fit,.custody-tools #board-scale{display:none}
-.custody-scroll{cursor:auto}
+.custody-scroll{cursor:auto;max-height:100vh}
 .custody-space{position:relative;overflow:clip}
 .custody-anchor{position:absolute}
 .custody-scroll.board-panning .custody-space{cursor:grab;user-select:none}
@@ -1172,9 +1172,17 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 .custody-note{position:sticky;top:0;left:0;z-index:6;padding:8px 16px;background:var(--surface,#fffefa);border-bottom:1px solid #d5d8cc;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;line-height:1.35}
 .custody-note>span{font-size:.85rem;color:var(--muted,#53625b)}
+.pane-measure-titles{margin:.4rem 0 .85rem;color:var(--muted);font-size:.92rem}
+.pane-measure-titles p{margin:.2rem 0}
 .custody-act-key{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.22rem;
   margin-inline-start:auto;font-size:.71rem;pointer-events:none}
 .custody-act-key .bill{color:var(--bill-ink);white-space:nowrap}
+.custody-act-key-guide{border:0;background:transparent;color:var(--deep);font:inherit;font-weight:750;
+  min-height:24px;padding:0 .2rem;pointer-events:auto;cursor:pointer;text-underline-offset:.16em}
+.custody-act-key-guide:is(:hover,:focus-visible){text-decoration:underline}
+.act-key-definitions dt{font-weight:750;margin-block:.65rem .2rem}
+.act-key-definitions dt .act-pill{margin-inline-end:.35rem}
+.act-key-definitions dd{margin:0;color:var(--muted)}
 .custody-title-change{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 8px;flex:0 0 100%;margin:0;font-size:.82rem;color:var(--muted,#53625b)}
 .custody-title-change dt{font-weight:750;color:var(--deep,#173d33)}
 .custody-title-change dd{margin:0;overflow-wrap:anywhere}

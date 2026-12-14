@@ -14,9 +14,13 @@ function check(frame,i){
     assert(region&&!region.hidden&&q('#flow-scroll').hidden,'custody deep link');
     assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
     const key=q('.custody-act-key');
-    assert([...key.children].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine'&&
-      key.querySelectorAll('.custody-act-swatch').length===5&&!key.querySelector('button,input'),
-      'the pinned key lists all five Act labels and swatches without adding another filter');
+    assert([...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine'&&
+      !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Color coding:',
+      'the pinned key shows the label and all five badge colors without swatches or another filter');
+    key.firstElementChild.click();
+    assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Color coding'&&
+      doc.querySelectorAll('.act-key-definitions dt').length===5,'the color coding label defines all five Acts');
+    q('[data-close-evidence]').click();
     if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');

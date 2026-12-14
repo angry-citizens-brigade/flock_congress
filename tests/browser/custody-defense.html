@@ -370,6 +370,12 @@ const frames=[
           throw Error('Ukraine stop not reached: '+id);
         };
         q('#replay-first').click();
+        const intro=mark('ukraine','ukraine-bill-introduced');
+        intro.click();
+        const titleLine=q('#inspector .pane-measure-titles a');
+        assert(titleLine?.textContent==='Ukraine Support Act'&&titleLine.href.endsWith('BILLS-119hr2913ih'),
+          'introduction names the bill and links the introduced version');
+        q('#evidence-dialog [data-close-evidence]').click();
         history.forEach((entry,i)=>{
           if(i)stepToUkraine('#replay-next',entry[0]);
           verifyUkraine(entry);
@@ -416,6 +422,10 @@ const frames=[
           badge.click();
           assert(q('#evidence-dialog').open&&q('#inspector').textContent.includes('H.R. 11244 and H.R. 11245'),
             'both copies open the same source-linked meeting, not separate hearings');
+          const titleLinks=[...doc.querySelectorAll('#inspector .pane-measure-titles a')];
+          assert(titleLinks.length===2&&titleLinks.some(a=>a.textContent==='Foreign Intelligence Accountability Act')&&
+            titleLinks.some(a=>a.textContent.startsWith('Michael D. Rogers National Defense Authorization Act')),
+            'the joint hearing panel names both bills without merging them');
           q('#evidence-dialog [data-close-evidence]').click();
         }
         const options=[...q('#forecast-select').options];

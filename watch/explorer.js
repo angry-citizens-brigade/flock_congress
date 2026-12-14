@@ -4698,6 +4698,24 @@
     inspector.querySelector('h2').dataset.noEnrichment='';
   }
   const glossaryRoute='glossary';
+  const actColorRoute='act-color-key';
+  function showActColorKey(){
+    const entries={
+      NDAA:['National Defense Authorization Act for Fiscal Year 2027','Sets defense policy and authorizes programs and spending. The board tracks separate House, Senate, and compromise bills.'],
+      IAA:['Intelligence Authorization Act for Fiscal Year 2027','Sets policy and authorizes intelligence programs. The board distinguishes the standalone Senate bill from intelligence text included in the defense package.'],
+      FIA:['Foreign Intelligence Accountability Act','The standalone surveillance bill, H.R. 11245. It addresses authorities under the Foreign Intelligence Surveillance Act; it is not the IAA.'],
+      Organ:['Charlotte Woodward Organ Transplant Discrimination Prevention Act','The original H.R. 1520. Congress later reused its bill number for a government funding measure. The same color follows that bill number across versions.'],
+      Ukraine:['Ukraine Support Act','The original H.R. 2913 provides for support to Ukraine. A procedural vote on taking up the bill does not change its text.']
+    };
+    const list=el('dl',null,'act-key-definitions');
+    for(const act of supportedActs){
+      const [name,description]=entries[act];
+      const term=el('dt');
+      term.append(...actPills([act]).childNodes,document.createTextNode(name));
+      list.append(term,el('dd',description));
+    }
+    inspector.replaceChildren(el('h2','Color coding'),el('p','Colors identify the legislative tracks. They do not indicate passage or approval.'),list);
+  }
   const houseProcedure='https://www.house.gov/the-house-explained/the-legislative-process/house-floor';
   const senateGlossary='https://www.senate.gov/glossary/';
   const paneGlossary={
@@ -5368,7 +5386,7 @@
   }
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
-  const validRoute=id=>id===glossaryRoute||id===timeline||!!voteRosterRoute(id)||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
+  const validRoute=id=>id===actColorRoute||id===glossaryRoute||id===timeline||!!voteRosterRoute(id)||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
   const routeName=id=>id===glossaryRoute?'Legislative glossary':voteRosterRoute(id)?rosterOutcomes[voteRosterRoute(id).outcome]:id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?flowLabel(flowById.get(id.slice(8))):actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
@@ -5383,6 +5401,51 @@
   };
   const billTerms={'H.R. 11245':'hr11245','H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
   const actByBill={hr11244:'ndaa',hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
+  const measureTitles={
+    hr11245:['H.R. 11245','Foreign Intelligence Accountability Act','BILLS-119hr11245ih'],
+    hr11244:['H.R. 11244','Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027','BILLS-119hr11244ih'],
+    hr8800:['H.R. 8800','National Defense Authorization Act for Fiscal Year 2027','BILLS-119hr8800ih'],
+    s4784:['S. 4784','National Defense Authorization Act for Fiscal Year 2027','BILLS-119s4784rs'],
+    s4615:['S. 4615','Intelligence Authorization Act for Fiscal Year 2027','BILLS-119s4615pcs'],
+    hr2913:['H.R. 2913','Ukraine Support Act','BILLS-119hr2913ih'],
+    hr1520:['H.R. 1520','Charlotte Woodward Organ Transplant Discrimination Prevention Act','BILLS-119hr1520ih'],
+    hr1520funding:['H.R. 1520','Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027','BILLS-119hr1520eah'],
+    hconres126:['H.Con.Res. 126','Directing the President, pursuant to section 5(c) of the War Powers Resolution, to remove United States Armed Forces from hostilities with Iran','BILLS-119hconres126ih'],
+    hconres128:['H.Con.Res. 128','Providing for corrections in the enrollment of H.R. 1520','BILLS-119hconres128eh']
+  };
+  function showMeasureTitles(route,record,piece,heading){
+    if(!heading)return;
+    const docket=route.startsWith('lex-')?route.slice(4):null;
+    const key=record?.custodyCompanion?.key==='hconres128'?'hconres128':
+      record?.id.startsWith('iran-withdrawal-')?'hconres126':
+      record?.id==='house-funding-substitute-1520'?'hr1520funding':
+      eventBillScopes[record?.id]??(measureTitles[docket]?docket:termBillScopes[docket])??
+      billTerms[data.replayPieces[piece]?.hierarchy[0]?.[0]];
+    const keys=[...new Set([key,...(record?.relatedBills??[]),
+      ...(record?.id==='ndaa-11244-new-rules-meeting'?['hr11244']:[])])];
+    const list=el('div',null,'pane-measure-titles');
+    for(let billKey of keys){
+      if(billKey==='hr1520'&&record?.date>='2026-12-09')billKey='hr1520funding';
+      const entry=measureTitles[billKey];
+      if(!entry)continue;
+      const [code,title,edition]=entry;
+      const date=record?.date??'';
+      let source=edition;
+      if(billKey==='hr2913'&&date>='2026-07-20')source='BILLS-119hr2913pcs';
+      else if(billKey==='hr2913'&&date>='2026-06-04'&&record.id!=='ukraine-rule-vote')source='BILLS-119hr2913eh';
+      if(billKey==='hr8800'&&date>='2026-07-22'&&['house-passed','senate-received-house'].includes(record?.id))source='BILLS-119hr8800eh';
+      if(billKey==='hr8800'&&date>='2026-06-15'&&source===edition)source='BILLS-119hr8800rh';
+      if(billKey==='hr1520'&&date>='2026-11-19'&&record?.id!=='organ-senate-take-up')source='BILLS-119hr1520eas';
+      else if(billKey==='hr1520'&&record?.id==='organ-senate-referral')source='BILLS-119hr1520rfs';
+      else if(billKey==='hr1520'&&date>='2025-06-23')source='BILLS-119hr1520eh';
+      if(billKey==='hconres126'&&record?.id==='iran-withdrawal-house-passed')source='BILLS-119hconres126eh';
+      const url=record?.id==='house-funding-substitute-1520'?record.sources[0][1]:'https://www.govinfo.gov/app/details/'+source;
+      const line=el('p');
+      line.append(el('strong',code+' · '),link(title,url));
+      list.append(line);
+    }
+    if(list.childElementCount)heading.after(list);
+  }
   function termCrumb(key,label){
     return {label:label??actNames[key]??data.terms[key].name,route:'lex-'+key};
   }
@@ -5405,6 +5468,7 @@
   }
   function breadcrumbItems(id,event,bill){
     if(id===timeline||id===letterInfo)return [];
+    if(id===actColorRoute)return [{label:'Color coding'}];
     const voteRoster=voteRosterRoute(id);
     if(voteRoster)return [...numberedBillCrumbs(eventBillScopes[voteRoster.event.id]),
       {label:voteRoster.event.title,route:voteRoster.event.id},{label:rosterOutcomes[voteRoster.outcome]}];
@@ -5485,7 +5549,8 @@
       for(const b of flow.querySelectorAll('[data-event]'))b.setAttribute('aria-pressed','false');
       return;
     }
-    if(id===glossaryRoute)showGlossary();
+    if(id===actColorRoute)showActColorKey();
+    else if(id===glossaryRoute)showGlossary();
     else if(id.startsWith('edge-')){
       association(+id.slice(5));
     }else if(voteRosterRoute(id))showVoteRoster(voteRosterRoute(id));
@@ -5516,6 +5581,8 @@
       const chips=actPills(paneActs);chips.classList.add('pane-act-tags');
       (paneTitle.closest('.record-pane-heading')??paneTitle).after(chips);
     }
+    showMeasureTitles(id,subject??byId.get(directProvision?.move.record),scope,
+      inspector.querySelector('.pane-act-tags')??paneTitle?.closest('.record-pane-heading')??paneTitle);
     const marks=[];
     if(subject?.boardMarker?.icon==='scheduled-vote'||subject?.scheduled&&subject.scheduleVehicle==='ukraine')
       marks.push('scheduled-vote');
@@ -5551,7 +5618,7 @@
       const acts=actsForTerm(term.dataset.entity??term.dataset.event.slice(4));
       if(acts.length)tagActs(term,acts);
     }
-    if(id!==glossaryRoute)addPaneNotes(inspector);
+    if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
     if(focus){evidenceDialog.scrollTop=0;inspector.focus({preventScroll:true});}
