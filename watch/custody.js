@@ -682,6 +682,7 @@
       root.style.setProperty('--custody-source-stroke',Math.max(2,1.15/scale)+'px');
       root.style.setProperty('--custody-source-dash',Math.max(4,2.4/scale)+'px');
       root.style.setProperty('--custody-eye-size',13/scale+'px');
+      root.style.setProperty('--custody-stale-stroke',Math.max(2,2.15/scale)+'px');
       root.style.setProperty('--custody-label-width',Math.ceil(52/scale)+'px');
     }
     function trainExtent(){

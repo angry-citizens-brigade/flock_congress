@@ -19,6 +19,14 @@ const assert=(condition,message)=>{if(!condition)throw Error(message);};
         frame.remove();continue;
       }
       assert(option()&&holder()==='sc','Senate committee is the latest holder for '+acts);
+      const style=node=>doc.defaultView.getComputedStyle(node);
+      const original=q('.custody-train.active[data-bill="iran-withdrawal"] .bill');
+      const current=q('.custody-train.active[data-bill="iran-withdrawal"] [data-current-edition]');
+      const scale=parseFloat(style(q('.custody-canvas')).zoom);
+      assert(style(original).borderTopStyle==='dotted'&&style(original).boxShadow==='none'&&
+        parseFloat(style(original).borderTopWidth)*scale>=1.28,
+        'older text has one visibly weighted dotted border: '+[width,style(original).borderTopStyle,style(original).boxShadow,style(original).borderTopWidth,scale]);
+      assert(style(current).borderTopStyle==='solid','the currently approved text keeps a solid border');
       const route=q('[data-custody-labels="hf:sc"] [data-event="'+id+'"]');
       assert(route?.textContent.includes('Foreign Relations'),'the House-to-Senate route shows the verified referral');
       route.click();

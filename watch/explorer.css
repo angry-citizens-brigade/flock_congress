@@ -1237,8 +1237,20 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-card.custody-floating{border-style:dashed;background:#fcf7e9;border-color:#bbaa86}
 
 .custody-mark[data-current-edition]{font-weight:850;border-width:2px}
+/* Older text has one intentional dotted border, not an inner row of dots
+   framed by the lead badge's solid shadow. Keep it legible at Fit scale. */
+.custody-canvas .custody-mark[data-custody-stale="version"]{
+  border-width:var(--custody-stale-stroke,2px);
+  border-style:dotted;
+  border-color:var(--bill-ink,#435048);
+  box-shadow:none
+}
 .custody-canvas .custody-mark[data-custody-visited]{outline:2px solid #9b6620;outline-offset:2px;position:relative;z-index:1}
 .custody-mark:focus-visible,.custody-mark.custody-jump-focus:focus{outline:3px solid var(--deep);outline-offset:3px}
+.custody-canvas .custody-mark[data-custody-stale="version"][data-custody-visited]:not(:focus-visible):not(.custody-jump-focus){
+  outline:none;
+  background:color-mix(in srgb,var(--bill-paper,#eff3f0),var(--bill-ink,#435048) 14%)
+}
 .custody-stale-banner{margin:0 0 .8rem;padding:.6rem .8rem;background:#fff3ce;color:#4b350d;border:1px solid #a37c2a;border-inline-start-width:4px;border-radius:.4rem}
 .custody-stale-banner strong{display:block}
 .custody-stale-banner button{font:inherit;font-weight:750;color:inherit}
