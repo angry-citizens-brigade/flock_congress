@@ -1261,7 +1261,7 @@
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,acts:supportedActs,
-      actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
+      textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
     custodyNavigation=custody;
     if(flowScroll.hidden){billFilterToggle.remove();billFilterPanel.remove();}
@@ -1458,7 +1458,8 @@
     textSourcesToggle.addEventListener('click',()=>{
       const on=textSourcesToggle.getAttribute('aria-pressed')!=='true';
       textSourcesToggle.setAttribute('aria-pressed',String(on));
-      queueTextSources();
+      if(flowScroll.hidden)custody.refreshTextSources();
+      else queueTextSources();
     });
     // Use board coordinates; this layer scales with the board and never moves the camera.
     const svgNS='http://www.w3.org/2000/svg';

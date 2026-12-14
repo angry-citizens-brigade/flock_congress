@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show verified source text links for introduced H.R. 11244 when Text Sources is enabled on Custody.
+
 ## v.1.0.0
 
 - Open directly on the Custody board without a mode button. Existing replay links still work.

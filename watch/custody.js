@@ -548,7 +548,7 @@
     const role=badge.dataset.custodyVersion??badge.querySelector('[data-icon]')?.dataset.icon;
     return JSON.stringify(['train',bill,badge.dataset.event,role]);
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,acts=[],actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,acts=[],actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -718,6 +718,146 @@
       if(mark)b.prepend(icon(mark));
       return b;
     };
+    const sourceTarget='ndaa-11244-published',sourcePad=5;
+    let sourceEpoch=0;
+    const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
+    sourceStatus.hidden=true;
+    sourceStatus.setAttribute('role','status');
+    board.append(sourceStatus);
+    navAnchor.setAttribute('aria-controls',open?'custody-scroll':'board-text-source-layer');
+    function refreshTextSources(){
+      const epoch=++sourceEpoch;
+      sourceStatus.hidden=true;
+      root.querySelector('.custody-source-layer')?.remove();
+      if(!open||badgeHidden||navAnchor.getAttribute('aria-pressed')!=='true'||
+         !root.querySelector('[data-custody-version="'+sourceTarget+'"]'))return;
+      const settle=()=>{
+        if(sourceEpoch!==epoch)return;
+        if(motionUntil>performance.now()){setTimeout(settle,32);return;}
+        sourceStatus.hidden=false;
+        setTimeout(()=>{
+          if(sourceEpoch!==epoch)return;
+          drawSources(epoch).catch(error=>{
+            if(sourceEpoch===epoch)console.error('Custody text sources',error);
+          }).finally(()=>{if(sourceEpoch===epoch)sourceStatus.hidden=true;});
+        },0);
+      };
+      setTimeout(settle,0);
+    }
+    async function drawSources(epoch){
+      const receiver=root.querySelector('[data-custody-version="'+sourceTarget+'"]');
+      if(!receiver)return;
+      const layer=el('div',null,'custody-source-layer');
+      layer.setAttribute('aria-label','Verified text correspondence to H.R. 11244');
+      const wires=svg('svg',{'aria-hidden':'true'});
+      layer.append(wires); root.append(layer);
+      const base=root.getBoundingClientRect();
+      const bounds=node=>{
+        const r=node.getBoundingClientRect();
+        return {l:(r.left-base.left)/zoom,r:(r.right-base.left)/zoom,
+          t:(r.top-base.top)/zoom,b:(r.bottom-base.top)/zoom};
+      };
+      const pad=(r,n)=>({l:r.l-n,r:r.r+n,t:r.t-n,b:r.b+n});
+      const overlaps=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
+      const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-train button,.custody-context button')]
+        .map(e=>pad(bounds(e),sourcePad));
+      const routePoints=[];
+      for(const e of root.querySelectorAll('.custody-wires path')){
+        if(!e.hasAttribute('d'))continue;
+        const n=e.getTotalLength();
+        const first=e.getPointAtLength(0);
+        let start=first,prior=first,axis=null;
+        for(let i=1;i<=Math.ceil(n);i++){
+          const point=e.getPointAtLength(Math.min(n,i));
+          const next=Math.abs(point.x-prior.x)<.03?'v':Math.abs(point.y-prior.y)<.03?'h':null;
+          if(axis!==next){if(axis)routePoints.push([start,prior,axis]);start=prior;axis=next;}
+          prior=point;
+        }
+        if(axis)routePoints.push([start,prior,axis]);
+      }
+      const lanes={vertical:new Set(),horizontal:new Set()};
+      const reserveAxis=(a,axis)=>lanes[axis==='v'?'vertical':'horizontal'].add(axis==='v'?a.x:a.y);
+      for(const [a,,axis] of routePoints)reserveAxis(a,axis);
+      const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),Math.max(c,d))-Math.max(Math.min(a,b),Math.min(c,d))>.05;
+      const laneClear=(a,b)=>!routePoints.some(([p,q,axis])=>axis==='v'&&a.x===b.x?
+        Math.abs(a.x-p.x)<9.95&&overlap(a.y,b.y,p.y,q.y):axis==='h'&&a.y===b.y&&
+        Math.abs(a.y-p.y)<9.95&&overlap(a.x,b.x,p.x,q.x));
+      const crossing=(a,b)=>routePoints.flatMap(([p,q,axis])=>{
+        const v=a.x===b.x;
+        if(v===(axis==='v'))return [];
+        const x=v?a.x:p.x,y=v?p.y:a.y;
+        return x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&y>=Math.min(a.y,b.y)&&y<=Math.max(a.y,b.y)&&
+          x>=Math.min(p.x,q.x)&&x<=Math.max(p.x,q.x)&&y>=Math.min(p.y,q.y)&&y<=Math.max(p.y,q.y)?[{x,y}]:[];
+      });
+      const sources=byId.get(sourceTarget).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
+      for(const [i,source] of sources.entries()){
+        // The reporting/calendar actions and the carried original badge cite
+        // the same edition in different GovInfo display formats.
+        const packageId=url=>new URL(url).pathname.match(/^\/content\/pkg\/([^/]+)\//)?.[1];
+        const exactEdition=source.record+'-original';
+        const donorRecord=byId.get(exactEdition);
+        const donor=donorRecord?.sources?.some(([,url])=>packageId(url)&&packageId(url)===packageId(source.sourceUrl))?
+          root.querySelector('[data-custody-version="'+exactEdition+'"]'):null;
+        if(!donor)continue;
+        const pin=btn(source.shortLabel,'event',sourceTarget,'text-source-pin custody-source-pin');
+        pin.prepend(textSourceOperationIcon(source.operation));
+        pin.dataset.sourceEdition=exactEdition;
+        pin.dataset.actColor=source.billKey==='intel'?'IAA':'NDAA';
+        pin.setAttribute('aria-label',source.label+' → '+source.destination);
+        pin.title=source.note;
+        layer.append(pin);
+        const from=bounds(donor),w=pin.offsetWidth,h=pin.offsetHeight;
+        const place=[[from.r+10,from.t],[from.l,from.t-h-10],
+          [from.l,from.b+10],[from.l-w-10,from.t]].find(([x,y])=>x>=0&&y>=0&&
+            x+w<=cameraWidth&&!obstacles.some(o=>overlaps(o,{l:x,r:x+w,t:y,b:y+h})));
+        if(!place){pin.remove();continue;}
+        const [x,y]=place;locate(pin,x,y);
+        const p={l:x,r:x+w,t:y,b:y+h},t=bounds(receiver);
+        const fromRight=t.l>p.l;
+        const exits=fromRight?[[p.r,p.t+h/2,1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]]:
+          [[p.l,p.t+h/2,-1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]];
+        const ratio=(i+1)/(sources.length+1);
+        const ends=[[t.l+(t.r-t.l)*ratio,t.t,0,-1],[t.r,t.t+(t.b-t.t)*ratio,1,0],
+          [t.l+(t.r-t.l)*ratio,t.b,0,1],[t.l,t.t+(t.b-t.t)*ratio,-1,0]];
+        const boxes=[...obstacles,pad(p,sourcePad)];
+        let slice=performance.now(),chosen=null;
+        const checkpoint=()=>performance.now()-slice<8?null:new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+          if(epoch!==sourceEpoch)throw Error('Superseded text source route');slice=performance.now();
+        });
+        search:for(const [X,Y,dx,dy] of ends)for(const [x,y,dx1,dy1] of exits){
+          const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad},b={x:X+dx*sourcePad,y:Y+dy*sourcePad};
+          if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
+          const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,()=>0,checkpoint);
+          if(epoch!==sourceEpoch)return;
+          if(points?.every(p=>p.x>=0&&p.y>=0&&p.x<=cameraWidth&&p.y<=root.offsetHeight)){
+            chosen=[{x,y},...points,{x:X,y:Y}].filter((p,i,all)=>!i||p.x!==all[i-1].x||p.y!==all[i-1].y);
+            break search;
+          }
+        }
+        obstacles.push(pad(p,sourcePad));
+        if(!chosen)continue;
+        let d='M'+chosen[0].x+' '+chosen[0].y;
+        for(let j=1;j<chosen.length;j++){
+          const a=chosen[j-1],b=chosen[j],vert=a.x===b.x,len=Math.hypot(b.x-a.x,b.y-a.y);
+          const hits=crossing(a,b).map(p=>Math.hypot(p.x-a.x,p.y-a.y)).sort((m,n)=>m-n);
+          const dx=(b.x-a.x)/len,dy=(b.y-a.y)/len;
+          let last=0;
+          for(const h of hits){
+            if(h<last+5||h>len-5)continue;
+            const x=a.x+dx*h,y=a.y+dy*h;
+            d+='L'+(x-dx*4)+' '+(y-dy*4)+'Q'+(x+(vert?7:0))+' '+(y-(vert?0:7))+' '+(x+dx*4)+' '+(y+dy*4);
+            last=h;
+          }
+          d+='L'+b.x+' '+b.y;
+        }
+        for(let j=1;j<chosen.length;j++){
+          const a=chosen[j-1],b=chosen[j],axis=a.x===b.x?'v':'h';
+          routePoints.push([a,b,axis]);reserveAxis(a,axis);
+        }
+        wires.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
+          'data-source-act':source.billKey==='intel'?'IAA':'NDAA'}));
+      }
+    }
     function render(animate=false){
       if(!frame||!open)return;
       const {frames,stop}=frame;
@@ -1257,6 +1397,7 @@
       board.style.height=(height+headerHeight)+'px';
       panX=Math.ceil(vw/2)+2;panY=Math.ceil(height/2)+2;
       sizeTrainWorld();
+      refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
       zoomLevel.textContent=Math.round(zoom*100)+'%';
       controls[0].disabled=fitMode;controls[1].disabled=zoom>=1.6;
@@ -1349,7 +1490,7 @@
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
-    return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},activityView:()=>board,activityTargets,
+    return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures};

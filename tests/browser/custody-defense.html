@@ -12,11 +12,14 @@ const frames=[
   ['FIA','fia-warrant-rule-vote',1280],
   ['NDAA,IAA,FIA','ndaa-11244-new-rules-meeting',1280],
   ['NDAA,FIA','ndaa-11244-new-rules-meeting',390],
-  ['FIA','ndaa-11244-new-rules-meeting',1280]
+  ['FIA','ndaa-11244-new-rules-meeting',1280],
+  ['NDAA,IAA','ndaa-11244-published',1280,'sources'],
+  ['NDAA,IAA','ndaa-11244-published',390,'sources'],
+  ['NDAA','ndaa-11244-published',1280,'sources']
 ];
 (async()=>{
   try{
-    for(const [acts,replay,width] of frames){
+    for(const [acts,replay,width,scenario] of frames){
       const iframe=document.createElement('iframe');
       iframe.width=width;iframe.height=850;
       const ready=new Promise(resolve=>iframe.onload=resolve);
@@ -30,6 +33,26 @@ const frames=[
       assert(!q('#custody-scroll').hidden&&q('#flow-scroll').hidden,'custody opens for '+replay);
       assert(!/^\d[A-Z].*·/.test(q('.custody-current-title')?.textContent??q('.custody-note').textContent),
         'reader headings do not expose old node codes');
+      if(scenario==='sources'){
+        const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
+        const scroll=q('#custody-scroll'), coords=()=>[scroll.scrollLeft,scroll.scrollTop,receiver.getBoundingClientRect().left].join(':');
+        const before=coords();
+        assert(toggle.getAttribute('aria-pressed')==='false'&&!q('.custody-source-layer'),'source overlay starts off');
+        toggle.click();
+        const sources=acts.includes('IAA')?2:1;
+        for(let tries=0;tries<20&&doc.querySelectorAll('.custody-source-layer path[data-text-source]').length<sources;tries++)
+          await new Promise(r=>setTimeout(r,30));
+        const pins=[...doc.querySelectorAll('.custody-source-pin')];
+        const routes=[...doc.querySelectorAll('.custody-source-layer path[data-text-source]')];
+        assert(pins.length===sources&&routes.length===sources,'text sources: '+pins.length+' pins, '+routes.length+' links at '+width+' width; '+acts+' '+JSON.stringify([toggle.getAttribute('aria-pressed'),!!q('.custody-source-layer'),[...doc.querySelectorAll('[data-custody-version]')].map(b=>b.dataset.custodyVersion)]));
+        assert(pins[0].querySelector('[data-text-operation="matching"]'),'defense cap match');
+        if(sources===2)assert(pins[1].querySelector('[data-text-operation="rewritten"]'),'intelligence notice rewrite');
+        assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
+        assert(coords()===before,'overlay did not move the train or camera');
+        toggle.click();
+        assert(!q('.custody-source-layer'),'off removes overlay');
+        iframe.remove();continue;
+      }
       if(replay==='ndaa-11244-rule-rejected'){
         assert(q('.custody-focus').dataset.custodyNode==='hf'&&q('.custody-note').textContent.includes('not the defense bill'),
           'focus the House vote without moving the defense bill');
