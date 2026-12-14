@@ -886,7 +886,7 @@
         const donorRecord=byId.get(exactEdition);
         const donor=donorRecord?.sources?.some(([,url])=>packageId(url)&&packageId(url)===packageId(source.sourceUrl))?
           root.querySelector('[data-custody-version="'+exactEdition+'"]'):null;
-        if(!donor)continue;
+        if(!donor){layer.dataset.sourceRoutingIssue=source.record+':donor';continue;}
         const pin=btn('','event',sourceTarget,'text-source-pin custody-source-pin');
         pin.append(textSourceOperationIcon(source.operation),el('span',source.shortLabel,'custody-source-label'));
         if(removedBy)pin.dataset.sourceRemoved='';
@@ -907,7 +907,7 @@
         let place;
         // Keep the solid colored bond short and attached to the exact text badge.
         // A wider search for a pin is cheaper than moving the timeline's train.
-        for(const gap of [12,20,30,44,66,96,140,200,300]){
+        for(const gap of [12,20,30,44,66,96,140,200,300,420,560]){
           place=[
             [from.r+gap,midY-h/2,{x:from.r,y:midY},{x:from.r+gap,y:midY}],
             [midX-w/2,from.t-h-gap,{x:midX,y:from.t},{x:midX,y:from.t-gap}],
@@ -919,7 +919,7 @@
             !obstacles.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))));
           if(place)break;
         }
-        if(!place){pin.remove();continue;}
+        if(!place){layer.dataset.sourceRoutingIssue=source.record+':label';pin.remove();continue;}
         const [x,y,bondStart,bondEnd]=place;locate(pin,x,y);
         const p={l:x,r:x+w,t:y,b:y+h},t=bounds(receiver);
         // The dashed run cannot cross its own solid bond or a different donor’s bond.
@@ -951,12 +951,33 @@
         const ratio=(i+1)/(sources.length+1);
         const ends=[[t.l+(t.r-t.l)*ratio,t.t,0,-1],[t.r,t.t+(t.b-t.t)*ratio,1,0],
           [t.l+(t.r-t.l)*ratio,t.b,0,1],[t.l,t.t+(t.b-t.t)*ratio,-1,0]];
+        // At narrow widths another panel or a previous wire may block a
+        // preferred port. Try different points on the actual badge faces
+        // before giving up; never attach to a neighbouring edition.
+        const alternateExits=[
+          fromRight?[p.l,p.t+h/2,-1,0]:[p.r,p.t+h/2,1,0],
+          [p.l+w/3,p.t,0,-1],[p.l+2*w/3,p.t,0,-1],
+          [p.l+w/3,p.b,0,1],[p.l+2*w/3,p.b,0,1]
+        ];
+        const alternateEnds=[.2,.5,.8].flatMap(k=>[
+          [t.l+(t.r-t.l)*k,t.t,0,-1],[t.l+(t.r-t.l)*k,t.b,0,1],
+          [t.r,t.t+(t.b-t.t)*k,1,0],[t.l,t.t+(t.b-t.t)*k,-1,0]
+        ]);
+        const attempts=ends.flatMap(end=>exits.map(exit=>[end,exit]));
+        const fallback=[
+          ...ends.flatMap(end=>alternateExits.map(exit=>[end,exit])),
+          ...alternateEnds.flatMap(end=>[...exits,...alternateExits].map(exit=>[end,exit]))
+        ];
         const boxes=obstacles;
+        const attempted=new Set();
         let slice=performance.now(),chosen=null;
         const checkpoint=()=>performance.now()-slice<8?null:new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
           if(epoch!==sourceEpoch)throw Error('Superseded text source route');slice=performance.now();
         });
-        search:for(const [X,Y,dx,dy] of ends)for(const [x,y,dx1,dy1] of exits){
+        for(const [[X,Y,dx,dy],[x,y,dx1,dy1]] of [...attempts,...fallback]){
+          const key=[X,Y,x,y].join(',');
+          if(attempted.has(key))continue;
+          attempted.add(key);
           const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad},b={x:X+dx*sourcePad,y:Y+dy*sourcePad};
           if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
           const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,crossingCost,checkpoint,split);
@@ -969,10 +990,10 @@
             if(!clearSegment(route[0],route[1],boxes.filter(o=>!overlaps(o,pad(p,sourcePad))))||
                !clearSegment(route.at(-2),route.at(-1),obstacles.filter(o=>!overlaps(o,t))))continue;
             const arcs=makeBridgePath(route);
-            if(arcs){chosen={route,...arcs};break search;}
+            if(arcs){chosen={route,...arcs};break;}
           }
         }
-        if(!chosen){pin.remove();continue;}
+        if(!chosen){layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;}
         const {route,d,bridges}=chosen;
         for(let j=1;j<route.length;j++){
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
