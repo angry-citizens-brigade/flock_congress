@@ -548,7 +548,7 @@
     const role=badge.dataset.custodyVersion??badge.querySelector('[data-icon]')?.dataset.icon;
     return JSON.stringify(['train',bill,badge.dataset.event,role]);
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,acts=[],actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -696,6 +696,17 @@
     root.style.width=W+'px';root.style.height=H+'px';
     const status=el('div',null,'custody-note');
     status.setAttribute('aria-live','polite');
+    const actKey=el('aside',null,'custody-act-key');
+    actKey.setAttribute('aria-label','Act color key');
+    actKey.setAttribute('aria-live','off');
+    for(const act of acts){
+      const pill=el('span',act,'board-key-label');
+      pill.dataset.actColor=act;
+      const swatch=el('span',null,'custody-act-swatch');
+      swatch.setAttribute('aria-hidden','true');
+      pill.append(swatch);
+      actKey.append(pill);
+    }
     anchor.append(root);space.append(anchor);board.append(status,space);
     const ns='http://www.w3.org/2000/svg';
     const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -746,6 +757,7 @@
       else if(headline&&event)status.replaceChildren(record(event,voteLabel(event,headline),'custody-current-title'),...(context?[el('span',context)]:[]));
       else if(stop.today)status.replaceChildren(el('strong','Today'),el('span','Showing the latest recorded custody. No new activity at this stop.'));
       else status.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
+      status.append(actKey);
       const titles=event?.custodyCompanion?.titles;
       if(titles&&!stop.prediction){
         const change=el('dl',null,'custody-title-change');

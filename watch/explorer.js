@@ -1269,7 +1269,7 @@
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
-      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,
+      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,acts:supportedActs,
       actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
     custodyNavigation=custody;

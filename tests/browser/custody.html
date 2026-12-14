@@ -13,6 +13,10 @@ function check(frame,i){
     const region=q('#custody-scroll');
     assert(region&&!region.hidden&&q('#flow-scroll').hidden,'custody deep link');
     assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
+    const key=q('.custody-act-key');
+    assert([...key.children].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine'&&
+      key.querySelectorAll('.custody-act-swatch').length===5&&!key.querySelector('button,input'),
+      'the pinned key lists all five Act labels and swatches without adding another filter');
     if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
