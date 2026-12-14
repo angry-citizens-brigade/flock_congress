@@ -5255,6 +5255,7 @@
       const list=el('ul');
       for(const source of e.textSources){
         const item=el('li');
+        item.dataset.textComparison=source.record;item.tabIndex=-1;
         const icon=textSourceOperationIcon(source.operation);
         if(icon){
           const key=el('strong',null,'text-source-operation-key');
@@ -5646,7 +5647,13 @@
     if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
-    if(focus){evidenceDialog.scrollTop=0;inspector.focus({preventScroll:true});}
+    if(focus){
+      const comparison=trigger?.dataset.textComparison;
+      const item=comparison?[...inspector.querySelectorAll('[data-text-comparison]')]
+        .find(el=>el.dataset.textComparison===comparison):null;
+      if(item){item.scrollIntoView({block:'start'});item.focus({preventScroll:true});}
+      else{evidenceDialog.scrollTop=0;inspector.focus({preventScroll:true});}
+    }
   }
   const save=(kind)=>history[kind]({flockPath:path,flockDepth:depth},'',routeURL(path[path.length-1]));
   function navigate(id,trigger){
@@ -5733,7 +5740,7 @@
       const extra=ev.target.closest('[data-more-letter-scope]');
       const term=b.dataset.letterProvision;
       navigate(extra?.dataset.moreLetterScope??(term?legislativeRoute(term,'removal-letter'):null)??b.dataset.event,
-        b.matches('.custody-mark')?b:undefined);
+        b.matches('.custody-mark,.custody-source-pin')?b:undefined);
       if(extra){
         const details=inspector.querySelector('.letter-extra-sections');
         if(details){details.open=true;details.querySelector('summary').focus();}

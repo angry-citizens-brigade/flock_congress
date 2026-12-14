@@ -4809,8 +4809,8 @@
           "operation": "matching",
           "shortLabel": "§§1215(3)(C), 1216",
           "destination": "House defense draft (H.R. 11244) · §§1217(3)(C), 1218(1)",
-          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm",
-          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/xhtml/BILLS-119s4784rs.html#toc-idf60a353b51ca46b6a6ed34f4469deb0b",
+          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xhtml/BILLS-119hr11244ih.html#toc-H106BE5C4AB4B499E9D029C6B42AD67CF",
           "note": "The funding-cap clauses correspond: §1215(3)(C) to §1217(3)(C), and §1216 to §1218(1). The surrounding sections differ. This is not a match to the omitted Senate §1217."
         },
         {
@@ -4821,8 +4821,8 @@
           "operation": "rewritten",
           "shortLabel": "§621",
           "destination": "House defense draft (H.R. 11244) · Division F, §6612",
-          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm",
-          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm",
+          "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/xhtml/BILLS-119s4615pcs.html#toc-ida964a5666aa941648ac08299dea64f13",
+          "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xhtml/BILLS-119hr11244ih.html#toc-HBFDD3905D3774F5EA6EAB09EBBFDB77A",
           "note": "The 48-hour notice provision was reworked: the draft uses issued guidance or direction as the trigger. It covers cuts to sharing. The earlier proposal to expand intelligence sharing (§622) is not linked as incorporated."
         }
       ],

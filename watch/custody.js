@@ -804,6 +804,7 @@
         const pin=btn(source.shortLabel,'event',sourceTarget,'text-source-pin custody-source-pin');
         pin.prepend(textSourceOperationIcon(source.operation));
         pin.dataset.sourceEdition=exactEdition;
+        pin.dataset.textComparison=source.record;
         pin.dataset.actColor=source.billKey==='intel'?'IAA':'NDAA';
         pin.setAttribute('aria-label',source.label+' → '+source.destination);
         pin.title=source.note;

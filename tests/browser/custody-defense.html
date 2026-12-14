@@ -49,6 +49,11 @@ const frames=[
         if(sources===2)assert(pins[1].querySelector('[data-text-operation="rewritten"]'),'intelligence notice rewrite');
         assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
         assert(coords()===before,'overlay did not move the train or camera');
+        pins.at(-1).click();
+        const selected=doc.activeElement;
+        assert(selected?.matches('#inspector [data-text-comparison]')&&selected.dataset.textComparison===pins.at(-1).dataset.textComparison,
+          'source badge moves keyboard focus to its exact comparison');
+        q('[data-close-evidence]').click();
         toggle.click();
         assert(!q('.custody-source-layer'),'off removes overlay');
         iframe.remove();continue;
