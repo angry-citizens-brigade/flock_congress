@@ -19,7 +19,9 @@
     "ndaa-11244-rule-rejected": {
       "group": "floor-rule"
     },
-    "fia-warrant-rule-vote": {},
+    "fia-warrant-rule-vote": {
+      "onDateOnly": true
+    },
     "ndaa-11244-new-rules-meeting": {
       "preferBill": "ndaa-compromise"
     },
@@ -39,7 +41,9 @@
     "organ-stopgap-signed": {
       "onlyEnactment": true
     },
-    "senate-2913-cloture-failed": {}
+    "senate-2913-cloture-failed": {
+      "onDateOnly": true
+    }
   },
   "houseProcedures": {
     "hres1398": {

@@ -202,7 +202,7 @@ const frames=[
       if(scenario==='watch-focus'){
         const flags=()=>[...doc.querySelectorAll('.custody-canvas [data-custody-watch]')];
         const ids=()=>flags().map(b=>b.dataset.event);
-        assert(flags().length<=7&&flags().length===new Set(ids()).size,'current board keeps at most one flag per development');
+        assert(flags().length===5&&flags().length===new Set(ids()).size,'today has five distinct watch flags: '+ids().join(','));
         assert(ids().filter(id=>id==='ndaa-11244-new-rules-meeting').length===1&&
           doc.querySelectorAll('.custody-scheduled[data-event="ndaa-11244-new-rules-meeting"]').length===2,
           'one shared Rules meeting flag without removing either bill badge');

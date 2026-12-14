@@ -1412,12 +1412,14 @@
       // A single editorial bookmark per development, not one marker per
       // representation. Rewinding can bring an earlier flag back into view.
       const watchPicks=new Map();
+      const watchDate=stop.prediction?.date??dateOf(stop);
       for(const badge of root.querySelectorAll('button[data-event]')){
         const event=byId.get(badge.dataset.event);
         const focus=data.custodyWatchFocus?.[event?.id];
         const reason=event?.custodyWatchReason??event?.watchReason;
         if(!focus||!reason||badge.dataset.custodyStale==='version'||
            (focus.until&&appearance.has(focus.until))||
+           (focus.onDateOnly&&watchDate!==event.date)||
            (focus.onlyEnactment&&!badge.classList.contains('custody-enacted')))continue;
         const bill=badge.closest('[data-bill]')?.dataset.bill;
         const group=focus.group??event.id;
