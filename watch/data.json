@@ -6370,9 +6370,9 @@
       "actor": "President Donald Trump",
       "authorship": "Official signing notice; drafting authorship is not established.",
       "status": "Signed into law · date confirmed",
-      "fact": "The White House confirms that the President signed [[hr1520]] on Dec. 12. The notice gives a date, not a signing time.",
+      "fact": "The official bill-status record lists delivery of [[hr1520]] to the President on Dec. 11 without a clock time. The White House confirms that the President signed on Dec. 12, but its notice does not give a signing time.",
       "why": "The stopgap keeps most federal agencies funded through March 19, 2027. The Senate's Dec. 11 vote agreed to the wording; the Dec. 12 signature made the bill law.",
-      "means": "A stopgap is a temporary funding measure. The House text did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The signing notice verifies enactment; the official enrolled print and public law number have not been verified here. The train passes through the usual enrollment and delivery steps without assigning either a date or a separate replay stop.",
+      "means": "A stopgap is a temporary funding measure. The House text did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The signing notice verifies enactment; the official enrolled print and public law number have not been verified here. The signing replay shows the earlier delivery with its recorded date. The timing of enrollment is not verified.",
       "terms": [
         "hr1520"
       ],
@@ -6384,6 +6384,10 @@
         [
           "House-approved wording · not the enrolled print",
           "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm"
+        ],
+        [
+          "Official bill status · presented Dec. 11",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1520.xml"
         ]
       ],
       "processLink": {
@@ -6391,7 +6395,7 @@
           "signed"
         ],
         "caption": "President signs H.R. 1520 into law",
-        "explanation": "The signature is documented. The animation follows the normal path through enrollment and delivery; those intermediate points do not represent separately verified replay stops.",
+        "explanation": "The signature is documented. The dashed legs summarize the earlier steps without assigning an exact timing: delivery is dated Dec. 11, but the time of delivery and the timing of enrollment are not listed.",
         "edges": [
           "10.1"
         ]

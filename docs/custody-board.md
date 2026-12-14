@@ -24,7 +24,7 @@ Walk the actual board from introduction to signing. At each stop, the title and 
 - On November 19, the Senate text and adoption badges append. Passage gets its own later badge. Receipt comes on a later replay step.
 - On December 8–9, distinguish posting a funding proposal from House approval, then from Senate agreement. The bill number stays the same while the version badges change by addition, not mutation.
 - H.Con.Res. 128 is separate from H.R. 1520: the House floor agrees on Dec. 10, the Senate receives the House message at 6:42 p.m. ET that day, and the Senate agrees by unanimous consent on Dec. 11. Keep the same wire, but only label the transfer relevant to the selected action. After receipt, append the separate resolution to the H.R. 1520 row at its receipt position. Later actions go to its right. Docking does not change either badge’s evidence. The clerk is the recipient of the instruction, not the origin of the resolution. Do not put the resolution on the bill’s signing route.
-- At signing, keep the exact signing action distinct from undated enrollment and presentment. Rewind to make sure the earlier badge and its evidence return.
+- At signing, keep the exact signing action distinct from the Dec. 11 presentment (clock time not listed) and the undated enrollment. Rewind to make sure the earlier badge and its evidence return.
 
 ## Append-only badge contract
 

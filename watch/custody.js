@@ -77,7 +77,7 @@
     'organ-senate-stopgap-cloture-passed':['Senate ends debate, 85–14','The bill stays on the Senate floor. This was not approval of the text.'],
     'organ-senate-stopgap-budget-waiver':['Senate waives the budget objection, 70–25','The bill stays on the Senate floor. A separate vote still decides the text.'],
     'organ-senate-stopgap-concurred':['Senate accepts the House text, 82–14','Both chambers now agree. The House enrolling clerk prepares the final copy; the delivery time is not established here.'],
-    'organ-stopgap-signed':['President signs H.R. 1520 into law','The approved funding text becomes law. The dashed enrollment and delivery legs have no separately verified dates.']
+    'organ-stopgap-signed':['President signs H.R. 1520 into law','Congress records delivery on Dec. 11 without a clock time. The President signed on Dec. 12. Enrollment timing is not verified.']
   };
   // Reviewed custody readings for the existing defense and intelligence records.
   // These override the numbered board's process stages, which also include
@@ -268,7 +268,7 @@
         if(event.id==='organ-stopgap-signed'){
           const clerk=isHouse(bill.label)?'he':'se';
           add(old,clerk,event,'inferred',null,'Enrollment · '+inferred,key);
-          add(clerk,'pr',event,'inferred',null,'Presentment · '+inferred,key);
+          add(clerk,'pr',event,'inferred',null,'Presented Dec. 11 · Time not listed',key);
           add('pr','law',event,'outcome',null,'Signs into law',key);
           for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
           train.enactment=event;

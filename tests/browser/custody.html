@@ -475,7 +475,8 @@ function check(frame,i){
       assert(!region.querySelector('[data-event=organ-stopgap-signed]'),'rewind removes future labels');
       q('#board-badge-visibility').click();
     }else{
-      assert(region.querySelector('[data-custody-edge="he:pr"].inferred'),'undated presentment labeled');
+      assert(region.querySelector('[data-custody-labels="he:pr"] button')?.textContent===
+        'Presented Dec. 11 · Time not listed','presentment shows the official date without inventing a time');
       for(const id of ['se','dead','cf'])
         assert(styles(q('[data-custody-node="'+id+'"]')).opacity<1,'unused node stays fogged: '+id);
       for(const edge of ['sf:se','se:pr','pr:dead']){
@@ -497,7 +498,8 @@ function check(frame,i){
         'Today keeps the enactment badge with its original signing evidence');
       assert(!region.querySelector('[data-event="organ-stopgap-signed"].outcome'),
         'Today does not replay the signing as a new action');
-      assert(region.querySelector('[data-custody-edge="he:pr"].inferred'),'Today keeps undated presentment dashed');
+      assert(region.querySelector('[data-custody-labels="he:pr"] button')?.textContent.includes('Dec. 11'),
+        'Today keeps the documented presentment date');
       carried.click();assert(q('#evidence-dialog').open,'carried enactment opens the evidence');
       q('[data-close-evidence]').click();
       jump.value=signed;jump.dispatchEvent(new doc.defaultView.Event('change'));
