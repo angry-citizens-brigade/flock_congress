@@ -1,5 +1,46 @@
 {
   "asOf": "2026-12-12",
+  "custodyWatchFocus": {
+    "house-passed": {
+      "until": "ndaa-11244-published"
+    },
+    "removal-letter": {
+      "until": "ndaa-11244-published",
+      "preferBill": "senate"
+    },
+    "senate-ndaa-cloture-failed": {
+      "until": "ndaa-11244-published"
+    },
+    "ndaa-11244-published": {},
+    "ndaa-11244-rule-recommended": {
+      "group": "floor-rule",
+      "until": "ndaa-11244-rule-rejected"
+    },
+    "ndaa-11244-rule-rejected": {
+      "group": "floor-rule"
+    },
+    "fia-warrant-rule-vote": {},
+    "ndaa-11244-new-rules-meeting": {
+      "preferBill": "ndaa-compromise"
+    },
+    "iran-funding-draft": {
+      "group": "iran-cutoff-drafts",
+      "priority": 1,
+      "until": "organ-stopgap-signed"
+    },
+    "iran-house-cutoff-draft": {
+      "group": "iran-cutoff-drafts",
+      "until": "organ-stopgap-signed"
+    },
+    "iran-withdrawal-house-passed": {},
+    "organ-house-stopgap-approved": {
+      "until": "organ-stopgap-signed"
+    },
+    "organ-stopgap-signed": {
+      "onlyEnactment": true
+    },
+    "senate-2913-cloture-failed": {}
+  },
   "houseProcedures": {
     "hres1398": {
       "heading": "What H.Res. 1398 proposed for H.R. 8800",

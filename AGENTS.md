@@ -84,6 +84,8 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 
 ## Provenance: how people and provisions are tracked
 
+- Use watch eyes sparingly: one per consequential development in the visible Custody frame, not one per copy, related clause, or routine handoff. Prefer an actual change or outcome over the superseded draft or procedure. Rewind restores the flags appropriate to what was known at that point.
+
 - Use [Custody coverage](docs/custody-coverage.md) on every crawler discovery: reconcile the exact measure from introduction through the latest official action, then keep following it until a verified disposition or expiry. An unmatched action is a review gap, not permission to guess or publish.
 
 - In evidence panes, say each point once. Lead with the practical consequence, explain unfamiliar steps only when useful, and keep the source link close and specific. Link to the official document itself, dated proceedings, or a numbered roll call; use rolling schedules only when clearly labeled as live context. Date any uncertainty to the event, and replace outdated caveats only after checking the primary record.

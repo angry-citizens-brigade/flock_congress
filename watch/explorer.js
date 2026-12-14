@@ -5618,7 +5618,10 @@
     showMeasureTitles(id,subject??byId.get(directProvision?.move.record),scope,
       inspector.querySelector('.pane-act-tags')??paneTitle?.closest('.record-pane-heading')??paneTitle);
     const watchReason=subject?.custodyWatchReason??subject?.watchReason;
-    if(watchReason){
+    const onCustody=flowScroll.hidden;
+    const watchMarker=trigger?trigger.hasAttribute('data-custody-watch'):
+      [...document.querySelectorAll('.custody-canvas [data-custody-watch]')].some(b=>b.dataset.event===subject?.id);
+    if(watchReason&&(!onCustody||watchMarker)){
       const watch=el('section',null,'pane-watch-reason');
       watch.append(el('h3','Why this is flagged'),el('p',watchReason));
       if(subject.watchSource)watch.append(link('Official committee record ↗',subject.watchSource));

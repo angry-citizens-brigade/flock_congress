@@ -767,11 +767,6 @@
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       if(mark)b.prepend(icon(mark));
-      const watchReason=event.custodyWatchReason??event.watchReason;
-      if(watchReason){
-        b.dataset.custodyWatch='';
-        b.title=stripMarkup(watchReason);
-      }
       return b;
     };
     const sourceTarget='ndaa-11244-published',sourcePad=5;
@@ -1413,6 +1408,28 @@
           tray.append(badge);
         }
         root.append(tray);
+      }
+      // A single editorial bookmark per development, not one marker per
+      // representation. Rewinding can bring an earlier flag back into view.
+      const watchPicks=new Map();
+      for(const badge of root.querySelectorAll('button[data-event]')){
+        const event=byId.get(badge.dataset.event);
+        const focus=data.custodyWatchFocus?.[event?.id];
+        const reason=event?.custodyWatchReason??event?.watchReason;
+        if(!focus||!reason||badge.dataset.custodyStale==='version'||
+           (focus.until&&appearance.has(focus.until))||
+           (focus.onlyEnactment&&!badge.classList.contains('custody-enacted')))continue;
+        const bill=badge.closest('[data-bill]')?.dataset.bill;
+        const group=focus.group??event.id;
+        const priority=(focus.priority??0)*32+Number(!!focus.preferBill&&bill===focus.preferBill)*16+
+          Number(badge.hasAttribute('data-custody-current'))*4+
+          Number(badge.matches('.decision,.custody-edge-vote'))*2+
+          Number(badge.hasAttribute('data-current-edition'));
+        if((watchPicks.get(group)?.priority??-1)<priority)watchPicks.set(group,{badge,reason,priority});
+      }
+      for(const {badge,reason} of watchPicks.values()){
+        badge.dataset.custodyWatch='';
+        if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
       paintLastVisit();
       reflowDiagram=()=>{
