@@ -60,6 +60,12 @@ class CustodyCoverageTests(unittest.TestCase):
         output = reconcile(KEY, records(RULES['actions'][:-1]+[new]), DATA, RULES)
         self.assertEqual(output['gaps'][0]['issue'], 'review-unmapped-official-action')
 
+    def test_disappearing_reviewed_event_does_not_silently_pass(self):
+        rows = [row for row in RULES['actions'] if row.get('event') != INTRO]
+        output = reconcile(KEY, records(rows), DATA, RULES)
+        self.assertEqual(output['coverage'], 'review-needed')
+        self.assertEqual(output['gaps'][0]['issue'], 'previously-reviewed-action-missing-from-source')
+
     def test_missing_origin_or_mismatched_measure_is_not_covered(self):
         with self.assertRaises(ValueError):
             reconcile(KEY, records(RULES['actions'][2:]), DATA, RULES)

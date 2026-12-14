@@ -56,18 +56,20 @@ def reconcile(measure, contents, board, rules):
     events = {e['id']: e for e in board['events']}
     stops = {event_id for stop in board['replay'] for event_id in stop.get('records', [])}
     matched = set()
+    reviewed = set()
     gaps = []
     for day, clock, code, kind, wording in rows:
         record = dict(date=day, time=clock or None, code=code or None, type=kind, action=wording)
         matches = [
-            row for row in rules['actions']
+            (index, row) for index, row in enumerate(rules['actions'])
             if row['date'] == day and row.get('code', '') == code
             and wording == row['text']
         ]
         if len(matches) != 1:
             gaps.append(dict(record, issue='review-unmapped-official-action'))
             continue
-        match = matches[0]
+        index, match = matches[0]
+        reviewed.add(index)
         event_id = match.get('event')
         if not event_id:  # Intentional treatment recorded for exact dated detail only.
             if not match.get('covered_by') or not match.get('reason'):
@@ -79,6 +81,10 @@ def reconcile(measure, contents, board, rules):
             gaps.append(dict(record, issue='missing-board-replay-event', event=event_id))
         else:
             matched.add(event_id)
+    for index, row in enumerate(rules['actions']):
+        if index not in reviewed:
+            gaps.append(dict(date=row['date'], code=row.get('code'), action=row['text'],
+                             issue='previously-reviewed-action-missing-from-source'))
     # A recorded expiry/disposition is separate from completeness of the action history.
     terminal = rules.get('terminal_event')
     return {
