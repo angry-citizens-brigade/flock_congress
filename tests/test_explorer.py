@@ -194,7 +194,17 @@ class ExplorerTests(unittest.TestCase):
                 if record not in evidence:
                     if stop.get("auditNew"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)
-                        self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker") or record_data.get("custodyCompanion"))
+                        handoff = record_data.get("processLink", {})
+                        if handoff.get("handoff") and record_data["lane"] == "iran-withdrawal":
+                            # A custody-only receipt is a dated, sourced movement of the
+                            # same text, not an edition or a second vote badge.
+                            self.assertEqual(handoff["nodes"], ["senate-committee"])
+                            self.assertIn("hconres126", record_data["terms"])
+                            self.assertTrue(any(url.endswith("BILLSTATUS-119hconres126.xml")
+                                                for _, url in record_data["sources"]))
+                            self.assertNotIn("timeEastern", record_data)
+                        else:
+                            self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker") or record_data.get("custodyCompanion"))
                         continue
                     if stop.get("ukraineHistory"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)

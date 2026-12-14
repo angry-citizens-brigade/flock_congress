@@ -6145,6 +6145,7 @@
       "status": "Received and referred",
       "fact": "The Senate received the House-passed withdrawal resolution and referred it to the Senate Foreign Relations Committee. The record gives no time and records no Senate vote or approval.",
       "why": "The House passed this separate Iran withdrawal resolution, 213–208. It is not H.Con.Res. 128, the H.R. 1520 title correction.",
+      "means": "The committee now holds the House-approved text. The referral does not amend it or schedule a Senate floor vote.",
       "terms": [
         "hconres126"
       ],
