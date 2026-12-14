@@ -798,7 +798,7 @@
       };
       setTimeout(settle,0);
     }
-    async function drawSources(epoch,sources,previousWires){
+    async function drawSources(epoch,sources,previousWires,skipped=new Map(),retry=0){
       const receiver=root.querySelector('[data-custody-version="'+sourceTarget+'"]');
       if(!receiver)return;
       const layer=el('div',null,'custody-source-layer');
@@ -919,7 +919,7 @@
               [x,from.b+gap,{x:X,y:from.b},{x:X,y:from.b+gap}],
               [from.l-w-gap,y,{x:from.l,y:Y},{x:from.l-gap,y:Y}]
             ];
-          }).find(([x,y,a,b])=>x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
+          }).find(([x,y,a,b])=>!skipped.get(exactEdition)?.has(x+','+y)&&x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
             clearSegment(a,b,withoutDonor.filter(o=>!(a.x===from.l&&b.x<a.x&&
               o.pole!==undefined&&Math.abs(o.pole-a.x)<.2)))&&laneClear(a,b)&&!crossing(a,b).length&&
             !obstacles.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))));
@@ -999,7 +999,17 @@
             if(arcs){chosen={route,...arcs};break;}
           }
         }
-        if(!chosen){layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;}
+        if(!chosen){
+          // The closest unobstructed label may still have no clear exit to
+          // the receiver. Try another nearby slot before omitting the route.
+          if(retry<3){
+            const positions=skipped.get(exactEdition)??new Set();
+            positions.add(p.l+','+p.t);skipped.set(exactEdition,positions);
+            layer.remove();
+            return drawSources(epoch,sources,previousWires,skipped,retry+1);
+          }
+          layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;
+        }
         const {route,d,bridges}=chosen;
         for(let j=1;j<route.length;j++){
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
