@@ -699,13 +699,13 @@
     const actKey=el('aside',null,'custody-act-key');
     actKey.setAttribute('aria-label','Act color key');
     actKey.setAttribute('aria-live','off');
-    const keyGuide=btn('Color coding:','event','act-color-key','custody-act-key-guide');
+    const keyGuide=btn('Acts’ color coding:','event','act-color-key','custody-act-key-guide');
     keyGuide.setAttribute('aria-haspopup','dialog');
-    keyGuide.setAttribute('aria-label','Color coding: define the Acts');
+    keyGuide.setAttribute('aria-label','Acts’ color coding: define the Acts and N/A');
     actKey.append(keyGuide);
-    for(const act of acts){
+    for(const act of [...acts,'N/A']){
       const pill=el('span',act,'custody-mark bill');
-      pill.dataset.actColor=act;
+      pill.dataset.actColor=act==='N/A'?'neutral':act;
       actKey.append(pill);
     }
     anchor.append(root);space.append(anchor);board.append(status,space);

@@ -4705,7 +4705,12 @@
       term.append(...actPills([act]).childNodes,document.createTextNode(name));
       list.append(term,el('dd',description));
     }
-    inspector.replaceChildren(el('h2','Color coding'),el('p','Colors identify the legislative tracks. They do not indicate passage or approval.'),list);
+    const neutral=el('span','N/A','act-pill');
+    neutral.dataset.actColor='neutral';
+    const other=el('dt');
+    other.append(neutral,document.createTextNode('No single Act color applies'));
+    list.append(other,el('dd','Neutral covers standalone measures without an Act grouping and shared activity that spans more than one Act.'));
+    inspector.replaceChildren(el('h2','Acts’ color coding'),el('p','Colors identify the legislative tracks. They do not indicate passage or approval.'),list);
   }
   const houseProcedure='https://www.house.gov/the-house-explained/the-legislative-process/house-floor';
   const senateGlossary='https://www.senate.gov/glossary/';
@@ -5487,7 +5492,7 @@
   }
   function breadcrumbItems(id,event,bill){
     if(id===timeline||id===letterInfo)return [];
-    if(id===actColorRoute)return [{label:'Color coding'}];
+    if(id===actColorRoute)return [{label:'Acts’ color coding'}];
     const voteRoster=voteRosterRoute(id);
     if(voteRoster)return [...numberedBillCrumbs(eventBillScopes[voteRoster.event.id]),
       {label:voteRoster.event.title,route:voteRoster.event.id},{label:rosterOutcomes[voteRoster.outcome]}];

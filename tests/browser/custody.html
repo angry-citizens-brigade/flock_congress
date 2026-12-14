@@ -14,12 +14,13 @@ function check(frame,i){
     assert(region&&!region.hidden&&q('#flow-scroll').hidden,'custody deep link');
     assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
     const key=q('.custody-act-key');
-    assert([...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine'&&
-      !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Color coding:',
-      'the pinned key shows the label and all five badge colors without swatches or another filter');
+    assert([...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine,N/A'&&
+      !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Acts’ color coding:'&&
+      key.querySelector('.bill:last-child').dataset.actColor==='neutral',
+      'the pinned key shows the Act colors and neutral N/A without swatches or another filter');
     key.firstElementChild.click();
-    assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Color coding'&&
-      doc.querySelectorAll('.act-key-definitions dt').length===5,'the color coding label defines all five Acts');
+    assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Acts’ color coding'&&
+      doc.querySelectorAll('.act-key-definitions dt').length===6,'the color coding label defines all five Acts and neutral N/A');
     q('[data-close-evidence]').click();
     if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
