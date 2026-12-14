@@ -14,13 +14,15 @@ function check(frame,i){
     assert(region&&!region.hidden&&q('#flow-scroll').hidden,'custody deep link');
     assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
     const key=q('.custody-act-key');
-    assert([...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',')==='NDAA,IAA,FIA,Organ,Ukraine,N/A'&&
+    const keyColors=()=>[...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',');
+    assert(keyColors()===(i===2?'NDAA,IAA,FIA,Organ,Ukraine,N/A':'Organ,N/A')&&
       !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Acts’ color coding:'&&
       key.querySelector('.bill:last-child').dataset.actColor==='neutral',
-      'the pinned key shows the Act colors and neutral N/A without swatches or another filter');
+      'the pinned key shows selected Act colors plus N/A without another filter');
     key.firstElementChild.click();
     assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Acts’ color coding'&&
-      doc.querySelectorAll('.act-key-definitions dt').length===6,'the color coding label defines all five Acts and neutral N/A');
+      [...doc.querySelectorAll('.act-key-definitions dt .act-pill')].map(pill=>pill.dataset.actColor).join(',')===keyColors().replace('N/A','neutral'),
+      'the color coding guide defines exactly the cards in the key');
     q('[data-close-evidence]').click();
     if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
@@ -507,6 +509,19 @@ function check(frame,i){
       q('button[aria-label="Zoom custody board in"]').click();
       assert(region.scrollWidth>region.clientWidth,'board remains scrollable after zoom on phone');
       q('button[aria-label="Fit the custody board"]').click();fitsBoard();
+    }
+    if(i===3){
+      const selectAct=(name,on)=>{
+        const input=q('#act-filter input[value="'+name+'"]');
+        input.checked=on;
+        input.dispatchEvent(new doc.defaultView.Event('change',{bubbles:true}));
+      };
+      selectAct('NDAA',true);
+      assert(keyColors()==='NDAA,Organ,N/A','checking an Act adds its color automatically');
+      selectAct('Organ',false);
+      assert(keyColors()==='NDAA,N/A','unchecking an Act removes its color automatically');
+      selectAct('NDAA',false);
+      assert(keyColors()==='N/A','neutral remains even with no Acts selected');
     }
     queueMicrotask(()=>{
       try{

@@ -25,6 +25,7 @@
   const savedActs=(savedFilter??'').split(',');
   const selectedActs=new Set(savedFilter===''?[]:supportedActs.filter(act=>savedActs.includes(act)));
   if(savedFilter!==''&&!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
+  const activeActs=()=>supportedActs.filter(act=>selectedActs.has(act));
   const actForBillColor=key=>data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA');
   const billInScope=key=>key==='iran-withdrawal'?recordInScope(byId.get('iran-withdrawal-house-introduced')):
     key==='proposal'?selectedActs.has('IAA')||selectedActs.has('NDAA'):
@@ -1260,7 +1261,7 @@
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
-      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,acts:supportedActs,
+      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,
       textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
     custodyNavigation=custody;
@@ -4432,7 +4433,7 @@
     document.getElementById('act-filter-note').textContent=choice.length?'':'No acts selected. Check an act to show its activity.';
   }
   function reflectActSelection(route,writeURL=true){
-    const active=supportedActs.filter(act=>selectedActs.has(act));
+    const active=activeActs();
     const summary=document.getElementById('act-selection');
     summary.replaceChildren();
     for(const [i,act] of active.entries()){
@@ -4704,7 +4705,7 @@
       Ukraine:['Ukraine Support Act','The original H.R. 2913 provides for support to Ukraine. A procedural vote on taking up the bill does not change its text.']
     };
     const list=el('dl',null,'act-key-definitions');
-    for(const act of supportedActs){
+    for(const act of activeActs()){
       const [name,description]=entries[act];
       const term=el('dt');
       term.append(...actPills([act]).childNodes,document.createTextNode(name));
