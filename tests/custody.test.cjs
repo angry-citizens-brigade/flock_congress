@@ -8,6 +8,7 @@ const byId=new Map([...data.events,...data.next].map(e=>[e.id,e]));
 const ordered=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
 const opts={recordInScope:()=>true,billInScope:key=>key==='organ',hiddenBillKeys:new Set()};
 // Synthetic later editions test the lifetime without inventing a live NDAA amendment.
+assert(!JSON.stringify(data).includes('§§'),'reader-facing section lists use one symbol per number');
 const sourceTarget='ndaa-11244-published';
 const sourceFixture=new Map(byId);
 const provenanceChange=(status,target=sourceTarget)=>[{target,source:'intel-bill',status}];

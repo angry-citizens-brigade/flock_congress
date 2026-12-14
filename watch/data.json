@@ -19,7 +19,7 @@
       ],
       "links": [
         [
-          "Read the reported rule, §§1–5 and 14",
+          "Read the reported rule, §1–§5 and §14",
           "https://www.govinfo.gov/content/pkg/BILLS-119hres1398rh/html/BILLS-119hres1398rh.htm"
         ],
         [
@@ -46,7 +46,7 @@
       ],
       "links": [
         [
-          "Read the reported rule, §§1–5 and 11",
+          "Read the reported rule, §1–§5 and §11",
           "https://www.govinfo.gov/content/pkg/BILLS-119hres1438rh/html/BILLS-119hres1438rh.htm"
         ],
         [
@@ -73,7 +73,7 @@
       ],
       "links": [
         [
-          "Read the reported rule, §§1–3",
+          "Read the reported rule, §1–§3",
           "https://www.govinfo.gov/content/pkg/BILLS-119hres1691rh/xhtml/BILLS-119hres1691rh.html"
         ],
         [
@@ -1939,7 +1939,7 @@
     },
     {
       "id": "removal-letter",
-      "watchReason": "Senators asked negotiators to drop §§219, 1217 and 618. Check the next public text for what actually changed.",
+      "watchReason": "Senators asked negotiators to drop §219, §1217 and §618. Check the next public text for what actually changed.",
       "lane": "letter",
       "date": "2026-11-10",
       "status": "Signed a letter",
@@ -4732,9 +4732,9 @@
           "record": "organ-senate-passed",
           "node": "senate-pass-version",
           "billKey": "organ",
-          "label": "Nov. 19 Senate text · §§1–5",
+          "label": "Nov. 19 Senate text · §1–§5",
           "operation": "matching",
-          "destination": "Dec. 8 House funding draft · Division G, §§101–105",
+          "destination": "Dec. 8 House funding draft · Division G, §101–§105",
           "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr1520eas/html/BILLS-119hr1520eas.htm",
           "targetUrl": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf#page=183",
           "note": "The Senate-passed transplant text reappears in the House funding draft with renumbered sections. This link describes matching text, not a procedural step or who wrote it."
@@ -4788,7 +4788,7 @@
           "https://www.armed-services.senate.gov/press-releases/senate-armed-services-committee-releases-ndaa-text"
         ],
         [
-          "H.R. 11244: military cooperation, §§1217–1219",
+          "H.R. 11244: military cooperation, §1217–§1219",
           "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=1264"
         ],
         [
@@ -4805,10 +4805,10 @@
           "record": "senate-bill",
           "node": "senate-floor-access",
           "billKey": "senate",
-          "label": "Senate defense bill (S. 4784) · §§1215(3)(C), 1216",
+          "label": "Senate defense bill (S. 4784) · §1215(3)(C), §1216",
           "operation": "matching",
-          "shortLabel": "§§1215(3)(C), 1216",
-          "destination": "House defense draft (H.R. 11244) · §§1217(3)(C), 1218(1)",
+          "shortLabel": "§1215(3)(C), §1216",
+          "destination": "House defense draft (H.R. 11244) · §1217(3)(C), §1218(1)",
           "sourceUrl": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/xhtml/BILLS-119s4784rs.html#toc-idf60a353b51ca46b6a6ed34f4469deb0b",
           "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/xhtml/BILLS-119hr11244ih.html#toc-H106BE5C4AB4B499E9D029C6B42AD67CF",
           "note": "The funding-cap clauses correspond: §1215(3)(C) to §1217(3)(C), and §1216 to §1218(1). The surrounding sections differ. This is not a match to the omitted Senate §1217."
@@ -4881,7 +4881,7 @@
       "authorship": "The published versions establish the textual difference. They do not establish who made the change.",
       "fact": "The July House-passed [[hr8800]] §219 contained the United States–Israel Defense Technology Cooperation Initiative. The December House draft [[hr11244]] does not contain that initiative. Its own §219 instead covers weapon-system modernization and cyber hardening.",
       "why": "The December draft reuses the number §219 for a different subject. This badge refers to the July provision, not the December section or a separate vote to strike it.",
-      "means": "The December draft still contains separate cooperation provisions in §§1217–1219. Omitting the July §219 initiative does not mean all U.S.–Israel defense cooperation was dropped.",
+      "means": "The December draft still contains separate cooperation provisions in §1217–§1219. Omitting the July §219 initiative does not mean all U.S.–Israel defense cooperation was dropped.",
       "terms": [
         "hr8800",
         "hr11244",
@@ -4897,7 +4897,7 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm#:~:text=Weapon%20system%20platform%20modernization%20and%20cyber%20hardening"
         ],
         [
-          "December defense cooperation provisions, §§1217–1219",
+          "December defense cooperation provisions, §1217–§1219",
           "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=1264"
         ]
       ],
@@ -13954,7 +13954,7 @@
         "anchor": "house-passed",
         "details": "read-technology",
         "label": "Check what changed in the U.S.–Israel military technology rules",
-        "summary": "The posted text drops the broad initiative in the earlier House §219 and Senate §1217. Check the remaining U.S.–Israel programs in new §§1217–1218 and the separate Middle East initiative in §1219."
+        "summary": "The posted text drops the broad initiative in the earlier House §219 and Senate §1217. Check the remaining U.S.–Israel programs in new §1217–§1218 and the separate Middle East initiative in §1219."
       },
       {
         "step": 2,

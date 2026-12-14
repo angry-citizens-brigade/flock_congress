@@ -47,6 +47,7 @@ const frames=[
         const routes=[...doc.querySelectorAll('.custody-source-layer path[data-text-source]')];
         assert(pins.length===sources&&routes.length===sources,'text sources: '+pins.length+' pins, '+routes.length+' links at '+width+' width; '+acts+' '+JSON.stringify([toggle.getAttribute('aria-pressed'),!!q('.custody-source-layer'),[...doc.querySelectorAll('[data-custody-version]')].map(b=>b.dataset.custodyVersion)]));
         assert(pins[0].querySelector('[data-text-operation="matching"]'),'defense cap match');
+        assert(pins[0].textContent.includes('§1215(3)(C), §1216'),'source label prefixes each section number');
         if(sources===2)assert(pins[1].querySelector('[data-text-operation="rewritten"]'),'intelligence notice rewrite');
         assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
         const canvas=q('.custody-canvas'),origin=canvas.getBoundingClientRect();
