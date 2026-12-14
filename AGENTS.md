@@ -84,7 +84,7 @@ If the original maintainer is unavailable, an authorized successor can take a fr
 
 ## Provenance: how people and provisions are tracked
 
-- Use watch eyes sparingly: one per consequential development in the visible Custody frame, not one per copy, related clause, or routine handoff. Prefer an actual change or outcome over the superseded draft or procedure. Rewind restores the flags appropriate to what was known at that point.
+- Use watch eyes sparingly: one per consequential development in the visible Custody frame, not one per copy, related clause, or routine handoff. Prefer an actual change or outcome over the superseded draft or procedure. Rewind restores the flags appropriate to what was known at that point. Keep each of the separate House and Senate Iran funding cutoff drafts flagged from its first board appearance through Today; do not group the drafts together or imply that either was filed or adopted.
 
 - Use [Custody coverage](docs/custody-coverage.md) on every crawler discovery: reconcile the exact measure from introduction through the latest official action, then keep following it until a verified disposition or expiry. An unmatched action is a review gap, not permission to guess or publish.
 

@@ -202,13 +202,13 @@ const frames=[
       if(scenario==='watch-focus'){
         const flags=()=>[...doc.querySelectorAll('.custody-canvas [data-custody-watch]')];
         const ids=()=>flags().map(b=>b.dataset.event);
-        assert(flags().length===5&&flags().length===new Set(ids()).size,'today has five distinct watch flags: '+ids().join(','));
+        assert(flags().length===7&&flags().length===new Set(ids()).size,'today has seven distinct watch flags: '+ids().join(','));
         assert(ids().filter(id=>id==='ndaa-11244-new-rules-meeting').length===1&&
           doc.querySelectorAll('.custody-scheduled[data-event="ndaa-11244-new-rules-meeting"]').length===2,
           'one shared Rules meeting flag without removing either bill badge');
         assert(flags().find(b=>b.dataset.event==='organ-stopgap-signed')?.classList.contains('custody-enacted'),
           'enactment gets the eye, not enrollment or presentment');
-        assert(!ids().some(id=>['house-passed','removal-letter','iran-funding-draft','iran-house-cutoff-draft'].includes(id)),
+        assert(!ids().some(id=>['house-passed','removal-letter'].includes(id)),
           'retire historical flags displaced by a newer verified text or signing');
         const picker=q('#forecast-select');
         const jump=text=>{
@@ -216,7 +216,15 @@ const frames=[
           assert(option,'missing test stop: '+text);
           picker.value=option.value;picker.dispatchEvent(new doc.defaultView.Event('change'));
         };
+        const cutoffFlags=()=>ids().filter(id=>['iran-funding-draft','iran-house-cutoff-draft'].includes(id)).sort().join(',');
+        const bothCutoffs='iran-funding-draft,iran-house-cutoff-draft';
+        assert(cutoffFlags()===bothCutoffs,'both cutoff drafts are independently flagged today');
+        jump('Rep. Pat Ryan publishes');
+        assert(cutoffFlags()===bothCutoffs,'both drafts flagged as soon as both have appeared');
+        jump('Senators publish the Iran');
+        assert(cutoffFlags()==='iran-funding-draft','only the Senate draft is flagged at its first appearance');
         jump('House passes H.R. 8800');
+        assert(!cutoffFlags(),'cutoff flags do not appear before their drafts');
         assert(ids().includes('house-passed'),'rewinding restores the eye for the earlier verified text');
         iframe.remove();continue;
       }

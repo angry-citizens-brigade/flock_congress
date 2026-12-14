@@ -25,15 +25,8 @@
     "ndaa-11244-new-rules-meeting": {
       "preferBill": "ndaa-compromise"
     },
-    "iran-funding-draft": {
-      "group": "iran-cutoff-drafts",
-      "priority": 1,
-      "until": "organ-stopgap-signed"
-    },
-    "iran-house-cutoff-draft": {
-      "group": "iran-cutoff-drafts",
-      "until": "organ-stopgap-signed"
-    },
+    "iran-funding-draft": {},
+    "iran-house-cutoff-draft": {},
     "iran-withdrawal-house-passed": {},
     "organ-house-stopgap-approved": {
       "until": "organ-stopgap-signed"
