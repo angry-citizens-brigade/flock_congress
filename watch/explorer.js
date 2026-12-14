@@ -1275,7 +1275,7 @@
       '🎵 Two oh two · two two four · three one two one 🎵',
       'What red brick wall?!!!',
       'We the People can see everything.'];
-    const sourceStatus=el('div',null,'text-source-status');
+    const sourceStatus=el('div',null,'text-source-status legacy-source-status');
     const sourceStatusText=el('span',sourceMessages[0]);
     sourceStatusText.setAttribute('aria-hidden','true');
     const sourceAnnouncement=el('span',sourceMessages[0],'text-source-announcement');
@@ -1334,6 +1334,7 @@
     let sourceFrame=0,sourceRequest=0,sourceDotFrame=0,sourceStatusTimer=0,sourceStatusMotion=null;
     const sourceStatusTransform=size=>'translateX(-50%) scale('+size+')';
     function setSourceStatus(visible){
+      visible=visible&&!flowScroll.hidden;
       if(sourceStatus.hidden===!visible)return;
       clearTimeout(sourceStatusTimer);
       sourceStatusMotion?.cancel();
@@ -1414,6 +1415,9 @@
         Number.isFinite(animation.effect?.getComputedTiming().endTime)&&
         (animation.pending||animation.playState==='running'));
       setSourceStatus(false);
+      // Custody runs its own board-local notice and routing. The shared replay
+      // events also reach this code, but must not wake the hidden legacy board.
+      if(flowScroll.hidden)return;
       // Clear the previous routes before the destination moves, but leave pins parked.
       sourceOverlay.querySelector('.text-source-wires')?.remove();
       const visible=on();
@@ -1468,15 +1472,15 @@
     function reportSourceError(error){
       if(error!==redrawSuperseded)console.error('Could not draw text sources',error);
     }
-    async function circuitPath(a,b,obstacles,crossings,laneClear,lanes,corridorCost,checkpoint){
+    async function circuitPath(a,b,obstacles,crossings,laneClear,lanes,corridorCost,checkpoint,split={}){
       const unique=v=>[...new Set(v)].sort((x,y)=>x-y);
       const offsets=(items,P,Q)=>{
         const ordered=[...items].filter(x=>x>Math.min(P,Q)-140&&x<Math.max(P,Q)+140).sort((a,b)=>a-b);
         return ordered.flatMap((x,i)=>[x-sourceLineGap,x+sourceLineGap,
           ...(ordered[i+1]-x>=2*sourceLineGap?[(x+ordered[i+1])/2]:[])]);
       };
-      const cols=unique([a.x,b.x,...obstacles.flatMap(o=>[o.l,o.r]),...offsets(lanes.vertical,a.x,b.x)]);
-      const rows=unique([a.y,b.y,...obstacles.flatMap(o=>[o.t,o.b]),...offsets(lanes.horizontal,a.y,b.y)]);
+      const cols=unique([a.x,b.x,...obstacles.flatMap(o=>[o.l,o.r]),...offsets(lanes.vertical,a.x,b.x),...(split.x??[])]);
+      const rows=unique([a.y,b.y,...obstacles.flatMap(o=>[o.t,o.b]),...offsets(lanes.horizontal,a.y,b.y),...(split.y??[])]);
       const inside=(x,y)=>obstacles.some(o=>x>o.l&&x<o.r&&y>o.t&&y<o.b);
       const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),d)>Math.max(Math.min(a,b),c);
       const clear=(x,y,X,Y)=>!obstacles.some(o=>x===X?x>o.l&&x<o.r&&overlap(y,Y,o.t,o.b):

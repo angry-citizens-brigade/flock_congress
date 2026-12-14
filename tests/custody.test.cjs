@@ -3,12 +3,17 @@ const assert=require('node:assert/strict');
 const data=require('../watch/data.json');
 global.window={};
 require('../watch/custody.js');
-const {model,routeLayout,routePoints,motionFrames,textSourceStates}=window.FlockCustody;
+const {model,routeLayout,routePoints,motionFrames,textSourceStates,crossingGaps}=window.FlockCustody;
 const byId=new Map([...data.events,...data.next].map(e=>[e.id,e]));
 const ordered=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
 const opts={recordInScope:()=>true,billInScope:key=>key==='organ',hiddenBillKeys:new Set()};
 // Synthetic later editions test the lifetime without inventing a live NDAA amendment.
 assert(!JSON.stringify(data).includes('§§'),'reader-facing section lists use one symbol per number');
+assert.deepEqual(crossingGaps(100,500,[[100,124],[257,341],[476,500]],16),
+  [{lo:124,hi:257,mid:190.5},{lo:341,hi:476,mid:408.5}],
+  'label and arrowhead clearance divide the wire into two centered crossing corridors');
+assert.deepEqual(crossingGaps(100,150,[[90,126],[133,155]],12),[],
+  'do not manufacture a midpoint where the visual gap is too tight');
 const sourceTarget='ndaa-11244-published';
 const sourceFixture=new Map(byId);
 const provenanceChange=(status,target=sourceTarget)=>[{target,source:'intel-bill',status}];

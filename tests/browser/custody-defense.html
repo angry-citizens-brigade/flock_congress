@@ -160,8 +160,31 @@ const frames=[
           picker.value=option.value;
           picker.dispatchEvent(new doc.defaultView.Event('change'));
         };
+        onDate('Rules Committee recommends H.Res. 1691');
+        last=await waitForRoutes('Dec. 9 Rules Committee vote',last);
+        const legacyNotice=q('.legacy-source-status');
+        let oldNoticeFlashed=!legacyNotice.hidden;
+        const notices=new doc.defaultView.MutationObserver(changes=>{
+          oldNoticeFlashed ||= changes.some(change=>change.oldValue===null)||!legacyNotice.hidden;
+        });
+        notices.observe(legacyNotice,{attributes:true,attributeFilter:['hidden'],attributeOldValue:true});
         onDate('House rejects H.Res. 1691');
-        last=await waitForRoutes('later-day rules vote',last);
+        last=await waitForRoutes('Dec. 10 House rules vote',last);
+        notices.disconnect();
+        assert(!oldNoticeFlashed&&legacyNotice.hidden,'Dec. 9 to Dec. 10 shows no legacy status over the board description');
+        if(width>=620){
+          const reviewEdges=['hd:hc','hc:hf','sd:sc','sc:sf'];
+          for(const wire of last.querySelectorAll('[data-route-points]'))for(const [p,q] of segments(JSON.parse(wire.dataset.routePoints))){
+            if(p.x!==q.x)continue;
+            for(const key of reviewEdges){
+              const arrow=doc.querySelector('[data-custody-edge="'+key+'"]');
+              const nodes=arrow.getAttribute('points').split(' ').map(t=>t.split(',').map(Number));
+              const y=nodes[0][1],left=Math.min(nodes[0][0],nodes.at(-1)[0]),right=Math.max(nodes[0][0],nodes.at(-1)[0]);
+              if(y<=Math.min(p.y,q.y)||y>=Math.max(p.y,q.y)||p.x<=left||p.x>=right)continue;
+              assert(Math.min(p.x-left,right-p.x)>=24,'crossing is clear of arrowheads and departure ports: '+key+' '+p.x+' / '+left+'–'+right+' at '+width+' with '+acts);
+            }
+          }
+        }
         assert(at('ndaa-compromise')==='hc','the rules vote did not change custody or remove the text links');
         onDate('House publishes FY2027 NDAA draft as H.R. 11244');
         await waitForRoutes('back to publication',last);

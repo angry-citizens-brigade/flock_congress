@@ -548,6 +548,17 @@
     const role=badge.dataset.custodyVersion??badge.querySelector('[data-icon]')?.dataset.icon;
     return JSON.stringify(['train',bill,badge.dataset.event,role]);
   }
+  function crossingGaps(start,end,covered,minimum){
+    const lo=Math.min(start,end),hi=Math.max(start,end);
+    const blocks=covered.map(([a,b])=>[Math.max(lo,a),Math.min(hi,b)])
+      .filter(([a,b])=>a<b).sort((a,b)=>a[0]-b[0]);
+    const gaps=[];let left=lo;
+    for(const [a,b] of [...blocks,[hi,hi]]){
+      if(a-left>=minimum)gaps.push({lo:left,hi:a,mid:(left+a)/2});
+      left=Math.max(left,b);
+    }
+    return gaps;
+  }
   function textSourceStates(frames,byId,target,recordInScope){
     const donors=byId.get(target)?.textSources??[];
     const removed=new Map();
@@ -749,7 +760,7 @@
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
     sourceStatus.hidden=true;
     sourceStatus.setAttribute('role','status');
-    noteDock.append(sourceStatus);
+    if(open)noteDock.append(sourceStatus);
     navAnchor.setAttribute('aria-controls',open?'custody-scroll':'board-text-source-layer');
     function refreshTextSources(previousWires=new Map()){
       const epoch=++sourceEpoch;
@@ -790,23 +801,37 @@
       const overlaps=(a,b)=>a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t;
       const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-parked-id,.custody-context-badge,.custody-chamber-title')]
         .filter(e=>e.getBoundingClientRect().width>0).map(e=>pad(bounds(e),sourcePad));
-      const routePoints=[];
-      const addSegment=(a,b)=>{
-        if(a.x===b.x&&a.y!==b.y)routePoints.push([a,b,'v']);
-        if(a.y===b.y&&a.x!==b.x)routePoints.push([a,b,'h']);
+      const routePoints=[],split={x:[],y:[]};
+      const addSegment=(a,b,visuals)=>{
+        const axis=a.x===b.x&&a.y!==b.y?'v':a.y===b.y&&a.x!==b.x?'h':null;
+        if(!axis)return;
+        const v=axis==='v',pos=v?a.x:a.y,key=v?'y':'x';
+        const margin=Math.max(24,10/zoom),lo=Math.min(a[key],b[key]),hi=Math.max(a[key],b[key]);
+        const projected=visuals.filter(o=>v?o.l<=pos+margin&&o.r>=pos-margin:o.t<=pos+margin&&o.b>=pos-margin)
+          .map(o=>v?[o.t,o.b]:[o.l,o.r]);
+        // Split the remaining space between elements, with a hard clearance
+        // at both ends of a procedure run (ports, bends and arrowheads).
+        const gaps=crossingGaps(lo,hi,[[lo,lo+margin],[hi-margin,hi],...projected],Math.max(12,4/zoom));
+        routePoints.push([a,b,axis,gaps]);
+        for(const gap of gaps)split[key].push(gap.mid,(2*gap.lo+gap.hi)/3,(gap.lo+2*gap.hi)/3);
       };
       for(const e of root.querySelectorAll('.custody-wires polyline[data-custody-edge]')){
         const points=e.getAttribute('points').trim().split(/\s+/).map(pair=>{
           const [x,y]=pair.split(',').map(Number);return {x,y};
         });
-        for(let j=1;j<points.length;j++)addSegment(points[j-1],points[j]);
-        // A provenance wire may jump a procedure stroke, never its arrowhead.
-        const end=points.at(-1),prior=points.at(-2);
-        if(end&&prior){
-          const dx=Math.sign(end.x-prior.x),dy=Math.sign(end.y-prior.y);
-          const x=end.x-18*dx,y=end.y-18*dy;
-          obstacles.push({l:Math.min(x,end.x)-(dy?11:0),r:Math.max(x,end.x)+(dy?11:0),
-            t:Math.min(y,end.y)-(dx?11:0),b:Math.max(y,end.y)+(dx?11:0)});
+        const labels=root.querySelector('[data-custody-labels="'+e.dataset.custodyEdge+'"]');
+        const visuals=labels?[bounds(labels)]:[];
+        for(let j=1;j<points.length;j++)addSegment(points[j-1],points[j],visuals);
+        // Protect both procedure ports. A short bridge should not look like
+        // the procedure arrowhead or form a junction at the departure point.
+        for(const [end,inside] of [[points[0],points[1]],[points.at(-1),points.at(-2)]]){
+          if(!end||!inside)continue;
+          const dx=Math.sign(inside.x-end.x),dy=Math.sign(inside.y-end.y);
+          const reach=Math.min(Math.max(0,Math.hypot(inside.x-end.x,inside.y-end.y)-1),Math.max(25,8/zoom));
+          if(!reach)continue;
+          const spread=Math.max(11,4/zoom),x=end.x+reach*dx,y=end.y+reach*dy;
+          obstacles.push({l:Math.min(x,end.x)-(dy?spread:0),r:Math.max(x,end.x)+(dy?spread:0),
+            t:Math.min(y,end.y)-(dx?spread:0),b:Math.max(y,end.y)+(dx?spread:0)});
         }
       }
       for(const stack of root.querySelectorAll('.custody-stack')){
@@ -825,13 +850,19 @@
       const laneClear=(a,b)=>!routePoints.some(([p,q,axis])=>axis==='v'&&a.x===b.x?
         Math.abs(a.x-p.x)<9.95&&overlap(a.y,b.y,p.y,q.y):axis==='h'&&a.y===b.y&&
         Math.abs(a.y-p.y)<9.95&&overlap(a.x,b.x,p.x,q.x));
-      const crossing=(a,b)=>routePoints.flatMap(([p,q,axis])=>{
+      const crossing=(a,b)=>routePoints.flatMap(([p,q,axis,gaps])=>{
         const v=a.x===b.x;
         if(v===(axis==='v'))return [];
         const x=v?a.x:p.x,y=v?p.y:a.y;
         return x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&y>=Math.min(a.y,b.y)&&y<=Math.max(a.y,b.y)&&
-          x>=Math.min(p.x,q.x)&&x<=Math.max(p.x,q.x)&&y>=Math.min(p.y,q.y)&&y<=Math.max(p.y,q.y)?[{x,y}]:[];
+          x>=Math.min(p.x,q.x)&&x<=Math.max(p.x,q.x)&&y>=Math.min(p.y,q.y)&&y<=Math.max(p.y,q.y)?[{x,y,gaps}]:[];
       });
+      const crossingCost=(a,b)=>crossing(a,b).reduce((score,point)=>{
+        if(!point.gaps)return score; // Source overlay crossings retain their existing cost.
+        const coordinate=a.x===b.x?point.x:point.y;
+        const gap=point.gaps.find(({lo,hi})=>coordinate>=lo&&coordinate<=hi);
+        return score+(gap?220*Math.abs(coordinate-gap.mid)/(gap.hi-gap.lo):190);
+      },0);
       const placements=[];
       for(const [i,{source,removedBy}] of sources.entries()){
         // The reporting/calendar actions and the carried original badge cite
@@ -914,7 +945,7 @@
         search:for(const [X,Y,dx,dy] of ends)for(const [x,y,dx1,dy1] of exits){
           const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad},b={x:X+dx*sourcePad,y:Y+dy*sourcePad};
           if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
-          const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,()=>0,checkpoint);
+          const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,crossingCost,checkpoint,split);
           if(epoch!==sourceEpoch)return;
           if(points?.every(p=>p.x>=-worldMargin&&p.y>=-worldMargin&&p.x<=cameraWidth+worldMargin&&p.y<=root.offsetHeight+worldMargin)){
             const route=[{x,y},...points,{x:X,y:Y}]
@@ -1632,5 +1663,5 @@
     return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates};
+  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();

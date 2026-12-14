@@ -133,7 +133,7 @@ async function verifyDefense(width) {
   if(!verifiedCorridor||verifiedCorridor.fraction<.30||verifiedCorridor.fraction>.70||
      Math.abs(verifiedCorridor.low+(verifiedCorridor.high-verifiedCorridor.low)*verifiedCorridor.fraction-verifiedCorridor.Y)>.05)
     throw Error('blue source must use a measured fractional corridor');
-  for(const [train,label,operation] of [['bill:senate','§§1215(3)(C), 1216','matching'],['bill:intel','§621','rewritten']]){
+  for(const [train,label,operation] of [['bill:senate','§1215(3)(C), §1216','matching'],['bill:intel','§621','rewritten']]){
     const pin=doc.querySelector('[data-source-train="'+train+'"]');
     if(!pin||pin.textContent!==label||!pin.getAttribute('aria-label')?.includes('Senate'))
       throw Error('put the provision-only badge on its verified donor train: '+train);
