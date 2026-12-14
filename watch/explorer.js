@@ -1264,7 +1264,7 @@
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
-      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,
+      data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
       textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
     custodyNavigation=custody;
@@ -4067,7 +4067,7 @@
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
-      custody.setFrame(through, stop, animate);
+      custody.setFrame(through, stop, animate, currentDate);
       queueTextSources(!staticSources);
     }
     function nearestStop(){

@@ -584,7 +584,7 @@
       return [{source,removedBy:strike?.event??null}];
     });
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -1069,7 +1069,7 @@
     }
     function render(animate=false){
       if(!frame||!open)return;
-      const {frames,stop}=frame;
+      const {frames,stop,selectedDate}=frame;
       const frameChanged=displayedStop!==stop;
       const rewind=frames.length<displayedFrameCount;
       cancelMotion();
@@ -1112,6 +1112,18 @@
       else status.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
       syncActKey();
       status.append(actKey);
+      const floorNotice=data.custodyFloorNotice;
+      const now=realToday();
+      if(floorNotice&&activeActs().includes(floorNotice.act)
+        &&selectedDate===now&&now>=floorNotice.firstDay&&now<=floorNotice.lastDay){
+        const notice=el('div',null,'custody-floor-notice');
+        const source=el('a',floorNotice.sourceLabel);
+        source.href=floorNotice.source;
+        source.target='_blank';
+        source.rel='noopener noreferrer';
+        notice.append(el('strong',floorNotice.label),el('span',floorNotice.detail),source);
+        status.append(notice);
+      }
       const titles=event?.custodyCompanion?.titles;
       if(titles&&!stop.prediction){
         const change=el('dl',null,'custody-title-change');
@@ -1760,7 +1772,7 @@
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
-    return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
+    return {setFrame(frames,stop,animate,selectedDate){frame={frames,stop,selectedDate};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
