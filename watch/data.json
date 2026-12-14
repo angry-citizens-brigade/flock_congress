@@ -1,5 +1,14 @@
 {
   "asOf": "2026-12-12",
+  "custodyFloorNotice": {
+    "act": "NDAA",
+    "firstDay": "2026-12-14",
+    "lastDay": "2026-12-15",
+    "label": "H.R. 11244 · Tuesday possible; time unconfirmed (rumored at night)",
+    "source": "https://www.majorityleader.gov/schedule/weekly-schedule.htm",
+    "sourceLabel": "House weekly agenda",
+    "detail": "The House agenda lists the defense bill for Tuesday, Dec. 15, and the balance of the week. A specific floor vote and its time are not confirmed."
+  },
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
