@@ -1,0 +1,84 @@
+{
+  "119:hconres:126": {
+    "lane": "iran-withdrawal",
+    "actions": [
+      {
+        "date": "2026-11-10",
+        "code": "1025",
+        "event": "iran-withdrawal-house-introduced",
+        "text": "Submitted in House"
+      },
+      {
+        "date": "2026-11-10",
+        "code": "H11100",
+        "event": "iran-withdrawal-house-referred",
+        "text": "Referred to the House Committee on Foreign Affairs."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H8D000",
+        "event": "iran-withdrawal-house-debate-consent",
+        "text": "ORDER OF PROCEDURE - Mr. Mast asked unanimous consent that, it be in order at any time to consider H. Con. Res. 126 in the House if called up by the chair of the Committee on Foreign Affairs or his designee; that the concurrent resolution be considered as read; and that the previous question be considered as ordered on the concurrent resolution to adoption without intervening motion except for one hour of debate equally divided and controlled by Representative Mast of Florida, Representative Meeks of New York, and Representative Massie of Kentucky or their respective designees. Agreed to without objection."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H30800",
+        "event": "iran-withdrawal-house-taken-up",
+        "text": "Consideration initiated pursuant to a previous order of the House."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H30000",
+        "covered_by": "iran-withdrawal-house-taken-up",
+        "reason": "Companion consideration entry; the same floor step.",
+        "text": "Considered pursuant to a previous order of the House. (consideration: CR H6842-6849)"
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H8D000",
+        "covered_by": "iran-withdrawal-house-taken-up",
+        "reason": "Debate detail under the reviewed floor stop; no custody transfer.",
+        "text": "DEBATE - The House proceeded with one hour of debate on H. Con. Res. 126."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H8D000",
+        "covered_by": "iran-withdrawal-house-taken-up",
+        "reason": "Resumption of the same debate; no custody transfer.",
+        "text": "DEBATE - The House resumed debate on H. Con. Res. 126."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H35000",
+        "covered_by": "iran-withdrawal-house-taken-up",
+        "reason": "Debate closed under the floor order; not a separate recorded passage vote or handoff.",
+        "text": "The previous question was ordered pursuant to a previous order of the House."
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H37100",
+        "event": "iran-withdrawal-house-passed",
+        "text": "On agreeing to the resolution Agreed to by the Yeas and Nays: 213 - 208 (Roll no. 354). (text: CR H6842)"
+      },
+      {
+        "date": "2026-12-10",
+        "code": "8000",
+        "covered_by": "iran-withdrawal-house-passed",
+        "reason": "Duplicate summary of the same House roll call.",
+        "text": "Passed/agreed to in House: On agreeing to the resolution Agreed to by the Yeas and Nays: 213 - 208 (Roll no. 354). (text: CR H6842)"
+      },
+      {
+        "date": "2026-12-10",
+        "code": "H38310",
+        "covered_by": "iran-withdrawal-house-passed",
+        "reason": "Follow-on floor procedure associated with the House vote, not a separate custody transfer.",
+        "text": "Motion to reconsider laid on the table Agreed to without objection."
+      },
+      {
+        "date": "2026-12-11",
+        "event": "iran-withdrawal-senate-referred",
+        "text": "Received in the Senate and referred to the Committee on Foreign Relations."
+      }
+    ]
+  }
+}

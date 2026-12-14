@@ -29,6 +29,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
+    def test_custody_iran_resolution_has_verified_senate_referral(self):
+        self.check_custody_fixture("custody-iran-referral.html")
+
     def test_custody_defense_and_intelligence_are_independent(self):
         self.check_custody_fixture("custody-defense.html")
 

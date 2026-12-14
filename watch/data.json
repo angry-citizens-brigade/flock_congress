@@ -6136,6 +6136,39 @@
       }
     },
     {
+      "id": "iran-withdrawal-senate-referred",
+      "authorship": "Official public record. Individual drafting authorship is not established.",
+      "lane": "iran-withdrawal",
+      "date": "2026-12-11",
+      "title": "Senate receives H.Con.Res. 126 and refers it to Foreign Relations",
+      "actor": "U.S. Senate",
+      "status": "Received and referred",
+      "fact": "The Senate received the House-passed withdrawal resolution and referred it to the Senate Foreign Relations Committee. The record gives no time and records no Senate vote or approval.",
+      "why": "The House passed this separate Iran withdrawal resolution, 213–208. It is not H.Con.Res. 128, the H.R. 1520 title correction.",
+      "terms": [
+        "hconres126"
+      ],
+      "track": "Separate Iran withdrawal resolution",
+      "sources": [
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hconres/BILLSTATUS-119hconres126.xml"
+        ],
+        [
+          "Read the House-passed resolution",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate receives H.Con.Res. 126 and refers it to Foreign Relations",
+        "explanation": "The Senate received the House-passed withdrawal resolution and referred it to the Senate Foreign Relations Committee. The record gives no time and records no Senate vote or approval.",
+        "handoff": true
+      }
+    },
+    {
       "id": "organ-correction-senate-received",
       "lane": "organ",
       "date": "2026-12-10",
@@ -14958,6 +14991,13 @@
         "organ-house-enrollment-correction"
       ],
       "label": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-withdrawal-senate-referred"
+      ],
+      "label": "Senate receives H.Con.Res. 126 and refers it to Foreign Relations",
       "auditNew": true
     },
     {

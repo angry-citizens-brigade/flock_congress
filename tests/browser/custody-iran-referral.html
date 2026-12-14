@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const id='iran-withdrawal-senate-referred';
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+(async()=>{
+  try{
+    for(const [acts,width] of [['NDAA',1280],['IAA',390],['Ukraine',1280],['Organ',390]]){
+      const frame=document.createElement('iframe');
+      frame.width=width;frame.height=850;
+      const ready=new Promise(resolve=>frame.onload=resolve);
+      frame.src='explorer.html?board=custody&acts='+acts+'&replay='+
+        (acts==='Organ'?'organ-stopgap-signed':id);
+      document.body.append(frame);await ready;
+      const doc=frame.contentDocument,q=selector=>doc.querySelector(selector);
+      const holder=()=>q('.custody-train.active[data-bill="iran-withdrawal"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+      const menu=q('#forecast-select'), option=()=>[...menu.options].find(o=>o.textContent.includes('Senate receives H.Con.Res. 126'));
+      if(acts==='Organ'){
+        assert(!holder()&&!option(),'Organ-only filter excludes the separate Iran resolution');
+        frame.remove();continue;
+      }
+      assert(option()&&holder()==='sc','Senate committee is the latest holder for '+acts);
+      const route=q('[data-custody-labels="hf:sc"] [data-event="'+id+'"]');
+      assert(route?.textContent.includes('Foreign Relations'),'the House-to-Senate route shows the verified referral');
+      route.click();
+      assert(q('#evidence-dialog').open&&q('#inspector').textContent.includes('no Senate vote')&&
+        q('#inspector a[href$="BILLSTATUS-119hconres126.xml"]'),
+        'the route opens official evidence without implying a Senate vote');
+      q('[data-close-evidence]').click();
+      q('#replay-prev').click();
+      assert(holder()==='hf'&&!q('[data-custody-labels="hf:sc"] [data-event="'+id+'"]'),
+        'stepping back restores House custody without a premature Senate handoff');
+      q('#replay-next').click();
+      assert(holder()==='sc','stepping forward returns the train to committee');
+      frame.remove();
+    }
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>

@@ -94,6 +94,8 @@
       context:'The floor order opened consideration. No Foreign Affairs Committee approval is recorded.'},
     'iran-withdrawal-house-passed':{bill:'iran-withdrawal',seed:true,to:'hf',edition:['House-approved resolution','draft'],
       action:'House agrees to H.Con.Res. 126',context:'This was the House vote on the resolution. It was not a vote on the defense bill or a funding cutoff.'},
+    'iran-withdrawal-senate-referred':{bill:'iran-withdrawal',seed:true,from:'hf',to:'sc',label:'Senate receives H.Con.Res. 126 and refers it to Foreign Relations',
+      context:'Referral is not a Senate vote. The resolution remains with Senate Foreign Relations.'},
     'house-ndaa-introduced':{edition:['Introduced House text','draft']},
     'house-draft':{edition:['House committee-reported text','draft'],to:'hf',label:'Armed Services reports H.R. 8800',
       context:'The committee reported the bill to the House. This does not start floor debate.'},

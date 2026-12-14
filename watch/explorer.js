@@ -5458,7 +5458,7 @@
       if(billKey==='hr1520'&&date>='2026-11-19'&&record?.id!=='organ-senate-take-up')source='BILLS-119hr1520eas';
       else if(billKey==='hr1520'&&record?.id==='organ-senate-referral')source='BILLS-119hr1520rfs';
       else if(billKey==='hr1520'&&date>='2025-06-23')source='BILLS-119hr1520eh';
-      if(billKey==='hconres126'&&record?.id==='iran-withdrawal-house-passed')source='BILLS-119hconres126eh';
+      if(billKey==='hconres126'&&['iran-withdrawal-house-passed','iran-withdrawal-senate-referred'].includes(record?.id))source='BILLS-119hconres126eh';
       const url=record?.id==='house-funding-substitute-1520'?record.sources[0][1]:'https://www.govinfo.gov/app/details/'+source;
       const line=el('p');
       line.append(el('strong',code+' · '),link(title,url));
