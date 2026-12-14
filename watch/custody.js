@@ -548,6 +548,29 @@
     const role=badge.dataset.custodyVersion??badge.querySelector('[data-icon]')?.dataset.icon;
     return JSON.stringify(['train',bill,badge.dataset.event,role]);
   }
+  function textSourceStates(frames,byId,target,recordInScope){
+    const donors=byId.get(target)?.textSources??[];
+    const removed=new Map();
+    for(const [step,frame] of frames.entries()){
+      if(frame.prediction||frame.today)continue;
+      for(const id of frame.records??[]){
+        const event=byId.get(id);
+        // Curated only from a verified resulting edition, not a proposed strike
+        // or a procedural vote. No inferred removal based on a reused number.
+        if(!event||!recordInScope(event)||!event.sources?.length)continue;
+        for(const change of event.custodyTextSourceChanges??[]){
+          if(change.target!==target||!donors.some(source=>source.record===change.source))continue;
+          if(change.status==='removed')removed.set(change.source,{event,step});
+          else if(change.status==='restored')removed.delete(change.source);
+        }
+      }
+    }
+    return donors.flatMap(source=>{
+      const strike=removed.get(source.record);
+      if(strike&&strike.step<frames.length-1)return [];
+      return [{source,removedBy:strike?.event??null}];
+    });
+  }
   function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,acts=[],actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
@@ -727,26 +750,29 @@
     sourceStatus.setAttribute('role','status');
     board.append(sourceStatus);
     navAnchor.setAttribute('aria-controls',open?'custody-scroll':'board-text-source-layer');
-    function refreshTextSources(){
+    function refreshTextSources(previousWires=new Map()){
       const epoch=++sourceEpoch;
       sourceStatus.hidden=true;
       root.querySelector('.custody-source-layer')?.remove();
       if(!open||badgeHidden||navAnchor.getAttribute('aria-pressed')!=='true'||
          !root.querySelector('[data-custody-version="'+sourceTarget+'"]'))return;
+      const sources=textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
+        .filter(({source})=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
+      if(!sources.length)return;
       const settle=()=>{
         if(sourceEpoch!==epoch)return;
         if(motionUntil>performance.now()){setTimeout(settle,32);return;}
         sourceStatus.hidden=false;
         setTimeout(()=>{
           if(sourceEpoch!==epoch)return;
-          drawSources(epoch).catch(error=>{
+          drawSources(epoch,sources,previousWires).catch(error=>{
             if(sourceEpoch===epoch)console.error('Custody text sources',error);
           }).finally(()=>{if(sourceEpoch===epoch)sourceStatus.hidden=true;});
         },0);
       };
       setTimeout(settle,0);
     }
-    async function drawSources(epoch){
+    async function drawSources(epoch,sources,previousWires){
       const receiver=root.querySelector('[data-custody-version="'+sourceTarget+'"]');
       if(!receiver)return;
       const layer=el('div',null,'custody-source-layer');
@@ -805,9 +831,8 @@
         return x>=Math.min(a.x,b.x)&&x<=Math.max(a.x,b.x)&&y>=Math.min(a.y,b.y)&&y<=Math.max(a.y,b.y)&&
           x>=Math.min(p.x,q.x)&&x<=Math.max(p.x,q.x)&&y>=Math.min(p.y,q.y)&&y<=Math.max(p.y,q.y)?[{x,y}]:[];
       });
-      const sources=byId.get(sourceTarget).textSources.filter(source=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
       const placements=[];
-      for(const [i,source] of sources.entries()){
+      for(const [i,{source,removedBy}] of sources.entries()){
         // The reporting/calendar actions and the carried original badge cite
         // the same edition in different GovInfo display formats.
         const packageId=url=>new URL(url).pathname.match(/^\/content\/pkg\/([^/]+)\//)?.[1];
@@ -816,13 +841,15 @@
         const donor=donorRecord?.sources?.some(([,url])=>packageId(url)&&packageId(url)===packageId(source.sourceUrl))?
           root.querySelector('[data-custody-version="'+exactEdition+'"]'):null;
         if(!donor)continue;
-        const pin=btn(source.shortLabel,'event',sourceTarget,'text-source-pin custody-source-pin');
-        pin.prepend(textSourceOperationIcon(source.operation));
+        const pin=btn('','event',sourceTarget,'text-source-pin custody-source-pin');
+        pin.append(textSourceOperationIcon(source.operation),el('span',source.shortLabel,'custody-source-label'));
+        if(removedBy)pin.dataset.sourceRemoved='';
         pin.dataset.sourceEdition=exactEdition;
         pin.dataset.textComparison=source.record;
         pin.dataset.actColor=source.billKey==='intel'?'IAA':'NDAA';
-        pin.setAttribute('aria-label',source.label+' → '+source.destination);
-        pin.title=source.note;
+        const removedText=removedBy?' · Removed in later text: '+stripMarkup(removedBy.title??'verified revision'):'';
+        pin.setAttribute('aria-label',source.label+' → '+source.destination+removedText);
+        pin.title=source.note+removedText;
         layer.append(pin);
         const from=bounds(donor),w=pin.offsetWidth,h=pin.offsetHeight;
         const midX=(from.l+from.r)/2,midY=(from.t+from.b)/2;
@@ -853,9 +880,22 @@
         const bond={l:Math.min(bondStart.x,bondEnd.x)-3,r:Math.max(bondStart.x,bondEnd.x)+3,
           t:Math.min(bondStart.y,bondEnd.y)-3,b:Math.max(bondStart.y,bondEnd.y)+3};
         obstacles.push(pad(p,sourcePad),bond);
-        placements.push({i,source,exactEdition,pin,p,t,w,h,bond,bondStart,bondEnd});
+        placements.push({i,source,removedBy,exactEdition,pin,p,t,w,h,bondStart,bondEnd});
       }
-      for(const {i,source,exactEdition,pin,p,t,w,h,bond,bondStart,bondEnd} of placements){
+      for(const {i,source,removedBy,exactEdition,pin,p,t,w,h,bondStart,bondEnd} of placements){
+        const attributes={'data-source-act':source.billKey==='intel'?'IAA':'NDAA'};
+        const group=svg('g',attributes);
+        const donorBond=svg('path',{d:'M'+bondStart.x+' '+bondStart.y+'L'+bondEnd.x+' '+bondEnd.y,
+          class:'custody-source-bond','data-source-bond':exactEdition});
+        if(removedBy){
+          group.append(donorBond);
+          wires.append(group);
+          // A step may have a settled old connection to retract. Instant jumps
+          // and reduced motion simply render the struck label with no wire.
+          const old=previousWires.get(source.record);
+          if(old)retract(old,group,p,i);
+          continue;
+        }
         const clearSegment=(a,b,rs)=>!rs.some(o=>a.x===b.x?
           a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
           a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
@@ -892,14 +932,33 @@
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
           routePoints.push([a,b,axis]);reserveAxis(a,axis);
         }
-        const attributes={'data-source-act':source.billKey==='intel'?'IAA':'NDAA'};
-        const group=svg('g',attributes);
         group.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
           'data-route-points':JSON.stringify(route)}));
         for(const arc of bridges)group.append(svg('path',{d:arc,class:'custody-source-bridge'}));
-        group.append(svg('path',{d:'M'+bondStart.x+' '+bondStart.y+'L'+bondEnd.x+' '+bondEnd.y,
-          class:'custody-source-bond','data-source-bond':exactEdition}));
+        group.append(donorBond);
         wires.append(group);
+      }
+      function retract(old,group,pinBounds,index){
+        const points=JSON.parse(old.querySelector('[data-route-points]').dataset.routePoints);
+        const start=points[0];
+        const aligned=start.x>=pinBounds.l-1&&start.x<=pinBounds.r+1&&
+          start.y>=pinBounds.t-1&&start.y<=pinBounds.b+1;
+        if(!aligned)return;
+        old.querySelector('.custody-source-bond')?.remove();
+        const line=old.querySelector('[data-text-source]');
+        delete line.dataset.textSource;delete line.dataset.textTarget;
+        const id='custody-retreat-'+epoch+'-'+index;
+        const mask=svg('mask',{id,maskUnits:'userSpaceOnUse',
+          x:-worldMargin,y:-worldMargin,width:cameraWidth+worldMargin*2,height:root.offsetHeight+worldMargin*2});
+        const trace=svg('path',{d:points.map((p,i)=>(i?'L':'M')+p.x+' '+p.y).join(''),
+          pathLength:100,style:'stroke:white;stroke-width:'+Math.max(32,13/zoom)+'px;stroke-dasharray:100 100;stroke-linecap:round'});
+        mask.append(trace);wires.prepend(mask);
+        old.setAttribute('mask','url(#'+id+')');
+        old.dataset.sourceRetreat='';
+        group.prepend(old);
+        const motion=trace.animate([{strokeDashoffset:0},{strokeDashoffset:100}],
+          {delay:100,duration:480,easing:'ease-in-out',fill:'forwards'});
+        motion.finished.then(()=>{old.remove();mask.remove();},()=>{old.remove();mask.remove();});
       }
       function makeBridgePath(points){
         const radius=Math.max(5,2.1/zoom),rise=radius*1.8;
@@ -933,6 +992,9 @@
       cancelMotion();
       const animateStep=animate&&frameChanged&&displayedStop!==null&&!badgeHidden
         &&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const previousSourceWires=new Map();
+      if(animateStep)for(const wire of root.querySelectorAll('.custody-source-layer [data-text-source]'))
+        previousSourceWires.set(wire.dataset.textSource,wire.parentElement.cloneNode(true));
       const oldMarks=animateStep?badgeMap(true):new Map();
       const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
         .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
@@ -1434,6 +1496,9 @@
       motionUntil=animateStep&&delay?performance.now()+delay:0;
       lastTrains=nextTrains;
       displayedStop=stop;displayedFrameCount=frames.length;
+      // A frame change can move a badge without triggering camera paint.
+      // Queue lineage only after this frame has registered its motion.
+      refreshTextSources(previousSourceWires);
       onRender();
     }
     const tools=navAnchor.parentElement;
@@ -1566,5 +1631,5 @@
     return {setFrame(frames,stop,animate){frame={frames,stop};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures};
+  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates};
 })();

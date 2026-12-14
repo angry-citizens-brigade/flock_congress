@@ -32,12 +32,27 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_defense_and_intelligence_are_independent(self):
         self.check_custody_fixture("custody-defense.html")
 
-    def check_custody_fixture(self, fixture):
+    def test_custody_source_label_strikes_then_clears_on_the_next_step(self):
+        def inject_test_removal(data):
+            # Exercise playback of a verified-removal flag using a test-only
+            # copy. The real Rules vote does not modify the bill.
+            event = next(e for e in data["events"] if e["id"]=="ndaa-11244-rule-rejected")
+            event["custodyTextSourceChanges"] = [{
+                "target": "ndaa-11244-published", "source": "intel-bill", "status": "removed"
+            }]
+        self.check_custody_fixture("custody-source-lifetime.html", inject_test_removal)
+
+    def check_custody_fixture(self, fixture, mutate_data=None):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
                 copyfile(HERE.parent / name, root / name)
             copytree(HERE.parent / "watch", root / "watch")
+            if mutate_data:
+                p = root / "watch" / "data.json"
+                data = json.loads(p.read_text())
+                mutate_data(data)
+                p.write_text(json.dumps(data))
             build(root)
             dist = root / "dist"
             copyfile(HERE / "browser" / fixture, dist / fixture)

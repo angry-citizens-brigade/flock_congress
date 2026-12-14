@@ -1255,6 +1255,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-source-layer>svg :is(.custody-source-bond,.custody-source-bridge){stroke-dasharray:none;stroke-linecap:round}
 .custody-source-layer>svg .custody-source-bond{stroke-width:calc(var(--custody-source-stroke,2px) * 2.25)}
 .custody-source-pin{font-size:max(12px,var(--custody-font-floor));color:var(--bill-ink);background:var(--bill-paper)}
+.custody-source-pin[data-source-removed] .custody-source-label{text-decoration:line-through;text-decoration-thickness:.12em}
 
 .custody-source-status{z-index:8}
 .custody-source-status[hidden]{display:none}

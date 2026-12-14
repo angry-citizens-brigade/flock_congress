@@ -3,10 +3,45 @@ const assert=require('node:assert/strict');
 const data=require('../watch/data.json');
 global.window={};
 require('../watch/custody.js');
-const {model,routeLayout,routePoints,motionFrames}=window.FlockCustody;
+const {model,routeLayout,routePoints,motionFrames,textSourceStates}=window.FlockCustody;
 const byId=new Map([...data.events,...data.next].map(e=>[e.id,e]));
 const ordered=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
 const opts={recordInScope:()=>true,billInScope:key=>key==='organ',hiddenBillKeys:new Set()};
+// Synthetic later editions test the lifetime without inventing a live NDAA amendment.
+const sourceTarget='ndaa-11244-published';
+const sourceFixture=new Map(byId);
+const provenanceChange=(status,target=sourceTarget)=>[{target,source:'intel-bill',status}];
+const evidence=sourceFixture.get(sourceTarget).sources;
+sourceFixture.set('fixture-passage',{id:'fixture-passage',sources:evidence});
+sourceFixture.set('fixture-verified-strike',{id:'fixture-verified-strike',sources:evidence,
+  custodyTextSourceChanges:provenanceChange('removed')});
+sourceFixture.set('fixture-verified-restoration',{id:'fixture-verified-restoration',sources:evidence,
+  custodyTextSourceChanges:provenanceChange('restored')});
+sourceFixture.set('fixture-unverified-strike',{id:'fixture-unverified-strike',
+  custodyTextSourceChanges:provenanceChange('removed')});
+sourceFixture.set('fixture-other-version',{id:'fixture-other-version',sources:evidence,
+  custodyTextSourceChanges:provenanceChange('removed','different-version')});
+const states=(rows)=>textSourceStates(rows,sourceFixture,sourceTarget,()=>true);
+const scope=(rows)=>states(rows).filter(d=>!d.removedBy).map(d=>d.source.record);
+const rows=(...records)=>records.map(id=>({records:[id]}));
+const original=['senate-bill','intel-bill'];
+assert.deepEqual(scope(rows(sourceTarget,'ndaa-11244-rule-rejected','fixture-passage')),original,
+  'procedure, or passage without a documented text removal, does not hide verified lineage');
+assert.deepEqual(scope(rows(sourceTarget,'fixture-unverified-strike','fixture-other-version')),original,
+  'an unsourced removal or a change to a different edition cannot hide a lineage link');
+assert.deepEqual(scope([...rows(sourceTarget),{prediction:true,records:['fixture-verified-strike']}]),original,
+  'a forecast must not remove a real historical lineage link');
+const afterStrike=rows(sourceTarget,'fixture-verified-strike');
+assert.deepEqual(scope(afterStrike),['senate-bill'],'a verified strike removes only the affected wire');
+assert.equal(states(afterStrike).find(d=>d.removedBy)?.source.record,'intel-bill','the removed source keeps its label as historical evidence');
+assert.deepEqual(states([...afterStrike,...rows('ndaa-11244-rule-rejected')]).map(d=>d.source.record),['senate-bill'],
+  'the next replay step clears the struck label');
+assert.deepEqual(scope(afterStrike.slice(0,1)),original,'rewinding restores the source');
+assert.deepEqual(scope([...afterStrike,...rows('fixture-verified-restoration')]),original,
+  'a later verified restoration can bring the source back');
+assert(!sourceFixture.get(sourceTarget).textSources.some(d=>d.billKey==='house'),
+  'the old House defense technology §219 has no verified source wire into H.R. 11244');
+
 function snapshot(id,options=opts){
   const index=ordered.findIndex(f=>f.records.includes(id));
   assert(index>=0,id);

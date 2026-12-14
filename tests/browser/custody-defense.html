@@ -116,6 +116,31 @@ const frames=[
         assert(selected?.matches('#inspector [data-text-comparison]')&&selected.dataset.textComparison===pins.at(-1).dataset.textComparison,
           'source badge moves keyboard focus to its exact comparison');
         q('[data-close-evidence]').click();
+        const waitForRoutes=async(label,oldLayer)=>{
+          for(let tries=0;tries<90;tries++){
+            const layer=q('.custody-source-layer');
+            if(layer&&layer!==oldLayer&&layer.querySelectorAll('path[data-text-source]').length===sources)return layer;
+            await new Promise(r=>setTimeout(r,30));
+          }
+          throw Error('missing refreshed source routes: '+label+' at '+width+' with '+acts);
+        };
+        let last=q('.custody-source-layer');
+        q('#replay-next').click();
+        last=await waitForRoutes('same-day committee referral',last);
+        assert(at('ndaa-compromise')==='hc','the source route follows the same document to its next node');
+        const picker=q('#forecast-select');
+        const onDate=(fragment)=>{
+          const option=[...picker.options].find(o=>o.textContent.includes(fragment));
+          assert(option,'dated event exists: '+fragment);
+          picker.value=option.value;
+          picker.dispatchEvent(new doc.defaultView.Event('change'));
+        };
+        onDate('House rejects H.Res. 1691');
+        last=await waitForRoutes('later-day rules vote',last);
+        assert(at('ndaa-compromise')==='hc','the rules vote did not change custody or remove the text links');
+        onDate('House publishes FY2027 NDAA draft as H.R. 11244');
+        await waitForRoutes('back to publication',last);
+        assert(at('ndaa-compromise')==='hd','rewind routes back to the introduction node');
         toggle.click();
         assert(!q('.custody-source-layer'),'off removes overlay');
         iframe.remove();continue;

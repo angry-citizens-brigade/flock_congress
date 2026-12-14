@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(value,message)=>{if(!value)throw Error(message);};
+(async()=>{
+  try{
+    const iframe=document.createElement('iframe');
+    iframe.width=1280;iframe.height=850;
+    const ready=new Promise(resolve=>iframe.onload=resolve);
+    iframe.src='explorer.html?board=custody&acts=NDAA,IAA&replay=ndaa-11244-published';
+    document.body.append(iframe);await ready;
+    const doc=iframe.contentDocument,q=s=>doc.querySelector(s);
+    const wire=()=>q('.custody-source-layer path[data-text-source="intel-bill"]');
+    const otherWire=()=>q('.custody-source-layer path[data-text-source="senate-bill"]');
+    const pin=()=>q('.custody-source-pin[data-text-comparison="intel-bill"]');
+    const picker=q('#forecast-select');
+    const onDate=pattern=>{
+      const option=[...picker.options].find(o=>pattern.test(o.textContent));
+      assert(option,'test replay date exists: '+pattern);
+      picker.value=option.value;
+      picker.dispatchEvent(new doc.defaultView.Event('change'));
+    };
+    const wait=async(fn,label)=>{
+      for(let i=0;i<90;i++){if(fn())return;await new Promise(r=>setTimeout(r,30));}
+      throw Error('did not reach '+label);
+    };
+    q('#board-text-sources').click();
+    await wait(()=>pin()&&wire()&&otherWire(),'verified lines');
+    assert(!q('.custody-source-pin[data-text-comparison="house-passed"]'),'old §219 is not carried into H.R. 11244');
+    onDate(/House rejects H.Res. 1691/);
+    await wait(()=>pin()?.hasAttribute('data-source-removed')&&!wire()&&otherWire(),'struck label');
+    assert(doc.defaultView.getComputedStyle(pin().querySelector('.custody-source-label')).textDecorationLine.includes('line-through'),
+      'the label itself is struck');
+    assert(q('.custody-source-bond[data-source-bond="intel-bill-original"]'),'the old label still attaches to its donor on this step');
+    q('#replay-next').click();
+    await wait(()=>!pin()&&!wire()&&otherWire(),'first step after removal');
+    assert(!q('.custody-source-bond[data-source-bond="intel-bill-original"]'),'the obsolete bond is gone with the label');
+    q('#replay-prev').click();
+    await wait(()=>pin()?.hasAttribute('data-source-removed')&&!wire()&&otherWire(),'rewind to struck label');
+    onDate(/House publishes FY2027 NDAA draft as H.R. 11244/);
+    await wait(()=>pin()&&!pin().hasAttribute('data-source-removed')&&wire()&&otherWire(),'rewind to original connection');
+    document.body.dataset.result='pass';
+  }catch(err){document.body.dataset.result=err.message;}
+})();
+</script>
