@@ -964,7 +964,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 [data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
 .act-summary-name:has(>.replay-icon-face[data-icon="frankenstein"])::before{margin-inline-end:.07em}
 .act-carrier-nested{margin:.26em 0 0;padding-inline-start:1.2em;list-style-type:circle}
-.act-carrier-lead{margin:.12rem 0 .14rem;padding-inline-start:2.18em;font-size:.82rem;line-height:1.42}
+.act-carrier-lead,.act-carrier-outcome{margin:.12rem 0 .14rem;padding-inline-start:2.18em;font-size:.82rem;line-height:1.42}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
 .act-filter-scroll{max-height:min(calc(75vh - 44px - 1rem),calc(42.6rem - 44px));overflow:auto;scrollbar-gutter:stable}

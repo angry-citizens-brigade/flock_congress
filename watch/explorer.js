@@ -5413,6 +5413,20 @@
     hconres126:['H.Con.Res. 126','Directing the President, pursuant to section 5(c) of the War Powers Resolution, to remove United States Armed Forces from hostilities with Iran','BILLS-119hconres126ih'],
     hconres128:['H.Con.Res. 128','Providing for corrections in the enrollment of H.R. 1520','BILLS-119hconres128eh']
   };
+  const defenseFullTitle='To authorize appropriations for fiscal year 2027 for military activities of the Department of Defense, for military construction, and for defense activities of the Department of Energy, to prescribe military personnel strengths for such fiscal year, and for other purposes.';
+  const organFullTitle='To prohibit discrimination on the basis of mental or physical disability in cases of organ transplants.';
+  const ukraineFullTitle='To authorize support for Ukraine, and for other purposes.';
+  // These are the Full Title fields of the exact GovInfo editions, not
+  // current nicknames reused across the replay.
+  const publishedFullTitles={
+    hr11245ih:'To reauthorize title VII of the Foreign Intelligence Surveillance Act of 1978, and for other purposes.',
+    hr11244ih:defenseFullTitle,hr8800ih:defenseFullTitle,hr8800rh:defenseFullTitle,hr8800eh:'An Act '+defenseFullTitle,
+    s4784rs:defenseFullTitle,
+    s4615pcs:'To authorize appropriations for fiscal year 2027 for intelligence and intelligence-related activities of the United States Government, the Intelligence Community Management Account, and the Central Intelligence Agency Retirement and Disability System, and for other purposes.',
+    hr2913ih:ukraineFullTitle,hr2913eh:'An Act '+ukraineFullTitle,hr2913pcs:'An Act '+ukraineFullTitle,
+    hr1520ih:organFullTitle,hr1520eh:'An Act '+organFullTitle,hr1520rfs:'An Act '+organFullTitle,
+    hr1520eas:'An Act '+organFullTitle.replace(/^To/,'to'),hr1520eah:'An Act '+organFullTitle.replace(/^To/,'to')
+  };
   function showMeasureTitles(route,record,piece,heading){
     if(!heading)return;
     const docket=route.startsWith('lex-')?route.slice(4):null;
@@ -5421,7 +5435,7 @@
       record?.id==='house-funding-substitute-1520'?'hr1520funding':
       eventBillScopes[record?.id]??(measureTitles[docket]?docket:termBillScopes[docket])??
       billTerms[data.replayPieces[piece]?.hierarchy[0]?.[0]];
-    const keys=[...new Set([key,...(record?.relatedBills??[]),
+    const keys=[...new Set([key,...(record?.relatedBills??[]),...(key==='hconres128'?['hr1520']:[]),
       ...(record?.id==='ndaa-11244-new-rules-meeting'?['hr11244']:[])])];
     const list=el('div',null,'pane-measure-titles');
     for(let billKey of keys){
@@ -5443,6 +5457,20 @@
       const line=el('p');
       line.append(el('strong',code+' · '),link(title,url));
       list.append(line);
+      const formal=publishedFullTitles[source.replace('BILLS-119','')];
+      if(!formal)continue; // For the resolutions, the linked title above is already their full title.
+      const sharesFundingTitle=billKey==='hr1520funding';
+      const draft=record?.id==='house-funding-substitute-1520';
+      const corrected=sharesFundingTitle&&['organ-correction-senate-agreed','organ-senate-stopgap-concurred','organ-stopgap-signed'].includes(record?.id);
+      const full=el('p',null,'pane-formal-title');
+      if(draft)full.textContent='Formal title not verified in this draft.';
+      else if(corrected){
+        const correction=byId.get('organ-house-enrollment-correction').custodyCompanion.titles.to;
+        full.append(el('strong','Full title as directed for enrollment: '),
+          link(correction,'https://www.govinfo.gov/app/details/BILLS-119hconres128eh'),
+          document.createTextNode(' (enrolled print not verified).'));
+      }else full.append(el('strong','Full title: '),document.createTextNode(formal));
+      list.append(full);
     }
     if(list.childElementCount)heading.after(list);
   }

@@ -375,6 +375,8 @@ const frames=[
         const titleLine=q('#inspector .pane-measure-titles a');
         assert(titleLine?.textContent==='Ukraine Support Act'&&titleLine.href.endsWith('BILLS-119hr2913ih'),
           'introduction names the bill and links the introduced version');
+        assert(q('#inspector .pane-formal-title')?.textContent==='Full title: To authorize support for Ukraine, and for other purposes.',
+          'the statutory name and the formal full title are both visible');
         q('#evidence-dialog [data-close-evidence]').click();
         history.forEach((entry,i)=>{
           if(i)stepToUkraine('#replay-next',entry[0]);
