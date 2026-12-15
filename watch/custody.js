@@ -1726,25 +1726,67 @@
         top:(rect.top+rect.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2,
         behavior:'instant'});
     }
+    function centerInitialBadge(badge,revealPage=true){
+      const visibleBoard=()=>{
+        const view=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
+        const left=view.left+board.clientLeft,top=view.top+board.clientTop;
+        return {rect,left:Math.max(0,left),right:Math.min(document.documentElement.clientWidth,left+board.clientWidth),
+          top:Math.max(0,top,noteDock.getBoundingClientRect().bottom),bottom:Math.min(innerHeight,top+board.clientHeight)};
+      };
+      let view=visibleBoard();
+      if(revealPage&&view.bottom-view.top<view.rect.height+24){
+        board.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'});
+        view=visibleBoard();
+      }
+      board.scrollBy({left:(view.rect.left+view.rect.right-view.left-view.right)/2,
+        top:(view.rect.top+view.rect.bottom-view.top-view.bottom)/2,behavior:'instant'});
+    }
     function focusLatestRecorded(){
       if(!open||badgeHidden||!frame)return false;
       const visible=new Map();
       for(const badge of root.querySelectorAll(badgeSelector)){
-        if(!badge.getBoundingClientRect().width)continue;
+        if(!badge.getBoundingClientRect().width||
+           badge.matches('.custody-scheduled,.custody-agenda-forecast'))continue;
         const id=badge.dataset.custodyVersion??badge.dataset.event;
-        if(!visible.has(id))visible.set(id,badge);
+        const event=byId.get(id);
+        // An edition can cite a decision, but it is not the decision badge.
+        // Don't land on the text copy when that action no longer has a
+        // visible badge on Today. Genuine draft and publication badges still
+        // count as actions of their own. Never land on inferred legs.
+        if(!event||badge.matches('.inferred')||
+           (badge.matches('.bill,.document')&&(badge.dataset.event!==id||
+             ballot(event)||knownDecision.has(id)||event.custodyCompanion)))continue;
+        // One event can also have an exact route and a terminal action.
+        const priority=badge.matches('.custody-enacted')?3:
+          badge.matches('.decision,.custody-edge-vote,.custody-consent,.custody-context-badge')?2:
+          badge.matches('.custody-finalization,.custody-procedure,.custody-letter')||
+            badge.closest('[data-custody-labels]')?1:0;
+        if(!visible.has(id)||visible.get(id).priority<priority)visible.set(id,{badge,priority});
       }
       for(let i=frame.frames.length-1;i>=0;i--){
         const step=frame.frames[i];
         if(step.prediction||step.today)continue;
         for(const id of [...step.records??[]].reverse()){
-          const event=byId.get(id),badge=visible.get(id);
+          const event=byId.get(id),badge=visible.get(id)?.badge;
           if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))continue;
           const worldWidth=badge.getBoundingClientRect().width/zoom;
           const target=Math.min(.85,(board.clientWidth-28)/worldWidth);
           if(target<=minimum()+.0005)return false;
           paint(target,false);
-          centerBadge(badge);
+          centerInitialBadge(badge);
+          const landing=frame,landingZoom=zoom;
+          // Gecko can settle the containing page scroll after measuring the
+          // board. Re-read the clipped viewport once that layout has painted.
+          const initialCorrection=new AbortController();
+          const cancel=()=>initialCorrection.abort();
+          for(const type of ['pointerdown','touchstart','wheel','keydown']){
+            addEventListener(type,cancel,{capture:true,passive:true,signal:initialCorrection.signal});
+          }
+          requestAnimationFrame(()=>requestAnimationFrame(()=>{
+            const untouched=!initialCorrection.signal.aborted;
+            cancel();
+            if(untouched&&frame===landing&&zoom===landingZoom&&root.contains(badge))centerInitialBadge(badge,false);
+          }));
           return true;
         }
       }
