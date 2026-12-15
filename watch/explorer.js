@@ -4151,7 +4151,9 @@
       animateMarks(lastOrigin,{animate,exitBadges});
       for(const mark of currentMarks.values()){mark.height=mark.element.offsetHeight;mark.width=mark.element.offsetWidth;}
       previousMarks=currentMarks;
-      custody.setFrame(through, stop, animate, currentDate);
+      const showTodayAgenda=stop.today||(!preview&&!prediction&&currentDate===todayStop.date&&
+        index===inScopeHistory(offsets[todayIndex]).at(-1));
+      custody.setFrame(through, stop, animate, currentDate, showTodayAgenda);
       queueTextSources(!staticSources);
     }
     function nearestStop(){

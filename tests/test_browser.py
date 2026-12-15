@@ -29,6 +29,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
+    def test_custody_shows_same_day_agenda_on_fresh_load(self):
+        self.check_custody_fixture("custody-today-agenda.html", fixed_now="2026-12-15T21:00:00Z")
+
     def test_defense_timing(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):

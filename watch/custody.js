@@ -1093,7 +1093,10 @@
       const oldMarks=animateStep?badgeMap(true):new Map();
       const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
         .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
-      const upcomingAgenda=stop.prediction?.agenda?byId.get(stop.prediction.id):null;
+      const floorAgenda=data.custodyFloorAgenda;
+      // Keep today’s agenda visible without replacing the recorded frame.
+      const upcomingAgenda=stop.prediction?.agenda?byId.get(stop.prediction.id):
+        frame.showTodayAgenda&&selectedDate===floorAgenda?.milestoneDate?byId.get(floorAgenda.milestoneRecord):null;
       const selectedAgendaActs=new Set(upcomingAgenda?activeActs():[]);
       const agendaItems=upcomingAgenda?data.custodyFloorAgenda.items
         .filter(item=>selectedAgendaActs.has(item.act)||selectedAgendaActs.has(item.carrierAct)):[];
@@ -1945,9 +1948,9 @@
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
-    return {setFrame(frames,stop,animate,selectedDate){
+    return {setFrame(frames,stop,animate,selectedDate,showTodayAgenda=false){
       if(activityLanding&&(activityLanding.stop!==stop||activityLanding.scope!==activityScope()))activityLanding=null;
-      frame={frames,stop,selectedDate};render(animate);
+      frame={frames,stop,selectedDate,showTodayAgenda};render(animate);
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusLatestRecorded,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
