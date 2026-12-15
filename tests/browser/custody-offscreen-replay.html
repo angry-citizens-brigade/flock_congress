@@ -62,15 +62,28 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       if(sampling)w.requestAnimationFrame(sample);
       action.click();
       if(intervene){
+        const started=performance.now();
+        const measure=()=>{
+          const v=w.visualViewport,r=board.getBoundingClientRect();
+          return {ms:Math.round(performance.now()-started),x:board.scrollLeft,innerY:board.scrollTop,y:w.scrollY,
+            viewport:{width:w.innerWidth,height:w.innerHeight,visualWidth:v?.width,visualHeight:v?.height,pageTop:v?.pageTop},
+            board:{x:r.x,y:r.y,width:r.width,height:r.height,clientWidth:board.clientWidth,
+              clientHeight:board.clientHeight,scrollWidth:board.scrollWidth,scrollHeight:board.scrollHeight},
+            zoom:canvas.style.zoom,fit:fit.getAttribute('aria-pressed'),replay:q('#replay-today').getAttribute('aria-label'),
+            selection:selection(),poses:positions.size};
+        };
         await delay(650);
+        const before=measure();
         board.dispatchEvent(new w.WheelEvent('wheel',{bubbles:true,deltaX:40}));
         board.scrollLeft+=40;
-        const left=board.scrollLeft,y=w.scrollY;
+        const afterPan=measure(),left=afterPan.x,y=afterPan.y;
         await delay(3800);
         sampling=false;
+        const finished=measure();
         assert(positions.size>1,'finite board motion was visible before interruption');
         assert(Math.abs(board.scrollLeft-left)<1&&w.scrollY===y,
-          'a manual wheel/pan keeps control instead of being recentered at completion');
+          'a manual wheel/pan keeps control instead of being recentered at completion: '+
+            JSON.stringify({before,afterPan,finished}));
         continue;
       }
       if(normalMotion){
