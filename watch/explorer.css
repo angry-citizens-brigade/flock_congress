@@ -1128,7 +1128,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-wire.route,.custody-wire.outcome{stroke:#356452}
 .custody-wire.inferred{stroke:#9b7239;stroke-dasharray:6 5}
 .custody-card.flow-step{width:var(--custody-card-width,244px);height:var(--custody-card-height,80px);min-height:80px;
-  box-sizing:border-box;cursor:auto;overflow-wrap:anywhere}
+  /* Leave room for wrapped text across platform fonts without resizing the card. */
+  padding:6px 8px;gap:3px;line-height:1.12;box-sizing:border-box;cursor:auto;overflow-wrap:anywhere}
 .custody-card.flow-step strong::before{content:none}
 .custody-labels{--custody-wire-clearance:8px;--custody-label-gap:3px;position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:var(--custody-label-gap);z-index:2;width:max-content;max-width:210px}
 .custody-labels.anchored{align-items:center}
