@@ -861,7 +861,11 @@
       // Playback keeps its separate, forward chronological order.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
       const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-      const order=orderedStops().sort((a,b)=>offsets[b]-offsets[a]||
+      const choices=orderedStops();
+      // The phone opens on the calendar snapshot, even when Today also has
+      // a separate listed event. A native select needs an option for its value.
+      if(index===todayIndex&&!choices.includes(todayIndex))choices.push(todayIndex);
+      const order=choices.sort((a,b)=>offsets[b]-offsets[a]||
         Number(!stops[a].today)-Number(!stops[b].today)||
         (!stops[a].prediction&&!stops[b].prediction?b-a:0));
       function jumpOption(i){
@@ -1008,7 +1012,10 @@
     }
     function selectMenuEvent(menu){
       const index=menu.value?Number(menu.value):todayIndex;
-      if(index===todayIndex)selectTimelineDay(index);
+      if(index===todayIndex&&todayLanding()!==todayIndex){
+        timelineFollowsSelection=true;
+        showTimelineFrame(index,{keepCalendar:true,animate:false});
+      }else if(index===todayIndex)selectTimelineDay(index);
       else selectFromTimeline(index);
     }
     mobileDate.addEventListener('change',()=>selectMenuEvent(mobileDate));
@@ -3235,11 +3242,11 @@
         if(icon.classList.contains('replay-scoped-letter'))registerLetterParts(icon,id,flowById.get(edge.to),record.id);
       }
     }
-    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false,staticSources=false}={}){
+    function show(index,pan,{snap=true,repaint=false,enforceActs=true,animate=true,dayReplay=false,preview=false,preserveCamera=false,staticSources=false,keepCalendar=false}={}){
       const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
         width:parseFloat(boardSpace.style.width)||0,height:parseFloat(boardSpace.style.height)||0}:null;
       const cancelledReplay=!dayReplay&&cancelDayReplay();
-      if(index===todayIndex||forecastExpired(stops[index]))index=todayLanding();
+      if((index===todayIndex&&!keepCalendar)||forecastExpired(stops[index]))index=todayLanding();
       if(!preview){
         freeScrub=!snap;
         if(snap){slider.value=sliderPosition(index);revealTimelineDate(index);}
@@ -4294,7 +4301,8 @@
     const requested=new URLSearchParams(location.search).get('replay');
     const requestedIndex=findRecord(requested);
     const exact=requestedIndex>=0&&(savedFilter===null||stopInScope(stops[requestedIndex]));
-    const first=exact?requestedIndex:todayLanding();
+    const autoFocusOnLoad=!exact&&narrowBoard.matches&&flowScroll.hidden;
+    const first=exact?requestedIndex:autoFocusOnLoad?todayIndex:todayLanding();
     replay.hidden=false;
     setBoardGeometry(narrowBoard.matches);
     narrowBoard.addEventListener('change',()=>{
@@ -4309,7 +4317,12 @@
     updateScale();
     zoom(minimumScale(),true);
     if(exact)show(first,false);
-    else playOnLoad();
+    else if(autoFocusOnLoad){
+      // On phone-width Custody, land on the latest recorded badge once.
+      // Forecasts and explicit historical links keep their existing behavior.
+      show(todayIndex,false,{animate:false,keepCalendar:true});
+      custody.focusLatestRecorded();
+    }else playOnLoad();
     if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
       hasRecord:id=>findRecord(id)>=0,

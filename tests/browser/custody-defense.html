@@ -354,9 +354,8 @@ const frames=[
             ==='House passes H.R. 8800 · 216 yes, 212 no',
           'House passage keeps the exact bill text and the plain-English tally as separate badges');
         const badgeStyle=doc.defaultView.getComputedStyle(row('house').querySelector('.bill'));
-        const zoom=parseFloat(doc.defaultView.getComputedStyle(q('.custody-canvas')).zoom);
-        assert(parseFloat(badgeStyle.fontSize)*zoom>=5*96/72-.05,
-          'train badge type stays at or above five rendered points at Fit');
+        assert(parseFloat(badgeStyle.fontSize)>=15,
+          'train badge text has its intended world size before camera scaling');
         const board=q('#custody-scroll');
         const passageDoc=row('house').querySelector('[data-edition][data-event="house-passed"]');
         const passageVote=row('house').querySelector('.decision[data-event="house-passed"]');

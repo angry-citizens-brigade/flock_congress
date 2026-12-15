@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- On phone-width default loads, open Custody at the latest recorded event badge. Keep the Today label visible and the zoom buttons full-width. Fit still shows the whole chart.
+
+- Keep Custody stage geometry fixed at narrow widths so the board fits by zooming, without overlapping text.
+
 - Show the December 15 House agenda for H.R. 11244 and H.R. 11245 in the timeline and on their bill trains. Show the House-wide expected voting window without treating either bill’s vote as confirmed.
 
 - Show verified source text links for introduced H.R. 11244 when Text Sources is enabled on Custody.
