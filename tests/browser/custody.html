@@ -24,7 +24,7 @@ function check(frame,i){
       [...doc.querySelectorAll('.act-key-definitions dt .act-pill')].map(pill=>pill.dataset.actColor).join(',')===keyColors().replace('N/A','neutral'),
       'the color coding guide defines exactly the cards in the key');
     q('[data-close-evidence]').click();
-    if(i===2)assert([...doc.querySelectorAll('#act-selection .act-summary-name')].map(n=>n.textContent).join(',')===
+    if(i===2)assert([...doc.querySelectorAll('#act-filter input:checked')].map(n=>n.value).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
     const styles=element=>doc.defaultView.getComputedStyle(element);

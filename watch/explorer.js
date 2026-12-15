@@ -4407,12 +4407,7 @@
   for(const input of actInputs)tagActs(input.closest('label'),[input.value]);
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
   const actDetails=actForm.closest('details');
-  const carrierActs=new Set();
-  for(const label of actForm.querySelectorAll('[data-carrier-label]')){
-    label.prepend(carrierIcon());
-    const checkbox=label.closest('label')?.querySelector('input[type="checkbox"]');
-    if(checkbox)carrierActs.add(checkbox.value);
-  }
+  for(const label of actForm.querySelectorAll('[data-carrier-label]'))label.prepend(carrierIcon());
   for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
     const forecast=data.carrierForecasts[section.dataset.carrierForecast];
     const list=el('ul',null,'act-carrier-items');
@@ -4477,19 +4472,13 @@
   refreshCarrierForecasts();
   function syncActPicker(){
     const choice=chosenActs();
-    document.getElementById('act-filter-note').textContent=choice.length?'':'No acts selected. Check an act to show its activity.';
+    const note=choice.length?'':'No acts selected. Check an act to show its activity.';
+    document.getElementById('act-filter-note').textContent=note;
+    document.getElementById('act-selection-status').textContent=note||(choice.length===actInputs.length?
+      'All '+actInputs.length+' acts selected.':choice.length+' of '+actInputs.length+' acts selected: '+choice.join(', ')+'.');
   }
   function reflectActSelection(route,writeURL=true){
     const active=activeActs();
-    const summary=document.getElementById('act-selection');
-    summary.replaceChildren();
-    for(const [i,act] of active.entries()){
-      if(i)summary.append(' + ');
-      const name=tagActs(el('span',null,'act-summary-name'),[act]);
-      if(carrierActs.has(act))name.append(carrierIcon());
-      name.append(document.createTextNode(act));summary.append(name);
-    }
-    if(!active.length)summary.textContent='None';
     for(const input of actInputs)input.checked=selectedActs.has(input.value);
     syncActPicker();
     renderDatedRecords();
@@ -4501,6 +4490,13 @@
     else url.searchParams.delete('replay');
     window.history.replaceState(window.history.state,'',url);
   }
+  actForm.addEventListener('click',event=>{
+    const toggle=event.target.closest('[data-act-detail]');
+    if(!toggle)return;
+    const expanded=toggle.getAttribute('aria-expanded')!=='true';
+    toggle.setAttribute('aria-expanded',String(expanded));
+    document.getElementById(toggle.getAttribute('aria-controls')).classList.toggle('act-detail-open',expanded);
+  });
   actForm.addEventListener('change',()=>replayNavigation.applyActs(chosenActs()));
   actForm.addEventListener('submit',event=>event.preventDefault());
   const replayNavigation=setupReplay();
@@ -4743,6 +4739,36 @@
   }
   const glossaryRoute='glossary';
   const actColorRoute='act-color-key';
+  function actGuideBillList(act){
+    // Use bill identities, never individual text editions. The same bill may
+    // legitimately appear in two tracks, but only with a documented role.
+    const catalog=Object.values(data.billColors),seen=new Set();
+    const direct=catalog.filter(bill=>bill.act===act)
+      .map(bill=>({bill,kind:'direct',role:bill.actGuide?.role??bill.caption,source:bill.actGuide?.source}));
+    const related=catalog.flatMap(bill=>(bill.actGuide?.related??[])
+      .filter(entry=>entry.act===act&&entry.kind==='incorporated'&&byId.has(entry.record))
+      .map(({kind,role,source})=>({bill,kind,role,source})));
+    const list=el('ul',null,'act-key-bills');
+    list.dataset.actGuideBills=act;
+    list.setAttribute('aria-label','Tracked bills and text roles for '+act);
+    for(const {bill,kind,role,source} of [...direct,...related]){
+      const normalized=bill.label.replace(/[^a-z0-9]/gi,'').toUpperCase();
+      if(!normalized||seen.has(normalized))continue;
+      seen.add(normalized);
+      const item=el('li');
+      item.dataset.billIdentity=bill.label;
+      item.dataset.billRelationship=kind;
+      if(bill.actGuide?.carrier)item.append(carrierIcon());
+      const id=source?link(bill.label,source):el('span',bill.label);
+      id.classList.add('act-key-bill-code');
+      if(source)id.setAttribute('aria-label',bill.label+': '+(role??'tracked bill')+' (official source)');
+      item.append(id);
+      if(role)item.append(document.createTextNode(' · '+role));
+      if(bill.actGuide?.carrier)item.append(el('span','. '+bill.actGuide.carrier,'act-reader-note'));
+      list.append(item);
+    }
+    return list;
+  }
   function showActColorKey(){
     const entries={
       NDAA:['National Defense Authorization Act for Fiscal Year 2027','Sets defense policy and authorizes programs and spending. The board tracks separate House, Senate, and compromise bills.'],
@@ -4756,14 +4782,16 @@
       const [name,description]=entries[act];
       const term=el('dt');
       term.append(...actPills([act]).childNodes,document.createTextNode(name));
-      list.append(term,el('dd',description));
+      const definition=el('dd');
+      definition.append(el('p',description),actGuideBillList(act));
+      list.append(term,definition);
     }
     const neutral=el('span','N/A','act-pill');
     neutral.dataset.actColor='neutral';
     const other=el('dt');
     other.append(neutral,document.createTextNode('No single Act color applies'));
     list.append(other,el('dd','Neutral covers standalone measures without an Act grouping and shared activity that spans more than one Act.'));
-    inspector.replaceChildren(el('h2','Acts’ color coding'),el('p','Colors identify the legislative tracks. They do not indicate passage or approval.'),list);
+    inspector.replaceChildren(el('h2','Acts’ color coding'),el('p','Colors identify legislative tracks, not passage or approval. The same bill number can appear in two tracks when it carries text from both.'),list);
   }
   const houseProcedure='https://www.house.gov/the-house-explained/the-legislative-process/house-floor';
   const senateGlossary='https://www.senate.gov/glossary/';

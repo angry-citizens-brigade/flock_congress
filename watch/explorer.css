@@ -629,7 +629,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
   /* Remove redundant visual labels without losing the accessible names. */
   .replay #replay-label,.replay-mobile-picker label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .replay-mobile-picker{grid-template-columns:minmax(0,1fr);margin:var(--mobile-control-gap) 0 0;gap:var(--mobile-control-gap)}
-  .board-key-strip{grid-template-columns:44px minmax(0,1fr);row-gap:var(--mobile-control-gap);padding-block:calc(var(--mobile-control-gap) - 1px) var(--mobile-control-gap)}
+  .board-key-strip{--board-guide-width:44px;--board-key-gap:.35rem;
+    grid-template-columns:var(--board-guide-width) minmax(0,1fr);
+    gap:var(--mobile-control-gap) var(--board-key-gap);
+    padding-block:calc(var(--mobile-control-gap) - 1px) var(--mobile-control-gap)}
   .board-key-strip .board-legend{grid-column:1;grid-row:1;align-self:start}
   .board-key-strip .act-filter{grid-column:2;grid-row:1;margin:0;min-width:0}
   .board-key-strip .act-filter summary{min-height:44px}
@@ -922,12 +925,27 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* A filtered Act removes its events from the rail, not just their labels. */
 .replay-controls .replay-tick[hidden]{display:none}
 
-/* The palette is repeated as visible Act names; shape and wording identify forecasts. */
-.act-summary-name{white-space:nowrap}
-/* Keep the board still when the fifth Act wraps on a narrow phone. */
-@media(max-width:360px){
-  .board-key-strip .act-filter summary{box-sizing:border-box;block-size:86px}
+.act-reader-note{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.act-filter summary{box-sizing:border-box;min-height:44px}
+.act-filter form{width:min(23rem,calc(100vw - 1.6rem))}
+@media(max-width:760px){
+  /* Keep the dropdown inside the strip even when a classic scrollbar
+     consumes layout width. It can use the guide column, not the gutter. */
+  .board-key-strip .act-filter form{
+    max-width:calc(100% + var(--board-guide-width) + var(--board-key-gap))
+  }
 }
+
+.act-choice{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
+  column-gap:.4rem;border-block-end:1px solid var(--line)}
+.act-filter fieldset label{min-height:48px;align-items:center;padding:.35rem 0;line-height:1.25;overflow-wrap:anywhere}
+.act-filter .act-detail-button{display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:.24rem .36rem;background:transparent;font-size:.76rem}
+.act-filter .act-detail-button[aria-expanded="true"]{background:#edf3e9}
+.act-filter .act-detail-button:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+.act-filter .act-detail-content{display:none;grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+.act-filter .act-detail-content.act-detail-open{display:block}
+.act-filter .act-forecast-button{margin-block-start:.25rem}
 
 .act-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .3rem;max-width:100%}
 .act-pill{display:inline-block;border:1px solid var(--bill-ink);border-radius:999px;padding:.03rem .36rem;color:var(--bill-ink);background:var(--bill-paper);font-size:.7rem;font-weight:750;line-height:1.3;white-space:nowrap}
@@ -943,7 +961,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 
 .act-filter summary{background:#fff}
-.act-summary-name::before{content:"";display:inline-block;width:.875em;height:.875em;margin-inline-end:.22em;box-sizing:border-box;background:var(--bill-paper);border:2px solid var(--bill-ink);vertical-align:middle;vertical-align:calc(.5cap - .4375em)}
 
 /* Act tint fills each menu field and option wherever the native picker supports it. */
 :is(#forecast-select,#replay-mobile-date):is([data-kind="recorded"],:not([data-act-scope=""])[data-act-scope]),
@@ -961,19 +978,16 @@ dialog .breadcrumbs{margin-right:5.2rem}
 :where([data-act-color="Organ"]){--bill-ink:var(--organ-ink);--bill-paper:var(--organ-paper)}
 :root{--frankenstein-red:#ed625a}
 .replay-icon-face[data-icon="frankenstein"]{background:var(--frankenstein-red) url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
-[data-carrier-label] .replay-icon-face,.act-summary-name .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
-.act-summary-name:has(>.replay-icon-face[data-icon="frankenstein"])::before{margin-inline-end:.07em}
+[data-carrier-label] .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
 .act-carrier-nested{margin:.26em 0 0;padding-inline-start:1.2em;list-style-type:circle}
 .act-carrier-lead,.act-carrier-outcome{margin:.12rem 0 .14rem;padding-inline-start:2.18em;font-size:.82rem;line-height:1.42}
 .act-carrier-items{margin:.1rem 0 .65rem;padding-inline-start:3em;font-size:.82rem;line-height:1.42;overflow-wrap:anywhere}
 .act-carrier-items li+li{margin-top:.22em}
-.act-filter-scroll{max-height:min(calc(75vh - 44px - 1rem),calc(42.6rem - 44px));overflow:auto;scrollbar-gutter:stable}
+.act-filter-scroll{max-height:min(55vh,26rem);max-height:min(55dvh,26rem);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable}
 
 /* Keep the carrier stamp prominent without recoloring the Act checkbox. */
-[data-carrier-label] .replay-icon-face[data-icon="frankenstein"],
-.act-summary-name>.replay-icon-face[data-icon="frankenstein"]{width:1.55em;height:1.55em;margin-inline-end:.3em;vertical-align:-.34em}
+[data-carrier-label] .replay-icon-face[data-icon="frankenstein"]{width:1.55em;height:1.55em;margin-inline-end:.3em;vertical-align:-.34em}
 
-.act-summary-name>.replay-icon-face[data-icon="frankenstein"]{margin-inline-end:.04em}
 
 [data-icon="committee-hold"]{-webkit-mask:none;mask:none;background:url("icon-committee-hold.svg") center/contain no-repeat}
 .committee-hold-hand{position:absolute;inset-block-start:-8px;inset-inline-end:-7px;width:20px;height:20px;z-index:1}
@@ -1201,6 +1215,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .act-key-definitions dt{font-weight:750;margin-block:.65rem .2rem}
 .act-key-definitions dt .act-pill{margin-inline-end:.35rem}
 .act-key-definitions dd{margin:0;color:var(--muted)}
+.act-key-definitions dd>p{margin:0}
+.act-key-bills{display:grid;gap:.28rem;margin:.4rem 0 0;padding:0;list-style:none}
+.act-key-bills li{overflow-wrap:anywhere}
+.act-key-bills .act-key-bill-code{font-weight:750;white-space:nowrap}
+.act-key-bills .replay-icon-face[data-icon="frankenstein"]{width:1em;height:1em;margin-inline-end:.25em;vertical-align:-.1em}
 .custody-title-change{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 8px;flex:0 0 100%;margin:0;font-size:.82rem;color:var(--muted,#53625b)}
 .custody-title-change dt{font-weight:750;color:var(--deep,#173d33)}
 .custody-title-change dd{margin:0;overflow-wrap:anywhere}

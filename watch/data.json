@@ -16226,38 +16226,78 @@
       "act": "FIA",
       "label": "H.R. 11245",
       "caption": "Standalone surveillance bill · introduction and procedural history",
-      "term": "hr11245"
+      "term": "hr11245",
+      "actGuide": {
+        "role": "Standalone surveillance bill",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+      }
     },
     "ndaa-compromise": {
       "act": "NDAA",
       "label": "H.R. 11244",
       "caption": "Published standalone defense compromise",
-      "term": "hr11244"
+      "term": "hr11244",
+      "actGuide": {
+        "role": "Defense draft with IAA text",
+        "carrier": "Published draft includes selected IAA provisions, not enactment.",
+        "related": [
+          {
+            "act": "IAA",
+            "role": "IAA text · draft Division F",
+            "kind": "incorporated",
+            "record": "ndaa-11244-published",
+            "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=38"
+          }
+        ],
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+      }
     },
     "house": {
       "act": "NDAA",
       "label": "H.R. 8800",
-      "caption": "House defense bill"
+      "caption": "House defense bill",
+      "actGuide": {
+        "role": "Earlier House-passed bill",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr8800eh/html/BILLS-119hr8800eh.htm"
+      }
     },
     "senate": {
       "act": "NDAA",
       "label": "S. 4784",
-      "caption": "Senate defense bill"
+      "caption": "Senate defense bill",
+      "actGuide": {
+        "role": "Earlier Senate committee bill",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119s4784rs/html/BILLS-119s4784rs.htm"
+      }
     },
     "intel": {
       "act": "IAA",
       "label": "S. 4615",
-      "caption": "Separate Senate intelligence bill"
+      "caption": "Separate Senate intelligence bill",
+      "actGuide": {
+        "role": "Standalone Senate bill",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm"
+      }
     },
     "ukraine": {
       "act": "Ukraine",
       "label": "H.R. 2913",
-      "caption": "Ukraine Support Act · original bill history"
+      "caption": "Ukraine Support Act · original bill history",
+      "actGuide": {
+        "role": "Standalone bill · past carrier forecast",
+        "carrier": "Earlier carrier forecast ended without enactment of this bill.",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm"
+      }
     },
     "organ": {
       "label": "H.R. 1520",
       "act": "Organ",
-      "caption": "Organ transplant protections and later proposed funding text"
+      "caption": "Organ transplant protections and later proposed funding text",
+      "actGuide": {
+        "role": "Enacted funding package",
+        "carrier": "Signed as a funding package; the organ protections are in Division G.",
+        "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+      }
     }
   },
   "packageForecast": {

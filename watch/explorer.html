@@ -31,7 +31,7 @@
             <button id="replay-today" type="button">Jump to today</button>
           </div>
           <details class="act-filter" id="act-filter">
-            <summary>Act: <span id="act-selection">NDAA + IAA + FIA + Organ + Ukraine</span></summary>
+            <summary aria-describedby="act-selection-status">Filter acts</summary>
             <form>
               <div class="act-filter-header">
                 <strong id="act-filter-heading">Select acts to show</strong>
@@ -39,34 +39,66 @@
               </div>
               <div class="act-filter-scroll">
               <fieldset aria-labelledby="act-filter-heading">
-                <label><span class="act-check"><input type="checkbox" value="NDAA" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="H.R. 11244">National Defense Authorization Act (NDAA) for Fiscal Year 2027 (FY2027): Military integration with Israel</span></label>
-                <div data-published-carrier="hr11244">
-                  <p class="act-carrier-lead">This bill will likely be Frankensteined to be the carrier of text from the following act(s):</p>
-                  <ul class="act-carrier-items">
-                    <li><a href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=38" target="_blank" rel="noopener noreferrer">Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</a>
-                      <span>via Division F of the House-published H.R. 11244 draft containing:</span>
-                      <ul class="act-carrier-nested">
+                <div class="act-choice">
+                  <label><span class="act-check"><input type="checkbox" value="NDAA" checked aria-describedby="act-carrier-note-ndaa"><span class="act-check-face" aria-hidden="true"></span></span><span class="act-option-name" data-carrier-label="H.R. 11244">National Defense Authorization Act (NDAA)</span></label>
+                  <span class="act-reader-note" id="act-carrier-note-ndaa">Carrier: the published defense draft carries selected intelligence text. That does not mean the draft became law.</span>
+                  <button class="act-detail-button" type="button" data-act-detail aria-controls="act-detail-ndaa" aria-expanded="false" aria-label="Details for NDAA">Details</button>
+                  <div class="act-detail-content" id="act-detail-ndaa">
+                    <p class="act-carrier-lead">This fiscal year 2027 defense track covers military integration with Israel.</p>
+                    <div data-published-carrier="hr11244">
+                      <p class="act-carrier-lead"><a data-carrier-label="H.R. 11244" href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=38" target="_blank" rel="noopener noreferrer">Division F of the Dec. 8 House-published H.R. 11244 draft</a> carries selected Intelligence Authorization Act (IAA) provisions. That is not enactment.</p>
+                      <ul class="act-carrier-items">
                         <li><a href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577" target="_blank" rel="noopener noreferrer">48-hour notice to Congress for cuts in intelligence sharing (§6612)</a> (100% included in the published draft): a rewrite of Senate bill S. 4615 §621.</li>
                         <li><a href="https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm#:~:text=SEC.%20622.%20UNITED%20STATES%2DISRAEL" target="_blank" rel="noopener noreferrer">Required expansion of intelligence sharing with Israel, with limits on cuts and a 15-day notice rule (S. 4615 §622)</a> (0% included in the published draft): left out.</li>
                       </ul>
-                    </li>
-                  </ul>
+                    </div>
+                    <div class="act-carrier-forecast" data-carrier-forecast="NDAA"></div>
+                    <p class="act-carrier-lead"><a href="https://rules.house.gov/bill/119/NDAA-FY-27" target="_blank" rel="noopener noreferrer">Dec. 14 Rules proposal (H.Res. 1699)</a>: If the House adopts the rule and passes H.R. 11244, the passed text would be added to the Senate-amended H.R. 2306. The committee’s recommendation did not make that happen.</p>
+                  </div>
                 </div>
-                <div class="act-carrier-forecast" data-carrier-forecast="NDAA"></div>
-                <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span> Intelligence Authorization Act (IAA) for Fiscal Year 2027 (FY2027): Intelligence sharing with Israel</label>
-                <p class="act-carrier-lead" data-standalone-iaa><a href="https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm" target="_blank" rel="noopener noreferrer">Standalone Senate IAA (S. 4615)</a>: No verified additions or active route to carry other acts by Dec. 11. Track which IAA provisions moved into Division F under NDAA above; that is not passage of S. 4615.</p>
-                <label><span class="act-check"><input type="checkbox" value="FIA" checked><span class="act-check-face" aria-hidden="true"></span></span> Foreign Intelligence Accountability Act (H.R. 11245)</label>
-                <p class="act-carrier-lead"><a href="/?acts=FIA&amp;replay=fia-house-introduced">Replay the standalone surveillance bill</a>. Its proposed attachment to the defense bill did not happen under the rejected House debate rules (H.Res. 1691).</p>
-                <label><span class="act-check"><input type="checkbox" value="Organ" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Organ">Charlotte Woodward Organ Transplant Discrimination Prevention Act (H.R. 1520)</span></label>
-                <div class="act-carrier-forecast" data-carrier-forecast="Organ"></div>
-                <label><span class="act-check"><input type="checkbox" value="Ukraine" checked><span class="act-check-face" aria-hidden="true"></span></span><span data-carrier-label="Ukraine">Ukraine Support Act (H.R. 2913)</span></label>
-                <div class="act-carrier-forecast" data-carrier-forecast="Ukraine"></div>
+                <div class="act-choice">
+                  <label><span class="act-check"><input type="checkbox" value="IAA" checked><span class="act-check-face" aria-hidden="true"></span></span><span class="act-option-name">Intelligence Authorization Act (IAA)</span></label>
+                  <button class="act-detail-button" type="button" data-act-detail aria-controls="act-detail-iaa" aria-expanded="false" aria-label="Details for IAA">Details</button>
+                  <div class="act-detail-content" id="act-detail-iaa">
+                    <p class="act-carrier-lead">This Fiscal Year 2027 intelligence bill track covers intelligence sharing with Israel.</p>
+                    <p class="act-carrier-lead"><a href="https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=38" target="_blank" rel="noopener noreferrer" data-carrier-label="H.R. 11244">H.R. 11244, Division F</a> is the House defense draft’s intelligence text. It carries selected IAA provisions; that is not passage of the separate Senate bill S. 4615.</p>
+                    <p class="act-carrier-lead" data-standalone-iaa><a href="https://www.govinfo.gov/content/pkg/BILLS-119s4615pcs/html/BILLS-119s4615pcs.htm" target="_blank" rel="noopener noreferrer">Standalone Senate IAA (S. 4615)</a>: No verified additions or active route to carry other acts by Dec. 11. Track which IAA provisions moved into Division F under NDAA above; that is not passage of S. 4615.</p>
+                  </div>
+                </div>
+                <div class="act-choice">
+                  <label><span class="act-check"><input type="checkbox" value="FIA" checked><span class="act-check-face" aria-hidden="true"></span></span><span class="act-option-name">Foreign Intelligence Accountability Act (FIA)</span></label>
+                  <button class="act-detail-button" type="button" data-act-detail aria-controls="act-detail-fia" aria-expanded="false" aria-label="Details for FIA">Details</button>
+                  <div class="act-detail-content" id="act-detail-fia">
+                    <p class="act-carrier-lead"><a href="/?acts=FIA&amp;replay=fia-house-introduced">Replay the standalone surveillance bill</a>. Its proposed attachment to the defense bill did not happen under the rejected House debate rules (H.Res. 1691).</p>
+                    <p class="act-carrier-lead"><a href="https://rules.house.gov/bill/119/hr-11245" target="_blank" rel="noopener noreferrer">Dec. 14 Rules proposal (H.Res. 1700)</a>: The Clerk would add the House-passed surveillance text to the House amendment to the Senate-amended H.R. 2306. That is a new, conditional route, not the Dec. 10 rejected plan to attach it to H.R. 11244.</p>
+                  </div>
+                </div>
+                <div class="act-choice">
+                  <label><span class="act-check"><input type="checkbox" value="Organ" checked aria-describedby="act-carrier-note-organ"><span class="act-check-face" aria-hidden="true"></span></span><span class="act-option-name" data-carrier-label="Organ">Charlotte Woodward Organ Transplant Discrimination Prevention Act</span></label>
+                  <span class="act-reader-note" id="act-carrier-note-organ">Carrier: Congress used the original organ bill number for the funding package that became law.</span>
+                  <button class="act-detail-button" type="button" data-act-detail aria-controls="act-detail-organ" aria-expanded="false" aria-label="Details for Organ">Details</button>
+                  <div class="act-detail-content" id="act-detail-organ">
+                    <p class="act-carrier-lead"><a href="https://www.govinfo.gov/app/details/BILLS-119hr1520ih" target="_blank" rel="noopener noreferrer">Original organ-transplant bill</a> · <a href="https://www.govinfo.gov/content/pkg/BILLS-119hr1520eah/html/BILLS-119hr1520eah.htm#:~:text=DIVISION%20G" target="_blank" rel="noopener noreferrer">Division G of the House-approved funding text</a></p>
+                    <div class="act-carrier-forecast" data-carrier-forecast="Organ"></div>
+                  </div>
+                </div>
+                <div class="act-choice">
+                  <label><span class="act-check"><input type="checkbox" value="Ukraine" checked aria-describedby="act-carrier-note-ukraine"><span class="act-check-face" aria-hidden="true"></span></span><span class="act-option-name" data-carrier-label="Ukraine">Ukraine Support Act</span></label>
+                  <span class="act-reader-note" id="act-carrier-note-ukraine">Former possible carrier: the funding forecast expired without attachment. The Ukraine bill did not become the funding law.</span>
+                  <button class="act-detail-button" type="button" data-act-detail aria-controls="act-detail-ukraine" aria-expanded="false" aria-label="Details for Ukraine">Details</button>
+                  <div class="act-detail-content" id="act-detail-ukraine">
+                    <p class="act-carrier-lead"><a href="https://www.govinfo.gov/content/pkg/BILLS-119hr2913eh/html/BILLS-119hr2913eh.htm" target="_blank" rel="noopener noreferrer">June 4 House-passed Ukraine text</a>. This version is separate from the December funding forecast.</p>
+                    <div class="act-carrier-forecast" data-carrier-forecast="Ukraine"></div>
+                  </div>
+                </div>
               </fieldset>
-              <small class="act-filter-scope" id="act-forecast-scope"></small>
+              <button class="act-detail-button act-forecast-button" type="button" data-act-detail aria-controls="act-forecast-details" aria-expanded="false">Forecast notes</button>
+              <div class="act-detail-content" id="act-forecast-details"><small class="act-filter-scope" id="act-forecast-scope"></small></div>
               <p role="status" id="act-filter-note"></p>
               </div>
             </form>
           </details>
+          <span class="act-reader-note" id="act-selection-status">All 5 acts selected.</span>
         </div>
         <div class="replay-mobile-picker">
           <label for="replay-mobile-date">Jump to:</label>

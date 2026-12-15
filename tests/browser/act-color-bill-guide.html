@@ -1,0 +1,86 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+function assert(check,message){if(!check)throw Error(message);}
+async function until(check,message){
+  for(let attempt=0;attempt<100;attempt++){
+    if(check())return;
+    await new Promise(resolve=>setTimeout(resolve,20));
+  }
+  throw Error(message);
+}
+(async()=>{
+  for(const [width,classicScrollbar] of [[320,false],[320,true],[393,false],[393,true],[768,false],[1280,false]]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=874;
+    try{
+      await new Promise((resolve,reject)=>{
+        frame.onload=resolve;frame.onerror=reject;frame.src='index.html';document.body.append(frame);
+      });
+      const d=frame.contentDocument,w=frame.contentWindow,q=selector=>d.querySelector(selector);
+      if(classicScrollbar){
+        // Linux commonly keeps a vertical scrollbar in the layout viewport.
+        // Force that geometry even on systems that default to overlay scrollbars.
+        const style=d.createElement('style');
+        style.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+        d.head.append(style);
+        assert(w.innerWidth-d.documentElement.clientWidth===16,'fixture reserves a classic scrollbar');
+      }
+      const menu=q('#act-filter'),trigger=menu.querySelector('summary');
+      await until(()=>q('.custody-act-key')&&q('#act-selection-status').textContent.trim(),
+        'board and selection status finish initialization');
+      trigger.click();
+      const labels=[...menu.querySelectorAll('label .act-option-name')];
+      await until(()=>menu.open&&labels.every(label=>label.getClientRects().length),
+        'native picker opens and its Act labels become visible');
+      assert(labels.length===5&&labels.every(label=>!/[HS]\.(?:R\.)?\s*\d/.test(label.textContent)),
+        'filter rows contain Act names, not bill lists at every width');
+      assert(labels.every(label=>label.getClientRects().length)&&trigger.textContent.trim()==='Filter acts'&&
+        trigger.getAttribute('aria-describedby')==='act-selection-status',
+        'compact trigger is consistent and exposes accessible selection status');
+      assert([...menu.querySelectorAll('input')].every(input=>input.checked),'five Acts start selected');
+      const bounds=menu.querySelector('form').getBoundingClientRect();
+      assert(bounds.left>=0&&bounds.right<=d.documentElement.clientWidth+1,
+        'the picker fits the viewport (bounds '+bounds.left+'…'+bounds.right+
+          '; content '+d.documentElement.clientWidth+' / window '+w.innerWidth+')');
+      {
+        const details=q('[aria-controls="act-detail-iaa"]');
+        details.click();
+        assert(details.getAttribute('aria-expanded')==='true'&&q('#act-detail-iaa a[href$="#page=38"] [data-icon="frankenstein"]'),
+          'IAA Details ties the carrier icon to the official H.R. 11244 draft text');
+        assert(q('#act-filter input[value="IAA"]').checked,'opening Details does not change the selection');
+        q('[aria-controls="act-detail-fia"]').click();
+        assert(q('#act-detail-fia').textContent.includes('Dec. 14')&&
+          q('#act-detail-fia').textContent.includes('H.R. 2306')&&
+          q('#act-detail-fia').textContent.includes('Dec. 10 rejected'),
+          'the proposed vehicle is explained in Details, separate from the rejected earlier route');
+      }
+      const guide=q('.custody-act-key-guide');
+      guide.click();
+      assert(q('#evidence-dialog').open&&!menu.open,'the separate board guide opens');
+      const bills=act=>[...d.querySelectorAll('[data-act-guide-bills="'+act+'"] [data-bill-identity]')];
+      const codes=act=>bills(act).map(e=>e.dataset.billIdentity+':'+e.dataset.billRelationship).join(',');
+      assert(codes('NDAA')==='H.R. 11244:direct,H.R. 8800:direct,S. 4784:direct',
+        'Color coding lists three separate NDAA bills, not three editions');
+      assert(codes('IAA')==='S. 4615:direct,S. 9999:direct,H.R. 11244:incorporated',
+        'a second direct bill appears automatically, its alias is deduplicated, and the known carrier is separate');
+      assert(!q('[data-bill-identity="H.R. 2306"],[data-bill-identity="H.R. 9999"]'),
+        'a conditional vehicle and an unsupported relationship are not listed as tracked bills');
+      assert(bills('IAA')[2].textContent.includes('Division F')&&bills('IAA')[2].querySelector('a[href$="#page=38"]')&&
+        !!bills('IAA')[2].querySelector('[data-icon="frankenstein"]')&&
+        !bills('IAA')[0].querySelector('[data-icon="frankenstein"]')&&
+        !bills('IAA')[1].querySelector('[data-icon="frankenstein"]'),
+        'the source and carrier stamp are attached to the exact bill with incorporated text');
+      q('[data-close-evidence]').click();
+      trigger.click();
+      q('#act-filter input[value="IAA"]').click();
+      const legend=[...d.querySelectorAll('.custody-act-key .bill')].map(e=>e.textContent).join(',');
+      guide.click();
+      assert(legend==='NDAA,FIA,Organ,Ukraine,N/A'&&q('#act-filter input[value="NDAA"]').checked&&
+        !q('[data-act-guide-bills="IAA"]')&&bills('NDAA')[0].dataset.billIdentity==='H.R. 11244',
+        'the guide tracks selected Acts without hiding the NDAA carrier bill when IAA is unchecked');
+    }catch(error){document.body.dataset.result=width+'px '+error.message;return;}
+    finally{frame.remove();}
+  }
+  document.body.dataset.result='pass';
+})();
+</script>
