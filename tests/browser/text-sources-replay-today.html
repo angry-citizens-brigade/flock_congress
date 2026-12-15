@@ -25,7 +25,7 @@ async function verify(width,replayDate,quiet){
   const layer=doc.querySelector('#board-text-source-layer');
   const wire=()=>layer.querySelector('path[data-text-source="organ-senate-passed"]');
   const selection=()=>picker.selectedOptions[0];
-  await until(()=>today.textContent==='Replay day'&&!today.disabled&&selection(),
+  await until(()=>(today.getAttribute('aria-label')??today.textContent)==='Replay day'&&!today.disabled&&selection(),
     'available Replay day on '+replayDate);
   await pause(600);
   const sources=doc.querySelector('#board-text-sources'),win=frame.contentWindow;

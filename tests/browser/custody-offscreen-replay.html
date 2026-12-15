@@ -24,6 +24,12 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       const badge=()=>q('.custody-enacted[data-event="organ-stopgap-signed"]');
       const selection=()=>date.selectedOptions[0]?.textContent;
       assert(selection()?.startsWith('Today'),'starts on Today');
+      if(width===320&&!query){
+        // Make the document viewport genuinely clip the board independent
+        // of toolbar height or the initial camera's page-scroll policy.
+        d.body.style.paddingTop='480px';
+        assert(board.getBoundingClientRect().bottom>w.innerHeight,'the unscrolled board initially clips');
+      }
       if(width>760){plus.click();plus.click();plus.click();board.scrollLeft=0;}
       for(let i=0;i<5&&!selection()?.includes('President signs H.R. 1520');i++)q('#replay-prev').click();
       assert(selection()?.includes('President signs H.R. 1520')&&!action.parentElement.hidden,
@@ -135,7 +141,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         }
         board.style.translate='';d.body.style.paddingBottom='';
       }
-      q('#replay-today').click();
+      (q('.mobile-jump-today')??q('#replay-today')).click();
       assert(selection()?.startsWith('Today'),'Jump to today remains available afterward');
     }catch(error){document.body.dataset.result=width+'×'+height+' '+query+' '+error.message;return;}
     finally{frame.remove();}

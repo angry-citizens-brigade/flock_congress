@@ -23,6 +23,7 @@ async function run(width,acts){
   const jump=o=>{picker.value=o.value;picker.dispatchEvent(new win.Event('change',{bubbles:true}));};
   const day=[...picker.options].filter(o=>o.textContent.includes('Dec 11')&&o.dataset.kind==='recorded');
   assert(day.length>1,'same-day records');
+  if(phone)picker.scrollIntoView({block:'center'});
   q('#replay-today').click();
   assert(mobile.value===today&&desktop.value===today,'preview preserves Today');
   if(phone&&!reduced){
@@ -44,10 +45,12 @@ async function run(width,acts){
     }
     await until(()=>cue.hidden&&!q('#replay-announcement').textContent.includes('Playing latest'),'restores preview');
     assert(mobile.value===today&&options()===initial,'restored Today');
+    if(phone)picker.scrollIntoView({block:'center'});
     q('#replay-today').click();
     await until(()=>!cue.hidden,'second replay');
     mobile.dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true}));
     assert(cue.hidden&&mobile.value===today,'opening picker ends preview');
+    if(phone)picker.scrollIntoView({block:'center'});
     q('#replay-today').click();
     await until(()=>!cue.hidden,'keyboard interruption');
     mobile.focus();

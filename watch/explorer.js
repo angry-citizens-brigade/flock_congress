@@ -713,7 +713,7 @@
     todayTick.addEventListener('click',()=>selectTimelineDay(todayIndex));
     tickRow.append(todayTick);
     let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
-    let previewingLatest=false,deferDaySources=false;
+    let previewingLatest=false,deferDaySources=false,mobileReplayRunning=false,offscreenDay=null;
     function layoutTicks(){
       if(!timelineViewport.clientWidth&&scaleDays)return;
       const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
@@ -1018,7 +1018,12 @@
         timelineFollowsSelection=true;
         showTimelineFrame(index,{keepCalendar:true,animate:false});
       }else if(index===todayIndex)selectTimelineDay(index);
-      else selectFromTimeline(index);
+      else if(menu===mobileDate&&narrowBoard.matches&&flowScroll.hidden&&!stops[index]?.prediction){
+        timelineFollowsSelection=true;
+        showTimelineFrame(index,{animate:false,deferActivityCheck:true});
+        if(!custody.focusRecordedFromMenu(stops[index]?.records??[]))checkOffscreenActivity(false);
+        else hideOffscreenActivity();
+      }else selectFromTimeline(index);
     }
     mobileDate.addEventListener('change',()=>selectMenuEvent(mobileDate));
     for(let i=historyEnd+1;i<todayIndex;i++){
@@ -1371,10 +1376,10 @@
     activityPanel.append(activityStatus,activityReplay);
     activityPanel.hidden=true;
     sourceStatus.after(activityPanel);
-    let offscreenDay=null;
     function hideOffscreenActivity(){
       offscreenDay=null;
       activityPanel.hidden=true;
+      refreshPlayButton();
     }
     function checkOffscreenActivity(dayReplay=false){
       if(!dayReplay)hideOffscreenActivity();
@@ -1395,6 +1400,7 @@
       offscreenDay=offsets[boardIndex];
       activityPanel.style.setProperty('--activity-header',(view.offsetTop+header)+'px');
       activityPanel.hidden=false;
+      refreshPlayButton();
     }
     activityReplay.addEventListener('click',()=>{
       if(offscreenDay===null)return;
@@ -2423,7 +2429,7 @@
       const entry=dayEntities.get(event.target.closest('button')?.dataset.entity);
       if(!entry)return;
       if(entry.id.startsWith('custody:')){
-        if(custody.focusBadge(entry.mark.element,()=>{setBoardPanel(null);hideOffscreenActivity();}))
+        if(custody.focusBadge(entry.mark.element,()=>{setBoardPanel(null);hideOffscreenActivity();},true))
           dayEntityStatus.textContent='Centered on '+entry.title;
         return;
       }
@@ -2539,6 +2545,29 @@
     const replayClock=actHome.querySelector('.replay-clock');
     const dateArrows=choice.querySelector('.replay-arrows');
     const wheelZoom=document.getElementById('board-wheel-zoom');
+    const mobilePicker=mobileDate.parentElement;
+    const calendar=document.querySelector('.replay-controls');
+    const viewport=document.querySelector('.flow-viewport');
+    const calendarHome=document.createComment('desktop calendar');
+    calendar.before(calendarHome);
+    const accessoryHome=document.createComment('desktop badge control');
+    badgeVisibility.before(accessoryHome);
+    const mobileLegend=el('details',null,'board-mobile-legend');
+    const legendButton=el('summary','ℒ');
+    legendButton.setAttribute('aria-label','Board legend and options');
+    const legendPanel=el('div',null,'board-mobile-legend-panel');
+    const accessoryControls=el('div',null,'board-mobile-legend-options');
+    legendPanel.append(accessoryControls,mobileEvents);
+    mobileLegend.append(legendButton,legendPanel);
+    mobileLegend.addEventListener('keydown',e=>{
+      if(e.key!=='Escape'||!mobileLegend.open)return;
+      mobileLegend.open=false;legendButton.focus();e.stopPropagation();
+    });
+    const mobileToday=el('button',null,'mobile-jump-today');
+    mobileToday.type='button';mobileToday.setAttribute('aria-label','Jump to Today');
+    mobileToday.title='Jump to Today';
+    mobileToday.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 20h16m-8-3v5"/></svg>';
+    mobileToday.addEventListener('click',()=>selectTimelineDay(todayIndex));
     const controls=[[billFilterToggle,billFilterPanel],[dayEntitySummary,dayEntityList]];
     function setBoardPanel(open){
       for(const [toggle,panel] of controls){
@@ -2560,7 +2589,6 @@
       setBoardPanel(null);
       active.focus();
     });
-    tools.after(mobileEvents);
     let arrangedNarrow;
     const arrangeBoardControls=()=>{
       const narrow=narrowBoard.matches;
@@ -2569,23 +2597,33 @@
       if(narrow){
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
-        mobileCue.after(replayClock);
-        replayClock.after(dateArrows);
-        filterControls.after(dayControls);
-        if(!flowScroll.hidden)tools.before(billFilterPanel);
-        tools.before(dayEntityList);
-        fit.after(fogButton);
-        tools.append(dayEntityStatus);
+        viewport.after(mobilePicker,dateArrows,calendar);
+        mobilePicker.append(mobileToday);
+        dateArrows.insertBefore(replayClock,next);
+        dayEntityPicker.prepend(dayControls);
+        dayControls.prepend(watchToggle);
+        tools.after(dayEntityPicker);
+        dayEntityPicker.append(dayEntityList,dayEntityStatus);
+        if(!flowScroll.hidden){watchToggle.before(billFilterToggle);dayEntityPicker.append(billFilterPanel);}
+        zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
+        accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
+        viewport.append(mobileLegend);
       }else{
         actHome.append(hierarchyGuide,actControl);
+        calendarHome.after(mobilePicker,calendar);
         choice.append(replayClock,dateArrows);
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
-        wheelZoom.after(fogButton);
-        if(!flowScroll.hidden)billLegend.append(billFilterPanel);
+        accessoryHome.after(badgeVisibility,panButton);
+        accessoryHome.parentElement.insertBefore(textSourcesToggle,accessoryHome);
+        zoomTools.append(wheelZoom,fogButton);
+        filterControls.prepend(watchToggle);
+        if(!flowScroll.hidden){filterControls.append(billFilterToggle);billLegend.append(billFilterPanel);}
+        mobileToday.remove();mobileLegend.remove();
         billLegend.append(dayEntityPicker);
         legend.prepend(eventLegend);
       }
+      refreshPlayButton();
       setBoardPanel(null);
     };
     narrowBoard.addEventListener('change',arrangeBoardControls);
@@ -4182,7 +4220,13 @@
       const order=orderedStops();
       return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
     }
+    function endMobileReplayState(){
+      if(!mobileReplayRunning)return;
+      mobileReplayRunning=false;
+      refreshPlayButton();
+    }
     function cancelDayReplay(){
+      endMobileReplayState();
       clearMobileCue();
       if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
       dayReplayTimer=null;
@@ -4215,7 +4259,12 @@
     function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,activityOverview=false}={}){
       cancelDayReplay();
       const session=activityOverview?custody.beginActivityReplay():null;
-      const finish=()=>session?custody.endActivityReplay(session,true):fitVisibleBoard();
+      const finish=()=>{
+        if(session)custody.endActivityReplay(session,true);else fitVisibleBoard();
+        endMobileReplayState();
+      };
+      mobileReplayRunning=true;
+      refreshPlayButton();
       previewingLatest=preview;
       deferDaySources=true;
       if(replaySources&&textSourcesToggle.getAttribute('aria-pressed')==='true'){
@@ -4230,10 +4279,11 @@
         showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,repaint:last&&!preview});
         if(!frames.length){
           if(preview)afterBoardSettles(()=>{
+            hideOffscreenActivity();
             showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false,deferActivityCheck:true});
-            if(fitOnFinish)finish();
+            if(fitOnFinish)finish();else endMobileReplayState();
           },650);
-          else if(fitOnFinish)afterBoardSettles(finish);
+          else afterBoardSettles(fitOnFinish?finish:endMobileReplayState);
           return;
         }
         if(reducedMotion.matches)frames=[frames.at(-1)];
@@ -4266,11 +4316,24 @@
       const isToday=offsets[selected]===offsets[todayIndex];
       const events=playableDay();
       const latest=events.length?offsets[events[0]]:null;
-      todayButton.textContent=isToday?'Replay day':'Jump to today';
-      todayButton.disabled=isToday&&latest===null;
-      todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
-        'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
-        'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
+      if(matchMedia('(max-width:760px)').matches){
+        const hasDay=isToday?events.length:inScopeHistory(offsets[selected]).length;
+        const [label,glyph]=mobileReplayRunning?['Pause replay','Ⅱ']:
+          offscreenDay!==null?['Zoom out and replay','↻']:['Replay day','↻'];
+        todayButton.setAttribute('aria-label',label);
+        todayButton.dataset.mobileGlyph=glyph;
+        todayButton.replaceChildren(el('span',label,'flow-path-text'));
+        todayButton.disabled=!mobileReplayRunning&&offscreenDay===null&&!hasDay;
+        todayButton.title=todayButton.disabled?'No recorded activity to replay on this day.':label;
+      }else{
+        todayButton.removeAttribute('aria-label');
+        delete todayButton.dataset.mobileGlyph;
+        todayButton.textContent=isToday?'Replay day':'Jump to today';
+        todayButton.disabled=isToday&&latest===null;
+        todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
+          'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
+          'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
+      }
     }
     function playOnLoad(){
       const events=inScopeHistory(offsets[todayIndex]);
@@ -4339,7 +4402,16 @@
     firstButton.addEventListener('click',()=>jumpTimelineBoundary(false));
     lastButton.addEventListener('click',()=>jumpTimelineBoundary(true));
     todayButton.addEventListener('click',()=>{
-      if(offsets[selected]!==offsets[todayIndex]){selectTimelineDay(todayIndex);return;}
+      const isToday=offsets[selected]===offsets[todayIndex];
+      if(matchMedia('(max-width:760px)').matches){
+        if(mobileReplayRunning){takeOverReplay();endMobileReplayState();return;}
+        if(offscreenDay!==null){activityReplay.click();return;}
+        if(!isToday){
+          const onDay=inScopeHistory(offsets[selected]);
+          if(onDay.length)playRecordedDay(onDay,{replaySources:true,fitOnFinish:true});
+          return;
+        }
+      }else if(!isToday){selectTimelineDay(todayIndex);return;}
       const events=playableDay();
       if(!events.length)return;
       hideOffscreenActivity();
