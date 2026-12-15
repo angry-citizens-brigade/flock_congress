@@ -629,7 +629,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
   /* Remove redundant visual labels without losing the accessible names. */
   .replay #replay-label,.replay-mobile-picker label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .replay-mobile-picker{grid-template-columns:minmax(0,1fr);margin:var(--mobile-control-gap) 0 0;gap:var(--mobile-control-gap)}
-  .board-key-strip{grid-template-columns:44px minmax(0,1fr);row-gap:var(--mobile-control-gap);padding-block:calc(var(--mobile-control-gap) - 1px) var(--mobile-control-gap)}
+  .board-key-strip{--board-guide-width:44px;--board-key-gap:.35rem;
+    grid-template-columns:var(--board-guide-width) minmax(0,1fr);
+    gap:var(--mobile-control-gap) var(--board-key-gap);
+    padding-block:calc(var(--mobile-control-gap) - 1px) var(--mobile-control-gap)}
   .board-key-strip .board-legend{grid-column:1;grid-row:1;align-self:start}
   .board-key-strip .act-filter{grid-column:2;grid-row:1;margin:0;min-width:0}
   .board-key-strip .act-filter summary{min-height:44px}
@@ -925,6 +928,13 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .act-reader-note{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .act-filter summary{box-sizing:border-box;min-height:44px}
 .act-filter form{width:min(23rem,calc(100vw - 1.6rem))}
+@media(max-width:760px){
+  /* Keep the dropdown inside the strip even when a classic scrollbar
+     consumes layout width. It can use the guide column, not the gutter. */
+  .board-key-strip .act-filter form{
+    max-width:calc(100% + var(--board-guide-width) + var(--board-key-gap))
+  }
+}
 
 .act-choice{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
   column-gap:.4rem;border-block-end:1px solid var(--line)}

@@ -9,7 +9,7 @@ async function until(check,message){
   throw Error(message);
 }
 (async()=>{
-  for(const width of [320,393,768,1280]){
+  for(const [width,classicScrollbar] of [[320,false],[320,true],[393,false],[393,true],[768,false],[1280,false]]){
     const frame=document.createElement('iframe');
     frame.width=width;frame.height=874;
     try{
@@ -17,6 +17,14 @@ async function until(check,message){
         frame.onload=resolve;frame.onerror=reject;frame.src='index.html';document.body.append(frame);
       });
       const d=frame.contentDocument,w=frame.contentWindow,q=selector=>d.querySelector(selector);
+      if(classicScrollbar){
+        // Linux commonly keeps a vertical scrollbar in the layout viewport.
+        // Force that geometry even on systems that default to overlay scrollbars.
+        const style=d.createElement('style');
+        style.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+        d.head.append(style);
+        assert(w.innerWidth-d.documentElement.clientWidth===16,'fixture reserves a classic scrollbar');
+      }
       const menu=q('#act-filter'),trigger=menu.querySelector('summary');
       await until(()=>q('.custody-act-key')&&q('#act-selection-status').textContent.trim(),
         'board and selection status finish initialization');
@@ -31,7 +39,9 @@ async function until(check,message){
         'compact trigger is consistent and exposes accessible selection status');
       assert([...menu.querySelectorAll('input')].every(input=>input.checked),'five Acts start selected');
       const bounds=menu.querySelector('form').getBoundingClientRect();
-      assert(bounds.left>=0&&bounds.right<=w.innerWidth+1,'the picker fits the viewport');
+      assert(bounds.left>=0&&bounds.right<=d.documentElement.clientWidth+1,
+        'the picker fits the viewport (bounds '+bounds.left+'…'+bounds.right+
+          '; content '+d.documentElement.clientWidth+' / window '+w.innerWidth+')');
       {
         const details=q('[aria-controls="act-detail-iaa"]');
         details.click();
