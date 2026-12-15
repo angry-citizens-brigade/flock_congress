@@ -20,6 +20,13 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       assert(w.matchMedia('(prefers-reduced-motion: reduce)').matches!==normalMotion,'fixture exercises the requested motion preference');
       const board=q('#custody-scroll'),canvas=q('.custody-canvas'),date=q('#forecast-select');
       const fit=q('[aria-label="Fit the custody board"]'),plus=q('[aria-label="Zoom custody board in"]');
+      if(width===320&&query&&!intervene){
+        const css=d.createElement('style');
+        css.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+        d.head.append(css);
+        await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+        assert(w.innerWidth-d.documentElement.clientWidth===16,'filtered phone fixture consumes a classic scrollbar width');
+      }
       const minus=q('[aria-label="Zoom custody board out"]'),action=q('.offscreen-activity button');
       const badge=()=>q('.custody-enacted[data-event="organ-stopgap-signed"]');
       const selection=()=>date.selectedOptions[0]?.textContent;
@@ -66,7 +73,22 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           'a manual wheel/pan keeps control instead of being recentered at completion');
         continue;
       }
-      await delay(normalMotion?4350:180);
+      if(normalMotion){
+        // The last frame selects the signing stop and goes into Fit before
+        // its train animation has necessarily completed. Slow OS/browser
+        // frames can put that animation beyond a fixed wall-clock sleep.
+        const replay=q('#replay-today');
+        const moving=()=>board.getAnimations({subtree:true}).some(animation=>
+          Number.isFinite(animation.effect?.getComputedTiming().endTime)&&
+          (animation.pending||animation.playState==='running'));
+        const started=performance.now();
+        while(performance.now()-started<9000&&
+          (!selection()?.includes('President signs H.R. 1520')||
+           replay.getAttribute('aria-label')==='Pause replay'||moving()))await delay(40);
+        assert(replay.getAttribute('aria-label')!=='Pause replay'&&!moving(),
+          'recorded replay reached its settled frame within the limit');
+        await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+      }else await delay(180);
       sampling=false;
       if(normalMotion)assert(positions.size>1,'the lead actually moves inside the visible viewport');
       assert(selection()?.includes('President signs H.R. 1520')&&fit.getAttribute('aria-pressed')==='true',
@@ -74,7 +96,10 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       const scene=q('.custody-train.active[data-bill="organ"]');
       const badges=[...scene.querySelectorAll('.custody-mark')];
       assert(badges.length>=5&&badges.at(-1)===badge(),'the full long train ends in the exact signing badge');
-      assert(badges.every(inside),'Fit includes the long train and its rightmost attachment in the real browser viewport');
+      assert(badges.every(inside),'Fit includes the long train and its rightmost attachment in the real browser viewport: '+
+        JSON.stringify({viewport:[w.innerWidth,w.innerHeight,w.scrollY], board:board.getBoundingClientRect().toJSON(),
+          dock:q('.custody-note-dock').getBoundingClientRect().toJSON(), camera:[board.scrollLeft,board.scrollTop,canvas.style.zoom],
+          clipped:badges.filter(b=>!inside(b)).map(b=>[b.textContent.trim(),b.getBoundingClientRect().toJSON()])}));
       assert([...board.querySelectorAll('.custody-card')].every(card=>card.offsetWidth===244&&card.offsetHeight===96),
         'only the camera changes; world card geometry stays fixed');
       assert(Number(canvas.style.zoom)<originalZoom&&d.activeElement===board,'overview zooms out and focus lands on the board');
