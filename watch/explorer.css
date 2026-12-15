@@ -924,9 +924,25 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 /* The palette is repeated as visible Act names; shape and wording identify forecasts. */
 .act-summary-name{white-space:nowrap}
-/* Keep the board still when the fifth Act wraps on a narrow phone. */
-@media(max-width:360px){
-  .board-key-strip .act-filter summary{box-sizing:border-box;block-size:86px}
+.act-mobile-copy,.act-mobile-note,.act-filter .act-detail-button{display:none}
+.act-reader-note{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:760px){
+  .board-key-strip .act-filter .act-trigger-desktop,.act-filter .act-option-desktop{display:none}
+  .act-filter .act-mobile-copy{display:inline}
+  .act-filter .act-mobile-note{display:block}
+  .board-key-strip .act-filter summary{box-sizing:border-box}
+  .act-filter form{width:min(23rem,calc(100vw - 1.6rem))}
+  .act-filter-scroll{max-height:min(55vh,26rem);max-height:min(55dvh,26rem);overscroll-behavior:contain}
+  .act-choice{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
+    column-gap:.4rem;border-block-end:1px solid var(--line)}
+  .act-filter fieldset label{min-height:48px;align-items:center;padding:.35rem 0;line-height:1.25;overflow-wrap:anywhere}
+  .act-filter .act-detail-button{display:inline-flex;align-items:center;justify-content:center;
+    min-height:44px;min-width:44px;padding:.24rem .36rem;background:transparent;font-size:.76rem}
+  .act-filter .act-detail-button[aria-expanded="true"]{background:#edf3e9}
+  .act-filter .act-detail-button:focus-visible{outline:2px solid var(--deep);outline-offset:-2px}
+  .act-filter .act-detail-content{display:none;grid-column:1/-1;min-width:0;overflow-wrap:anywhere}
+  .act-filter .act-detail-content.act-detail-open{display:block}
+  .act-filter .act-forecast-button{margin-block-start:.25rem}
 }
 
 .act-tags{display:inline-flex;flex-wrap:wrap;align-items:center;gap:.2rem .3rem;max-width:100%}
@@ -1201,6 +1217,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .act-key-definitions dt{font-weight:750;margin-block:.65rem .2rem}
 .act-key-definitions dt .act-pill{margin-inline-end:.35rem}
 .act-key-definitions dd{margin:0;color:var(--muted)}
+.act-key-definitions dd>p{margin:0}
+.act-key-bills{display:grid;gap:.28rem;margin:.4rem 0 0;padding:0;list-style:none}
+.act-key-bills li{overflow-wrap:anywhere}
+.act-key-bills .act-key-bill-code{font-weight:750;white-space:nowrap}
+.act-key-bills .replay-icon-face[data-icon="frankenstein"]{width:1em;height:1em;margin-inline-end:.25em;vertical-align:-.1em}
 .custody-title-change{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:2px 8px;flex:0 0 100%;margin:0;font-size:.82rem;color:var(--muted,#53625b)}
 .custody-title-change dt{font-weight:750;color:var(--deep,#173d33)}
 .custody-title-change dd{margin:0;overflow-wrap:anywhere}

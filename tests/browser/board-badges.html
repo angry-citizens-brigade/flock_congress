@@ -153,17 +153,65 @@ function run(frame) {
   const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',FIA:'rgb(255, 227, 217)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
   const actPicker=q('#act-filter'),actSummary=q('#act-filter summary');
   assert(win.getComputedStyle(actSummary).backgroundColor==='rgb(255, 255, 255)', 'Act control has a white background');
-  const actSquare=win.getComputedStyle(q('.act-summary-name'),'::before');
-  assert(Math.abs(parseFloat(actSquare.width)/parseFloat(actSquare.fontSize)-.875)<.01 && actSquare.width===actSquare.height && actSquare.borderRadius==='0px',
-    'Act control has larger square swatches');
-  const capProbe=d.createElement('span');
-  capProbe.style.cssText='position:absolute;height:1cap;visibility:hidden';
-  q('.act-summary-name').append(capProbe);
-  const capHeight=capProbe.getBoundingClientRect().height;
-  capProbe.remove();
-  assert(Math.abs(parseFloat(actSquare.verticalAlign)+parseFloat(actSquare.height)/2-capHeight/2)<.1,
-    'Act swatch center aligns to the capital-letter midpoint');
+  const narrow=win.matchMedia('(max-width:760px)').matches;
+  if(narrow){
+    assert(!q('#act-selection').getClientRects().length &&
+      actSummary.querySelector('.act-mobile-copy').firstChild.textContent==='Filter acts' &&
+      actSummary.getBoundingClientRect().height>=44, 'phone uses a full-size Filter acts trigger');
+    assert(q('#act-selection-status').textContent.includes('All 5 acts selected'), 'phone exposes its default selection state');
+  }else{
+    const actSquare=win.getComputedStyle(q('.act-summary-name'),'::before');
+    assert(Math.abs(parseFloat(actSquare.width)/parseFloat(actSquare.fontSize)-.875)<.01 && actSquare.width===actSquare.height && actSquare.borderRadius==='0px',
+      'Act control has larger square swatches');
+    const capProbe=d.createElement('span');
+    capProbe.style.cssText='position:absolute;height:1cap;visibility:hidden';
+    q('.act-summary-name').append(capProbe);
+    const capHeight=capProbe.getBoundingClientRect().height;
+    capProbe.remove();
+    assert(Math.abs(parseFloat(actSquare.verticalAlign)+parseFloat(actSquare.height)/2-capHeight/2)<.1,
+      'Act swatch center aligns to the capital-letter midpoint');
+  }
   actSummary.click();
+  const ndaaDetails=q('[aria-controls="act-detail-ndaa"]'), ndaaContext=q('#act-detail-ndaa');
+  if(narrow){
+    const before=all('#act-filter input:checked').map(e=>e.value).join(',');
+    assert(before==='NDAA,IAA,FIA,Organ,Ukraine','all five Acts start visibly selected');
+    assert(!ndaaContext.getClientRects().length &&
+      all('#act-filter fieldset label').every(label=>label.offsetHeight>=48) &&
+      all('#act-filter fieldset .act-detail-button').every(button=>button.offsetHeight>=44),
+      'phone retains the context behind separate full-size details controls');
+    ndaaDetails.click();
+    assert(ndaaDetails.getAttribute('aria-expanded')==='true' && ndaaContext.getClientRects().length &&
+      ndaaContext.querySelector('a[href$="#page=38"]') &&
+      all('#act-filter input:checked').map(e=>e.value).join(',')===before,
+      'expanding sourced details leaves checkbox state unchanged');
+    assert(all('#act-filter label .act-mobile-copy').every(e=>!/[HS]\.(?:R\.)?\s*\d/.test(e.textContent)),
+      'phone checkbox rows list Act names without duplicating the Color coding guide');
+    assert(ndaaContext.querySelector('[data-carrier-label="H.R. 11244"] [data-icon="frankenstein"]'),
+      'NDAA Details still links the carrier metaphor to the specific defense bill');
+    const stamped=all('#act-filter label .act-mobile-copy > [data-icon="frankenstein"]');
+    assert(stamped.map(icon=>icon.closest('label').querySelector('input').value).join(',')==='NDAA,Organ,Ukraine',
+      'only documented carriers retain the icon in the compact checkbox row');
+    for(const icon of stamped){
+      const input=icon.closest('label').querySelector('input');
+      const description=q('#'+input.getAttribute('aria-describedby'));
+      assert(icon.getClientRects().length&&icon.getAttribute('aria-hidden')==='true'&&
+        !icon.hasAttribute('tabindex')&&description?.textContent,
+        'compact carrier icon is visible and has native checkbox description: '+input.value);
+      input.focus();
+      assert(d.activeElement===input&&input.tabIndex===0,'carrier checkbox is the keyboard focus stop');
+      input.click();
+      assert(!input.checked&&d.activeElement===input&&icon.getClientRects().length&&
+        !q('.custody-act-key [data-act-color="'+input.value+'"]'),
+        'checkbox activation preserves focus and carrier identity while changing the legend');
+      input.click();
+      assert(input.checked&&d.activeElement===input&&icon.getClientRects().length,
+        'reselecting the carrier keeps native keyboard focus and its indicator');
+    }
+    assert(q('#act-detail-organ a[href$="BILLS-119hr1520ih"]')&&q('#act-detail-organ a[href*="DIVISION%20G"]')&&
+      q('#act-detail-ukraine a[href$="BILLS-119hr2913eh.htm"]'),
+      'Organ and Ukraine Details retain distinct primary-source context');
+  }
   for(const [act,ink] of Object.entries(palette)){
     const input=q('#act-filter input[value="'+act+'"]'), face=input.nextElementSibling;
     const style=win.getComputedStyle(face);
@@ -187,6 +235,7 @@ function run(frame) {
   assert(actScroller.scrollTop>0 && closeActs.getBoundingClientRect().top===closeRect.top,
     'close stays fixed while the Act list scrolls');
   actScroller.scrollTop=0;
+  if(narrow)ndaaDetails.click();
   closeActs.click();
   assert(!actPicker.open&&d.activeElement===actSummary,'Close dismisses the chooser and restores keyboard focus');
   actSummary.click();

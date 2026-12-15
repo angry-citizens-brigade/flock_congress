@@ -40,6 +40,26 @@ class BoardBrowserTests(unittest.TestCase):
                     reduced_motion=reduced_motion,
                 )
 
+    def test_act_color_guide_multiple_bills_and_shared_carrier(self):
+        def multi_bill_fixture(data):
+            # Additional tracked bill, edition alias of an existing bill, and
+            # citation-only candidate; none is added to the replay history.
+            data["billColors"]["fixture-second-iaa"] = {
+                "act": "IAA", "label": "S. 9999", "caption": "Fixture bill",
+                "actGuide": {"role": "Second direct intelligence bill"},
+            }
+            data["billColors"]["fixture-intel-edition"] = {
+                "act": "IAA", "label": "S.4615", "caption": "Fixture edition alias",
+            }
+            data["billColors"]["fixture-citation"] = {
+                "act": "neutral", "label": "H.R. 9999", "caption": "Fixture citation",
+                "actGuide": {"related": [{
+                    "act": "IAA", "role": "Unverified relationship", "kind": "incorporated",
+                    "record": "unverified-test-record",
+                }]},
+            }
+        self.check_custody_fixture("act-color-bill-guide.html", multi_bill_fixture)
+
     def test_custody_iran_resolution_has_verified_senate_referral(self):
         self.check_custody_fixture("custody-iran-referral.html")
 
@@ -304,18 +324,17 @@ reportFixture();
                     const ndaa = doc.querySelector('#act-filter input[value="NDAA"]').closest('label');
                     const ndaaTitle = ndaa.querySelector('[data-carrier-label="H.R. 11244"]');
                     const lead = comp?.querySelector('.act-carrier-lead');
-                    const iaa = lead?.nextElementSibling?.querySelector(':scope > li');
-                    const nested = [...(iaa?.querySelectorAll(':scope > ul > li') ?? [])];
+                    const nested = [...(lead?.nextElementSibling?.querySelectorAll(':scope > li') ?? [])];
                     if (ndaa.firstElementChild?.nextElementSibling !== ndaaTitle ||
                         !ndaaTitle?.firstElementChild?.matches('[data-icon="frankenstein"]') ||
-                        lead?.hidden !== false || lead.textContent !== 'This bill will likely be Frankensteined to be the carrier of text from the following act(s):' ||
-                        !iaa?.querySelector(':scope > a')?.href.endsWith('#page=38') ||
-                        iaa.querySelector(':scope > span')?.textContent !== 'via Division F of the House-published H.R. 11244 draft containing:' ||
-                        iaa.querySelector(':scope > span')?.textContent.includes('%') ||
+                        lead?.hidden !== false || !lead.textContent.includes('That is not enactment.') ||
+                        !lead.querySelector(':scope > a')?.href.endsWith('#page=38') ||
+                        !lead.textContent.includes('carries selected Intelligence Authorization Act') ||
+                        lead.textContent.includes('%') ||
                         nested.length !== 2 || !nested[0].textContent.includes('§6612') ||
                         !nested[0].textContent.includes('100% included') || !nested[1].textContent.includes('§622') ||
                         !nested[1].textContent.includes('0% included') || comp.hasAttribute('data-carrier-forecast'))
-                        throw new Error('H.R. 11244 needs a checkbox-adjacent stamp and nested, explicitly draft-scoped percentages');
+                        throw new Error('H.R. 11244 needs a checkbox-adjacent stamp and explicitly draft-scoped provision percentages');
                     const pentagonRow = [...doc.querySelectorAll('[data-carrier-forecast="Organ"] li')]
                         .find(row => row.textContent.includes('$2.3B in additional Pentagon funding'));
                     if (!pentagonRow?.textContent.includes('(in congressionally approved text)') ||
