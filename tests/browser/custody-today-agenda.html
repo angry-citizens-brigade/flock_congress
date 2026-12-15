@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+async function check(width,query,wanted){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=874;
+  try{
+    await new Promise(resolve=>{
+      frame.onload=resolve;frame.src='index.html'+query;document.body.append(frame);
+    });
+    const d=frame.contentDocument,w=frame.contentWindow;
+    await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+    const badges=[...d.querySelectorAll('.custody-train.active .custody-agenda-scheduled')];
+    assert(badges.length===wanted.length,'agenda count: '+badges.length+' expected '+wanted.length+' '+badges.map(b=>b.textContent+' ('+b.parentElement.className+')').join('|'));
+    wanted.forEach((rule,i)=>{
+      const badge=badges[i];
+      assert(badge.textContent.includes(rule+' · Scheduled'),'missing '+rule);
+      assert(/vote not confirmed.*not a bill-specific vote time/.test(badge.getAttribute('aria-label')),'uncertainty');
+      assert(badge.textContent.includes('3:45–8:15 p.m. ET'),'House-wide time');
+    });
+    if(query==='?acts=IAA')assert(badges[0].textContent.includes('Carries IAA text'),'IAA carrier caveat');
+    if(!query)assert(d.querySelector('button[data-event="organ-stopgap-signed"]')||
+      [...d.querySelectorAll('.custody-canvas button')].some(b=>b.textContent.includes('Became law')),
+      'recorded law badge remains alongside agenda');
+  }catch(error){throw Error(width+'px '+query+': '+error.message);}
+  finally{frame.remove();}
+}
+(async()=>{
+  try{
+    for(const width of [320,1280]){
+      await check(width,'',['H.Res. 1699','H.Res. 1700']);
+      await check(width,'?acts=IAA',['H.Res. 1699']);
+      await check(width,'?acts=Organ',[]);
+      await check(width,'?fixtureDate=2026-12-16T21:00:00Z',[]);
+    }
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>

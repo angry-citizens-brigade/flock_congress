@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show same-day House agenda badges on Today at load, without turning them into recorded votes.
+
 - Center the latest visible recorded action on phone-width Custody instead of an earlier custody step or a text copy of a vote. Do not select forecasts when landing on Today.
 
 - On phone-width default loads, open Custody at the latest recorded event badge. Keep the Today label visible and the zoom buttons full-width. Fit still shows the whole chart.
