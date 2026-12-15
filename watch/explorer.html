@@ -102,7 +102,8 @@
         </div>
         <div class="replay-mobile-picker">
           <label for="replay-mobile-date">Jump to:</label>
-          <select id="replay-mobile-date"></select>
+          <select id="replay-mobile-date" aria-describedby="replay-mobile-cue"></select>
+          <span id="replay-mobile-cue" hidden></span>
         </div>
         <div class="replay-controls">
           <div class="replay-calendar" id="replay-timeline-scroll" role="region" aria-label="Scrollable bill timeline" tabindex="0">
