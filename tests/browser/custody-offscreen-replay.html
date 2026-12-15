@@ -8,6 +8,7 @@ if(normalMotion)cases.push([320,874,'?acts=Organ',true]);
 function assert(value,message){if(!value)throw Error(message);}
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
+  const fitMeasurements=[];
   for(const [width,height,query,intervene] of cases){
     const frame=document.createElement('iframe');
     frame.width=width;frame.height=height;frame.style.display='block';
@@ -83,6 +84,13 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         'manual Fit on the same stop still includes the train tail');
       if(!normalMotion&&!query&&(width===320||width>760)){
         const vp=w.visualViewport,viewportBottom=()=>vp?vp.offsetTop+vp.height:w.innerHeight;
+        const measure=()=>{
+          const r=board.getBoundingClientRect();
+          const viewport={top:vp?.offsetTop??0,bottom:viewportBottom(),pageTop:vp?.pageTop??w.scrollY,
+            width:vp?.width??w.innerWidth,scale:vp?.scale??1};
+          return {board:{top:r.top,bottom:r.bottom,height:r.height,width:r.width,cssHeight:board.style.height,
+            headerHeight:q('.custody-note-dock').offsetHeight},viewport,scrollY:w.scrollY,zoom:Number(canvas.style.zoom)};
+        };
         // Put the board's bottom at an exact distance from the visual
         // viewport edge without depending on device-pixel scroll rounding.
         d.body.style.paddingBottom='1000px';
@@ -93,18 +101,35 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           w.scrollTo({top:Math.floor(start)-40,behavior:'instant'});
           const parked=board.getBoundingClientRect().bottom-viewportBottom();
           board.style.translate='0 '+(clip-parked)+'px';
-          const before=board.getBoundingClientRect(),y=w.scrollY;
-          assert(Math.abs(before.bottom-viewportBottom()-clip)<.05,'fixture aligns the fractional viewport edge');
-          assert(before.top>0&&w.scrollY>0,'viewport starts only at the intended bottom edge');
+          const before=measure();
+          assert(Math.abs(before.board.bottom-before.viewport.bottom-clip)<.05,
+            'fixture aligns the fractional viewport edge');
+          assert(before.board.top>before.viewport.top&&before.scrollY>0,'viewport starts only at the intended bottom edge');
           fit.click();
-          assert(fit.getAttribute('aria-pressed')==='true'&&Number(canvas.style.zoom)<zoom+.0001,
+          const after=measure(),dy=after.scrollY-before.scrollY;
+          const visualShift=after.viewport.pageTop-before.viewport.pageTop;
+          assert(Math.abs(dy-visualShift)<.05,'fixture measures scrolling without a visual viewport offset change');
+          // The fitted board can grow or shrink. Reconstruct its document
+          // bottom relative to the viewport at the original scroll position.
+          // Do not compare motion against the clipping of the pre-Fit board.
+          const remaining=after.board.bottom-after.viewport.bottom;
+          const fittedClip=remaining+visualShift;
+          const measured={width,height,clip,before,after,dy,fittedClip,remaining};
+          fitMeasurements.push(measured);
+          document.body.dataset.fitMeasurements=JSON.stringify(fitMeasurements);
+          assert(fit.getAttribute('aria-pressed')==='true'&&after.zoom<zoom+.0001&&after.zoom<before.zoom,
             'manual Fit changes chart zoom immediately');
-          const dy=w.scrollY-y;
-          const remaining=board.getBoundingClientRect().bottom-viewportBottom();
-          assert(clip<=1?dy===0:dy>=clip-3&&dy<=clip+3&&remaining<=.05&&remaining>=-1.05,
-            'manual Fit moves the document only by material clipping: '+clip+'px → '+dy+'px (remaining '+remaining+'px)');
+          if(clip<=1){
+            assert(dy===0,'manual Fit must not scroll a visible or fractionally clipped board');
+          }else{
+            assert(after.board.top-after.viewport.top+visualShift>=0,'fixture exercises only lower-edge clipping after Fit');
+            const needed=fittedClip>1?Math.ceil(fittedClip):0;
+            assert(Math.abs(dy-needed)<.05&&remaining<=1.05,
+              'manual Fit must scroll the minimum needed for the fitted board: '+JSON.stringify(measured));
+          }
           await delay(80);
-          assert(w.scrollY-y===dy&&badges.every(inside),'manual Fit stays put and the full train is visible after paint');
+          assert(w.scrollY===after.scrollY&&badges.every(inside),
+            'manual Fit stays put and the full train is visible after paint');
         }
         board.style.translate='';d.body.style.paddingBottom='';
       }

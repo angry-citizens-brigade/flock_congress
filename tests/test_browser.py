@@ -68,7 +68,7 @@ class BoardBrowserTests(unittest.TestCase):
                     self.send_error(404)
                     return
                 size = int(self.headers.get("Content-Length", "0"))
-                results.append(self.rfile.read(size).decode("utf-8"))
+                results.append(json.loads(self.rfile.read(size)))
                 self.send_response(204)
                 self.end_headers()
                 complete.set()
@@ -80,7 +80,9 @@ const reportFixture = () => {
   const value = document.body.dataset.result;
   if (!value || value === 'pending') return;
   signal.disconnect();
-  fetch('/fixture-result', {method: 'POST', body: value});
+  fetch('/fixture-result', {method: 'POST', body: JSON.stringify({
+    result: value, fitMeasurements: JSON.parse(document.body.dataset.fitMeasurements || '[]')
+  })});
 };
 const signal = new MutationObserver(reportFixture);
 signal.observe(document.body, {attributes: true, attributeFilter: ['data-result']});
@@ -100,7 +102,10 @@ reportFixture();
                                       stderr=subprocess.DEVNULL) as chrome:
                     try:
                         self.assertTrue(complete.wait(45), f"{fixture} did not finish")
-                        self.assertEqual(results[0], "pass", fixture)
+                        report = results[0]
+                        if report["fitMeasurements"]:
+                            print(f"\n{fixture} Fit geometry: {json.dumps(report['fitMeasurements'])}", flush=True)
+                        self.assertEqual(report["result"], "pass", fixture)
                     finally:
                         chrome.terminate()
                         try:
