@@ -8,7 +8,7 @@ from pathlib import Path
 from shutil import copyfile, copytree, which
 import subprocess
 from tempfile import TemporaryDirectory
-from threading import Thread
+from threading import Event, Thread
 import unittest
 
 from scripts.build_site import build
@@ -29,6 +29,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
+    def test_custody_mobile_autofocus_prefers_action_over_shared_evidence(self):
+        self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z")
+
     def test_custody_iran_resolution_has_verified_senate_referral(self):
         self.check_custody_fixture("custody-iran-referral.html")
 
@@ -45,7 +48,60 @@ class BoardBrowserTests(unittest.TestCase):
             }]
         self.check_custody_fixture("custody-source-lifetime.html", inject_test_removal)
 
-    def check_custody_fixture(self, fixture, mutate_data=None):
+    def run_paint_fixture(self, dist, root, fixture):
+        # The cold-load check waits for actual paints. Chrome's virtual-time
+        # DOM dump can end before an iframe receives an animation frame.
+        complete = Event()
+        results = []
+
+        class FixtureHandler(QuietHandler):
+            def do_POST(self):
+                if self.path != "/fixture-result":
+                    self.send_error(404)
+                    return
+                size = int(self.headers.get("Content-Length", "0"))
+                results.append(self.rfile.read(size).decode("utf-8"))
+                self.send_response(204)
+                self.end_headers()
+                complete.set()
+
+        path = dist / fixture
+        path.write_text(path.read_text() + """
+<script>
+const reportFixture = () => {
+  const value = document.body.dataset.result;
+  if (!value || value === 'pending') return;
+  signal.disconnect();
+  fetch('/fixture-result', {method: 'POST', body: value});
+};
+const signal = new MutationObserver(reportFixture);
+signal.observe(document.body, {attributes: true, attributeFilter: ['data-result']});
+reportFixture();
+</script>
+""")
+        with ThreadingHTTPServer(("127.0.0.1", 0), partial(FixtureHandler, directory=dist)) as server:
+            thread = Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            try:
+                command = [CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--force-prefers-reduced-motion", "--user-data-dir=" + str(root / "chrome"),
+                           f"http://127.0.0.1:{server.server_port}/{fixture}"]
+                with subprocess.Popen(command, stdout=subprocess.DEVNULL,
+                                      stderr=subprocess.DEVNULL) as chrome:
+                    try:
+                        self.assertTrue(complete.wait(45), f"{fixture} did not finish")
+                        self.assertEqual(results[0], "pass", fixture)
+                    finally:
+                        chrome.terminate()
+                        try:
+                            chrome.wait(timeout=5)
+                        except subprocess.TimeoutExpired:
+                            chrome.kill()
+            finally:
+                server.shutdown()
+                thread.join()
+
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
@@ -58,7 +114,20 @@ class BoardBrowserTests(unittest.TestCase):
                 p.write_text(json.dumps(data))
             build(root)
             dist = root / "dist"
+            if fixed_now:
+                html = dist / "index.html"
+                script = (
+                    "<script>{const NativeDate=Date,instant=NativeDate.parse("
+                    "new URLSearchParams(location.search).get('fixtureDate') ?? "
+                    + json.dumps(fixed_now)
+                    + ");window.Date=class extends NativeDate{constructor(...args){"
+                    "super(...(args.length?args:[instant]));}static now(){return instant;}};}</script>"
+                )
+                html.write_text(html.read_text().replace("<main id=", script + "<main id=", 1))
             copyfile(HERE / "browser" / fixture, dist / fixture)
+            if fixed_now:
+                self.run_paint_fixture(dist, root, fixture)
+                return
             with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
                 thread = Thread(target=server.serve_forever, daemon=True)
                 thread.start()
