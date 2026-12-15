@@ -1342,9 +1342,10 @@
       const events=inScopeHistory(offscreenDay);
       if(!events.length){hideOffscreenActivity();return;}
       hideOffscreenActivity();
-      fitVisibleBoard();
-      playRecordedDay(events,{replaySources:true,fitOnFinish:true});
-      todayButton.focus({preventScroll:true});
+      const activityOverview=flowScroll.hidden;
+      if(!activityOverview)fitVisibleBoard();
+      playRecordedDay(events,{replaySources:true,fitOnFinish:true,activityOverview});
+      (activityOverview?custody.activityView():todayButton).focus({preventScroll:true});
     });
     const sourceOverlay=el('div',null,'text-source-overlay');
     sourceOverlay.id='board-text-source-layer';
@@ -4123,6 +4124,7 @@
     function cancelDayReplay(){
       if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
       dayReplayTimer=null;
+      custody.endActivityReplay();
       previewingLatest=false;
       const deferred=deferDaySources;
       deferDaySources=false;
@@ -4148,8 +4150,10 @@
         done();
       },boardSettleDelay()+extra);
     }
-    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false}={}){
+    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,activityOverview=false}={}){
       cancelDayReplay();
+      const session=activityOverview?custody.beginActivityReplay():null;
+      const finish=()=>session?custody.endActivityReplay(session,true):fitVisibleBoard();
       previewingLatest=preview;
       deferDaySources=true;
       if(replaySources&&textSourcesToggle.getAttribute('aria-pressed')==='true'){
@@ -4157,8 +4161,6 @@
         for(const pin of sourcePins.values())for(const motion of pin.getAnimations())motion.cancel();
       }
       queueTextSources();
-      if(before!==undefined&&!reducedMotion.matches)
-        showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview,deferActivityCheck:true});
       const frame=()=>{
         dayReplayTimer=null;
         const last=frames.length===1;
@@ -4167,22 +4169,31 @@
         if(!frames.length){
           if(preview)afterBoardSettles(()=>{
             showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false,deferActivityCheck:true});
-            if(fitOnFinish)fitVisibleBoard();
+            if(fitOnFinish)finish();
           },650);
-          else if(fitOnFinish)afterBoardSettles(fitVisibleBoard);
+          else if(fitOnFinish)afterBoardSettles(finish);
           return;
         }
         if(reducedMotion.matches)frames=[frames.at(-1)];
         dayReplayTimer=setTimeout(frame,boardSettleDelay());
       };
-      if(reducedMotion.matches){frames=[frames.at(-1)];frame();}
-      else if(openingSpread&&before!==undefined)dayReplayTimer=setTimeout(frame,boardSettleDelay());
-      else frame();
+      const begin=()=>{
+        if(session&&!custody.activityReplayIsCurrent(session))return;
+        if(before!==undefined&&!reducedMotion.matches)
+          showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview,deferActivityCheck:true});
+        if(reducedMotion.matches){frames=[frames.at(-1)];frame();}
+        else if(openingSpread&&before!==undefined)dayReplayTimer=setTimeout(frame,boardSettleDelay());
+        else frame();
+      };
+      // Only wait for Gecko or another browser that has not exposed the
+      // board after scrolling. Otherwise, the button starts replay immediately.
+      if(session?.waitForScroll&&!reducedMotion.matches)requestAnimationFrame(()=>requestAnimationFrame(begin));
+      else begin();
     }
-    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false,fitOnFinish=false}={}){
+    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,activityOverview=false}={}){
       const day=offsets[events[0]];
       const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
-      playFrames([...events],{before,openingSpread,preview,replaySources,fitOnFinish});
+      playFrames([...events],{before,openingSpread,preview,replaySources,fitOnFinish,activityOverview});
     }
     function playableDay(){
       const today=offsets[todayIndex];

@@ -32,6 +32,14 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_mobile_autofocus_prefers_action_over_shared_evidence(self):
         self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z")
 
+    def test_custody_offscreen_replay_frames_the_long_train(self):
+        for reduced_motion in (True, False):
+            with self.subTest(reduced_motion=reduced_motion):
+                self.check_custody_fixture(
+                    "custody-offscreen-replay.html", fixed_now="2026-12-15T06:00:00Z",
+                    reduced_motion=reduced_motion,
+                )
+
     def test_custody_iran_resolution_has_verified_senate_referral(self):
         self.check_custody_fixture("custody-iran-referral.html")
 
@@ -48,7 +56,7 @@ class BoardBrowserTests(unittest.TestCase):
             }]
         self.check_custody_fixture("custody-source-lifetime.html", inject_test_removal)
 
-    def run_paint_fixture(self, dist, root, fixture):
+    def run_paint_fixture(self, dist, root, fixture, *, reduced_motion=True):
         # The cold-load check waits for actual paints. Chrome's virtual-time
         # DOM dump can end before an iframe receives an animation frame.
         complete = Event()
@@ -84,8 +92,10 @@ reportFixture();
             thread.start()
             try:
                 command = [CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--force-prefers-reduced-motion", "--user-data-dir=" + str(root / "chrome"),
-                           f"http://127.0.0.1:{server.server_port}/{fixture}"]
+                           *(["--force-prefers-reduced-motion"] if reduced_motion else []),
+                           "--user-data-dir=" + str(root / "chrome"),
+                           f"http://127.0.0.1:{server.server_port}/{fixture}"
+                           + ("" if reduced_motion else "?motion")]
                 with subprocess.Popen(command, stdout=subprocess.DEVNULL,
                                       stderr=subprocess.DEVNULL) as chrome:
                     try:
@@ -101,7 +111,7 @@ reportFixture();
                 server.shutdown()
                 thread.join()
 
-    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None):
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
@@ -126,7 +136,7 @@ reportFixture();
                 html.write_text(html.read_text().replace("<main id=", script + "<main id=", 1))
             copyfile(HERE / "browser" / fixture, dist / fixture)
             if fixed_now:
-                self.run_paint_fixture(dist, root, fixture)
+                self.run_paint_fixture(dist, root, fixture, reduced_motion=reduced_motion)
                 return
             with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
                 thread = Thread(target=server.serve_forever, daemon=True)

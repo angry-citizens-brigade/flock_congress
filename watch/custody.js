@@ -676,6 +676,7 @@
     }
     let panX=0,panY=0,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
     let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
+    let activityReplay=null,activityFitFloor=null,activityLanding=null;
     // The stage, type and routes share fixed world units. Only the camera
     // zoom changes their screen size. Stroke weights can remain visible.
     const stageHeight=96;
@@ -713,10 +714,11 @@
     }
     function sizeTrainWorld(){
       clearTrainStacks();
-      cameraWidth=trainExtent();
+      cameraWidth=Math.max(trainExtent(),activityReplay?.bounds?.right??0);
       root.style.width=cameraWidth+'px';
       space.style.width=Math.ceil(cameraWidth*zoom+2*panX)+'px';
-      const bottom=Math.max(diagramHeight,...[...root.querySelectorAll('.custody-stack.down,.custody-labels')].map(el=>el.offsetTop+el.offsetHeight+16));
+      const bottom=Math.max(diagramHeight,activityReplay?.bounds?.bottom??0,
+        ...[...root.querySelectorAll('.custody-stack.down,.custody-labels')].map(el=>el.offsetTop+el.offsetHeight+16));
       root.style.height=bottom+'px';
       space.style.height=Math.ceil(bottom*zoom+2*panY)+'px';
       return bottom;
@@ -1493,8 +1495,8 @@
       };
       diagramStrokes(zoom);
       reflowDiagram();
-      resizeCamera(initialCamera);
-      if(fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
+      if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
+      if(!activityReplay&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
       const leave=[...oldMarks.keys()].filter(key=>!newMarks.has(key)).reverse();
       const enter=[...newMarks.keys()].filter(key=>!oldMarks.has(key));
@@ -1628,18 +1630,117 @@
     const controls=[['−','Zoom custody board out',1/1.3],['+','Zoom custody board in',1.3],
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
-      button.addEventListener('click',()=>factor===null?resizeCamera(true):paint(zoom*factor,false));
+      button.addEventListener('click',()=>factor===null?fitBoard():paint(zoom*factor,false));
       nav.append(button);return button;
     });
     controls[2].setAttribute('aria-pressed','true');
     nav.append(zoomLevel);navAnchor.before(nav);
     const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
-    function minimum(){
+    function minimum(includeActivity=true){
       const vw=board.clientWidth;
       return Math.min(1,(vw-1)/Math.max(1,diagramWidth-chamberLeft),
-        Math.max(1,cap()-fitHeader-2)/Math.max(H,diagramHeight));
+        Math.max(1,cap()-fitHeader-2)/Math.max(H,diagramHeight),
+        includeActivity?activityFitFloor??Infinity:Infinity);
     }
-    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false){
+    const activityScope=()=>activeActs().join(',');
+    function revealActivityBoard(){
+      const before=board.getBoundingClientRect();
+      if(before.top<0||before.bottom>innerHeight)
+        board.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+      const view=board.getBoundingClientRect();
+      const chartTop=noteDock.getBoundingClientRect().bottom;
+      const visibleHeight=Math.min(innerHeight,view.bottom)-Math.max(0,chartTop);
+      return visibleHeight<Math.min(200,Math.max(1,board.clientHeight-headerHeight)*.75);
+    }
+    function manualFitScrollOffset(){
+      const rect=board.getBoundingClientRect(),viewport=window.visualViewport;
+      const top=viewport?.offsetTop??0,bottom=top+(viewport?.height??innerHeight);
+      const edges=[rect.top-top,rect.bottom-bottom];
+      // The nearest scroll offset either contains the board, or leaves the
+      // whole viewport over it when the board is taller than the viewport.
+      return Math.max(Math.min(...edges),Math.min(0,Math.max(...edges)));
+    }
+    function fitBoard(){
+      // Keep the whole train on a manual Fit of this same replay landing.
+      // Other stops and the initial desktop camera keep the ordinary Fit.
+      if(activityLanding?.stop===frame?.stop&&activityLanding?.scope===activityScope()&&!badgeHidden){
+        // Do not move the page when Fit starts with a visible board, even
+        // if fitting changes its height slightly. Ignore subpixel clipping.
+        const needsReveal=Math.abs(manualFitScrollOffset())>1;
+        fitActivityScene([],null,{bounds:null});
+        const delta=needsReveal?manualFitScrollOffset():0;
+        if(Math.abs(delta)>1)
+          window.scrollBy({top:delta<0?Math.floor(delta):Math.ceil(delta),behavior:'instant'});
+        return;
+      }
+      activityFitFloor=null;
+      resizeCamera(true);
+    }
+    function endActivityReplay(session=activityReplay,keepLanding=false){
+      if(!session||session!==activityReplay)return;
+      if(keepLanding&&!session.input.signal.aborted)activityLanding={stop:frame?.stop,scope:activityScope()};
+      session.input.abort();
+      activityReplay=null;
+    }
+    function beginActivityReplay(){
+      endActivityReplay();
+      activityLanding=null;
+      const input=new AbortController(),session={input,bounds:null};
+      activityReplay=session;
+      // Match the recovery's immediate Fit, even when the document scroll
+      // has to paint before a newly exposed viewport can play the first frame.
+      fitActivityScene([],null,session);
+      session.waitForScroll=revealActivityBoard();
+      // Yield automatic framing, not the recorded motion, on direct input.
+      for(const type of ['pointerdown','touchstart','wheel','gesturestart','keydown'])
+        addEventListener(type,()=>input.abort(),{capture:true,passive:true,signal:input.signal});
+      return session;
+    }
+    function fitActivityScene(arrivals,geometry,session=activityReplay){
+      if(!session||session.input?.signal.aborted)return false;
+      const bounds=session.bounds??{left:chamberLeft,right:diagramWidth,top:0,bottom:diagramHeight};
+      const include=({left,right,top,bottom})=>{
+        bounds.left=Math.min(bounds.left,left);bounds.right=Math.max(bounds.right,right);
+        bounds.top=Math.min(bounds.top,top);bounds.bottom=Math.max(bounds.bottom,bottom);
+      };
+      const oldHeader=headerHeight;
+      headerHeight=fitHeader=status.offsetHeight;
+      lastWidth=board.clientWidth;lastCap=cap();
+      const height=Math.max(1,Math.min(board.clientHeight-headerHeight,innerHeight-headerHeight));
+      session.bounds=bounds;
+      // Stale edges and badges keep a visible screen stroke at every zoom.
+      // Re-measure after scaling so that stroke rounding cannot clip the tail.
+      for(let pass=0;pass<4;pass++){
+        clearTrainStacks();
+        const canvas=root.getBoundingClientRect();
+        const world=element=>{
+          const r=element.getBoundingClientRect();
+          return {left:(r.left-canvas.left)/zoom,right:(r.right-canvas.left)/zoom,
+            top:(r.top-canvas.top)/zoom,bottom:(r.bottom-canvas.top)/zoom};
+        };
+        include({left:chamberLeft,right:diagramWidth,top:0,bottom:diagramHeight});
+        for(const element of root.querySelectorAll('.custody-stack,.custody-context,.custody-labels,.custody-mark'))
+          include(world(element));
+        // Attached cars travel with their lead through each corner. Reserve
+        // that entire footprint along the route, not just at the endpoints.
+        for(const {docs,strip,via,oldBounds:prior} of arrivals){
+          if(!prior)continue;
+          const train=world(strip),lead=world(docs.querySelector('.bill'));
+          const x=(lead.left+lead.right)/2,y=(lead.top+lead.bottom)/2;
+          for(const [px,py] of [prior,...routePoints(via,geometry)])
+            include({left:train.left+px-x,right:train.right+px-x,
+              top:train.top+py-y,bottom:train.bottom+py-y});
+        }
+        const next=Math.min(1,Math.max(1,lastWidth-16)/Math.max(1,bounds.right-bounds.left),
+          Math.max(1,height-16)/Math.max(1,bounds.bottom-bounds.top));
+        const settled=Math.abs(next-zoom)<.0001;
+        activityFitFloor=next;
+        paint(next,true,undefined,pass?headerHeight:oldHeader,true,bounds);
+        if(settled)break;
+      }
+      return true;
+    }
+    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
       const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
@@ -1648,17 +1749,19 @@
       const oldH=Math.max(1,board.clientHeight-oldHeader);
       const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
-      const min=minimum();
+      const min=overview?value:minimum();
       zoom=recenter?min:Math.max(min,Math.min(1.6,value));
       fitMode=keepFit||Math.abs(zoom-min)<.0005;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
       reflowDiagram();
       const contentHeight=sizeTrainWorld();
-      const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*min),
+      const heightScale=activityFitFloor===null?min:minimum(false);
+      const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
         vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
-      panX=Math.ceil(vw/2-chamberLeft*zoom)+2;panY=Math.ceil(height/2)+2;
+      panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
+      panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
@@ -1667,8 +1770,9 @@
       controls[2].setAttribute('aria-pressed',String(fitMode));
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
       board.scrollTo({
-        left:recenter?panX+((W+chamberLeft)*zoom-vw)/2:preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
-        top:recenter?panY+(contentHeight*zoom-height)/2:
+        left:recenter?panX+(((overview?overview.left+overview.right:W+chamberLeft)*zoom)-vw)/2:
+          preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
+        top:recenter?panY+((overview?overview.top+overview.bottom:contentHeight)*zoom-height)/2:
           preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
         behavior:'instant'
       });
@@ -1822,8 +1926,11 @@
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
-    return {setFrame(frames,stop,animate,selectedDate){frame={frames,stop,selectedDate};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
-      fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,focusLatestRecorded,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
+    return {setFrame(frames,stop,animate,selectedDate){
+      if(activityLanding&&(activityLanding.stop!==stop||activityLanding.scope!==activityScope()))activityLanding=null;
+      frame={frames,stop,selectedDate};render(animate);
+    },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
+      fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusLatestRecorded,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
