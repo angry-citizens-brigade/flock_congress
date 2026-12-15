@@ -487,7 +487,11 @@
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
         act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced,resolvedBy:event.resolvedBy}));
+    const agenda=data.custodyFloorAgenda;
+    const agendaMilestone=byId.get(agenda?.milestoneRecord);
     const projectedStops=[
+      ...(agendaMilestone?[{agenda:true,date:agenda.milestoneDate,id:agendaMilestone.id,node:'house-floor-access',
+        acts:agendaMilestone.sharedActs,icon:'debate-rules',label:agendaMilestone.title}]:[]),
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       ...(byId.get(scheduledUkraine).scheduled?[{date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
@@ -539,7 +543,7 @@
     const todayStop={today:true,label:'Today’s board',records:[]};
     stops.push(todayStop);
     const evidenceOrder=new Map(historical.flatMap(stop=>stop.records).map((id,index)=>[id,index]));
-    const predictionActs=p=>p.scheduled?(p.acts??[p.act??'Ukraine']):p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
+    const predictionActs=p=>p.agenda?p.acts:p.scheduled?(p.acts??[p.act??'Ukraine']):p.packageRoute?actsForPackage(packageRoutes.get(p.packageRoute)):['NDAA'];
     const stopActs=stop=>new Set(stop.today?[]:stop.prediction?predictionActs(stop.prediction):stop.records.flatMap(id=>{
       const event=byId.get(id);
       if(event.sharedActs)return event.sharedActs;
@@ -872,6 +876,10 @@
         const scope=uniqueActs(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
         const namespace=scope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
+          prediction?.agenda?agenda.items
+            .filter(item=>selectedActs.has(item.act)||selectedActs.has(item.carrierAct))
+            .map(item=>(item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
+              item.bill+(item.carrierAct&&selectedActs.has(item.carrierAct)?' (carries IAA text)':'')).join(' · '):
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
           historyChoiceLabel(stop);
         const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
@@ -3298,6 +3306,7 @@
       const forecastNote=tagActs(document.getElementById('forecast-date-note'),prediction?predictionActs(prediction):[]);
       forecastNote.hidden=!prediction||!!prediction.scheduled;
       document.getElementById('forecast-date-disclaimer').textContent=sharedForecastBanner(index)+(!prediction?'':
+        prediction.agenda?'On the House agenda for possible consideration. No vote or individual time confirmed.':
         prediction.votes?.length>1?'Both chambers could vote. Neither vote is scheduled, and either could go first.':
         prediction.votes?'This is a possible vote date, not a scheduled vote.':
         prediction.packageRoute?'Possible funding package. No replacement text or passage vote is confirmed.':
@@ -3626,6 +3635,14 @@
         const stage=document.getElementById('flow-'+marker.node);
         stage.classList.add('replay-projected');
         const node=flowById.get(marker.node);
+        if(marker.agenda){
+          const badge=tagActs(btn(null,'event',marker.id,'replay-icon replay-forecast-piece'),predictionActs(marker));
+          badge.append(iconFace('debate-rules'),el('span',marker.label));
+          badge.title=marker.label+' · Vote not confirmed';
+          badge.setAttribute('aria-haspopup','dialog');
+          dockBadge('event:'+marker.id,badge,node,marker.id);
+          continue;
+        }
         if(marker.document){
           const record=byId.get(marker.id);
           const badge=documentBadge(record,'button',true);

@@ -60,6 +60,19 @@ class ExplorerTests(unittest.TestCase):
                     self.assertLessEqual(parent["start"], row["start"])
                     self.assertGreaterEqual(parent["end"], row["end"])
         for row in future.values():
+            if row["id"] == self.data.get("custodyFloorAgenda", {}).get("milestoneRecord"):
+                agenda = self.data["custodyFloorAgenda"]
+                self.assertEqual(row["date"], agenda["milestoneDate"])
+                self.assertNotIn("recordedVote", row)
+                self.assertNotIn("scheduled", row)
+                self.assertNotIn("timeEastern", row)
+                self.assertIn("not a confirmed vote", row["status"])
+                self.assertIn("No individual vote or time is confirmed", row["means"])
+                self.assertEqual({(item["bill"], item["rule"]) for item in agenda["items"]},
+                                 {("H.R. 11244", "H.Res. 1699"), ("H.R. 11245", "H.Res. 1700")})
+                self.assertIn("https://www.majorityleader.gov/schedule/default.aspx",
+                              {source for _, source in row["sources"]})
+                continue
             self.assertFalse({"date", "start", "end"}.intersection(row))
             if row["id"] == "next-text" and not row["forecast"]["active"]:
                 self.assertIn("Text posted", row["status"])

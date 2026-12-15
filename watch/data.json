@@ -1,14 +1,5 @@
 {
   "asOf": "2026-12-12",
-  "custodyFloorNotice": {
-    "act": "NDAA",
-    "firstDay": "2026-12-14",
-    "lastDay": "2026-12-15",
-    "label": "H.R. 11244 · Tuesday possible; time unconfirmed (rumored at night)",
-    "source": "https://www.majorityleader.gov/schedule/weekly-schedule.htm",
-    "sourceLabel": "House weekly agenda",
-    "detail": "The House agenda lists the defense bill for Tuesday, Dec. 15, and the balance of the week. A specific floor vote and its time are not confirmed."
-  },
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -6808,6 +6799,44 @@
           "https://www.congress.gov/crs_external_products/RS/PDF/RS22654/RS22654.8.pdf#page=4"
         ]
       ]
+    },
+    {
+      "id": "house-floor-agenda-dec15",
+      "title": "Possible House floor consideration",
+      "date": "2026-12-15",
+      "actor": "House Majority Leader",
+      "status": "Possible agenda item · not a confirmed vote",
+      "authorship": "Official House agenda.",
+      "sharedActs": [
+        "NDAA",
+        "IAA",
+        "FIA"
+      ],
+      "fact": "The Dec. 15 House daily agenda lists H.Res. 1699 and H.Res. 1700 for possible consideration. It lists the National Defense Authorization Act (H.R. 11244) and the Foreign Intelligence Accountability Act (H.R. 11245) for consideration under their respective rules. The weekly agenda lists the bills for Tuesday and the balance of the week.",
+      "why": "Possible floor action is not a committee meeting or a confirmed vote. The full House would first have to adopt each respective rule before taking up its bill under that rule.",
+      "means": "House-wide expectations for Tuesday: first vote at 3:45 p.m. Eastern; last votes at 8:15 p.m. Eastern. No individual vote or time is confirmed for either rule or bill in these agendas. The House defense draft H.R. 11244 carries Intelligence Authorization Act text in Division F. The agenda is for possible House action on that draft, not a scheduled vote on or passage of the separate Senate bill S. 4615. Checked Dec. 14, 2026, 7:35 p.m. Pacific. The agenda can change.",
+      "sources": [
+        [
+          "House daily agenda",
+          "https://www.majorityleader.gov/schedule/default.aspx"
+        ],
+        [
+          "House weekly agenda",
+          "https://www.majorityleader.gov/schedule/weekly-schedule.htm"
+        ],
+        [
+          "Read Division F in H.R. 11244",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Possible House floor consideration",
+        "explanation": "No result or change of custody is recorded at this milestone."
+      },
+      "terms": []
     }
   ],
   "edges": [
@@ -19400,5 +19429,38 @@
         }
       ]
     }
+  },
+  "custodyFloorAgenda": {
+    "houseVoteWindow": "3:45–8:15 p.m. ET",
+    "items": [
+      {
+        "act": "NDAA",
+        "label": "National Defense Authorization Act: rule H.Res. 1699 and bill H.R. 11244",
+        "carrierAct": "IAA",
+        "carrierNote": "The House defense draft H.R. 11244 carries Intelligence Authorization Act text in Division F. The agenda is for possible House action on that draft, not a scheduled vote on or passage of the separate Senate bill S. 4615.",
+        "carrierSource": [
+          "Read Division F in H.R. 11244",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ],
+        "bill": "H.R. 11244",
+        "billKey": "ndaa-compromise",
+        "rule": "H.Res. 1699",
+        "carrierRecords": [
+          "ndaa-11244-published",
+          "ndaa-11244-house-referral"
+        ],
+        "scheduledAgenda": true
+      },
+      {
+        "act": "FIA",
+        "label": "Foreign Intelligence Accountability Act: rule H.Res. 1700 and bill H.R. 11245",
+        "bill": "H.R. 11245",
+        "billKey": "fia",
+        "rule": "H.Res. 1700",
+        "scheduledAgenda": true
+      }
+    ],
+    "milestoneDate": "2026-12-15",
+    "milestoneRecord": "house-floor-agenda-dec15"
   }
 }
