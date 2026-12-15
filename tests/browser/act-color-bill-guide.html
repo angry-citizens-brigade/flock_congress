@@ -1,6 +1,13 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending">
 <script>
 function assert(check,message){if(!check)throw Error(message);}
+async function until(check,message){
+  for(let attempt=0;attempt<100;attempt++){
+    if(check())return;
+    await new Promise(resolve=>setTimeout(resolve,20));
+  }
+  throw Error(message);
+}
 (async()=>{
   for(const width of [320,393,768,1280]){
     const frame=document.createElement('iframe');
@@ -11,8 +18,12 @@ function assert(check,message){if(!check)throw Error(message);}
       });
       const d=frame.contentDocument,w=frame.contentWindow,q=selector=>d.querySelector(selector);
       const menu=q('#act-filter'),trigger=menu.querySelector('summary');
+      await until(()=>q('.custody-act-key')&&q('#act-selection-status').textContent.trim(),
+        'board and selection status finish initialization');
       trigger.click();
       const labels=[...menu.querySelectorAll('label .act-option-name')];
+      await until(()=>menu.open&&labels.every(label=>label.getClientRects().length),
+        'native picker opens and its Act labels become visible');
       assert(labels.length===5&&labels.every(label=>!/[HS]\.(?:R\.)?\s*\d/.test(label.textContent)),
         'filter rows contain Act names, not bill lists at every width');
       assert(labels.every(label=>label.getClientRects().length)&&trigger.textContent.trim()==='Filter acts'&&

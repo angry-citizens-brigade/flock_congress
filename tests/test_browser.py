@@ -58,7 +58,10 @@ class BoardBrowserTests(unittest.TestCase):
                     "record": "unverified-test-record",
                 }]},
             }
-        self.check_custody_fixture("act-color-bill-guide.html", multi_bill_fixture)
+        # Exercise the actual native disclosure and wait for Chromium paints.
+        # Virtual-time DOM dumps can sample newly opened iframe details too early.
+        self.check_custody_fixture("act-color-bill-guide.html", multi_bill_fixture,
+                                   fixed_now="2026-12-15T16:00:00Z")
 
     def test_custody_iran_resolution_has_verified_senate_referral(self):
         self.check_custody_fixture("custody-iran-referral.html")
