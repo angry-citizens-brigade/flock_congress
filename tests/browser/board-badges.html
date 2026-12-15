@@ -19,9 +19,17 @@ function run(frame) {
   const toggler = q('#board-badge-visibility');
   assert(toggler.textContent === 'Hide badges' && toggler.tagName === 'BUTTON', 'one standalone Hide badges button');
   const pan = q('#board-pan');
-  const toggleRect = toggler.getBoundingClientRect(), panRect = pan.getBoundingClientRect();
-  assert(toggler.nextElementSibling === pan && toggleRect.right <= panRect.left &&
-    Math.abs(toggleRect.top - panRect.top) < 1, 'visibility button sits directly left of Pan');
+  if(win.innerWidth<=760){
+    const legend=q('.board-mobile-legend');
+    assert(legend&&!legend.open&&legend.contains(toggler)&&!legend.contains(pan),
+      'phone visibility lives in the collapsed corner legend without hiding Pan');
+    legend.querySelector('summary').click();
+    assert(legend.open&&toggler.getBoundingClientRect().width>0,'phone visibility is usable after opening the legend');
+  }else{
+    const toggleRect=toggler.getBoundingClientRect(),panRect=pan.getBoundingClientRect();
+    assert(toggler.nextElementSibling===pan&&toggleRect.right<=panRect.left&&
+      Math.abs(toggleRect.top-panRect.top)<1,'desktop visibility button sits directly left of Pan');
+  }
   const boardFrame=q('#flow-scroll'), graphNode=q('#flow-house');
   const framing=()=>[boardFrame.getBoundingClientRect(),graphNode.getBoundingClientRect(),q('#board-scale').textContent,win.scrollY];
   function compareFraming(before,after,context=''){
@@ -52,6 +60,8 @@ function run(frame) {
     q(selector).click();
     compareFraming(toggledView,framing(),selector);
   }
+  const phoneLegend=q('.board-mobile-legend[open]');
+  if(phoneLegend)phoneLegend.querySelector('summary').click();
   q('[aria-controls="board-bill-filter-panel"]').click();
   const withFiltersOpen=framing();
   for(const control of [q('#board-bill-filter-panel .board-key-bill:not([hidden]) input'),q('#board-bill-filter-panel .board-key-toggle-all')]){
@@ -317,7 +327,7 @@ function run(frame) {
     assert(q('#replay-scroll-hint').textContent==='Click and hold the timeline, then drag to pan.',
       'the scroll hint explains the mouse gesture');
     rail.setPointerCapture=realCapture;
-    q('#replay-today').click();
+    (q('.mobile-jump-today')??q('#replay-today')).click();
   }
   const draftForecast='Forecast: Watch for a new defense-bill draft';
   assert(![...picker.options,...mobile.options].some(option=>option.textContent.includes(draftForecast)) &&
@@ -383,7 +393,7 @@ function run(frame) {
         assert(visibleForecasts.some(label=>label.includes('Dec 14')),
           'future NDAA scenarios remain available: '+detail);
       }
-      q('#replay-today').click();
+      (q('.mobile-jump-today')??q('#replay-today')).click();
       q('#replay-prev').click();
       assert(picker.selectedOptions[0].dataset.kind!=='forecast' &&
         !q('.approval-flow .replay-forecast-text') && q('#forecast-date-note').hidden,
@@ -392,7 +402,7 @@ function run(frame) {
   }
   applyActMask((1<<actChecks.length)-1);
   setEasternDay('2026-12-07');
-  q('#replay-today').click();
+  (q('.mobile-jump-today')??q('#replay-today')).click();
   const ukraineAct=q('#act-filter input[value="Ukraine"]');
   assert(ukraineAct===all('#act-filter input').at(-1), 'Ukraine is last in the Act dropdown');
   if(frame.width>760){
@@ -549,7 +559,7 @@ function run(frame) {
   q('#evidence-dialog [data-close-evidence]').click();
   setStop(originalStop);
   const introduced=findStop(s=>s.includes('H.R. 2913 introduced in the House'));
-  q('#replay-today').click();
+  (q('.mobile-jump-today')??q('#replay-today')).click();
   const aprTick=all('#replay-ticks button').find(tick=>tick.querySelector('.replay-tick-label')?.textContent.startsWith('Apr 14'));
   q('#board-plus').click();
   boardFrame.scrollLeft+=90;
@@ -1104,7 +1114,7 @@ function run(frame) {
   setStop(findStop(s => s.includes('House Rules submission 1393')));
   assert(q(board+' [data-board-mark-id="event:luna-submitted-1393:sec219"]').textContent.includes('1393'), 'original submission label');
   assert(count.textContent === '3' && all(menu+' [data-activity]').length === 3, 'two submissions and the same-day rules report count separately');
-  q('#replay-today').click();
+  (q('.mobile-jump-today')??q('#replay-today')).click();
   assert(picker.selectedOptions[0].dataset.kind==='scheduled' && ![...picker.options].some(option=>option.dataset.kind==='today'),
     'Jump to today opens the scheduled event without a duplicate replay stop');
   stepExact('ArrowRight');
@@ -1112,7 +1122,7 @@ function run(frame) {
   stepExact('ArrowLeft');
   assert(picker.selectedOptions[0].dataset.kind==='scheduled', 'one Previous returns to today’s first event');
   setEasternDay('2026-12-08');
-  q('#replay-today').click();
+  (q('.mobile-jump-today')??q('#replay-today')).click();
   assert(count.hidden && !q(menu+' [data-activity]') && q(menu).textContent.includes('No new activity') &&
     picker.selectedOptions[0].dataset.kind==='today', 'an empty Today still gets its own stop without carried-over news');
   setEasternDay('2026-12-07');

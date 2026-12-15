@@ -1315,3 +1315,49 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-source-status[hidden]{display:none}
 
 .custody-canvas .custody-train[data-act-color] .custody-agenda-scheduled{border-style:dotted;border-width:2px}
+
+
+/* Smartphone toolbar: put interactions in reading order without changing the board world. */
+@media(max-width:760px){
+  #timeline .board-key-strip{row-gap:4px}
+  #timeline .replay .board-tools .board-zoom{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:3px}
+  #timeline .replay .board-tools .board-zoom :is(button,#board-scale){min-height:44px}
+  #timeline .replay .board-tools .board-zoom button{min-width:44px;padding-inline:3px}
+  #timeline .replay .board-tools .board-zoom #board-text-sources{white-space:normal;line-height:1.05;flex:1 1 44px}
+  #timeline .replay .board-tools .board-zoom #board-pan{flex:0 0 44px;font-size:.72rem;white-space:normal}
+  #timeline .replay .board-tools .board-zoom :is(.custody-nav output,#board-scale){min-width:27px;font-size:.73rem}
+  #timeline .custody-nav{gap:2px}
+  #timeline .custody-nav button:nth-child(2){order:2}
+  #timeline .custody-nav output{order:1}
+  #timeline .custody-nav button:nth-child(3){order:3}
+  #timeline .board-key-strip>.board-day-picker{grid-column:1/-1;display:block;margin:0}
+  #timeline .board-day-controls{display:flex;align-items:center;gap:4px}
+  #timeline .board-day-controls>.board-watch-toggle{min-width:44px}
+  #timeline .board-day-controls>.board-badge-toggle{width:auto;flex:1;min-height:44px}
+  #timeline .board-mobile-legend{display:block;position:absolute;z-index:12;inset-inline-end:8px;inset-block-end:8px}
+  #timeline .board-mobile-legend summary,.mobile-jump-today{
+    display:grid;place-items:center;inline-size:44px;block-size:44px;border:1px solid #9fb4a3;
+    border-radius:.4rem;background:#edf3e9;color:#173d33;cursor:pointer;
+  }
+  #timeline .board-mobile-legend summary{list-style:none;font:700 1.8rem/1 cursive}
+  #timeline .board-mobile-legend summary::-webkit-details-marker{display:none}
+  #timeline .board-mobile-legend-panel{
+    position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 4px);
+    width:min(275px,calc(100vw - 40px));max-height:min(240px,45vh);
+    overflow:auto;overscroll-behavior:contain;padding:6px;box-sizing:border-box;
+    background:#fffef9;border:1px solid #9fb4a3;border-radius:.45rem;
+    box-shadow:0 .3rem 1rem #173d3326;transform-origin:bottom right;
+  }
+  #timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:legend-up-left 180ms ease-out}
+  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px}
+  #timeline .board-mobile-legend-options button{min-height:44px}
+  #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr) 44px;align-items:center}
+  #timeline .mobile-jump-today{grid-column:2;grid-row:1;padding:0}
+  #timeline .mobile-jump-today svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+  #timeline .replay>.replay-arrows{justify-content:space-between;gap:3px;margin-block:4px}
+  #timeline .replay>.replay-arrows button{min-width:44px;min-height:44px;margin:0}
+  #timeline .replay>.replay-arrows #replay-today{padding:0;border:1px solid #9fb4a3;border-radius:.4rem;background:#edf3e9}
+  #timeline #replay-today[data-mobile-glyph]::before{content:attr(data-mobile-glyph);font-size:1.35rem;line-height:1}
+}
+@keyframes legend-up-left{from{opacity:0;transform:scale(.85) translate(6px,6px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:none}}

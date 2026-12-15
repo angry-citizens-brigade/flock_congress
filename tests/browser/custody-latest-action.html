@@ -2,7 +2,7 @@
 <script>
 const law=['organ-stopgap-signed','.custody-enacted','Became law'];
 const routes=[
-  [320,874,'',law],[393,852,'',law],[320,568,'',law],
+  [320,568,'',law],[320,874,'',law],[393,852,'',law],
   [393,852,'?acts=Organ',law],
   [393,852,'?acts=NDAA',['ndaa-11244-rule-rejected','.decision','Rule rejected']],
   [393,852,'?acts=FIA',['fia-warrant-rule-vote','.decision','Warrant motion tied']],
@@ -16,8 +16,8 @@ const routes=[
 function assert(check,message){if(!check)throw Error(message);}
 function exercise(frame,width,query,target){
   const doc=frame.contentDocument,win=frame.contentWindow,q=selector=>doc.querySelector(selector);
-  const board=q('#custody-scroll'),head=q('.custody-note-dock'),viewport=board?.getBoundingClientRect();
-  assert(viewport?.width>0&&q('.custody-card'),'Custody is mounted');
+  const board=q('#custody-scroll'),head=q('.custody-note-dock');
+  assert(board?.clientWidth>0&&q('.custody-card'),'Custody is mounted');
   const fit=q('[aria-label="Fit the custody board"]');
   const mobileDate=q('#replay-mobile-date'),desktopDate=q('#forecast-select');
   if(!target){
@@ -39,7 +39,13 @@ function exercise(frame,width,query,target){
   assert(mobileDate.selectedOptions[0]?.textContent.startsWith('Today')&&
     desktopDate.value===mobileDate.value,'the landing date remains Today in both menus');
   assert(doc.activeElement===doc.body&&!q('#evidence-dialog').open,'no keyboard focus or dialog is stolen');
-  const rect=badge.getBoundingClientRect();
+  assert(win.scrollY===0,'fresh phone load stays at the top of the page: scrollY='+win.scrollY);
+  assert(fit.getAttribute('aria-pressed')==='false','the internal camera still zooms in on the latest action');
+  const camera=[board.scrollLeft,board.scrollTop];
+  // A reader scrolls down naturally. Revealing the section must not move its camera.
+  win.scrollTo({top:board.getBoundingClientRect().top+win.scrollY,behavior:'instant'});
+  assert(board.scrollLeft===camera[0]&&board.scrollTop===camera[1],'page scrolling leaves the board camera in place');
+  const viewport=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
   const left=Math.max(0,viewport.left+board.clientLeft);
   const right=Math.min(doc.documentElement.clientWidth,viewport.left+board.clientLeft+board.clientWidth);
   const top=Math.max(0,head.getBoundingClientRect().bottom);

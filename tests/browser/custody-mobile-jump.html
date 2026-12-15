@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function check(value,message){if(!value)throw Error(message);}
+async function checkWidth(width,height){
+  const frame=document.createElement('iframe');frame.width=width;frame.height=height;
+  try{
+    await new Promise(resolve=>{frame.onload=resolve;frame.src='index.html';document.body.append(frame);});
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+    const menu=q('#replay-mobile-date'),board=q('#custody-scroll'),fit=q('[aria-label="Fit the custody board"]');
+    const zoom=()=>q('.custody-nav output').textContent;
+    const pick=pattern=>{
+      const option=[...menu.options].find(o=>o.dataset.kind==='recorded'&&pattern.test(o.textContent));
+      check(option,'missing recorded option '+pattern);
+      menu.focus({preventScroll:true});menu.value=option.value;menu.dispatchEvent(new w.Event('change',{bubbles:true}));
+    };
+    await wait(120);
+    pick(/allowing a warrant-amendment vote/i);
+    await wait(620);
+    check(d.activeElement===menu,'native menu focus is retained');
+    check(q('.decision[data-event="fia-warrant-rule-vote"]'),'warrant action is rendered');
+    fit.click();
+    const start=zoom(),left=board.scrollLeft;
+    pick(/President signs H\.R\. 1520 into law/i);
+    if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      await wait(95);
+      check(zoom()===start,'pan keeps the starting zoom');
+      check(board.scrollLeft!==left,'pan moves the chart before zooming');
+      await wait(530);
+    }
+    const badge=q('.custody-enacted[data-event="organ-stopgap-signed"]');
+    check(badge&&d.activeElement===menu,'exact law action exists and native menu retains focus');
+    check(parseInt(zoom())>parseInt(start),'jump zoomed in');
+    const r=badge.getBoundingClientRect(),b=board.getBoundingClientRect();
+    check(Math.abs((r.left+r.right-b.left-b.right)/2)<7,'action centered horizontally');
+    check(!q('#evidence-dialog').open,'jump did not activate badge');
+    check(menu.selectedOptions[0].dataset.kind==='recorded','date selection remains in menu');
+    fit.click();
+    pick(/allowing a warrant-amendment vote/i);
+    if(!w.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      await wait(85);
+      fit.dispatchEvent(new w.Event('pointerdown',{bubbles:true}));
+      fit.click();
+      await wait(550);
+      check(fit.getAttribute('aria-pressed')==='true','user interruption cancels automatic zoom');
+    }
+  }finally{frame.remove();}
+}
+(async()=>{try{for(const [w,h] of [[320,568],[393,852]])await checkWidth(w,h);document.body.dataset.result='pass';}
+catch(e){document.body.dataset.result=e.message;}})();
+</script>

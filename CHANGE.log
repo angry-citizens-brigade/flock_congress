@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Put smartphone controls in reading order, with a compact toolbar, corner legend, and separate Today and replay controls.
+
+- Keep the page at the top on a fresh phone load while still centering the latest action inside the Custody board.
+
+- Mobile activity jumps pan to the exact recorded badge, then zoom for readability; reduced-motion users land immediately.
+
 - Show same-day House agenda badges on Today at load, without turning them into recorded votes.
 
 - Center the latest visible recorded action on phone-width Custody instead of an earlier custody step or a text copy of a vote. Do not select forecasts when landing on Today.

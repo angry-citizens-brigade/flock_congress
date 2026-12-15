@@ -292,6 +292,9 @@ const frames=[
         activityBadges[names.indexOf('House-passed text')].click();
         assert(doc.activeElement.matches('.custody-canvas [data-edition="House-passed text"]')&&
           picker.value===beforeChoice&&activity.hidden,'a menu badge focuses its exact Custody car without changing the replay stop');
+        // The explicit phone badge jump magnifies the selected text.
+        // Return to Fit before walking the replay to check every mark at overview scale.
+        q('[aria-label="Fit the custody board"]').click();
         jump('H.R. 8800 introduced in the House');
         const visited=new Set();
         for(let count=0;count<=allOptions.length;count++){

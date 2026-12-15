@@ -32,8 +32,9 @@ function assert(value,message){if(!value)throw Error(message);}
       for(const r of [...rectangles,...[...tools.children].filter(shown).map(rect)])
         assert(r.left>=row.left-1&&r.right<=row.right+1&&r.right<=d.documentElement.clientWidth,
           'the toolbar wraps within the actual viewport');
-      rectangles.slice(1).forEach((r,i)=>assert(r.left>=rectangles[i].right&&
-        Math.abs((r.top+r.bottom-rectangles[i].top-rectangles[i].bottom)/2)<1,
+      const ordered=width<=760?[rectangles[0],rectangles[3],rectangles[1],rectangles[2]]:rectangles;
+      ordered.slice(1).forEach((r,i)=>assert(r.left>=ordered[i].right&&
+        Math.abs((r.top+r.bottom-ordered[i].top-ordered[i].bottom)/2)<1,
         'camera controls and scale stay in order on one row'));
       const canvas=q('.custody-canvas'),scale=()=>Number(canvas.style.zoom);
       fit.click();

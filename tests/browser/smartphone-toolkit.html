@@ -1,0 +1,48 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+function assert(c,msg){if(!c)throw Error(msg);}
+const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+(async()=>{try{
+  for(const width of [320,393,1280]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=780;
+    await new Promise(r=>{frame.onload=r;frame.src='index.html';document.body.append(frame);});
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s),rect=s=>q(s).getBoundingClientRect();
+    await settled(w);
+    if(width<761){
+      const selectors=['.custody-nav button:first-child','.custody-nav output','.custody-nav button:nth-child(2)',
+        '.custody-nav button:nth-child(3)','#board-pan','#board-text-sources'];
+      const zoom=selectors.map(rect);
+      assert(zoom.every((r,i)=>r.width>0&&Math.abs((r.top+r.bottom)/2-(zoom[0].top+zoom[0].bottom)/2)<3&&
+        r.left>=0&&r.right<=width&&(!i||r.left>=zoom[i-1].right-1)), width+' one zoom row: '+JSON.stringify(zoom));
+      assert(zoom.every((r,i)=>i===1||r.width>=44&&r.height>=44),width+' zoom touch targets');
+      const below=['#bill-hierarchy summary','#board-minus,.custody-nav','#board-watch-visible',
+        '#custody-scroll','#replay-mobile-date','#replay-first','.records'].map(s=>
+          s==='#board-minus,.custody-nav'?rect('.custody-nav'):rect(s));
+      assert(below.every((r,i)=>!i||r.top>=below[i-1].bottom-1),width+' ordered groups '+JSON.stringify(below));
+      const legend=q('.board-mobile-legend'), opener=legend.querySelector('summary'), board=rect('#custody-scroll');
+      const control=opener.getBoundingClientRect();
+      assert(control.width>=44&&control.height>=44&&control.right<=board.right&&control.bottom<=board.bottom,width+' in-board legend');
+      opener.click();await settled(w);
+      const panel=rect('.board-mobile-legend-panel');
+      assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.bottom<control.top &&legend.querySelector('.board-key-action'),width+' upward-left legend');
+      opener.dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+      assert(!legend.open&&d.activeElement===opener,width+' closes legend to opener');
+      const names=[...q('.replay-arrows').querySelectorAll('button')].map(b=>b.id).join(',');
+      assert(names==='replay-first,replay-prev,replay-today,replay-next,replay-last',width+' navigation order '+names);
+      const picker=q('#replay-mobile-date');const today=q('.mobile-jump-today');
+      assert(today.getBoundingClientRect().left>=picker.getBoundingClientRect().right&&today.offsetWidth>=44,width+' separate Today button');
+      const before=picker.value;
+      q('#replay-prev').click();
+      assert(picker.value!==before&&['Replay day','Zoom out and replay'].includes(q('#replay-today').getAttribute('aria-label')),width+' contextual replay slot');
+      today.click();
+      assert(picker.value===before&&q('#replay-today').getAttribute('aria-label')==='Replay day',width+' explicit Today without replay');
+    }else{
+      assert(!q('.board-mobile-legend')&&!q('.mobile-jump-today'),'no phone chrome on desktop');
+      assert(q('#forecast-choice > .replay-clock #replay-today'),'desktop replay stays in its original slot');
+      assert(q('.replay-controls').compareDocumentPosition(q('#custody-scroll'))&w.Node.DOCUMENT_POSITION_FOLLOWING,'desktop timeline stays above board');
+    }
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>
