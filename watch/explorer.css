@@ -1195,8 +1195,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-nav[hidden]{display:none}
 @media(max-width:760px){
   .replay .board-tools .board-zoom.custody-tools .custody-nav{flex:none}
-  .replay .board-tools .board-zoom.custody-tools .custody-nav button:nth-child(-n+2){
-    flex:0 0 44px;min-inline-size:44px;inline-size:44px
+  .replay .board-tools .board-zoom.custody-tools .custody-nav button{
+    flex:0 0 44px;min-inline-size:44px;inline-size:44px;min-block-size:44px
   }
 }
 .replay .board-tools .board-zoom.custody-tools{display:flex;flex-wrap:wrap;justify-content:flex-start}

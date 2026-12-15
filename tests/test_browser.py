@@ -41,6 +41,9 @@ class BoardBrowserTests(unittest.TestCase):
                 self.check_custody_fixture(
                     "mobile-replay-cue.html", fixed_now="2026-12-15T15:00:00Z", reduced_motion=reduced)
 
+    def test_custody_mobile_fit_target_has_room(self):
+        self.check_custody_fixture("custody-fit-target.html", fixed_now="2026-12-14T23:00:00Z")
+
     def test_custody_mobile_autofocus_prefers_action_over_shared_evidence(self):
         self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z")
 

@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+function assert(value,message){if(!value)throw Error(message);}
+(async()=>{
+  const measurements=[];
+  for(const [width,classic] of [[320,false],[320,true],[375,false],[393,false],[1280,false]]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=874;frame.style.display='block';
+    try{
+      await new Promise((resolve,reject)=>{
+        frame.onload=resolve;frame.onerror=reject;frame.src='index.html';document.body.append(frame);
+      });
+      const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+      if(classic){
+        const style=d.createElement('style');
+        style.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+        d.head.append(style);
+        assert(w.innerWidth-d.documentElement.clientWidth===16,'classic scrollbar consumes 16 CSS pixels');
+      }
+      await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+      const fit=q('[aria-label="Fit the custody board"]'),zoom=q('.custody-nav'),plus=zoom.querySelector('button[aria-label$=" in"]'),
+        minus=zoom.querySelector('button[aria-label$=" out"]'),board=q('#custody-scroll'),tools=zoom.closest('.board-zoom');
+      const rect=e=>e.getBoundingClientRect(),shown=e=>e.getClientRects().length>0;
+      const rectangles=[minus,plus,fit,zoom.querySelector('output')].map(rect);
+      measurements.push({width,classic,clientWidth:d.documentElement.clientWidth,
+        cameraTargets:rectangles.slice(0,3).map(r=>[r.width,r.height])});
+      document.body.dataset.fitMeasurements=JSON.stringify(measurements);
+      assert(rect(fit).width>=44&&rect(fit).height>=40,'Fit has a usable tap target (width '+rect(fit).width+'px)');
+      if(width<=760)assert(rectangles.slice(0,3).every(r=>r.width===44&&r.height>=44),
+        'all three camera buttons have a 44px square tap target on phones');
+      const row=rect(tools);
+      for(const r of [...rectangles,...[...tools.children].filter(shown).map(rect)])
+        assert(r.left>=row.left-1&&r.right<=row.right+1&&r.right<=d.documentElement.clientWidth,
+          'the toolbar wraps within the actual viewport');
+      rectangles.slice(1).forEach((r,i)=>assert(r.left>=rectangles[i].right&&
+        Math.abs((r.top+r.bottom-rectangles[i].top-rectangles[i].bottom)/2)<1,
+        'camera controls and scale stay in order on one row'));
+      const canvas=q('.custody-canvas'),scale=()=>Number(canvas.style.zoom);
+      fit.click();
+      const fitted=scale();
+      plus.click();
+      assert(scale()>fitted&&fit.getAttribute('aria-pressed')==='false','+ zooms in');
+      const start=board.scrollLeft;
+      board.scrollLeft+=32;
+      assert(board.scrollLeft!==start,'zoomed canvas can still pan');
+      minus.click();
+      assert(Math.abs(scale()-fitted)<.001,'− zooms back out');
+      plus.click();
+      fit.click();
+      assert(fit.getAttribute('aria-pressed')==='true'&&Math.abs(scale()-fitted)<.001,
+        'Fit restores the overview');
+    }catch(error){document.body.dataset.result=width+'px'+(classic?' classic: ':': ')+error.message;return;}
+    finally{frame.remove();}
+  }
+  document.body.dataset.result='pass';
+})();
+</script>
