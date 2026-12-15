@@ -4,12 +4,12 @@ const normalMotion=new URLSearchParams(location.search).has("motion");
 const cases=[
   [320,874,''],[393,852,''],[320,874,'?acts=Organ'],[1280,900,'']
 ];
-if(normalMotion)cases.push([320,874,'?acts=Organ',true]);
+if(normalMotion)cases.push([320,874,'?acts=Organ',true],[320,874,'?acts=Organ',true,true]);
 function assert(value,message){if(!value)throw Error(message);}
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 (async()=>{
   const fitMeasurements=[];
-  for(const [width,height,query,intervene] of cases){
+  for(const [width,height,query,intervene,resizeAfterPan] of cases){
     const frame=document.createElement('iframe');
     frame.width=width;frame.height=height;frame.style.display='block';
     try{
@@ -20,7 +20,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       assert(w.matchMedia('(prefers-reduced-motion: reduce)').matches!==normalMotion,'fixture exercises the requested motion preference');
       const board=q('#custody-scroll'),canvas=q('.custody-canvas'),date=q('#forecast-select');
       const fit=q('[aria-label="Fit the custody board"]'),plus=q('[aria-label="Zoom custody board in"]');
-      if(width===320&&query&&!intervene){
+      if(width===320&&query&&(!intervene||resizeAfterPan)){
         const css=d.createElement('style');
         css.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
         d.head.append(css);
@@ -77,13 +77,22 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         board.dispatchEvent(new w.WheelEvent('wheel',{bubbles:true,deltaX:40}));
         board.scrollLeft+=40;
         const afterPan=measure(),left=afterPan.x,y=afterPan.y;
-        await delay(3800);
+        const anchorX=()=>q('.custody-card[data-custody-node="he"]').getBoundingClientRect().left-
+          board.getBoundingClientRect().left;
+        const anchor=anchorX();
+        if(resizeAfterPan){
+          await delay(1900);
+          frame.width=304;
+          await delay(1900);
+        }else await delay(3800);
         sampling=false;
         const finished=measure();
         assert(positions.size>1,'finite board motion was visible before interruption');
-        assert(Math.abs(board.scrollLeft-left)<1&&w.scrollY===y,
-          'a manual wheel/pan keeps control instead of being recentered at completion: '+
-            JSON.stringify({before,afterPan,finished}));
+        const held=resizeAfterPan
+          ?finished.board.clientWidth<afterPan.board.clientWidth&&Math.abs(anchorX()-anchor)<1&&finished.zoom===afterPan.zoom
+          :Math.abs(board.scrollLeft-left)<1;
+        assert(held&&w.scrollY===y,'a manual wheel/pan keeps control instead of being recentered at completion: '+
+          JSON.stringify({before,afterPan,finished,resizeAfterPan,anchor,finalAnchor:anchorX()}));
         continue;
       }
       if(normalMotion){

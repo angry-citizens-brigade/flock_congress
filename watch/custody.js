@@ -684,7 +684,7 @@
     }
     let panX=0,panY=0,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
     let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
-    let activityReplay=null,activityFitFloor=null,activityLanding=null;
+    let activityReplay=null,activityFitFloor=null,activityLanding=null,replayCameraTaken=false;
     // The stage, type and routes share fixed world units. Only the camera
     // zoom changes their screen size. Stroke weights can remain visible.
     const stageHeight=96;
@@ -1514,7 +1514,7 @@
       diagramStrokes(zoom);
       reflowDiagram();
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
-      if(!activityReplay&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
+      if(!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
       const leave=[...oldMarks.keys()].filter(key=>!newMarks.has(key)).reverse();
       const enter=[...newMarks.keys()].filter(key=>!oldMarks.has(key));
@@ -1683,6 +1683,7 @@
       return Math.max(Math.min(...edges),Math.min(0,Math.max(...edges)));
     }
     function fitBoard(){
+      replayCameraTaken=false;
       // Keep the whole train on a manual Fit of this same replay landing.
       // Other stops and the initial desktop camera keep the ordinary Fit.
       if(activityLanding?.stop===frame?.stop&&activityLanding?.scope===activityScope()&&!badgeHidden){
@@ -1706,6 +1707,7 @@
     }
     function beginActivityReplay(){
       endActivityReplay();
+      replayCameraTaken=false;
       activityLanding=null;
       const input=new AbortController(),session={input,bounds:null};
       activityReplay=session;
@@ -1715,7 +1717,10 @@
       session.waitForScroll=revealActivityBoard();
       // Yield automatic framing, not the recorded motion, on direct input.
       for(const type of ['pointerdown','touchstart','wheel','gesturestart','keydown'])
-        addEventListener(type,()=>input.abort(),{capture:true,passive:true,signal:input.signal});
+        addEventListener(type,()=>{
+          replayCameraTaken=true;
+          input.abort();
+        },{capture:true,passive:true,signal:input.signal});
       return session;
     }
     function fitActivityScene(arrivals,geometry,session=activityReplay){
@@ -1762,7 +1767,7 @@
       }
       return true;
     }
-    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null){
+    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null,holdReplayCamera=false){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
       const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
@@ -1772,7 +1777,7 @@
       const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
       const min=overview?value:minimum();
-      zoom=recenter?min:Math.max(min,Math.min(1.6,value));
+      zoom=holdReplayCamera?oldZoom:recenter?min:Math.max(min,Math.min(1.6,value));
       fitMode=keepFit||Math.abs(zoom-min)<.0005;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
@@ -1782,8 +1787,10 @@
       const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
         vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
-      panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
-      panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
+      if(!holdReplayCamera){
+        panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
+        panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
+      }
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
@@ -1813,7 +1820,12 @@
       // Use a stable layout for Fit. Long, readable trains can extend into
       // the panning room without shrinking the entire board on each step.
       if(recenter||!built||resized)fitHeader=head;
-      paint(zoom,recenter||!built||resized&&fitMode,undefined,oldHeader,fitMode);
+      // The replay fit was automatic only until the reader took control.
+      // Reflow can resize the board late in replay; retain the reader's
+      // zoom and pan origin rather than treating that reflow as a new Fit.
+      const holdReplayCamera=replayCameraTaken&&built&&!recenter;
+      paint(zoom,recenter||!built||resized&&fitMode&&!holdReplayCamera,
+        undefined,oldHeader,fitMode,null,holdReplayCamera);
     }
     if('ResizeObserver' in window)new ResizeObserver(()=>resizeCamera()).observe(board);
     addEventListener('resize',()=>resizeCamera());
@@ -1921,6 +1933,7 @@
     function focusBadge(badge,beforeFocus,zoomAfterPan=false,moveFocus=true){
       if(!open||badgeHidden||!badge||!root.contains(badge))return false;
       beforeFocus();
+      replayCameraTaken=false;
       cancelMotion();
       board.scrollIntoView({block:'nearest',inline:'nearest'});
       badgeJump?.abort();
