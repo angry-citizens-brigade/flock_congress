@@ -4814,7 +4814,8 @@
         "edges": [
           "7.1"
         ],
-        "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text."
+        "explanation": "New §1217 broadens the existing anti-tunnel program to include underground facilities and raises its annual U.S. funding cap from $80M to $100M; §1218 raises the counter-drone program cap from $70M to $100M. Both extend through FY2029. The broad technology initiative remains a separate proposal in H.R. 10796. Neither chamber has passed this new text.",
+        "displayLabel": "House-published draft"
       },
       "sources": [
         [
@@ -4894,8 +4895,12 @@
       "means": "Armed Services and Budget received the same introduced text to consider within their respective jurisdictions.",
       "terms": [],
       "processLink": {
-        "nodes": ["house-committee"],
-        "edges": ["1.1"],
+        "nodes": [
+          "house-committee"
+        ],
+        "edges": [
+          "1.1"
+        ],
         "caption": "Same-day House referral"
       },
       "boardMarker": {
@@ -4906,11 +4911,17 @@
       },
       "houseCommitteeReferrals": {
         "date": "2026-12-08",
-        "committees": ["Armed Services", "Budget"],
+        "committees": [
+          "Armed Services",
+          "Budget"
+        ],
         "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-pt1-PgH6599-2.pdf#page=1"
       },
       "sources": [
-        ["Dec. 8 Congressional Record: introductions and referrals", "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-pt1-PgH6599-2.pdf#page=1"]
+        [
+          "Dec. 8 Congressional Record: introductions and referrals",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-08/pdf/CREC-2026-12-08-pt1-PgH6599-2.pdf#page=1"
+        ]
       ]
     },
     {
@@ -6565,17 +6576,21 @@
       "watchReason": "Watch the next public text for whether it keeps, drops or moves the tracked U.S.–Israel defense and intelligence provisions.",
       "status": "Text posted · no passage recorded",
       "title": "House publishes the new FY2027 defense draft",
-      "actor": "House and Senate negotiators",
-      "authorship": "Unknown until there’s a public record",
+      "actor": "U.S. House of Representatives",
+      "authorship": "The public record does not identify the individual drafters.",
       "terms": [
         "compromise",
         "sec219",
         "sec1217",
         "sec618"
       ],
-      "fact": "The House posted H.R. 11244 on Dec. 8. This replaces the earlier release forecast, not the previous versions on the replay.",
-      "why": "This is our first chance to see what they kept, changed, removed, or moved to another bill. House representatives and senators may agree on wording before votes begin; that does not lock it down as law.",
+      "fact": "The House posted H.R. 11244 on Dec. 8. Earlier versions remain available in replay.",
+      "why": "The published draft lets readers compare the House wording with earlier versions. Publication alone does not establish agreement between the chambers or passage.",
       "sources": [
+        [
+          "Dec. 10 debate rule · House roll call 351",
+          "https://clerk.house.gov/Votes/2026351?Page=1"
+        ],
         [
           "Official House floor documents",
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
@@ -6604,14 +6619,14 @@
         }
       },
       "forecastLabel": "Watch for public compromise wording, not a scheduled release",
-      "authorEntity": "negotiators",
-      "means": "Read the House text and the Rules Committee recommendation, then watch for the full House to act on H.Res. 1691.",
+      "authorEntity": "house",
+      "means": "On Dec. 10, the House rejected H.Res. 1691, the proposed debate rule. That vote did not decide whether to pass H.R. 11244.",
       "processLink": {
         "nodes": [
           "agreed-text"
         ],
-        "caption": "8 · optional publication of proposed compromise",
-        "explanation": "The forecast is for negotiators to publish wording they agree on, before either chamber votes on that text."
+        "caption": "House-published draft",
+        "explanation": "The retired Dec. 5–9 forecast was a low-confidence watch window for negotiators to publish agreed wording, not a scheduled release. The Dec. 8 House posting does not establish bicameral agreement."
       }
     },
     {
@@ -6619,14 +6634,26 @@
       "status": "Scenario only • no official date",
       "title": "FY2027 NDAA · Forecast: House vote",
       "actor": "U.S. House of Representatives",
-      "authorship": "No vote was on the record as of Dec. 3",
+      "authorship": "The public record does not identify the individual drafters.",
       "terms": [
         "compromise"
       ],
-      "fact": "The House rejected H.Res. 1691. Rules will meet again on Dec. 14 at 4 p.m. Eastern for rules markup; there is no confirmed House passage vote date.",
+      "fact": "The House Rules Committee scheduled a rules markup for Dec. 14 at 4 p.m. Eastern. The meeting notice gives no result. The Dec. 15 House agenda listed H.Res. 1699 for possible consideration and H.R. 11244 under that rule. The agenda did not confirm a passage vote or time.",
       "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
+        [
+          "Dec. 10 debate rule · House roll call 351",
+          "https://clerk.house.gov/Votes/2026351?Page=1"
+        ],
+        [
+          "Dec. 14 Rules Committee meeting packet",
+          "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=118856"
+        ],
+        [
+          "House daily agenda · checked Dec. 14 for Dec. 15",
+          "https://www.majorityleader.gov/schedule/default.aspx"
+        ],
         [
           "House Rules meeting notice",
           "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
@@ -6673,13 +6700,13 @@
       },
       "forecastLabel": "House vote to pass the bill",
       "authorEntity": "house",
-      "means": "The House lists H.Res. 1691 for possible consideration Dec. 10, with no individual vote time. Check the rule vote separately from votes to pass the two bills.",
+      "means": "On Dec. 10, the House rejected H.Res. 1691, 197–224. That vote concerned debate rules for H.R. 11244 and H.R. 11245. It did not decide passage of either bill.",
       "processLink": {
         "nodes": [
           "house-edits"
         ],
         "caption": "6H → 9 · Possible House approval",
-        "explanation": "This is the rough forecast for a House vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
+        "explanation": "This scenario concerns House approval of the defense bill. The recorded rule vote and the agenda do not establish a passage date."
       }
     },
     {
@@ -6687,14 +6714,18 @@
       "status": "Scenario only • no official date",
       "title": "FY2027 NDAA · Forecast: Senate vote",
       "actor": "U.S. Senate",
-      "authorship": "No vote was on the record as of Dec. 3",
+      "authorship": "The public record does not identify the individual drafters.",
       "terms": [
         "compromise"
       ],
-      "fact": "No Senate passage vote on H.R. 11244 is confirmed. The separate H.R. 2913 funding vehicle fell short at its procedural vote.",
+      "fact": "On Dec. 9, the Senate motion to limit debate on taking up H.R. 2913 fell short, 45–50. That procedural vote concerned a separate bill. The records shown here establish no Senate passage date for H.R. 11244.",
       "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
+        [
+          "Dec. 9 procedural vote · Senate roll call 300",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm"
+        ],
         [
           "House Rules meeting notice",
           "https://rules.house.gov/media/announcement/meeting-announcement-december-9-2026"
@@ -6743,7 +6774,7 @@
           "senate-edits"
         ],
         "caption": "6S → 9 · Possible Senate approval",
-        "explanation": "This is the rough forecast for a Senate vote on the agreed wording. Either chamber can vote first. No final vote is confirmed."
+        "explanation": "This scenario concerns Senate approval of the defense bill. Either chamber could vote first."
       }
     },
     {
@@ -6967,6 +6998,33 @@
       "house": "Dec. 10, 2025",
       "senate": "Dec. 17, 2025",
       "source": "https://www.nationalguard.mil/Portals/31/Documents/PersonalStaff/LegislativeLiaison/FY26/FY26%20NDAA%20Summary.pdf?ver=NCKriQ2G9tBO4sFalUTqVg%3D%3D#page=1"
+    },
+    {
+      "year": "FY2027",
+      "checkedThrough": "2026-12-15",
+      "checkPrecision": "morning ET",
+      "milestones": [
+        {
+          "date": "2026-12-08",
+          "label": "House publishes the H.R. 11244 draft; not a verified release of agreed wording",
+          "source": "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        },
+        {
+          "date": "2026-12-10",
+          "label": "House rejects the proposed debate rule, H.Res. 1691; not a passage vote",
+          "source": "https://clerk.house.gov/Votes/2026351?Page=1"
+        },
+        {
+          "date": "2026-12-14",
+          "label": "Rules Committee recommends a replacement rule, H.Res. 1699, 8–3; not House adoption",
+          "source": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/pdf/CRPT-119hrpt932.pdf"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "House agenda lists possible consideration; no bill-specific passage vote or time confirmed",
+          "source": "https://www.majorityleader.gov/schedule/default.aspx"
+        }
+      ]
     }
   ],
   "campaignSupportSnapshot": {
@@ -14680,7 +14738,9 @@
       "auditNew": true
     },
     {
-      "records": ["ndaa-11244-house-referral"],
+      "records": [
+        "ndaa-11244-house-referral"
+      ],
       "label": "House refers H.R. 11244 to Armed Services and Budget",
       "auditNew": true
     },
@@ -15503,8 +15563,8 @@
         "left": 3580,
         "top": 386,
         "event": "next-text",
-        "title": "Published compromise",
-        "body": "Optional public release of the wording negotiators propose. It does not approve or move the bill.",
+        "title": "Text published",
+        "body": "Proposed wording made public. Publication alone does not establish agreement, passage, or a transfer.",
         "tone": "publication",
         "related": [
           "revise"

@@ -1,0 +1,100 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(value,label)=>{if(!value)throw Error(label);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(check,label){
+  for(let i=0;i<300;i++){if(check())return;await sleep(20);}
+  throw Error(label);
+}
+async function run(width,acts){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=850;
+  await new Promise(resolve=>{
+    frame.onload=resolve;frame.src='index.html?acts='+acts;
+    document.body.append(frame);
+  });
+  const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
+  const phone=width<=760,reduced=win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const mobile=q('#replay-mobile-date'),desktop=q('#forecast-select');
+  const picker=phone?mobile:desktop;
+  assert(picker.offsetWidth&&q('#records').parentElement.querySelector('summary').textContent==='Dated records','native picker and records index');
+  assert(!q('#defense-comparables')&&!q('#records .forecast-note'),'no standalone timing panel');
+  const data=JSON.parse(q('#evidence').textContent);
+  if(!acts)assert(!q('#records li'),'no Acts means no records');
+  for(const id of ['next-house','next-senate','next-text']){
+    const button=q('#records button[data-event="'+id+'"]');
+    assert(!!button===acts.includes('NDAA'),'NDAA scope '+acts);
+    if(!button)continue;
+    assert(!/Forecast:|rough estimate/.test(button.textContent),'retired forecast in index');
+    assert(![...picker.options].some(o=>/Dec 9–11|Dec 5–9/.test(o.textContent)),'no retired window in selector');
+    q('#records').parentElement.open=true;
+    button.click();
+    const box=q('#inspector section.forecast-note');
+    assert(box&&box.textContent.includes('not a rule')&&box.textContent.includes('Senate voted first in FY2024'),'limits on inference');
+    assert(!q('#inspector').textContent.includes('rough estimate')&&
+      !q('#inspect-crumbs').textContent.includes('Forecast:'),'retired window in pane');
+    const pane=q('#inspector').innerText.replace(/\s+/g,' ');
+    assert(pane.includes('Earlier timing forecast retired')&&pane.includes('individual drafters')&&
+      !/Rules will meet again|No vote was on the record as of Dec. 3|watch for the full House|This is the rough forecast/.test(pane),
+      'retired context and authorship '+id);
+    const cited=record=>{
+      const source=data.events.concat(data.next).find(e=>e.id===record).sources[0][1];
+      return [...q('#inspector .sources').querySelectorAll('a')].some(a=>a.getAttribute('href')===source);
+    };
+    if(id==='next-senate'){
+      assert(pane.includes('45–50')&&pane.includes('separate bill')&&cited('senate-2913-cloture-failed'),'separate Senate procedure');
+    }else{
+      assert(pane.includes('rejected H.Res. 1691')&&cited('ndaa-11244-rule-rejected'),'documented rule rejection '+id);
+    }
+    if(id==='next-house')assert(pane.includes('meeting notice gives no result')&&
+      pane.includes('possible consideration')&&pane.includes('did not confirm a passage vote')&&
+      cited('ndaa-11244-new-rules-meeting')&&cited('house-floor-agenda-dec15'),'schedule and agenda limits');
+    const rows=box.querySelectorAll(':scope > ul > li');
+    assert(rows.length===5&&rows[4].dataset.timingYear==='FY2027','four prior years and FY2027 directly below FY2026');
+    data.comparables.filter(row=>!row.milestones).forEach(({year,source,text,house,senate},i)=>{
+      const a=rows[i].querySelector('a');
+      assert(a.textContent===year&&a.getAttribute('href')===source&&a.target==='_blank'&&
+        a.relList.contains('noopener')&&a.relList.contains('noreferrer'),'exact safe link '+year);
+      assert([text,house,senate].every(s=>rows[i].textContent.includes(s)),'evidence dates '+year);
+    });
+    q('[data-close-evidence]').click();
+  }
+  if(acts.includes('NDAA')){
+    const open=id=>{
+      const control=doc.createElement('button');control.dataset.event=id;doc.body.append(control);control.click();control.remove();
+    };
+    for(const id of ['next-text','ndaa-11244-published','process-agreed-text']){
+      open(id);
+      const pane=q('#inspector'),fy=q('[data-timing-year="FY2027"]');
+      assert(fy&&!pane.textContent.includes('optional publication of proposed compromise'),
+        'draft and publication-node wording is neutral: '+id);
+      assert(fy.dataset.timingAsOf==='2026-12-15'&&fy.textContent.includes('No release of agreed wording verified')&&
+        fy.querySelector('[data-chamber-timing="house"]').textContent==='House (no final passage vote verified; behind schedule against all 4 examples)'&&
+        fy.querySelector('[data-chamber-timing="senate"]').textContent==='Senate (no final passage vote verified; behind schedule against 1 of 4 examples)'&&
+        fy.textContent.includes('not an official deadline')&&fy.querySelectorAll('time').length===4,
+        'current snapshot separates all four documented milestones');
+      if(id==='next-text')assert(pane.textContent.includes('Dec. 5–9')&&pane.textContent.includes('low-confidence'),
+        'retired assumptions remain readable');
+      q('[data-close-evidence]').click();
+    }
+    const early=[...picker.options].find(option=>option.textContent.includes('Dec 8')&&option.textContent.includes('H.R. 11244'));
+    assert(early,'December 8 publication replay available');
+    picker.value=early.value;picker.dispatchEvent(new win.Event('change',{bubbles:true}));
+    open('ndaa-11244-published');
+    const historic=q('[data-timing-year="FY2027"]');
+    assert(historic.dataset.timingAsOf==='2026-12-08'&&historic.querySelectorAll('time').length===1&&
+      !historic.textContent.includes('8–3')&&!historic.textContent.includes('possible consideration')&&
+      [...historic.querySelectorAll('[data-chamber-timing]')].every(line=>line.textContent.includes('not behind on the prior-year vote dates')),
+      'December 8 replay discloses only date-appropriate evidence and does not anticipate delay');
+    q('[data-close-evidence]').click();
+  }
+  frame.remove();
+}
+(async()=>{
+  try{
+    for(const acts of ['NDAA','IAA','FIA','Ukraine','','NDAA,IAA'])await run(390,acts);
+    await run(1200,'NDAA');
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>
