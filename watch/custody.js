@@ -1081,7 +1081,16 @@
       const oldMarks=animateStep?badgeMap(true):new Map();
       const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
         .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
-      const {trains,routes,appearance}=model(data,byId,frames,{recordInScope,billInScope,hiddenBillKeys});
+      const upcomingAgenda=stop.prediction?.agenda?byId.get(stop.prediction.id):null;
+      const selectedAgendaActs=new Set(upcomingAgenda?activeActs():[]);
+      const agendaItems=upcomingAgenda?data.custodyFloorAgenda.items
+        .filter(item=>selectedAgendaActs.has(item.act)||selectedAgendaActs.has(item.carrierAct)):[];
+      const carrierContext=agendaItems.find(item=>item.carrierRecords&&!selectedAgendaActs.has(item.act));
+      const {trains,routes,appearance}=model(data,byId,frames,{
+        recordInScope:e=>recordInScope(e)||!!carrierContext?.carrierRecords.includes(e.id),
+        billInScope:key=>billInScope(key)||carrierContext?.billKey===key,
+        hiddenBillKeys
+      });
       const indexedRoutes=new Map([...routeInventory,...routes]);
       let geometry=[...routes.keys()].every(id=>knownGeometry.has(id))?knownGeometry:routeLayout(indexedRoutes.values());
       let cardWidth=width,cardHeight=height;
@@ -1105,25 +1114,14 @@
         review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
         draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
       ];
-      if(stop.prediction)status.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
+      if(stop.prediction?.agenda)status.replaceChildren(el('strong','Possible House floor consideration'));
+      else if(stop.prediction)status.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
         el('span',stop.prediction.scheduled?'Listed on the official schedule. No result or bill movement is recorded.':'Only verified custody is shown.'));
       else if(headline&&event)status.replaceChildren(record(event,voteLabel(event,headline),'custody-current-title'),...(context?[el('span',context)]:[]));
       else if(stop.today)status.replaceChildren(el('strong','Today'),el('span','Showing the latest recorded custody. No new activity at this stop.'));
       else status.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
       syncActKey();
       status.append(actKey);
-      const floorNotice=data.custodyFloorNotice;
-      const now=realToday();
-      if(floorNotice&&activeActs().includes(floorNotice.act)
-        &&selectedDate===now&&now>=floorNotice.firstDay&&now<=floorNotice.lastDay){
-        const notice=el('div',null,'custody-floor-notice');
-        const source=el('a',floorNotice.sourceLabel);
-        source.href=floorNotice.source;
-        source.target='_blank';
-        source.rel='noopener noreferrer';
-        notice.append(el('strong',floorNotice.label),el('span',floorNotice.detail),source);
-        status.append(notice);
-      }
       const titles=event?.custodyCompanion?.titles;
       if(titles&&!stop.prediction){
         const change=el('dl',null,'custody-title-change');
@@ -1385,6 +1383,18 @@
           const result=entry=>Number(entry.badge.hasAttribute('data-edition'));
           for(const {badge,first} of tail.sort((a,b)=>a.first-b.first||result(a)-result(b))){
             badgeOrder.set(badge,first);strip.append(badge);
+          }
+          const agendaItem=here&&agendaItems.find(item=>item.billKey===train.key);
+          if(agendaItem){
+            const carrier=selectedAgendaActs.has(agendaItem.carrierAct);
+            const scheduled=agendaItem.scheduledAgenda;
+            const window='House-wide votes expected '+data.custodyFloorAgenda.houseVoteWindow;
+            const label=agendaItem.rule+(scheduled?' · Scheduled':' · Possible House floor action')+
+              (carrier?' · Carries IAA text':'')+' · '+window;
+            const badge=record(upcomingAgenda,label,scheduled?'custody-scheduled custody-agenda-scheduled':'custody-agenda-forecast','debate-rules');
+            badge.title=agendaItem.bill+' · '+agendaItem.rule+' · On the House agenda for possible consideration; vote not confirmed'+(carrier?' · Carries IAA text':'')+' · '+window+'; not a bill-specific vote time';
+            badge.setAttribute('aria-label',badge.title);
+            strip.append(badge);
           }
           if(here&&scheduledTrains?.includes(train.key)){
             const badge=record(appointment,['Scheduled',appointment.schedule?.startEastern,'House Rules Committee'].filter(Boolean).join(' · '),
