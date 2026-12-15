@@ -1113,7 +1113,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-anchor{position:absolute}
 .custody-scroll.board-panning .custody-space{cursor:grab;user-select:none}
 .custody-scroll:is(.board-pressing,.board-dragging) .custody-space *{cursor:move;user-select:none}
-.custody-canvas{position:relative;isolation:isolate;--custody-node-copy:max(15px,var(--custody-font-floor,0px))}
+/* The camera scales this whole fixed world; mobile text boosting would
+   change card dimensions independently of their fixed spatial positions. */
+.custody-canvas{position:relative;isolation:isolate;-webkit-text-size-adjust:none;text-size-adjust:none;
+  --custody-font-floor:17px;--custody-node-copy:17px}
 .custody-empty{position:absolute;left:42px;top:28px;color:var(--muted);font-size:.86rem}
 .custody-lane{position:absolute;color:#496355;font-weight:400;letter-spacing:.13em;font-size:calc(2 * var(--custody-node-copy));line-height:1.2}
 .custody-card.flow-step>span{font-size:var(--custody-node-copy)}
@@ -1127,7 +1130,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-card.flow-step{width:var(--custody-card-width,244px);height:var(--custody-card-height,80px);min-height:80px;
   box-sizing:border-box;cursor:auto;overflow-wrap:anywhere}
 .custody-card.flow-step strong::before{content:none}
-.custody-labels{--custody-wire-clearance:8px;--custody-label-gap:3px;position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:var(--custody-label-gap);z-index:2;width:max-content;max-width:max(210px,var(--custody-label-width,0px))}
+.custody-labels{--custody-wire-clearance:8px;--custody-label-gap:3px;position:absolute;display:flex;flex-direction:column;align-items:flex-start;gap:var(--custody-label-gap);z-index:2;width:max-content;max-width:210px}
 .custody-labels.anchored{align-items:center}
 .custody-labels.horizontal>.baseline:not(:last-child){
   margin-bottom:calc(2 * var(--custody-wire-clearance) - var(--custody-label-gap));
@@ -1168,6 +1171,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-act-swatch{display:inline-block;width:.75em;height:.75em;background:var(--bill-ink);border-radius:2px}
 .custody-nav{display:inline-flex;gap:4px;align-items:center}
 .custody-nav[hidden]{display:none}
+@media(max-width:760px){
+  .replay .board-tools .board-zoom.custody-tools .custody-nav{flex:none}
+  .replay .board-tools .board-zoom.custody-tools .custody-nav button:nth-child(-n+2){
+    flex:0 0 44px;min-inline-size:44px;inline-size:44px
+  }
+}
 .replay .board-tools .board-zoom.custody-tools{display:flex;flex-wrap:wrap;justify-content:flex-start}
 .custody-canvas :is(button,summary):focus-visible{outline:3px solid #004ed5;outline-offset:2px}
 .custody-card[data-custody-node^=h]{background:#e9f0f8;border-color:#92abba}

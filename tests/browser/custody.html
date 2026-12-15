@@ -31,10 +31,21 @@ function check(frame,i){
     assert(styles(key.querySelector('.bill')).borderTopLeftRadius===
       styles(region.querySelector('.custody-train .bill')).borderTopLeftRadius,
       'Act legend chips use the same corner geometry as train lead badges');
-    const canvas=region.querySelector('.custody-canvas'), visibleZoom=parseFloat(styles(canvas).zoom);
-    for(const el of canvas.querySelectorAll('.custody-lane,.custody-card > strong,.custody-card > span,.custody-edge-label,.custody-mark,.custody-parked-id')){
-      assert(parseFloat(styles(el).fontSize)*visibleZoom>=5*96/72-.05,
-        'all board type stays at or above five rendered points: '+el.textContent);
+    const stageGeometry=()=>JSON.stringify([...region.querySelectorAll('.custody-card')].map(card=>[
+      card.offsetLeft,card.offsetTop,card.offsetWidth,card.offsetHeight,
+      styles(card.firstElementChild).fontSize,styles(card.lastElementChild).fontSize]));
+    assert([...region.querySelectorAll('.custody-card')].every(c=>c.offsetWidth===244&&c.offsetHeight===96),
+      'stages use fixed world dimensions');
+    const textRects=el=>{const r=doc.createRange();r.selectNodeContents(el);return [...r.getClientRects()];};
+    const stageText=[...region.querySelectorAll('.custody-card > strong,.custody-card > span,.custody-chamber-title,.custody-executive')];
+    const textOverlap=(a,b)=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>.4&&
+      Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>.4;
+    assert(stageText.every((el,j)=>!stageText.slice(0,j).some(other=>textRects(el).some(a=>textRects(other).some(b=>textOverlap(a,b))))),
+      'stage and chamber text do not overlap when fitted');
+    for(const el of stageText.filter(el=>el.closest('.custody-card'))){
+      const c=el.closest('.custody-card').getBoundingClientRect();
+      assert(textRects(el).every(r=>r.left>=c.left-.5&&r.right<=c.right+.5&&r.top>=c.top-.5&&r.bottom<=c.bottom+.5),
+        'stage text fits its fixed card: '+el.textContent);
     }
     const subtitle=styles(region.querySelector('[data-custody-node="hc"] > span')).fontSize;
     const sectionHeadings=[...region.querySelectorAll('.custody-lane,.custody-executive')];
@@ -129,7 +140,7 @@ function check(frame,i){
       const diagram=region.querySelector('.custody-wires').getBoundingClientRect();
       assert(diagram.left>=clip.left-2&&diagram.right<=clip.right+2
         &&rect.height+note.offsetHeight<=region.clientHeight+1,'diagram fits without user action: '+[i,diagram.left,diagram.right,clip.left,clip.right,rect.height,note.offsetHeight,region.clientHeight].map(Math.round).join(','));
-      // Wide trains retain the font floor and may extend beyond the SVG.
+      // Wide trains may extend beyond the fitted SVG; pan to reach them.
       const titles=region.querySelectorAll('.custody-chamber-title');
       const left=Math.min(rect.left,...[...titles].map(title=>title.getBoundingClientRect().left));
       assert(left>=clip.left-2,'fit keeps the leftmost heading visible');
@@ -519,7 +530,12 @@ function check(frame,i){
       carried.click();assert(q('#evidence-dialog').open,'carried enactment opens the evidence');
       q('[data-close-evidence]').click();
       jump.value=signed;jump.dispatchEvent(new doc.defaultView.Event('change'));
+      const fittedGeometry=stageGeometry();
+      const stageScale=()=>parseFloat(styles(q('.custody-canvas')).zoom);
+      const fitScale=stageScale();
       q('button[aria-label="Zoom custody board in"]').click();
+      assert(stageScale()>fitScale&&stageGeometry()===fittedGeometry,
+        'zoom scales the camera without moving or resizing stages');
       assert(region.scrollWidth>region.clientWidth,'board remains scrollable after zoom on phone');
       q('button[aria-label="Fit the custody board"]').click();fitsBoard();
     }

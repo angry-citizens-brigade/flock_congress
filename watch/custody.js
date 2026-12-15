@@ -599,7 +599,7 @@
     }).routes;
     const knownGeometry=routeLayout(routeInventory.values());
     const chamberRight=nodes.hd[0]-16;
-    let chamberLeft=0,chamberTextUnits=0;
+    let chamberLeft=0;
     const foreground=el('div',null,'custody-pop-layer');
     foreground.setAttribute('aria-hidden','true');foreground.inert=true;document.body.append(foreground);
     const motions=new Set();
@@ -676,16 +676,16 @@
     }
     let panX=0,panY=0,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
     let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
-    // Five typographic points at the rendered CSS size, not five points
-    // before applying the camera's zoom.
-    const fontFloor=5*96/72;
-    function diagramFonts(scale){
-      root.style.setProperty('--custody-font-floor',fontFloor/scale+'px');
+    // The stage, type and routes share fixed world units. Only the camera
+    // zoom changes their screen size. Stroke weights can remain visible.
+    const stageHeight=96;
+    root.style.setProperty('--custody-card-width',width+'px');
+    root.style.setProperty('--custody-card-height',stageHeight+'px');
+    function diagramStrokes(scale){
       root.style.setProperty('--custody-source-stroke',Math.max(2,1.15/scale)+'px');
       root.style.setProperty('--custody-source-dash',Math.max(4,2.4/scale)+'px');
       root.style.setProperty('--custody-eye-size',13/scale+'px');
       root.style.setProperty('--custody-stale-stroke',Math.max(2,2.15/scale)+'px');
-      root.style.setProperty('--custody-label-width',Math.ceil(52/scale)+'px');
     }
     function trainExtent(){
       return Math.max(diagramWidth,...[...root.querySelectorAll('.custody-stack,.custody-context')].map(r=>r.offsetLeft+r.offsetWidth+24));
@@ -719,8 +719,6 @@
       const bottom=Math.max(diagramHeight,...[...root.querySelectorAll('.custody-stack.down,.custody-labels')].map(el=>el.offsetTop+el.offsetHeight+16));
       root.style.height=bottom+'px';
       space.style.height=Math.ceil(bottom*zoom+2*panY)+'px';
-      const senate=root.querySelector('.custody-lane[data-custody-lane="SENATE"]');
-      if(senate)senate.style.top=Math.min(734,nodes.sd[1]-senate.offsetHeight-12)+'px';
       return bottom;
     }
     function fittedEvidence(ids){
@@ -1240,7 +1238,7 @@
         }
         root.append(labels);labelAnchors.push({labels,route,pathElement});
       }
-      for(const [lane,y] of [['HOUSE',148],['SENATE',734]]){
+      for(const [lane,y] of [['HOUSE',127],['SENATE',734]]){
         const header=locate(el('div',null,'custody-lane'),laneLeft,y);
         const title=el('span',lane,'custody-chamber-title');
         header.append(title);
@@ -1473,14 +1471,9 @@
       }
       paintLastVisit();
       reflowDiagram=()=>{
-        // At overview scales, make room to wrap legible node text without
-        // letting it spill through the card or bury the arrowheads.
-        const cards=[...root.querySelectorAll('.custody-card')];
-        cardWidth=Math.min(452,Math.max(width,Math.ceil(48/zoom)));
-        root.style.setProperty('--custody-card-width',cardWidth+'px');
-        root.style.setProperty('--custody-card-height','auto');
-        cardHeight=Math.max(height,...cards.map(card=>card.offsetHeight));
-        root.style.setProperty('--custody-card-height',cardHeight+'px');
+        // Stage slots do not widen, wrap differently, or move with the camera.
+        cardWidth=width;
+        cardHeight=stageHeight;
         diagramWidth=Math.max(W,nodes.law[0]+cardWidth+16);
         diagramHeight=Math.max(H,nodes.sd[1]+cardHeight+100);
         geometry=cardWidth===width&&cardHeight===height&&[...routes.keys()].every(id=>knownGeometry.has(id))?
@@ -1488,31 +1481,17 @@
         // Both headings end on the same guide to the left of introduction.
         // The divider begins at its own title, not at the common right guide.
         const lanes=[...root.querySelectorAll('.custody-lane[data-custody-lane]')];
-        const titleWidths=lanes.map(lane=>lane.firstElementChild.getBoundingClientRect().width/zoom);
-        const titleWidth=Math.max(...titleWidths);
-        // At phone widths the readable type spans more board units. Keep
-        // the type inside the viewport without squeezing the entire board.
-        const right=board.clientWidth<620?Math.max(chamberRight,titleWidth+4):chamberRight;
-        chamberLeft=Math.min(0,right-titleWidth);
-        chamberTextUnits=titleWidth/Math.max(15,fontFloor/zoom);
+        const titleWidths=lanes.map(lane=>lane.firstElementChild.offsetWidth);
+        const right=chamberRight;
+        chamberLeft=Math.min(0,right-Math.max(...titleWidths));
         for(const [i,lane] of lanes.entries()){
           const left=right-titleWidths[i];
           lane.style.left=left+'px';
           lane.style.width=(nodes.he[0]+cardWidth-left)+'px';
         }
-        const house=root.querySelector('[data-custody-lane="HOUSE"]');
-        // Reserve room for the introduction flag at this zoom, but never
-        // reposition the title based on which badges are on the board.
-        const badgeHeight=Math.ceil(1.9*Math.max(15,fontFloor/zoom))+2;
-        // On narrow screens the full-size word reaches into the flag gutter.
-        // Lift the whole heading, including its divider, so the gap stays matched.
-        const narrowGutter=right>nodes.hd[0]-12?badgeHeight+6:0;
-        house.style.top=(Math.min(148,nodes.hd[1]-16-badgeHeight-house.offsetHeight-8)-narrowGutter)+'px';
-        executive.style.width=cardWidth+'px';
-        executive.style.top=Math.min(nodes.pr[1]-70,nodes.pr[1]-executive.offsetHeight-12)+'px';
         placeLabels();
       };
-      diagramFonts(zoom);
+      diagramStrokes(zoom);
       reflowDiagram();
       resizeCamera(initialCamera);
       if(fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
@@ -1657,16 +1636,8 @@
     const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
     function minimum(){
       const vw=board.clientWidth;
-      const base=Math.min(1,(vw-1)/W,Math.max(1,cap()-fitHeader-2)/H);
-      const diagramWithHeadings=scale=>W*scale+
-        Math.max(0,chamberTextUnits*Math.max(15*scale,fontFloor)-chamberRight*scale);
-      if(vw<620||diagramWithHeadings(base)<=vw-1)return base;
-      let lo=0,hi=base;
-      for(let i=0;i<16;i++){
-        const mid=(lo+hi)/2;
-        if(diagramWithHeadings(mid)<=vw-1)lo=mid;else hi=mid;
-      }
-      return Math.max(lo,.01);
+      return Math.min(1,(vw-1)/Math.max(1,diagramWidth-chamberLeft),
+        Math.max(1,cap()-fitHeader-2)/Math.max(H,diagramHeight));
     }
     function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false){
       if(!open||!board.clientWidth)return;
@@ -1681,7 +1652,7 @@
       zoom=recenter?min:Math.max(min,Math.min(1.6,value));
       fitMode=keepFit||Math.abs(zoom-min)<.0005;
       root.style.zoom=zoom;
-      diagramFonts(zoom);
+      diagramStrokes(zoom);
       reflowDiagram();
       const contentHeight=sizeTrainWorld();
       const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*min),
@@ -1749,15 +1720,42 @@
     function focusCurrentBadge(billKey,beforeFocus){
       return focusBadge(currentBadge(billKey),beforeFocus);
     }
+    function centerBadge(badge){
+      const view=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
+      board.scrollBy({left:(rect.left+rect.right)/2-view.left-board.clientLeft-board.clientWidth/2,
+        top:(rect.top+rect.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2,
+        behavior:'instant'});
+    }
+    function focusLatestRecorded(){
+      if(!open||badgeHidden||!frame)return false;
+      const visible=new Map();
+      for(const badge of root.querySelectorAll(badgeSelector)){
+        if(!badge.getBoundingClientRect().width)continue;
+        const id=badge.dataset.custodyVersion??badge.dataset.event;
+        if(!visible.has(id))visible.set(id,badge);
+      }
+      for(let i=frame.frames.length-1;i>=0;i--){
+        const step=frame.frames[i];
+        if(step.prediction||step.today)continue;
+        for(const id of [...step.records??[]].reverse()){
+          const event=byId.get(id),badge=visible.get(id);
+          if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))continue;
+          const worldWidth=badge.getBoundingClientRect().width/zoom;
+          const target=Math.min(.85,(board.clientWidth-28)/worldWidth);
+          if(target<=minimum()+.0005)return false;
+          paint(target,false);
+          centerBadge(badge);
+          return true;
+        }
+      }
+      return false;
+    }
     function focusBadge(badge,beforeFocus){
       if(!open||badgeHidden||!badge||!root.contains(badge))return false;
       beforeFocus();
       cancelMotion();
       board.scrollIntoView({block:'nearest',inline:'nearest'});
-      const view=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
-      board.scrollBy({left:(rect.left+rect.right)/2-view.left-board.clientLeft-board.clientWidth/2,
-        top:(rect.top+rect.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2,
-        behavior:'instant'});
+      centerBadge(badge);
       badge.classList.add('custody-jump-focus');
       badge.addEventListener('blur',()=>badge.classList.remove('custody-jump-focus'),{once:true});
       badge.focus({preventScroll:true});
@@ -1783,7 +1781,7 @@
       return marks.length?marks:focus?[focus]:[];
     }
     return {setFrame(frames,stop,animate,selectedDate){frame={frames,stop,selectedDate};render(animate);},refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
-      fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
+      fit:()=>resizeCamera(true),staleBadgeInfo,focusCurrentBadge,focusBadge,focusLatestRecorded,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
