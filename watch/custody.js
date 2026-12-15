@@ -584,7 +584,7 @@
       return [{source,removedBy:strike?.event??null}];
     });
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{},onBadgeMotion=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -603,12 +603,17 @@
     const foreground=el('div',null,'custody-pop-layer');
     foreground.setAttribute('aria-hidden','true');foreground.inert=true;document.body.append(foreground);
     const motions=new Set();
+    // Share the actual animation clocks, including delays and concurrent cars.
+    let badgeMotions=[];
+    const badgeBeat=110,gateBeat=140;
     let motionUntil=0;
     function track(motion,done=()=>{}){
       motions.add(motion);
       motion.finished.catch(()=>{}).then(()=>{motions.delete(motion);done();});
     }
     function cancelMotion(){
+      badgeMotions=[];
+      onBadgeMotion([]);
       for(const motion of motions)motion.cancel();
       motions.clear();foreground.replaceChildren();motionUntil=0;
     }
@@ -659,8 +664,11 @@
     function switchAt(node,at,appearing,done=()=>{}){
       const before=appearing?'hidden':'visible',after=appearing?'visible':'hidden';
       node.dataset.custodyPop=appearing?'in':'out';
-      track(node.animate([{visibility:before},{visibility:after}],
-        {duration:at,fill:'backwards',easing:'steps(1, end)'}),()=>{
+      const motion=node.animate([{visibility:before},{visibility:after}],
+        {duration:at,fill:'backwards',easing:'steps(1, end)'});
+      badgeMotions.push({motion,start:at-badgeBeat,badge:appearing?node:node.firstElementChild,
+        action:appearing?'Appearing':'Leaving'});
+      track(motion,()=>{
         delete node.dataset.custodyPop;done();
       });
     }
@@ -1505,7 +1513,6 @@
         Math.max(0,boardRect.top+headerHeight),Math.max(0,innerWidth-boardRect.right),
         Math.max(0,innerHeight-boardRect.bottom),Math.max(0,boardRect.left)
       ].map(x=>x+'px').join(' ')+')';
-      const badgeBeat=110,gateBeat=140;
       const stageSigning=!rewind&&event?.id==='organ-stopgap-signed'
         &&arrivals.some(a=>a.terminal&&a.oldBounds);
       const fogOn=fogButton.dataset.fogState!=='hidden';
@@ -1606,6 +1613,8 @@
           .filter(car=>car===docs||oldMarks.has(stageKey(car)));
         for(const car of cars){
           const motion=car.animate(frames,{duration,delay:routeStart,easing:'linear',fill:'backwards'});
+          const badges=car===docs?car.querySelectorAll(badgeSelector):[car];
+          for(const badge of badges)badgeMotions.push({motion,start:routeStart,badge,action:'Moving'});
           track(motion,car!==docs?undefined:()=>{
             if(ownsPole)stack.classList.remove('custody-in-flight');
             temporary.forEach(x=>x.remove());
@@ -1622,6 +1631,10 @@
       // A frame change can move a badge without triggering camera paint.
       // Queue lineage only after this frame has registered its motion.
       refreshTextSources(previousSourceWires);
+      if(badgeMotions.length){
+        onBadgeMotion(badgeMotions);
+        badgeMotions=[];
+      }
       onRender();
     }
     const tools=navAnchor.parentElement;
