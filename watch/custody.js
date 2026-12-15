@@ -737,7 +737,10 @@
     }
     root.style.width=W+'px';root.style.height=H+'px';
     const status=el('div',null,'custody-note');
-    status.setAttribute('aria-live','polite');
+    const announcement=el('div',null,'flow-path-text custody-status-announcement');
+    // The replay controller already announces stop changes; keep these extra details readable without a second live region.
+    announcement.setAttribute('role','group');
+    announcement.setAttribute('aria-label','Custody context');
     const actKey=el('aside',null,'custody-act-key');
     actKey.setAttribute('aria-label','Act color key');
     actKey.setAttribute('aria-live','off');
@@ -759,6 +762,7 @@
       actKey.replaceChildren(keyGuide,...pills,neutralPill);
     }
     const noteDock=el('div',null,'custody-note-dock');
+    status.append(announcement,actKey);
     noteDock.append(status);anchor.append(root);space.append(anchor);board.append(noteDock,space);
     const ns='http://www.w3.org/2000/svg';
     const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
@@ -1114,19 +1118,22 @@
         review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
         draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
       ];
-      if(stop.prediction?.agenda)status.replaceChildren(el('strong','Possible House floor consideration'));
-      else if(stop.prediction)status.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
+      if(stop.prediction?.agenda)announcement.replaceChildren(el('strong','Possible House floor consideration'));
+      else if(stop.prediction)announcement.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
         el('span',stop.prediction.scheduled?'Listed on the official schedule. No result or bill movement is recorded.':'Only verified custody is shown.'));
-      else if(headline&&event)status.replaceChildren(record(event,voteLabel(event,headline),'custody-current-title'),...(context?[el('span',context)]:[]));
-      else if(stop.today)status.replaceChildren(el('strong','Today'),el('span','Showing the latest recorded custody. No new activity at this stop.'));
-      else status.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
+      else if(headline&&event){
+        const summary=el('strong',stripMarkup(voteLabel(event,headline)),'custody-current-title');
+        summary.dataset.event=event.id;
+        announcement.replaceChildren(summary,...(context?[el('span',context)]:[]));
+      }
+      else if(stop.today)announcement.replaceChildren(el('strong','Today'),el('span','Showing the latest recorded custody. No new activity at this stop.'));
+      else announcement.replaceChildren(el('strong','Historical custody'),el('span','Select a badge or edge label to open its record.'));
       syncActKey();
-      status.append(actKey);
       const titles=event?.custodyCompanion?.titles;
       if(titles&&!stop.prediction){
         const change=el('dl',null,'custody-title-change');
         change.append(el('dt','From'),el('dd',titles.from),el('dt','To'),el('dd',titles.to));
-        status.append(change);
+        announcement.append(change);
       }
 
       const oldBounds=new Map([...root.querySelectorAll('.custody-train.active')].map(row=>{
@@ -1558,7 +1565,6 @@
           if(stageSigning&&edge==='pr:law'){
             holdWire(edge,end+gateBeat);
             activateNode('law',end+gateBeat);
-            for(const child of status.children)revealAt(child,end,'visibility','hidden','visible');
           }else holdWire(edge,end);
         }
       }

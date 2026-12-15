@@ -391,7 +391,9 @@ const frames=[
           ['House rejects H.Res. 1691','ndaa-11244-rule-rejected',['could not offer floor amendments','was not attached']]
         ]){
           jump(entry);
-          q('.custody-current-title').click();
+          const record=q('#custody-scroll .custody-canvas button[data-event="'+recordId+'"]');
+          assert(record,'the event is reachable from its badge: '+recordId);
+          record.click();
           const block=q('#inspector .rule-readout');
           assert(q('#evidence-dialog').open&&q('.custody-current-title').dataset.event===recordId&&block
             &&phrases.every(phrase=>block.textContent.toLowerCase().includes(phrase.toLowerCase())),

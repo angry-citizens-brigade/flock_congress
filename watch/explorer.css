@@ -1202,8 +1202,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 
 .custody-note-dock{position:sticky;top:0;left:0;z-index:6}
-.custody-note{padding:8px 16px;background:var(--surface,#fffefa);border-bottom:1px solid #d5d8cc;display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;line-height:1.35}
-.custody-note>span{font-size:.85rem;color:var(--muted,#53625b)}
+.custody-note{padding:4px 16px;background:var(--surface,#fffefa)}
 .pane-measure-titles{margin:.4rem 0 .85rem;color:var(--muted);font-size:.92rem}
 .pane-measure-titles p{margin:.2rem 0}
 .custody-act-key{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:.22rem;

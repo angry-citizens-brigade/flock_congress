@@ -98,7 +98,9 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           plus.click();
           board.style.translate='';
           const start=board.getBoundingClientRect().bottom-viewportBottom()+w.scrollY;
-          w.scrollTo({top:Math.floor(start)-40,behavior:'instant'});
+          // A shorter header can put the natural alignment near or above scroll zero.
+          // Keep a small positive anchor; the translate below still sets the exact clip.
+          w.scrollTo({top:Math.max(1,Math.floor(start)-40),behavior:'instant'});
           const parked=board.getBoundingClientRect().bottom-viewportBottom();
           board.style.translate='0 '+(clip-parked)+'px';
           const before=measure();
