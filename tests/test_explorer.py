@@ -360,7 +360,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertEqual(links["next-house"]["nodes"], ["house-edits"])
         self.assertEqual(links["next-text"]["nodes"], ["agreed-text"])
         self.assertEqual(process["current"], "revise")
-        self.assertEqual(nodes["agreed-text"]["title"], "Published compromise")
+        self.assertEqual(nodes["agreed-text"]["title"], "Text published")
         self.assertEqual(links["next-senate"]["nodes"], ["senate-edits"])
         self.assertIn("earlier", links["house-passed"]["caption"])
         self.assertEqual(links["house-passed"]["nodes"], ["house-pass-version"])
@@ -659,6 +659,15 @@ class ExplorerTests(unittest.TestCase):
         self.assertNotIn("'Related references'", js)
         self.assertNotIn("link('Timeline'", js)
 
+    def test_house_draft_publication_does_not_imply_bicameral_agreement(self):
+        row = next(e for e in self.data["events"] if e["id"] == "ndaa-11244-published")
+        slot = next(n for n in self.data["process"]["nodes"] if n["id"] == "agreed-text")
+        self.assertEqual((slot["code"], slot["title"]), (8, "Text published"))
+        self.assertEqual(row["processLink"]["nodes"], ["agreed-text"])
+        self.assertEqual(row["processLink"]["displayLabel"], "House-published draft")
+        self.assertIn("not passed", row["status"])
+        self.assertIn("event?.processLink?.displayLabel", (ROOT / "watch/explorer.js").read_text())
+
     def test_action_badges_replace_the_reading_plan_lane(self):
         plan = self.data["actionPlan"]
         self.assertEqual(plan["steps"], 2)
@@ -810,7 +819,8 @@ class ExplorerTests(unittest.TestCase):
             self.assertNotIn('<br>', legend)
             self.assertIn('<strong>Section</strong> = <code>§219</code>', legend)
             self.assertIn('<strong>Subsection</strong> = <code>(a)</code>', legend)
-            self.assertGreater(explorer.index('id="comparables-list"'), explorer.index('id="records"'))
+            self.assertNotIn('id="defense-comparables"', explorer)
+            self.assertNotIn('What recent defense bills tell us about timing', explorer)
             self.assertNotIn('id="chart"', explorer)
             self.assertNotIn('id="forecast-cards"', explorer)
             self.assertNotIn("Follow the wording.", explorer)

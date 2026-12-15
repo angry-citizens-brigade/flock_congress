@@ -203,7 +203,9 @@
     if(p.contactSource)box.append(link('Verify contact ↗',p.contactSource));
     if(box.childElementCount)parent.append(box);
   }
-  const when=e=>e.date?pretty(e.date)+(e.ukraineBadge?', '+e.date.slice(0,4):''):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
+  const retiredTiming=e=>e.forecast?.active===false;
+  const recordTitle=e=>retiredTiming(e)?e.title.replace('Forecast: ',''):e.title;
+  const when=e=>retiredTiming(e)?e.status:e.date?pretty(e.date)+(e.ukraineBadge?', '+e.date.slice(0,4):''):e.start?pretty(e.start)+'–'+pretty(e.end):e.forecast?dateLabel(e.forecast):'No date';
   const actionsByAnchor=new Map(data.actionPlan.items.map(a=>[a.anchor,a]));
   const actionsByDetails=new Map(data.actionPlan.items.map(a=>[a.details,a]));
   const actionNumber=a=>a.step+(a.branch?'.'+a.branch:'')+' of '+data.actionPlan.steps;
@@ -4336,6 +4338,7 @@
     }else playOnLoad();
     if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {
+      selectedDay:()=>eventDate(stops[selected])??realToday(),
       hasRecord:id=>findRecord(id)>=0,
       icon:iconFace,
       applyActs(acts){
@@ -5198,7 +5201,7 @@
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
     if(e.id==='senate-6574')heading.append(rich(el('h2'),'[[sec618-amdt6574|S.Amdt. 6574]] · U.S.–Israel intelligence sharing ([[sec618-amdt6574|§618]])'));
-    else heading.append(el('h2',scope?'Signed letter · '+data.replayPieces[scope.piece].label:bill?bill.label+' · '+bill.version:e.title));
+    else heading.append(el('h2',scope?'Signed letter · '+data.replayPieces[scope.piece].label:bill?bill.label+' · '+bill.version:recordTitle(e)));
     const nodes=e.processLink?.nodes.map(id=>flowById.get(id))??[];
     const numbered=nodes.filter(n=>n.displayNumber!==false);
     if(replayNavigation.hasRecord(e.id)&&numbered.length){
@@ -5277,7 +5280,10 @@
     const law=enactedPublicLaw(e);
     if(law)inspector.append(link('Read Public Law '+law.publicLaw+' ↗',law.source));
     if(data.letterRequests?.[e.id])inspector.append(requestList(e.id,scope?.piece));
-    if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
+    if(retiredTiming(e)){
+      inspector.append(el('p','Earlier timing forecast retired. Reason recorded at the time: '+e.forecast.retiredReason,'forecast-note'));
+    }else if(e.forecast){const box=el('p',null,'forecast-note');box.append(el('strong',dateLabel(e.forecast)+(e.forecast.condition?' · '+e.forecast.condition:'')+'. '),document.createTextNode(e.forecast.recheck));inspector.append(box);}
+    if(['next-text','next-house','next-senate','ndaa-11244-published'].includes(e.id))inspector.append(defenseTiming());
     if(e.processLink&&!scope){
       const panel=el('div',null,'process-context');
       if(newCopy(e.processLink.caption))panel.append(el('strong',e.processLink.caption));
@@ -5327,11 +5333,12 @@
     const dated=all.filter(e=>recordInScope(e)&&e.processLink?.nodes.includes(n.id));
     if(dated.length){
       const ul=el('ul');for(const e of dated){
-        const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),el('small',' · '+e.processLink.caption));
+        const li=el('li');li.append(btn(when(e)+' · '+recordTitle(e),'event',e.id,'plain'),el('small',' · '+e.processLink.caption));
         ul.append(li);
       }
       inspector.append(el('h3','Related dated records'),ul);
     }
+    if(n.id==='agreed-text')inspector.append(defenseTiming());
     for(const e of dated){const a=actionsByAnchor.get(e.id);if(a)inspector.append(btn('📝 '+actionNumber(a)+' · '+a.label,'event',a.details,'plain'));}
     if(n.context)inspector.append(el('p',n.context));
     if(['house','senate','revise'].includes(n.id)){
@@ -5434,7 +5441,7 @@
   let origin=null;
   const timeline='timeline', startHash=location.hash.slice(1);
   const validRoute=id=>id===actColorRoute||id===glossaryRoute||id===timeline||!!voteRosterRoute(id)||(id.startsWith('lex-')&&legislativeTermIds.has(id.slice(4)))||!!hierarchyScope(id)||packageRoutes.has(id)||id===letterInfo||billVersions.has(id)||byId.has(id)||(id.startsWith('process-')&&flowById.has(id.slice(8)))||(id.startsWith('person-')&&!!data.people[id.slice(7)])||(/^edge-\d+$/.test(id)&&!!data.edges[+id.slice(5)])||!!replayNavigation.provision(id)||!!letterScope(id)||(id.startsWith('jump-info-')&&replayNavigation.hasRecord(id.slice(10)));
-  const routeName=id=>id===glossaryRoute?'Legislative glossary':voteRosterRoute(id)?rosterOutcomes[voteRosterRoute(id).outcome]:id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?flowLabel(flowById.get(id.slice(8))):actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.get(id)?.title??data.edges[+id.slice(5)]?.[4]??'Connection';
+  const routeName=id=>id===glossaryRoute?'Legislative glossary':voteRosterRoute(id)?rosterOutcomes[voteRosterRoute(id).outcome]:id.startsWith('lex-')?data.terms[id.slice(4)].name:hierarchyScope(id)?hierarchyScope(id).item[0]:packageRoutes.has(id)?packageForecast.bill+' forecast':id===letterInfo?letterInfoTitle:letterScope(id)?'Signed letter · '+data.replayPieces[letterScope(id).piece].label:id===timeline?'Timeline':billVersions.has(id)?billVersions.get(id).label:id.startsWith('jump-info-')?'Jump to scrubber':id.startsWith('provision-')?replayNavigation.provision(id)?.piece.label:id.startsWith('process-')?flowLabel(flowById.get(id.slice(8))):actionsByDetails.has(id)?'Action '+actionNumber(actionsByDetails.get(id)):id.startsWith('person-')?personLabel(id.slice(7)):byId.has(id)?recordTitle(byId.get(id)):data.edges[+id.slice(5)]?.[4]??'Connection';
   const routeURL=id=>id===timeline?location.pathname+location.search:'#'+id;
   const logged=history.state?.flockPath;
   let path=Array.isArray(logged)&&logged.every(validRoute)?logged:
@@ -5564,7 +5571,7 @@
     if(event?.id==='fia-conditional-attachment')return [termCrumb('hr11245'),{label:'Proposed attachment to H.R. 11244'}];
     if(eventBill)return [...numberedBillCrumbs(eventBill),{label:event.title}];
     const eventAct=event&&eventActScopes[event.id];
-    if(eventAct&&data.terms[eventAct])return [termCrumb(eventAct),{label:event.title}];
+    if(eventAct&&data.terms[eventAct])return [termCrumb(eventAct),{label:recordTitle(event)}];
     if(id.startsWith('lex-')){
       const key=id.slice(4);
       const draftTerm=data.terms[key];
@@ -5606,7 +5613,9 @@
     const directProvision=replayNavigation.provision(id);
     const node=flowById.get(directProvision?.move.node??bill?.node??processId??fallback);
     stage.hidden=!node||node.displayNumber===false;
-    stage.textContent=stage.hidden?'':'Node '+flowLabel(node);
+    // This is an evidence label, not a determination that both chambers agreed.
+    const action=event?.processLink?.displayLabel;
+    stage.textContent=stage.hidden?'':action?'Node '+node.code+' · '+action:'Node '+flowLabel(node);
     const back=inspector.previousElementSibling.querySelector('[data-back]');
     back.disabled=path.length===1;
     back.hidden=id===letterInfo&&path.length===2;
@@ -5756,13 +5765,64 @@
     addPersonLinks(popup,d.person);
     if(!popup.open)popup.showModal();
   }
-  const comparison=document.getElementById('comparables-list');
-  for(const item of data.comparables){const row=el('li');row.append(link(item.year,item.source),document.createTextNode(' · Wording made public '+item.text+' · House vote '+item.house+' · Senate vote '+item.senate));comparison.append(row);}
+  function defenseTiming(){
+    const section=el('section',null,'forecast-note');
+    section.append(el('h3','How quickly did earlier defense bills move?'),
+      el('p','Negotiators published agreed wording on Dec. 6 or 7 in each of these four years. Final House votes followed 2–8 calendar days later and Senate votes 7–11 days later. The Senate voted first in FY2024. These four examples are context, not a rule. They set no date or chamber order for FY2027.'));
+    const list=el('ul');
+    const dateLabel=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
+    const formatDate=day=>dateLabel.format(new Date(day+'T00:00:00Z'));
+    const day=replayNavigation.selectedDay();
+    for(const {year,source,text,house,senate,checkedThrough,checkPrecision,milestones} of data.comparables){
+      const row=el('li');
+      row.dataset.timingYear=year;
+      if(!milestones){
+        row.append(link(year,source),' · Agreed wording published '+text+' · Final House vote '+house+' · Final Senate vote '+senate);
+      }else{
+        const cutoff=day<checkedThrough?day:checkedThrough;
+        row.dataset.timingAsOf=cutoff;
+        const visible=milestones.filter(entry=>entry.date<=cutoff);
+        row.append(el('strong',year),document.createTextNode(' · As of '+formatDate(cutoff)+(cutoff===checkedThrough?' ('+checkPrecision+')':' (selected replay day)')));
+        const chamberList=el('ul',null,'timing-chamber-status');
+        const daysBeforeCutoff=dates=>dates.filter(label=>{
+          const parsed=new Date(label.replace(/^Dec\./,'December')+' 00:00 UTC');
+          return !Number.isNaN(parsed.valueOf())&&parsed.toISOString().slice(5,10)<cutoff.slice(5);
+        }).length;
+        for(const [chamber,key] of [['House','house'],['Senate','senate']]){
+          const historicalDates=data.comparables.filter(year=>!year.milestones).map(year=>year[key]);
+          const past=daysBeforeCutoff(historicalDates);
+          const comparison=past===historicalDates.length?'behind schedule against all '+past+' examples':
+            past?'behind schedule against '+past+' of '+historicalDates.length+' examples':'not behind on the prior-year vote dates';
+          const status=el('li',null);
+          status.dataset.chamberTiming=key;
+          status.append(el('strong',chamber),document.createTextNode(' (no final passage vote verified; '+comparison+')'));
+          chamberList.append(status);
+        }
+        row.append(chamberList,
+          el('p','Timing status compares calendar dates in the years above, counting only dates before this cutoff day. It is not an official deadline. No release of agreed wording verified.'));
+        for(const entry of visible){
+          const item=el('div'),date=el('time',formatDate(entry.date));
+          date.dateTime=entry.date;
+          item.append(date,document.createTextNode(' · '),link(entry.label,entry.source));
+          row.append(item);
+        }
+        row.append(el('p','The elapsed-time ranges above start at publication of agreed wording. Do not start that clock at publication of a House draft.'));
+      }
+      list.append(row);
+    }
+    section.append(list);
+    return section;
+  }
   function renderDatedRecords(){
-    document.getElementById('defense-comparables').hidden=!selectedActs.has('NDAA');
     const records=document.getElementById('records');
     records.replaceChildren();
-    for(const e of all.filter(e=>e.timeline!==false&&recordInScope(e)).sort((a,b)=>(a.date??a.start??'9999').localeCompare(b.date??b.start??'9999'))){const li=el('li');li.append(btn(when(e)+' · '+e.title,'event',e.id,'plain'),document.createTextNode(' — '+e.actor+'; '+stripMarkup(e.authorship)));records.append(li);}
+    const visible=all.filter(e=>e.timeline!==false&&recordInScope(e));
+    for(const e of visible.sort((a,b)=>(a.date??a.start??'9999').localeCompare(b.date??b.start??'9999'))){
+      const li=el('li');
+      li.append(btn(when(e)+' · '+recordTitle(e),'event',e.id,'plain'),
+        document.createTextNode(' — '+e.actor+(retiredTiming(e)?' · Includes historical NDAA timing':'; '+stripMarkup(e.authorship))));
+      records.append(li);
+    }
     addPersonLinks(records);
   }
   reflectActSelection(null,false);
