@@ -4404,12 +4404,7 @@
   for(const input of actInputs)tagActs(input.closest('label'),[input.value]);
   const chosenActs=()=>actInputs.filter(input=>input.checked).map(input=>input.value);
   const actDetails=actForm.closest('details');
-  const carrierActs=new Set();
-  for(const label of actForm.querySelectorAll('[data-carrier-label]')){
-    label.prepend(carrierIcon());
-    const checkbox=label.closest('label')?.querySelector('input[type="checkbox"]');
-    if(checkbox)carrierActs.add(checkbox.value);
-  }
+  for(const label of actForm.querySelectorAll('[data-carrier-label]'))label.prepend(carrierIcon());
   for(const section of actForm.querySelectorAll('[data-carrier-forecast]')){
     const forecast=data.carrierForecasts[section.dataset.carrierForecast];
     const list=el('ul',null,'act-carrier-items');
@@ -4476,20 +4471,11 @@
     const choice=chosenActs();
     const note=choice.length?'':'No acts selected. Check an act to show its activity.';
     document.getElementById('act-filter-note').textContent=note;
-    document.getElementById('act-selection-status').textContent='. '+(note||(choice.length===actInputs.length?
-      'All '+actInputs.length+' acts selected.':choice.length+' of '+actInputs.length+' acts selected: '+choice.join(', ')+'.'));
+    document.getElementById('act-selection-status').textContent=note||(choice.length===actInputs.length?
+      'All '+actInputs.length+' acts selected.':choice.length+' of '+actInputs.length+' acts selected: '+choice.join(', ')+'.');
   }
   function reflectActSelection(route,writeURL=true){
     const active=activeActs();
-    const summary=document.getElementById('act-selection');
-    summary.replaceChildren();
-    for(const [i,act] of active.entries()){
-      if(i)summary.append(' + ');
-      const name=tagActs(el('span',null,'act-summary-name'),[act]);
-      if(carrierActs.has(act))name.append(carrierIcon());
-      name.append(document.createTextNode(act));summary.append(name);
-    }
-    if(!active.length)summary.textContent='None';
     for(const input of actInputs)input.checked=selectedActs.has(input.value);
     syncActPicker();
     renderDatedRecords();

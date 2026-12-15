@@ -426,11 +426,11 @@ reportFixture();
                         throw new Error('Frankenstein icon does not use the shared red square');
                     doc.querySelector('input[value="NDAA"]').click();
                     doc.querySelector('input[value="Organ"]').click();
-                    const carrierNames = [...doc.querySelectorAll('#act-filter summary .act-summary-name')]
+                    const carrierNames = [...doc.querySelectorAll('#act-filter label .act-option-name')]
                         .filter(label=>{const icon=label.querySelector('[data-icon="frankenstein"]');return icon&&verifyStamp(icon);})
-                        .map(label=>label.textContent);
+                        .map(label=>label.closest('label').querySelector('input').value);
                     if (carrierNames.join(',') !== 'NDAA,Organ,Ukraine')
-                        throw new Error('closed Act menu must mark all selected carriers: '+carrierNames);
+                        throw new Error('Act picker rows mark the three documented carrier tracks: '+carrierNames);
                     const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
                     if (upcoming.some(o=>o.textContent.includes('H.R. 2913') || o.textContent.includes('Committee meeting on H.R. 11244')))
                         throw new Error('superseded schedule showing as upcoming');
