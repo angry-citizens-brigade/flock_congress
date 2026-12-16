@@ -6699,7 +6699,7 @@
         "label": "NDAA · Sen. Reed speaks"
       },
       "custodySpeech": {
-        "alongside": "ndaa-compromise",
+        "alongside": ["ndaa-compromise", "house", "senate"],
         "recordedAt": "2026-12-15T23:25:00Z"
       },
       "sources": [

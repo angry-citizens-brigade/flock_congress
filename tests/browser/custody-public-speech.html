@@ -16,9 +16,11 @@ async function check(width,query,visible){
     await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
     const root=d.querySelector('.custody-canvas');
     const marks=[...root.querySelectorAll('[data-event="'+id+'"]')];
-    assert(marks.length===Number(visible),'one scoped speech marker, got '+marks.length+' '+d.documentElement.dataset.error+' '+[...root.querySelectorAll('[data-bill]')].map(n=>n.dataset.bill));
+    assert(marks.length===(visible?3:0),'one copy per tracked defense train, got '+marks.length+' '+d.documentElement.dataset.error+' '+[...root.querySelectorAll('[data-bill]')].map(n=>n.dataset.bill));
     if(!visible)return;
-    const [mark]=marks;
+    const mark=marks.find(b=>b.closest('[data-bill="ndaa-compromise"]'));
+    assert(marks.map(b=>b.closest('[data-bill]')?.dataset.bill).sort().join(',')==='house,ndaa-compromise,senate',
+      'marks relate to the three NDAA text trains only');
     assert(mark.matches('.custody-speech[data-custody-current]')&&
       mark.getAttribute('aria-label').includes('Public speech')&&mark.querySelector('[data-icon="public-speech"]'),
       'speech icon and accessible label, not a vote');

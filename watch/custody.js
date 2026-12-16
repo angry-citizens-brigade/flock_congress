@@ -166,7 +166,7 @@
     'iran-funding-draft':'sd',
     'iran-house-cutoff-draft':'hd'
   };
-  const custodyBill=e=>e?.custodySpeech?.alongside??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
+  const custodyBill=e=>e?.custodySpeech?.alongside?.[0]??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
     if(e.rollCall?.byParty){
@@ -315,14 +315,20 @@
           continue;
         }
         if(handled.has(e.id)||e.custodyCompanion)continue;
+        if(e.custodySpeech){
+          // One sourced event, shown next to each tracked defense text.
+          // The context markers do not make a motion or move any train.
+          for(const key of e.custodySpeech.alongside){
+            const contextualTrain=trains.get(key);
+            if(!contextualTrain)continue;
+            contextualTrain.speeches??=new Map();
+            contextualTrain.speeches.set(e.id,e);
+          }
+          continue;
+        }
         const key=custodyBill(e);
         const train=trains.get(key);
         if(!train)continue;
-        if(e.custodySpeech){
-          train.speeches??=new Map();
-          train.speeches.set(e.id,e);
-          continue; // Remarks do not create a motion, move a train, or clear its route.
-        }
         if(e.id==='house-funding-substitute-1520'||defenseStops[e.id]?.proposal){
           if(!train.proposals.some(p=>p.id===e.id))train.proposals.push(e);
           if(e.id==='house-funding-substitute-1520')train.proposed=e;
