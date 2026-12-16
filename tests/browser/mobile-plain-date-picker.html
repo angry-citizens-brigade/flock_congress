@@ -37,8 +37,10 @@ async function run(width,acts){
     assert(call.parentElement===records.parentElement&&call.previousElementSibling===records,'call is beside Dated records');
     assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'call is to the right');
     assert(!call.querySelector('.capitol-switchboard-number').offsetWidth,'no visible phone number on mobile');
-    assert(Math.abs(logo.getBoundingClientRect().width-
-      Math.min(85,(logo.parentElement.clientWidth-16)*.3125))<1,'phone logo is 25% larger');
+    assert(!q('#replay-reload').getClientRects().length && logo.parentElement.offsetHeight===0,
+      'phone has no logo, focusable refresh button, or masthead gap');
+    assert(logo.querySelector('.mobile-board-title').getClientRects().length,
+      'phone retains the accessible Flock Congress page heading');
     records.open=true;
     assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'opening records keeps call alongside');
   }else assert(call.parentElement===logo.parentElement&&call.querySelector('.capitol-switchboard-number').offsetWidth,

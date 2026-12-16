@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- On phones, align the latest badge and New activity menu jumps to the left edge and vertical center of the board.
+
+- Remove the phone logo and match the Act and New activity menu markers and backgrounds.
+
 - Toggle board badges on the first tap, match the fog button shape, and add a close button to the phone legend.
 
 - Enlarge the phone logo by 25%, move the unchanged Capitol call icon beside Dated records, and keep the date picker plain text during replay.

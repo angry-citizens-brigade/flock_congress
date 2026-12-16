@@ -114,6 +114,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #replay-reload:focus-visible{outline:2px solid var(--deep);outline-offset:4px;border-radius:.3rem}
 #approval-title img{position:absolute;inset:0 auto auto 0;display:block;width:100%;height:auto;transform:translateY(-5.6%)}
 .replay-head{position:relative}
+.mobile-board-title{display:none}
 .capitol-switchboard{position:absolute;inset-block-start:.85rem;inset-inline-end:clamp(.7rem,1.4vw,1.35rem);display:grid;justify-items:center;text-align:center;text-decoration:none;color:var(--deep);line-height:1.2}
 .capitol-switchboard-icon{display:grid;place-items:center;width:3rem;height:2.75rem;box-sizing:border-box;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#b4322d}
 .capitol-switchboard-icon svg{display:block;width:1.85rem;height:1.85rem}
@@ -122,7 +123,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .capitol-switchboard-number{font-size:.95rem;font-variant-numeric:tabular-nums}
 @media(max-width:760px){
   .replay-head{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:.55rem;align-items:start}
-  .replay-head>h1{width:min(31.25%,5.3125rem);min-height:44px}
   .replay-head>:not(h1,.capitol-switchboard){grid-column:1/-1}
   .dated-records-row{display:flex;align-items:flex-start;gap:.4rem;margin-block-start:var(--mobile-control-gap)}
   .dated-records-row>.records{flex:1;min-inline-size:0;margin:0;overflow-wrap:anywhere}
@@ -610,8 +610,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px){
   .board-key-bills{display:grid;grid-template-columns:max-content minmax(0,1fr);width:100%;flex-basis:100%;gap:.4rem .6rem}
   .board-badge-toggle{display:block;justify-self:start;min-height:44px;padding:.35rem .55rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font-weight:750;text-align:left}
-  .board-badge-toggle::before{content:"▸";margin-inline-end:.4rem}
-  .board-badge-toggle[aria-expanded="true"]::before{content:"▾"}
+  :is(.board-badge-toggle,#timeline .act-filter summary)::before{content:"▸" / "";font-family:inherit;font-size:.8rem;margin-inline-end:.4rem}
+  :is(.board-badge-toggle[aria-expanded="true"],#timeline .act-filter[open] summary)::before{content:"▾" / ""}
   .board-badge-panel{grid-column:1/-1;display:grid;gap:.35rem;justify-items:start;width:100%;padding:.4rem;border:1px solid #ccd5c8;border-radius:.35rem;background:#fffef9}
   .board-key-strip>.board-badge-panel:not([hidden]){animation:board-panel-open 150ms ease-out}
   #replay-day-entity-list{max-height:45vh;overflow:auto}
@@ -627,9 +627,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px){
   #timeline{--mobile-control-gap:.4rem}
   #timeline>.process-panel{margin-block-end:0}
-  .replay-head{position:relative;padding:.65rem .5rem var(--mobile-control-gap)}
-  /* Compensate for the sticker’s transparent bottom edge without cropping its art. */
-  .replay-head>h1{margin-block-end:-.17rem}
+  .replay-head{padding:0}
+  /* Keep the page heading for screen readers without the phone masthead or refresh tab stop. */
+  .replay-head>h1{position:absolute;inset-inline-start:0;margin:0;inline-size:1px;block-size:1px;aspect-ratio:auto;clip-path:inset(50%);white-space:nowrap}
+  .mobile-board-title{display:inline}
+  #replay-reload{display:none}
   .replay .replay-heading{display:none}
   /* Remove redundant visual labels without losing the accessible names. */
   .replay #replay-label,.replay-mobile-picker label{position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -640,7 +642,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
     padding-block:calc(var(--mobile-control-gap) - 1px) var(--mobile-control-gap)}
   .board-key-strip .board-legend{grid-column:1;grid-row:1;align-self:start}
   .board-key-strip .act-filter{grid-column:2;grid-row:1;margin:0;min-width:0}
-  .board-key-strip .act-filter summary{min-height:44px}
+  #timeline .board-key-strip .act-filter summary{
+    display:block;list-style:none;min-height:44px;padding:.35rem;color:#173d33;
+    background:#edf3e9;line-height:1.2;align-content:center
+  }
+  #timeline .board-key-strip .act-filter summary::-webkit-details-marker{display:none}
   #board-piece-key{display:contents}
   .board-key-strip .board-key-bills{grid-column:1/-1;grid-row:2;align-items:start;
     --filter-gap:.35rem;

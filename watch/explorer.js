@@ -2380,8 +2380,8 @@
       const entry=dayEntities.get(event.target.closest('button')?.dataset.entity);
       if(!entry)return;
       if(entry.id.startsWith('custody:')){
-        if(custody.focusBadge(entry.mark.element,()=>{setBoardPanel(null);hideOffscreenActivity();},true))
-          dayEntityStatus.textContent='Centered on '+entry.title;
+        if(custody.focusBadge(entry.mark.element,()=>{setBoardPanel(null);hideOffscreenActivity();},true,true,narrowBoard.matches))
+          dayEntityStatus.textContent='Showing '+entry.title;
         return;
       }
       if(entry.index===undefined){centerBoardBadge(entry.mark,entry.title);return;}
