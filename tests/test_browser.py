@@ -70,7 +70,28 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("custody-fit-target.html", fixed_now="2026-12-14T23:00:00Z")
 
     def test_custody_mobile_autofocus_prefers_action_over_shared_evidence(self):
-        self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z")
+        startup_rect = '''if(new URLSearchParams(location.search).has('fixtureColdStartRect')){
+          const measure=HTMLElement.prototype.getBoundingClientRect;
+          const layout=Object.getOwnPropertyDescriptor(HTMLElement.prototype,'offsetWidth');
+          let reads=0;
+          Object.defineProperty(HTMLElement.prototype,'offsetWidth',{...layout,get(){
+            const size=layout.get.call(this);
+            if(this.matches('.custody-enacted')&&++reads<=2)
+              return size*4;
+            return size;
+          }});
+          HTMLElement.prototype.getBoundingClientRect=function(){
+            const rect=measure.call(this);
+            const camera=this.closest('.custody-canvas');
+            if(this.matches('.custody-enacted') && Number(camera?.style.zoom)<.35){
+              return {left:rect.left,right:rect.right,top:rect.top,bottom:rect.bottom,
+                height:rect.height,width:rect.width*4};
+            }
+            return rect;
+          };
+        }'''
+        self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z",
+                                   before_scripts=startup_rect)
 
     def test_custody_offscreen_replay_frames_the_long_train(self):
         for reduced_motion in (True, False):
@@ -179,7 +200,7 @@ reportFixture();
                 server.shutdown()
                 thread.join()
 
-    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True):
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts=""):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
@@ -201,7 +222,7 @@ reportFixture();
                     + ");window.Date=class extends NativeDate{constructor(...args){"
                     "super(...(args.length?args:[instant]));}static now(){return instant;}};}</script>"
                 )
-                html.write_text(html.read_text().replace("<main id=", script + "<main id=", 1))
+                html.write_text(html.read_text().replace("<main id=", script + f"<script>{before_scripts}</script><main id=", 1))
             copyfile(HERE / "browser" / fixture, dist / fixture)
             if fixed_now:
                 self.run_paint_fixture(dist, root, fixture, reduced_motion=reduced_motion)
