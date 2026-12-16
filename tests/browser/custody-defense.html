@@ -262,7 +262,9 @@ const frames=[
           picker.value=option.value;picker.dispatchEvent(new doc.defaultView.Event('change'));
           return option;
         };
-        const allOptions=[...picker.options];
+        // Archived agenda entries remain explicit in the picker, while the
+        // replay arrows advance only through recorded or currently relevant stops.
+        const allOptions=[...picker.options].filter(option=>option.dataset.kind!=='archived-agenda');
         const expected=allOptions.filter(o=>o.dataset.kind==='recorded');
         assert(expected.length>=34,'combined replay includes its full historical run');
         // Advancing the Dec. 8 referral adds a train to a crowded node.
@@ -325,7 +327,7 @@ const frames=[
           if(q('#replay-next').disabled)break;
           q('#replay-next').click();
         }
-        assert(allOptions.every(o=>visited.has(o.value)),'forward arrows visit every menu option');
+        assert(allOptions.every(o=>visited.has(o.value)),'forward arrows visit every navigable menu option');
         const firstStop=q('#replay-first'),lastStop=q('#replay-last');
         const navArrows=[...doc.querySelectorAll('.replay-arrows button:not(#replay-today) svg')];
         const pathShapes=navArrows.map(svg=>svg.querySelector('path:not(.timeline-stop-line)').getAttribute('d'));
