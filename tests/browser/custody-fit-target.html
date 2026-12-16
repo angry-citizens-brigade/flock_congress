@@ -10,14 +10,16 @@ function assert(value,message){if(!value)throw Error(message);}
       await new Promise((resolve,reject)=>{
         frame.onload=resolve;frame.onerror=reject;frame.src='index.html';document.body.append(frame);
       });
+      for(let i=0;i<150&&!frame.contentDocument.querySelector('.custody-nav');i++)
+        await new Promise(resolve=>setTimeout(resolve,20));
       const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+      assert(q('.custody-nav'),'custody navigation mounted for the test');
       if(classic){
         const style=d.createElement('style');
         style.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
         d.head.append(style);
         assert(w.innerWidth-d.documentElement.clientWidth===16,'classic scrollbar consumes 16 CSS pixels');
       }
-      for(let i=0;i<40&&!q('.custody-nav');i++)await new Promise(resolve=>w.setTimeout(resolve,15));
       await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
       const fit=q('[aria-label="Fit the custody board"]'),zoom=q('.custody-nav'),plus=zoom.querySelector('button[aria-label$=" in"]'),
         minus=zoom.querySelector('button[aria-label$=" out"]'),board=q('#custody-scroll'),tools=zoom.closest('.board-zoom');

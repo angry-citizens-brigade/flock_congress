@@ -407,7 +407,7 @@
   addEventListener('resize',resizeBoardViewport);
   zoom(minimumScale(),true);
   const wheelButton=document.getElementById('board-wheel-zoom'),panButton=document.getElementById('board-pan');
-  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,wheelButton,getScale:()=>scale,zoom});
+  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,wheelButton,getScale:()=>scale,zoom,zoomIn:()=>plus.click()});
 
   const forecastDays=14;
   // Keep older event gaps compact; from Today onward, every calendar day

@@ -443,7 +443,7 @@
     return path.map(([x,y],i)=>({offset:lengths[i]/length,
       transform:'translate('+(x-end[0])+'px,'+(y-end[1])+'px)'}));
   }
-  function bindBoardGestures({viewport,panButton,wheelButton,getScale,zoom}){
+  function bindBoardGestures({viewport,panButton,wheelButton,getScale,zoom,zoomIn}){
     let gestureStartScale=null,drag=null,suppressClick=false;
     const wheelOn=()=>wheelButton.getAttribute('aria-pressed')==='true';
     wheelButton.addEventListener('click',()=>{
@@ -531,7 +531,7 @@
       if(event.button!==0||event.shiftKey||event.metaKey||event.ctrlKey||event.altKey||
          event.target.closest?.('button,a,input,select,textarea,[role="button"]'))return;
       event.preventDefault();
-      zoom(getScale()*1.3,false);
+      zoomIn();
     });
     return {setPan,endDrag};
 
@@ -1831,7 +1831,10 @@
         style.setProperty('--phone-legend-width',Math.max(1,vw-16)+'px');
       }
       if(!holdReplayCamera){
-        panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
+        // A centered padded overview can occupy less than the viewport.
+        // Keep the original half-viewport travel available on either side.
+        const chartWidth=Math.max(1,(overview?overview.right-overview.left:cameraWidth-chamberLeft)*zoom);
+        panX=Math.ceil(vw/2+Math.max(0,(vw-chartWidth)/2)-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
         panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
       }
       sizeTrainWorld();
@@ -1881,7 +1884,8 @@
     }
     window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
-    const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint});
+    const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint,
+      zoomIn:()=>controls[1].click()});
     board.hidden=!open;legacy.hidden=open;
     const panOn=panButton.getAttribute('aria-pressed')==='true';
     gestures.setPan(panOn);legacy.classList.toggle('board-panning',panOn);
