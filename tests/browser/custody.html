@@ -19,7 +19,11 @@ function check(frame,i){
       !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Acts’ color coding:'&&
       key.querySelector('.bill:last-child').dataset.actColor==='neutral',
       'the pinned key shows selected Act colors plus N/A without another filter');
-    key.firstElementChild.click();
+    if(frame.contentWindow.innerWidth<=760){
+      assert(!key.firstElementChild.getClientRects().length,'phone Act key removes the visual label');
+      q('.board-mobile-legend summary').click();
+      q('.board-mobile-act-guide').click();
+    }else key.firstElementChild.click();
     assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Acts’ color coding'&&
       [...doc.querySelectorAll('.act-key-definitions dt .act-pill')].map(pill=>pill.dataset.actColor).join(',')===keyColors().replace('N/A','neutral'),
       'the color coding guide defines exactly the cards in the key');

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Give the phone Act badges a full-width strip with dividers, and move the guide into the board legend.
+
 - On phones, align the latest badge and New activity menu jumps to the left edge and vertical center of the board.
 
 - Remove the phone logo and match the Act and New activity menu markers and backgrounds.

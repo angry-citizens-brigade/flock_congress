@@ -1222,6 +1222,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-act-key-guide{border:0;background:transparent;color:var(--deep);font:inherit;font-weight:750;
   min-height:24px;padding:0 .2rem;pointer-events:auto;cursor:pointer;text-underline-offset:.16em}
 .custody-act-key-guide:is(:hover,:focus-visible){text-decoration:underline}
+@media(max-width:760px){
+  .custody-note{padding:4px 8px;background:#f5f7f0;border-block:1px solid #9fb4a3}
+  .custody-act-key{justify-content:flex-start;margin-inline-start:0}
+  .custody-act-key-guide{display:none}
+}
+
 .act-key-definitions dt{font-weight:750;margin-block:.65rem .2rem}
 .act-key-definitions dt .act-pill{margin-inline-end:.35rem}
 .act-key-definitions dd{margin:0;color:var(--muted)}
