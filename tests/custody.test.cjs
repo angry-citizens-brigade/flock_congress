@@ -154,3 +154,11 @@ for(const [id,path] of geometry)for(let i=1;i<path.length;i++){
   segments.push({id,vertical,axis,lo,hi});
 }
 console.log('Custody geometry: centered corridors, spaced ports and no shared wire segments.');
+
+const {debateEvidence}=window.FlockCustody;
+const reedRemarks=byId.get('ndaa-reed-floor-remarks-dec15');
+const reedTurn=reedRemarks.debateTurns.turns[0];
+assert.equal(debateEvidence(reedRemarks,data.people).qualifying,1);
+assert.equal(debateEvidence({debateTurns:{status:'partial',turns:[reedTurn,{...reedTurn,israelSupport:undefined},{...reedTurn,source:undefined}]}},data.people).qualifying,2);
+assert.equal(debateEvidence({debateTurns:{status:'pending',turns:[reedTurn]}},data.people).qualifying,0);
+assert.equal(debateEvidence({debateTurns:{status:'partial',turns:[{...reedTurn,israelSupport:undefined}]}},data.people).qualifying,0);

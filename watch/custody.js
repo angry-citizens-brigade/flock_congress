@@ -1,6 +1,15 @@
 (() => {
   'use strict';
   // The topology models places that can hold a measure, not milestones.
+  function debateEvidence(event,people){
+    const debate=event.debateTurns;
+    const partial=debate?.status==='partial';
+    const turns=['partial','verified'].includes(debate?.status)
+      ? (debate.turns??[]).filter(t=>t.speaker&&/^https:\/\//.test(t.source??'')) : [];
+    const bySpeaker=new Map(turns.filter(t=>people[t.personId]&&t.israelSupport?.source&&
+      t.israelSupport?.period&&t.israelSupport?.amount>0).map(t=>[t.personId,t.israelSupport]));
+    return {partial,turns,bySpeaker,qualifying:turns.filter(t=>bySpeaker.has(t.personId)).length};
+  }
   const laneLeft=42;
   const nodes={
     hd:[130,234,'House introduction','File or publish a House measure for consideration'],
@@ -1381,16 +1390,19 @@
             }
             for(const event of train.speeches?.values()??[]){
               const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
-              const turns=event.debateTurns?.status==='verified'?event.debateTurns.turns:[];
-              const support=turns.some(turn=>data.people[turn.personId]&&turn.israelSupport?.source&&turn.israelSupport?.period&&turn.israelSupport?.amount>0);
-              const count=turns.length?' · '+turns.length:'';
+              const {partial,turns,qualifying}=debateEvidence(event,data.people);
+              const count=turns.length?' · '+turns.length+(partial?' verified so far':''):'';
               const badge=record(event,event.boardMarker.label+count,'custody-speech',mark);
-              if(support){
+              if(qualifying){
                 const flag=el('span','🇮🇱','custody-debate-support');
                 flag.setAttribute('aria-hidden','true');
+                if(qualifying>=2)flag.append(el('span',String(qualifying),'custody-debate-support-count'));
                 badge.prepend(flag);
               }
-              badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+(turns.length?' · '+turns.length+' speaking turns':'')+(support?' · sourced pro-Israel campaign support reported for a speaker':''));
+              badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+
+                (turns.length?' · '+turns.length+' speaking turns'+(partial?' verified so far':''):'')+
+                (qualifying?' · '+qualifying+' qualifying speaking turn'+(qualifying===1?'':'s')+
+                  ' with sourced pro-Israel campaign support':''));
               if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(event));
@@ -2205,5 +2217,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={debateEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();

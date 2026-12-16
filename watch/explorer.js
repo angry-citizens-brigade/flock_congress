@@ -5364,16 +5364,16 @@
     if(rule)inspector.append(rule);
     if(e.debateTurns){
       const speakers=el('section',null,'agenda-brief');
-      speakers.append(el('h3','Speaking turns'));
-      if(e.debateTurns.status==='verified'&&e.debateTurns.turns?.length){
+      speakers.append(el('h3',e.custodySpeech?'Documented remarks':'Speaking turns'));
+      const evidence=window.FlockCustody.debateEvidence(e,data.people);
+      if(evidence.partial)speakers.append(el('p','Partial coverage: only verified speaking turns are shown. This is not a complete debate count.'));
+      if(evidence.turns.length){
         const turns=el('ol');
-        const bySpeaker=new Map(e.debateTurns.turns.filter(t=>data.people[t.personId]&&t.israelSupport?.source&&t.israelSupport?.period&&t.israelSupport?.amount>0)
-          .map(t=>[t.personId,t.israelSupport]));
         const shown=new Set();
-        for(const [index,turn] of e.debateTurns.turns.entries()){
+        for(const [index,turn] of evidence.turns.entries()){
           const item=el('li');
           item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
-          const support=bySpeaker.get(turn.personId);
+          const support=evidence.bySpeaker.get(turn.personId);
           if(support){
             const flag=btn('🇮🇱','person',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
@@ -5384,6 +5384,7 @@
             shown.add(turn.personId);
             item.append(document.createTextNode(' · '),link('Pro-Israel campaign support ('+support.period+')',support.source));
             if(support.methodology)item.append(document.createTextNode(' · '+support.methodology));
+            if(support.methodologySource)item.append(document.createTextNode(' '),link('Methodology',support.methodologySource));
             item.append(document.createTextNode(' This does not establish a motive or explain a vote.'));
           }
           turns.append(item);

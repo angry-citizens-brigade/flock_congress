@@ -6702,6 +6702,23 @@
         "icon": "public-speech",
         "label": "NDAA · Sen. Reed speaks"
       },
+      "debateTurns": {
+        "status": "verified",
+        "turns": [
+          {
+            "personId": "reed",
+            "speaker": "Sen. Jack Reed (D–RI)",
+            "source": "https://www.dailypress.senate.gov/tuesday-december-15-2026/",
+            "israelSupport": {
+              "source": "https://www.trackaipac.com/tracker/people/member-jack-reed-ri-sen-d",
+              "amount": 538863,
+              "period": "snapshot checked Dec. 4, 2026; coverage period not specified",
+              "methodology": "Track AIPAC can count contributions and independent spending; this is not a direct donation total.",
+              "methodologySource": "https://www.trackaipac.com/media/blog/updated-methodology"
+            }
+          }
+        ]
+      },
       "custodySpeech": {
         "alongside": ["ndaa-compromise", "house", "senate"],
         "recordedAt": "2026-12-15T23:25:00Z"
