@@ -1934,26 +1934,31 @@
         for(const id of [...step.records??[]].reverse()){
           const event=byId.get(id),badge=visible.get(id)?.badge;
           if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))continue;
-          const worldWidth=badge.getBoundingClientRect().width/zoom;
-          const target=Math.min(.85,(board.clientWidth-28)/worldWidth);
-          if(target<=minimum()+.0005)return false;
-          paint(target,false);
-          // A cold load positions the chart, not the surrounding document.
-          // A reader can scroll down naturally to the centered action.
-          positionBadge(badge,true);
-          const landing=frame,landingZoom=zoom;
-          // Recenter against the board itself once its layout has painted.
-          // Any intervening input takes priority over initial positioning.
+          function land(){
+            // Use badge layout units, not a screen rect at the current zoom.
+            const target=Math.min(.85,(board.clientWidth-28)/Math.max(1,badge.offsetWidth));
+            if(target<=minimum()+.0005)return;
+            if(Math.abs(zoom-target)>.0005)paint(target,false);
+            // Position the chart, not the surrounding document or focus.
+            positionBadge(badge,true);
+          }
+          land();
+          const landing=frame;
+          // WebKit can settle the badge's intrinsic width after the first
+          // camera paint. Recompute the zoom as well as the alignment.
           const initialCorrection=new AbortController();
           const cancel=()=>initialCorrection.abort();
-          for(const type of ['pointerdown','touchstart','wheel','keydown']){
+          for(const type of ['pointerdown','touchstart','wheel','keydown','click']){
             addEventListener(type,cancel,{capture:true,passive:true,signal:initialCorrection.signal});
           }
-          requestAnimationFrame(()=>requestAnimationFrame(()=>{
-            const untouched=!initialCorrection.signal.aborted;
-            cancel();
-            if(untouched&&frame===landing&&zoom===landingZoom&&root.contains(badge))positionBadge(badge,true);
-          }));
+          const settle=()=>{
+            if(initialCorrection.signal.aborted||frame!==landing||!root.contains(badge)){cancel();return;}
+            land();
+          };
+          requestAnimationFrame(()=>requestAnimationFrame(settle));
+          // Some WebKit loads defer the first animation frame. The timed
+          // check also covers intrinsic sizes that settle after that paint.
+          setTimeout(()=>{settle();cancel();},120);
           return true;
         }
       }
