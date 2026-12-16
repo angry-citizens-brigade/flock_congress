@@ -1389,7 +1389,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   }
   .phone-page-intro-brand{
     width:min(calc(100% - .5rem),31rem);text-align:center;color:var(--deep);
-    animation:phone-intro-brand 2.4s ease-out 200ms both;
+    animation:phone-intro-brand 2.4s cubic-bezier(.42,0,.40,1) 200ms both;
   }
   .phone-page-intro-sticker{position:relative;aspect-ratio:1658/891;overflow:clip}
   .phone-page-intro-sticker img{
@@ -1403,6 +1403,5 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 @keyframes phone-intro-brand{
   0%,31%{opacity:1}
-  55%,68%{opacity:.57}
   100%{opacity:0}
 }

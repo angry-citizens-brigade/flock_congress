@@ -22,9 +22,14 @@ async function run(width,interrupt){
     assert(b.width>=width-9,'logo nearly spans phone width');
     const wash=intro.getAnimations()[0],sticker=brand.getAnimations()[0];
     assert([wash,sticker].every(a=>a.effect.getTiming().duration===2400 && a.effect.getTiming().delay===200),'both phases hold for an additional 200ms before the unchanged 2.4 second pacing');
-    for(const a of [wash,sticker]){a.pause();a.currentTime=1650}
-    assert(w.getComputedStyle(intro).backgroundColor.endsWith(", 0)")&&
-      Math.abs(+w.getComputedStyle(brand).opacity-.57)<.005,'wash clears first while logo fades');
+    for(const a of [wash,sticker])a.pause();
+    const opacityAt=t=>{sticker.currentTime=t;return +w.getComputedStyle(brand).opacity};
+    const [before,early,mid,late,after]=[1400,1550,1650,1775,1950].map(opacityAt);
+    assert(before>early&&early>mid&&mid>late&&late>after&&mid>.51&&mid<.63,
+      'logo fades continuously across the former plateau while remaining brighter midway: '+[before,early,mid,late,after].join(', '));
+    wash.currentTime=1650;
+    assert(w.getComputedStyle(intro).backgroundColor.endsWith(", 0)")&&mid>0,
+      'wash clears before the logo');
     if(interrupt)w.dispatchEvent(new w.PointerEvent('pointerdown',{bubbles:true}));
     else{wash.finish();sticker.finish()}
     for(let i=0;i<20&&!intro.hidden;i++)await delay(15);
