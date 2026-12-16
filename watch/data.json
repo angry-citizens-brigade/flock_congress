@@ -5575,6 +5575,7 @@
       "id": "fia-house-introduced",
       "title": "H.R. 11245 introduced in the House",
       "actor": "Rep. Eric A. “Rick” Crawford (R–AR-01)",
+      "verifiedActors": [{"personId": "bio-c001087", "action": "Introduced the bill", "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"}],
       "authorEntity": "bio-c001087",
       "fact": "[[bio-c001087]] introduced the [[hr11245|Foreign Intelligence Accountability Act (H.R. 11245)]].",
       "why": "This is a standalone surveillance bill, not the Intelligence Authorization Act in the defense draft.",
@@ -6775,6 +6776,7 @@
         "caption": "Rogers moves to pass H.R. 11244",
         "explanation": "Motion to pass; no vote yet."
       },
+      "verifiedActors": [{"personId": "rogers", "action": "Moved to pass the bill under suspension", "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"}],
       "authorEntity": "rogers"
     },
     {
@@ -7920,6 +7922,7 @@
       "bioguide": "S001185"
     },
     "bio-c001087": {
+      "campaignSupport": {"amountUsd": 31435, "checkedOn": "2026-12-16", "source": "https://www.trackaipac.com/tracker/people/member-rick-crawford-ar-01-r"},
       "name": "Eric A. \"Rick\" Crawford",
       "familyName": "Crawford",
       "officeRole": "Representative",

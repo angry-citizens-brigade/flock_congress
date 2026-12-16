@@ -1,10 +1,15 @@
 (() => {
   'use strict';
   // The topology models places that can hold a measure, not milestones.
-  function debateEvidence(event,people){
+  function actionEvidence(event,people,snapshot){
     const debate=event.debateTurns;
     const partial=debate?.status==='partial';
-    const turns=['partial','verified'].includes(debate?.status)
+    const turns=!debate?(event.verifiedActors??[]).filter(t=>people[t.personId]&&t.action&&/^https:\/\//.test(t.source??'')).map(t=>{
+      const person=people[t.personId], funding=person.campaignSupport;
+      const checked=funding?.checkedOn??snapshot?.checkedOn;
+      const israelSupport=funding&&checked?{amount:funding.amountUsd,source:funding.source,period:'snapshot checked '+checked+'; coverage period not specified',methodologySource:snapshot?.methodology}:null;
+      return {...t,speaker:person.name,israelSupport};
+    }):['partial','verified'].includes(debate?.status)
       ? (debate.turns??[]).filter(t=>t.speaker&&/^https:\/\//.test(t.source??'')) : [];
     const bySpeaker=new Map(turns.filter(t=>people[t.personId]&&t.israelSupport?.source&&
       t.israelSupport?.period&&t.israelSupport?.amount>0).map(t=>[t.personId,t.israelSupport]));
@@ -795,6 +800,15 @@
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       if(mark)b.prepend(icon(mark));
+      const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
+      if(qualifying){
+        const flag=el('span','🇮🇱','custody-debate-support');
+        flag.setAttribute('aria-hidden','true');
+        if(qualifying>=2)flag.append(el('span',String(qualifying),'custody-debate-support-count'));
+        b.prepend(flag);
+        b.setAttribute('aria-label',stripMarkup(label)+' · '+qualifying+' verified action'+(qualifying===1?'':'s')+
+          ' by people with sourced pro-Israel campaign support');
+      }
       return b;
     };
     const sourceTarget='ndaa-11244-published',sourcePad=5;
@@ -1390,18 +1404,12 @@
             }
             for(const event of train.speeches?.values()??[]){
               const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
-              const {partial,turns,qualifying}=debateEvidence(event,data.people);
-              const count=turns.length?' · '+turns.length+(partial?' verified so far':''):'';
+              const {partial,turns,qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
+              const count=event.debateTurns&&turns.length?' · '+turns.length+(partial?' verified so far':''):'';
               const badge=record(event,event.boardMarker.label+count,'custody-speech',mark);
-              if(qualifying){
-                const flag=el('span','🇮🇱','custody-debate-support');
-                flag.setAttribute('aria-hidden','true');
-                if(qualifying>=2)flag.append(el('span',String(qualifying),'custody-debate-support-count'));
-                badge.prepend(flag);
-              }
               badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+
-                (turns.length?' · '+turns.length+' speaking turns'+(partial?' verified so far':''):'')+
-                (qualifying?' · '+qualifying+' qualifying speaking turn'+(qualifying===1?'':'s')+
+                (event.debateTurns&&turns.length?' · '+turns.length+' speaking turn'+(turns.length===1?'':'s')+(partial?' verified so far':''):'')+
+                (qualifying?' · '+qualifying+(event.debateTurns?' qualifying speaking turn':' qualifying action')+(qualifying===1?'':'s')+
                   ' with sourced pro-Israel campaign support':''));
               if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
@@ -2217,5 +2225,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={debateEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
