@@ -365,7 +365,8 @@
     const anchorY=Number.isFinite(point?.clientY)?Math.max(0,Math.min(flowScroll.clientHeight,point.clientY-frame.top-flowScroll.clientTop)):flowScroll.clientHeight/2;
     const before={x:(flowScroll.scrollLeft+anchorX-boardPadX)/scale,y:(flowScroll.scrollTop+anchorY-boardPadY)/scale};
     const min=minimumScale();
-    scale=Math.max(min,Math.min(value,1.6));fitMode=isFit||scale===min;
+    const floor=min*.65;
+    scale=Math.max(floor,Math.min(value,1.6));fitMode=isFit;
     flow.style.transform='scale('+scale+')';
     flow.classList.toggle('board-at-fit',fitMode);
     // Keep the markers prominent in an overview, but let the bill text lead when zoomed in.
@@ -382,10 +383,10 @@
     boardSpace.style.height=(boardHeight()*scale+2*panY)+'px';
     // Zoom the canvas inside its fitted frame; the page below must not move.
     flowScroll.style.height=Math.ceil(boardHeight()*min)+'px';
-    scaleText.textContent=Math.round(scale*100)+'%';
-    minus.disabled=scale<=min;plus.disabled=scale>=1.6;
+    scaleText.textContent=(scale<.1?Number((scale*100).toFixed(1)):Math.round(scale*100))+'%';
+    minus.disabled=scale<=floor;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
-    const recenter=isFit;
+    const recenter=isFit||(!point&&scale===floor&&value<=floor);
     flowScroll.scrollLeft=recenter?boardPadX+(boardWidth()*scale-flowScroll.clientWidth)/2:
       before.x*scale+boardPadX-anchorX;
     flowScroll.scrollTop=recenter?panY+(boardHeight()*scale-flowScroll.clientHeight)/2:

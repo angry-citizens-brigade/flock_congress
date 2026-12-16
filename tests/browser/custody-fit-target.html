@@ -17,6 +17,7 @@ function assert(value,message){if(!value)throw Error(message);}
         d.head.append(style);
         assert(w.innerWidth-d.documentElement.clientWidth===16,'classic scrollbar consumes 16 CSS pixels');
       }
+      for(let i=0;i<40&&!q('.custody-nav');i++)await new Promise(resolve=>w.setTimeout(resolve,15));
       await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
       const fit=q('[aria-label="Fit the custody board"]'),zoom=q('.custody-nav'),plus=zoom.querySelector('button[aria-label$=" in"]'),
         minus=zoom.querySelector('button[aria-label$=" out"]'),board=q('#custody-scroll'),tools=zoom.closest('.board-zoom');
@@ -46,6 +47,17 @@ function assert(value,message){if(!value)throw Error(message);}
       assert(board.scrollLeft!==start,'zoomed canvas can still pan');
       minus.click();
       assert(Math.abs(scale()-fitted)<.001,'− zooms back out');
+      for(let i=0;i<12&&!minus.disabled;i++)minus.click();
+      assert(minus.disabled&&scale()<fitted*.8&&fit.getAttribute('aria-pressed')==='false',
+        'manual zoom reaches below Fit at every viewport width');
+      const badgeBounds=[...canvas.querySelectorAll('button[data-event]')].map(rect).filter(r=>r.width&&r.height);
+      const view=rect(board),gutter=Math.min(...badgeBounds.map(r=>Math.min(r.left-view.left,view.right-r.right)));
+      assert(badgeBounds.length&&gutter>=8,'zoomed-out overview leaves room around outermost badges: '+gutter);
+      const visibleTop=rect(q('.custody-note-dock')).bottom;
+      const verticalGutter=Math.min(...badgeBounds.map(r=>Math.min(r.top-visibleTop,view.bottom-r.bottom)));
+      Object.assign(measurements.at(-1),{fit:fitted,minimum:scale(),gutter,verticalGutter});
+      document.body.dataset.fitMeasurements=JSON.stringify(measurements);
+      assert(verticalGutter>=8,'zoomed-out overview has vertical room around badges: '+verticalGutter);
       plus.click();
       fit.click();
       assert(fit.getAttribute('aria-pressed')==='true'&&Math.abs(scale()-fitted)<.001,

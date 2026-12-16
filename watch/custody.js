@@ -1793,8 +1793,13 @@
       const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
       const min=overview?value:minimum();
-      zoom=holdReplayCamera?oldZoom:recenter?min:Math.max(min,Math.min(1.6,value));
-      fitMode=keepFit||Math.abs(zoom-min)<.0005;
+      // Fit frames the diagram as before. Manual zoom can go farther out
+      // to leave room around the board, including extended badge trains.
+      const manualMin=()=>Math.min(min*.65,.8*vw/Math.max(1,cameraWidth-chamberLeft),
+        .8*oldH/Math.max(H,root.offsetHeight));
+      const floor=manualMin();
+      zoom=holdReplayCamera?oldZoom:recenter?min:Math.max(floor,Math.min(1.6,value));
+      fitMode=keepFit||recenter;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
       reflowDiagram();
@@ -1822,14 +1827,19 @@
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
-      zoomLevel.textContent=Math.round(zoom*100)+'%';
-      controls[0].disabled=fitMode;controls[1].disabled=zoom>=1.6;
+      zoomLevel.textContent=(zoom<.1?Number((zoom*100).toFixed(1)):Math.round(zoom*100))+'%';
+      controls[0].disabled=zoom<=manualMin()+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
+      // At the end of button zoom-out, center the whole board. Gestures
+      // retain their pointer/pinch anchor and the board can still be panned.
+      const centerOverview=!recenter&&!point&&!holdReplayCamera&&oldZoom>zoom&&zoom===floor;
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
       board.scrollTo({
         left:recenter?panX+(((overview?overview.left+overview.right:W+chamberLeft)*zoom)-vw)/2:
+          centerOverview?panX+((cameraWidth+chamberLeft)*zoom-vw)/2:
           preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
         top:recenter?panY+((overview?overview.top+overview.bottom:contentHeight)*zoom-height)/2:
+          centerOverview?panY+(contentHeight*zoom-height)/2:
           preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
         behavior:'instant'
       });
