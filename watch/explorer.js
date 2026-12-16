@@ -4279,11 +4279,13 @@
         const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
+        const todayTurn='M2 12a5 7 0 0 1 10 0v1m-3-3 3 3 3-3';
+        const todayTick='<path d="M3 19h18m-9-3v6"/>';
         const shape={
           replay:'<path d="M19.5 8a8 8 0 1 0 .1 8M19.5 3v5h-5"/>',
           pause:'<path d="M9 5v14m6-14v14"/>',
-          future:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2"/>',
-          past:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2" transform="translate(24 0) scale(-1 1)"/>',
+          future:'<path d="'+todayTurn+'"/>'+todayTick,
+          past:'<path d="'+todayTurn+'" transform="translate(24 0) scale(-1 1)"/>'+todayTick,
         }[state];
         todayButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>';
         todayButton.append(el('span',label,'flow-path-text'));
