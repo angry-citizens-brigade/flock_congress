@@ -33,7 +33,7 @@
     key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
-    if(!selectedActs.size||e.custodySpeech&&Date.now()<Date.parse(e.custodySpeech.recordedAt))return false;
+    if(!selectedActs.size||e.availableAt&&Date.now()<Date.parse(e.availableAt))return false;
     // The Organ-only trail follows the bill and its explicitly linked records,
     // not standalone resolutions or cutoff proposals that were never attached.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
