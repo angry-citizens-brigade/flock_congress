@@ -47,11 +47,11 @@ class BoardBrowserTests(unittest.TestCase):
     def test_smartphone_toolkit_layout(self):
         self.check_custody_fixture("smartphone-toolkit.html", fixed_now="2026-12-15T21:00:00Z")
 
-    def test_mobile_replay_cue(self):
+    def test_mobile_plain_date_picker(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):
                 self.check_custody_fixture(
-                    "mobile-replay-cue.html", fixed_now="2026-12-15T15:00:00Z", reduced_motion=reduced)
+                    "mobile-plain-date-picker.html", fixed_now="2026-12-15T15:00:00Z", reduced_motion=reduced)
 
     def test_custody_mobile_fit_target_has_room(self):
         self.check_custody_fixture("custody-fit-target.html", fixed_now="2026-12-14T23:00:00Z")

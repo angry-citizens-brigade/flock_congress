@@ -1,0 +1,62 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(value,label)=>{if(!value)throw Error(label);};
+const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function until(check,label){
+  for(let i=0;i<300;i++){if(check())return;await sleep(20);}
+  throw Error(label);
+}
+async function run(width,acts){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=850;
+  await new Promise(resolve=>{
+    frame.onload=resolve;frame.src='index.html?acts='+acts;
+    document.body.append(frame);
+  });
+  const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
+  const phone=width<=760;
+  const mobile=q('#replay-mobile-date'),desktop=q('#forecast-select');
+  const picker=phone?mobile:desktop;
+  assert(picker.offsetWidth,'native picker is visible');
+  const options=()=>JSON.stringify([...picker.options].map(o=>[o.value,o.textContent]));
+  const initial=options(),today=picker.value;
+  const jump=o=>{picker.value=o.value;picker.dispatchEvent(new win.Event('change',{bubbles:true}));};
+  const day=[...picker.options].filter(o=>o.textContent.includes('Dec 11')&&o.dataset.kind==='recorded');
+  assert(day.length>1,'same-day records');
+  if(phone)picker.scrollIntoView({block:'center'});
+  q('#replay-today').click();
+  assert(mobile.value===today&&desktop.value===today,'preview preserves Today');
+  assert(!q('#replay-mobile-cue')&&!mobile.hasAttribute('aria-describedby'),'plain native options with no replay overlay');
+  assert(options()===initial&&picker.selectedOptions[0]?.textContent,'replay retains original option labels');
+  if(phone)mobile.dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true}));
+  const call=q('#capitol-switchboard'),icon=call.querySelector('.capitol-switchboard-icon');
+  const records=q('.records'),logo=q('#approval-title');
+  assert(icon.offsetWidth===48&&icon.offsetHeight===44&&call.getAttribute('href')==='tel:+12022243121',
+    'the same call link and 48 × 44 phone icon');
+  if(phone){
+    assert(call.parentElement===records.parentElement&&call.previousElementSibling===records,'call is beside Dated records');
+    assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'call is to the right');
+    assert(!call.querySelector('.capitol-switchboard-number').offsetWidth,'no visible phone number on mobile');
+    assert(Math.abs(logo.getBoundingClientRect().width-
+      Math.min(85,(logo.parentElement.clientWidth-16)*.3125))<1,'phone logo is 25% larger');
+    records.open=true;
+    assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'opening records keeps call alongside');
+  }else assert(call.parentElement===logo.parentElement&&call.querySelector('.capitol-switchboard-number').offsetWidth,
+    'desktop retains the header call link and phone number');
+  picker.focus();
+  picker.dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
+  for(const option of day.slice(0,2)){
+    jump(option);
+    assert(mobile.value===option.value&&desktop.value===option.value&&doc.activeElement===picker,'exact same-day choice retains focus');
+  }
+  await sleep(950);
+  assert(picker.value===day[1].value&&options()===initial,'manual selection survives replay cancellation');
+  frame.remove();
+}
+(async()=>{
+  try{
+    await run(320,'Organ');await run(393,'Organ');await run(1200,'Organ');
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>
