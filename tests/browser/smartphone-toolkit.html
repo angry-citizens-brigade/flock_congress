@@ -1,12 +1,26 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending"><script>
 function assert(c,msg){if(!c)throw Error(msg);}
 const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+async function openLegend(opener,panel,w){
+  opener.click();
+  // A two-frame wait can still measure the panel's translated entrance.
+  // Await the transition when present; no artificial wait under reduced motion.
+  panel.getBoundingClientRect();
+  await Promise.all(panel.getAnimations().map(animation=>animation.finished));
+  await settled(w);
+}
 (async()=>{try{
   for(const width of [320,393,1280]){
     const frame=document.createElement('iframe');
     frame.width=width;frame.height=780;
     await new Promise(r=>{frame.onload=r;frame.src='index.html';document.body.append(frame);});
     const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s),rect=s=>q(s).getBoundingClientRect();
+    if(width===320){
+      const classic=d.createElement('style');
+      classic.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+      d.head.append(classic);
+      assert(w.innerWidth-d.documentElement.clientWidth===16,'320 uses a real 16px page scrollbar');
+    }
     await settled(w);
     const acts=q('#act-filter'),summary=acts.querySelector('summary'),activity=q('#replay-day-entity');
     const style=(el,pseudo)=>w.getComputedStyle(el,pseudo);
@@ -35,9 +49,13 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       const legend=q('.board-mobile-legend'), opener=legend.querySelector('summary'), board=rect('#custody-scroll');
       const control=opener.getBoundingClientRect();
       assert(control.width>=44&&control.height>=44&&control.right<=board.right&&control.bottom<=board.bottom,width+' in-board legend');
-      opener.click();await settled(w);
-      const panel=rect('.board-mobile-legend-panel');
-      assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.top>control.bottom &&legend.querySelector('.board-key-action'),width+' downward-left legend');
+      const panelEl=q('.board-mobile-legend-panel');
+      await openLegend(opener,panelEl,w);
+      const panel=panelEl.getBoundingClientRect(),anchor=opener.getBoundingClientRect(),openBoard=rect('#custody-scroll');
+      assert(legend.open&&Math.abs(panel.right-anchor.right)<1&&Math.abs(panel.top-anchor.top)<1&&
+        panel.left>=openBoard.left-1&&panel.bottom<=openBoard.bottom+1&&legend.querySelector('.board-key-action'),
+        width+' downward-left legend starts at the toggle’s top-right corner '+
+        JSON.stringify({panel:panel.toJSON(),anchor:anchor.toJSON(),board:openBoard.toJSON(),transform:style(panelEl).transform}));
       const eventList=q('.board-mobile-legend-panel .board-mobile-events');
       if(width===320){
         const scrollFixture=d.createElement('style');
@@ -52,7 +70,7 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       assert(close.getAttribute('aria-label')==='Close board legend'&&closeBox.width>=44&&closeBox.height>=44&&
         corner.right-closeBox.right>=0&&corner.right-closeBox.right<13&&closeBox.top-corner.top>=0&&closeBox.top-corner.top<13,width+' close button is in the legend upper-right');
       close.click();assert(!legend.open&&d.activeElement===opener,width+' close button returns focus');
-      opener.click();await settled(w);
+      await openLegend(opener,panelEl,w);
       const badges=q('#board-badge-visibility'),fog=q('#board-fog'),shape=e=>w.getComputedStyle(e).borderRadius;
       const badgeCount=()=>d.querySelectorAll('#custody-scroll .custody-train.active button').length;
       const count=badgeCount(),badgeWidth=badges.offsetWidth;

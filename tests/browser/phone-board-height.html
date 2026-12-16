@@ -34,7 +34,9 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
         await animation.finished;
       }
       await settled(w);
-      const panel=box(tray),bounds=box(board);
+      const panel=box(tray),bounds=box(board),toggle=box(legend);
+      assert(Math.abs(panel.top-toggle.top)<1&&Math.abs(panel.right-toggle.right)<1,
+        width+' legend panel opens from the toggle’s corner');
       assert(panel.width>0&&panel.height>0&&panel.top>=bounds.top&&panel.left>=bounds.left&&
         panel.right<=bounds.right&&panel.bottom<=bounds.bottom,width+' legend is contained by the board: '+[bounds.bottom,panel.bottom]);
       const close=q('.board-mobile-legend-close');
