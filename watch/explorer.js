@@ -4422,10 +4422,20 @@
     zoom(minimumScale(),true);
     if(exact)show(first,false);
     else if(autoFocusOnLoad){
-      // On phone-width Custody, land on the latest recorded badge once.
-      // Forecasts and explicit historical links keep their existing behavior.
-      show(todayIndex,false,{animate:false,keepCalendar:true});
-      custody.focusLatestRecorded();
+      // Prefer the day's first recorded badge on phones. Keep the Today
+      // board unless that badge needs its own (same-day) replay stop.
+      const showCalendar=()=>show(todayIndex,false,{animate:false,keepCalendar:true});
+      showCalendar();
+      let landed=false;
+      for(const i of inScopeHistory(offsets[todayIndex])){
+        const ids=stops[i].records;
+        if(custody.focusInitialRecorded(ids)){landed=true;break;}
+        show(i,false,{animate:false,enforceActs:false});
+        if(custody.focusInitialRecorded(ids)){landed=true;break;}
+        showCalendar();
+      }
+      // On a quiet day, keep Today selected and use the latest past badge.
+      if(!landed)custody.focusInitialRecorded();
     }else playOnLoad();
     if(first!==todayIndex&&location.hash==='#replay-scrubber')requestAnimationFrame(focusSlider);
     return {

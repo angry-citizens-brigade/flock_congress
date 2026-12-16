@@ -1925,42 +1925,43 @@
       }
       return visible;
     }
-    function focusLatestRecorded(){
+    function focusInitialRecorded(preferredIds){
       if(!open||badgeHidden||!frame)return false;
       const visible=recordedActionBadges();
+      function focus(id){
+        const event=byId.get(id),badge=visible.get(id)?.badge;
+        if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))return false;
+        function land(){
+          // Use badge layout units, not a screen rect at the current zoom.
+          const target=Math.min(.85,(board.clientWidth-28)/Math.max(1,badge.offsetWidth));
+          if(target<=minimum()+.0005)return;
+          if(Math.abs(zoom-target)>.0005)paint(target,false);
+          // Position the chart, not the surrounding document or focus.
+          positionBadge(badge,true);
+        }
+        land();
+        const landing=frame;
+        // WebKit can settle the badge's intrinsic width after the first
+        // camera paint. Recompute the zoom as well as the alignment.
+        const initialCorrection=new AbortController();
+        const cancel=()=>initialCorrection.abort();
+        for(const type of ['pointerdown','touchstart','wheel','keydown','click']){
+          addEventListener(type,cancel,{capture:true,passive:true,signal:initialCorrection.signal});
+        }
+        const settle=()=>{
+          if(initialCorrection.signal.aborted||frame!==landing||!root.contains(badge)){cancel();return;}
+          land();
+        };
+        requestAnimationFrame(()=>requestAnimationFrame(settle));
+        // Some WebKit loads defer the first animation frame. The timed
+        // check also covers intrinsic sizes that settle after that paint.
+        setTimeout(()=>{settle();cancel();},120);
+        return true;
+      }
+      if(preferredIds)return preferredIds.some(focus);
       for(let i=frame.frames.length-1;i>=0;i--){
         const step=frame.frames[i];
-        if(step.prediction||step.today)continue;
-        for(const id of [...step.records??[]].reverse()){
-          const event=byId.get(id),badge=visible.get(id)?.badge;
-          if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))continue;
-          function land(){
-            // Use badge layout units, not a screen rect at the current zoom.
-            const target=Math.min(.85,(board.clientWidth-28)/Math.max(1,badge.offsetWidth));
-            if(target<=minimum()+.0005)return;
-            if(Math.abs(zoom-target)>.0005)paint(target,false);
-            // Position the chart, not the surrounding document or focus.
-            positionBadge(badge,true);
-          }
-          land();
-          const landing=frame;
-          // WebKit can settle the badge's intrinsic width after the first
-          // camera paint. Recompute the zoom as well as the alignment.
-          const initialCorrection=new AbortController();
-          const cancel=()=>initialCorrection.abort();
-          for(const type of ['pointerdown','touchstart','wheel','keydown','click']){
-            addEventListener(type,cancel,{capture:true,passive:true,signal:initialCorrection.signal});
-          }
-          const settle=()=>{
-            if(initialCorrection.signal.aborted||frame!==landing||!root.contains(badge)){cancel();return;}
-            land();
-          };
-          requestAnimationFrame(()=>requestAnimationFrame(settle));
-          // Some WebKit loads defer the first animation frame. The timed
-          // check also covers intrinsic sizes that settle after that paint.
-          setTimeout(()=>{settle();cancel();},120);
-          return true;
-        }
+        if(!step.prediction&&!step.today&&[...step.records??[]].reverse().some(focus))return true;
       }
       return false;
     }
@@ -2049,7 +2050,7 @@
       if(activityLanding&&(activityLanding.stop!==stop||activityLanding.scope!==activityScope()))activityLanding=null;
       frame={frames,stop,selectedDate,showTodayAgenda};render(animate);
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
-      fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusLatestRecorded,focusRecordedFromMenu,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
+      fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();

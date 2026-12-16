@@ -9,9 +9,9 @@ const routes=[
   [393,852,'?acts=FIA',['fia-warrant-rule-vote','.decision','Warrant motion tied']],
   [393,852,'?acts=IAA',['iran-house-cutoff-draft','.custody-proposal','public draft']],
   [393,852,'?acts=Ukraine',['senate-2913-cloture-failed','.decision','45 yes, 50 no']],
-  [393,852,'?fixtureDate=2026-06-04T23:50:00Z',['ukraine-house-passed','.decision','226 yes, 195 no']],
-  [393,852,'?fixtureDate=2026-12-10T23:50:00Z',['iran-withdrawal-house-passed','.decision','213 yes, 208 no']],
-  [393,852,'?fixtureDate=2026-12-11T23:50:00Z',['organ-correction-senate-agreed','.custody-consent','unanimous consent']],
+  [393,852,'?fixtureDate=2026-06-04T23:50:00Z',['ukraine-rule-vote','.custody-edge-label','216 yes, 204 no']],
+  [393,852,'?fixtureDate=2026-12-10T23:50:00Z',['ndaa-11244-rule-rejected','.decision','Rule rejected']],
+  [393,852,'?fixtureDate=2026-12-11T23:50:00Z',['iran-withdrawal-senate-referred','.custody-edge-label','Foreign Relations']],
   [1280,900,''],[320,874,'?acts=Organ&replay=organ-introduced'],[393,852,'?acts=']
 ];
 function assert(check,message){if(!check)throw Error(message);}
@@ -32,8 +32,10 @@ function exercise(frame,width,query,target){
   assert(badge?.textContent.trim().includes(wording),'selected badge identifies the exact action: '+action);
   if(action==='organ-stopgap-signed')assert(copies[0]!==badge&&copies.some(copy=>copy.textContent.startsWith('Presented Dec. 11')),
     'shared record still has a different presentment copy before the exact enactment action');
-  if(['ukraine-house-passed','iran-withdrawal-house-passed'].includes(action))
-    assert(copies.some(copy=>copy.matches('.document[data-edition]')),'a text copy shares the passage vote record');
+  if(action==='ukraine-rule-vote')
+    assert(!board.querySelector('button.decision[data-event="ukraine-house-passed"]')&&
+      [...mobileDate.options].some(option=>option.textContent.startsWith('Today')&&option.textContent.includes('226')),
+      'if the first badge was retired, open at its exact same-day stop without dropping later choices');
   if(query==='?acts=NDAA')assert(!board.querySelector('button[data-event="iran-withdrawal-senate-referred"]')&&
     board.querySelector('button.document[data-event="iran-withdrawal-house-passed"]'),
     'the hidden historical referral does not promote its old House text copy to the action');
