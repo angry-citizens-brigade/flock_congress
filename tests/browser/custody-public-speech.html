@@ -41,6 +41,7 @@ async function check(width,query,visible){
   try{
     await check(320,route+'&acts=NDAA',true);
     await check(1280,route,true);
+    await check(320,route+'&fixtureDate=2026-12-15T23:24:00Z',false);
     for(const act of ['IAA','FIA','Organ','Ukraine',''])await check(320,route+'&acts='+act,false);
     await check(1280,'?board=custody&replay=ndaa-11244-published',false);
     document.body.dataset.result='pass';

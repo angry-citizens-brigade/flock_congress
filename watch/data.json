@@ -6684,6 +6684,7 @@
       "title": "Sen. Jack Reed speaks on the FY2027 NDAA",
       "actor": "Sen. Jack Reed (D–RI)",
       "authorEntity": "reed",
+      "authorship": "Remarks attributed to Sen. Jack Reed by the official Senate Daily Press log; no transcript cited.",
       "status": "Public speech",
       "fact": "The official Senate Daily Press log records that Sen. Jack Reed (D–RI) spoke on the National Defense Authorization Act (NDAA) at 6:25 p.m. Eastern on Dec. 15.",
       "why": "The remarks give public context for the FY2027 defense legislation. Speaking on the Senate floor does not change bill text, record a vote, or move a bill.",
@@ -6697,7 +6698,8 @@
         "label": "NDAA · Sen. Reed speaks"
       },
       "custodySpeech": {
-        "alongside": "ndaa-compromise"
+        "alongside": "ndaa-compromise",
+        "recordedAt": "2026-12-15T23:25:00Z"
       },
       "sources": [
         [

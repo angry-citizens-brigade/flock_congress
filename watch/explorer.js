@@ -33,7 +33,7 @@
     key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
-    if(!selectedActs.size)return false;
+    if(!selectedActs.size||e.custodySpeech&&Date.now()<Date.parse(e.custodySpeech.recordedAt))return false;
     // The Organ-only trail follows the bill and its explicitly linked records,
     // not standalone resolutions or cutoff proposals that were never attached.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
@@ -5443,7 +5443,7 @@
       inspector.append(panel);
     }
     const role=el('div',null,'attribution');
-    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
+    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],[e.custodySpeech?'Speech attribution':'Draft authorship',e.authorship,null]]){
       if(!val)continue;
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
