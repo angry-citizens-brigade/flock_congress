@@ -1808,7 +1808,14 @@
       if(Number.isFinite(phoneHeight)){
         // Keep the legend below the Act strip and above the call button.
         const legendTop=Math.max(8,Math.min(headerHeight+8,phoneHeight-104));
-        board.parentElement.style.setProperty('--phone-legend-top',legendTop+'px');
+        // On short screens the open panel can cover its toggle, but never
+        // the navigation beneath the board. Its own close button stays visible.
+        const legendOffset=Math.max(0,Math.min(48,phoneHeight-legendTop-112));
+        const style=board.parentElement.style;
+        style.setProperty('--phone-legend-top',legendTop+'px');
+        style.setProperty('--phone-legend-offset',legendOffset+'px');
+        style.setProperty('--phone-legend-room',Math.max(0,phoneHeight-legendTop-legendOffset-8)+'px');
+        style.setProperty('--phone-legend-width',Math.max(1,vw-16)+'px');
       }
       if(!holdReplayCamera){
         panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;

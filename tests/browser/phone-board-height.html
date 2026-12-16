@@ -20,6 +20,26 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       assert([...d.querySelectorAll('.board-tools button:not([hidden]),#replay-day-entity,#replay-mobile-date')].filter(b=>box(b).height).every(b=>box(b).height>=44),width+' visible top controls and date picker are not squeezed');
       assert([...nav.querySelectorAll('button')].every(b=>box(b).height>=44),width+' touch targets stay full size');
       assert(box(nav).bottom>=w.innerHeight-6,width+' give the remaining height to the chart');
+      const legend=q('.board-mobile-legend summary'),tray=q('.board-mobile-legend-tray');
+      legend.click();
+      const moving=q('.board-mobile-legend-panel');
+      const reduced=w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animation=moving.getAnimations().find(a=>a.animationName==='legend-down-left');
+      assert(Boolean(animation)===!reduced&&w.getComputedStyle(tray).overflow==='hidden',
+        width+' slide stays clipped to its tray and honors reduced motion');
+      if(animation){
+        const frames=animation.effect.getKeyframes();
+        assert(frames[0].transform==='translate(100%, -100%)'&&frames.at(-1).transform==='none',
+          width+' panel moves from upper right down and left');
+        await animation.finished;
+      }
+      await settled(w);
+      const panel=box(tray),bounds=box(board);
+      assert(panel.width>0&&panel.height>0&&panel.top>=bounds.top&&panel.left>=bounds.left&&
+        panel.right<=bounds.right&&panel.bottom<=bounds.bottom,width+' legend is contained by the board: '+[bounds.bottom,panel.bottom]);
+      const close=q('.board-mobile-legend-close');
+      assert(close.getBoundingClientRect().bottom<=panel.bottom,width+' legend close fits on short screens');
+      close.click();
       const initial=box(board).height;
       w.scrollTo(0,65); await settled(w);
       assert(box(board).height===initial,width+' scrolling does not change board height');

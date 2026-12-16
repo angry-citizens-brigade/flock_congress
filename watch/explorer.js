@@ -2516,7 +2516,9 @@
     const legendHeader=el('div',null,'board-mobile-legend-header');
     legendHeader.append(legendClose,accessoryControls);
     legendPanel.append(legendHeader,mobileEvents);
-    mobileLegend.append(legendButton,legendPanel);
+    const legendTray=el('div',null,'board-mobile-legend-tray');
+    legendTray.append(legendPanel);
+    mobileLegend.append(legendButton,legendTray);
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
       closeLegend();e.stopPropagation();
