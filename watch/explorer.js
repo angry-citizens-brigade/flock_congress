@@ -489,7 +489,9 @@
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
         act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced,resolvedBy:event.resolvedBy}));
-    const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda].filter(Boolean);
+    const publishedByNow=event=>!event?.availableAt||Date.parse(event.availableAt)<=Date.now();
+    const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda]
+      .filter(agenda=>agenda&&publishedByNow(byId.get(agenda.milestoneRecord)));
     const projectedStops=[
       ...floorAgendas.map(agenda=>({agenda,date:agenda.milestoneDate,id:agenda.milestoneRecord,node:'house-floor-access',
         acts:byId.get(agenda.milestoneRecord).sharedActs,icon:'debate-rules',label:byId.get(agenda.milestoneRecord).title})),
@@ -534,6 +536,7 @@
       .map(marker=>[marker.id,marker.resolvedBy]));
     // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
     const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
+      stop.records.every(id=>publishedByNow(byId.get(id)))&&
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
         !stop.prediction||byId.get(stop.prediction.id)?.forecast?.active!==false);
@@ -557,6 +560,7 @@
       const result=scheduleResults.get(id);
       return result&&byId.get(result).date<=todayStop.date?result:null;
     };
+    const historicAgenda=prediction=>prediction?.agenda?.historical&&prediction.date<todayStop.date;
     const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.agenda?.historical&&(stop.prediction.scheduled?
       !!reachedScheduleResult(stop.prediction.id):stop.prediction.date<todayStop.date);
     const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
@@ -590,8 +594,8 @@
         eventDate(stop)===todayStop.date&&stopInScope(stop));
       return first<0?todayIndex:first;
     };
-    const orderedStops=(scoped=true)=>stops.map((_,index)=>index)
-      .filter(i=>!scoped||stopInScope(stops[i])&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
+    const orderedStops=(scoped=true,includeArchives=false)=>stops.map((_,index)=>index)
+      .filter(i=>!scoped||stopInScope(stops[i])&&(includeArchives||!historicAgenda(stops[i].prediction))&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
       Number(!!stops[a].prediction)-Number(!!stops[b].prediction)||a-b);
     const sameAsPreviousForecast=new Set(), forecastSignatures=new Map();
     let previousForecast;
@@ -862,7 +866,7 @@
       // Playback keeps its separate, forward chronological order.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
       const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-      const choices=orderedStops();
+      const choices=orderedStops(true,true);
       // The phone opens on the calendar snapshot, even when Today also has
       // a separate listed event. A native select needs an option for its value.
       if(index===todayIndex&&!choices.includes(todayIndex))choices.push(todayIndex);
@@ -883,7 +887,7 @@
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           prediction?.agenda?prediction.agenda.items
             .filter(item=>selectedActs.has(item.act)||selectedActs.has(item.carrierAct))
-            .map(item=>(prediction.agenda.historical&&date<todayStop.date?'Historical House agenda: ':
+            .map(item=>(historicAgenda(prediction)?'Historical House agenda: ':
               item.route?'Possible suspension, vote not confirmed: ':item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
               item.bill+(item.carrierAct&&selectedActs.has(item.carrierAct)?' (carries IAA text)':'')).join(' · '):
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
@@ -892,7 +896,7 @@
         const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
         option.value=String(i);
-        option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
+        option.dataset.kind=stop.today?'today':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
           option.dataset.todayLabel=label;
           option.textContent=label+' · '+todayClockTime();
@@ -981,7 +985,7 @@
     const tickButtons=new Map(),forecastMarks=new Map(),scheduledMarks=new Map(),sameDay=new Map(),historyByDay=new Map(),scheduledByDay=new Map();
     const inScopeScheduled=day=>(scheduledByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeHistory=day=>(historyByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
-    const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
+    const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i])&&!historicAgenda(stops[i].prediction));
     const inScopeForecast=day=>{const choice=selectedForecastByDay.get(day);const list=inScopeForecasts(day);return list.includes(choice)?choice:list[0];};
     function timelineStopAtMarker(clientX){
       const buckets=[[tickButtons,day=>inScopeHistory(day)[0]],
@@ -3349,7 +3353,7 @@
           else tick.removeAttribute('aria-current');
         }
         for(const [day,dot] of forecastMarks){
-          if(prediction&&!prediction.scheduled&&day===offsets[index])dot.setAttribute('aria-current','date');
+          if(prediction&&!prediction.scheduled&&!historicAgenda(prediction)&&day===offsets[index])dot.setAttribute('aria-current','date');
           else dot.removeAttribute('aria-current');
         }
         for(const [day,tick] of scheduledMarks){
@@ -4175,7 +4179,7 @@
       }
     });
     function relativeStop(direction){
-      const order=orderedStops();
+      const order=orderedStops(true,historicAgenda(stops[selected]?.prediction));
       return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
     }
     function endMobileReplayState(){
@@ -5930,7 +5934,7 @@
       }else{
         const cutoff=day<checkedThrough?day:checkedThrough;
         row.dataset.timingAsOf=cutoff;
-        const visible=milestones.filter(entry=>entry.date<=cutoff);
+        const visible=milestones.filter(entry=>entry.date<=cutoff&&(!entry.availableAt||Date.parse(entry.availableAt)<=Date.now()));
         row.append(el('strong',year),document.createTextNode(' · As of '+formatDate(cutoff)+(cutoff===checkedThrough?' ('+checkPrecision+')':' (selected replay day)')));
         const chamberList=el('ul',null,'timing-chamber-status');
         const daysBeforeCutoff=dates=>dates.filter(label=>{

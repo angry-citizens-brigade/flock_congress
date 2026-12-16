@@ -1096,7 +1096,10 @@
       const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda].filter(Boolean);
       // Keep today’s agenda visible without replacing the recorded frame.
       const floorAgenda=stop.prediction?.agenda??(frame.showTodayAgenda?
-        floorAgendas.find(entry=>selectedDate===entry.milestoneDate):null);
+        floorAgendas.find(entry=>{
+          const event=byId.get(entry.milestoneRecord);
+          return selectedDate===entry.milestoneDate&&(!event.availableAt||Date.parse(event.availableAt)<=Date.now());
+        }):null);
       const upcomingAgenda=floorAgenda?byId.get(floorAgenda.milestoneRecord):null;
       const selectedAgendaActs=new Set(upcomingAgenda?activeActs():[]);
       const agendaItems=floorAgenda?.items

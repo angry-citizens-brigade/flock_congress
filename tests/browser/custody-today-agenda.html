@@ -11,6 +11,8 @@ async function check(width,query,wanted){
     const d=frame.contentDocument,w=frame.contentWindow;
     await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
     const badges=[...d.querySelectorAll('.custody-train.active .custody-agenda-scheduled')];
+    assert(![...d.querySelector('#forecast-select').options].some(o=>/orders the previous question on H.Res. 1699|rejects H.Res. 1699|Possible suspension/.test(o.textContent)),
+      'the Dec. 15 votes and the successor agenda are not visible before their verified times');
     assert(badges.length===wanted.length,'agenda count: '+badges.length+' expected '+wanted.length+' '+badges.map(b=>b.textContent+' ('+b.parentElement.className+')').join('|'));
     wanted.forEach((rule,i)=>{
       const badge=badges[i];

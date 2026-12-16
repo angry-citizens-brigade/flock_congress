@@ -6580,6 +6580,7 @@
     },
     {
       "id": "ndaa-1699-previous-question",
+      "availableAt": "2026-12-15T21:15:00Z",
       "lane": "house",
       "date": "2026-12-15",
       "title": "House orders the previous question on H.Res. 1699, 213–210",
@@ -6625,6 +6626,7 @@
     },
     {
       "id": "ndaa-1699-rule-rejected",
+      "availableAt": "2026-12-15T21:54:00Z",
       "lane": "house",
       "date": "2026-12-15",
       "title": "House rejects H.Res. 1699, 212–216",
@@ -6971,6 +6973,7 @@
     },
     {
       "id": "house-suspension-agenda-dec16",
+      "availableAt": "2026-12-16T05:28:00Z",
       "title": "House lists separate bills for possible suspension of the rules",
       "date": "2026-12-16",
       "actor": "U.S. House Floor Repository",
@@ -7165,16 +7168,19 @@
         {
           "date": "2026-12-15",
           "label": "House orders the previous question on H.Res. 1699, 213–210; not a passage vote",
+          "availableAt": "2026-12-15T21:15:00Z",
           "source": "https://clerk.house.gov/Votes/2026358"
         },
         {
           "date": "2026-12-15",
           "label": "House rejects H.Res. 1699, 212–216; not a passage vote",
+          "availableAt": "2026-12-15T21:54:00Z",
           "source": "https://clerk.house.gov/Votes/2026359"
         },
         {
           "date": "2026-12-16",
           "label": "House repository lists H.R. 11244 for possible suspension consideration; no bill-specific time or result confirmed",
+          "availableAt": "2026-12-16T05:28:00Z",
           "source": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
         }
       ]
