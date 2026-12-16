@@ -29,13 +29,36 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       assert(!legend.open&&d.activeElement===opener,width+' closes legend to opener');
       const names=[...q('.replay-arrows').querySelectorAll('button')].map(b=>b.id).join(',');
       assert(names==='replay-first,replay-prev,replay-today,replay-next,replay-last',width+' navigation order '+names);
-      const picker=q('#replay-mobile-date');const today=q('.mobile-jump-today');
-      assert(today.getBoundingClientRect().left>=picker.getBoundingClientRect().right&&today.offsetWidth>=44,width+' separate Today button');
-      const before=picker.value;
-      q('#replay-prev').click();
-      assert(picker.value!==before&&['Replay day','Zoom out and replay'].includes(q('#replay-today').getAttribute('aria-label')),width+' contextual replay slot');
+      const picker=q('#replay-mobile-date'),today=q('#replay-today');
+      const arrows=[...q('.replay-arrows').querySelectorAll('button')].map(b=>b.getBoundingClientRect());
+      const row=rect('.replay-arrows');
+      assert(!q('.mobile-jump-today')&&Math.abs(rect('#replay-mobile-date').width-rect('.replay-mobile-picker').width)<1,width+' full-width picker');
+      assert(arrows.every((r,i)=>r.width>=44&&r.height>=44&&Math.abs(r.width-arrows[0].width)<1&&
+        Math.abs(r.top-arrows[0].top)<1&&(!i||Math.abs(r.left-arrows[i-1].right-4)<1))&&
+        Math.abs(arrows[0].left-row.left)<1&&Math.abs(arrows.at(-1).right-row.right)<1,width+' five equal full-row targets');
+      const isToday=()=>picker.selectedOptions[0].textContent.startsWith('Today');
+      const isState=(state,label)=>today.dataset.mobileAction===state&&today.getAttribute('aria-label')===label&&today.querySelector('svg[aria-hidden="true"]');
+      assert(isToday()&&isState('replay','Replay day'),width+' Today sets replay metaphor');
+      q('#replay-first').click();
+      assert(!isToday()&&isState('future','Jump to today')&&!today.querySelector('path').hasAttribute('transform'),width+' past jumps right to Today');
       today.click();
-      assert(picker.value===before&&q('#replay-today').getAttribute('aria-label')==='Replay day',width+' explicit Today without replay');
+      assert(isToday()&&isState('replay','Replay day'),width+' jump lands on Today without replay');
+      today.click();
+      assert(isState('pause','Pause replay'),width+' active replay uses Pause');
+      today.click();
+      assert(isToday()&&isState('replay','Replay day'),width+' pause returns the Today action');
+      const futureFrame=document.createElement('iframe');
+      futureFrame.width=width;futureFrame.height=780;
+      await new Promise(r=>{futureFrame.onload=r;futureFrame.src='index.html?fixtureDate=2026-12-13T21:00:00Z';document.body.append(futureFrame);});
+      const f=futureFrame.contentDocument,future=f.querySelector('#replay-mobile-date'),futureToday=f.querySelector('#replay-today');
+      const option=[...future.options].find(o=>!o.textContent.startsWith('Today')&&['scheduled','forecast'].includes(o.dataset.kind));
+      assert(option,width+' future option exists');
+      future.value=option.value;future.dispatchEvent(new futureFrame.contentWindow.Event('change',{bubbles:true}));
+      assert(futureToday.dataset.mobileAction==='past'&&futureToday.getAttribute('aria-label')==='Jump to today'&&
+        futureToday.querySelector('path').hasAttribute('transform'),width+' future jumps left to Today');
+      futureToday.click();
+      assert(future.selectedOptions[0].textContent.startsWith('Today')&&futureToday.dataset.mobileAction==='replay',width+' future jump lands in Today');
+      futureFrame.remove();
     }else{
       assert(!q('.board-mobile-legend')&&!q('.mobile-jump-today'),'no phone chrome on desktop');
       assert(q('#forecast-choice > .replay-clock #replay-today'),'desktop replay stays in its original slot');

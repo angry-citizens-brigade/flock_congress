@@ -1336,7 +1336,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #timeline .board-day-controls>.board-watch-toggle{min-width:44px}
   #timeline .board-day-controls>.board-badge-toggle{width:auto;flex:1;min-height:44px}
   #timeline .board-mobile-legend{display:block;position:absolute;z-index:12;inset-inline-end:8px;inset-block-end:8px}
-  #timeline .board-mobile-legend summary,.mobile-jump-today{
+  #timeline .board-mobile-legend summary{
     display:grid;place-items:center;inline-size:44px;block-size:44px;border:1px solid #9fb4a3;
     border-radius:.4rem;background:#edf3e9;color:#173d33;cursor:pointer;
   }
@@ -1352,13 +1352,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:legend-up-left 180ms ease-out}
   #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px}
   #timeline .board-mobile-legend-options button{min-height:44px}
-  #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr) 44px;align-items:center}
-  #timeline .mobile-jump-today{grid-column:2;grid-row:1;padding:0}
-  #timeline .mobile-jump-today svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-  #timeline .replay>.replay-arrows{justify-content:space-between;gap:3px;margin-block:4px}
-  #timeline .replay>.replay-arrows button{min-width:44px;min-height:44px;margin:0}
+  #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr);align-items:center}
+  #timeline .replay>.replay-arrows{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;margin-block:4px}
+  #timeline .replay>.replay-arrows .replay-clock{display:contents}
+  #timeline .replay>.replay-arrows button{width:100%;min-width:44px;min-height:44px;margin:0}
   #timeline .replay>.replay-arrows #replay-today{padding:0;border:1px solid #9fb4a3;border-radius:.4rem;background:#edf3e9}
-  #timeline #replay-today[data-mobile-glyph]::before{content:attr(data-mobile-glyph);font-size:1.35rem;line-height:1}
+
 }
 @keyframes legend-up-left{from{opacity:0;transform:scale(.85) translate(6px,6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:none}}

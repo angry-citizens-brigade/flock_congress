@@ -2563,11 +2563,6 @@
       if(e.key!=='Escape'||!mobileLegend.open)return;
       mobileLegend.open=false;legendButton.focus();e.stopPropagation();
     });
-    const mobileToday=el('button',null,'mobile-jump-today');
-    mobileToday.type='button';mobileToday.setAttribute('aria-label','Jump to Today');
-    mobileToday.title='Jump to Today';
-    mobileToday.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-4-4 4 4 4-4M4 20h16m-8-3v5"/></svg>';
-    mobileToday.addEventListener('click',()=>selectTimelineDay(todayIndex));
     const controls=[[billFilterToggle,billFilterPanel],[dayEntitySummary,dayEntityList]];
     function setBoardPanel(open){
       for(const [toggle,panel] of controls){
@@ -2598,7 +2593,6 @@
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         viewport.after(mobilePicker,dateArrows,calendar);
-        mobilePicker.append(mobileToday);
         dateArrows.insertBefore(replayClock,next);
         dayEntityPicker.prepend(dayControls);
         dayControls.prepend(watchToggle);
@@ -2619,7 +2613,7 @@
         zoomTools.append(wheelZoom,fogButton);
         filterControls.prepend(watchToggle);
         if(!flowScroll.hidden){filterControls.append(billFilterToggle);billLegend.append(billFilterPanel);}
-        mobileToday.remove();mobileLegend.remove();
+        mobileLegend.remove();
         billLegend.append(dayEntityPicker);
         legend.prepend(eventLegend);
       }
@@ -4317,17 +4311,24 @@
       const events=playableDay();
       const latest=events.length?offsets[events[0]]:null;
       if(matchMedia('(max-width:760px)').matches){
-        const hasDay=isToday?events.length:inScopeHistory(offsets[selected]).length;
-        const [label,glyph]=mobileReplayRunning?['Pause replay','Ⅱ']:
-          offscreenDay!==null?['Zoom out and replay','↻']:['Replay day','↻'];
+        const direction=offsets[selected]<offsets[todayIndex]?'future':'past';
+        const state=mobileReplayRunning?'pause':isToday?'replay':direction;
+        const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
         todayButton.setAttribute('aria-label',label);
-        todayButton.dataset.mobileGlyph=glyph;
-        todayButton.replaceChildren(el('span',label,'flow-path-text'));
-        todayButton.disabled=!mobileReplayRunning&&offscreenDay===null&&!hasDay;
+        todayButton.dataset.mobileAction=state;
+        const shape={
+          replay:'<path d="M19.5 8a8 8 0 1 0 .1 8M19.5 3v5h-5"/>',
+          pause:'<path d="M9 5v14m6-14v14"/>',
+          future:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2"/>',
+          past:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2" transform="translate(24 0) scale(-1 1)"/>',
+        }[state];
+        todayButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>';
+        todayButton.append(el('span',label,'flow-path-text'));
+        todayButton.disabled=state==='replay'&&!events.length;
         todayButton.title=todayButton.disabled?'No recorded activity to replay on this day.':label;
       }else{
         todayButton.removeAttribute('aria-label');
-        delete todayButton.dataset.mobileGlyph;
+        delete todayButton.dataset.mobileAction;
         todayButton.textContent=isToday?'Replay day':'Jump to today';
         todayButton.disabled=isToday&&latest===null;
         todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
@@ -4405,13 +4406,8 @@
       const isToday=offsets[selected]===offsets[todayIndex];
       if(matchMedia('(max-width:760px)').matches){
         if(mobileReplayRunning){takeOverReplay();endMobileReplayState();return;}
-        if(offscreenDay!==null){activityReplay.click();return;}
-        if(!isToday){
-          const onDay=inScopeHistory(offsets[selected]);
-          if(onDay.length)playRecordedDay(onDay,{replaySources:true,fitOnFinish:true});
-          return;
-        }
-      }else if(!isToday){selectTimelineDay(todayIndex);return;}
+      }
+      if(!isToday){selectTimelineDay(todayIndex);return;}
       const events=playableDay();
       if(!events.length)return;
       hideOffscreenActivity();
