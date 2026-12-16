@@ -5362,18 +5362,19 @@
     newCopy(e.title);
     const rule=procedureReadout(e);
     if(rule)inspector.append(rule);
-    if(e.debateTurns){
+    if(e.debateTurns||e.verifiedActors){
       const speakers=el('section',null,'agenda-brief');
-      speakers.append(el('h3','Speaking turns'));
-      if(e.debateTurns.status==='verified'&&e.debateTurns.turns?.length){
+      speakers.append(el('h3',e.verifiedActors?'Verified actors':e.custodySpeech?'Documented remarks':'Speaking turns'));
+      const evidence=window.FlockCustody.actionEvidence(e,data.people,data.campaignSupportSnapshot);
+      if(evidence.partial)speakers.append(el('p','Partial coverage: only verified speaking turns are shown. This is not a complete debate count.'));
+      if(evidence.turns.length){
         const turns=el('ol');
-        const bySpeaker=new Map(e.debateTurns.turns.filter(t=>data.people[t.personId]&&t.israelSupport?.source&&t.israelSupport?.period&&t.israelSupport?.amount>0)
-          .map(t=>[t.personId,t.israelSupport]));
         const shown=new Set();
-        for(const [index,turn] of e.debateTurns.turns.entries()){
+        for(const [index,turn] of evidence.turns.entries()){
           const item=el('li');
           item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
-          const support=bySpeaker.get(turn.personId);
+          if(turn.action)item.append(document.createTextNode(' · '+turn.action));
+          const support=evidence.bySpeaker.get(turn.personId);
           if(support){
             const flag=btn('🇮🇱','person',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
@@ -5382,9 +5383,9 @@
           }
           if(support&&!shown.has(turn.personId)){
             shown.add(turn.personId);
-            item.append(document.createTextNode(' · '),link('Pro-Israel campaign support ('+support.period+')',support.source));
+            item.append(document.createTextNode(' · '),link('Track AIPAC: '+formatSupport(support.amount)+' ('+support.period+')',support.source));
             if(support.methodology)item.append(document.createTextNode(' · '+support.methodology));
-            item.append(document.createTextNode(' This does not establish a motive or explain a vote.'));
+            if(support.methodologySource)item.append(document.createTextNode(' '),link('Methodology',support.methodologySource));
           }
           turns.append(item);
         }

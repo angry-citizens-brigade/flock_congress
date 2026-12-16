@@ -1400,3 +1400,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
   0%,31%{opacity:1}
   100%{opacity:0}
 }
+
+.custody-debate-support-count{
+  display:inline-grid;place-items:center;min-width:1.2em;padding:0 .15em;
+  margin-inline-start:.18em;border:1px solid currentColor;border-radius:1em;
+  font-size:.8em;line-height:1.2
+}
