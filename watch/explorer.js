@@ -12,6 +12,7 @@
   const iconDefinitions={
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
+    'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
     'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
@@ -32,7 +33,7 @@
     key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
-    if(!selectedActs.size)return false;
+    if(!selectedActs.size||e.availableAt&&Date.now()<Date.parse(e.availableAt))return false;
     // The Organ-only trail follows the bill and its explicitly linked records,
     // not standalone resolutions or cutoff proposals that were never attached.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
@@ -495,11 +496,12 @@
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
         act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced,resolvedBy:event.resolvedBy}));
-    const agenda=data.custodyFloorAgenda;
-    const agendaMilestone=byId.get(agenda?.milestoneRecord);
+    const publishedByNow=event=>!event?.availableAt||Date.parse(event.availableAt)<=Date.now();
+    const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda]
+      .filter(agenda=>agenda&&publishedByNow(byId.get(agenda.milestoneRecord)));
     const projectedStops=[
-      ...(agendaMilestone?[{agenda:true,date:agenda.milestoneDate,id:agendaMilestone.id,node:'house-floor-access',
-        acts:agendaMilestone.sharedActs,icon:'debate-rules',label:agendaMilestone.title}]:[]),
+      ...floorAgendas.map(agenda=>({agenda,date:agenda.milestoneDate,id:agenda.milestoneRecord,node:'house-floor-access',
+        acts:byId.get(agenda.milestoneRecord).sharedActs,icon:'debate-rules',label:byId.get(agenda.milestoneRecord).title})),
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       ...(byId.get(scheduledUkraine).scheduled?[{date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
@@ -541,6 +543,7 @@
       .map(marker=>[marker.id,marker.resolvedBy]));
     // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
     const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
+      stop.records.every(id=>publishedByNow(byId.get(id)))&&
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
         !stop.prediction||byId.get(stop.prediction.id)?.forecast?.active!==false);
@@ -564,7 +567,8 @@
       const result=scheduleResults.get(id);
       return result&&byId.get(result).date<=todayStop.date?result:null;
     };
-    const forecastExpired=stop=>!!stop?.prediction&&(stop.prediction.scheduled?
+    const historicAgenda=prediction=>prediction?.agenda?.historical&&prediction.date<todayStop.date;
+    const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.agenda?.historical&&(stop.prediction.scheduled?
       !!reachedScheduleResult(stop.prediction.id):stop.prediction.date<todayStop.date);
     const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
         predictionActs(stop.prediction).every(act=>selectedActs.has(act))):
@@ -597,8 +601,8 @@
         eventDate(stop)===todayStop.date&&stopInScope(stop));
       return first<0?todayIndex:first;
     };
-    const orderedStops=(scoped=true)=>stops.map((_,index)=>index)
-      .filter(i=>!scoped||stopInScope(stops[i])&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
+    const orderedStops=(scoped=true,includeArchives=false)=>stops.map((_,index)=>index)
+      .filter(i=>!scoped||stopInScope(stops[i])&&(includeArchives||!historicAgenda(stops[i].prediction))&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
       Number(!!stops[a].prediction)-Number(!!stops[b].prediction)||a-b);
     const sameAsPreviousForecast=new Set(), forecastSignatures=new Map();
     let previousForecast;
@@ -870,7 +874,7 @@
       // Playback keeps its separate, forward chronological order.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
       const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-      const choices=orderedStops();
+      const choices=orderedStops(true,true);
       // The phone opens on the calendar snapshot, even when Today also has
       // a separate listed event. A native select needs an option for its value.
       if(index===todayIndex&&!choices.includes(todayIndex))choices.push(todayIndex);
@@ -889,9 +893,10 @@
         const scope=uniqueActs(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
         const namespace=scope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
-          prediction?.agenda?agenda.items
+          prediction?.agenda?prediction.agenda.items
             .filter(item=>selectedActs.has(item.act)||selectedActs.has(item.carrierAct))
-            .map(item=>(item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
+            .map(item=>(historicAgenda(prediction)?'Historical House agenda: ':
+              item.route?'Possible suspension, vote not confirmed: ':item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
               item.bill+(item.carrierAct&&selectedActs.has(item.carrierAct)?' (carries IAA text)':'')).join(' · '):
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
           historyChoiceLabel(stop);
@@ -899,7 +904,7 @@
         const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
         option.value=String(i);
-        option.dataset.kind=stop.today?'today':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
+        option.dataset.kind=stop.today?'today':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
           option.dataset.todayLabel=label;
           option.textContent=label+' · '+todayClockTime();
@@ -988,7 +993,7 @@
     const tickButtons=new Map(),forecastMarks=new Map(),scheduledMarks=new Map(),sameDay=new Map(),historyByDay=new Map(),scheduledByDay=new Map();
     const inScopeScheduled=day=>(scheduledByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
     const inScopeHistory=day=>(historyByDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
-    const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i]));
+    const inScopeForecasts=day=>(sameDay.get(day)??[]).filter(i=>stopInScope(stops[i])&&!historicAgenda(stops[i].prediction));
     const inScopeForecast=day=>{const choice=selectedForecastByDay.get(day);const list=inScopeForecasts(day);return list.includes(choice)?choice:list[0];};
     function timelineStopAtMarker(clientX){
       const buckets=[[tickButtons,day=>inScopeHistory(day)[0]],
@@ -1119,7 +1124,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2599,7 +2604,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -3355,7 +3360,7 @@
           else tick.removeAttribute('aria-current');
         }
         for(const [day,dot] of forecastMarks){
-          if(prediction&&!prediction.scheduled&&day===offsets[index])dot.setAttribute('aria-current','date');
+          if(prediction&&!prediction.scheduled&&!historicAgenda(prediction)&&day===offsets[index])dot.setAttribute('aria-current','date');
           else dot.removeAttribute('aria-current');
         }
         for(const [day,tick] of scheduledMarks){
@@ -3494,7 +3499,7 @@
         for(const id of earlier.records){
           recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
-          if(!recordInScope(event))continue;
+          if(!recordInScope(event)||event.custodySpeech)continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
@@ -3636,7 +3641,7 @@
           }
         }
       }
-      for(const record of records.filter(event=>!event.processLink.handoff))for(const node of record.processLink.nodes){
+      for(const record of records.filter(event=>event.processLink&&!event.processLink.handoff))for(const node of record.processLink.nodes){
         document.getElementById('flow-'+node).classList.add('replay-active');
       }
       for(const {record,law} of publicLaws.values()){
@@ -4127,7 +4132,7 @@
         zoom(fitMode?minimumScale():scale,fitMode);
       }
       if(snap&&!preview)revealTimelineDate(index);
-      const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
+      const active=flowById.get(prediction?.node??records[0]?.processLink?.nodes.at(-1)??'draft');
       const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)
         .filter(element=>element.classList.contains('replay-forecast-piece')):[];
       const centerX=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetLeft+dock.offsetWidth/2,0)/forecastDocks.length:active.left+128;
@@ -4181,7 +4186,7 @@
       }
     });
     function relativeStop(direction){
-      const order=orderedStops();
+      const order=orderedStops(true,historicAgenda(stops[selected]?.prediction));
       return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
     }
     function endMobileReplayState(){
@@ -5451,7 +5456,8 @@
       inspector.append(panel);
     }
     const role=el('div',null,'attribution');
-    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
+    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],[e.custodySpeech?'Speech attribution':'Draft authorship',e.authorship,null]]){
+      if(!val)continue;
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
     const rulesSource=data.groupRosters?.houseRules?.eventSources?.[e.id];
@@ -5638,7 +5644,8 @@
     s4615pcs:'To authorize appropriations for fiscal year 2027 for intelligence and intelligence-related activities of the United States Government, the Intelligence Community Management Account, and the Central Intelligence Agency Retirement and Disability System, and for other purposes.',
     hr2913ih:ukraineFullTitle,hr2913eh:'An Act '+ukraineFullTitle,hr2913pcs:'An Act '+ukraineFullTitle,
     hr1520ih:organFullTitle,hr1520eh:'An Act '+organFullTitle,hr1520rfs:'An Act '+organFullTitle,
-    hr1520eas:'An Act '+organFullTitle.replace(/^To/,'to'),hr1520eah:'An Act '+organFullTitle.replace(/^To/,'to')
+    hr1520eas:'An Act '+organFullTitle.replace(/^To/,'to'),hr1520eah:'An Act '+organFullTitle.replace(/^To/,'to'),
+    hr1520enr:'An Act Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.'
   };
   function showMeasureTitles(route,record,piece,heading){
     if(!heading)return;
@@ -5666,6 +5673,7 @@
       else if(billKey==='hr1520'&&record?.id==='organ-senate-referral')source='BILLS-119hr1520rfs';
       else if(billKey==='hr1520'&&date>='2025-06-23')source='BILLS-119hr1520eh';
       if(billKey==='hconres126'&&['iran-withdrawal-house-passed','iran-withdrawal-senate-referred'].includes(record?.id))source='BILLS-119hconres126eh';
+      if(record?.id==='organ-stopgap-signed'&&billKey==='hr1520funding')source='BILLS-119hr1520enr';
       const url=record?.id==='house-funding-substitute-1520'?record.sources[0][1]:'https://www.govinfo.gov/app/details/'+source;
       const line=el('p');
       line.append(el('strong',code+' · '),link(title,url));
@@ -5674,9 +5682,10 @@
       if(!formal)continue; // For the resolutions, the linked title above is already their full title.
       const sharesFundingTitle=billKey==='hr1520funding';
       const draft=record?.id==='house-funding-substitute-1520';
-      const corrected=sharesFundingTitle&&['organ-correction-senate-agreed','organ-senate-stopgap-concurred','organ-stopgap-signed'].includes(record?.id);
+      const corrected=sharesFundingTitle&&['organ-correction-senate-agreed','organ-senate-stopgap-concurred'].includes(record?.id);
       const full=el('p',null,'pane-formal-title');
       if(draft)full.textContent='Formal title not verified in this draft.';
+      else if(source==='BILLS-119hr1520enr')full.append(el('strong','Full title of the enrolled bill: '),document.createTextNode(formal));
       else if(corrected){
         const correction=byId.get('organ-house-enrollment-correction').custodyCompanion.titles.to;
         full.append(el('strong','Full title as directed for enrollment: '),
@@ -5940,7 +5949,7 @@
       }else{
         const cutoff=day<checkedThrough?day:checkedThrough;
         row.dataset.timingAsOf=cutoff;
-        const visible=milestones.filter(entry=>entry.date<=cutoff);
+        const visible=milestones.filter(entry=>entry.date<=cutoff&&(!entry.availableAt||Date.parse(entry.availableAt)<=Date.now()));
         row.append(el('strong',year),document.createTextNode(' · As of '+formatDate(cutoff)+(cutoff===checkedThrough?' ('+checkPrecision+')':' (selected replay day)')));
         const chamberList=el('ul',null,'timing-chamber-status');
         const daysBeforeCutoff=dates=>dates.filter(label=>{
@@ -5979,7 +5988,7 @@
     for(const e of visible.sort((a,b)=>(a.date??a.start??'9999').localeCompare(b.date??b.start??'9999'))){
       const li=el('li');
       li.append(btn(when(e)+' · '+recordTitle(e),'event',e.id,'plain'),
-        document.createTextNode(' — '+e.actor+(retiredTiming(e)?' · Includes historical NDAA timing':'; '+stripMarkup(e.authorship))));
+        document.createTextNode(' — '+e.actor+(retiredTiming(e)?' · Includes historical NDAA timing':e.authorship?'; '+stripMarkup(e.authorship):'')));
       records.append(li);
     }
     addPersonLinks(records);

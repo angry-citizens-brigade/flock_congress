@@ -2,9 +2,10 @@ import json
 import re
 import tempfile
 import unittest
-from datetime import date
+from datetime import date, datetime
 from pathlib import Path
 from shutil import copytree
+from zoneinfo import ZoneInfo
 
 from scripts.build_site import build
 
@@ -47,9 +48,16 @@ class ExplorerTests(unittest.TestCase):
                 if row.get("scheduled"):
                     if row.get("resolvedBy"):
                         self.assertEqual(events[row["resolvedBy"]]["date"], row["date"])
+                    elif row.get("schedule", {}).get("historical"):
+                        self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     elif row["id"] != "funding-cliff":
                         self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     self.assertTrue("Scheduled" in row["status"] or "Statutory" in row["status"])
+                elif row.get("custodySpeech"):
+                    instant = datetime.fromisoformat(row["custodySpeech"]["recordedAt"].replace("Z", "+00:00"))
+                    eastern = instant.astimezone(ZoneInfo("America/New_York"))
+                    self.assertEqual(eastern.date(), date.fromisoformat(row["date"]))
+                    self.assertEqual(eastern.strftime("%I:%M %p").lstrip("0").replace("PM", "p.m.").replace("AM", "a.m."), row["timeEastern"])
                 else:
                     self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
             else:
@@ -72,6 +80,16 @@ class ExplorerTests(unittest.TestCase):
                                  {("H.R. 11244", "H.Res. 1699"), ("H.R. 11245", "H.Res. 1700")})
                 self.assertIn("https://www.majorityleader.gov/schedule/default.aspx",
                               {source for _, source in row["sources"]})
+                continue
+            if row["id"] == self.data.get("custodySuspensionAgenda", {}).get("milestoneRecord"):
+                agenda = self.data["custodySuspensionAgenda"]
+                self.assertEqual(row["date"], agenda["milestoneDate"])
+                self.assertNotIn("recordedVote", row)
+                self.assertNotIn("scheduled", row)
+                self.assertNotIn("timeEastern", row)
+                self.assertEqual({item["bill"] for item in agenda["items"]}, {"H.R. 11244", "H.R. 11245"})
+                self.assertTrue(all(item["route"] == "Possible suspension" and not item["scheduledAgenda"] for item in agenda["items"]))
+                self.assertNotIn("houseVoteWindow", agenda)
                 continue
             self.assertFalse({"date", "start", "end"}.intersection(row))
             if row["id"] == "next-text" and not row["forecast"]["active"]:
@@ -157,7 +175,14 @@ class ExplorerTests(unittest.TestCase):
             dates.append(group[0]["date"])
             for event in group:
                 self.assertTrue(event["sources"])
-                self.assertTrue(event["processLink"]["nodes"])
+                if event.get("custodySpeech"):
+                    self.assertEqual(event["boardMarker"]["icon"], "public-speech")
+                    for action in ("processLink", "recordedVote", "rollCall"):
+                        self.assertNotIn(action, event)
+                    for movement in ("chipStatus", "pieceMoves"):
+                        self.assertNotIn(movement, step)
+                else:
+                    self.assertTrue(event["processLink"]["nodes"])
                 self.assertFalse(event.get("scheduled", False))
         self.assertEqual([d for d, step in zip(dates, replay) if not step.get("ukraineHistory") and not step.get("auditNew")], sorted(d for d, step in zip(dates, replay) if not step.get("ukraineHistory") and not step.get("auditNew")))
         self.assertEqual({"house", "senate"}, set(replay[1]["chipStatus"]))

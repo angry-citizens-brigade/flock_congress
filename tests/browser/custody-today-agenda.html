@@ -11,6 +11,8 @@ async function check(width,query,wanted){
     const d=frame.contentDocument,w=frame.contentWindow;
     await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
     const badges=[...d.querySelectorAll('.custody-train.active .custody-agenda-scheduled')];
+    assert(![...d.querySelector('#forecast-select').options].some(o=>/orders the previous question on H.Res. 1699|rejects H.Res. 1699|Possible suspension/.test(o.textContent)),
+      'the Dec. 15 votes and the successor agenda are not visible before their verified times');
     assert(badges.length===wanted.length,'agenda count: '+badges.length+' expected '+wanted.length+' '+badges.map(b=>b.textContent+' ('+b.parentElement.className+')').join('|'));
     wanted.forEach((rule,i)=>{
       const badge=badges[i];
@@ -25,13 +27,60 @@ async function check(width,query,wanted){
   }catch(error){throw Error(width+'px '+query+': '+error.message);}
   finally{frame.remove();}
 }
+async function update(width,query,kind){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=874;
+  try{
+    await new Promise(resolve=>{
+      frame.onload=resolve;frame.src='index.html?fixtureDate=2026-12-16T14:00:00Z&'+query;document.body.append(frame);
+    });
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s),all=s=>[...d.querySelectorAll(s)];
+    await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+    const canvas=q('#custody-scroll'), badges=all('.custody-train.active .custody-agenda-forecast');
+    const old=all('.custody-train.active .custody-agenda-scheduled');
+    assert(!old.length,'old agenda is no longer live Dec. 16');
+    if(kind==='ndaa'||kind==='iaa'||kind==='fia'||kind==='all'){
+      const wanted=kind==='all'?['H.R. 11244','H.R. 11245']:kind==='fia'?['H.R. 11245']:['H.R. 11244'];
+      assert(badges.length===wanted.length,'possible suspension badge counts '+badges.length+' expected '+wanted.length);
+      assert(wanted.every(b=>badges.some(x=>x.textContent.includes(b+' · Possible suspension'))),'both bills remain separate');
+      assert(badges.every(b=>b.title.includes('vote not confirmed')&&b.title.includes('No bill-specific vote time')&&!b.textContent.includes('3:45')),'proposed only, no old window');
+      if(kind==='iaa')assert(badges.every(b=>b.textContent.includes('Carries IAA text')),'IAA carrier is not its own vote');
+    }else if(kind==='archived'){
+      assert(badges.length===2&&badges.every(b=>b.textContent.includes('Historical House agenda')&&b.textContent.includes('3:45')),'old agenda replay preserved without live badges');
+    }else if(kind==='vote'){
+      const recorded=['ndaa-1699-previous-question','ndaa-1699-rule-rejected'];
+      const picker=q('#forecast-select');
+      const ballot=recorded[query.includes('previous-question')?0:1];
+      assert(picker.selectedOptions[0].dataset.kind==='recorded'&&picker.selectedOptions[0].textContent.includes(ballot===recorded[0]?'4:15 p.m.':'4:54 p.m.'),'exact recorded vote and time');
+      const mark=canvas.querySelector('button[data-event="'+ballot+'"]');
+      assert(mark&&mark.textContent.includes('H.Res. 1699'),'recorded vote on defense train');
+      assert(canvas.querySelector('.custody-train.active[data-bill="ndaa-compromise"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc',
+        'both votes leave the defense bill with its last verified holder');
+      assert(!canvas.querySelector('.custody-train.active[data-bill="hr2306"]'),'no invented H.R. 2306 transfer');
+      mark.click();
+      const roll=ballot===recorded[0]?'2026358':'2026359';
+      assert(q('#inspector a[href$="'+roll+'"]'),'official roll call link');
+    }else if(kind==='organ'){
+      assert(!badges.length,'Organ filter hides both suspension items');
+      const sign=canvas.querySelector('button.custody-enacted[data-event="organ-stopgap-signed"]');
+      assert(sign,'Dec. 12 law badge remains');
+      sign.click();
+      assert(q('#inspector a[href$="BILLS-119hr1520enr.htm"]'),'the precise enrolled version is on the signing pane');
+      assert(q('#inspector').textContent.includes('Speaker signed')&&q('#inspector').textContent.includes('not a new legislative action'),'Speaker and Presidential signatures and metadata separated');
+    }
+  }catch(error){throw Error(width+'px '+kind+' '+query+': '+error.message);}
+  finally{frame.remove();}
+}
 (async()=>{
   try{
     for(const width of [320,1280]){
       await check(width,'',['H.Res. 1699','H.Res. 1700']);
       await check(width,'?acts=IAA',['H.Res. 1699']);
       await check(width,'?acts=Organ',[]);
-      await check(width,'?fixtureDate=2026-12-16T21:00:00Z',[]);
+      for(const [query,kind] of [['','all'],['acts=IAA','iaa'],['acts=FIA','fia'],['acts=Organ','organ'],
+        ['replay=house-floor-agenda-dec15','archived'],
+        ['replay=ndaa-1699-previous-question','vote'],['replay=ndaa-1699-rule-rejected','vote']])
+        await update(width,query,kind);
     }
     document.body.dataset.result='pass';
   }catch(error){document.body.dataset.result=error.message;}

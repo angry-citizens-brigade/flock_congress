@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const id='ndaa-reed-floor-remarks-dec15';
+const route='?board=custody&replay='+id;
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+async function check(width,query,visible){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=874;
+  try{
+    await new Promise(resolve=>{
+      frame.onload=resolve;
+      frame.src='index.html'+query;
+      document.body.append(frame);
+    });
+    const d=frame.contentDocument,w=frame.contentWindow;
+    await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+    const root=d.querySelector('.custody-canvas');
+    const marks=[...root.querySelectorAll('[data-event="'+id+'"]')];
+    assert(marks.length===(visible?3:0),'one copy per tracked defense train, got '+marks.length+' '+d.documentElement.dataset.error+' '+[...root.querySelectorAll('[data-bill]')].map(n=>n.dataset.bill));
+    if(!visible)return;
+    const mark=marks.find(b=>b.closest('[data-bill="ndaa-compromise"]'));
+    assert(marks.map(b=>b.closest('[data-bill]')?.dataset.bill).sort().join(',')==='house,ndaa-compromise,senate',
+      'marks relate to the three NDAA text trains only');
+    assert(mark.matches('.custody-speech[data-custody-current]')&&
+      mark.getAttribute('aria-label').includes('Public speech')&&mark.querySelector('[data-icon="public-speech"]'),
+      'speech icon and accessible label, not a vote');
+    assert(mark.closest('[data-bill="ndaa-compromise"]')&&!mark.matches('.decision,.custody-scheduled'),
+      'one NDAA family context marker, not a vote or schedule');
+    const legend=[...d.querySelectorAll('.board-key-action')].find(b=>b.textContent.trim()==='Public speech');
+    assert(legend?.querySelector('[data-icon="public-speech"]')&&legend.title.includes('not a vote'),
+      'named megaphone legend with explanation');
+    assert(w.getComputedStyle(mark.querySelector('[data-icon="public-speech"]')).maskImage.includes('icon-public-speech.svg'),
+      'shared megaphone artwork');
+    mark.click();
+    const dialog=d.querySelector('#evidence-dialog');
+    assert(dialog?.textContent.includes('6:25 p.m.')&&dialog.textContent.includes('does not identify any bill number or version')&&
+      dialog.querySelector('a[href="https://www.dailypress.senate.gov/tuesday-december-15-2026/"]'),
+      'panel cites exact source, time and limits: '+(dialog?.textContent??'missing')+' '+d.documentElement.dataset.error);
+  }catch(error){throw Error(width+'px '+query+': '+error.message);}
+  finally{frame.remove();}
+}
+(async()=>{
+  try{
+    await check(320,route+'&acts=NDAA',true);
+    await check(1280,route,true);
+    await check(320,route+'&fixtureDate=2026-12-15T23:24:00Z',false);
+    for(const act of ['IAA','FIA','Organ','Ukraine',''])await check(320,route+'&acts='+act,false);
+    await check(1280,'?board=custody&replay=ndaa-11244-published',false);
+    document.body.dataset.result='pass';
+  }catch(error){document.body.dataset.result=error.message;}
+})();
+</script>

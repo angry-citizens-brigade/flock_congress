@@ -77,7 +77,7 @@
     'organ-senate-stopgap-cloture-passed':['Senate ends debate, 85–14','The bill stays on the Senate floor. This was not approval of the text.'],
     'organ-senate-stopgap-budget-waiver':['Senate waives the budget objection, 70–25','The bill stays on the Senate floor. A separate vote still decides the text.'],
     'organ-senate-stopgap-concurred':['Senate accepts the House text, 82–14','Both chambers now agree. The House enrolling clerk prepares the final copy; the delivery time is not established here.'],
-    'organ-stopgap-signed':['President signs H.R. 1520 into law','Congress records delivery on Dec. 11 without a clock time. The President signed on Dec. 12. Enrollment timing is not verified.']
+    'organ-stopgap-signed':['President signs H.R. 1520 into law','Congress records delivery on Dec. 11 without a clock time. The Speaker signed the enrolled bill Dec. 11, with no clock time reported. The President signed on Dec. 12.']
   };
   // Reviewed custody readings for the existing defense and intelligence records.
   // These override the numbered board's process stages, which also include
@@ -153,6 +153,10 @@
       context:'The House Rules Committee met to set terms for debate. That meeting did not move or pass H.R. 11244.'},
     'ndaa-11244-rule-recommended':{bill:'ndaa-compromise',stay:true,focus:false,
       context:'The Rules Committee recommended a debate rule. The bill remains at its last documented custody stop.'},
+    'ndaa-1699-previous-question':{bill:'ndaa-compromise',stay:true,focus:'hf',
+      context:'The House ordered a vote on the proposed rule, without adopting it or passing the bill.'},
+    'ndaa-1699-rule-rejected':{bill:'ndaa-compromise',stay:true,focus:'hf',
+      context:'The rule failed, not the defense bill. It did not move H.R. 11244 or give effect to its directions for H.R. 2306.'},
     'ndaa-11244-rule-rejected':{bill:'ndaa-compromise',stay:true,focus:'hf',
       context:'The full House rejected the debate rule, not the defense bill. H.R. 11244 does not move, and H.R. 11245 is not added.'}
   };
@@ -162,7 +166,7 @@
     'iran-funding-draft':'sd',
     'iran-house-cutoff-draft':'hd'
   };
-  const custodyBill=e=>defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
+  const custodyBill=e=>e?.custodySpeech?.alongside?.[0]??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
     if(e.rollCall?.byParty){
@@ -269,7 +273,7 @@
         }
         if(event.id==='organ-stopgap-signed'){
           const clerk=isHouse(bill.label)?'he':'se';
-          add(old,clerk,event,'inferred',null,'Enrollment · '+inferred,key);
+          add(old,clerk,event,'inferred',null,'Speaker signed enrolled bill Dec. 11 · Time not listed',key);
           add(clerk,'pr',event,'inferred',null,'Presented Dec. 11 · Time not listed',key);
           add('pr','law',event,'outcome',null,'Signs into law',key);
           for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
@@ -311,6 +315,17 @@
           continue;
         }
         if(handled.has(e.id)||e.custodyCompanion)continue;
+        if(e.custodySpeech){
+          // One sourced event, shown next to each tracked defense text.
+          // The context markers do not make a motion or move any train.
+          for(const key of e.custodySpeech.alongside){
+            const contextualTrain=trains.get(key);
+            if(!contextualTrain)continue;
+            contextualTrain.speeches??=new Map();
+            contextualTrain.speeches.set(e.id,e);
+          }
+          continue;
+        }
         const key=custodyBill(e);
         const train=trains.get(key);
         if(!train)continue;
@@ -1101,13 +1116,17 @@
       const oldMarks=animateStep?badgeMap(true):new Map();
       const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
         .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
-      const floorAgenda=data.custodyFloorAgenda;
+      const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda].filter(Boolean);
       // Keep today’s agenda visible without replacing the recorded frame.
-      const upcomingAgenda=stop.prediction?.agenda?byId.get(stop.prediction.id):
-        frame.showTodayAgenda&&selectedDate===floorAgenda?.milestoneDate?byId.get(floorAgenda.milestoneRecord):null;
+      const floorAgenda=stop.prediction?.agenda??(frame.showTodayAgenda?
+        floorAgendas.find(entry=>{
+          const event=byId.get(entry.milestoneRecord);
+          return selectedDate===entry.milestoneDate&&(!event.availableAt||Date.parse(event.availableAt)<=Date.now());
+        }):null);
+      const upcomingAgenda=floorAgenda?byId.get(floorAgenda.milestoneRecord):null;
       const selectedAgendaActs=new Set(upcomingAgenda?activeActs():[]);
-      const agendaItems=upcomingAgenda?data.custodyFloorAgenda.items
-        .filter(item=>selectedAgendaActs.has(item.act)||selectedAgendaActs.has(item.carrierAct)):[];
+      const agendaItems=floorAgenda?.items
+        .filter(item=>selectedAgendaActs.has(item.act)||selectedAgendaActs.has(item.carrierAct))??[];
       const carrierContext=agendaItems.find(item=>item.carrierRecords&&!selectedAgendaActs.has(item.act));
       const {trains,routes,appearance}=model(data,byId,frames,{
         recordInScope:e=>recordInScope(e)||!!carrierContext?.carrierRecords.includes(e.id),
@@ -1357,6 +1376,13 @@
               if(currentIds.has(event.id))car.dataset.custodyCurrent='';
               appendInOrder(car,rank(event));
             }
+            for(const event of train.speeches?.values()??[]){
+              const badge=record(event,event.boardMarker.label,'custody-speech','public-speech');
+              badge.setAttribute('aria-label','Public speech · '+event.title);
+              if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
+              else badge.dataset.custodyStale='';
+              appendInOrder(badge,rank(event));
+            }
             strip.append(docs);
             const old=lastTrains.get(train.key);
             if(animateStep&&old&&old.at!==id){
@@ -1413,12 +1439,15 @@
           const agendaItem=here&&agendaItems.find(item=>item.billKey===train.key);
           if(agendaItem){
             const carrier=selectedAgendaActs.has(agendaItem.carrierAct);
-            const scheduled=agendaItem.scheduledAgenda;
-            const window='House-wide votes expected '+data.custodyFloorAgenda.houseVoteWindow;
-            const label=agendaItem.rule+(scheduled?' · Scheduled':' · Possible House floor action')+
-              (carrier?' · Carries IAA text':'')+' · '+window;
+            const historical=floorAgenda.historical&&selectedDate<realToday();
+            const scheduled=agendaItem.scheduledAgenda&&!historical;
+            const window=floorAgenda.houseVoteWindow?'House-wide votes expected '+floorAgenda.houseVoteWindow:null;
+            const subject=agendaItem.rule??agendaItem.bill;
+            const action=historical?'Historical House agenda':agendaItem.route??(scheduled?'Scheduled':'Possible House floor action');
+            const label=[subject,action,carrier?'Carries IAA text':null,window].filter(Boolean).join(' · ');
             const badge=record(upcomingAgenda,label,scheduled?'custody-scheduled custody-agenda-scheduled':'custody-agenda-forecast','debate-rules');
-            badge.title=agendaItem.bill+' · '+agendaItem.rule+' · On the House agenda for possible consideration; vote not confirmed'+(carrier?' · Carries IAA text':'')+' · '+window+'; not a bill-specific vote time';
+            badge.title=[agendaItem.bill,agendaItem.rule,historical?'Archived agenda; not a vote result':'On the House agenda for possible consideration; vote not confirmed',
+              agendaItem.route,carrier?'Carries IAA text':null,window?window+'; not a bill-specific vote time':'No bill-specific vote time'].filter(Boolean).join(' · ');
             badge.setAttribute('aria-label',badge.title);
             strip.append(badge);
           }
