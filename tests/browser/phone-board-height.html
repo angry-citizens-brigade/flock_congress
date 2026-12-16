@@ -2,7 +2,7 @@
 function assert(c,msg){if(!c)throw Error(msg);}
 const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r))));
 (async()=>{try{
-  for(const [width,height] of [[320,568],[375,545],[393,852],[740,600],[1280,780]]){
+  for(const [width,height] of [[320,390],[320,568],[375,545],[393,852],[740,600],[1280,780]]){
     const frame=document.createElement('iframe');
     frame.width=width;frame.height=height;
     await new Promise(r=>{frame.onload=r;frame.src='index.html';document.body.append(frame);});
@@ -17,8 +17,9 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
         width+' no outer phone gutters: '+[strip.top,box(board).left,box(board).right,d.documentElement.clientWidth]);
       assert(box(nav).bottom<=w.innerHeight-2&&box(nav).top>=box(picker).bottom&&box(picker).top>=box(board).bottom,
         width+' whole navigation row fits below the chart: '+[box(board).height,box(picker).top,box(nav).bottom,w.innerHeight]);
+      assert([...d.querySelectorAll('.board-tools button:not([hidden]),#replay-day-entity,#replay-mobile-date')].filter(b=>box(b).height).every(b=>box(b).height>=44),width+' visible top controls and date picker are not squeezed');
       assert([...nav.querySelectorAll('button')].every(b=>box(b).height>=44),width+' touch targets stay full size');
-      if(height===568) assert(box(nav).bottom>=w.innerHeight-6,width+' preserve the largest chart that fits');
+      assert(box(nav).bottom>=w.innerHeight-6,width+' give the remaining height to the chart');
       const initial=box(board).height;
       w.scrollTo(0,65); await settled(w);
       assert(box(board).height===initial,width+' scrolling does not change board height');

@@ -1664,10 +1664,15 @@
       // external page offset: a reader can intentionally scroll to the board.
       const footer=dateArrows.getBoundingClientRect().bottom-rect.bottom;
       const occupied=rect.top-replayLayout.getBoundingClientRect().top+footer;
-      return Math.max(180,Math.floor(viewportHeight-occupied-4));
+      // At extreme heights keep enough board to reach its legend, then
+      // let the document scroll rather than clipping either control group.
+      return Math.max(56,Math.floor(viewportHeight-occupied-4));
     }
-    const cap=()=>Math.min(phoneBoardLimit(),
-      matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650));
+    const cap=()=>{
+      const phone=phoneBoardLimit();
+      return Number.isFinite(phone)?phone:
+        matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
+    };
     function minimum(includeActivity=true){
       const vw=board.clientWidth;
       return Math.min(1,(vw-1)/Math.max(1,diagramWidth-chamberLeft),
@@ -1795,9 +1800,10 @@
       reflowDiagram();
       const contentHeight=sizeTrainWorld();
       const heightScale=activityFitFloor===null?min:minimum(false);
-      const height=Math.min(Math.max(1,phoneBoardLimit()-headerHeight),
+      const phoneHeight=phoneBoardLimit();
+      const height=Number.isFinite(phoneHeight)?Math.max(1,phoneHeight-headerHeight):
         Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
-          vw<620?Math.min(300,Math.floor(cap())):0));
+          vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
       if(!holdReplayCamera){
         panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
