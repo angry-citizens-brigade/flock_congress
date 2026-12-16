@@ -34,15 +34,19 @@ async function run(width,acts){
   assert(icon.offsetWidth===48&&icon.offsetHeight===44&&call.getAttribute('href')==='tel:+12022243121',
     'the same call link and 48 × 44 phone icon');
   if(phone){
-    assert(call.parentElement===records.parentElement&&call.previousElementSibling===records,'call is beside Dated records');
-    assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'call is to the right');
+    const board=q('#custody-scroll'),legend=q('.board-mobile-legend summary');
+    const callBox=call.getBoundingClientRect(),boardBox=board.getBoundingClientRect(),legendBox=legend.getBoundingClientRect();
+    assert(call.parentElement===board.parentElement&&Math.abs(boardBox.right-callBox.right-8)<1&&
+      Math.abs(boardBox.bottom-callBox.bottom-8)<1,'phone link occupies the bottom right of the board');
+    assert(Math.abs(boardBox.right-legendBox.right-8)<1&&legendBox.bottom<callBox.top,
+      'legend occupies the top right clear of the phone link');
     assert(!call.querySelector('.capitol-switchboard-number').offsetWidth,'no visible phone number on mobile');
     assert(!q('#replay-reload').getClientRects().length && logo.parentElement.offsetHeight===0,
       'phone has no logo, focusable refresh button, or masthead gap');
     assert(logo.querySelector('.mobile-board-title').getClientRects().length,
       'phone retains the accessible Flock Congress page heading');
     records.open=true;
-    assert(call.getBoundingClientRect().left>=records.getBoundingClientRect().right,'opening records keeps call alongside');
+    assert(call.getBoundingClientRect().bottom===callBox.bottom,'opening records does not move the call link');
   }else assert(call.parentElement===logo.parentElement&&call.querySelector('.capitol-switchboard-number').offsetWidth,
     'desktop retains the header call link and phone number');
   picker.focus();

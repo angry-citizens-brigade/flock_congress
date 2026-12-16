@@ -1666,7 +1666,7 @@
       const occupied=rect.top-replayLayout.getBoundingClientRect().top+footer;
       // At extreme heights keep enough board to reach its legend, then
       // let the document scroll rather than clipping either control group.
-      return Math.max(56,Math.floor(viewportHeight-occupied-4));
+      return Math.max(104,Math.floor(viewportHeight-occupied-4));
     }
     const cap=()=>{
       const phone=phoneBoardLimit();
@@ -1805,6 +1805,11 @@
         Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
           vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
+      if(Number.isFinite(phoneHeight)){
+        // Keep the legend below the Act strip and above the call button.
+        const legendTop=Math.max(8,Math.min(headerHeight+8,phoneHeight-104));
+        board.parentElement.style.setProperty('--phone-legend-top',legendTop+'px');
+      }
       if(!holdReplayCamera){
         panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
         panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;

@@ -2545,14 +2545,12 @@
     const switchboard=document.getElementById('capitol-switchboard');
     const switchboardHome=document.createComment('desktop Capitol switchboard');
     switchboard.before(switchboardHome);
-    const recordsRow=document.querySelector('.dated-records-row');
     let arrangedNarrow;
     const arrangeBoardControls=()=>{
       const narrow=narrowBoard.matches;
       if(arrangedNarrow===narrow)return;
       arrangedNarrow=narrow;
       if(narrow){
-        recordsRow.append(switchboard);
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         viewport.after(mobilePicker,dateArrows,calendar);
@@ -2565,7 +2563,7 @@
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
         accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
-        viewport.append(mobileLegend);
+        viewport.append(mobileLegend,switchboard);
       }else{
         switchboardHome.after(switchboard);
         actHome.append(hierarchyGuide,actControl);
