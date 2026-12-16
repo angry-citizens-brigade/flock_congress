@@ -32,6 +32,21 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_public_speech_is_context_not_custody(self):
         self.check_custody_fixture("custody-public-speech.html", fixed_now="2026-12-15T23:45:00Z", before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message+' at '+e.lineno);")
 
+    def test_custody_floor_debate_distinguishes_procedure_and_speaker_turns(self):
+        def inject_test_turns(data):
+            e = next(e for e in data["events"] if e["id"] == "ndaa-11244-fast-track-debate-dec16")
+            e["debateTurns"] = {"status": "verified", "turns": [
+                {"speaker": "Test Speaker A", "personId": "rogers", "source": "https://example.org/turn/1",
+                 "israelSupport": {"amount": 20, "period": "test cycle", "source": "https://example.org/support"}},
+                {"speaker": "Test Speaker B", "source": "https://example.org/turn/2",
+                 "israelSupport": {"amount": 0, "period": "test cycle", "source": "https://example.org/support-zero"}},
+                {"speaker": "Test Speaker A", "personId": "rogers", "source": "https://example.org/turn/3"},
+            ]}
+        for variant, mutator in (("pending", None), ("verified", inject_test_turns)):
+            with self.subTest(variant=variant):
+                self.check_custody_fixture("custody-floor-debate.html", mutator, fixed_now="2026-12-16T19:00:00Z",
+                                           before_scripts="window.testDebateFixture='"+variant+"';window.addEventListener('error',e=>document.documentElement.dataset.error=e.message+' at '+e.lineno);")
+
     def test_custody_shows_same_day_agenda_on_fresh_load(self):
         self.check_custody_fixture("custody-today-agenda.html", fixed_now="2026-12-15T21:00:00Z")
 
