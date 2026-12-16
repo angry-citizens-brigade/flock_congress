@@ -420,7 +420,8 @@
     const gap=(a,b)=>(a.width+b.width)/2+8;
     const history=dateRow.filter(item=>item.day<today);
     const upcoming=dateRow.filter(item=>item.day>today);
-    const todayTick=dateRow.find(item=>item.day===today)??{day:today,width:0};
+    const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick=dateRow.find(item=>item.day===today)??{day:today,width:0};
     const past=[...history,todayTick];
     const pastPixels=[0];
     for(let i=1;i<past.length;i++){
@@ -711,7 +712,8 @@
         return {day,elements,widths,width:widths.reduce((sum,w)=>sum+w,0)+3*(elements.length-1)};
       });
     }
-    const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
+    const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
     todayTick.hidden=true;
     const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
     todayTick.append(todayTickLabel);
@@ -4285,12 +4287,13 @@
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
         const todayTurn='M-4 15v-4a8 8 0 0 1 16 0v4m-3-3 3 3 3-3';
-        const todayTick='<path d="M3 20h18m-9-3v6"/>';
+        const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick='<path d="M3 20.5h18m-9-2.5v5"/>';
         const shape={
           replay:'<path d="M19.5 8a8 8 0 1 0 .1 8M19.5 3v5h-5"/>',
           pause:'<path d="M9 5v14m6-14v14"/>',
-          future:'<path d="'+todayTurn+'"/>'+todayTick,
-          past:'<path d="'+todayTurn+'" transform="translate(24 0) scale(-1 1)"/>'+todayTick,
+          future:'<path d="'+todayTurn+'"/>'+todayTick+todayDots,
+          past:'<path d="'+todayTurn+'" transform="translate(24 0) scale(-1 1)"/>'+todayTick+todayDots,
         }[state];
         // Widen the jump SVG's box, not its scaling: the arc remains the
         // same eight-unit radius as Replay while the landing tick stays centered.

@@ -94,14 +94,17 @@ async function openLegend(opener,panel,w){
       const replaySvg=today.querySelector('svg');
       const replayStroke=style(replaySvg).strokeWidth,replayScale=replaySvg.getScreenCTM().a;
       const jumpIcon=(button,mirrored)=>{
-        const paths=[...button.querySelectorAll('svg path')], [arc,tick]=paths;
-        if(paths.length!==2)return false;
+        const paths=[...button.querySelectorAll('svg path')], [arc,tick,dots]=paths;
+        if(paths.length!==3)return false;
         const tip=arc.getPointAtLength(arc.getTotalLength()-Math.hypot(3,3));
-        const center=tick.getPointAtLength(9), top=tick.getPointAtLength(19), bottom=tick.getPointAtLength(23);
-        assert(Math.abs(tip.x-12)<.01&&Math.abs(tip.y-15)<.01&&center.x===12&&center.y===(top.y+bottom.y)/2&&
-          tip.y<top.y&&arc.getAttribute('d').includes('a8 8 0 0 1 16 0v4')&&
+        const center=tick.getPointAtLength(9), top=tick.getPointAtLength(18.01), bottom=tick.getPointAtLength(23);
+        assert(Math.abs(tip.x-12)<.01&&Math.abs(tip.y-15)<.01&&center.x===12&&Math.abs(center.y-(top.y+bottom.y)/2)<.01&&
+          top.y-tip.y-parseFloat(replayStroke)>=1&&arc.getAttribute('d').includes('a8 8 0 0 1 16 0v4')&&
           Math.abs(button.querySelector('svg').getScreenCTM().a-replayScale)<.01&&arc.hasAttribute('transform')===mirrored&&!tick.hasAttribute('transform')&&
-          button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth===replayStroke, JSON.stringify({tip:[tip.x,tip.y],center:[center.x,center.y],top:[top.x,top.y],bottom:[bottom.x,bottom.y],stroke:button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth,replayStroke}));
+          button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth===replayStroke&&
+          button.ownerDocument.defaultView.getComputedStyle(dots).strokeWidth===replayStroke&&
+          dots.getTotalLength()<.05&&dots.getPointAtLength(0).x===-4&&
+          Math.abs(dots.getPointAtLength(dots.getTotalLength()).x-28)<.02, JSON.stringify({tip:[tip.x,tip.y],center:[center.x,center.y],top:[top.x,top.y],bottom:[bottom.x,bottom.y],stroke:button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth,replayStroke}));
         return true;
       };
       q('#replay-first').click();
