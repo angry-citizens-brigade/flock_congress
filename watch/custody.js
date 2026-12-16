@@ -778,6 +778,7 @@
       return b;
     };
     const sourceTarget='ndaa-11244-published',sourcePad=5;
+    const sourceApproach=sourcePad*2,sourceArrowGap=2,sourceArrowLength=7,sourceArrowHalfWidth=3.8;
     let sourceEpoch=0;
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
     sourceStatus.hidden=true;
@@ -992,7 +993,9 @@
           const key=[X,Y,x,y].join(',');
           if(attempted.has(key))continue;
           attempted.add(key);
-          const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad},b={x:X+dx*sourcePad,y:Y+dy*sourcePad};
+          const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad};
+          const tip={x:X+dx*sourceArrowGap,y:Y+dy*sourceArrowGap};
+          const b={x:tip.x+dx*sourceApproach,y:tip.y+dy*sourceApproach};
           if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
           const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,crossingCost,checkpoint,split);
           if(epoch!==sourceEpoch)return;
@@ -1003,8 +1006,19 @@
                 !(all[i-1].x===p.x&&all[i+1].x===p.x||all[i-1].y===p.y&&all[i+1].y===p.y));
             if(!clearSegment(route[0],route[1],boxes.filter(o=>!overlaps(o,pad(p,sourcePad))))||
                !clearSegment(route.at(-2),route.at(-1),obstacles.filter(o=>!overlaps(o,t))))continue;
-            const arcs=makeBridgePath(route);
-            if(arcs){chosen={route,...arcs};break;}
+            const before=route.at(-2);
+            const reach=(before.x-tip.x)*dx+(before.y-tip.y)*dy;
+            if(reach<sourceApproach-.01||Math.abs((before.x-tip.x)*dy-(before.y-tip.y)*dx)>.01||
+               !laneClear(before,tip))continue;
+            const base={x:tip.x+dx*sourceArrowLength,y:tip.y+dy*sourceArrowLength};
+            const wing=side=>({x:base.x+dy*sourceArrowHalfWidth*side,y:base.y-dx*sourceArrowHalfWidth*side});
+            const [left,right]=[wing(-1),wing(1)];
+            const arrowBox={l:Math.min(left.x,right.x,tip.x),r:Math.max(left.x,right.x,tip.x),
+              t:Math.min(left.y,right.y,tip.y),b:Math.max(left.y,right.y,tip.y)};
+            if(boxes.some(o=>!overlaps(o,t)&&overlaps(o,arrowBox))||
+               crossing(base,tip).some(p=>Math.hypot(p.x-base.x,p.y-base.y)>.05))continue;
+            const arcs=makeBridgePath([...route.slice(0,-1),tip]);
+            if(arcs){chosen={route,tip,left,right,...arcs};break;}
           }
         }
         if(!chosen){
@@ -1018,7 +1032,7 @@
           }
           layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;
         }
-        const {route,d,bridges}=chosen;
+        const {route,d,bridges,tip,left,right}=chosen;
         for(let j=1;j<route.length;j++){
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
           routePoints.push([a,b,axis]);reserveAxis(a,axis);
@@ -1026,6 +1040,8 @@
         group.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
           'data-route-points':JSON.stringify(route)}));
         for(const arc of bridges)group.append(svg('path',{d:arc,class:'custody-source-bridge'}));
+        group.append(svg('path',{class:'custody-source-arrow',
+          d:'M'+tip.x+' '+tip.y+' L'+left.x+' '+left.y+' L'+right.x+' '+right.y+'Z'}));
         group.append(donorBond);
         wires.append(group);
       }

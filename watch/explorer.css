@@ -1317,6 +1317,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-source-layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .custody-source-layer>svg path{fill:none;stroke:#426595;stroke-width:var(--custody-source-stroke,2px);stroke-dasharray:var(--custody-source-dash,4px)}
 .custody-source-layer>svg [data-source-act="IAA"] path{stroke:#774468}
+.custody-source-layer>svg .custody-source-arrow{fill:#426595;stroke:none}
+.custody-source-layer>svg [data-source-act="IAA"] .custody-source-arrow{fill:#774468;stroke:none}
 .custody-source-layer>svg :is(.custody-source-bond,.custody-source-bridge){stroke-dasharray:none;stroke-linecap:round}
 .custody-source-layer>svg .custody-source-bond{stroke-width:calc(var(--custody-source-stroke,2px) * 2.25)}
 .custody-source-pin{font-size:max(12px,var(--custody-font-floor));color:var(--bill-ink);background:var(--bill-paper)}
