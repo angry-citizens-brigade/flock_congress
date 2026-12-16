@@ -94,7 +94,7 @@ function run(frame) {
     'the shortcut also works without toggling Pan');
   pan.click();
   fitBoard.click();
-  const wheelButton=q('#board-wheel-zoom'), flow=q('.approval-flow'), wheelFrame=boardFrame.getBoundingClientRect();
+  const flow=q('.approval-flow'), wheelFrame=boardFrame.getBoundingClientRect();
   const wheelX=wheelFrame.left+boardFrame.clientWidth*.57, wheelY=wheelFrame.top+boardFrame.clientHeight*.44;
   const wheel=(target,dx,dy,mods={})=>target.dispatchEvent(new win.WheelEvent('wheel',{
     bubbles:true,cancelable:true,clientX:wheelX,clientY:wheelY,deltaX:dx,deltaY:dy,...mods
@@ -103,7 +103,7 @@ function run(frame) {
   const outsidePositions=()=>[q('.replay-head'),q('.board-tools'),boardFrame,q('#records')]
     .map(node=>node.getBoundingClientRect()).map(({top,left,width,height})=>[top,left,width,height]);
   const restingPositions=JSON.stringify(outsidePositions());
-  assert(wheelButton.getAttribute('aria-pressed')==='true' && !wheel(flow,0,-90) && zoomText.textContent!==fitted,
+  assert(!q('#board-wheel-zoom') && !wheel(flow,0,-90) && zoomText.textContent!==fitted,
     'unmodified vertical mouse scroll zooms by default');
   const newBoard=flow.getBoundingClientRect(), ratio=newBoard.width/oldBoard.width;
   assert(Math.abs(newBoard.left+(wheelX-oldBoard.left)*ratio-wheelX)<2 &&
@@ -115,11 +115,7 @@ function run(frame) {
   assert(!wheel(flow,0,90) && zoomText.textContent===fitted,'opposite wheel direction zooms back out');
   assert(wheel(flow,60,0) && wheel(flow,0,80,{shiftKey:true}) && wheel(q('#replay-timeline-scroll'),0,-90) &&
     zoomText.textContent===fitted,'horizontal, Shift-scroll, and wheel outside the graph are not consumed');
-  wheelButton.click();
-  assert(wheelButton.getAttribute('aria-pressed')==='false' && wheel(flow,0,-90) && zoomText.textContent===fitted,
-    'wheel zoom can be turned off to restore normal board scrolling');
-  assert(!wheel(flow,0,-36,{ctrlKey:true}) && zoomText.textContent!==fitted,'trackpad pinch zoom still works with wheel zoom off');
-  wheelButton.click();
+  assert(!wheel(flow,0,-36,{ctrlKey:true}) && zoomText.textContent!==fitted,'trackpad pinch still zooms without a toggle');
   fitBoard.click();
   const pointer=(target,type,x,y,buttons)=>target.dispatchEvent(new win.PointerEvent(type,{
     bubbles:true,cancelable:true,pointerId:41,pointerType:'mouse',button:0,buttons,clientX:x,clientY:y

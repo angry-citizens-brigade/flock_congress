@@ -593,14 +593,14 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("flow.classList.toggle('replay-fog-hidden')", js)
         self.assertEqual(css.count(".replay-has-path:not(.replay-fog-hidden,.replay-organ-agreement-revealed)"), 4)
 
-    def test_board_wheel_zooms_by_default_with_scroll_opt_out(self):
+    def test_board_wheel_zooms_without_a_toggle(self):
         legacy = (ROOT / "watch/explorer.js").read_text()
         gestures = (ROOT / "watch/custody.js").read_text()
         html = (ROOT / "watch/explorer.html").read_text()
-        self.assertIn('id="board-wheel-zoom" aria-pressed="true"', html)
+        self.assertNotIn('id="board-wheel-zoom"', html)
         self.assertIn("bindBoardGestures({viewport:flowScroll", legacy)
         self.assertIn("bindBoardGestures({viewport:board", gestures)
-        self.assertIn("if(!event.ctrlKey&&(!wheelOn()||event.shiftKey", gestures)
+        self.assertIn("if(!event.ctrlKey&&(event.shiftKey", gestures)
         self.assertIn("addEventListener('gesturechange'", gestures)
         self.assertIn("before.x*scale+boardPadX-anchorX", legacy)
 

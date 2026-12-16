@@ -50,6 +50,8 @@ async function openLegend(opener,panel,w){
       const control=opener.getBoundingClientRect();
       assert(control.width>=44&&control.height>=44&&control.right<=board.right&&control.bottom<=board.bottom,width+' in-board legend');
       const panelEl=q('.board-mobile-legend-panel');
+      assert(!q('#board-wheel-zoom')&&!panelEl.textContent.includes('Wheel zoom'),
+        width+' legend has no redundant wheel control');
       await openLegend(opener,panelEl,w);
       const panel=panelEl.getBoundingClientRect(),anchor=opener.getBoundingClientRect(),openBoard=rect('#custody-scroll');
       assert(legend.open&&Math.abs(panel.right-anchor.right)<1&&Math.abs(panel.top-anchor.top)<1&&
@@ -91,8 +93,24 @@ async function openLegend(opener,panel,w){
       const isToday=()=>picker.selectedOptions[0].textContent.startsWith('Today');
       const isState=(state,label)=>today.dataset.mobileAction===state&&today.getAttribute('aria-label')===label&&today.querySelector('svg[aria-hidden="true"]');
       assert(isToday()&&isState('replay','Replay day'),width+' Today sets replay metaphor');
+      const replaySvg=today.querySelector('svg');
+      const replayStroke=style(replaySvg).strokeWidth,replayScale=replaySvg.getScreenCTM().a;
+      const jumpIcon=(button,mirrored)=>{
+        const paths=[...button.querySelectorAll('svg path')], [arc,tick,dots]=paths;
+        if(paths.length!==3)return false;
+        const tip=arc.getPointAtLength(arc.getTotalLength()-Math.hypot(3,3));
+        const center=tick.getPointAtLength(9), top=tick.getPointAtLength(18.01), bottom=tick.getPointAtLength(23);
+        assert(Math.abs(tip.x-12)<.01&&Math.abs(tip.y-15)<.01&&center.x===12&&Math.abs(center.y-(top.y+bottom.y)/2)<.01&&
+          top.y-tip.y-parseFloat(replayStroke)>=1&&arc.getAttribute('d').includes('a8 8 0 0 1 16 0v4')&&
+          Math.abs(button.querySelector('svg').getScreenCTM().a-replayScale)<.01&&arc.hasAttribute('transform')===mirrored&&!tick.hasAttribute('transform')&&
+          button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth===replayStroke&&
+          button.ownerDocument.defaultView.getComputedStyle(dots).strokeWidth===replayStroke&&
+          dots.getTotalLength()<.05&&dots.getPointAtLength(0).x===-4&&
+          Math.abs(dots.getPointAtLength(dots.getTotalLength()).x-28)<.02, JSON.stringify({tip:[tip.x,tip.y],center:[center.x,center.y],top:[top.x,top.y],bottom:[bottom.x,bottom.y],stroke:button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth,replayStroke}));
+        return true;
+      };
       q('#replay-first').click();
-      assert(!isToday()&&isState('future','Jump to today')&&!today.querySelector('path').hasAttribute('transform'),width+' past jumps right to Today');
+      assert(!isToday()&&isState('future','Jump to today')&&jumpIcon(today,false),width+' past jumps right to Today');
       today.click();
       assert(isToday()&&isState('replay','Replay day'),width+' jump lands on Today without replay');
       today.click();
@@ -107,7 +125,7 @@ async function openLegend(opener,panel,w){
       assert(option,width+' future option exists');
       future.value=option.value;future.dispatchEvent(new futureFrame.contentWindow.Event('change',{bubbles:true}));
       assert(futureToday.dataset.mobileAction==='past'&&futureToday.getAttribute('aria-label')==='Jump to today'&&
-        futureToday.querySelector('path').hasAttribute('transform'),width+' future jumps left to Today');
+        jumpIcon(futureToday,true),width+' future jumps left to Today');
       futureToday.click();
       assert(future.selectedOptions[0].textContent.startsWith('Today')&&futureToday.dataset.mobileAction==='replay',width+' future jump lands in Today');
       futureFrame.remove();

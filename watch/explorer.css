@@ -537,7 +537,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .board-key-bill:not([hidden])~.board-key-bill:not([hidden]){margin-inline-start:0}
   .replay .board-zoom{
     display:grid;grid-template-columns:minmax(max-content,1fr) 44px minmax(2.35rem,.75fr) 44px minmax(max-content,1.5fr);
-    grid-template-areas:"replay replay replay wheel wheel" "pan minus scale plus fit";
+    grid-template-areas:"replay replay replay . ." "pan minus scale plus fit";
     gap:.35rem .22rem;min-width:0;font-size:.81rem
   }
   .board-zoom button{padding-inline:.33rem;white-space:nowrap}
@@ -548,10 +548,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #board-plus{grid-area:plus}
   #board-fit{grid-area:fit}
   #board-badge-visibility{grid-area:badges;white-space:normal;line-height:1.1}
-  #board-wheel-zoom{grid-area:wheel;justify-self:end}
-}
-@media(max-width:620px) and (pointer:coarse) and (not (any-pointer:fine)){
-  #board-wheel-zoom{display:none}
 }
 
 .flow-step.unattached{background:#f5e2dc;border-color:#c69588;color:#633d34}
@@ -660,7 +656,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .replay .board-tools .board-zoom{
     display:grid;width:100%;margin-inline-start:0;
     grid-template-columns:minmax(49px,1.25fr) minmax(39px,1fr) minmax(30px,.7fr) minmax(29px,.65fr) minmax(30px,.7fr) minmax(0,1.35fr) minmax(0,1.15fr);
-    grid-template-areas:"badges pan minus scale plus fit fog" "wheel wheel wheel wheel wheel wheel wheel";
+    grid-template-areas:"badges pan minus scale plus fit fog";
     gap:.25rem;font-size:.78rem
   }
   .replay .board-tools .board-zoom button{min-width:0;min-height:40px;padding-inline:.2rem}
@@ -671,16 +667,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #board-fit{grid-area:fit;white-space:normal}
   #board-fog{grid-area:fog;white-space:normal}
   #board-badge-visibility{grid-area:badges;white-space:normal;line-height:1.1}
-  #board-wheel-zoom{grid-area:wheel;justify-self:end}
   .board-mobile-events{display:block;grid-column:1/-1}
   .board-mobile-events .board-legend-track{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));justify-content:space-evenly;align-items:center;row-gap:var(--mobile-control-gap);column-gap:.25rem}
   .board-mobile-events .board-key-event{min-width:0;white-space:normal;font-size:clamp(.72rem,3.2vw,.875rem)}
   .board-mobile-events .board-key-action{text-align:left;overflow-wrap:anywhere;line-height:1.2}
   .board-mobile-events .replay-icon-face{flex:0 0 1.05rem}
-}
-@media(max-width:760px) and (pointer:coarse) and (not (any-pointer:fine)){
-  #board-wheel-zoom{display:none}
-  .replay .board-tools .board-zoom{grid-template-areas:"badges pan minus scale plus fit fog"}
 }
 
 /* Keep the same Bill filters disclosure on desktop and phones. */
@@ -1317,6 +1308,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-source-layer>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .custody-source-layer>svg path{fill:none;stroke:#426595;stroke-width:var(--custody-source-stroke,2px);stroke-dasharray:var(--custody-source-dash,4px)}
 .custody-source-layer>svg [data-source-act="IAA"] path{stroke:#774468}
+.custody-source-layer>svg .custody-source-arrow{fill:#426595;stroke:none}
+.custody-source-layer>svg [data-source-act="IAA"] .custody-source-arrow{fill:#774468;stroke:none}
 .custody-source-layer>svg :is(.custody-source-bond,.custody-source-bridge){stroke-dasharray:none;stroke-linecap:round}
 .custody-source-layer>svg .custody-source-bond{stroke-width:calc(var(--custody-source-stroke,2px) * 2.25)}
 .custody-source-pin{font-size:max(12px,var(--custody-font-floor));color:var(--bill-ink);background:var(--bill-paper)}

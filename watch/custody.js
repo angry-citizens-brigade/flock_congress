@@ -443,16 +443,12 @@
     return path.map(([x,y],i)=>({offset:lengths[i]/length,
       transform:'translate('+(x-end[0])+'px,'+(y-end[1])+'px)'}));
   }
-  function bindBoardGestures({viewport,panButton,wheelButton,getScale,zoom}){
+  function bindBoardGestures({viewport,panButton,getScale,zoom,zoomIn}){
     let gestureStartScale=null,drag=null,suppressClick=false;
-    const wheelOn=()=>wheelButton.getAttribute('aria-pressed')==='true';
-    wheelButton.addEventListener('click',()=>{
-      if(!viewport.hidden)wheelButton.setAttribute('aria-pressed',String(!wheelOn()));
-    });
     viewport.addEventListener('wheel',event=>{
       // Keep horizontal gestures and Shift-scroll available for panning.
       // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
-      if(!event.ctrlKey&&(!wheelOn()||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
+      if(!event.ctrlKey&&(event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
       if(!event.deltaY)return;
       event.preventDefault();
       if(gestureStartScale!==null)return;
@@ -531,7 +527,7 @@
       if(event.button!==0||event.shiftKey||event.metaKey||event.ctrlKey||event.altKey||
          event.target.closest?.('button,a,input,select,textarea,[role="button"]'))return;
       event.preventDefault();
-      zoom(getScale()*1.3,false);
+      zoomIn();
     });
     return {setPan,endDrag};
 
@@ -584,7 +580,7 @@
       return [{source,removedBy:strike?.event??null}];
     });
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -778,6 +774,7 @@
       return b;
     };
     const sourceTarget='ndaa-11244-published',sourcePad=5;
+    const sourceApproach=sourcePad*2,sourceArrowGap=2,sourceArrowLength=7,sourceArrowHalfWidth=3.8;
     let sourceEpoch=0;
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
     sourceStatus.hidden=true;
@@ -992,7 +989,9 @@
           const key=[X,Y,x,y].join(',');
           if(attempted.has(key))continue;
           attempted.add(key);
-          const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad},b={x:X+dx*sourcePad,y:Y+dy*sourcePad};
+          const a={x:x+dx1*sourcePad,y:y+dy1*sourcePad};
+          const tip={x:X+dx*sourceArrowGap,y:Y+dy*sourceArrowGap};
+          const b={x:tip.x+dx*sourceApproach,y:tip.y+dy*sourceApproach};
           if(boxes.some(o=>(a.x>o.l&&a.x<o.r&&a.y>o.t&&a.y<o.b)||(b.x>o.l&&b.x<o.r&&b.y>o.t&&b.y<o.b)))continue;
           const points=await circuitPath(a,b,boxes,crossing,laneClear,lanes,crossingCost,checkpoint,split);
           if(epoch!==sourceEpoch)return;
@@ -1003,8 +1002,19 @@
                 !(all[i-1].x===p.x&&all[i+1].x===p.x||all[i-1].y===p.y&&all[i+1].y===p.y));
             if(!clearSegment(route[0],route[1],boxes.filter(o=>!overlaps(o,pad(p,sourcePad))))||
                !clearSegment(route.at(-2),route.at(-1),obstacles.filter(o=>!overlaps(o,t))))continue;
-            const arcs=makeBridgePath(route);
-            if(arcs){chosen={route,...arcs};break;}
+            const before=route.at(-2);
+            const reach=(before.x-tip.x)*dx+(before.y-tip.y)*dy;
+            if(reach<sourceApproach-.01||Math.abs((before.x-tip.x)*dy-(before.y-tip.y)*dx)>.01||
+               !laneClear(before,tip))continue;
+            const base={x:tip.x+dx*sourceArrowLength,y:tip.y+dy*sourceArrowLength};
+            const wing=side=>({x:base.x+dy*sourceArrowHalfWidth*side,y:base.y-dx*sourceArrowHalfWidth*side});
+            const [left,right]=[wing(-1),wing(1)];
+            const arrowBox={l:Math.min(left.x,right.x,tip.x),r:Math.max(left.x,right.x,tip.x),
+              t:Math.min(left.y,right.y,tip.y),b:Math.max(left.y,right.y,tip.y)};
+            if(boxes.some(o=>!overlaps(o,t)&&overlaps(o,arrowBox))||
+               crossing(base,tip).some(p=>Math.hypot(p.x-base.x,p.y-base.y)>.05))continue;
+            const arcs=makeBridgePath([...route.slice(0,-1),tip]);
+            if(arcs){chosen={route,tip,left,right,...arcs};break;}
           }
         }
         if(!chosen){
@@ -1018,7 +1028,7 @@
           }
           layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;
         }
-        const {route,d,bridges}=chosen;
+        const {route,d,bridges,tip,left,right}=chosen;
         for(let j=1;j<route.length;j++){
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
           routePoints.push([a,b,axis]);reserveAxis(a,axis);
@@ -1026,6 +1036,8 @@
         group.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
           'data-route-points':JSON.stringify(route)}));
         for(const arc of bridges)group.append(svg('path',{d:arc,class:'custody-source-bridge'}));
+        group.append(svg('path',{class:'custody-source-arrow',
+          d:'M'+tip.x+' '+tip.y+' L'+left.x+' '+left.y+' L'+right.x+' '+right.y+'Z'}));
         group.append(donorBond);
         wires.append(group);
       }
@@ -1149,8 +1161,8 @@
         return [row.dataset.bill,[(bounds.left+bounds.width/2-canvas.left)/zoom,(bounds.top+bounds.height/2-canvas.top)/zoom]];
       }));
       root.style.height=H+'px';root.style.width=W+'px';
-      const initialCamera=!built;
-      if(initialCamera)resizeCamera();
+      const initialCamera=displayedStop===null;
+      if(!built)resizeCamera();
       root.replaceChildren();
       const wires=svg('svg',{class:'custody-wires',viewBox:'0 0 '+W+' '+H,width:W,height:H,'aria-hidden':'true'});
       const defs=svg('defs');
@@ -1509,6 +1521,8 @@
       };
       diagramStrokes(zoom);
       reflowDiagram();
+      // The provisional first camera runs before the trains exist.
+      if(initialCamera)fitReferenceKey='';
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
       if(!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
@@ -1636,14 +1650,35 @@
       // Queue lineage only after this frame has registered its motion.
       refreshTextSources(previousSourceWires);
       onRender();
+      if(initialCamera)settleInitialOverview(frame);
+    }
+    function settleInitialOverview(landing){
+      const input=new AbortController(),cancel=()=>input.abort();
+      for(const type of ['pointerdown','touchstart','wheel','keydown','click'])
+        addEventListener(type,cancel,{capture:true,passive:true,signal:input.signal});
+      const settle=()=>{
+        if(!input.signal.aborted&&frame?.stop===landing.stop&&fitMode&&!activityReplay&&!replayCameraTaken)
+          fitBoard();
+      };
+      requestAnimationFrame(()=>requestAnimationFrame(settle));
+      setTimeout(()=>{settle();cancel();},120);
     }
     const tools=navAnchor.parentElement;
     const nav=el('span',null,'custody-nav');nav.hidden=!open;
     const zoomLevel=el('output','100%');zoomLevel.setAttribute('aria-live','polite');
-    const controls=[['−','Zoom custody board out',1/1.3],['+','Zoom custody board in',1.3],
+    let fitReference=1,fitReferenceKey='',fitBounds=null;
+    const controls=[['−','Zoom custody board out',-1],['+','Zoom custody board in',1],
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
-      button.addEventListener('click',()=>factor===null?fitBoard():paint(zoom*factor,false));
+      button.addEventListener('click',()=>{
+        if(factor===null)return fitBoard();
+        const target=zoom+fitReference*.2*factor;
+        if(target<=fitReference+1e-6&&activityFitFloor===null){
+          fitReferenceKey='';
+          return resizeCamera(true);
+        }
+        paint(target,false);
+      });
       nav.append(button);return button;
     });
     controls[2].setAttribute('aria-pressed','true');
@@ -1712,6 +1747,7 @@
         return;
       }
       activityFitFloor=null;
+      fitReferenceKey='';
       resizeCamera(true);
     }
     function endActivityReplay(session=activityReplay,keepLanding=false){
@@ -1782,6 +1818,29 @@
       }
       return true;
     }
+    const horizontalMoat=width=>Math.max(12,width*.04);
+    function liveOverviewBounds(scale){
+      const canvas=root.getBoundingClientRect();
+      const bounds={left:0,right:diagramWidth,top:0,bottom:diagramHeight,
+        badgeLeft:Infinity,badgeRight:-Infinity};
+      for(const element of root.querySelectorAll('.custody-chamber-title,.custody-stack,.custody-context,.custody-labels,.custody-mark,button[data-event]')){
+        const r=element.getBoundingClientRect();
+        if(!r.width||!r.height)continue;
+        const left=(r.left-canvas.left)/scale,right=(r.right-canvas.left)/scale;
+        bounds.left=Math.min(bounds.left,left);
+        bounds.right=Math.max(bounds.right,right);
+        if(element.matches('button[data-event]')){
+          bounds.badgeLeft=Math.min(bounds.badgeLeft,left);
+          bounds.badgeRight=Math.max(bounds.badgeRight,right);
+        }
+        bounds.top=Math.min(bounds.top,(r.top-canvas.top)/scale);
+        bounds.bottom=Math.max(bounds.bottom,(r.bottom-canvas.top)/scale);
+      }
+      if(!Number.isFinite(bounds.badgeLeft)){
+        bounds.badgeLeft=bounds.left;bounds.badgeRight=bounds.right;
+      }
+      return bounds;
+    }
     function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null,holdReplayCamera=false){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
@@ -1793,8 +1852,44 @@
       const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
       const min=overview?value:minimum();
-      zoom=holdReplayCamera?oldZoom:recenter?min:Math.max(min,Math.min(1.6,value));
-      fitMode=keepFit||Math.abs(zoom-min)<.0005;
+      // The viewport-dependent padded board is the 100% reference.
+      // Replay keeps its own measured full-train framing when available.
+      const frameHeight=Number.isFinite(phoneBoardLimit())?Math.max(1,phoneBoardLimit()-headerHeight):
+        Math.max(1,Math.ceil(Math.max(H,root.offsetHeight)*minimum(false)));
+      const referenceKey=[vw,cap(),fitHeader,frame?.stop,activityScope(),badgeHidden].join(':');
+      if(overview){
+        fitReference=value;
+        fitBounds=overview;
+        fitReferenceKey=referenceKey;
+      }else if(fitReferenceKey!==referenceKey){
+        const moat=horizontalMoat(vw);
+        const fitWidth=Math.max(1,vw-2*moat),fitHeight=Math.max(1,frameHeight-2);
+        let probe=Math.min(1,fitWidth/Math.max(1,cameraWidth-chamberLeft),
+          fitHeight/Math.max(H,root.offsetHeight));
+        // The CSS zoom changes the physical badge footprints (including
+        // minimum-width text). Measure at the intended camera scale.
+        for(let pass=0;pass<5;pass++){
+          zoom=probe;
+          root.style.zoom=probe;
+          diagramStrokes(probe);
+          reflowDiagram();
+          sizeTrainWorld();
+          const bounds=liveOverviewBounds(probe);
+          fitBounds=bounds;
+          const clearHeading=Math.max(1,vw-moat-4);
+          const next=Math.min(1,fitWidth/Math.max(1,bounds.badgeRight-bounds.badgeLeft),
+            Math.max(1,vw-8)/Math.max(1,bounds.right-bounds.left),
+            clearHeading/Math.max(1,bounds.badgeRight-bounds.left,bounds.right-bounds.badgeLeft),
+            fitHeight/Math.max(1,bounds.bottom-bounds.top));
+          if(Math.abs(probe-next)<.00005||pass===4)break;
+          probe=next;
+        }
+        fitReference=activityFitFloor??probe;
+        fitReferenceKey=referenceKey;
+      }
+      const floor=fitReference;
+      zoom=holdReplayCamera?oldZoom:recenter?floor:Math.max(floor,Math.min(1.6,value));
+      fitMode=keepFit||recenter;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
       reflowDiagram();
@@ -1816,20 +1911,38 @@
         style.setProperty('--phone-legend-width',Math.max(1,vw-16)+'px');
       }
       if(!holdReplayCamera){
-        panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
-        panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
+        // A centered padded overview can occupy less than the viewport.
+        // Keep the original half-viewport travel available on either side.
+        const chartWidth=Math.max(1,(fitBounds?fitBounds.right-fitBounds.left:cameraWidth-chamberLeft)*zoom);
+        panX=Math.ceil(vw/2+Math.max(0,(vw-chartWidth)/2)-Math.min(chamberLeft,fitBounds?.left??0)*zoom)+2;
+        panY=Math.ceil(height/2-Math.min(0,fitBounds?.top??0)*zoom)+2;
       }
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
-      zoomLevel.textContent=Math.round(zoom*100)+'%';
-      controls[0].disabled=fitMode;controls[1].disabled=zoom>=1.6;
+      zoomLevel.textContent=Math.round(zoom/fitReference*100)+'%';
+      controls[0].disabled=zoom<=floor+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
+      // At the end of button zoom-out, center the whole board. Gestures
+      // retain their pointer/pinch anchor and the board can still be panned.
+      const centerOverview=!recenter&&!point&&!holdReplayCamera&&oldZoom>zoom&&zoom===floor;
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
+      // Center the real post-layout extent. Probes establish the scale, but
+      // badges can acquire their final widths after the panning frame is set.
+      const centered=overview??((recenter||centerOverview)?liveOverviewBounds(zoom):fitBounds);
+      let centerX=(centered.left+centered.right)*zoom/2;
+      if((recenter||centerOverview)&&!overview&&activityFitFloor===null){
+        const badgeMid=(centered.badgeLeft+centered.badgeRight)*zoom/2;
+        const moat=horizontalMoat(vw);
+        // Center the badges, protecting both their moat and the surrounding diagram.
+        const leftLimit=Math.max(centered.right*zoom+4,centered.badgeRight*zoom+moat)-vw/2;
+        const rightLimit=Math.min(centered.left*zoom-4,centered.badgeLeft*zoom-moat)+vw/2;
+        centerX=Math.max(leftLimit,Math.min(rightLimit,badgeMid));
+      }
       board.scrollTo({
-        left:recenter?panX+(((overview?overview.left+overview.right:W+chamberLeft)*zoom)-vw)/2:
+        left:recenter||centerOverview?panX+centerX-vw/2:
           preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
-        top:recenter?panY+((overview?overview.top+overview.bottom:contentHeight)*zoom-height)/2:
+        top:recenter||centerOverview?panY+((centered?centered.top+centered.bottom:contentHeight)*zoom-height)/2:
           preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
         behavior:'instant'
       });
@@ -1861,11 +1974,12 @@
     }
     window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
-    const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint});
+    const gestures=bindBoardGestures({viewport:board,panButton,getScale:()=>zoom,zoom:paint,
+      zoomIn:()=>controls[1].click()});
     board.hidden=!open;legacy.hidden=open;
     const panOn=panButton.getAttribute('aria-pressed')==='true';
     gestures.setPan(panOn);legacy.classList.toggle('board-panning',panOn);
-    for(const control of [panButton,wheelButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
+    for(const control of [panButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
     tools.classList.toggle('custody-tools',open);
     fogButton.addEventListener('click',()=>root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden'));
     function currentBadge(billKey){
