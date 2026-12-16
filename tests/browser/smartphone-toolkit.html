@@ -91,14 +91,16 @@ async function openLegend(opener,panel,w){
       const isToday=()=>picker.selectedOptions[0].textContent.startsWith('Today');
       const isState=(state,label)=>today.dataset.mobileAction===state&&today.getAttribute('aria-label')===label&&today.querySelector('svg[aria-hidden="true"]');
       assert(isToday()&&isState('replay','Replay day'),width+' Today sets replay metaphor');
-      const replayStroke=style(today.querySelector('svg')).strokeWidth;
+      const replaySvg=today.querySelector('svg');
+      const replayStroke=style(replaySvg).strokeWidth,replayScale=replaySvg.getScreenCTM().a;
       const jumpIcon=(button,mirrored)=>{
         const paths=[...button.querySelectorAll('svg path')], [arc,tick]=paths;
         if(paths.length!==2)return false;
         const tip=arc.getPointAtLength(arc.getTotalLength()-Math.hypot(3,3));
         const center=tick.getPointAtLength(9), top=tick.getPointAtLength(19), bottom=tick.getPointAtLength(23);
-        assert(Math.abs(tip.x-12)<.01&&Math.abs(tip.y-13)<.01&&center.x===12&&center.y===(top.y+bottom.y)/2&&
-          tip.y<top.y&&arc.hasAttribute('transform')===mirrored&&!tick.hasAttribute('transform')&&
+        assert(Math.abs(tip.x-12)<.01&&Math.abs(tip.y-15)<.01&&center.x===12&&center.y===(top.y+bottom.y)/2&&
+          tip.y<top.y&&arc.getAttribute('d').includes('a8 8 0 0 1 16 0v4')&&
+          Math.abs(button.querySelector('svg').getScreenCTM().a-replayScale)<.01&&arc.hasAttribute('transform')===mirrored&&!tick.hasAttribute('transform')&&
           button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth===replayStroke, JSON.stringify({tip:[tip.x,tip.y],center:[center.x,center.y],top:[top.x,top.y],bottom:[bottom.x,bottom.y],stroke:button.ownerDocument.defaultView.getComputedStyle(arc).strokeWidth,replayStroke}));
         return true;
       };

@@ -4284,15 +4284,19 @@
         const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
-        const todayTurn='M2 12a5 7 0 0 1 10 0v1m-3-3 3 3 3-3';
-        const todayTick='<path d="M3 19h18m-9-3v6"/>';
+        const todayTurn='M-4 15v-4a8 8 0 0 1 16 0v4m-3-3 3 3 3-3';
+        const todayTick='<path d="M3 20h18m-9-3v6"/>';
         const shape={
           replay:'<path d="M19.5 8a8 8 0 1 0 .1 8M19.5 3v5h-5"/>',
           pause:'<path d="M9 5v14m6-14v14"/>',
           future:'<path d="'+todayTurn+'"/>'+todayTick,
           past:'<path d="'+todayTurn+'" transform="translate(24 0) scale(-1 1)"/>'+todayTick,
         }[state];
-        todayButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>';
+        // Widen the jump SVG's box, not its scaling: the arc remains the
+        // same eight-unit radius as Replay while the landing tick stays centered.
+        const jump=state==='future'||state==='past';
+        todayButton.innerHTML='<svg viewBox="'+(jump?'-6 0 36 24':'0 0 24 24')+'"'+(jump?' style="width:27px"':'')+
+          ' aria-hidden="true" focusable="false">'+shape+'</svg>';
         todayButton.append(el('span',label,'flow-path-text'));
         todayButton.disabled=state==='replay'&&!events.length;
         todayButton.title=todayButton.disabled?'No recorded activity to replay on this day.':label;
