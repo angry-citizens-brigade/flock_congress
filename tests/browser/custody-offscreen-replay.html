@@ -147,6 +147,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         // Put the board's bottom at an exact distance from the visual
         // viewport edge without depending on device-pixel scroll rounding.
         d.body.style.paddingBottom='1000px';
+        let manualOverview;
         for(const clip of [-8,0.2,48]){
           plus.click();
           board.style.translate='';
@@ -169,11 +170,17 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           // Do not compare motion against the clipping of the pre-Fit board.
           const remaining=after.board.bottom-after.viewport.bottom;
           const fittedClip=remaining+visualShift;
-          const measured={width,height,clip,before,after,dy,fittedClip,remaining};
+          const fitPercent=q('.custody-nav output').textContent;
+          const measured={width,height,clip,before,after,dy,fittedClip,remaining,replayZoom:zoom,fitPercent};
           fitMeasurements.push(measured);
           document.body.dataset.fitMeasurements=JSON.stringify(fitMeasurements);
-          assert(fit.getAttribute('aria-pressed')==='true'&&after.zoom<zoom+.0001&&after.zoom<before.zoom,
-            'manual Fit changes chart zoom immediately');
+          // An automatic replay camera also frames its route; manual Fit
+          // measures the final static scene and can have a different scale.
+          assert(fit.getAttribute('aria-pressed')==='true'&&fitPercent==='100%'&&after.zoom<before.zoom,
+            'manual Fit immediately restores the final board at 100%: '+JSON.stringify(measured));
+          manualOverview??=after.zoom;
+          assert(Math.abs(after.zoom/manualOverview-1)<.001,
+            'the static Fit scale is independent of the page clipping: '+JSON.stringify(measured));
           if(clip<=1){
             assert(dy===0,'manual Fit must not scroll a visible or fractionally clipped board');
           }else{
