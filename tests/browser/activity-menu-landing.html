@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+function assert(value,msg){if(!value)throw Error(msg);}
+(async()=>{try{
+  for(const [width,height] of [[320,568],[393,852],[1280,900]]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=height;
+    await new Promise(r=>{frame.onload=r;frame.src='index.html?replay=organ-stopgap-signed';document.body.append(frame);});
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+    const board=q('#custody-scroll'),fit=q('[aria-label="Fit the custody board"]'),activity=q('#replay-day-entity');
+    await pause(100);
+    fit.click();
+    const zoom=q('.custody-nav output'),startZoom=parseInt(zoom.textContent),date=q('#replay-mobile-date').value;
+    activity.click();
+    const entry=[...d.querySelectorAll('#replay-day-entity-list .board-day-badge')].find(b=>b.textContent.includes('Became law'));
+    assert(entry,width+' New activity contains the signing badge');
+    entry.click();await pause(560);
+    const badge=q('#custody-scroll .custody-enacted[data-event="organ-stopgap-signed"]');
+    assert(badge&&d.activeElement===badge&&!q('#evidence-dialog').open,width+' exact signing badge gets focus without opening evidence');
+    assert(activity.getAttribute('aria-expanded')==='false'&&q('#replay-mobile-date').value===date,width+' closes the menu without changing days');
+    const r=badge.getBoundingClientRect(),b=board.getBoundingClientRect();
+    const left=r.left-b.left-board.clientLeft;
+    const vertical=(r.top+r.bottom)/2-b.top-board.clientTop-board.clientHeight/2;
+    if(width<=760){
+      assert(Math.abs(left)<2&&Math.abs(vertical)<2,width+' align badge left and vertically centered: '+JSON.stringify({left,vertical}));
+      assert(parseInt(zoom.textContent)>startZoom,width+' phone zooms to the badge');
+    }else{
+      assert(Math.abs(left+r.width/2-board.clientWidth/2)<2&&parseInt(zoom.textContent)===startZoom,
+        'desktop centers horizontally at the existing zoom');
+    }
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>

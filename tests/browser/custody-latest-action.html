@@ -53,8 +53,8 @@ function exercise(frame,width,query,target){
   const x=(rect.left+rect.right)/2,y=(rect.top+rect.bottom)/2;
   assert(rect.left>=left-1&&rect.right<=right+1&&rect.top>=top-1&&rect.bottom<=bottom+1,
     'the exact action badge is fully visible within both the board and the browser viewport');
-  assert(Math.abs(x-(left+right)/2)<6&&Math.abs(y-(top+bottom)/2)<6,
-    'the exact action badge is centered, not the earlier copy: '+JSON.stringify({x,y,left,right,top,bottom}));
+  assert(Math.abs(rect.left-left)<2&&Math.abs(y-(viewport.top+board.clientTop+board.clientHeight/2))<2,
+    'the exact action badge is left-aligned and vertically centered, not the earlier copy: '+JSON.stringify({x,y,left,right,top,bottom}));
   assert(doc.elementFromPoint(x,y)?.closest('button')===badge,'the exact action remains actionable at its center');
   badge.click();
   assert(q('#evidence-dialog').open&&win.location.hash.length>1,'the centered action opens its evidence');

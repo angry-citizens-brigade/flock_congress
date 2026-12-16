@@ -38,6 +38,13 @@ class BoardBrowserTests(unittest.TestCase):
                 self.check_custody_fixture("custody-mobile-jump.html", fixed_now="2026-12-15T21:00:00Z",
                                            reduced_motion=reduced)
 
+    def test_new_activity_menu_aligns_phone_badges_at_board_edge(self):
+        for reduced in (False, True):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture(
+                    "activity-menu-landing.html", fixed_now="2026-12-15T21:00:00Z",
+                    reduced_motion=reduced)
+
     def test_defense_timing(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):

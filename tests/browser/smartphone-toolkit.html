@@ -8,7 +8,20 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
     await new Promise(r=>{frame.onload=r;frame.src='index.html';document.body.append(frame);});
     const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s),rect=s=>q(s).getBoundingClientRect();
     await settled(w);
+    const acts=q('#act-filter'),summary=acts.querySelector('summary'),activity=q('#replay-day-entity');
+    const style=(el,pseudo)=>w.getComputedStyle(el,pseudo);
     if(width<761){
+      assert(style(summary).backgroundColor===style(activity).backgroundColor,width+' both menu triggers share the same background');
+      assert(style(summary).listStyleType==='none'&&style(summary,'::before').content===style(activity,'::before').content&&
+        style(summary,'::before').fontSize===style(activity,'::before').fontSize&&
+        style(summary,'::before').fontFamily===style(activity,'::before').fontFamily,width+' one matching collapsed triangle on both menus');
+      summary.click();await settled(w);
+      const expanded=style(summary,'::before').content;
+      assert(acts.open&&expanded.includes('▾'),width+' Act menu opens with a downward triangle');
+      summary.click();activity.click();await settled(w);
+      assert(activity.getAttribute('aria-expanded')==='true'&&style(activity,'::before').content===expanded,
+        width+' New activity still opens with the same downward triangle');
+      activity.click();
       const selectors=['.custody-nav button:first-child','.custody-nav output','.custody-nav button:nth-child(2)',
         '.custody-nav button:nth-child(3)','#board-pan','#board-text-sources'];
       const zoom=selectors.map(rect);
@@ -25,9 +38,19 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       opener.click();await settled(w);
       const panel=rect('.board-mobile-legend-panel');
       assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.bottom<control.top &&legend.querySelector('.board-key-action'),width+' upward-left legend');
-      const close=q('.board-mobile-legend-close'),closeBox=close.getBoundingClientRect();
+      const eventList=q('.board-mobile-legend-panel .board-mobile-events');
+      if(width===320){
+        const scrollFixture=d.createElement('style');
+        scrollFixture.textContent='.board-mobile-legend-panel .board-mobile-events{max-height:44px;overflow-y:scroll}' +
+          '.board-mobile-legend-panel .board-mobile-events::-webkit-scrollbar{width:16px}';
+        d.head.append(scrollFixture);
+        await settled(w);
+        assert(eventList.offsetWidth-eventList.clientWidth===16&&eventList.scrollHeight>eventList.clientHeight,
+          '320 uses a real independent event-list scrollbar');
+      }
+      const close=q('.board-mobile-legend-close'),closeBox=close.getBoundingClientRect(),corner=rect('.board-mobile-legend-panel');
       assert(close.getAttribute('aria-label')==='Close board legend'&&closeBox.width>=44&&closeBox.height>=44&&
-        panel.right-closeBox.right>=0&&panel.right-closeBox.right<13&&closeBox.top-panel.top>=0&&closeBox.top-panel.top<13,width+' close button is in the legend upper-right');
+        corner.right-closeBox.right>=0&&corner.right-closeBox.right<13&&closeBox.top-corner.top>=0&&closeBox.top-corner.top<13,width+' close button is in the legend upper-right');
       close.click();assert(!legend.open&&d.activeElement===opener,width+' close button returns focus');
       opener.click();await settled(w);
       const badges=q('#board-badge-visibility'),fog=q('#board-fog'),shape=e=>w.getComputedStyle(e).borderRadius;
@@ -71,6 +94,8 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       assert(future.selectedOptions[0].textContent.startsWith('Today')&&futureToday.dataset.mobileAction==='replay',width+' future jump lands in Today');
       futureFrame.remove();
     }else{
+      assert(rect('#replay-reload').width>100&&style(summary).backgroundColor==='rgb(255, 255, 255)'&&
+        style(summary).display==='list-item','desktop keeps the logo and original Act menu style');
       assert(!q('.board-mobile-legend')&&!q('.mobile-jump-today'),'no phone chrome on desktop');
       assert(q('#forecast-choice > .replay-clock #replay-today'),'desktop replay stays in its original slot');
       assert(q('.replay-controls').compareDocumentPosition(q('#custody-scroll'))&w.Node.DOCUMENT_POSITION_FOLLOWING,'desktop timeline stays above board');

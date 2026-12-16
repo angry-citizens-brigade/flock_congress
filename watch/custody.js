@@ -674,7 +674,7 @@
       shell.append(copy);foreground.append(shell);
       switchAt(shell,at,false,()=>shell.remove());
     }
-    let panX=0,panY=0,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
+    let panX=0,panY=0,edgeLanding=false,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
     let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
     let activityReplay=null,activityFitFloor=null,activityLanding=null,replayCameraTaken=false;
     // The stage, type and routes share fixed world units. Only the camera
@@ -712,11 +712,15 @@
         placed.push({left,right,top,bottom:top+h});
       }
     }
+    function sizePanWidth(){
+      // The last badge still needs a full viewport of trailing pan room to dock at the left.
+      space.style.width=Math.ceil(cameraWidth*zoom+panX+Math.max(panX,edgeLanding?board.clientWidth:0))+'px';
+    }
     function sizeTrainWorld(){
       clearTrainStacks();
       cameraWidth=Math.max(trainExtent(),activityReplay?.bounds?.right??0);
       root.style.width=cameraWidth+'px';
-      space.style.width=Math.ceil(cameraWidth*zoom+2*panX)+'px';
+      sizePanWidth();
       const bottom=Math.max(diagramHeight,activityReplay?.bounds?.bottom??0,
         ...[...root.querySelectorAll('.custody-stack.down,.custody-labels')].map(el=>el.offsetTop+el.offsetHeight+16));
       root.style.height=bottom+'px';
@@ -1758,6 +1762,7 @@
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
       const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
+      if(recenter)edgeLanding=false;
       const oldLeft=board.scrollLeft,oldTop=board.scrollTop;
       const x=Number.isFinite(point?.clientX)?Math.max(0,Math.min(vw,point.clientX-rect.left-board.clientLeft)):vw/2;
       const oldH=Math.max(1,board.clientHeight-oldHeader);
@@ -1844,11 +1849,16 @@
     function focusCurrentBadge(billKey,beforeFocus){
       return focusBadge(currentBadge(billKey),beforeFocus);
     }
-    function centerBadge(badge){
+    function badgeLandingDelta(badge,atLeft){
       const view=board.getBoundingClientRect(),rect=badge.getBoundingClientRect();
-      board.scrollBy({left:(rect.left+rect.right)/2-view.left-board.clientLeft-board.clientWidth/2,
-        top:(rect.top+rect.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2,
-        behavior:'instant'});
+      return {
+        left:(atLeft?rect.left:(rect.left+rect.right-board.clientWidth)/2)-view.left-board.clientLeft,
+        top:(rect.top+rect.bottom-board.clientHeight-(atLeft?0:headerHeight))/2-view.top-board.clientTop
+      };
+    }
+    function positionBadge(badge,atLeft=false){
+      if(atLeft&&!edgeLanding){edgeLanding=true;sizePanWidth();}
+      board.scrollBy({...badgeLandingDelta(badge,atLeft),behavior:'instant'});
     }
     function recordedActionBadges(){
       const visible=new Map();
@@ -1888,7 +1898,7 @@
           paint(target,false);
           // A cold load positions the chart, not the surrounding document.
           // A reader can scroll down naturally to the centered action.
-          centerBadge(badge);
+          positionBadge(badge,true);
           const landing=frame,landingZoom=zoom;
           // Recenter against the board itself once its layout has painted.
           // Any intervening input takes priority over initial positioning.
@@ -1900,7 +1910,7 @@
           requestAnimationFrame(()=>requestAnimationFrame(()=>{
             const untouched=!initialCorrection.signal.aborted;
             cancel();
-            if(untouched&&frame===landing&&zoom===landingZoom&&root.contains(badge))centerBadge(badge);
+            if(untouched&&frame===landing&&zoom===landingZoom&&root.contains(badge))positionBadge(badge,true);
           }));
           return true;
         }
@@ -1916,29 +1926,28 @@
       }
       return false;
     }
-    function focusBadge(badge,beforeFocus,zoomAfterPan=false,moveFocus=true){
+    function focusBadge(badge,beforeFocus,zoomAfterPan=false,moveFocus=true,atLeft=false){
       if(!open||badgeHidden||!badge||!root.contains(badge))return false;
       beforeFocus();
       replayCameraTaken=false;
       cancelMotion();
       board.scrollIntoView({block:'nearest',inline:'nearest'});
       badgeJump?.abort();
-      if(zoomAfterPan&&matchMedia('(max-width:620px)').matches){
+      if(atLeft&&!edgeLanding){edgeLanding=true;sizePanWidth();}
+      if(zoomAfterPan&&(atLeft||matchMedia('(max-width:620px)').matches)){
         const from=zoom, width=badge.getBoundingClientRect().width/from;
         const to=Math.max(from,Math.min(.85,(board.clientWidth-28)/Math.max(1,width)));
         if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-          paint(to,false);centerBadge(badge);
+          paint(to,false);positionBadge(badge,atLeft);
         }else{
           const session=badgeJump=new AbortController(),landing=frame;
           const opts={capture:true,passive:true,signal:session.signal};
           for(const type of ['pointerdown','touchstart','wheel','keydown'])
             addEventListener(type,()=>session.abort(),opts);
           const fromX=board.scrollLeft,fromY=board.scrollTop;
-          const view=board.getBoundingClientRect(),target=badge.getBoundingClientRect();
-          const toX=Math.max(0,Math.min(board.scrollWidth-board.clientWidth,
-            fromX+(target.left+target.right)/2-view.left-board.clientLeft-board.clientWidth/2));
-          const toY=Math.max(0,Math.min(board.scrollHeight-board.clientHeight,
-            fromY+(target.top+target.bottom)/2-view.top-board.clientTop-(board.clientHeight+headerHeight)/2));
+          const delta=badgeLandingDelta(badge,atLeft);
+          const toX=Math.max(0,Math.min(board.scrollWidth-board.clientWidth,fromX+delta.left));
+          const toY=Math.max(0,Math.min(board.scrollHeight-board.clientHeight,fromY+delta.top));
           const start=performance.now(), ease=t=>1-Math.pow(1-t,3);
           const draw=now=>{
             if(session.signal.aborted||frame!==landing||!root.contains(badge)){
@@ -1951,14 +1960,14 @@
             }else{
               const t=ease(Math.min(1,(elapsed-210)/230));
               paint(from+(to-from)*t,false);
-              centerBadge(badge);
+              positionBadge(badge,atLeft);
             }
             if(elapsed<440)requestAnimationFrame(draw);
             else session.abort();
           };
           requestAnimationFrame(draw);
         }
-      }else centerBadge(badge);
+      }else positionBadge(badge,atLeft);
       if(moveFocus){
         badge.classList.add('custody-jump-focus');
         badge.addEventListener('blur',()=>badge.classList.remove('custody-jump-focus'),{once:true});

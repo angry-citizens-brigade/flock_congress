@@ -54,8 +54,24 @@ async function until(check,message){
           q('#act-detail-fia').textContent.includes('Dec. 10 rejected'),
           'the proposed vehicle is explained in Details, separate from the rejected earlier route');
       }
-      const guide=q('.custody-act-key-guide');
-      guide.click();
+      const phone=width<=760,key=q('.custody-act-key'),strip=q('.custody-note'),dock=q('.custody-note-dock');
+      const legendToggle=q('.board-mobile-legend summary');
+      const openGuide=()=>{
+        const guide=phone?q('.board-mobile-act-guide'):q('.custody-act-key-guide');
+        if(phone&&!legendToggle.parentElement.open)legendToggle.click();
+        guide.click();
+      };
+      if(phone){
+        const first=key.querySelector('.bill').getBoundingClientRect(),box=key.getBoundingClientRect();
+        const board=q('#custody-scroll').getBoundingClientRect(),stripBox=dock.getBoundingClientRect();
+        assert(!q('.custody-act-key-guide').getClientRects().length&&Math.abs(first.left-box.left)<1&&
+          Math.abs(stripBox.width-q("#custody-scroll").clientWidth)<1,'unlabeled phone badges start at the left in a full-width strip '+JSON.stringify({label:q('.custody-act-key-guide').getClientRects().length,first:first.left,key:box.left,strip:stripBox.width,board:board.width}));
+        const style=w.getComputedStyle(strip);
+        assert(parseFloat(style.borderBlockStartWidth)>0&&parseFloat(style.borderBlockEndWidth)>0&&
+          style.backgroundColor!==w.getComputedStyle(q('#custody-scroll')).backgroundColor,
+          'phone strip is visually separate from the board');
+      }else assert(q('.custody-act-key-guide').getClientRects().length,'desktop keeps its inline label');
+      openGuide();
       assert(q('#evidence-dialog').open&&!menu.open,'the separate board guide opens');
       const bills=act=>[...d.querySelectorAll('[data-act-guide-bills="'+act+'"] [data-bill-identity]')];
       const codes=act=>bills(act).map(e=>e.dataset.billIdentity+':'+e.dataset.billRelationship).join(',');
@@ -74,7 +90,7 @@ async function until(check,message){
       trigger.click();
       q('#act-filter input[value="IAA"]').click();
       const legend=[...d.querySelectorAll('.custody-act-key .bill')].map(e=>e.textContent).join(',');
-      guide.click();
+      openGuide();
       assert(legend==='NDAA,FIA,Organ,Ukraine,N/A'&&q('#act-filter input[value="NDAA"]').checked&&
         !q('[data-act-guide-bills="IAA"]')&&bills('NDAA')[0].dataset.billIdentity==='H.R. 11244',
         'the guide tracks selected Acts without hiding the NDAA carrier bill when IAA is unchecked');

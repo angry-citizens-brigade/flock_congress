@@ -742,6 +742,18 @@ class ExplorerTests(unittest.TestCase):
             self.assertIn('<h1 id="approval-title"><button id="replay-reload" type="button"', explorer)
             self.assertIn('<img src="flock-congress-acb-sticker.png?v=', explorer)
             self.assertIn('alt="Flock Congress by Angry Citizens Brigade"', explorer)
+            self.assertIn('rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=', explorer)
+            self.assertIn('rel="manifest" href="flock.webmanifest?v=', explorer)
+            manifest = json.loads((dist / "flock.webmanifest").read_text())
+            self.assertEqual((manifest["name"], manifest["start_url"], manifest["display"]),
+                             ("Flock Congress", "/", "standalone"))
+            self.assertEqual({(entry["sizes"], entry["purpose"]) for entry in manifest["icons"]},
+                             {("192x192", "any"), ("512x512", "any"), ("512x512", "maskable")})
+            for src, sizes in [("apple-touch-icon.png", "180x180"),
+                               *((icon["src"], icon["sizes"]) for icon in manifest["icons"])]:
+                image = (dist / src).read_bytes()
+                self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
+                self.assertEqual("x".join(str(int.from_bytes(image[n:n+4], "big")) for n in (16, 20)), sizes)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
             self.assertIn('<strong id="replay-label">Track our war-mongering employees&#39; hot mess</strong>',
