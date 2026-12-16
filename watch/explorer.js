@@ -360,13 +360,18 @@
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
     return Math.min(1,(viewportWidth-1)/boardWidth(),(viewportHeight-1)/boardHeight());
   }
+  function overviewScale(){
+    const width=flowScroll.clientWidth||boardWidth(),moat=Math.max(12,width*.04);
+    return Math.min(minimumScale(),Math.max(1,width-2*moat)/boardWidth());
+  }
   function zoom(value,isFit,point){
     const frame=flowScroll.getBoundingClientRect();
     const anchorX=Number.isFinite(point?.clientX)?Math.max(0,Math.min(flowScroll.clientWidth,point.clientX-frame.left-flowScroll.clientLeft)):flowScroll.clientWidth/2;
     const anchorY=Number.isFinite(point?.clientY)?Math.max(0,Math.min(flowScroll.clientHeight,point.clientY-frame.top-flowScroll.clientTop)):flowScroll.clientHeight/2;
     const before={x:(flowScroll.scrollLeft+anchorX-boardPadX)/scale,y:(flowScroll.scrollTop+anchorY-boardPadY)/scale};
     const min=minimumScale();
-    scale=Math.max(min,Math.min(value,1.6));fitMode=isFit||scale===min;
+    const floor=overviewScale();
+    scale=isFit?floor:Math.max(floor,Math.min(value,1.6));fitMode=isFit;
     flow.style.transform='scale('+scale+')';
     flow.classList.toggle('board-at-fit',fitMode);
     // Keep the markers prominent in an overview, but let the bill text lead when zoomed in.
@@ -383,31 +388,31 @@
     boardSpace.style.height=(boardHeight()*scale+2*panY)+'px';
     // Zoom the canvas inside its fitted frame; the page below must not move.
     flowScroll.style.height=Math.ceil(boardHeight()*min)+'px';
-    scaleText.textContent=Math.round(scale*100)+'%';
-    minus.disabled=scale<=min;plus.disabled=scale>=1.6;
+    scaleText.textContent=Math.round(scale/floor*100)+'%';
+    minus.disabled=scale<=floor;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
-    const recenter=isFit;
+    const recenter=isFit||(!point&&scale===floor&&value<=floor);
     flowScroll.scrollLeft=recenter?boardPadX+(boardWidth()*scale-flowScroll.clientWidth)/2:
       before.x*scale+boardPadX-anchorX;
     flowScroll.scrollTop=recenter?panY+(boardHeight()*scale-flowScroll.clientHeight)/2:
       before.y*scale+boardPadY-anchorY;
   }
-  minus.addEventListener('click',()=>zoom(scale/1.3,false));
-  plus.addEventListener('click',()=>zoom(scale*1.3,false));
+  minus.addEventListener('click',()=>zoom(scale-overviewScale()*.2,false));
+  plus.addEventListener('click',()=>zoom(scale+overviewScale()*.2,false));
   const fitBoardView=()=>zoom(minimumScale(),true);
   fit.addEventListener('click',fitBoardView);
   function resizeBoardViewport(){
     if(!flowScroll.clientWidth)return;
     const [x,y]=panningRoom(),originY=y-trainTop*scale;
-    if(fitMode&&(Math.abs(scale-minimumScale())>1e-6||x!==boardPadX||originY!==boardPadY)){
+    if(fitMode&&(Math.abs(scale-overviewScale())>1e-6||x!==boardPadX||originY!==boardPadY)){
       zoom(minimumScale(),true);
     }else if(x!==boardPadX||originY!==boardPadY)zoom(scale,false);
   }
   new ResizeObserver(resizeBoardViewport).observe(flowScroll);
   addEventListener('resize',resizeBoardViewport);
   zoom(minimumScale(),true);
-  const wheelButton=document.getElementById('board-wheel-zoom'),panButton=document.getElementById('board-pan');
-  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,wheelButton,getScale:()=>scale,zoom});
+  const panButton=document.getElementById('board-pan');
+  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,getScale:()=>scale,zoom,zoomIn:()=>plus.click()});
 
   const forecastDays=14;
   // Keep older event gaps compact; from Today onward, every calendar day
@@ -416,7 +421,8 @@
     const gap=(a,b)=>(a.width+b.width)/2+8;
     const history=dateRow.filter(item=>item.day<today);
     const upcoming=dateRow.filter(item=>item.day>today);
-    const todayTick=dateRow.find(item=>item.day===today)??{day:today,width:0};
+    const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick=dateRow.find(item=>item.day===today)??{day:today,width:0};
     const past=[...history,todayTick];
     const pastPixels=[0];
     for(let i=1;i<past.length;i++){
@@ -710,7 +716,8 @@
         return {day,elements,widths,width:widths.reduce((sum,w)=>sum+w,0)+3*(elements.length-1)};
       });
     }
-    const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
+    const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
     todayTick.hidden=true;
     const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
     todayTick.append(todayTickLabel);
@@ -1297,7 +1304,7 @@
     for(const type of ['pointerdown','focus','keydown'])mobileDate.addEventListener(type,takeOverReplay);
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
-      navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
+      navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
       textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
@@ -2500,7 +2507,6 @@
     const actHome=actControl.parentElement;
     const replayClock=actHome.querySelector('.replay-clock');
     const dateArrows=choice.querySelector('.replay-arrows');
-    const wheelZoom=document.getElementById('board-wheel-zoom');
     const mobilePicker=mobileDate.parentElement;
     const calendar=document.querySelector('.replay-controls');
     const viewport=document.querySelector('.flow-viewport');
@@ -2569,7 +2575,7 @@
         if(!flowScroll.hidden){watchToggle.before(billFilterToggle);dayEntityPicker.append(billFilterPanel);}
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
-        accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
+        accessoryControls.append(badgeVisibility,fogButton);
         viewport.append(mobileLegend,switchboard);
       }else{
         switchboardHome.after(switchboard);
@@ -2579,7 +2585,7 @@
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         accessoryHome.after(badgeVisibility,panButton);
         accessoryHome.parentElement.insertBefore(textSourcesToggle,accessoryHome);
-        zoomTools.append(wheelZoom,fogButton);
+        zoomTools.append(fogButton);
         filterControls.prepend(watchToggle);
         if(!flowScroll.hidden){filterControls.append(billFilterToggle);billLegend.append(billFilterPanel);}
         mobileLegend.remove();
@@ -4284,13 +4290,20 @@
         const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
+        const todayTurn='M-4 15v-4a8 8 0 0 1 16 0v4m-3-3 3 3 3-3';
+        const todayDots='<path d="M-4 20.5h.01M-.5 20.5h.01M24.5 20.5h.01M28 20.5h.01"/>';
+        const todayTick='<path d="M3 20.5h18m-9-2.5v5"/>';
         const shape={
           replay:'<path d="M19.5 8a8 8 0 1 0 .1 8M19.5 3v5h-5"/>',
           pause:'<path d="M9 5v14m6-14v14"/>',
-          future:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2"/>',
-          past:'<path d="M3 19h18m-5-4v8M4 14c1-6 6-9 12-6m-4-5 4 5-5 2" transform="translate(24 0) scale(-1 1)"/>',
+          future:'<path d="'+todayTurn+'"/>'+todayTick+todayDots,
+          past:'<path d="'+todayTurn+'" transform="translate(24 0) scale(-1 1)"/>'+todayTick+todayDots,
         }[state];
-        todayButton.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+shape+'</svg>';
+        // Widen the jump SVG's box, not its scaling: the arc remains the
+        // same eight-unit radius as Replay while the landing tick stays centered.
+        const jump=state==='future'||state==='past';
+        todayButton.innerHTML='<svg viewBox="'+(jump?'-6 0 36 24':'0 0 24 24')+'"'+(jump?' style="width:27px"':'')+
+          ' aria-hidden="true" focusable="false">'+shape+'</svg>';
         todayButton.append(el('span',label,'flow-path-text'));
         todayButton.disabled=state==='replay'&&!events.length;
         todayButton.title=todayButton.disabled?'No recorded activity to replay on this day.':label;

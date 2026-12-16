@@ -114,6 +114,19 @@ const frames=[
             'dotted wire starts at its provision chip and ends at the exact receiver');
           assert(+doc.defaultView.getComputedStyle(bond).strokeWidth.slice(0,-2)>
             +doc.defaultView.getComputedStyle(wire).strokeWidth.slice(0,-2),'bond is thicker than the dotted route');
+          const head=wire.parentElement.querySelector('.custody-source-arrow');
+          const tip=head.getPointAtLength(0),end=points.at(-1),bend=points.at(-2);
+          const axis={x:Math.sign(end.x-bend.x),y:Math.sign(end.y-bend.y)};
+          const gap=(end.x-tip.x)*axis.x+(end.y-tip.y)*axis.y;
+          const approach=(tip.x-bend.x)*axis.x+(tip.y-bend.y)*axis.y;
+          const lineTip=wire.getPointAtLength(wire.getTotalLength());
+          const view=doc.defaultView;
+          assert(Math.abs(gap-2)<.1&&approach>=9.99&&
+            Math.hypot(tip.x-lineTip.x,tip.y-lineTip.y)<.1&&
+            Math.abs((end.x-tip.x)*axis.y-(end.y-tip.y)*axis.x)<.1,
+            'arrow ends in the receiving tangent with at least twice the old approach before its tip');
+          assert(view.getComputedStyle(head).fill===view.getComputedStyle(wire).stroke&&
+            view.getComputedStyle(wire).strokeDasharray!=='none','arrow color matches dotted shaft');
           const blocked=[...canvas.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-source-pin,.custody-chamber-title')]
             .filter(el=>el.getBoundingClientRect().width>0).map(el=>[rect(el),el.textContent]);
           for(const line of [wire,...wire.parentElement.querySelectorAll('.custody-source-bridge')])

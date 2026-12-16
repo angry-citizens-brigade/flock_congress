@@ -140,17 +140,26 @@ function check(frame,i){
       }
     }
     function fitsBoard(){
-      const rect=region.querySelector('.custody-canvas').getBoundingClientRect();
+      const canvas=region.querySelector('.custody-canvas'),rect=canvas.getBoundingClientRect();
       const clip=region.getBoundingClientRect(),note=region.querySelector('.custody-note');
       const diagram=region.querySelector('.custody-wires').getBoundingClientRect();
       assert(diagram.left>=clip.left-2&&diagram.right<=clip.right+2
         &&rect.height+note.offsetHeight<=region.clientHeight+1,'diagram fits without user action: '+[i,diagram.left,diagram.right,clip.left,clip.right,rect.height,note.offsetHeight,region.clientHeight].map(Math.round).join(','));
-      // Wide trains may extend beyond the fitted SVG; pan to reach them.
-      const titles=region.querySelectorAll('.custody-chamber-title');
-      const left=Math.min(rect.left,...[...titles].map(title=>title.getBoundingClientRect().left));
+      // Check the visible diagram and trains, not trailing canvas padding.
+      const visualBounds=[diagram,...[...canvas.querySelectorAll('.custody-chamber-title,.custody-stack,.custody-context,.custody-labels,.custody-mark,button[data-event]')]
+        .map(element=>element.getBoundingClientRect()).filter(r=>r.width&&r.height)];
+      const left=Math.min(...visualBounds.map(r=>r.left)),right=Math.max(...visualBounds.map(r=>r.right));
       assert(left>=clip.left-2,'fit keeps the leftmost heading visible');
-      if(rect.right-left<=region.clientWidth+1)
-        assert(Math.abs((left+rect.right-clip.left-clip.right)/2)<2,'fit centers the short train and headings');
+      assert(right<=clip.right+2,'fit keeps the full visible train');
+      const badges=[...canvas.querySelectorAll('button[data-event]')].map(b=>b.getBoundingClientRect()).filter(r=>r.width&&r.height);
+      if(badges.length){
+        const badgeLeft=Math.min(...badges.map(r=>r.left)),badgeRight=Math.max(...badges.map(r=>r.right));
+        const center=(clip.left+clip.right)/2,moat=Math.max(12,region.clientWidth*.04);
+        const least=Math.max(right+4,badgeRight+moat)-region.clientWidth/2;
+        const most=Math.min(left-4,badgeLeft-moat)+region.clientWidth/2;
+        const target=Math.max(least,Math.min(most,(badgeLeft+badgeRight)/2));
+        assert(Math.abs(center-target)<2,'fit centers badges without clipping nearby diagram labels');
+      }
       assert(rect.top>=note.getBoundingClientRect().bottom-2&&rect.bottom<=clip.bottom+2,
         'fit centers vertically');
       assert(region.scrollLeft>=region.clientWidth/2-2
@@ -397,7 +406,7 @@ function check(frame,i){
     }
     if(i===2){
       const win=doc.defaultView,canvas=q('.custody-canvas');
-      const pan=q('#board-pan'),wheel=q('#board-wheel-zoom');
+      const pan=q('#board-pan');
       const fit=q('button[aria-label="Fit the custody board"]');
       const r=region.getBoundingClientRect(),x=r.left+region.clientWidth*.25,y=r.bottom-25;
       const pointOnCanvas=()=>{const b=canvas.getBoundingClientRect();return [(x-b.left)/b.width,(y-b.top)/b.height];};
@@ -405,17 +414,16 @@ function check(frame,i){
         const e=new win.WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-100,clientX:x,clientY:y,...extra});
         canvas.dispatchEvent(e);return e.defaultPrevented;
       };
-      assert(wheel.getAttribute('aria-pressed')==='true'&&pan.getAttribute('aria-pressed')==='false','production gesture defaults');
+      assert(!q('#board-wheel-zoom')&&pan.getAttribute('aria-pressed')==='false','production gesture defaults');
       let origin=pointOnCanvas(),startWidth=canvas.getBoundingClientRect().width,frameH=region.clientHeight;
       assert(roll()&&canvas.getBoundingClientRect().width>startWidth,'wheel zooms on load');
       assert(pointOnCanvas().every((n,j)=>Math.abs(n-origin[j])<.004)&&region.clientHeight===frameH,
         'wheel zoom holds the cursor anchor and board frame');
-      wheel.click();
       startWidth=canvas.getBoundingClientRect().width;
-      assert(!roll()&&!roll({shiftKey:true})&&!roll({deltaX:-120}),'wheel opt-out and pan gestures are not intercepted');
+      assert(!roll({shiftKey:true})&&!roll({deltaX:-120}),'pan gestures are not intercepted');
       assert(canvas.getBoundingClientRect().width===startWidth&&roll({ctrlKey:true}),
-        'pinch remains available with wheel zoom off');
-      wheel.click();fit.click();fitsBoard();
+        'pinch remains available without a wheel toggle');
+      fit.click();fitsBoard();
       const left=region.scrollLeft,top=region.scrollTop;
       const badge=region.querySelector('.custody-train.active .bill');
       const pointer=(target,type,dx,dy,buttons)=>target.dispatchEvent(new win.PointerEvent(type,{
@@ -593,6 +601,8 @@ function check(frame,i){
       frame.src=frame.dataset.src;
     });
     await loaded;
+    for(let tries=0;tries<120&&!frame.contentDocument.querySelector('.custody-canvas');tries++)
+      await new Promise(resolve=>setTimeout(resolve,20));
     await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve));
     check(frame,i);
     if(document.body.dataset.result!=='pending')return;

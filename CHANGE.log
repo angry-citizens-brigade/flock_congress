@@ -6,6 +6,10 @@
 
 - Add a Public speech megaphone beside the tracked defense bills for Sen. Jack Reed’s Dec. 15 floor remarks. It marks no vote or transfer.
 
+- Make 100% Fit frame the full board with balanced clearance around the badges.
+- Match the phone’s Jump to Today arrow to Replay and add direction to Text sources lines.
+- Remove the Wheel zoom toggle; wheel and pinch gestures still work over the board.
+
 - Briefly show the Flock Congress logo and tagline over the phone board on load, then fade out without delaying the board.
 
 - On phones, start the legend slide at the top-right legend button instead of below it.
