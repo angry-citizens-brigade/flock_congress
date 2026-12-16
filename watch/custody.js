@@ -1640,10 +1640,11 @@
     const tools=navAnchor.parentElement;
     const nav=el('span',null,'custody-nav');nav.hidden=!open;
     const zoomLevel=el('output','100%');zoomLevel.setAttribute('aria-live','polite');
-    const controls=[['−','Zoom custody board out',1/1.3],['+','Zoom custody board in',1.3],
+    let fitReference=1,fitReferenceKey='';
+    const controls=[['−','Zoom custody board out',-1],['+','Zoom custody board in',1],
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
-      button.addEventListener('click',()=>factor===null?fitBoard():paint(zoom*factor,false));
+      button.addEventListener('click',()=>factor===null?fitBoard():paint(zoom+fitReference*.2*factor,false));
       nav.append(button);return button;
     });
     controls[2].setAttribute('aria-pressed','true');
@@ -1793,12 +1794,21 @@
       const y=Number.isFinite(point?.clientY)?Math.max(0,Math.min(oldH,point.clientY-rect.top-board.clientTop-oldHeader)):oldH/2;
       const beforeX=(oldLeft+x-panX)/zoom,beforeY=(oldTop+y-panY)/zoom;
       const min=overview?value:minimum();
-      // Fit frames the diagram as before. Manual zoom can go farther out
-      // to leave room around the board, including extended badge trains.
-      const manualMin=()=>Math.min(min*.65,.8*vw/Math.max(1,cameraWidth-chamberLeft),
-        .8*oldH/Math.max(H,root.offsetHeight));
-      const floor=manualMin();
-      zoom=holdReplayCamera?oldZoom:recenter?min:Math.max(floor,Math.min(1.6,value));
+      // The viewport-dependent padded board is the 100% reference.
+      // Replay keeps its own measured full-train framing when available.
+      const frameHeight=Number.isFinite(phoneBoardLimit())?Math.max(1,phoneBoardLimit()-headerHeight):
+        Math.max(1,Math.ceil(Math.max(H,root.offsetHeight)*minimum(false)));
+      const referenceKey=[vw,cap(),fitHeader,frame?.stop,activityScope(),badgeHidden].join(':');
+      if(overview){
+        fitReference=value;
+        fitReferenceKey='';
+      }else if(fitReferenceKey!==referenceKey){
+        fitReference=activityFitFloor??.9*Math.min(min*.65,
+          .8*vw/Math.max(1,cameraWidth-chamberLeft),.8*frameHeight/Math.max(H,root.offsetHeight));
+        fitReferenceKey=referenceKey;
+      }
+      const floor=fitReference;
+      zoom=holdReplayCamera?oldZoom:recenter?floor:Math.max(floor,Math.min(1.6,value));
       fitMode=keepFit||recenter;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
@@ -1827,15 +1837,15 @@
       sizeTrainWorld();
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
-      zoomLevel.textContent=(zoom<.1?Number((zoom*100).toFixed(1)):Math.round(zoom*100))+'%';
-      controls[0].disabled=zoom<=manualMin()+1e-6;controls[1].disabled=zoom>=1.6;
+      zoomLevel.textContent=Math.round(zoom/fitReference*100)+'%';
+      controls[0].disabled=zoom<=floor+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
       // At the end of button zoom-out, center the whole board. Gestures
       // retain their pointer/pinch anchor and the board can still be panned.
       const centerOverview=!recenter&&!point&&!holdReplayCamera&&oldZoom>zoom&&zoom===floor;
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
       board.scrollTo({
-        left:recenter?panX+(((overview?overview.left+overview.right:W+chamberLeft)*zoom)-vw)/2:
+        left:recenter?panX+(((overview?overview.left+overview.right:cameraWidth+chamberLeft)*zoom)-vw)/2:
           centerOverview?panX+((cameraWidth+chamberLeft)*zoom-vw)/2:
           preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
         top:recenter?panY+((overview?overview.top+overview.bottom:contentHeight)*zoom-height)/2:

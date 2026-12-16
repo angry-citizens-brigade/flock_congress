@@ -818,7 +818,7 @@ function run(frame) {
     'in Ukraine-only, Next goes directly from the filing to today’s scheduled event');
   compareFraming(filteredCamera,framing(),'Next in filtered board');
   fitBoard.click();
-  assert(fitBoard.getAttribute('aria-pressed')==='true' && !q('#board-minus').disabled,
+  assert(fitBoard.getAttribute('aria-pressed')==='true' && q('#board-minus').disabled,
     'Fit to view remains available as an explicit action');
   auditOtherActs.forEach(input=>input.click());
   fitBoard.click();setStop(filing);

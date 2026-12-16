@@ -39,17 +39,22 @@ function assert(value,message){if(!value)throw Error(message);}
         'camera controls and scale stay in order on one row'));
       const canvas=q('.custody-canvas'),scale=()=>Number(canvas.style.zoom);
       fit.click();
-      const fitted=scale();
+      const fitted=scale(),label=()=>zoom.querySelector('output').textContent;
+      assert(label()==='100%'&&minus.disabled,'Fit is normalized to the 100% floor');
       plus.click();
-      assert(scale()>fitted&&fit.getAttribute('aria-pressed')==='false','+ zooms in');
+      assert(Math.abs(scale()/fitted-1.2)<.002&&label()==='120%'&&fit.getAttribute('aria-pressed')==='false','+ zooms in');
+      plus.click();
+      assert(Math.abs(scale()/fitted-1.4)<.002&&label()==='140%','second step moves to 140%');
+      minus.click();
+      assert(label()==='120%','stepping back returns to 120%');
       const start=board.scrollLeft;
       board.scrollLeft+=32;
       assert(board.scrollLeft!==start,'zoomed canvas can still pan');
       minus.click();
       assert(Math.abs(scale()-fitted)<.001,'− zooms back out');
       for(let i=0;i<12&&!minus.disabled;i++)minus.click();
-      assert(minus.disabled&&scale()<fitted*.8&&fit.getAttribute('aria-pressed')==='false',
-        'manual zoom reaches below Fit at every viewport width');
+      assert(minus.disabled&&Math.abs(scale()-fitted)<.001&&label()==='100%',
+        'manual zoom stops at the normalized 100% floor at every viewport width');
       const badgeBounds=[...canvas.querySelectorAll('button[data-event]')].map(rect).filter(r=>r.width&&r.height);
       const view=rect(board),gutter=Math.min(...badgeBounds.map(r=>Math.min(r.left-view.left,view.right-r.right)));
       assert(badgeBounds.length&&gutter>=8,'zoomed-out overview leaves room around outermost badges: '+gutter);
@@ -60,7 +65,7 @@ function assert(value,message){if(!value)throw Error(message);}
       assert(verticalGutter>=8,'zoomed-out overview has vertical room around badges: '+verticalGutter);
       plus.click();
       fit.click();
-      assert(fit.getAttribute('aria-pressed')==='true'&&Math.abs(scale()-fitted)<.001,
+      assert(fit.getAttribute('aria-pressed')==='true'&&label()==='100%'&&Math.abs(scale()-fitted)<.001,
         'Fit restores the overview');
     }catch(error){document.body.dataset.result=width+'px'+(classic?' classic: ':': ')+error.message;return;}
     finally{frame.remove();}

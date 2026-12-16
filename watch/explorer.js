@@ -366,7 +366,7 @@
     const before={x:(flowScroll.scrollLeft+anchorX-boardPadX)/scale,y:(flowScroll.scrollTop+anchorY-boardPadY)/scale};
     const min=minimumScale();
     const floor=min*.65;
-    scale=Math.max(floor,Math.min(value,1.6));fitMode=isFit;
+    scale=isFit?floor:Math.max(floor,Math.min(value,1.6));fitMode=isFit;
     flow.style.transform='scale('+scale+')';
     flow.classList.toggle('board-at-fit',fitMode);
     // Keep the markers prominent in an overview, but let the bill text lead when zoomed in.
@@ -383,7 +383,7 @@
     boardSpace.style.height=(boardHeight()*scale+2*panY)+'px';
     // Zoom the canvas inside its fitted frame; the page below must not move.
     flowScroll.style.height=Math.ceil(boardHeight()*min)+'px';
-    scaleText.textContent=(scale<.1?Number((scale*100).toFixed(1)):Math.round(scale*100))+'%';
+    scaleText.textContent=Math.round(scale/floor*100)+'%';
     minus.disabled=scale<=floor;plus.disabled=scale>=1.6;
     fit.setAttribute('aria-pressed',String(fitMode));
     const recenter=isFit||(!point&&scale===floor&&value<=floor);
@@ -392,14 +392,14 @@
     flowScroll.scrollTop=recenter?panY+(boardHeight()*scale-flowScroll.clientHeight)/2:
       before.y*scale+boardPadY-anchorY;
   }
-  minus.addEventListener('click',()=>zoom(scale/1.3,false));
-  plus.addEventListener('click',()=>zoom(scale*1.3,false));
+  minus.addEventListener('click',()=>zoom(scale-minimumScale()*.65*.2,false));
+  plus.addEventListener('click',()=>zoom(scale+minimumScale()*.65*.2,false));
   const fitBoardView=()=>zoom(minimumScale(),true);
   fit.addEventListener('click',fitBoardView);
   function resizeBoardViewport(){
     if(!flowScroll.clientWidth)return;
     const [x,y]=panningRoom(),originY=y-trainTop*scale;
-    if(fitMode&&(Math.abs(scale-minimumScale())>1e-6||x!==boardPadX||originY!==boardPadY)){
+    if(fitMode&&(Math.abs(scale-minimumScale()*.65)>1e-6||x!==boardPadX||originY!==boardPadY)){
       zoom(minimumScale(),true);
     }else if(x!==boardPadX||originY!==boardPadY)zoom(scale,false);
   }
