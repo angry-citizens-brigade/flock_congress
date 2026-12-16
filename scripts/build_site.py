@@ -142,14 +142,14 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         dataset = json.loads((watch / "data.json").read_text(encoding="utf-8"))
         evidence = json.dumps(dataset, ensure_ascii=True).replace("<", r"\u003c")
         page = (watch / "explorer.html").read_text(encoding="utf-8")
-        for attr, asset in (("href", "explorer.css"), ("href", "comic-burst.png"), ("src", "explorer.js"), ("src", "custody.js"), ("src", "flock-congress-acb-sticker.png")):
+        for attr, asset in (("href", "explorer.css"), ("href", "comic-burst.png"), ("href", "apple-touch-icon.png"), ("href", "flock.webmanifest"), ("src", "explorer.js"), ("src", "custody.js"), ("src", "flock-congress-acb-sticker.png")):
             version = sha256((watch / asset).read_bytes()).hexdigest()[:12]
             page = page.replace(f'{attr}="{asset}"', f'{attr}="{asset}?v={version}"')
         page = page.replace("@@DATA@@", evidence)
         # Serve Explorer directly at /; keep the old route and its deep links working.
         for entry in ("index.html", "explorer.html"):
             (dest / entry).write_text(page, encoding="utf-8")
-        for asset in ("explorer.css", "explorer.js", "custody.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-signing.svg", "icon-debate-rules.svg", "icon-consent.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png", "UnifrakturMaguntia-Book.ttf", "UnifrakturMaguntia-OFL.txt"):
+        for asset in ("apple-touch-icon.png", "flock.webmanifest", "home-icon-192.png", "home-icon-512.png", "home-icon-maskable.png", "explorer.css", "explorer.js", "custody.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-signing.svg", "icon-debate-rules.svg", "icon-consent.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png", "UnifrakturMaguntia-Book.ttf", "UnifrakturMaguntia-OFL.txt"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
 if __name__ == "__main__":
