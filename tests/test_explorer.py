@@ -47,6 +47,8 @@ class ExplorerTests(unittest.TestCase):
                 if row.get("scheduled"):
                     if row.get("resolvedBy"):
                         self.assertEqual(events[row["resolvedBy"]]["date"], row["date"])
+                    elif row.get("schedule", {}).get("historical"):
+                        self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     elif row["id"] != "funding-cliff":
                         self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     self.assertTrue("Scheduled" in row["status"] or "Statutory" in row["status"])
@@ -72,6 +74,16 @@ class ExplorerTests(unittest.TestCase):
                                  {("H.R. 11244", "H.Res. 1699"), ("H.R. 11245", "H.Res. 1700")})
                 self.assertIn("https://www.majorityleader.gov/schedule/default.aspx",
                               {source for _, source in row["sources"]})
+                continue
+            if row["id"] == self.data.get("custodySuspensionAgenda", {}).get("milestoneRecord"):
+                agenda = self.data["custodySuspensionAgenda"]
+                self.assertEqual(row["date"], agenda["milestoneDate"])
+                self.assertNotIn("recordedVote", row)
+                self.assertNotIn("scheduled", row)
+                self.assertNotIn("timeEastern", row)
+                self.assertEqual({item["bill"] for item in agenda["items"]}, {"H.R. 11244", "H.R. 11245"})
+                self.assertTrue(all(item["route"] == "Possible suspension" and not item["scheduledAgenda"] for item in agenda["items"]))
+                self.assertNotIn("houseVoteWindow", agenda)
                 continue
             self.assertFalse({"date", "start", "end"}.intersection(row))
             if row["id"] == "next-text" and not row["forecast"]["active"]:

@@ -489,11 +489,10 @@
       .map(event=>({date:event.date,id:event.id,node:event.processLink.nodes[0],icon:event.boardMarker.icon,
         label:event.title,scheduled:true,document:true,billKey:event.boardMarker.billKey,
         act:actForBillColor(event.boardMarker.billKey),acts:event.sharedActs,announced:event.schedule.announced,resolvedBy:event.resolvedBy}));
-    const agenda=data.custodyFloorAgenda;
-    const agendaMilestone=byId.get(agenda?.milestoneRecord);
+    const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda].filter(Boolean);
     const projectedStops=[
-      ...(agendaMilestone?[{agenda:true,date:agenda.milestoneDate,id:agendaMilestone.id,node:'house-floor-access',
-        acts:agendaMilestone.sharedActs,icon:'debate-rules',label:agendaMilestone.title}]:[]),
+      ...floorAgendas.map(agenda=>({agenda,date:agenda.milestoneDate,id:agenda.milestoneRecord,node:'house-floor-access',
+        acts:byId.get(agenda.milestoneRecord).sharedActs,icon:'debate-rules',label:byId.get(agenda.milestoneRecord).title})),
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       ...(byId.get(scheduledUkraine).scheduled?[{date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
@@ -558,7 +557,7 @@
       const result=scheduleResults.get(id);
       return result&&byId.get(result).date<=todayStop.date?result:null;
     };
-    const forecastExpired=stop=>!!stop?.prediction&&(stop.prediction.scheduled?
+    const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.agenda?.historical&&(stop.prediction.scheduled?
       !!reachedScheduleResult(stop.prediction.id):stop.prediction.date<todayStop.date);
     const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
         predictionActs(stop.prediction).every(act=>selectedActs.has(act))):
@@ -882,9 +881,10 @@
         const scope=uniqueActs(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
         const namespace=scope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
-          prediction?.agenda?agenda.items
+          prediction?.agenda?prediction.agenda.items
             .filter(item=>selectedActs.has(item.act)||selectedActs.has(item.carrierAct))
-            .map(item=>(item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
+            .map(item=>(prediction.agenda.historical&&date<todayStop.date?'Historical House agenda: ':
+              item.route?'Possible suspension, vote not confirmed: ':item.scheduledAgenda?'On House agenda, vote not confirmed: ':'Possible House floor action: ')+
               item.bill+(item.carrierAct&&selectedActs.has(item.carrierAct)?' (carries IAA text)':'')).join(' · '):
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
           historyChoiceLabel(stop);
@@ -5625,7 +5625,8 @@
     s4615pcs:'To authorize appropriations for fiscal year 2027 for intelligence and intelligence-related activities of the United States Government, the Intelligence Community Management Account, and the Central Intelligence Agency Retirement and Disability System, and for other purposes.',
     hr2913ih:ukraineFullTitle,hr2913eh:'An Act '+ukraineFullTitle,hr2913pcs:'An Act '+ukraineFullTitle,
     hr1520ih:organFullTitle,hr1520eh:'An Act '+organFullTitle,hr1520rfs:'An Act '+organFullTitle,
-    hr1520eas:'An Act '+organFullTitle.replace(/^To/,'to'),hr1520eah:'An Act '+organFullTitle.replace(/^To/,'to')
+    hr1520eas:'An Act '+organFullTitle.replace(/^To/,'to'),hr1520eah:'An Act '+organFullTitle.replace(/^To/,'to'),
+    hr1520enr:'An Act Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.'
   };
   function showMeasureTitles(route,record,piece,heading){
     if(!heading)return;
@@ -5653,6 +5654,7 @@
       else if(billKey==='hr1520'&&record?.id==='organ-senate-referral')source='BILLS-119hr1520rfs';
       else if(billKey==='hr1520'&&date>='2025-06-23')source='BILLS-119hr1520eh';
       if(billKey==='hconres126'&&['iran-withdrawal-house-passed','iran-withdrawal-senate-referred'].includes(record?.id))source='BILLS-119hconres126eh';
+      if(record?.id==='organ-stopgap-signed'&&billKey==='hr1520funding')source='BILLS-119hr1520enr';
       const url=record?.id==='house-funding-substitute-1520'?record.sources[0][1]:'https://www.govinfo.gov/app/details/'+source;
       const line=el('p');
       line.append(el('strong',code+' · '),link(title,url));
@@ -5661,9 +5663,10 @@
       if(!formal)continue; // For the resolutions, the linked title above is already their full title.
       const sharesFundingTitle=billKey==='hr1520funding';
       const draft=record?.id==='house-funding-substitute-1520';
-      const corrected=sharesFundingTitle&&['organ-correction-senate-agreed','organ-senate-stopgap-concurred','organ-stopgap-signed'].includes(record?.id);
+      const corrected=sharesFundingTitle&&['organ-correction-senate-agreed','organ-senate-stopgap-concurred'].includes(record?.id);
       const full=el('p',null,'pane-formal-title');
       if(draft)full.textContent='Formal title not verified in this draft.';
+      else if(source==='BILLS-119hr1520enr')full.append(el('strong','Full title of the enrolled bill: '),document.createTextNode(formal));
       else if(corrected){
         const correction=byId.get('organ-house-enrollment-correction').custodyCompanion.titles.to;
         full.append(el('strong','Full title as directed for enrollment: '),

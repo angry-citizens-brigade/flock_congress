@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-12",
+  "asOf": "2026-12-15",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -6471,9 +6471,9 @@
       "actor": "President Donald Trump",
       "authorship": "Official signing notice; drafting authorship is not established.",
       "status": "Signed into law · date confirmed",
-      "fact": "The official bill-status record lists delivery of [[hr1520]] to the President on Dec. 11 without a clock time. The White House confirms that the President signed on Dec. 12, but its notice does not give a signing time.",
+      "fact": "The Congressional Record reports that the Speaker signed the enrolled [[hr1520]] on Dec. 11. The official bill-status record dates delivery to the President to Dec. 11. The White House confirms the President signed on Dec. 12. No clock time is reported for these steps.",
       "why": "The stopgap keeps most federal agencies funded through March 19, 2027. The Senate's Dec. 11 vote agreed to the wording; the Dec. 12 signature made the bill law.",
-      "means": "A stopgap is a temporary funding measure. The House text did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The signing notice verifies enactment; the official enrolled print and public law number have not been verified here. The signing replay shows the earlier delivery with its recorded date. The timing of enrollment is not verified.",
+      "means": "A stopgap is a temporary funding measure. This one did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The White House notice verifies enactment on Dec. 12. GovInfo now supplies the enrolled bill and lists Dec. 15 in that edition’s metadata. That catalog date is not a new legislative action, the date of the Speaker’s signature, or the date of enactment. A separate numbered public-law print is not verified here.",
       "terms": [
         "hr1520"
       ],
@@ -6481,6 +6481,14 @@
         [
           "White House signing notice · Dec. 12",
           "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+        ],
+        [
+          "GovInfo enrolled bill (ENR), catalog lists Dec. 15",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+        ],
+        [
+          "Congressional Record H7059: Speaker signed enrolled bill Dec. 11",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-14/pdf/CREC-2026-12-14.pdf#page=9"
         ],
         [
           "House-approved wording · not the enrolled print",
@@ -6496,7 +6504,7 @@
           "signed"
         ],
         "caption": "President signs H.R. 1520 into law",
-        "explanation": "The signature is documented. The dashed legs summarize the earlier steps without assigning an exact timing: delivery is dated Dec. 11, but the time of delivery and the timing of enrollment are not listed.",
+        "explanation": "The Congressional Record gives Dec. 11 for the Speaker’s signature on the enrolled bill; the official bill-status record gives Dec. 11 for delivery to the President. Neither supplies a clock time. The President’s Dec. 12 signature is separate.",
         "edges": [
           "10.1"
         ]
@@ -6545,7 +6553,8 @@
       "scheduled": true,
       "schedule": {
         "startEastern": "4:00 p.m. EST",
-        "announced": "2026-12-10"
+        "announced": "2026-12-10",
+        "historical": true
       },
       "boardMarker": {
         "icon": "draft",
@@ -6567,6 +6576,97 @@
       ],
       "relatedBills": [
         "hr11245"
+      ]
+    },
+    {
+      "id": "ndaa-1699-previous-question",
+      "lane": "house",
+      "date": "2026-12-15",
+      "title": "House orders the previous question on H.Res. 1699, 213–210",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded House vote",
+      "authorship": "Official public roll call. Individual drafting authorship is not established.",
+      "fact": "The House voted 213–210 to close debate on H.Res. 1699 and proceed toward a vote on the resolution.",
+      "why": "This was a procedural decision on the proposed floor rule, not adoption of the rule or passage of the defense bill.",
+      "means": "No text was adopted or transferred. The proposed rule would have set terms for H.R. 11244 and addressed the Senate amendment to H.R. 2306 only if adopted.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk, roll call 358 and named voters",
+          "https://clerk.house.gov/Votes/2026358"
+        ],
+        [
+          "House Rules Committee report on H.Res. 1699",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/pdf/CRPT-119hrpt932.pdf"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House orders the previous question on H.Res. 1699, 213–210",
+        "explanation": "This was a procedural decision on the proposed floor rule, not adoption of the rule or passage of the defense bill."
+      },
+      "timeEastern": "4:15 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1699",
+        "label": "Previous question ordered",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "recordedVote": {
+        "tally": "213 yes, 210 no, 9 not voting; previous question ordered.",
+        "source": "https://clerk.house.gov/Votes/2026358"
+      },
+      "sharedActs": [
+        "NDAA"
+      ]
+    },
+    {
+      "id": "ndaa-1699-rule-rejected",
+      "lane": "house",
+      "date": "2026-12-15",
+      "title": "House rejects H.Res. 1699, 212–216",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded House vote",
+      "authorship": "Official public roll call. Individual drafting authorship is not established.",
+      "fact": "The House voted 212–216 against agreeing to H.Res. 1699.",
+      "why": "The House rejected this route to considering the defense bill, not the defense bill itself.",
+      "means": "The rule did not authorize consideration of H.R. 11244 or give effect to its conditional directions for the Senate amendment to H.R. 2306. This records no bill passage or transfer, and establishes no floor vote on H.Res. 1700.",
+      "terms": [],
+      "sources": [
+        [
+          "House Clerk, roll call 359 and named voters",
+          "https://clerk.house.gov/Votes/2026359"
+        ],
+        [
+          "House Rules Committee report on H.Res. 1699",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/pdf/CRPT-119hrpt932.pdf"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House rejects H.Res. 1699, 212–216",
+        "explanation": "The House rejected this route to considering the defense bill, not the defense bill itself."
+      },
+      "timeEastern": "4:54 p.m.",
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.Res. 1699",
+        "label": "Rule rejected",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise",
+        "ruleOutcome": "rejected"
+      },
+      "recordedVote": {
+        "tally": "212 yes, 216 no, 4 not voting; rule rejected.",
+        "source": "https://clerk.house.gov/Votes/2026359"
+      },
+      "sharedActs": [
+        "NDAA"
       ]
     }
   ],
@@ -6868,6 +6968,44 @@
         "explanation": "No result or change of custody is recorded at this milestone."
       },
       "terms": []
+    },
+    {
+      "id": "house-suspension-agenda-dec16",
+      "title": "House lists separate bills for possible suspension of the rules",
+      "date": "2026-12-16",
+      "actor": "U.S. House Floor Repository",
+      "status": "Possible House floor action · not a confirmed vote",
+      "authorship": "Official House floor text repository and exact source documents.",
+      "sharedActs": [
+        "NDAA",
+        "IAA",
+        "FIA"
+      ],
+      "fact": "At 12:28 a.m. Eastern on Dec. 16, the House Floor Repository added H.R. 11244 and H.R. 11245, as amended, as separate items that may be considered under suspension of the rules. That is the posting time, not a vote time.",
+      "why": "A motion to suspend the rules and pass a bill needs two-thirds of the members voting. Being listed does not confirm a motion, a vote or its time, passage, or any change in custody.",
+      "means": "The H.R. 11244 listing points to the introduced bill, which includes Intelligence Authorization Act language in Division F; this is not a separate Senate vote on S. 4615. For H.R. 11245 the repository links Rep. Rick Crawford’s proposed amendment, which would replace Dec. 31, 2029 with Sept. 30, 2027 in both deadlines in section 19(a). The posting does not establish that the House adopted the amendment.",
+      "sources": [
+        [
+          "House Floor Repository, week of Dec. 14 · both bills added Dec. 16",
+          "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+        ],
+        [
+          "Introduced H.R. 11244 and its Division F",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ],
+        [
+          "Exact Crawford amendment PDF linked for H.R. 11245",
+          "https://amendments-rules.house.gov/amendments/FIAA_mgramdt_2027_xml261214155103215.pdf"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "Possible floor action under suspension",
+        "explanation": "Two separate possible agenda items; no confirmed vote or transfer."
+      },
+      "terms": []
     }
   ],
   "edges": [
@@ -7001,8 +7139,8 @@
     },
     {
       "year": "FY2027",
-      "checkedThrough": "2026-12-15",
-      "checkPrecision": "morning ET",
+      "checkedThrough": "2026-12-16",
+      "checkPrecision": "12:28 a.m. ET",
       "milestones": [
         {
           "date": "2026-12-08",
@@ -7023,6 +7161,21 @@
           "date": "2026-12-15",
           "label": "House agenda lists possible consideration; no bill-specific passage vote or time confirmed",
           "source": "https://www.majorityleader.gov/schedule/default.aspx"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "House orders the previous question on H.Res. 1699, 213–210; not a passage vote",
+          "source": "https://clerk.house.gov/Votes/2026358"
+        },
+        {
+          "date": "2026-12-15",
+          "label": "House rejects H.Res. 1699, 212–216; not a passage vote",
+          "source": "https://clerk.house.gov/Votes/2026359"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "House repository lists H.R. 11244 for possible suspension consideration; no bill-specific time or result confirmed",
+          "source": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
         }
       ]
     }
@@ -15205,6 +15358,20 @@
           ]
         }
       }
+    },
+    {
+      "records": [
+        "ndaa-1699-previous-question"
+      ],
+      "label": "House orders the previous question on H.Res. 1699, 213–210",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-1699-rule-rejected"
+      ],
+      "label": "House rejects H.Res. 1699, 212–216",
+      "auditNew": true
     }
   ],
   "process": {
@@ -19561,6 +19728,39 @@
       }
     ],
     "milestoneDate": "2026-12-15",
-    "milestoneRecord": "house-floor-agenda-dec15"
+    "milestoneRecord": "house-floor-agenda-dec15",
+    "historical": true
+  },
+  "custodySuspensionAgenda": {
+    "items": [
+      {
+        "act": "NDAA",
+        "label": "National Defense Authorization Act: H.R. 11244",
+        "carrierAct": "IAA",
+        "carrierNote": "The House defense draft H.R. 11244 carries Intelligence Authorization Act text in Division F. The agenda is for possible House action on that draft, not a scheduled vote on or passage of the separate Senate bill S. 4615.",
+        "carrierSource": [
+          "Read Division F in H.R. 11244",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ],
+        "bill": "H.R. 11244",
+        "billKey": "ndaa-compromise",
+        "carrierRecords": [
+          "ndaa-11244-published",
+          "ndaa-11244-house-referral"
+        ],
+        "scheduledAgenda": false,
+        "route": "Possible suspension"
+      },
+      {
+        "act": "FIA",
+        "label": "Foreign Intelligence Accountability Act: H.R. 11245",
+        "bill": "H.R. 11245",
+        "billKey": "fia",
+        "scheduledAgenda": false,
+        "route": "Possible suspension"
+      }
+    ],
+    "milestoneDate": "2026-12-16",
+    "milestoneRecord": "house-suspension-agenda-dec16"
   }
 }
