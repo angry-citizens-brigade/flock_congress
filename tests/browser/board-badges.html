@@ -154,7 +154,10 @@ function run(frame) {
     element?.dataset.actColor===act && win.getComputedStyle(element)[property]===palette[act];
   const papers={NDAA:'rgb(231, 239, 255)',IAA:'rgb(246, 233, 243)',FIA:'rgb(255, 227, 217)',Organ:'rgb(249, 232, 220)',Ukraine:'rgb(224, 243, 239)'};
   const actPicker=q('#act-filter'),actSummary=q('#act-filter summary');
-  assert(win.getComputedStyle(actSummary).backgroundColor==='rgb(255, 255, 255)', 'Act control has a white background');
+  const expectedActFill=win.innerWidth<=760
+    ?win.getComputedStyle(q('#replay-day-entity')).backgroundColor:'rgb(255, 255, 255)';
+  assert(win.getComputedStyle(actSummary).backgroundColor===expectedActFill,
+    'phone Act control matches New activity; desktop Act control stays white');
   assert(actSummary.textContent.trim()==='Filter acts'&&actSummary.getBoundingClientRect().height>=44,
     'all viewports use a full-size Filter acts trigger');
   assert(q('#act-selection-status').textContent.includes('All 5 acts selected'), 'trigger exposes its default selection state');
