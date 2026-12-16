@@ -12,6 +12,7 @@
   const iconDefinitions={
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
+    'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
     'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
@@ -1116,7 +1117,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2597,7 +2598,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -3492,7 +3493,7 @@
         for(const id of earlier.records){
           recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
-          if(!recordInScope(event))continue;
+          if(!recordInScope(event)||event.custodySpeech)continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
@@ -3634,7 +3635,7 @@
           }
         }
       }
-      for(const record of records.filter(event=>!event.processLink.handoff))for(const node of record.processLink.nodes){
+      for(const record of records.filter(event=>event.processLink&&!event.processLink.handoff))for(const node of record.processLink.nodes){
         document.getElementById('flow-'+node).classList.add('replay-active');
       }
       for(const {record,law} of publicLaws.values()){
@@ -4125,7 +4126,7 @@
         zoom(fitMode?minimumScale():scale,fitMode);
       }
       if(snap&&!preview)revealTimelineDate(index);
-      const active=flowById.get(prediction?.node??records[0]?.processLink.nodes.at(-1)??'draft');
+      const active=flowById.get(prediction?.node??records[0]?.processLink?.nodes.at(-1)??'draft');
       const forecastDocks=prediction?[...currentMarks.values()].map(mark=>mark.element)
         .filter(element=>element.classList.contains('replay-forecast-piece')):[];
       const centerX=forecastDocks.length?forecastDocks.reduce((sum,dock)=>sum+dock.offsetLeft+dock.offsetWidth/2,0)/forecastDocks.length:active.left+128;
@@ -5443,6 +5444,7 @@
     }
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],['Draft authorship',e.authorship,null]]){
+      if(!val)continue;
       const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
     const rulesSource=data.groupRosters?.houseRules?.eventSources?.[e.id];
@@ -5973,7 +5975,7 @@
     for(const e of visible.sort((a,b)=>(a.date??a.start??'9999').localeCompare(b.date??b.start??'9999'))){
       const li=el('li');
       li.append(btn(when(e)+' · '+recordTitle(e),'event',e.id,'plain'),
-        document.createTextNode(' — '+e.actor+(retiredTiming(e)?' · Includes historical NDAA timing':'; '+stripMarkup(e.authorship))));
+        document.createTextNode(' — '+e.actor+(retiredTiming(e)?' · Includes historical NDAA timing':e.authorship?'; '+stripMarkup(e.authorship):'')));
       records.append(li);
     }
     addPersonLinks(records);

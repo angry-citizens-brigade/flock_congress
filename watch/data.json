@@ -527,6 +527,10 @@
       "name": "Published text",
       "definition": "Legislative wording made public. A draft bill is proposed bill text that has not been introduced. Once formally introduced or reported as a numbered bill, say “bill” and name the version. Publication is not passage or enactment."
     },
+    "public-speech": {
+      "name": "Public speech",
+      "definition": "Documented public remarks. A speech does not by itself change a bill, record a vote, or move a measure to another holder."
+    },
     "signed-letter": {
       "name": "Signed letter",
       "definition": "A documented request from its signers. A signed letter can ask lawmakers to add or remove wording, but the letter itself does not amend the bill."
@@ -6669,6 +6673,37 @@
       },
       "sharedActs": [
         "NDAA"
+      ]
+    },
+    {
+      "id": "ndaa-reed-floor-remarks-dec15",
+      "lane": "senate",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-15",
+      "timeEastern": "6:25 p.m.",
+      "title": "Sen. Jack Reed speaks on the FY2027 NDAA",
+      "actor": "Sen. Jack Reed (D–RI)",
+      "authorEntity": "reed",
+      "status": "Public speech",
+      "fact": "The official Senate Daily Press log records that Sen. Jack Reed (D–RI) spoke on the National Defense Authorization Act (NDAA) at 6:25 p.m. Eastern on Dec. 15.",
+      "why": "The remarks give public context for the FY2027 defense legislation. Speaking on the Senate floor does not change bill text, record a vote, or move a bill.",
+      "means": "The press log names the topic, but does not identify any bill number or version and is not a transcript. The badge sits by the tracked defense legislation for context, not because the log ties the remarks to a specific bill or text.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA"
+      ],
+      "boardMarker": {
+        "icon": "public-speech",
+        "label": "NDAA · Sen. Reed speaks"
+      },
+      "custodySpeech": {
+        "alongside": "ndaa-compromise"
+      },
+      "sources": [
+        [
+          "Official Senate Daily Press log · Dec. 15, 6:25 p.m. ET",
+          "https://www.dailypress.senate.gov/tuesday-december-15-2026/"
+        ]
       ]
     }
   ],
@@ -15377,6 +15412,14 @@
         "ndaa-1699-rule-rejected"
       ],
       "label": "House rejects H.Res. 1699, 212–216",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-reed-floor-remarks-dec15"
+      ],
+      "label": "Sen. Jack Reed speaks on the FY2027 NDAA",
+      "note": "Public speech; no vote or change in custody.",
       "auditNew": true
     }
   ],

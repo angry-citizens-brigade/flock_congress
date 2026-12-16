@@ -348,6 +348,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   width:23px;height:23px;display:inline-block;background:currentColor;
   -webkit-mask:var(--silhouette) center/contain no-repeat;mask:var(--silhouette) center/contain no-repeat
 }
+[data-icon="public-speech"]{--silhouette:url("icon-public-speech.svg")}
 [data-icon="letter"]{--silhouette:url("icon-letter.png")}
 [data-icon="amendment"]{--silhouette:url("icon-amendment.png")}
 [data-icon="vote"]{--silhouette:url("icon-vote.png")}

@@ -29,6 +29,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
+    def test_custody_public_speech_is_context_not_custody(self):
+        self.check_custody_fixture("custody-public-speech.html", fixed_now="2026-12-15T23:45:00Z", before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message+' at '+e.lineno);")
+
     def test_custody_shows_same_day_agenda_on_fresh_load(self):
         self.check_custody_fixture("custody-today-agenda.html", fixed_now="2026-12-15T21:00:00Z")
 

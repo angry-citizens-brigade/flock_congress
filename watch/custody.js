@@ -166,7 +166,7 @@
     'iran-funding-draft':'sd',
     'iran-house-cutoff-draft':'hd'
   };
-  const custodyBill=e=>defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
+  const custodyBill=e=>e?.custodySpeech?.alongside??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
     if(e.rollCall?.byParty){
@@ -318,6 +318,11 @@
         const key=custodyBill(e);
         const train=trains.get(key);
         if(!train)continue;
+        if(e.custodySpeech){
+          train.speeches??=new Map();
+          train.speeches.set(e.id,e);
+          continue; // Remarks do not create a motion, move a train, or clear its route.
+        }
         if(e.id==='house-funding-substitute-1520'||defenseStops[e.id]?.proposal){
           if(!train.proposals.some(p=>p.id===e.id))train.proposals.push(e);
           if(e.id==='house-funding-substitute-1520')train.proposed=e;
@@ -1352,6 +1357,13 @@
               car.setAttribute('aria-label','Signed letter for '+train.label+' · '+subject);
               if(currentIds.has(event.id))car.dataset.custodyCurrent='';
               appendInOrder(car,rank(event));
+            }
+            for(const event of train.speeches?.values()??[]){
+              const badge=record(event,event.boardMarker.label,'custody-speech','public-speech');
+              badge.setAttribute('aria-label','Public speech · '+event.title);
+              if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
+              else badge.dataset.custodyStale='';
+              appendInOrder(badge,rank(event));
             }
             strip.append(docs);
             const old=lastTrains.get(train.key);
