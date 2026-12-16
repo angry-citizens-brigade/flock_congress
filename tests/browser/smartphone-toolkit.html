@@ -37,7 +37,7 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       assert(control.width>=44&&control.height>=44&&control.right<=board.right&&control.bottom<=board.bottom,width+' in-board legend');
       opener.click();await settled(w);
       const panel=rect('.board-mobile-legend-panel');
-      assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.bottom<control.top &&legend.querySelector('.board-key-action'),width+' upward-left legend');
+      assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.top>control.bottom &&legend.querySelector('.board-key-action'),width+' downward-left legend');
       const eventList=q('.board-mobile-legend-panel .board-mobile-events');
       if(width===320){
         const scrollFixture=d.createElement('style');

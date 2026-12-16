@@ -55,12 +55,7 @@ async function until(check,message){
           'the proposed vehicle is explained in Details, separate from the rejected earlier route');
       }
       const phone=width<=760,key=q('.custody-act-key'),strip=q('.custody-note'),dock=q('.custody-note-dock');
-      const legendToggle=q('.board-mobile-legend summary');
-      const openGuide=()=>{
-        const guide=phone?q('.board-mobile-act-guide'):q('.custody-act-key-guide');
-        if(phone&&!legendToggle.parentElement.open)legendToggle.click();
-        guide.click();
-      };
+      const openGuide=()=>q('.custody-act-key-guide').click();
       if(phone){
         const first=key.querySelector('.bill').getBoundingClientRect(),box=key.getBoundingClientRect();
         const board=q('#custody-scroll').getBoundingClientRect(),stripBox=dock.getBoundingClientRect();
@@ -70,7 +65,14 @@ async function until(check,message){
         assert(parseFloat(style.borderBlockStartWidth)>0&&parseFloat(style.borderBlockEndWidth)>0&&
           style.backgroundColor!==w.getComputedStyle(q('#custody-scroll')).backgroundColor,
           'phone strip is visually separate from the board');
-      }else assert(q('.custody-act-key-guide').getClientRects().length,'desktop keeps its inline label');
+        assert(!q('.board-mobile-act-guide'),'phone has no redundant color guide in the legend');
+        trigger.click();
+        q('#act-filter input[value="IAA"]').click();
+        assert([...key.querySelectorAll('.bill')].map(e=>e.textContent).join(',')==='NDAA,FIA,Organ,Ukraine,N/A',
+          'phone strip still tracks checked Acts after the redundant guide was removed');
+        continue;
+      }
+      assert(q('.custody-act-key-guide').getClientRects().length,'desktop keeps its inline label');
       openGuide();
       assert(q('#evidence-dialog').open&&!menu.open,'the separate board guide opens');
       const bills=act=>[...d.querySelectorAll('[data-act-guide-bills="'+act+'"] [data-bill-identity]')];

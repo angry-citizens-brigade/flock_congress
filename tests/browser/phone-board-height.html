@@ -1,0 +1,65 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+function assert(c,msg){if(!c)throw Error(msg);}
+const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r))));
+(async()=>{try{
+  for(const [width,height] of [[320,390],[320,568],[375,545],[393,852],[740,600],[1280,780]]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=height;
+    await new Promise(r=>{frame.onload=r;frame.src='index.html';document.body.append(frame);});
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+    const board=q('#custody-scroll'),nav=q('.replay-arrows'),picker=q('.replay-mobile-picker');
+    const box=e=>e.getBoundingClientRect();
+    await settled(w);
+    if(width<=760){
+      assert(w.scrollY===0,width+' still loads at the top');
+      const strip=box(q('.board-key-strip'));
+      assert(strip.top===0&&box(board).left===0&&Math.abs(box(board).right-d.documentElement.clientWidth)<1,
+        width+' no outer phone gutters: '+[strip.top,box(board).left,box(board).right,d.documentElement.clientWidth]);
+      assert(box(nav).bottom<=w.innerHeight-2&&box(nav).top>=box(picker).bottom&&box(picker).top>=box(board).bottom,
+        width+' whole navigation row fits below the chart: '+[box(board).height,box(picker).top,box(nav).bottom,w.innerHeight]);
+      assert([...d.querySelectorAll('.board-tools button:not([hidden]),#replay-day-entity,#replay-mobile-date')].filter(b=>box(b).height).every(b=>box(b).height>=44),width+' visible top controls and date picker are not squeezed');
+      assert([...nav.querySelectorAll('button')].every(b=>box(b).height>=44),width+' touch targets stay full size');
+      assert(box(nav).bottom>=w.innerHeight-6,width+' give the remaining height to the chart');
+      const legend=q('.board-mobile-legend summary'),tray=q('.board-mobile-legend-tray');
+      legend.click();
+      const moving=q('.board-mobile-legend-panel');
+      const reduced=w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const animation=moving.getAnimations().find(a=>a.animationName==='legend-down-left');
+      assert(Boolean(animation)===!reduced&&w.getComputedStyle(tray).overflow==='hidden',
+        width+' slide stays clipped to its tray and honors reduced motion');
+      if(animation){
+        const frames=animation.effect.getKeyframes();
+        assert(frames[0].transform==='translate(100%, -100%)'&&frames.at(-1).transform==='none',
+          width+' panel moves from upper right down and left');
+        await animation.finished;
+      }
+      await settled(w);
+      const panel=box(tray),bounds=box(board);
+      assert(panel.width>0&&panel.height>0&&panel.top>=bounds.top&&panel.left>=bounds.left&&
+        panel.right<=bounds.right&&panel.bottom<=bounds.bottom,width+' legend is contained by the board: '+[bounds.bottom,panel.bottom]);
+      const close=q('.board-mobile-legend-close');
+      assert(close.getBoundingClientRect().bottom<=panel.bottom,width+' legend close fits on short screens');
+      close.click();
+      const initial=box(board).height;
+      w.scrollTo(0,65); await settled(w);
+      assert(box(board).height===initial,width+' scrolling does not change board height');
+      w.scrollTo(0,0);
+      const plus=q('.custody-nav [aria-label="Zoom custody board in"]');
+      const scale=q('.custody-nav output'),previous=scale.textContent;
+      plus.click(); await settled(w);
+      assert(scale.textContent!==previous&&box(nav).bottom+w.scrollY<=w.innerHeight-2,
+        width+' zoom works without moving the nav below the fold');
+      assert(board.scrollHeight>board.clientHeight,width+' board can still pan vertically');
+      if(width===393){
+        frame.height=610; await settled(w); await settled(w);
+        assert(box(nav).bottom+w.scrollY<=w.innerHeight-2,width+' refits after a shorter phone viewport');
+      }
+    }else{
+      assert(box(q('.board-key-strip')).left>0&&box(q('.board-key-strip')).top>0,width+' desktop keeps its outer gutters');
+      assert(box(nav).bottom<=box(board).top,width+' desktop order is unchanged');
+    }
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>

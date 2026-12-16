@@ -1648,7 +1648,31 @@
     });
     controls[2].setAttribute('aria-pressed','true');
     nav.append(zoomLevel);navAnchor.before(nav);
-    const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
+    const phoneViewport=matchMedia('(max-width:760px)');
+    const replayLayout=board.closest('.replay');
+    const phoneDates=document.querySelector('.replay-mobile-picker');
+    const dateArrows=document.querySelector('.replay-arrows');
+    const boardTools=document.querySelector('.board-key-strip');
+    function phoneBoardLimit(){
+      if(!phoneViewport.matches||!dateArrows?.offsetHeight)return Infinity;
+      const view=window.visualViewport;
+      // Don't resize the chart in response to a browser pinch-zoom gesture.
+      const viewportHeight=view&&view.scale===1?view.height:innerHeight;
+      const rect=board.getBoundingClientRect();
+      // Subtract the actual rows above and below the board, including margins.
+      // Use offsets within the replay layout, not scroll position or an
+      // external page offset: a reader can intentionally scroll to the board.
+      const footer=dateArrows.getBoundingClientRect().bottom-rect.bottom;
+      const occupied=rect.top-replayLayout.getBoundingClientRect().top+footer;
+      // At extreme heights keep enough board to reach its legend, then
+      // let the document scroll rather than clipping either control group.
+      return Math.max(104,Math.floor(viewportHeight-occupied-4));
+    }
+    const cap=()=>{
+      const phone=phoneBoardLimit();
+      return Number.isFinite(phone)?phone:
+        matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
+    };
     function minimum(includeActivity=true){
       const vw=board.clientWidth;
       return Math.min(1,(vw-1)/Math.max(1,diagramWidth-chamberLeft),
@@ -1776,9 +1800,23 @@
       reflowDiagram();
       const contentHeight=sizeTrainWorld();
       const heightScale=activityFitFloor===null?min:minimum(false);
-      const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
-        vw<620?Math.min(300,Math.floor(cap())):0);
+      const phoneHeight=phoneBoardLimit();
+      const height=Number.isFinite(phoneHeight)?Math.max(1,phoneHeight-headerHeight):
+        Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
+          vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
+      if(Number.isFinite(phoneHeight)){
+        // Keep the legend below the Act strip and above the call button.
+        const legendTop=Math.max(8,Math.min(headerHeight+8,phoneHeight-104));
+        // On short screens the open panel can cover its toggle, but never
+        // the navigation beneath the board. Its own close button stays visible.
+        const legendOffset=Math.max(0,Math.min(48,phoneHeight-legendTop-112));
+        const style=board.parentElement.style;
+        style.setProperty('--phone-legend-top',legendTop+'px');
+        style.setProperty('--phone-legend-offset',legendOffset+'px');
+        style.setProperty('--phone-legend-room',Math.max(0,phoneHeight-legendTop-legendOffset-8)+'px');
+        style.setProperty('--phone-legend-width',Math.max(1,vw-16)+'px');
+      }
       if(!holdReplayCamera){
         panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
         panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
@@ -1819,7 +1857,11 @@
       paint(zoom,recenter||!built||resized&&fitMode&&!holdReplayCamera,
         undefined,oldHeader,fitMode,null,holdReplayCamera);
     }
-    if('ResizeObserver' in window)new ResizeObserver(()=>resizeCamera()).observe(board);
+    if('ResizeObserver' in window){
+      const observer=new ResizeObserver(()=>resizeCamera());
+      for(const target of [board,phoneDates,dateArrows,boardTools])if(target)observer.observe(target);
+    }
+    window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
     const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint});
     board.hidden=!open;legacy.hidden=open;

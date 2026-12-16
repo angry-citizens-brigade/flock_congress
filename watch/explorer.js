@@ -2513,13 +2513,12 @@
     legendClose.setAttribute('aria-label','Close board legend');
     const closeLegend=()=>{mobileLegend.open=false;legendButton.focus();};
     legendClose.addEventListener('click',closeLegend);
-    const mobileActGuide=btn('Act color guide','event','act-color-key','board-mobile-act-guide');
-    mobileActGuide.setAttribute('aria-haspopup','dialog');
-    accessoryControls.append(mobileActGuide);
     const legendHeader=el('div',null,'board-mobile-legend-header');
     legendHeader.append(legendClose,accessoryControls);
     legendPanel.append(legendHeader,mobileEvents);
-    mobileLegend.append(legendButton,legendPanel);
+    const legendTray=el('div',null,'board-mobile-legend-tray');
+    legendTray.append(legendPanel);
+    mobileLegend.append(legendButton,legendTray);
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
       closeLegend();e.stopPropagation();
@@ -2548,14 +2547,12 @@
     const switchboard=document.getElementById('capitol-switchboard');
     const switchboardHome=document.createComment('desktop Capitol switchboard');
     switchboard.before(switchboardHome);
-    const recordsRow=document.querySelector('.dated-records-row');
     let arrangedNarrow;
     const arrangeBoardControls=()=>{
       const narrow=narrowBoard.matches;
       if(arrangedNarrow===narrow)return;
       arrangedNarrow=narrow;
       if(narrow){
-        recordsRow.append(switchboard);
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         viewport.after(mobilePicker,dateArrows,calendar);
@@ -2568,7 +2565,7 @@
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
         accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
-        viewport.append(mobileLegend);
+        viewport.append(mobileLegend,switchboard);
       }else{
         switchboardHome.after(switchboard);
         actHome.append(hierarchyGuide,actControl);
