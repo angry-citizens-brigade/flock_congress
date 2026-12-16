@@ -1385,11 +1385,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){
   .phone-page-intro:not([hidden]){
     position:fixed;inset:0;z-index:20;display:grid;place-items:center;
-    pointer-events:none;animation:phone-intro-wash 1.15s ease-out both;
+    pointer-events:none;animation:phone-intro-wash 2.4s ease-out both;
   }
   .phone-page-intro-brand{
     width:min(calc(100% - .5rem),31rem);text-align:center;color:var(--deep);
-    animation:phone-intro-brand 1.15s ease-out both;
+    animation:phone-intro-brand 2.4s ease-out both;
   }
   .phone-page-intro-sticker{position:relative;aspect-ratio:1658/891;overflow:clip}
   .phone-page-intro-sticker img{
@@ -1398,11 +1398,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .phone-page-intro-brand p{margin:.3rem .45rem 0;font-size:.92rem;font-weight:750;line-height:1.22}
 }
 @keyframes phone-intro-wash{
-  0%,22%{background:#fffef98c}
-  56%,100%{background:#fffef900}
+  0%,25%{background:#fffef98c}
+  50%,100%{background:#fffef900}
 }
 @keyframes phone-intro-brand{
-  0%,26%{opacity:1}
-  62%{opacity:.47}
+  0%,31%{opacity:1}
+  55%,68%{opacity:.47}
   100%{opacity:0}
 }
