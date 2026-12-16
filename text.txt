@@ -1,0 +1,1929 @@
+G:\M\19\SUSPENSION\H11245_SUS.XML
+Suspend the Rules and Pass the Bill, H.R. 11245, With an
+Amendment
+(The amendment strikes all after the enacting clause and inserts a
+new text)
+119TH CONGRESS
+2D SESSION H. R. 11245
+To reauthorize title VII of the Foreign Intelligence Surveillance Act of 1978,
+and for other purposes.
+IN THE HOUSE OF REPRESENTATIVES
+DECEMBER 8, 2026
+Mr. CRAWFORD introduced the following bill; which was referred to the Com-
+mittee on the Judiciary, and in addition to the Permanent Select Com-
+mittee on Intelligence, for a period to be subsequently determined by the
+Speaker, in each case for consideration of such provisions as fall within
+the jurisdiction of the committee concerned
+1
+2
+3
+4
+5
+A BILL
+To reauthorize title VII of the Foreign Intelligence
+Surveillance Act of 1978, and for other purposes.
+Be it enacted by the Senate and House of Representa-
+tives of the United States of America in Congress assembled,
+SECTION 1. SHORT TITLE; TABLE OF CONTENTS.
+(a) SHORT TITLE.—This Act may be cited as the
+‘‘Foreign Intelligence Accountability Act’’.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00001 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+2
+1
+2
+(b) TABLE OF CONTENTS.—The table of contents for
+this Act is as follows:
+Sec. 1. Short title; table of contents.
+Sec. 2. Civil liberties review of FBI queries by Civil Liberties Protection Officer
+and Foreign Intelligence Surveillance Court.
+Sec. 3. Restriction on use of United States person information acquired under
+section 702 in criminal prosecutions.
+Sec. 4. Requirement to maintain records of sensitive queries under the Foreign
+Intelligence Surveillance Act of 1978.
+Sec. 5. Criminal penalties for violation of prohibition on queries.
+Sec. 6. Requirement for targeting United States persons under the Foreign In-
+telligence Surveillance Act of 1978.
+Sec. 7. Attendance procedures for Member access to the Foreign Intelligence
+Surveillance Court and Foreign Intelligence Surveillance Court
+of Review.
+Sec. 8. Requirement for attorney approval of FBI queries using United States
+person query term.
+Sec. 9. Expanded transparency measures related to the Foreign Intelligence
+Surveillance Court.
+Sec. 10. Comptroller General of the United States audit of targeting procedures
+under section 702 of the Foreign Intelligence Surveillance Act
+of 1978.
+Sec. 11. Repeal of sealing requirement to enhance transparency and oversight
+for Congress and the public.
+Sec. 12. Safeguards for constitutionally protected activities and United States
+political processes.
+Sec. 13. Amicus curiae designation reform.
+Sec. 14. Limitation on directives under Foreign Intelligence Surveillance Act of
+1978 relating to certain electronic communication service pro-
+viders.
+Sec. 15. Access to information and material requested by oversight committees.
+Sec. 16. Certification requirement relating to compliance of Federal Bureau of
+Investigation personnel with procedures.
+Sec. 17. Ensuring court access to reports provided to Congress.
+Sec. 18. Annual reporting on number of sensitive queries.
+Sec. 19. Extension of authorities of title VII of the Foreign Intelligence Surveil-
+lance Act of 1978.
+3
+4
+5
+6
+7
+8
+9
+SEC. 2. CIVIL LIBERTIES REVIEW OF FBI QUERIES BY CIVIL
+LIBERTIES PROTECTION OFFICER AND FOR-
+EIGN INTELLIGENCE SURVEILLANCE COURT.
+(a) REQUIREMENT.—Subsection (f)(3) of section 702
+of the Foreign Intelligence Surveillance Act of 1978 (50
+U.S.C. 1881a) is amended—
+(1) in subparagraph (D)—
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00002 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+3
+(A) by redesignating clauses (iv) through
+(vi) as clauses (v) through (vii), respectively;
+(B) by inserting after clause (iii) the fol-
+lowing new clause:
+‘‘(iv) CIVIL LIBERTIES REVIEWS.—A
+requirement that the Federal Bureau of
+Investigation, on a monthly basis, provides
+to the Civil Liberties Protection Officer
+within the Office of the Director of Na-
+tional Intelligence and to the Foreign In-
+telligence Surveillance Court the written
+statements regarding each United States
+person query submitted in the previous
+month under clause (iii).’’;
+(C) in clause (vi), as so redesignated, by
+striking ‘‘(iv)’’ and inserting ‘‘(v)’’; and
+(D) by conforming the margin of clause
+(vii), as so redesignated, to the margin of the
+other clauses; and
+(2) by adding at the end the following new sub-
+paragraph:
+‘‘(E) CIVIL LIBERTIES REVIEWS AND IN-
+VESTIGATIONS.—
+‘‘(i) CIVIL LIBERTIES PROTECTION
+OFFICER.—The Civil Liberties Protection
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00003 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+4
+Officer within the Office of the Director of
+National Intelligence shall review each
+written statement regarding a United
+States person query submitted under sub-
+paragraph (D)(iv) to determine whether
+the query meets the standards required by
+the procedures adopted under paragraph
+(1). If the Civil Liberties Protection Offi-
+cer determines that the query did not meet
+such standards or there exists possible
+abuses of civil liberties and privacy, the
+Civil Liberties Protection Officer shall
+refer the query to the Inspector General of
+the Intelligence Community.
+‘‘(ii) INSPECTOR GENERAL OF THE IN-
+TELLIGENCE COMMUNITY.—The Inspector
+General of the Intelligence Community
+shall—
+‘‘(I) investigate, inspect, audit, or
+review each query referred under
+clause (i) to determine whether the
+query constitutes a violation of laws,
+rules, or regulations or an abuse of
+authority; and
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00004 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+5
+‘‘(II) keep the Director of Na-
+tional Intelligence, congressional intel-
+ligence committees, the Committee on
+the Judiciary of the Senate, and the
+Committee on the Judiciary of the
+House of Representatives informed of
+the findings of the Inspector General
+under subclause (I).’’.
+(b) CONFORMING AMENDMENTS.—The National Se-
+curity Act of 1947 (50 U.S.C. 3001 et seq.) is amended—
+(1) in section 103D (50 U.S.C. 3029)—
+(A) in subsection (b)—
+(i) in paragraph (6), by striking ‘‘;
+and’’ and inserting a semicolon;
+(ii) by redesignating paragraph (7) as
+paragraph (8); and
+(iii) by inserting after paragraph (6)
+the following new paragraph (7):
+‘‘(7) review each written statement submitted to
+the Civil Liberties Protection Officer under section
+702(f)(3) of the Foreign Intelligence Surveillance
+Act of 1978 (50 U.S.C. 1881a(f)(3)); and’’; and
+(B) in subsection (c), by inserting before
+the period at the end the following: ‘‘, and,
+based on the reviews specified in paragraph (7)
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00005 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+6
+of such subsection, shall make referrals to the
+Inspector General of the Intelligence Commu-
+nity under section 702(f)(3) of the Foreign In-
+telligence Surveillance Act of 1978 (50 U.S.C.
+1881a(f)(3))’’; and
+(2) in section 103H(g)(3)(A) (50 U.S.C.
+3033(g)(3)(A)), by inserting after ‘‘and safety’’ the
+following: ‘‘(including with respect to referrals from
+the Civil Liberties Protection Officer pursuant to
+section 702(f)(3) of the Foreign Intelligence Surveil-
+lance Act of 1978 (50 U.S.C. 1881a(f)(3))’’.
+SEC. 3. RESTRICTION ON USE OF UNITED STATES PERSON
+INFORMATION ACQUIRED UNDER SECTION
+702 IN CRIMINAL PROSECUTIONS.
+Section 706(a)(2) of the Foreign Intelligence Surveil-
+lance Act of 1978 (50 U.S.C. 1881e(a)(2)) is amended—
+(1) in subparagraph (A), by striking ‘‘IN GEN-
+ERAL’’ and inserting ‘‘RESTRICTION ON USE IN PRO-
+CEEDINGS’’; and
+(2) by adding at the end the following:
+‘‘(C) RESTRICTION ON USE IN PROSECU-
+TIONS.—In addition to the restriction in sub-
+paragraph (A), no information concerning a
+United States person acquired under section
+702 may be used in evidence against a United
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00006 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+7
+States person who is an aggrieved person (as
+defined in section 101(k) (50 U.S.C. 1801(k))
+as to that information in any criminal prosecu-
+tion, except if the information pertains to a
+United States person who is or has been subject
+to an order from the Foreign Intelligence Sur-
+veillance Court under title I, title III, or section
+703, 704, or 705 of this Act.’’.
+SEC. 4. REQUIREMENT TO MAINTAIN RECORDS OF SEN-
+SITIVE QUERIES UNDER THE FOREIGN IN-
+TELLIGENCE SURVEILLANCE ACT OF 1978.
+Section 702(f)(3)(D) of the Foreign Intelligence Sur-
+veillance Act of 1978 (50 U.S.C. 1881(f)(3)(D)), as
+amended by section 2 of this Act, is further amended by
+adding at the end the following:
+‘‘(viii) RECORDS OF SENSITIVE QUE-
+RIES.—
+‘‘(I) IN GENERAL.—In addition
+to the requirements of clause (iv), the
+Director of the Federal Bureau of In-
+vestigation shall maintain a written
+record of each approval pursuant to
+clause (ii) that includes—
+‘‘(aa) the query term or
+terms approved;
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00007 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+8
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+‘‘(bb) the identity of the in-
+dividual or organization reason-
+ably believed to be identified by
+the query term; and
+‘‘(cc) the justification for
+conducting the query.
+‘‘(II) INSPECTOR GENERAL RE-
+VIEW.—Not less frequently than twice
+each year, the Inspector General of
+the Department of Justice shall re-
+view each written record prepared
+pursuant to subclause (I) and submit
+to the congressional intelligence com-
+mittees, the Committee on the Judici-
+ary of the Senate, the Committee on
+the Judiciary of the House of Rep-
+resentatives, and the Foreign Intel-
+ligence Surveillance Court a semi-
+annual report describing the findings
+of the Inspector General with respect
+to the review, including findings re-
+garding compliance with the require-
+ments of this Act.
+‘‘(III) FORM.—Each report sub-
+mitted pursuant to subclause (II)
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00008 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+9
+shall be submitted in unclassified
+form, but may include a classified
+annex.’’.
+SEC. 5. CRIMINAL PENALTIES FOR VIOLATION OF PROHIBI-
+TION ON QUERIES.
+(a) IN GENERAL.—Section 709 of the Foreign Intel-
+ligence Surveillance Act of 1978 (50 U.S.C. 1881h) is
+amended—
+(1) in the heading, by striking ‘‘UNAUTHOR-
+IZED DISCLOSURE’’ and inserting ‘‘UNAUTHOR-
+IZED DISCLOSURE AND OTHER ACTIONS’’;
+(2) in subsection (a)—
+(A) by striking ‘‘if that person knowingly’’
+and inserting the following: ‘‘if that person—’’
+‘‘(1) knowingly’’;
+(B) by striking ‘‘party.’’ and inserting
+‘‘party;’’; and
+(C) by adding at the end the following new
+paragraphs:
+‘‘(2) while serving as an employee or officer of
+the Federal Bureau of Investigation, knowingly and
+willfully violates the querying procedures adopted
+under section 702(f)(1)(A) relating to United States
+person queries; or
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00009 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+10
+‘‘(3) knowingly and willfully falsifies or materi-
+ally misrepresents complying with the procedures or
+requirements for querying information acquired
+under section 702(a).’’; and
+(3) in subsection (b)—
+(A) by striking ‘‘offense in this section’’
+and inserting the following: ‘‘offense—
+‘‘(1) in paragraph (1) of subsection (a)’’;
+(B) by striking ‘‘title 18’’ and inserting
+‘‘title 18, United States Code’’;
+(C) by striking ‘‘both.’’ and inserting
+‘‘both; and’’; and
+(D) by adding at the end the following new
+paragraph:
+‘‘(2) in paragraph (2) or (3) of subsection (a),
+shall be fined under title 18, United States Code,
+imprisoned for not more than 5 years, or both.’’.
+(b) TABLE OF CONTENTS AMENDMENT.—The table
+of contents at the beginning of such Act is amended by
+striking the item relating to section 709 and inserting the
+following new item:
+‘‘Sec. 709. Penalties for unauthorized disclosure and other actions.’’.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00010 Fmt 6652 Sfmt 6211 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+11
+SEC. 6. REQUIREMENT FOR TARGETING UNITED STATES
+PERSONS UNDER THE FOREIGN INTEL-
+LIGENCE SURVEILLANCE ACT OF 1978.
+Section 702 of the Foreign Intelligence Surveillance
+Act of 1978 (50 U.S.C. 1881a) is amended by adding at
+the end the following new subsection:
+‘‘(o) FOURTH AMENDMENT REQUIREMENT FOR TAR-
+GETING UNITED STATES PERSONS.—
+‘‘(1) PROHIBITION ON TARGETING UNITED
+STATES PERSONS.—In accordance with subsection
+(b), no officer or employee of the United States Gov-
+ernment may intentionally target a United States
+person for an acquisition under section 702.
+‘‘(2) ORDER REQUIREMENTS FOR TARGETING
+UNITED STATES PERSONS.—In accordance with the
+other provisions of this Act and the Federal Rules
+of Criminal Procedure, with respect to a United
+States person, the United States Government may
+seek—
+‘‘(A) an order authorizing electronic sur-
+veillance in accordance with title I;
+‘‘(B) an order authorizing a physical
+search in accordance with title III;
+‘‘(C) an order authorizing an acquisition in
+accordance with section 703, 704, or 705; or
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00011 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+12
+‘‘(D) a warrant issued pursuant to the
+Federal Rules of Criminal Procedure by a court
+of competent jurisdiction.’’.
+SEC. 7. ATTENDANCE PROCEDURES FOR MEMBER ACCESS
+TO THE FOREIGN INTELLIGENCE SURVEIL-
+LANCE COURT AND FOREIGN INTELLIGENCE
+SURVEILLANCE COURT OF REVIEW.
+Not later than 7 days after the date of the enactment
+of this Act, the Attorney General shall—
+(1) revoke the procedures issued by the Attor-
+ney General on or before December 31, 2025, pursu-
+ant to section 5(d) of the Reforming Intelligence and
+Securing America Act (Public Law 118–49; 50
+U.S.C. 1803 note); and
+(2) issue new procedures that comply with such
+section and ensure the access of the Members of
+Congress and staff specified in such section to any
+proceeding of the Foreign Intelligence Surveillance
+Court or any proceeding of the Foreign Intelligence
+Surveillance Court of Review.
+SEC. 8. REQUIREMENT FOR ATTORNEY APPROVAL OF FBI
+QUERIES USING UNITED STATES PERSON
+QUERY TERM.
+Section 702(f)(3)(A)(i) of the Foreign Intelligence
+Surveillance Act of 1978 (50 U.S.C. 1881a(f)(3)(A)(i)) is
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00012 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+13
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+amended by striking ‘‘supervisor (or employee of equiva-
+lent or greater rank) or’’.
+SEC. 9. EXPANDED TRANSPARENCY MEASURES RELATED
+TO THE FOREIGN INTELLIGENCE SURVEIL-
+LANCE COURT.
+Section 702(j)(1) of such Act (50 U.S.C.
+1881a(j)(1)) is amended by adding the following:
+‘‘(D) TRANSPARENCY.—
+‘‘(i) IN GENERAL.—The Court and
+the Attorney General shall jointly ensure,
+to the extent practicable, that—
+‘‘(I) all communications of the
+Department of Justice and amici cu-
+riae to the Court or each other on any
+substantive factual or substantive
+legal matter under this section are
+documented; and
+‘‘(II) such documented commu-
+nications are made available to the
+congressional intelligence committees,
+the Committee on the Judiciary of the
+Senate, and the Committee on the Ju-
+diciary of the House of Representa-
+tives for review at the request of the
+committee.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00013 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+14
+‘‘(ii) COORDINATION BETWEEN DE-
+PARTMENT OF JUSTICE AND INTEL-
+LIGENCE COMMUNITY REGARDING MAT-
+TERS UNDER THIS SECTION.—
+‘‘(I) IN GENERAL.—To the extent
+practicable, the Attorney General (or
+the Attorney General’s designee) shall
+ensure that, before any substantive
+factual or substantive legal represen-
+tation regarding an element of the in-
+telligence community is made by the
+Department of Justice to the Court or
+an amici curiae, the Attorney General
+(or the Attorney General’s designee)
+consults with the general counsel (or
+the general counsel’s designee) of the
+element of the intelligence community.
+‘‘(II) SHARING OF DOCUMENTED
+COMMUNICATIONS.—The Attorney
+General (or the Attorney General’s
+designee) shall provide to each head of
+an element of the intelligence commu-
+nity all documented communications
+described in clause (i) in which the
+element of the head is mentioned or
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00014 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+15
+that memorializes, characterizes, re-
+fers to, or is relevant to any sub-
+stantive factual or substantive legal
+representation made by the Depart-
+ment of Justice regarding that ele-
+ment.’’.
+SEC. 10. COMPTROLLER GENERAL OF THE UNITED STATES
+AUDIT OF TARGETING PROCEDURES UNDER
+SECTION 702 OF THE FOREIGN INTEL-
+LIGENCE SURVEILLANCE ACT OF 1978.
+(a) AUDIT.—The Comptroller General of the United
+States shall conduct an audit of the targeting procedures
+used for acquisitions under section 702 of the Foreign In-
+telligence Surveillance Act of 1978 (50 U.S.C. 1881a), in-
+cluding the technical mechanisms, implementation, and
+operations used by the Federal Government for targeting
+capabilities.
+(b) REPORT.—Not later than one year after the date
+of the enactment of this Act, the Comptroller General shall
+submit to the Select Committee on Intelligence and the
+Committee on the Judiciary of the Senate and the Perma-
+nent Select Committee on Intelligence and the Committee
+on the Judiciary of the House of Representatives a report
+containing the results of the audit required by subsection
+(a), including an analysis of whether the targeting proce-
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00015 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+16
+dures as implemented are appropriately limiting targeting
+under section 702 of the Foreign Intelligence Surveillance
+Act of 1978 (50 U.S.C. 1881a) to non-United States per-
+sons located outside of the United States.
+SEC. 11. REPEAL OF SEALING REQUIREMENT TO ENHANCE
+TRANSPARENCY AND OVERSIGHT FOR CON-
+GRESS AND THE PUBLIC.
+Section 702 of the Foreign Intelligence Surveillance
+Act of 1978 (50 U.S.C. 1881a) is amended in subsection
+(l)(2) by striking ‘‘All petitions under this section shall
+be filed under seal.’’.
+SEC. 12. SAFEGUARDS FOR CONSTITUTIONALLY PRO-
+TECTED ACTIVITIES AND UNITED STATES PO-
+LITICAL PROCESSES.
+Section 702(f) of the Foreign Intelligence Surveil-
+lance Act of 1978 (50 U.S.C. 1881a(f)) is amended by
+adding at the end the following:
+‘‘(7) PROHIBITION ON CONDUCT OF UNITED
+STATES PERSONS QUERIES THAT ARE DESIGNED
+SOLELY TO FIND AND EXTRACT INTELLIGENCE ON
+CONSTITUTIONALLY PROTECTED ACTIVITIES OR AF-
+FECT THE UNITED STATES POLITICAL PROCESS.—
+‘‘(A) FURTHER LIMITS ON AUTHORIZA-
+TIONS OF UNITED STATES PERSON QUERIES.—
+The querying procedures adopted for any ele-
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00016 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+17
+ment of the intelligence community conducting
+queries on United States persons shall prohibit
+queries on United States persons of information
+acquired under subsection (a) that are designed
+solely—
+‘‘(i) to find and extract intelligence on
+activities protected by the First Amend-
+ment to the Constitution of the United
+States or the lawful exercise of other rights
+secured by the Constitution or laws of the
+United States; or
+‘‘(ii) for the purpose of affecting or
+interfering in the political process in the
+United States.
+‘‘(B) WHISTLEBLOWER PROTECTIONS.—A
+complaint relating to subparagraph (A) of this
+paragraph that an employee described in sec-
+tion 103H(k)(5) of the National Security Act of
+1947 (50 U.S.C. 3033(k)(5)), section 17(d)(5)
+of the Central Intelligence Agency Act of 1949
+(50 U.S.C. 3517(d)(5)), or section 416 of title
+5, United States Code, intends to report to
+Congress as described in such sections shall be
+considered a matter of urgent concern (as de-
+fined in such sections).’’.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00017 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+18
+1
+SEC. 13. AMICUS CURIAE DESIGNATION REFORM.
+2
+Section 103(i)(1) of the Foreign Intelligence Surveil-
+3
+lance Act of 1978 (50 U.S.C. 1803(i)(1)) is amended—
+4
+(1) by striking ‘‘The presiding judges’’ and in-
+5
+serting the following:
+6
+‘‘(B) DESIGNATION BY PRESIDING
+7
+JUDGES.—The presiding judges’’;
+8
+(2) by inserting before subparagraph (B), as so
+9
+designated, the following:
+10
+‘‘(A) PROPOSAL FOR DESIGNATION.—
+11
+‘‘(i) SENATE PROPOSALS.—Not later
+12
+than 90 days after the date of the enact-
+13
+ment of the Foreign Intelligence Account-
+14
+ability Act, the majority leader of the Sen-
+15
+ate shall, with the consent of the minority
+16
+leader of the Senate and in consultation
+17
+with the chair and vice chair of the Select
+18
+Committee on Intelligence of the Senate
+19
+and the chair and ranking member of the
+20
+Committee on the Judiciary of the Senate,
+21
+transmit to the presiding judges of the
+22
+courts established under subsections (a)
+23
+and (b) a list of not fewer than 6 individ-
+24
+uals to be considered for designation as
+25
+amicus curiae under subparagraph (B) of
+26
+this paragraph.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00018 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+19
+‘‘(ii) HOUSE OF REPRESENTATIVES
+PROPOSALS.—Not later than 90 days after
+the date of the enactment of the Foreign
+Intelligence Accountability Act, the Speak-
+er of the House of Representatives shall,
+with the consent of the minority leader of
+the House of Representatives and in con-
+sultation with the chair and ranking mem-
+ber of the Permanent Select Committee on
+Intelligence of the House of Representa-
+tives and the chair and ranking member of
+the Committee on the Judiciary of the
+House of Representatives, transmit to the
+presiding judges of the courts established
+under subsections (a) and (b) a list of not
+fewer than 6 individuals to be considered
+for designation as amicus curiae under
+subparagraph (B) of this paragraph.
+‘‘(iii) MODIFICATION OF LISTS.—The
+majority leader of the Senate or the Speak-
+er of the House of Representatives, with
+respect to a list submitted under clause (i)
+or (ii), respectively—
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00019 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+20
+‘‘(I) may modify the list at any
+time in accordance with the require-
+ments of the respective clause; and
+‘‘(II) shall ensure that the list in-
+cludes not fewer than 6 individuals at
+all times.’’; and
+(3) in subparagraph (B), as so designated—
+(A) in the first sentence, by striking ‘‘after
+the enactment of this subsection, jointly des-
+ignate not fewer than 5 individuals’’ and insert-
+ing ‘‘after the date of the enactment of the For-
+eign Intelligence Accountability Act, jointly des-
+ignate not fewer than 8 individuals’’;
+(B) by striking the second sentence;
+(C) by adding at the end the following new
+sentences: ‘‘In designating such individuals, the
+presiding judges may consider individuals rec-
+ommended by any source but shall give the
+highest preference to individuals from the lists
+submitted under paragraph (A) or rec-
+ommended by members of the Privacy and Civil
+Liberties Oversight Board. The presiding
+judges shall notify the congressional intelligence
+committees, the Committee on the Judiciary of
+the Senate, and the Committee on the Judiciary
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00020 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+21
+of the House of Representatives in writing of
+each designation made pursuant to this sub-
+paragraph, which shall include notification of
+any designation that is not made from the lists
+submitted under paragraph (A) or rec-
+ommended by members of the Privacy and Civil
+Liberties Oversight Board.’’; and
+(D) by adding at the end the following:
+‘‘(C) TRANSITION.—Not later than the
+date that is 120 days after the date of the en-
+actment of the Foreign Intelligence Account-
+ability Act—
+‘‘(i) any individual designated as eligi-
+ble to serve as amicus curiae, except as
+provided in subparagraph (B), shall be re-
+moved, except that such an individual who
+previously had been appointed to serve as
+amicus curiae in any case pending before
+the Foreign Intelligence Surveillance Court
+or the Foreign Intelligence Surveillance
+Court of Review may continue to serve in
+such case; and
+‘‘(ii) only individuals designated pur-
+suant to subparagraph (B) may be ap-
+pointed to serve as amicus curiae under
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00021 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+22
+clause (i) of subparagraph (2)(A) in any
+case commencing before the Foreign Intel-
+ligence Surveillance Court or the Foreign
+Intelligence Surveillance Court of Review
+after the later of—
+‘‘(I) the date that is 120 days
+after the date of the enactment of the
+Foreign Intelligence Accountability
+Act; or
+‘‘(II) the date on which the pre-
+siding judges transmit a notification
+to relevant congressional recipients
+under subparagraph (B).’’.
+SEC. 14. LIMITATION ON DIRECTIVES UNDER FOREIGN IN-
+TELLIGENCE SURVEILLANCE ACT OF 1978 RE-
+LATING TO CERTAIN ELECTRONIC COMMU-
+NICATION SERVICE PROVIDERS.
+(a) MODIFICATION OF DEFINITION.—Section
+701(b)(4)(E) of the Foreign Intelligence Surveillance Act
+of 1978 (50 U.S.C. 1881(b)(4)(E)) is amended—
+(1) in clause (iii), by striking ‘‘; or’’ and insert-
+ing a semicolon;
+(2) in clause (iv), by striking ‘‘; or’’ and insert-
+ing a semicolon; and
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00022 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+23
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+(3) by adding at the end the following new
+clauses:
+‘‘(v) a synagogue, mosque, temple,
+church, or other house of worship;
+‘‘(vi) an educational institution (as de-
+fined in section 901 of the Education
+Amendments of 1972 (20 U.S.C. 1681));
+‘‘(vii) an airport, bus station, rail sta-
+tion, marina, seaport, or other facility at
+which individuals access transportation
+provided by a common carrier (as defined
+in section 501) or an operator of public
+transportation (as defined in section 5302
+of title 49, United States Code); or
+‘‘(viii) a motion picture house, the-
+ater, concert hall, sports arena, stadium,
+or other place of exhibition or entertain-
+ment; or’’.
+(b) LIMITATION.—Section 702(i) of the Foreign In-
+telligence Surveillance Act of 1978 (50 U.S.C. 1881a(i))
+is amended by adding at the end the following:
+‘‘(7) LIMITATION RELATING TO CERTAIN ELEC-
+TRONIC COMMUNICATION SERVICE PROVIDERS.—
+‘‘(A) DEFINITIONS.—In this paragraph:
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00023 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+‘‘(i) APPROPRIATE COMMITTEES OF
+CONGRESS.—The term ‘appropriate com-
+mittees of Congress’ means—
+‘‘(I) the congressional intelligence
+committees;
+‘‘(II) the Committee on the Judi-
+ciary and the Committee on Appro-
+priations of the Senate; and
+‘‘(III) the Committee on the Ju-
+diciary and the Committee on Appro-
+priations of the House of Representa-
+tives.
+‘‘(ii) COVERED ELECTRONIC COMMU-
+NICATION SERVICE PROVIDER.—
+‘‘(I) IN GENERAL.—Subject to
+subclause (II), the term ‘covered elec-
+tronic communication service provider’
+means—
+‘‘(aa) a service provider de-
+scribed in section 701(b)(4)(E);
+‘‘(bb) a custodian of an enti-
+ty as defined in section
+701(b)(4)(F); or
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00024 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+25
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+‘‘(cc) an officer, employee,
+or agent of a service provider de-
+scribed in section 701(b)(4)(E).
+‘‘(II) EXCLUSION.—The term
+‘covered electronic communication
+service provider’ does not include—
+‘‘(aa) an electronic commu-
+nication service provider de-
+scribed in subparagraph (A), (B),
+(C), or (D) of section 701(b)(4);
+or
+‘‘(bb) an officer, employee,
+or agent of an electronic commu-
+nication service provider de-
+scribed in subparagraph (A), (B),
+(C), or (D) of section 701(b)(4).
+‘‘(iii) COVERED OPINIONS.—The term
+‘covered opinions’ means the opinions of
+the Foreign Intelligence Surveillance Court
+and the Foreign Intelligence Surveillance
+Court of Review authorized for public re-
+lease on August 23, 2023.
+‘‘(B) LIMITATION.—A directive may not be
+issued under paragraph (1) to a covered elec-
+tronic communication service provider unless
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00025 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+26
+the covered electronic communication service
+provider is a provider of the type of service at
+issue in the covered opinions.
+‘‘(C) REQUIREMENTS FOR DIRECTIVES TO
+COVERED ELECTRONIC COMMUNICATION SERV-
+ICE PROVIDERS.—
+‘‘(i) IN GENERAL.—Subject to clause
+(ii), any directive issued under paragraph
+(1) on or after the date of the enactment
+of this paragraph to a covered electronic
+communication service provider that is not
+prohibited by subparagraph (B) of this
+paragraph shall include a summary de-
+scription of the services at issue in the cov-
+ered opinions.
+‘‘(ii) DUPLICATE SUMMARIES NOT RE-
+QUIRED.—A directive need not include a
+summary description of the services at
+issue in the covered opinions if such sum-
+mary was included in a prior directive
+issued to the covered electronic commu-
+nication service provider and the summary
+has not materially changed.
+‘‘(D) FOREIGN INTELLIGENCE SURVEIL-
+LANCE COURT NOTIFICATION AND REVIEW.—
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00026 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+27
+‘‘(i) NOTIFICATION.—
+‘‘(I) IN GENERAL.—Subject to
+subclause (II), on or after the date of
+the enactment of this paragraph, each
+time a directive is served under para-
+graph (1) on a covered electronic com-
+munication service provider that is not
+prohibited by subparagraph (B) and
+each time a directive is materially
+changed under paragraph (1) after
+being served on a covered electronic
+communication service provider that is
+not prohibited by subparagraph (B),
+the Attorney General shall provide the
+directive to the Foreign Intelligence
+Surveillance Court on or before the
+date that is 7 days after the date on
+which the Attorney General and the
+Director served the directive, along
+with a description of the covered elec-
+tronic communication service provider
+to whom the directive is issued and
+the services at issue.
+‘‘(II) DUPLICATION NOT RE-
+QUIRED.—The Attorney General does
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00027 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+28
+not need to provide a directive or de-
+scription to the Foreign Intelligence
+Surveillance Court under subclause (I)
+if a directive and description con-
+cerning the covered electronic commu-
+nication service provider was pre-
+viously provided to the Court and the
+directive or description has not mate-
+rially changed.
+‘‘(ii) ADDITIONAL INFORMATION.—As
+soon as feasible and not later than the ini-
+tiation of collection, the Attorney General
+shall, for each directive described in sub-
+paragraph (i), provide the Foreign Intel-
+ligence Surveillance Court a summary de-
+scription of the type of equipment to be
+accessed, the nature of the access, and the
+form of assistance required pursuant to the
+directive.
+‘‘(iii) REVIEW.—
+‘‘(I) IN GENERAL.—The Foreign
+Intelligence Surveillance Court may
+review a directive received by the
+Court under clause (i) to determine
+whether the directive is consistent
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00028 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+29
+with subparagraph (B) and affirm,
+modify, or set aside the directive.
+‘‘(II) NOTICE OF INTENT TO RE-
+VIEW.—Not later than 10 days after
+the date on which the Court receives
+information under clause (ii) with re-
+spect to a directive, the Court shall
+provide notice to the Attorney General
+and cleared counsel for the covered
+electronic communication service pro-
+vider indicating whether the Court in-
+tends to undertake a review under
+subclause (I) of this clause.
+‘‘(III) COMPLETION OF RE-
+VIEWS.—In a case in which the Court
+provides notice under subclause (II)
+indicating that the Court intends to
+review a directive under subclause (I),
+the Court shall, not later than 30
+days after the date on which the
+Court provides notice under subclause
+(II) with respect to the directive, com-
+plete the review.
+‘‘(E) CONGRESSIONAL OVERSIGHT.—
+‘‘(i) NOTIFICATION.—
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00029 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+30
+‘‘(I) IN GENERAL.—Subject to
+subclause (II), on or after the date of
+the enactment of this paragraph, each
+time a directive is served under para-
+graph (1) on a covered electronic com-
+munication service provider that is not
+prohibited by subparagraph (B) and
+each time a directive is materially
+changed under paragraph (1) after
+being served on a covered electronic
+communication service provider that is
+not prohibited by subparagraph (B),
+the Attorney General shall submit to
+the appropriate committees of Con-
+gress the directive on or before the
+date that is 7 days after the date on
+which the directive is served, along
+with a description of the covered elec-
+tronic communication service provider
+to whom the directive is issued and
+the services at issue.
+‘‘(II) DUPLICATION NOT RE-
+QUIRED.—The Attorney General does
+not need to submit a directive or de-
+scription to the appropriate commit-
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00030 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+31
+tees of Congress under subclause (I)
+if a directive and description con-
+cerning the covered electronic commu-
+nication service provider was pre-
+viously submitted to the appropriate
+committees of Congress and the direc-
+tive or description has not materially
+changed.
+‘‘(ii) ADDITIONAL INFORMATION.—As
+soon as feasible and not later than the ini-
+tiation of collection, the Attorney General
+shall, for each directive described in sub-
+paragraph (i), provide the appropriate
+committees of Congress a summary de-
+scription of the type of equipment to be
+accessed, the nature of the access, and the
+form of assistance required pursuant to the
+directive.
+‘‘(iii) REPORTING.—
+‘‘(I) QUARTERLY REPORTS.—Not
+later than 90 days after the date of
+the enactment of this paragraph and
+not less frequently than once each
+quarter thereafter, the Attorney Gen-
+eral shall submit to the appropriate
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00031 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+32
+committees of Congress a report on
+the number of directives served, dur-
+ing the period covered by the report,
+under paragraph (1) to a covered elec-
+tronic communication service provider
+and the number of directives provided
+during the same period to the Foreign
+Intelligence Surveillance Court under
+subparagraph (D)(i).
+‘‘(II) FORM OF REPORTS.—Each
+report submitted pursuant to sub-
+clause (I) shall be submitted in un-
+classified form, but may include a
+classified annex.
+‘‘(III) SUBMITTAL OF COURT
+OPINIONS.—Not later than 45 days
+after the date on which the Foreign
+Intelligence Surveillance Court or the
+Foreign Intelligence Surveillance
+Court of Review issues an opinion re-
+lating to a directive issued to a cov-
+ered electronic communication service
+provider under paragraph (1), the At-
+torney General shall submit to the ap-
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00032 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+33
+propriate committees of Congress a
+copy of the opinion.’’.
+SEC. 15. ACCESS TO INFORMATION AND MATERIAL RE-
+QUESTED BY OVERSIGHT COMMITTEES.
+Section 707 of the Foreign Intelligence Surveillance
+Act of 1978 (50 U.S.C. 1881f) is amended by adding at
+the end the following:
+‘‘(c) SUBMITTAL OF INFORMATION AND MATERIAL
+TO OVERSIGHT COMMITTEES.—Consistent with the need
+to protect sensitive intelligence sources and methods or
+other exceptionally sensitive matters, the Director of Na-
+tional Intelligence, the Attorney General, and each head
+of a Federal department, agency, or other entity involved
+in the administration of this title shall submit to the con-
+gressional intelligence committees, the Committee on the
+Judiciary of the Senate, and the Committee on the Judici-
+ary of the House of Representatives any information or
+material concerning the implementation of this title that
+is within their custody or control, and that is requested
+by either of the congressional intelligence committees, the
+Committee on the Judiciary of the Senate, or the Com-
+mittee on the Judiciary of the House of Representatives
+in order to carry out its authorized responsibilities.’’.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00033 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+24
+25
+34
+SEC. 16. CERTIFICATION REQUIREMENT RELATING TO
+COMPLIANCE OF FEDERAL BUREAU OF IN-
+VESTIGATION PERSONNEL WITH PROCE-
+DURES.
+Section 702(f)(3)(D)(i) of the Foreign Intelligence
+Surveillance Act of 1978 (50 U.S.C. 1881a(f)(3)(D)(i)) is
+amended—
+(1) in the heading, by inserting ‘‘AND CERTIFI-
+CATION’’ after ‘‘TRAINING’’; and
+(2) by inserting ‘‘and certify in writing that
+they will comply with the requirements of this sec-
+tion and the query procedures’’ before ‘‘on an an-
+nual basis’’.
+SEC. 17. ENSURING COURT ACCESS TO REPORTS PROVIDED
+TO CONGRESS.
+(a) IN GENERAL.—Title VII of the Foreign Intel-
+ligence Surveillance Act of 1978 (50 U.S.C. 1881 et seq.)
+is amended by adding at the end the following:
+‘‘SEC. 710. ENSURING COURT ACCESS TO REPORTS PRO-
+VIDED TO CONGRESS.
+‘‘Any report submitted to a committee of Congress
+pursuant to titles VI or VII that concerns the implementa-
+tion of title VII shall also be submitted to the Foreign
+Intelligence Surveillance Court and the Foreign Intel-
+ligence Surveillance Court of Review.’’.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00034 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+35
+1
+(b) TABLE OF CONTENTS AMENDMENT.—The table
+2
+of contents at the beginning of such Act, as amended by
+3
+section 5 of this Act, is further amended by inserting after
+4
+the item relating to section 709 the following new item:
+‘‘Sec. 710. Ensuring court access to reports provided to Congress.’’.
+5
+SEC. 18. ANNUAL REPORTING ON NUMBER OF SENSITIVE
+6
+QUERIES.
+7
+Section 603(f)(1) of the Foreign Intelligence Surveil-
+8
+lance Act of 1978 (50 U.S.C. 1873(f)(1)) is amended—
+9
+(1) in subparagraph (E), by striking ‘‘; and’’
+10
+and inserting a semicolon;
+11
+(2) in subparagraph (F), by striking the period
+12
+at the ending and inserting ‘‘; and’’; and
+13
+(3) by adding at the end the following:
+14
+‘‘(G) the number of approvals pursuant to
+15
+subclauses (I) and (II) of section
+16
+702(f)(3)(D)(ii) of the use of a query term rea-
+17
+sonably believed to identify—
+18
+‘‘(i) a United States elected official;
+19
+‘‘(ii) an appointee of the President or
+20
+a State governor;
+21
+‘‘(iii) a United States political can-
+22
+didate;
+23
+‘‘(iv) a United States political organi-
+24
+zation or a United States person promi-
+25
+nent in such organization;
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00035 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
+
+G:\M\19\SUSPENSION\H11245_SUS.XML
+1
+2
+3
+4
+5
+6
+7
+8
+9
+10
+11
+12
+13
+14
+15
+16
+17
+18
+19
+20
+21
+22
+23
+36
+‘‘(v) a United States media organiza-
+tion or a United States person who is a
+member of such organization; or
+‘‘(vi) a United States religious organi-
+zation or a United States person who is
+prominent in such organization.’’.
+SEC. 19. EXTENSION OF AUTHORITIES OF TITLE VII OF THE
+FOREIGN INTELLIGENCE SURVEILLANCE ACT
+OF 1978.
+(a) EXTENSION OF REPEAL DATE OF TITLE VII.—
+Section 403(b) of the FISA Amendments Act of 2008
+(Public Law 110–261), as most recently amended by Pub-
+lic Law 119–87, is further amended—
+(1) in paragraph (1) (50 U.S.C. 1881 note), by
+striking ‘‘June 12, 2026’’ and inserting ‘‘September
+30, 2027’’; and
+(2) in paragraph (2) (18 U.S.C. 2511 note), in
+the matter preceding subparagraph (A), by striking
+‘‘June 12, 2026’’ and inserting ‘‘September 30,
+2027’’.
+(b) EFFECTIVE DATE.—The amendments made by
+this section shall take effect as if enacted on June 11,
+2026.
+g:\VHLD\121626\D121626.001.xml (1101952|1)December 16, 2026 (9:03 a.m.)
+VerDate Nov 24 2008 09:03 Dec 16, 2026 Jkt 000000 PO 00000 Frm 00036 Fmt 6652 Sfmt 6201 C:\USERS\LMANDERSON\APPDATA\ROAMING\SOFTQUAD\XMETAL\11.0\GEN\C\H11245
