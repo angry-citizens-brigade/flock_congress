@@ -1385,11 +1385,11 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px) and (prefers-reduced-motion:no-preference){
   .phone-page-intro:not([hidden]){
     position:fixed;inset:0;z-index:20;display:grid;place-items:center;
-    pointer-events:none;animation:phone-intro-wash 2.4s ease-out both;
+    pointer-events:none;animation:phone-intro-wash 2.4s ease-out 200ms both;
   }
   .phone-page-intro-brand{
     width:min(calc(100% - .5rem),31rem);text-align:center;color:var(--deep);
-    animation:phone-intro-brand 2.4s ease-out both;
+    animation:phone-intro-brand 2.4s ease-out 200ms both;
   }
   .phone-page-intro-sticker{position:relative;aspect-ratio:1658/891;overflow:clip}
   .phone-page-intro-sticker img{
