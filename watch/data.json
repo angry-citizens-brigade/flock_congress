@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -526,6 +526,10 @@
     "published-draft": {
       "name": "Published text",
       "definition": "Legislative wording made public. A draft bill is proposed bill text that has not been introduced. Once formally introduced or reported as a numbered bill, say “bill” and name the version. Publication is not passage or enactment."
+    },
+    "floor-debate": {
+      "name": "Floor debate",
+      "definition": "Documented debate on a measure. The count, when available, is the number of sourced speaking turns, including repeats. It is not a vote count."
     },
     "public-speech": {
       "name": "Public speech",
@@ -6708,6 +6712,156 @@
           "https://www.dailypress.senate.gov/tuesday-december-15-2026/"
         ]
       ]
+    },
+    {
+      "id": "ndaa-11244-suspension-motion-dec16",
+      "availableAt": "2026-12-16T17:50:03Z",
+      "lane": "house",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-16",
+      "timeEastern": "12:50 p.m.",
+      "title": "Rogers moves to pass H.R. 11244 on the fast track",
+      "actor": "Rep. Mike Rogers (R–AL)",
+      "authorship": "Official House Clerk floor record.",
+      "status": "Motion made; no vote",
+      "fact": "At 12:50:03 p.m. Eastern, Rep. Mike Rogers (R–AL) moved to suspend the rules and pass H.R. 11244. The House Clerk describes a motion to pass the bill, without saying “as amended.”",
+      "why": "This made fast-track consideration real, not just an agenda possibility. It was not a passage vote.",
+      "means": "On this route, no floor amendments can be added and passage takes two-thirds of members voting yes or no.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA",
+        "IAA"
+      ],
+      "boardMarker": {
+        "icon": null,
+        "label": "H.R. 11244 · Fast-track motion"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "ndaa-compromise"
+        ]
+      },
+      "sources": [
+        [
+          "House Clerk: Dec. 16 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        ],
+        [
+          "H.R. 11244: introduced House text, including Division F",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "Rogers moves to pass H.R. 11244",
+        "explanation": "Motion to pass; no vote yet."
+      },
+      "authorEntity": "rogers"
+    },
+    {
+      "id": "ndaa-11244-fast-track-debate-dec16",
+      "availableAt": "2026-12-16T17:50:23Z",
+      "lane": "house",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-16",
+      "timeEastern": "12:50 p.m.",
+      "title": "House opens fast-track debate on H.R. 11244",
+      "actor": "Rep. Mike Rogers (R–AL)",
+      "authorship": "Official House Clerk floor record.",
+      "status": "Floor debate began",
+      "fact": "The House began its 40-minute debate on H.R. 11244 at 12:50:23 p.m. Eastern, after Rep. Mike Rogers (R–AL) moved to pass it under suspension of the rules.",
+      "why": "This route does not let members add amendments on the floor. Passage requires two-thirds of those voting yes or no. This motion did not give the Iran funding cutoff a separate vote.",
+      "means": "The Clerk records the motion and the start of debate, not each speaking turn. The bill carries Intelligence Authorization Act text in Division F; this is not floor action on standalone S. 4615. No passage is recorded at this stop.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA",
+        "IAA"
+      ],
+      "boardMarker": {
+        "icon": "floor-debate",
+        "label": "H.R. 11244 · Floor debate"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "ndaa-compromise"
+        ]
+      },
+      "sources": [
+        [
+          "House Clerk: Dec. 16 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        ],
+        [
+          "H.R. 11244: introduced House text, including Division F",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ]
+      ],
+      "custodyRoute": {
+        "billKey": "ndaa-compromise",
+        "from": "hc",
+        "to": "hf",
+        "label": "House takes up bill under suspension of the rules"
+      },
+      "debateTurns": {
+        "status": "pending",
+        "turns": []
+      },
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "House begins debate on H.R. 11244",
+        "explanation": "Debate began; neither passage nor a separate Iran funding vote."
+      },
+      "authorEntity": "rogers"
+    },
+    {
+      "id": "ndaa-11244-vote-postponed-dec16",
+      "availableAt": "2026-12-16T18:29:54Z",
+      "lane": "house",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-16",
+      "timeEastern": "1:29 p.m.",
+      "title": "House orders a recorded vote on H.R. 11244 and postpones it",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official House Clerk floor record.",
+      "status": "Recorded vote ordered; postponed",
+      "fact": "At 1:29:54 p.m. Eastern, debate ended and a recorded vote was requested and ordered. The chair postponed further action on the motion.",
+      "why": "A recorded vote was ordered, not taken. No result, passage, or bill-specific vote time was recorded at this stop.",
+      "means": "The House projected its first votes at 8:30 p.m. Eastern (5:30 p.m. Pacific), not a guaranteed time for this bill. If voted on under this motion, the bill needs two-thirds of those voting yes or no.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA",
+        "IAA"
+      ],
+      "boardMarker": {
+        "icon": null,
+        "label": "H.R. 11244 · Vote postponed"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "ndaa-compromise"
+        ]
+      },
+      "sources": [
+        [
+          "House Clerk: Dec. 16 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        ],
+        [
+          "H.R. 11244: introduced House text, including Division F",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "Recorded vote ordered and postponed",
+        "explanation": "House did not vote at this stop."
+      }
     }
   ],
   "next": [
@@ -7024,7 +7178,7 @@
       ],
       "fact": "At 12:28 a.m. Eastern on Dec. 16, the House Floor Repository added H.R. 11244 and H.R. 11245, as amended, as separate items that may be considered under suspension of the rules. That is the posting time, not a vote time.",
       "why": "A motion to suspend the rules and pass a bill needs two-thirds of the members voting. Being listed does not confirm a motion, a vote or its time, passage, or any change in custody.",
-      "means": "The H.R. 11244 listing points to the introduced bill, which includes Intelligence Authorization Act language in Division F; this is not a separate Senate vote on S. 4615. For H.R. 11245 the repository links Rep. Rick Crawford’s proposed amendment, which would replace Dec. 31, 2029 with Sept. 30, 2027 in both deadlines in section 19(a). The posting does not establish that the House adopted the amendment.",
+      "means": "The H.R. 11244 listing points to the introduced bill, which includes Intelligence Authorization Act language in Division F; this is not a separate Senate vote on S. 4615. The House later posted the complete fast-track print of H.R. 11245. Section 19(a) would replace Dec. 31, 2029 with Sept. 30, 2027 in both deadlines. The earlier Crawford amendment is a separate document; neither posting establishes adoption or passage.",
       "agendaBrief": [
         [
           "What happened",
@@ -7036,7 +7190,7 @@
         ],
         [
           "Why it matters",
-          "The tradeoff is a faster vote but a higher bar to pass. The listed defense bill carries intelligence authorization text in Division F; it is not a separate vote on S. 4615. The surveillance listing includes a proposal from Rep. Rick Crawford (R–AR) to move both section 19(a) deadlines from Dec. 31, 2029, to Sept. 30, 2027. Listing that version did not adopt those changes."
+          "The tradeoff is a faster vote but a higher bar to pass. The listed defense bill carries intelligence authorization text in Division F; it is not a separate vote on S. 4615. The official full surveillance print would move both section 19(a) deadlines from Dec. 31, 2029, to Sept. 30, 2027, as Rep. Rick Crawford (R–AR) proposed in an earlier amendment. It is proposed wording, not an adopted change."
         ],
         [
           "Why use the shortcut?",
@@ -7057,7 +7211,11 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
         ],
         [
-          "Exact Crawford amendment PDF linked for H.R. 11245",
+          "Full H.R. 11245 fast-track print · section 19(a)",
+          "https://docs.house.gov/billsthisweek/20261214/H11245_SUS_xml.pdf#page=36"
+        ],
+        [
+          "Earlier one-page Crawford amendment · separate document",
           "https://amendments-rules.house.gov/amendments/FIAA_mgramdt_2027_xml261214155103215.pdf"
         ],
         [
@@ -7211,7 +7369,7 @@
     {
       "year": "FY2027",
       "checkedThrough": "2026-12-16",
-      "checkPrecision": "12:28 a.m. ET",
+      "checkPrecision": "1:29 p.m. ET",
       "milestones": [
         {
           "date": "2026-12-08",
@@ -7250,6 +7408,24 @@
           "label": "House repository lists H.R. 11244 for possible suspension consideration; no bill-specific time or result confirmed",
           "availableAt": "2026-12-16T05:28:00Z",
           "source": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "Rogers moves to pass H.R. 11244 under suspension; not a vote",
+          "availableAt": "2026-12-16T17:50:03Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "House opens fast-track debate on H.R. 11244; not passage",
+          "availableAt": "2026-12-16T17:50:23Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "House orders a recorded vote on H.R. 11244 and postpones further action; no vote taken at this stop",
+          "availableAt": "2026-12-16T18:29:54Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
         }
       ]
     }
@@ -15454,6 +15630,27 @@
       "label": "Sen. Jack Reed speaks on the FY2027 NDAA",
       "note": "Public speech; no vote or change in custody.",
       "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-suspension-motion-dec16"
+      ],
+      "label": "Rogers moves to pass H.R. 11244 on the fast track",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-fast-track-debate-dec16"
+      ],
+      "label": "House opens fast-track debate on H.R. 11244",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-vote-postponed-dec16"
+      ],
+      "label": "House orders a recorded vote on H.R. 11244 and postpones it",
+      "auditNew": true
     }
   ],
   "process": {
@@ -19831,7 +20028,8 @@
           "ndaa-11244-house-referral"
         ],
         "scheduledAgenda": false,
-        "route": "Possible suspension"
+        "route": "Possible suspension",
+        "resolvedBy": "ndaa-11244-suspension-motion-dec16"
       },
       {
         "act": "FIA",

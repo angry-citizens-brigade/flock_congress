@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(test,label)=>{if(!test)throw Error(label);};
+const motion='ndaa-11244-fast-track-debate-dec16', postponed='ndaa-11244-vote-postponed-dec16';
+async function check(width,query){
+  const f=document.createElement('iframe');
+  f.width=width; f.height=874;
+  try {
+    await new Promise(resolve=>{f.onload=resolve; f.src='index.html'+query; document.body.append(f);});
+    const d=f.contentDocument,w=f.contentWindow;
+    await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+    const q=s=>d.querySelector(s);
+    const badge=q('.custody-canvas button[data-event="'+motion+'"]');
+    assert(badge,'debate badge missing: '+d.documentElement.dataset.error+'; '+q('#forecast-select')?.selectedOptions?.[0]?.textContent+'; '+[...d.querySelectorAll('.custody-train.active')].map(x=>x.dataset.bill)+'; '+[...d.querySelectorAll('.custody-speech')].map(x=>x.dataset.event));
+    assert(badge.querySelector('[data-icon="floor-debate"]')&&!badge.matches('.decision,.custody-scheduled'),'dedicated debate badge');
+    assert(![...d.querySelectorAll('.custody-agenda-forecast')].some(b=>b.textContent.includes('11244')),'superseded forecast still active');
+    assert(q('.custody-canvas button[data-event="'+postponed+'"]'),'postponed vote missing');
+    assert(q('.custody-canvas button[data-event="ndaa-11244-suspension-motion-dec16"]'),'motion is its own separate badge');
+    assert(badge.closest('[data-custody-holder]')?.dataset.custodyHolder==='hf','the actual House floor debate is on the House floor');
+
+    badge.click();
+    const panel=q('#inspector');
+    const verified=w.testDebateFixture==='verified';
+    assert(panel?.querySelector('a[href*="FloorSummary/ViewFloorActions"]'),'Clerk source');
+    if(verified){
+      assert(badge.getAttribute('aria-label').includes('3 speaking turns'),'count includes repeats');
+      assert(badge.querySelector('.custody-debate-support'),'positive sourced support flag');
+      const speakers=[...panel.querySelectorAll('ol li a[href*="example.org/turn"]')].map(x=>x.textContent);
+      assert(speakers.join('|')==='Test Speaker A|Test Speaker B|Test Speaker A','speaker order and repeats');
+      assert(!panel.querySelector('a[href$="support-zero"]'),'do not treat zero as evidence of positive support');
+      const flags=[...panel.querySelectorAll('[data-debate-turn-flag]')];
+      assert(flags.length===2&&flags.map(x=>x.dataset.debateTurnFlag).join(',')==='0,2','flag follows every qualifying turn');
+      flags[1].click();
+      assert(panel.querySelector('h2')?.textContent.includes('Rogers')&&panel.textContent.includes('Campaign finance'),'flag opens established profile: '+panel.querySelector('h2')?.textContent+'; '+d.documentElement.dataset.error);
+      q('[data-back]').click();
+      assert(d.activeElement.dataset.debateTurnFlag==='2','return restores exact initiating turn');
+
+    }else{
+      assert(!badge.querySelector('.custody-debate-support')&&!badge.getAttribute('aria-label').includes('speaking turns'),'unknown is neither zero nor positive');
+      assert(panel.textContent.includes('No count is shown'),'explain unknown turn count');
+    }
+  } catch(e){throw Error(width+'px: '+e.message);}
+  finally{f.remove();}
+}
+(async()=>{
+  try{
+    for(const width of [320,1280])await check(width,'?board=custody&acts=NDAA,IAA,FIA&replay='+postponed);
+    document.body.dataset.result='pass';
+  }catch(e){document.body.dataset.result=e.message;}
+})();
+</script>

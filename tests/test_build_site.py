@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from xml.etree import ElementTree
 from pathlib import Path
 from scripts.build_site import build, inline, render
 
@@ -14,6 +15,18 @@ class SiteTests(unittest.TestCase):
         out = render("| Who | Action |\n| --- | --- |\n| Senator | Signed |\n")
         self.assertIn('<th scope="col">Who</th>', out)
         self.assertIn('<td>Signed</td>', out)
+
+    def test_debate_rule_icon_has_a_white_ball_and_dark_strap(self):
+        assets = Path(__file__).resolve().parent.parent / "watch"
+        ns = {"s": "http://www.w3.org/2000/svg"}
+        rule = ElementTree.parse(assets / "icon-debate-rules.svg")
+        ball = rule.find("s:circle", ns)
+        self.assertIsNotNone(ball)
+        self.assertEqual(ball.attrib["fill"], "white")
+        self.assertEqual(ball.attrib["stroke"], "black")
+        self.assertTrue(any(e.attrib.get("stroke") == "black" for e in rule.findall("s:path", ns)))
+        debate = ElementTree.parse(assets / "icon-floor-debate.svg")
+        self.assertIsNone(debate.find("s:circle", ns))
 
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

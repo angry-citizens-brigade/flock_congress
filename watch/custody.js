@@ -314,11 +314,11 @@
           }
           continue;
         }
-        if(handled.has(e.id)||e.custodyCompanion)continue;
-        if(e.custodySpeech){
+        if((handled.has(e.id)&&!e.custodyFloorActivity)||e.custodyCompanion)continue;
+        if(e.custodySpeech||e.custodyFloorActivity){
           // One sourced event, shown next to each tracked defense text.
           // The context markers do not make a motion or move any train.
-          for(const key of e.custodySpeech.alongside){
+          for(const key of (e.custodySpeech??e.custodyFloorActivity).alongside){
             const contextualTrain=trains.get(key);
             if(!contextualTrain)continue;
             contextualTrain.speeches??=new Map();
@@ -1125,9 +1125,12 @@
         }):null);
       const upcomingAgenda=floorAgenda?byId.get(floorAgenda.milestoneRecord):null;
       const selectedAgendaActs=new Set(upcomingAgenda?activeActs():[]);
+      const recordedThrough=new Set(frames.flatMap(step=>step.records??[]));
       const agendaItems=floorAgenda?.items
+        .filter(item=>stop.prediction?.agenda||!recordedThrough.has(item.resolvedBy))
         .filter(item=>selectedAgendaActs.has(item.act)||selectedAgendaActs.has(item.carrierAct))??[];
-      const carrierContext=agendaItems.find(item=>item.carrierRecords&&!selectedAgendaActs.has(item.act));
+      const carrierContext=(floorAgenda?.items??data.custodySuspensionAgenda?.items??[]).find(item=>item.carrierRecords&&!selectedAgendaActs.has(item.act)&&activeActs().includes(item.carrierAct)
+        &&(agendaItems.includes(item)||recordedThrough.has(item.resolvedBy)));
       const {trains,routes,appearance}=model(data,byId,frames,{
         recordInScope:e=>recordInScope(e)||!!carrierContext?.carrierRecords.includes(e.id),
         billInScope:key=>billInScope(key)||carrierContext?.billKey===key,
@@ -1377,8 +1380,17 @@
               appendInOrder(car,rank(event));
             }
             for(const event of train.speeches?.values()??[]){
-              const badge=record(event,event.boardMarker.label,'custody-speech','public-speech');
-              badge.setAttribute('aria-label','Public speech · '+event.title);
+              const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
+              const turns=event.debateTurns?.status==='verified'?event.debateTurns.turns:[];
+              const support=turns.some(turn=>data.people[turn.personId]&&turn.israelSupport?.source&&turn.israelSupport?.period&&turn.israelSupport?.amount>0);
+              const count=turns.length?' · '+turns.length:'';
+              const badge=record(event,event.boardMarker.label+count,'custody-speech',mark);
+              if(support){
+                const flag=el('span','🇮🇱','custody-debate-support');
+                flag.setAttribute('aria-hidden','true');
+                badge.prepend(flag);
+              }
+              badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+(turns.length?' · '+turns.length+' speaking turns':'')+(support?' · sourced pro-Israel campaign support reported for a speaker':''));
               if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(event));

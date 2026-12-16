@@ -12,6 +12,7 @@
   const iconDefinitions={
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
+    'floor-debate':'Floor debate: On-record speaking turns, not votes.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
@@ -458,7 +459,6 @@
     return {position,width};
   }
   function setupReplay(){
-    let speakingMask;
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
     const status=document.getElementById('replay-announcement');
@@ -1124,7 +1124,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2604,7 +2604,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -2664,38 +2664,9 @@
     }
     // Keep the system emoji's outline and sound lines, but use only its alpha.
     // The same currentColor fill as every other badge supplies the visible ink.
-    function nativeSpeakingMask(){
-      if(speakingMask!==undefined)return speakingMask;
-      speakingMask=null;
-      const canvas=el('canvas');canvas.width=128;canvas.height=128;
-      const ctx=canvas.getContext('2d');
-      if(!ctx)return speakingMask;
-      ctx.font='80px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",emoji';
-      const glyph='🗣️';
-      ctx.textAlign='center';ctx.textBaseline='middle';
-      ctx.fillText(glyph,64,64);
-      const {data:pixels}=ctx.getImageData(0,0,128,128);
-      let left=128,top=128,right=-1,bottom=-1;
-      for(let y=0;y<128;y++)for(let x=0;x<128;x++){
-        if(!pixels[(y*128+x)*4+3])continue;
-        left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
-      }
-      if(right<left||bottom<top)return speakingMask;
-      const mask=el('canvas');mask.width=right-left+1;mask.height=bottom-top+1;
-      const ink=mask.getContext('2d');
-      if(!ink)return speakingMask;
-      ink.drawImage(canvas,left,top,mask.width,mask.height,0,0,mask.width,mask.height);
-      ink.globalCompositeOperation='source-in';ink.fillRect(0,0,mask.width,mask.height);
-      speakingMask='url("'+mask.toDataURL()+'")';
-      return speakingMask;
-    }
     function iconFace(key){
       const icon=el('span',null,'replay-icon-face');
       icon.dataset.icon=key;icon.title=iconDefinitions[key]??'Legislative record';icon.setAttribute('aria-hidden','true');
-      if(key==='debate-rules'){
-        const mask=nativeSpeakingMask();
-        if(mask)icon.style.setProperty('--speaking-head-mask',mask);
-      }
       return icon;
     }
     function codedIcon(badge,kind,code,className){
@@ -3484,7 +3455,9 @@
       flow.classList.add('replay-has-path');
       positions.clear();pieces.clear();
       const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
-      const through=stop.today?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
+      // A dated schedule replay must not apply actual actions from later days.
+      const datedAgenda=stop.prediction?.agenda||stop.prediction?.scheduled;
+      const through=stop.today||datedAgenda?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
       const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map(), signingConnectors=new Map();
       const completedRecords=new Set(through.flatMap(entry=>entry.records));
       flow.classList.toggle('replay-organ-agreement-revealed',
@@ -5389,6 +5362,36 @@
     newCopy(e.title);
     const rule=procedureReadout(e);
     if(rule)inspector.append(rule);
+    if(e.debateTurns){
+      const speakers=el('section',null,'agenda-brief');
+      speakers.append(el('h3','Speaking turns'));
+      if(e.debateTurns.status==='verified'&&e.debateTurns.turns?.length){
+        const turns=el('ol');
+        const bySpeaker=new Map(e.debateTurns.turns.filter(t=>data.people[t.personId]&&t.israelSupport?.source&&t.israelSupport?.period&&t.israelSupport?.amount>0)
+          .map(t=>[t.personId,t.israelSupport]));
+        const shown=new Set();
+        for(const [index,turn] of e.debateTurns.turns.entries()){
+          const item=el('li');
+          item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
+          const support=bySpeaker.get(turn.personId);
+          if(support){
+            const flag=btn('🇮🇱','person',turn.personId,'term custody-debate-support');
+            flag.dataset.debateTurnFlag=String(index);
+            flag.setAttribute('aria-label','Open '+turn.speaker+' profile: sourced pro-Israel campaign support reported');
+            item.append(document.createTextNode(' '),flag);
+          }
+          if(support&&!shown.has(turn.personId)){
+            shown.add(turn.personId);
+            item.append(document.createTextNode(' · '),link('Pro-Israel campaign support ('+support.period+')',support.source));
+            if(support.methodology)item.append(document.createTextNode(' · '+support.methodology));
+            item.append(document.createTextNode(' This does not establish a motive or explain a vote.'));
+          }
+          turns.append(item);
+        }
+        speakers.append(turns);
+      }else speakers.append(el('p','An official turn-by-turn source has not been verified. No count is shown.'));
+      inspector.append(speakers);
+    }
     if(e.agendaBrief){
       const brief=el('div',null,'agenda-brief');
       for(const [label,copy] of e.agendaBrief){
@@ -5901,8 +5904,18 @@
     }
   }
   const save=(kind)=>history[kind]({flockPath:path,flockDepth:depth},'',routeURL(path[path.length-1]));
+  const debateFlagReturns=new Map();
+  function restoreDebateFlag(){
+    const saved=debateFlagReturns.get(depth);
+    if(!saved||saved.route!==path.at(-1))return;
+    const flag=inspector.querySelector('[data-debate-turn-flag="'+saved.index+'"]');
+    if(flag){evidenceDialog.scrollTop=saved.scroll;flag.focus({preventScroll:true});}
+  }
   function navigate(id,trigger){
     if(!validRoute(id))return;
+    if(trigger?.dataset.debateTurnFlag!==undefined)
+      debateFlagReturns.set(depth,{route:path.at(-1),index:trigger.dataset.debateTurnFlag,scroll:evidenceDialog.scrollTop});
+    else debateFlagReturns.delete(depth);
     if(id===path[path.length-1]){showRoute(true,trigger);return;}
     path=[...path,id];depth++;save('pushState');showRoute(true,trigger);
   }
@@ -5911,12 +5924,12 @@
     const count=path.length-1-index;
     // Breadcrumbs are app navigation, not a browser Back gesture.
     // Update synchronously so the parent pane and its context always restore.
-    path=path.slice(0,index+1);depth=Math.max(0,depth-count);save('replaceState');showRoute(true);
+    path=path.slice(0,index+1);depth=Math.max(0,depth-count);save('replaceState');showRoute(true);restoreDebateFlag();
   }
   addEventListener('popstate',ev=>{
     const stack=ev.state?.flockPath;
     if(!Array.isArray(stack)||!stack.length||!stack.every(validRoute))return;
-    path=stack;depth=Number(ev.state.flockDepth)||0;showRoute(true);
+    path=stack;depth=Number(ev.state.flockDepth)||0;showRoute(true);restoreDebateFlag();
   });
   function define(id,trigger){
     const d=data.terms[id];if(!d)return;
@@ -6070,7 +6083,7 @@
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
     if(b.dataset.person){
       b.closest('#definition')?.close();
-      navigate('person-'+b.dataset.person);
+      navigate('person-'+b.dataset.person,b);
     }
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity){
