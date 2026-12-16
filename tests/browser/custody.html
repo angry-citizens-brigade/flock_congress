@@ -1,8 +1,8 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending">
-<iframe src="explorer.html?acts=Organ&replay=organ-senate-stopgap-concurred" width="1160" height="850"></iframe>
-<iframe src="explorer.html?board=custody&acts=Organ&replay=organ-stopgap-signed" width="390" height="850"></iframe>
-<iframe src="index.html?replay=organ-introduced" width="1440" height="860"></iframe>
-<iframe src="explorer.html?board=custody&acts=Organ&replay=organ-introduced" width="1200" height="850"></iframe>
+<iframe data-src="explorer.html?acts=Organ&replay=organ-senate-stopgap-concurred" width="1160" height="850"></iframe>
+<iframe data-src="explorer.html?board=custody&acts=Organ&replay=organ-stopgap-signed" width="390" height="850"></iframe>
+<iframe data-src="index.html?replay=organ-introduced" width="1440" height="860"></iframe>
+<iframe data-src="explorer.html?board=custody&acts=Organ&replay=organ-introduced" width="1200" height="850"></iframe>
 <script>
 const frames=[...document.querySelectorAll('iframe')];
 let done=0;
@@ -581,5 +581,21 @@ function check(frame,i){
     });
   }catch(e){document.body.dataset.result=e.message;}
 }
-frames.forEach((f,i)=>f.addEventListener('load',()=>check(f,i),{once:true}));
+(async()=>{
+  for(const [i,frame] of frames.entries()){
+    const loaded=new Promise(resolve=>{
+      const onLoad=()=>{
+        if(frame.contentWindow.location.href==='about:blank')return;
+        frame.removeEventListener('load',onLoad);
+        resolve();
+      };
+      frame.addEventListener('load',onLoad);
+      frame.src=frame.dataset.src;
+    });
+    await loaded;
+    await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(resolve));
+    check(frame,i);
+    if(document.body.dataset.result!=='pending')return;
+  }
+})();
 </script>
