@@ -188,7 +188,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         }
         board.style.translate='';d.body.style.paddingBottom='';
       }
-      (q('.mobile-jump-today')??q('#replay-today')).click();
+      q('#replay-today').click();
       assert(selection()?.startsWith('Today'),'Jump to today remains available afterward');
     }catch(error){document.body.dataset.result=width+'×'+height+' '+query+' '+error.message;return;}
     finally{frame.remove();}

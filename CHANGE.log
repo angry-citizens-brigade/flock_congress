@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fill the phone playback row with equal buttons and combine Replay and Jump to Today in its center.
+
 - Put smartphone controls in reading order, with a compact toolbar, corner legend, and separate Today and replay controls.
 
 - Keep the page at the top on a fresh phone load while still centering the latest action inside the Custody board.

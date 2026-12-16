@@ -327,7 +327,7 @@ const frames=[
         }
         assert(allOptions.every(o=>visited.has(o.value)),'forward arrows visit every menu option');
         const firstStop=q('#replay-first'),lastStop=q('#replay-last');
-        const navArrows=[...doc.querySelectorAll('.replay-arrows svg')];
+        const navArrows=[...doc.querySelectorAll('.replay-arrows button:not(#replay-today) svg')];
         const pathShapes=navArrows.map(svg=>svg.querySelector('path:not(.timeline-stop-line)').getAttribute('d'));
         assert(navArrows.length===4&&new Set(pathShapes).size===1&&navArrows.every((svg,i)=>
           !!svg.querySelector('.timeline-stop-line')===(i===0||i===3)
