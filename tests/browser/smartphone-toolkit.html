@@ -50,6 +50,8 @@ async function openLegend(opener,panel,w){
       const control=opener.getBoundingClientRect();
       assert(control.width>=44&&control.height>=44&&control.right<=board.right&&control.bottom<=board.bottom,width+' in-board legend');
       const panelEl=q('.board-mobile-legend-panel');
+      assert(!q('#board-wheel-zoom')&&!panelEl.textContent.includes('Wheel zoom'),
+        width+' legend has no redundant wheel control');
       await openLegend(opener,panelEl,w);
       const panel=panelEl.getBoundingClientRect(),anchor=opener.getBoundingClientRect(),openBoard=rect('#custody-scroll');
       assert(legend.open&&Math.abs(panel.right-anchor.right)<1&&Math.abs(panel.top-anchor.top)<1&&

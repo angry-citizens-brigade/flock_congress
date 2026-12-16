@@ -406,7 +406,7 @@ function check(frame,i){
     }
     if(i===2){
       const win=doc.defaultView,canvas=q('.custody-canvas');
-      const pan=q('#board-pan'),wheel=q('#board-wheel-zoom');
+      const pan=q('#board-pan');
       const fit=q('button[aria-label="Fit the custody board"]');
       const r=region.getBoundingClientRect(),x=r.left+region.clientWidth*.25,y=r.bottom-25;
       const pointOnCanvas=()=>{const b=canvas.getBoundingClientRect();return [(x-b.left)/b.width,(y-b.top)/b.height];};
@@ -414,17 +414,16 @@ function check(frame,i){
         const e=new win.WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:-100,clientX:x,clientY:y,...extra});
         canvas.dispatchEvent(e);return e.defaultPrevented;
       };
-      assert(wheel.getAttribute('aria-pressed')==='true'&&pan.getAttribute('aria-pressed')==='false','production gesture defaults');
+      assert(!q('#board-wheel-zoom')&&pan.getAttribute('aria-pressed')==='false','production gesture defaults');
       let origin=pointOnCanvas(),startWidth=canvas.getBoundingClientRect().width,frameH=region.clientHeight;
       assert(roll()&&canvas.getBoundingClientRect().width>startWidth,'wheel zooms on load');
       assert(pointOnCanvas().every((n,j)=>Math.abs(n-origin[j])<.004)&&region.clientHeight===frameH,
         'wheel zoom holds the cursor anchor and board frame');
-      wheel.click();
       startWidth=canvas.getBoundingClientRect().width;
-      assert(!roll()&&!roll({shiftKey:true})&&!roll({deltaX:-120}),'wheel opt-out and pan gestures are not intercepted');
+      assert(!roll({shiftKey:true})&&!roll({deltaX:-120}),'pan gestures are not intercepted');
       assert(canvas.getBoundingClientRect().width===startWidth&&roll({ctrlKey:true}),
-        'pinch remains available with wheel zoom off');
-      wheel.click();fit.click();fitsBoard();
+        'pinch remains available without a wheel toggle');
+      fit.click();fitsBoard();
       const left=region.scrollLeft,top=region.scrollTop;
       const badge=region.querySelector('.custody-train.active .bill');
       const pointer=(target,type,dx,dy,buttons)=>target.dispatchEvent(new win.PointerEvent(type,{

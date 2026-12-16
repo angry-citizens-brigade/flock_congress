@@ -443,16 +443,12 @@
     return path.map(([x,y],i)=>({offset:lengths[i]/length,
       transform:'translate('+(x-end[0])+'px,'+(y-end[1])+'px)'}));
   }
-  function bindBoardGestures({viewport,panButton,wheelButton,getScale,zoom,zoomIn}){
+  function bindBoardGestures({viewport,panButton,getScale,zoom,zoomIn}){
     let gestureStartScale=null,drag=null,suppressClick=false;
-    const wheelOn=()=>wheelButton.getAttribute('aria-pressed')==='true';
-    wheelButton.addEventListener('click',()=>{
-      if(!viewport.hidden)wheelButton.setAttribute('aria-pressed',String(!wheelOn()));
-    });
     viewport.addEventListener('wheel',event=>{
       // Keep horizontal gestures and Shift-scroll available for panning.
       // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
-      if(!event.ctrlKey&&(!wheelOn()||event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
+      if(!event.ctrlKey&&(event.shiftKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)))return;
       if(!event.deltaY)return;
       event.preventDefault();
       if(gestureStartScale!==null)return;
@@ -584,7 +580,7 @@
       return [{source,removedBy:strike?.event??null}];
     });
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,wheelButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -1978,12 +1974,12 @@
     }
     window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
-    const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint,
+    const gestures=bindBoardGestures({viewport:board,panButton,getScale:()=>zoom,zoom:paint,
       zoomIn:()=>controls[1].click()});
     board.hidden=!open;legacy.hidden=open;
     const panOn=panButton.getAttribute('aria-pressed')==='true';
     gestures.setPan(panOn);legacy.classList.toggle('board-panning',panOn);
-    for(const control of [panButton,wheelButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
+    for(const control of [panButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
     tools.classList.toggle('custody-tools',open);
     fogButton.addEventListener('click',()=>root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden'));
     function currentBadge(billKey){

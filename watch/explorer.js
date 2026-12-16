@@ -410,8 +410,8 @@
   new ResizeObserver(resizeBoardViewport).observe(flowScroll);
   addEventListener('resize',resizeBoardViewport);
   zoom(minimumScale(),true);
-  const wheelButton=document.getElementById('board-wheel-zoom'),panButton=document.getElementById('board-pan');
-  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,wheelButton,getScale:()=>scale,zoom,zoomIn:()=>plus.click()});
+  const panButton=document.getElementById('board-pan');
+  window.FlockCustody.bindBoardGestures({viewport:flowScroll,panButton,getScale:()=>scale,zoom,zoomIn:()=>plus.click()});
 
   const forecastDays=14;
   // Keep older event gaps compact; from Today onward, every calendar day
@@ -1299,7 +1299,7 @@
     for(const type of ['pointerdown','focus','keydown'])mobileDate.addEventListener(type,takeOverReplay);
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
-      navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
+      navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
       textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
     });
@@ -2502,7 +2502,6 @@
     const actHome=actControl.parentElement;
     const replayClock=actHome.querySelector('.replay-clock');
     const dateArrows=choice.querySelector('.replay-arrows');
-    const wheelZoom=document.getElementById('board-wheel-zoom');
     const mobilePicker=mobileDate.parentElement;
     const calendar=document.querySelector('.replay-controls');
     const viewport=document.querySelector('.flow-viewport');
@@ -2571,7 +2570,7 @@
         if(!flowScroll.hidden){watchToggle.before(billFilterToggle);dayEntityPicker.append(billFilterPanel);}
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
-        accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
+        accessoryControls.append(badgeVisibility,fogButton);
         viewport.append(mobileLegend,switchboard);
       }else{
         switchboardHome.after(switchboard);
@@ -2581,7 +2580,7 @@
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
         accessoryHome.after(badgeVisibility,panButton);
         accessoryHome.parentElement.insertBefore(textSourcesToggle,accessoryHome);
-        zoomTools.append(wheelZoom,fogButton);
+        zoomTools.append(fogButton);
         filterControls.prepend(watchToggle);
         if(!flowScroll.hidden){filterControls.append(billFilterToggle);billLegend.append(billFilterPanel);}
         mobileLegend.remove();
