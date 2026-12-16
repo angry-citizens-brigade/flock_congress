@@ -1648,7 +1648,26 @@
     });
     controls[2].setAttribute('aria-pressed','true');
     nav.append(zoomLevel);navAnchor.before(nav);
-    const cap=()=>matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650);
+    const phoneViewport=matchMedia('(max-width:760px)');
+    const replayLayout=board.closest('.replay');
+    const phoneDates=document.querySelector('.replay-mobile-picker');
+    const dateArrows=document.querySelector('.replay-arrows');
+    const boardTools=document.querySelector('.board-key-strip');
+    function phoneBoardLimit(){
+      if(!phoneViewport.matches||!dateArrows?.offsetHeight)return Infinity;
+      const view=window.visualViewport;
+      // Don't resize the chart in response to a browser pinch-zoom gesture.
+      const viewportHeight=view&&view.scale===1?view.height:innerHeight;
+      const rect=board.getBoundingClientRect();
+      // Subtract the actual rows above and below the board, including margins.
+      // Use offsets within the replay layout, not scroll position or an
+      // external page offset: a reader can intentionally scroll to the board.
+      const footer=dateArrows.getBoundingClientRect().bottom-rect.bottom;
+      const occupied=rect.top-replayLayout.getBoundingClientRect().top+footer;
+      return Math.max(180,Math.floor(viewportHeight-occupied-4));
+    }
+    const cap=()=>Math.min(phoneBoardLimit(),
+      matchMedia('(max-width:620px)').matches?innerHeight*.57:Math.min(innerHeight*.64,650));
     function minimum(includeActivity=true){
       const vw=board.clientWidth;
       return Math.min(1,(vw-1)/Math.max(1,diagramWidth-chamberLeft),
@@ -1776,8 +1795,9 @@
       reflowDiagram();
       const contentHeight=sizeTrainWorld();
       const heightScale=activityFitFloor===null?min:minimum(false);
-      const height=Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
-        vw<620?Math.min(300,Math.floor(cap())):0);
+      const height=Math.min(Math.max(1,phoneBoardLimit()-headerHeight),
+        Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
+          vw<620?Math.min(300,Math.floor(cap())):0));
       board.style.height=(height+headerHeight)+'px';
       if(!holdReplayCamera){
         panX=Math.ceil(vw/2-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
@@ -1819,7 +1839,11 @@
       paint(zoom,recenter||!built||resized&&fitMode&&!holdReplayCamera,
         undefined,oldHeader,fitMode,null,holdReplayCamera);
     }
-    if('ResizeObserver' in window)new ResizeObserver(()=>resizeCamera()).observe(board);
+    if('ResizeObserver' in window){
+      const observer=new ResizeObserver(()=>resizeCamera());
+      for(const target of [board,phoneDates,dateArrows,boardTools])if(target)observer.observe(target);
+    }
+    window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
     const gestures=bindBoardGestures({viewport:board,panButton,wheelButton,getScale:()=>zoom,zoom:paint});
     board.hidden=!open;legacy.hidden=open;

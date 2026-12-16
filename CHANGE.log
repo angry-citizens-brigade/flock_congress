@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On phones, remove the outer top and side gutters and shorten the board only as needed to leave room for the timeline buttons.
+
 - Use the Flock logo for Home Screen shortcuts on iPhone and Android.
 
 - Give the phone Act badges a full-width strip with dividers, and move the guide into the board legend.
