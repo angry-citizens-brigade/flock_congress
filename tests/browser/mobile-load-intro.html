@@ -24,7 +24,7 @@ async function run(width,interrupt){
     assert([wash,sticker].every(a=>a.effect.getTiming().duration===2400),'both phases are paced across 2.4 seconds');
     for(const a of [wash,sticker]){a.pause();a.currentTime=1450}
     assert(w.getComputedStyle(intro).backgroundColor.endsWith(", 0)")&&
-      +w.getComputedStyle(brand).opacity>0&&+w.getComputedStyle(brand).opacity<1,'wash clears first while logo fades');
+      Math.abs(+w.getComputedStyle(brand).opacity-.57)<.005,'wash clears first while logo fades');
     if(interrupt)w.dispatchEvent(new w.PointerEvent('pointerdown',{bubbles:true}));
     else{wash.finish();sticker.finish()}
     for(let i=0;i<20&&!intro.hidden;i++)await delay(15);
