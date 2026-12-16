@@ -1283,64 +1283,14 @@
     const dayControls=dayEntitySummary.parentElement;
     const dayEntityPicker=dayControls.parentElement;
     const badgeVisibility=document.getElementById('board-badge-visibility');
-    const mobileCue=document.getElementById('replay-mobile-cue');
-    let cueFrame=0;
-    // Offscreen activity recovery centers the board. Resizing a field above
-    // the viewport would move that board under the reader’s hands.
-    const cueVisibility=new IntersectionObserver(([entry])=>{
-      if(cueFrame)mobileCue.hidden=!entry.isIntersecting;
-    });
-    function clearMobileCue(){
-      cancelAnimationFrame(cueFrame);
-      cueFrame=0;
-      cueVisibility.disconnect();
-      mobileCue.hidden=true;
-      mobileCue.replaceChildren();
-    }
-    function showBadgeMotion(motions){
-      clearMobileCue();
-      if(!motions.length||!narrowBoard.matches||reducedMotion.matches||document.activeElement===mobileDate)return;
-      // A latest-day preview has its own frame while the selected option stays on Today.
-      const option=mobileDate.querySelector('option[value="'+boardIndex+'"]');
-      if(!option)return;
-      const summary=el('span',option.textContent);
-      const label=el('strong');
-      mobileCue.append(summary,' ',label);
-      mobileCue.hidden=mobileDate.getBoundingClientRect().bottom<=0;
-      cueVisibility.observe(mobileDate);
-      const style=getComputedStyle(mobileDate);
-      mobileCue.style.backgroundColor=style.backgroundColor;
-      mobileCue.style.color=style.color;
-      const cues=motions.map(({motion,start,badge,action})=>({
-        motion,start,action,text:badge.textContent.trim()||badge.getAttribute('aria-label')||byId.get(badge.dataset.event)?.title
-      }));
-      function paint(){
-        const running=cues.filter(c=>c.motion.playState==='running');
-        if(!running.length){clearMobileCue();return;}
-        const active=running.filter(c=>c.motion.currentTime>=c.start);
-        // A gap between badge changes still belongs to this replay event.
-        if(!active.length)label.textContent='';
-        else{
-          const first=active[0];
-          const message=active.length===1?first.action+' · '+first.text:
-            active.length+' badges together · '+active.map(c=>c.text).join(' • ');
-          if(label.textContent!==message)label.textContent=message;
-        }
-        cueFrame=requestAnimationFrame(paint);
-      }
-      paint();
-    }
     // Opening the picker hands control back before the next automatic frame.
     function takeOverReplay(){
-      clearMobileCue();
       if(dayReplayTimer!==null||previewingLatest)
         showTimelineFrame(selected,{animate:false,repaint:true,keepCalendar:true});
       else custody.endActivityReplay();
     }
     for(const type of ['pointerdown','focus','keydown'])mobileDate.addEventListener(type,takeOverReplay);
-    reducedMotion.addEventListener('change',clearMobileCue);
     const custody=window.FlockCustody.mount({
-      onBadgeMotion:showBadgeMotion,
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,wheelButton,
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
@@ -2010,7 +1960,8 @@
     }
     function setBadgesHidden(hidden){
       flow.classList.toggle('board-badges-hidden',hidden);
-      badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
+      badgeVisibility.firstElementChild.textContent=hidden?'Show badges':'Hide badges';
+      custody.setBadgesHidden(hidden);
       if(hidden)sourceOverlay.hidden=true;
       queueTextSources();
       if(hidden)cancelDayFocus();
@@ -2557,11 +2508,16 @@
     legendButton.setAttribute('aria-label','Board legend and options');
     const legendPanel=el('div',null,'board-mobile-legend-panel');
     const accessoryControls=el('div',null,'board-mobile-legend-options');
-    legendPanel.append(accessoryControls,mobileEvents);
+    const legendClose=el('button','×','board-mobile-legend-close');
+    legendClose.type='button';
+    legendClose.setAttribute('aria-label','Close board legend');
+    const closeLegend=()=>{mobileLegend.open=false;legendButton.focus();};
+    legendClose.addEventListener('click',closeLegend);
+    legendPanel.append(legendClose,accessoryControls,mobileEvents);
     mobileLegend.append(legendButton,legendPanel);
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
-      mobileLegend.open=false;legendButton.focus();e.stopPropagation();
+      closeLegend();e.stopPropagation();
     });
     const controls=[[billFilterToggle,billFilterPanel],[dayEntitySummary,dayEntityList]];
     function setBoardPanel(open){
@@ -2584,12 +2540,17 @@
       setBoardPanel(null);
       active.focus();
     });
+    const switchboard=document.getElementById('capitol-switchboard');
+    const switchboardHome=document.createComment('desktop Capitol switchboard');
+    switchboard.before(switchboardHome);
+    const recordsRow=document.querySelector('.dated-records-row');
     let arrangedNarrow;
     const arrangeBoardControls=()=>{
       const narrow=narrowBoard.matches;
       if(arrangedNarrow===narrow)return;
       arrangedNarrow=narrow;
       if(narrow){
+        recordsRow.append(switchboard);
         strip.prepend(hierarchyGuide);
         hierarchyGuide.after(actControl);
         viewport.after(mobilePicker,dateArrows,calendar);
@@ -2604,6 +2565,7 @@
         accessoryControls.append(badgeVisibility,fogButton,wheelZoom);
         viewport.append(mobileLegend);
       }else{
+        switchboardHome.after(switchboard);
         actHome.append(hierarchyGuide,actControl);
         calendarHome.after(mobilePicker,calendar);
         choice.append(replayClock,dateArrows);
@@ -4221,7 +4183,6 @@
     }
     function cancelDayReplay(){
       endMobileReplayState();
-      clearMobileCue();
       if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
       dayReplayTimer=null;
       custody.endActivityReplay();

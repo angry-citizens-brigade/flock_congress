@@ -122,9 +122,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .capitol-switchboard-number{font-size:.95rem;font-variant-numeric:tabular-nums}
 @media(max-width:760px){
   .replay-head{display:grid;grid-template-columns:minmax(0,1fr) max-content;column-gap:.55rem;align-items:start}
-  .replay-head>h1{width:min(25%,4.25rem);min-height:44px}
+  .replay-head>h1{width:min(31.25%,5.3125rem);min-height:44px}
   .replay-head>:not(h1,.capitol-switchboard){grid-column:1/-1}
-  .capitol-switchboard{position:static;grid-column:2;grid-row:1}
+  .dated-records-row{display:flex;align-items:flex-start;gap:.4rem;margin-block-start:var(--mobile-control-gap)}
+  .dated-records-row>.records{flex:1;min-inline-size:0;margin:0;overflow-wrap:anywhere}
+  .dated-records-row>.capitol-switchboard{position:static;flex:none}
+  .dated-records-row :is(.capitol-switchboard-label,.capitol-switchboard-number){display:none}
 }
 .capitol-switchboard:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
 
@@ -377,6 +380,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-key-label{text-align:left}
 .board-key-label:hover{box-shadow:inset 0 0 0 1px currentColor}
 .board-key-toggle-all{display:inline-grid;place-items:center;white-space:nowrap;min-height:24px;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:.75rem;font-weight:700;padding:0 .32rem}
+#board-badge-visibility::before{content:'Show badges';visibility:hidden;grid-area:1/1}
 #board-fog{background:#fffef9}
 #board-fog[data-fog-state="hidden"]{background:#edf3e9}
 .board-key-toggle-all>span{grid-area:1/1}
@@ -578,13 +582,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .replay-mobile-picker select{width:max-content;max-width:100%;min-width:0;min-height:44px;padding:.35rem .5rem;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#173d33;font:inherit;text-overflow:ellipsis;scroll-margin-top:1rem}
   .replay-mobile-picker select[data-kind="forecast"],.replay-mobile-picker option[data-kind="forecast"]{color:var(--bill-ink,#435048);background:var(--bill-paper,#eff3f0);border-color:var(--bill-ink,#435048)}
   .replay-mobile-picker option[data-kind="scheduled"]{color:#173d33;background:#edf3e9}
-  /* Paint over the closed value only. The native field still owns every hit and key. */
-  #replay-mobile-date,#replay-mobile-cue{grid-area:1/1}
   #replay-mobile-date{width:100%;align-self:stretch}
-  #replay-mobile-cue:not([hidden]){z-index:1;pointer-events:none;min-width:0;margin:3px 1rem 3px 4px;
-    padding:.2rem .3rem;display:grid;align-content:center;gap:.2rem;font-size:.85rem;line-height:1.25;
-    white-space:normal;overflow-wrap:anywhere}
-  #replay-mobile-cue strong:empty{display:none}
   .replay-mobile-picker .replay-arrows button{flex:1;height:44px}
 }
 
@@ -629,7 +627,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px){
   #timeline{--mobile-control-gap:.4rem}
   #timeline>.process-panel{margin-block-end:0}
-  #timeline>.records{margin-block-start:var(--mobile-control-gap)}
   .replay-head{position:relative;padding:.65rem .5rem var(--mobile-control-gap)}
   /* Compensate for the sticker’s transparent bottom edge without cropping its art. */
   .replay-head>h1{margin-block-end:-.17rem}
@@ -1350,7 +1347,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
     box-shadow:0 .3rem 1rem #173d3326;transform-origin:bottom right;
   }
   #timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:legend-up-left 180ms ease-out}
-  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px}
+  #timeline .board-mobile-legend-close{float:inline-end;width:44px;height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:1.3rem;font-weight:750;line-height:1}
+  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px;padding-inline-end:4px}
+  #timeline .board-mobile-legend-options #board-badge-visibility{line-height:normal}
   #timeline .board-mobile-legend-options button{min-height:44px}
   #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr);align-items:center}
   #timeline .replay>.replay-arrows{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;margin-block:4px}
