@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-15",
+  "asOf": "2026-12-16",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -6932,7 +6932,7 @@
       "terms": [
         "compromise"
       ],
-      "fact": "The House rejected the proposed debate rule on Dec. 15, not the defense bill itself. On Dec. 16 the House debated H.R. 11244 under suspension, then ordered and postponed a recorded vote. No result or bill-specific vote time is verified.",
+      "fact": "The House Rules Committee scheduled a rules markup for Dec. 14 at 4 p.m. Eastern. The meeting notice gives no result. The Dec. 15 House agenda listed H.Res. 1699 for possible consideration and H.R. 11244 under that rule. The agenda did not confirm a passage vote or time.",
       "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
@@ -6945,8 +6945,8 @@
           "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=118856"
         ],
         [
-          "House Clerk: Dec. 16 floor actions",
-          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+          "House daily agenda · checked Dec. 14 for Dec. 15",
+          "https://www.majorityleader.gov/schedule/default.aspx"
         ],
         [
           "House Rules meeting notice",
@@ -7369,7 +7369,7 @@
     {
       "year": "FY2027",
       "checkedThrough": "2026-12-16",
-      "checkPrecision": "12:28 a.m. ET",
+      "checkPrecision": "1:29 p.m. ET",
       "milestones": [
         {
           "date": "2026-12-08",
@@ -7408,6 +7408,24 @@
           "label": "House repository lists H.R. 11244 for possible suspension consideration; no bill-specific time or result confirmed",
           "availableAt": "2026-12-16T05:28:00Z",
           "source": "https://docs.house.gov/floor/Default.aspx?date=2026-12-14"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "Rogers moves to pass H.R. 11244 under suspension; not a vote",
+          "availableAt": "2026-12-16T17:50:03Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "House opens fast-track debate on H.R. 11244; not passage",
+          "availableAt": "2026-12-16T17:50:23Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        },
+        {
+          "date": "2026-12-16",
+          "label": "House orders a recorded vote on H.R. 11244 and postpones further action; no vote taken at this stop",
+          "availableAt": "2026-12-16T18:29:54Z",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
         }
       ]
     }

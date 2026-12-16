@@ -683,11 +683,14 @@ function run(frame) {
     'legend has one unchecked debate rules symbol and no adoption variant');
   const legendMetaphor=legendRule.firstElementChild;
   const glyphStyle=win.getComputedStyle(legendMetaphor);
-  assert(glyphStyle.backgroundColor===glyphStyle.color&&glyphStyle.backgroundImage==='none',
-    'the speaking head and its rays use the same solid ink as the legend');
-  if(win.navigator.platform.startsWith('Mac'))assert(
-    legendMetaphor.style.getPropertyValue('--speaking-head-mask').includes('data:image/png'),
-    'on Martha the badge uses the system emoji outline, not the fallback');
+  const ruleGlyph=ruleDocument.firstElementChild;
+  assert(glyphStyle.backgroundImage.includes('icon-debate-rules.svg') &&
+    win.getComputedStyle(ruleGlyph).backgroundImage===glyphStyle.backgroundImage &&
+    glyphStyle.maskImage==='none',
+    'rule badge and legend share the two-tone talking-head, ball and strap artwork');
+  const debateGlyph=q('.board-key-action[data-event="lex-floor-debate"] [data-icon="floor-debate"]');
+  assert(debateGlyph&&win.getComputedStyle(debateGlyph).maskImage.includes('icon-floor-debate.svg'),
+    'actual floor debate has a distinct, unstrapped speaking head');
   legendRule.click();
   assert(q('#inspector').textContent.includes('how long debate lasts'),'the legend opens its definition panel');
   q('#evidence-dialog [data-close-evidence]').click();
