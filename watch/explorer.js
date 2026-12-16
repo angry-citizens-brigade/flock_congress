@@ -1960,7 +1960,8 @@
     }
     function setBadgesHidden(hidden){
       flow.classList.toggle('board-badges-hidden',hidden);
-      badgeVisibility.textContent=hidden?'Show badges':'Hide badges';
+      badgeVisibility.firstElementChild.textContent=hidden?'Show badges':'Hide badges';
+      custody.setBadgesHidden(hidden);
       if(hidden)sourceOverlay.hidden=true;
       queueTextSources();
       if(hidden)cancelDayFocus();
@@ -2507,11 +2508,16 @@
     legendButton.setAttribute('aria-label','Board legend and options');
     const legendPanel=el('div',null,'board-mobile-legend-panel');
     const accessoryControls=el('div',null,'board-mobile-legend-options');
-    legendPanel.append(accessoryControls,mobileEvents);
+    const legendClose=el('button','×','board-mobile-legend-close');
+    legendClose.type='button';
+    legendClose.setAttribute('aria-label','Close board legend');
+    const closeLegend=()=>{mobileLegend.open=false;legendButton.focus();};
+    legendClose.addEventListener('click',closeLegend);
+    legendPanel.append(legendClose,accessoryControls,mobileEvents);
     mobileLegend.append(legendButton,legendPanel);
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
-      mobileLegend.open=false;legendButton.focus();e.stopPropagation();
+      closeLegend();e.stopPropagation();
     });
     const controls=[[billFilterToggle,billFilterPanel],[dayEntitySummary,dayEntityList]];
     function setBoardPanel(open){

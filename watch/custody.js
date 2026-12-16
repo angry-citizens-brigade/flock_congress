@@ -1823,7 +1823,6 @@
     for(const control of [panButton,wheelButton,badgeVisibility,fogButton])control.setAttribute('aria-controls',open?'custody-scroll':'flow-scroll');
     tools.classList.toggle('custody-tools',open);
     fogButton.addEventListener('click',()=>root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden'));
-    badgeVisibility.addEventListener('click',()=>{queueMicrotask(()=>{badgeHidden=legacy.querySelector('.board-badges-hidden')!==null;if(open)render();});});
     function currentBadge(billKey){
       const train=[...root.querySelectorAll('.custody-train.active')].find(row=>row.dataset.bill===billKey);
       return train?.querySelector(':scope > [data-current-edition], :scope > .custody-text-train > [data-current-edition]')
@@ -1986,7 +1985,11 @@
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
-    return {setFrame(frames,stop,animate,selectedDate,showTodayAgenda=false){
+    return {setBadgesHidden(hidden){
+      if(badgeHidden===hidden)return;
+      badgeHidden=hidden;
+      if(open)render();
+    },setFrame(frames,stop,animate,selectedDate,showTodayAgenda=false){
       if(activityLanding&&(activityLanding.stop!==stop||activityLanding.scope!==activityScope()))activityLanding=null;
       frame={frames,stop,selectedDate,showTodayAgenda};render(animate);
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,

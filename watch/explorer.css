@@ -380,6 +380,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-key-label{text-align:left}
 .board-key-label:hover{box-shadow:inset 0 0 0 1px currentColor}
 .board-key-toggle-all{display:inline-grid;place-items:center;white-space:nowrap;min-height:24px;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:.75rem;font-weight:700;padding:0 .32rem}
+#board-badge-visibility::before{content:'Show badges';visibility:hidden;grid-area:1/1}
 #board-fog{background:#fffef9}
 #board-fog[data-fog-state="hidden"]{background:#edf3e9}
 .board-key-toggle-all>span{grid-area:1/1}
@@ -1346,7 +1347,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
     box-shadow:0 .3rem 1rem #173d3326;transform-origin:bottom right;
   }
   #timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:legend-up-left 180ms ease-out}
-  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px}
+  #timeline .board-mobile-legend-close{float:inline-end;width:44px;height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:1.3rem;font-weight:750;line-height:1}
+  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px;padding-inline-end:4px}
+  #timeline .board-mobile-legend-options #board-badge-visibility{line-height:normal}
   #timeline .board-mobile-legend-options button{min-height:44px}
   #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr);align-items:center}
   #timeline .replay>.replay-arrows{display:grid;grid-template-columns:repeat(5,minmax(44px,1fr));gap:4px;margin-block:4px}
