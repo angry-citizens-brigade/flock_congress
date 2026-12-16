@@ -4408,6 +4408,23 @@
     const autoFocusOnLoad=!exact&&narrowBoard.matches&&flowScroll.hidden;
     const first=exact?requestedIndex:autoFocusOnLoad?todayIndex:todayLanding();
     replay.hidden=false;
+    const intro=document.getElementById('phone-page-intro');
+    const introMedia=matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)');
+    if(introMedia.matches){
+      const introEvents=new AbortController();
+      const {signal}=introEvents;
+      const dismissIntro=()=>{intro.hidden=true;introEvents.abort();};
+      for(const type of ['pointerdown','keydown','wheel','pagehide'])
+        window.addEventListener(type,dismissIntro,{signal,once:true,capture:true,passive:true});
+      introMedia.addEventListener('change',dismissIntro,{signal,once:true});
+      intro.addEventListener('animationend',dismissIntro,{signal,once:true});
+      // Don't pop the brand in late if a slow asset delays decoding.
+      const cutoff=setTimeout(dismissIntro,400);
+      intro.querySelector('img').decode().then(()=>{
+        clearTimeout(cutoff);
+        if(!signal.aborted)intro.hidden=false;
+      },()=>{clearTimeout(cutoff);dismissIntro();});
+    }
     setBoardGeometry(narrowBoard.matches);
     narrowBoard.addEventListener('change',()=>{
       setBoardGeometry(narrowBoard.matches);

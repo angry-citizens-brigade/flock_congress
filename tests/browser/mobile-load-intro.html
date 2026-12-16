@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(value,label)=>{if(!value)throw Error(label)};
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function run(width,interrupt){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=874;
+  await new Promise(resolve=>{frame.onload=resolve;frame.src='index.html';document.body.append(frame)});
+  const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+  const intro=q('#phone-page-intro'),brand=q('.phone-page-intro-brand');
+  const board=q('#custody-scroll');
+  const top=board.getBoundingClientRect().top;
+  const latest=()=>d.querySelector('#custody-scroll .custody-enacted');
+  const motion=width<=760&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(motion){
+    for(let i=0;i<20&&intro.hidden;i++)await delay(15);
+    assert(!intro.hidden&&intro.getAttribute('aria-hidden')==='true','mobile opens with a decorative intro');
+    assert(brand.querySelector('p').textContent===q('#replay-label').textContent,'uses exact tagline');
+    assert(w.getComputedStyle(intro).position==='fixed'&&w.getComputedStyle(intro).pointerEvents==='none','does not block input or occupy layout');
+    const b=brand.getBoundingClientRect();
+    assert(Math.abs((b.top+b.bottom)/2-w.innerHeight/2)<1&&Math.abs((b.left+b.right)/2-w.innerWidth/2)<1,
+      'centered brand');
+    assert(b.width>=width-9,'logo nearly spans phone width');
+    const wash=intro.getAnimations()[0],sticker=brand.getAnimations()[0];
+    for(const a of [wash,sticker]){a.pause();a.currentTime=750}
+    assert(w.getComputedStyle(intro).backgroundColor.endsWith(", 0)")&&
+      +w.getComputedStyle(brand).opacity>0&&+w.getComputedStyle(brand).opacity<1,'wash clears first while logo fades');
+    if(interrupt)w.dispatchEvent(new w.PointerEvent('pointerdown',{bubbles:true}));
+    else{wash.finish();sticker.finish()}
+    for(let i=0;i<20&&!intro.hidden;i++)await delay(15);
+    assert(intro.hidden,'branding clears after animation or user input');
+  }else assert(intro.hidden,'desktop and reduced motion skip intro');
+  assert(w.scrollY===0&&d.activeElement===d.body&&board.getBoundingClientRect().top===top,'layout and focus do not move');
+  if(width<=760){
+    const badge=latest();
+    assert(w.getComputedStyle(q('#approval-title')).width==='1px'&&badge,'no permanent mobile logo; latest badge still present');
+  }else{
+    assert(w.getComputedStyle(q('#replay-reload')).display!=='none','desktop keeps its own heading');
+  }
+  frame.remove();
+}
+(async()=>{try{
+  await run(320,false);await run(393,true);await run(1280,false);
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
