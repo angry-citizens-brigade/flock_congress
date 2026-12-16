@@ -359,13 +359,17 @@
     // Leave a pixel of clearance so fractional scaling cannot clip the last row or column.
     return Math.min(1,(viewportWidth-1)/boardWidth(),(viewportHeight-1)/boardHeight());
   }
+  function overviewScale(){
+    const width=flowScroll.clientWidth||boardWidth(),moat=Math.max(12,width*.04);
+    return Math.min(minimumScale(),Math.max(1,width-2*moat)/boardWidth());
+  }
   function zoom(value,isFit,point){
     const frame=flowScroll.getBoundingClientRect();
     const anchorX=Number.isFinite(point?.clientX)?Math.max(0,Math.min(flowScroll.clientWidth,point.clientX-frame.left-flowScroll.clientLeft)):flowScroll.clientWidth/2;
     const anchorY=Number.isFinite(point?.clientY)?Math.max(0,Math.min(flowScroll.clientHeight,point.clientY-frame.top-flowScroll.clientTop)):flowScroll.clientHeight/2;
     const before={x:(flowScroll.scrollLeft+anchorX-boardPadX)/scale,y:(flowScroll.scrollTop+anchorY-boardPadY)/scale};
     const min=minimumScale();
-    const floor=min*.65;
+    const floor=overviewScale();
     scale=isFit?floor:Math.max(floor,Math.min(value,1.6));fitMode=isFit;
     flow.style.transform='scale('+scale+')';
     flow.classList.toggle('board-at-fit',fitMode);
@@ -392,14 +396,14 @@
     flowScroll.scrollTop=recenter?panY+(boardHeight()*scale-flowScroll.clientHeight)/2:
       before.y*scale+boardPadY-anchorY;
   }
-  minus.addEventListener('click',()=>zoom(scale-minimumScale()*.65*.2,false));
-  plus.addEventListener('click',()=>zoom(scale+minimumScale()*.65*.2,false));
+  minus.addEventListener('click',()=>zoom(scale-overviewScale()*.2,false));
+  plus.addEventListener('click',()=>zoom(scale+overviewScale()*.2,false));
   const fitBoardView=()=>zoom(minimumScale(),true);
   fit.addEventListener('click',fitBoardView);
   function resizeBoardViewport(){
     if(!flowScroll.clientWidth)return;
     const [x,y]=panningRoom(),originY=y-trainTop*scale;
-    if(fitMode&&(Math.abs(scale-minimumScale()*.65)>1e-6||x!==boardPadX||originY!==boardPadY)){
+    if(fitMode&&(Math.abs(scale-overviewScale())>1e-6||x!==boardPadX||originY!==boardPadY)){
       zoom(minimumScale(),true);
     }else if(x!==boardPadX||originY!==boardPadY)zoom(scale,false);
   }

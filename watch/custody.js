@@ -1149,8 +1149,8 @@
         return [row.dataset.bill,[(bounds.left+bounds.width/2-canvas.left)/zoom,(bounds.top+bounds.height/2-canvas.top)/zoom]];
       }));
       root.style.height=H+'px';root.style.width=W+'px';
-      const initialCamera=!built;
-      if(initialCamera)resizeCamera();
+      const initialCamera=displayedStop===null;
+      if(!built)resizeCamera();
       root.replaceChildren();
       const wires=svg('svg',{class:'custody-wires',viewBox:'0 0 '+W+' '+H,width:W,height:H,'aria-hidden':'true'});
       const defs=svg('defs');
@@ -1509,6 +1509,8 @@
       };
       diagramStrokes(zoom);
       reflowDiagram();
+      // The provisional first camera runs before the trains exist.
+      if(initialCamera)fitReferenceKey='';
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
       if(!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
@@ -1636,15 +1638,35 @@
       // Queue lineage only after this frame has registered its motion.
       refreshTextSources(previousSourceWires);
       onRender();
+      if(initialCamera)settleInitialOverview(frame);
+    }
+    function settleInitialOverview(landing){
+      const input=new AbortController(),cancel=()=>input.abort();
+      for(const type of ['pointerdown','touchstart','wheel','keydown','click'])
+        addEventListener(type,cancel,{capture:true,passive:true,signal:input.signal});
+      const settle=()=>{
+        if(!input.signal.aborted&&frame?.stop===landing.stop&&fitMode&&!activityReplay&&!replayCameraTaken)
+          fitBoard();
+      };
+      requestAnimationFrame(()=>requestAnimationFrame(settle));
+      setTimeout(()=>{settle();cancel();},120);
     }
     const tools=navAnchor.parentElement;
     const nav=el('span',null,'custody-nav');nav.hidden=!open;
     const zoomLevel=el('output','100%');zoomLevel.setAttribute('aria-live','polite');
-    let fitReference=1,fitReferenceKey='';
+    let fitReference=1,fitReferenceKey='',fitBounds=null;
     const controls=[['−','Zoom custody board out',-1],['+','Zoom custody board in',1],
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
-      button.addEventListener('click',()=>factor===null?fitBoard():paint(zoom+fitReference*.2*factor,false));
+      button.addEventListener('click',()=>{
+        if(factor===null)return fitBoard();
+        const target=zoom+fitReference*.2*factor;
+        if(target<=fitReference+1e-6&&activityFitFloor===null){
+          fitReferenceKey='';
+          return resizeCamera(true);
+        }
+        paint(target,false);
+      });
       nav.append(button);return button;
     });
     controls[2].setAttribute('aria-pressed','true');
@@ -1713,6 +1735,7 @@
         return;
       }
       activityFitFloor=null;
+      fitReferenceKey='';
       resizeCamera(true);
     }
     function endActivityReplay(session=activityReplay,keepLanding=false){
@@ -1783,6 +1806,29 @@
       }
       return true;
     }
+    const horizontalMoat=width=>Math.max(12,width*.04);
+    function liveOverviewBounds(scale){
+      const canvas=root.getBoundingClientRect();
+      const bounds={left:0,right:diagramWidth,top:0,bottom:diagramHeight,
+        badgeLeft:Infinity,badgeRight:-Infinity};
+      for(const element of root.querySelectorAll('.custody-chamber-title,.custody-stack,.custody-context,.custody-labels,.custody-mark,button[data-event]')){
+        const r=element.getBoundingClientRect();
+        if(!r.width||!r.height)continue;
+        const left=(r.left-canvas.left)/scale,right=(r.right-canvas.left)/scale;
+        bounds.left=Math.min(bounds.left,left);
+        bounds.right=Math.max(bounds.right,right);
+        if(element.matches('button[data-event]')){
+          bounds.badgeLeft=Math.min(bounds.badgeLeft,left);
+          bounds.badgeRight=Math.max(bounds.badgeRight,right);
+        }
+        bounds.top=Math.min(bounds.top,(r.top-canvas.top)/scale);
+        bounds.bottom=Math.max(bounds.bottom,(r.bottom-canvas.top)/scale);
+      }
+      if(!Number.isFinite(bounds.badgeLeft)){
+        bounds.badgeLeft=bounds.left;bounds.badgeRight=bounds.right;
+      }
+      return bounds;
+    }
     function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null,holdReplayCamera=false){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
@@ -1801,10 +1847,32 @@
       const referenceKey=[vw,cap(),fitHeader,frame?.stop,activityScope(),badgeHidden].join(':');
       if(overview){
         fitReference=value;
-        fitReferenceKey='';
+        fitBounds=overview;
+        fitReferenceKey=referenceKey;
       }else if(fitReferenceKey!==referenceKey){
-        fitReference=activityFitFloor??.9*Math.min(min*.65,
-          .8*vw/Math.max(1,cameraWidth-chamberLeft),.8*frameHeight/Math.max(H,root.offsetHeight));
+        const moat=horizontalMoat(vw);
+        const fitWidth=Math.max(1,vw-2*moat),fitHeight=Math.max(1,frameHeight-2);
+        let probe=Math.min(1,fitWidth/Math.max(1,cameraWidth-chamberLeft),
+          fitHeight/Math.max(H,root.offsetHeight));
+        // The CSS zoom changes the physical badge footprints (including
+        // minimum-width text). Measure at the intended camera scale.
+        for(let pass=0;pass<5;pass++){
+          zoom=probe;
+          root.style.zoom=probe;
+          diagramStrokes(probe);
+          reflowDiagram();
+          sizeTrainWorld();
+          const bounds=liveOverviewBounds(probe);
+          fitBounds=bounds;
+          const clearHeading=Math.max(1,vw-moat-4);
+          const next=Math.min(1,fitWidth/Math.max(1,bounds.badgeRight-bounds.badgeLeft),
+            Math.max(1,vw-8)/Math.max(1,bounds.right-bounds.left),
+            clearHeading/Math.max(1,bounds.badgeRight-bounds.left,bounds.right-bounds.badgeLeft),
+            fitHeight/Math.max(1,bounds.bottom-bounds.top));
+          if(Math.abs(probe-next)<.00005||pass===4)break;
+          probe=next;
+        }
+        fitReference=activityFitFloor??probe;
         fitReferenceKey=referenceKey;
       }
       const floor=fitReference;
@@ -1833,9 +1901,9 @@
       if(!holdReplayCamera){
         // A centered padded overview can occupy less than the viewport.
         // Keep the original half-viewport travel available on either side.
-        const chartWidth=Math.max(1,(overview?overview.right-overview.left:cameraWidth-chamberLeft)*zoom);
-        panX=Math.ceil(vw/2+Math.max(0,(vw-chartWidth)/2)-Math.min(chamberLeft,overview?.left??0)*zoom)+2;
-        panY=Math.ceil(height/2-Math.min(0,overview?.top??0)*zoom)+2;
+        const chartWidth=Math.max(1,(fitBounds?fitBounds.right-fitBounds.left:cameraWidth-chamberLeft)*zoom);
+        panX=Math.ceil(vw/2+Math.max(0,(vw-chartWidth)/2)-Math.min(chamberLeft,fitBounds?.left??0)*zoom)+2;
+        panY=Math.ceil(height/2-Math.min(0,fitBounds?.top??0)*zoom)+2;
       }
       sizeTrainWorld();
       refreshTextSources();
@@ -1847,12 +1915,22 @@
       // retain their pointer/pinch anchor and the board can still be panned.
       const centerOverview=!recenter&&!point&&!holdReplayCamera&&oldZoom>zoom&&zoom===floor;
       const preserveScreen=!recenter&&!point&&oldZoom===zoom;
+      // Center the real post-layout extent. Probes establish the scale, but
+      // badges can acquire their final widths after the panning frame is set.
+      const centered=overview??((recenter||centerOverview)?liveOverviewBounds(zoom):fitBounds);
+      let centerX=(centered.left+centered.right)*zoom/2;
+      if((recenter||centerOverview)&&!overview&&activityFitFloor===null){
+        const badgeMid=(centered.badgeLeft+centered.badgeRight)*zoom/2;
+        const moat=horizontalMoat(vw);
+        // Center the badges, protecting both their moat and the surrounding diagram.
+        const leftLimit=Math.max(centered.right*zoom+4,centered.badgeRight*zoom+moat)-vw/2;
+        const rightLimit=Math.min(centered.left*zoom-4,centered.badgeLeft*zoom-moat)+vw/2;
+        centerX=Math.max(leftLimit,Math.min(rightLimit,badgeMid));
+      }
       board.scrollTo({
-        left:recenter?panX+(((overview?overview.left+overview.right:cameraWidth+chamberLeft)*zoom)-vw)/2:
-          centerOverview?panX+((cameraWidth+chamberLeft)*zoom-vw)/2:
+        left:recenter||centerOverview?panX+centerX-vw/2:
           preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
-        top:recenter?panY+((overview?overview.top+overview.bottom:contentHeight)*zoom-height)/2:
-          centerOverview?panY+(contentHeight*zoom-height)/2:
+        top:recenter||centerOverview?panY+((centered?centered.top+centered.bottom:contentHeight)*zoom-height)/2:
           preserveScreen?oldTop+panY-oldPanY+headerHeight-oldHeader:beforeY*zoom+panY-y,
         behavior:'instant'
       });

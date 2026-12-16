@@ -3,9 +3,9 @@
 function assert(value,message){if(!value)throw Error(message);}
 (async()=>{
   const measurements=[];
-  for(const [width,classic] of [[320,false],[320,true],[375,false],[393,false],[1280,false]]){
+  for(const [width,classic] of [[320,false],[320,true],[375,false],[393,false],[1280,false],[2048,false]]){
     const frame=document.createElement('iframe');
-    frame.width=width;frame.height=874;frame.style.display='block';
+    frame.width=width;frame.height=width===2048?1092:874;frame.style.display='block';
     try{
       await new Promise((resolve,reject)=>{
         frame.onload=resolve;frame.onerror=reject;frame.src='index.html';document.body.append(frame);
@@ -40,8 +40,23 @@ function assert(value,message){if(!value)throw Error(message);}
         Math.abs((r.top+r.bottom-ordered[i].top-ordered[i].bottom)/2)<1,
         'camera controls and scale stay in order on one row'));
       const canvas=q('.custody-canvas'),scale=()=>Number(canvas.style.zoom);
+      const label=()=>zoom.querySelector('output').textContent;
+      const cameraEdges=()=>{
+        const view=rect(board),badges=[...canvas.querySelectorAll('button[data-event]')].map(rect).filter(r=>r.width&&r.height);
+        return {left:Math.min(...badges.map(r=>r.left-view.left)),
+          right:Math.min(...badges.map(r=>view.right-r.right)),scrollLeft:board.scrollLeft,scrollWidth:board.scrollWidth};
+      };
+      if(width>=1280){
+        // Exercise the settled default view, not just a manual Fit after load.
+        await new Promise(resolve=>setTimeout(resolve,160));
+        const initial=cameraEdges();
+        Object.assign(measurements.at(-1),{initial});
+        document.body.dataset.fitMeasurements=JSON.stringify(measurements);
+        assert(label()==='100%'&&Math.min(initial.left,initial.right)>=Math.max(12,board.clientWidth*.04)-2,
+          'fresh desktop Today shows both ends of the trains at 100%: '+JSON.stringify(initial));
+      }
       fit.click();
-      const fitted=scale(),label=()=>zoom.querySelector('output').textContent;
+      const fitted=scale();
       assert(label()==='100%'&&minus.disabled,'Fit is normalized to the 100% floor');
       plus.click();
       assert(Math.abs(scale()/fitted-1.2)<.002&&label()==='120%'&&fit.getAttribute('aria-pressed')==='false','+ zooms in');
@@ -59,7 +74,7 @@ function assert(value,message){if(!value)throw Error(message);}
         'manual zoom stops at the normalized 100% floor at every viewport width');
       const badgeBounds=[...canvas.querySelectorAll('button[data-event]')].map(rect).filter(r=>r.width&&r.height);
       const view=rect(board),gutter=Math.min(...badgeBounds.map(r=>Math.min(r.left-view.left,view.right-r.right)));
-      assert(badgeBounds.length&&gutter>=8,'zoomed-out overview leaves room around outermost badges: '+gutter);
+      assert(badgeBounds.length&&gutter>=Math.max(12,board.clientWidth*.04)-2,'zoomed-out overview leaves room around outermost badges: '+JSON.stringify({gutter,scale:scale(),scroll:board.scrollLeft,board:view.toJSON(),root:rect(canvas).toJSON(),edges:[Math.min(...badgeBounds.map(r=>r.left)),Math.max(...badgeBounds.map(r=>r.right))]}));
       const visibleTop=rect(q('.custody-note-dock')).bottom;
       const verticalGutter=Math.min(...badgeBounds.map(r=>Math.min(r.top-visibleTop,view.bottom-r.bottom)));
       Object.assign(measurements.at(-1),{fit:fitted,minimum:scale(),gutter,verticalGutter});
