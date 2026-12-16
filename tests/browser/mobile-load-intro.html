@@ -1,0 +1,71 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(value,label)=>{if(!value)throw Error(label)};
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+const measurements=[];
+async function run(width,interrupt,classic=false){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=874;
+  await new Promise(resolve=>{frame.onload=resolve;frame.src='index.html';document.body.append(frame)});
+  const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+  const root=d.documentElement;
+  if(classic){
+    const style=d.createElement('style');
+    style.textContent='html{overflow-y:scroll} html::-webkit-scrollbar{width:16px}';
+    d.head.append(style);
+    assert(w.innerWidth-root.clientWidth===16,'classic scrollbar consumes exactly 16 CSS pixels');
+  }
+  const intro=q('#phone-page-intro'),brand=q('.phone-page-intro-brand');
+  const board=q('#custody-scroll');
+  const latest=()=>d.querySelector('#custody-scroll .custody-enacted');
+  // A forced scrollbar triggers ResizeObserver and camera reconciliation.
+  // Capture the settled board geometry, not an intervening reflow.
+  if(classic)await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+  const top=board.getBoundingClientRect().top;
+  const motion=width<=760&&!w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(motion){
+    for(let i=0;i<20&&intro.hidden;i++)await delay(15);
+    assert(!intro.hidden&&intro.getAttribute('aria-hidden')==='true','mobile opens with a decorative intro');
+    assert(brand.querySelector('p').textContent===q('#replay-label').textContent,'uses exact tagline');
+    assert(w.getComputedStyle(intro).position==='fixed'&&w.getComputedStyle(intro).pointerEvents==='none','does not block input or occupy layout');
+    const b=brand.getBoundingClientRect(),layer=intro.getBoundingClientRect();
+    const x=(b.left+b.right)/2,y=(b.top+b.bottom)/2;
+    measurements.push({width,classic,innerWidth:w.innerWidth,layoutWidth:root.clientWidth,layoutHeight:root.clientHeight,
+      layerWidth:layer.width,brandWidth:b.width,x,y});
+    assert(Math.abs(layer.left)<1&&Math.abs(layer.top)<1&&
+      Math.abs(layer.width-root.clientWidth)<1&&Math.abs(layer.height-root.clientHeight)<1,
+      'fixed wash covers the usable viewport, not the scrollbar');
+    assert(Math.abs(y-root.clientHeight/2)<1&&Math.abs(x-root.clientWidth/2)<1,
+      'brand centered on usable viewport '+JSON.stringify(measurements.at(-1)));
+    assert(Math.abs(b.width-(root.clientWidth-8))<1,'logo nearly spans usable phone width');
+    if(classic)assert(Math.abs(x-w.innerWidth/2)>=7.9,
+      'classic fixture distinguishes visual center from scrollbar-inclusive midpoint');
+    const wash=intro.getAnimations()[0],sticker=brand.getAnimations()[0];
+    assert([wash,sticker].every(a=>a.effect.getTiming().duration===2400 && a.effect.getTiming().delay===200),'both phases hold for an additional 200ms before the unchanged 2.4 second pacing');
+    for(const a of [wash,sticker])a.pause();
+    const opacityAt=t=>{sticker.currentTime=t;return +w.getComputedStyle(brand).opacity};
+    const [before,early,mid,late,after]=[1400,1550,1650,1775,1950].map(opacityAt);
+    assert(before>early&&early>mid&&mid>late&&late>after&&mid>.51&&mid<.63,
+      'logo fades continuously across the former plateau while remaining brighter midway: '+[before,early,mid,late,after].join(', '));
+    wash.currentTime=1650;
+    assert(w.getComputedStyle(intro).backgroundColor.endsWith(", 0)")&&mid>0,
+      'wash clears before the logo');
+    if(interrupt)w.dispatchEvent(new w.PointerEvent('pointerdown',{bubbles:true}));
+    else{wash.finish();sticker.finish()}
+    for(let i=0;i<20&&!intro.hidden;i++)await delay(15);
+    assert(intro.hidden,'branding clears after animation or user input');
+  }else assert(intro.hidden,'desktop and reduced motion skip intro');
+  assert(w.scrollY===0&&d.activeElement===d.body&&board.getBoundingClientRect().top===top,'layout and focus do not move');
+  if(width<=760){
+    const badge=latest();
+    assert(w.getComputedStyle(q('#approval-title')).width==='1px'&&badge,'no permanent mobile logo; latest badge still present');
+  }else{
+    assert(w.getComputedStyle(q('#replay-reload')).display!=='none','desktop keeps its own heading');
+  }
+  frame.remove();
+}
+(async()=>{try{
+  await run(320,false);await run(320,false,true);await run(393,true);await run(1280,false);
+  document.body.dataset.fitMeasurements=JSON.stringify(measurements);
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>

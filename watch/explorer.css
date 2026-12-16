@@ -1379,3 +1379,29 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 @keyframes legend-down-left{from{transform:translate(100%,-100%)}to{transform:none}}
 @media(prefers-reduced-motion:reduce){#timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:none}}
+
+/* Phone page-load branding is visual only: the board paints and takes input underneath. */
+.phone-page-intro{display:none}
+@media(max-width:760px) and (prefers-reduced-motion:no-preference){
+  .phone-page-intro:not([hidden]){
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;
+    pointer-events:none;animation:phone-intro-wash 2.4s ease-out 200ms both;
+  }
+  .phone-page-intro-brand{
+    width:min(calc(100% - .5rem),31rem);text-align:center;color:var(--deep);
+    animation:phone-intro-brand 2.4s cubic-bezier(.42,0,.40,1) 200ms both;
+  }
+  .phone-page-intro-sticker{position:relative;aspect-ratio:1658/891;overflow:clip}
+  .phone-page-intro-sticker img{
+    position:absolute;inset:0 auto auto 0;display:block;width:100%;height:auto;transform:translateY(-5.6%);
+  }
+  .phone-page-intro-brand p{margin:.3rem .45rem 0;font-size:.92rem;font-weight:750;line-height:1.22}
+}
+@keyframes phone-intro-wash{
+  0%,25%{background:#fffef98c}
+  50%,100%{background:#fffef900}
+}
+@keyframes phone-intro-brand{
+  0%,31%{opacity:1}
+  100%{opacity:0}
+}

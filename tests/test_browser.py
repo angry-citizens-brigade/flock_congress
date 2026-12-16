@@ -57,6 +57,12 @@ class BoardBrowserTests(unittest.TestCase):
                 self.check_custody_fixture("phone-board-height.html", fixed_now="2026-12-15T21:00:00Z",
                                            reduced_motion=reduced_motion)
 
+    def test_mobile_load_intro(self):
+        for reduced in (False, True):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture("mobile-load-intro.html", fixed_now="2026-12-15T21:00:00Z",
+                                           reduced_motion=reduced)
+
     def test_smartphone_toolkit_layout(self):
         self.check_custody_fixture("smartphone-toolkit.html", fixed_now="2026-12-15T21:00:00Z")
 
