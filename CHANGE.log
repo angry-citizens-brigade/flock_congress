@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- On phones, start the legend slide at the top-right legend button instead of below it.
+
 - On phones, open zoomed in on today’s first recorded badge, or the latest recorded badge if today is quiet.
 
 - On phones, remove the outer top and side gutters and let the board use the height left after the controls. Remove the redundant Act color guide button, slide the legend down and left inside the board, and move the phone icon to the bottom right.

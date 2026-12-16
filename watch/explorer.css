@@ -1354,7 +1354,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #timeline .board-mobile-legend summary::-webkit-details-marker{display:none}
   #timeline .board-mobile-legend[open]{z-index:13}
   #timeline .board-mobile-legend-tray{
-    position:absolute;inset-inline-end:0;inset-block-start:var(--phone-legend-offset,48px);
+    position:absolute;inset-inline-end:0;inset-block-start:0;
     width:min(275px,var(--phone-legend-width,calc(100vw - 16px)));
     max-height:min(240px,var(--phone-legend-room,45vh));
     overflow:hidden;border-radius:.45rem;
