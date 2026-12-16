@@ -5389,13 +5389,22 @@
     newCopy(e.title);
     const rule=procedureReadout(e);
     if(rule)inspector.append(rule);
-    if(newCopy(e.why,!rule)){
+    if(e.agendaBrief){
+      const brief=el('div',null,'agenda-brief');
+      for(const [label,copy] of e.agendaBrief){
+        const section=el('section');
+        section.append(el('h3',label),rich(el('p'),copy));
+        brief.append(section);
+      }
+      inspector.append(brief);
+    }
+    if(newCopy(e.why,!rule&&!e.agendaBrief)){
       if(e.id==='senate-2913-cloture')inspector.append(fundingHeadsUp(e.why));
       else paneWhy(inspector,e.why,!!e.stageBadge?.holdUntil);
     }
     const brief=[];
-    if(newCopy(e.means,!rule))brief.push(rich(el('p'),e.means));
-    if(newCopy(e.fact,!rule&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
+    if(newCopy(e.means,!rule&&!e.agendaBrief))brief.push(rich(el('p'),e.means));
+    if(newCopy(e.fact,!rule&&!e.agendaBrief&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
     if(brief.length)paneBrief(inspector,...brief);
     if(e.possibleBill){
       const scopeNote=el('section',null,'process-context vehicle-watch-note');

@@ -45,6 +45,18 @@ async function update(width,query,kind){
       assert(wanted.every(b=>badges.some(x=>x.textContent.includes(b+' · Possible suspension'))),'both bills remain separate');
       assert(badges.every(b=>b.title.includes('vote not confirmed')&&b.title.includes('No bill-specific vote time')&&!b.textContent.includes('3:45')),'proposed only, no old window');
       if(kind==='iaa')assert(badges.every(b=>b.textContent.includes('Carries IAA text')),'IAA carrier is not its own vote');
+      for(const badge of badges){
+        badge.click();
+        const panel=q('#inspector'), brief=panel.querySelector('.agenda-brief');
+        assert(brief,'clicked agenda badge opens its explanation');
+        const headings=[...brief.querySelectorAll('h3')].map(h=>h.textContent);
+        assert(headings.join('|')==='What happened|How it works|Why it matters|Why use the shortcut?|What to expect next','five sections in reading order');
+        for(const phrase of ['40 minutes','200 yeses','not 151','never took effect','not a vote on the bill','another route','Neither bill has a confirmed vote or vote time','Division F','Crawford']){
+          assert(brief.textContent.includes(phrase),'suspension panel missing: '+phrase);
+        }
+        assert(panel.querySelector('a[href*="119-House-Rules-01162025.pdf"]')&&panel.querySelector('a[href$="2026359"]'),'procedure and separate rule rejection sources');
+        q('[data-close-evidence]').click();
+      }
     }else if(kind==='archived'){
       assert(badges.length===2&&badges.every(b=>b.textContent.includes('Historical House agenda')&&b.textContent.includes('3:45')),'old agenda replay preserved without live badges');
     }else if(kind==='vote'){
