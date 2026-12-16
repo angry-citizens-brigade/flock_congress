@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- On phones, remove the outer top and side gutters and shorten the board only as needed to leave room for the timeline buttons.
+- On phones, remove the outer top and side gutters and let the board use the height left after the controls. Remove the redundant Act color guide button from the phone legend.
 
 - Use the Flock logo for Home Screen shortcuts on iPhone and Android.
 

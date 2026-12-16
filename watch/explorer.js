@@ -2513,9 +2513,6 @@
     legendClose.setAttribute('aria-label','Close board legend');
     const closeLegend=()=>{mobileLegend.open=false;legendButton.focus();};
     legendClose.addEventListener('click',closeLegend);
-    const mobileActGuide=btn('Act color guide','event','act-color-key','board-mobile-act-guide');
-    mobileActGuide.setAttribute('aria-haspopup','dialog');
-    accessoryControls.append(mobileActGuide);
     const legendHeader=el('div',null,'board-mobile-legend-header');
     legendHeader.append(legendClose,accessoryControls);
     legendPanel.append(legendHeader,mobileEvents);

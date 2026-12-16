@@ -21,13 +21,14 @@ function check(frame,i){
       'the pinned key shows selected Act colors plus N/A without another filter');
     if(frame.contentWindow.innerWidth<=760){
       assert(!key.firstElementChild.getClientRects().length,'phone Act key removes the visual label');
-      q('.board-mobile-legend summary').click();
-      q('.board-mobile-act-guide').click();
-    }else key.firstElementChild.click();
-    assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Acts’ color coding'&&
-      [...doc.querySelectorAll('.act-key-definitions dt .act-pill')].map(pill=>pill.dataset.actColor).join(',')===keyColors().replace('N/A','neutral'),
-      'the color coding guide defines exactly the cards in the key');
-    q('[data-close-evidence]').click();
+      assert(!q('.board-mobile-act-guide'),'the phone legend has no duplicate Act guide');
+    }else{
+      key.firstElementChild.click();
+      assert(q('#evidence-dialog').open&&q('#inspector h2')?.textContent==='Acts’ color coding'&&
+        [...doc.querySelectorAll('.act-key-definitions dt .act-pill')].map(pill=>pill.dataset.actColor).join(',')===keyColors().replace('N/A','neutral'),
+        'the desktop color coding guide defines exactly the cards in the key');
+      q('[data-close-evidence]').click();
+    }
     if(i===2)assert([...doc.querySelectorAll('#act-filter input:checked')].map(n=>n.value).join(',')===
       'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
