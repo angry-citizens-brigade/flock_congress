@@ -1354,13 +1354,15 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #timeline .board-mobile-legend-panel{
     position:absolute;inset-inline-end:0;inset-block-end:calc(100% + 4px);
     width:min(275px,calc(100vw - 40px));max-height:min(240px,45vh);
-    overflow:auto;overscroll-behavior:contain;padding:6px;box-sizing:border-box;
+    display:flex;flex-direction:column;overflow:hidden;padding:6px;box-sizing:border-box;
     background:#fffef9;border:1px solid #9fb4a3;border-radius:.45rem;
     box-shadow:0 .3rem 1rem #173d3326;transform-origin:bottom right;
   }
   #timeline .board-mobile-legend[open] .board-mobile-legend-panel{animation:legend-up-left 180ms ease-out}
-  #timeline .board-mobile-legend-close{float:inline-end;width:44px;height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:1.3rem;font-weight:750;line-height:1}
-  #timeline .board-mobile-legend-options{display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px;padding-inline-end:4px}
+  #timeline .board-mobile-legend-header{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start;gap:4px;flex:none}
+  #timeline .board-mobile-legend-panel .board-mobile-events{min-block-size:0;overflow:auto;overscroll-behavior:contain}
+  #timeline .board-mobile-legend-close{grid-column:2;grid-row:1;width:44px;height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#fffef9;color:var(--deep);font-size:1.3rem;font-weight:750;line-height:1}
+  #timeline .board-mobile-legend-options{grid-column:1;grid-row:1;display:flex;flex-wrap:wrap;gap:3px;margin-block-end:5px;padding-inline-end:4px}
   #timeline .board-mobile-legend-options #board-badge-visibility{line-height:normal}
   #timeline .board-mobile-legend-options button{min-height:44px}
   #timeline .replay-mobile-picker{grid-template-columns:minmax(0,1fr);align-items:center}

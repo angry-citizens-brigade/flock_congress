@@ -38,9 +38,19 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
       opener.click();await settled(w);
       const panel=rect('.board-mobile-legend-panel');
       assert(legend.open&&panel.left>=0&&panel.right<=control.right+1&&panel.bottom<control.top &&legend.querySelector('.board-key-action'),width+' upward-left legend');
-      const close=q('.board-mobile-legend-close'),closeBox=close.getBoundingClientRect();
+      const eventList=q('.board-mobile-legend-panel .board-mobile-events');
+      if(width===320){
+        const scrollFixture=d.createElement('style');
+        scrollFixture.textContent='.board-mobile-legend-panel .board-mobile-events{max-height:44px;overflow-y:scroll}' +
+          '.board-mobile-legend-panel .board-mobile-events::-webkit-scrollbar{width:16px}';
+        d.head.append(scrollFixture);
+        await settled(w);
+        assert(eventList.offsetWidth-eventList.clientWidth===16&&eventList.scrollHeight>eventList.clientHeight,
+          '320 uses a real independent event-list scrollbar');
+      }
+      const close=q('.board-mobile-legend-close'),closeBox=close.getBoundingClientRect(),corner=rect('.board-mobile-legend-panel');
       assert(close.getAttribute('aria-label')==='Close board legend'&&closeBox.width>=44&&closeBox.height>=44&&
-        panel.right-closeBox.right>=0&&panel.right-closeBox.right<13&&closeBox.top-panel.top>=0&&closeBox.top-panel.top<13,width+' close button is in the legend upper-right');
+        corner.right-closeBox.right>=0&&corner.right-closeBox.right<13&&closeBox.top-corner.top>=0&&closeBox.top-corner.top<13,width+' close button is in the legend upper-right');
       close.click();assert(!legend.open&&d.activeElement===opener,width+' close button returns focus');
       opener.click();await settled(w);
       const badges=q('#board-badge-visibility'),fog=q('#board-fog'),shape=e=>w.getComputedStyle(e).borderRadius;

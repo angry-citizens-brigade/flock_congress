@@ -2516,7 +2516,9 @@
     const mobileActGuide=btn('Act color guide','event','act-color-key','board-mobile-act-guide');
     mobileActGuide.setAttribute('aria-haspopup','dialog');
     accessoryControls.append(mobileActGuide);
-    legendPanel.append(legendClose,accessoryControls,mobileEvents);
+    const legendHeader=el('div',null,'board-mobile-legend-header');
+    legendHeader.append(legendClose,accessoryControls);
+    legendPanel.append(legendHeader,mobileEvents);
     mobileLegend.append(legendButton,legendPanel);
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
