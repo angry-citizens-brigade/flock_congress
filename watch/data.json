@@ -7012,7 +7012,7 @@
     {
       "id": "house-suspension-agenda-dec16",
       "availableAt": "2026-12-16T05:28:00Z",
-      "title": "House lists separate bills for possible suspension of the rules",
+      "title": "House lists two bills for possible fast-track votes",
       "date": "2026-12-16",
       "actor": "U.S. House Floor Repository",
       "status": "Possible House floor action · not a confirmed vote",
@@ -7025,6 +7025,28 @@
       "fact": "At 12:28 a.m. Eastern on Dec. 16, the House Floor Repository added H.R. 11244 and H.R. 11245, as amended, as separate items that may be considered under suspension of the rules. That is the posting time, not a vote time.",
       "why": "A motion to suspend the rules and pass a bill needs two-thirds of the members voting. Being listed does not confirm a motion, a vote or its time, passage, or any change in custody.",
       "means": "The H.R. 11244 listing points to the introduced bill, which includes Intelligence Authorization Act language in Division F; this is not a separate Senate vote on S. 4615. For H.R. 11245 the repository links Rep. Rick Crawford’s proposed amendment, which would replace Dec. 31, 2029 with Sept. 30, 2027 in both deadlines in section 19(a). The posting does not establish that the House adopted the amendment.",
+      "agendaBrief": [
+        [
+          "What happened",
+          "The House put two bills on its Dec. 16 list for possible fast-track votes: H.R. 11244, the defense bill, and H.R. 11245, the surveillance bill. The list was posted at 12:28 a.m. Eastern. Neither bill has a confirmed vote or vote time in that listing."
+        ],
+        [
+          "How it works",
+          "The shortcut is called suspension of the rules. It gives lawmakers up to 40 minutes to debate, with no changes offered on the House floor. They vote yes or no on the version in front of them, which can already include changes. Passage takes two-thirds of those voting yes or no: if 300 vote, it takes 200 yeses, not 151."
+        ],
+        [
+          "Why it matters",
+          "The tradeoff is a faster vote but a higher bar to pass. The listed defense bill carries intelligence authorization text in Division F; it is not a separate vote on S. 4615. The surveillance listing includes a proposal from Rep. Rick Crawford (R–AR) to move both section 19(a) deadlines from Dec. 31, 2029, to Sept. 30, 2027. Listing that version did not adopt those changes."
+        ],
+        [
+          "Why use the shortcut?",
+          "It lets House leaders bring up a bill without first winning a vote on a separate debate plan, if they can get enough support for the bill itself. On Dec. 15, the House rejected one such plan, H.Res. 1699, which would have barred floor amendments to the defense bill. That rule never took effect. It was not a vote on the bill, and the tally doesn’t tell us why individual lawmakers voted no."
+        ],
+        [
+          "What to expect next",
+          "Watch whether the House actually brings either bill up. The two listings are separate. If a bill gets a majority but falls short of two-thirds under the shortcut, it does not pass that way. The House can still try again through another route."
+        ]
+      ],
       "sources": [
         [
           "House Floor Repository, week of Dec. 14 · both bills added Dec. 16",
@@ -7037,6 +7059,14 @@
         [
           "Exact Crawford amendment PDF linked for H.R. 11245",
           "https://amendments-rules.house.gov/amendments/FIAA_mgramdt_2027_xml261214155103215.pdf"
+        ],
+        [
+          "House rules for a fast-track vote (Rule XV, clause 1)",
+          "https://democrats-rules.house.gov/sites/evo-subsites/democrats-rules.house.gov/files/documents/119-House-Rules-01162025.pdf#page=31"
+        ],
+        [
+          "Dec. 15 House vote rejecting the proposed defense debate plan",
+          "https://clerk.house.gov/Votes/2026359"
         ]
       ],
       "processLink": {
