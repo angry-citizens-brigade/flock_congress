@@ -7,19 +7,19 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     'memorial-s1353-reported','memorial-s1353-committee-amendment','memorial-s1353-senate-passed',
     'memorial-s1353-house-received','fia-s1353-house-text-dec16','fia-s1353-house-motion-dec16',
     'fia-s1353-house-debate-dec16','fia-s1353-house-passed-dec16'];
-  for(const [acts,width] of [['FIA',320],['FIA,NDAA',1280],['NDAA',320],['',1280],[null,320]]){
+  for(const [acts,width] of [['FIA,Memorial',320],['FIA,NDAA,Memorial',1280],['FIA',320],['NDAA',320],['',1280],[null,320]]){
     const frame=document.createElement('iframe'); frame.width=width;frame.height=850;
     const ready=new Promise(resolve=>frame.onload=resolve);
     const params=new URLSearchParams();
     if(acts!==null){params.set('board','custody');params.set('acts',acts);
-      if(acts.includes('FIA'))params.set('replay',ids[0]);}
+      if(acts.includes('Memorial'))params.set('replay',ids[0]);}
     frame.src='explorer.html'+(params.size?'?'+params.toString():'');
     document.body.append(frame);await ready;
-    const doc=frame.contentDocument,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)];
+    const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)];
     const train=()=>q('.custody-train.active[data-bill="s1353"]');
     const holder=()=>train()?.closest('[data-custody-holder]')?.dataset.custodyHolder;
     const menu=q(width===320?'#replay-mobile-date':'#forecast-select');
-    if(acts!==null&&!acts.includes('FIA')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
+    if(acts!==null&&!acts.includes('Memorial')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
     if(acts===null){assert(train()&&holder()==='hf','default fresh load should show S. 1353 held by House');frame.remove();continue;}
     assert(holder()==='sd','introduced custody, '+width);
     assert(train().dataset.actColor==='neutral','memorial origin is not labeled surveillance');
@@ -44,7 +44,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       }
       assert(results.length===1,'only the latest text edition of '+query+' is listed');
       const text=badge.getAttribute('aria-label')||badge.innerText.trim();
-      const option=results.find(row=>row.dataset.searchRecord===badge.dataset.custodyVersion);
+      const option=results.find(row=>row.dataset.searchRecord===(badge.dataset.custodyVersion??badge.dataset.event));
       assert(option,'search includes exact badge for '+query+' target: '+text+' options: '+results.map(r=>r.innerText).join('|'));
       assert(!results.some(row=>row.textContent.includes('2026-11-17')),'no separate Nov. 17 badge was invented');
       option.click();
@@ -64,42 +64,84 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(print.querySelector('[data-icon="frankenstein"]'),'House uses Frankenstein glyph on actual print');
     const poles=train().querySelector('[data-custody-section-of="'+ids[7]+'"]');
     const added=poles.querySelector('[data-custody-section="surveillance-heading"]');
-    assert(added&&poles.querySelector('[data-custody-insertions]')?.textContent==='1'&&
-      !poles.querySelector('[data-custody-section="added-surveillance"]'),'one insertion and no subdivision train');
-    const old=train().querySelector('.custody-memorial-senate > .document');
-    const retained=train().querySelector('.custody-memorial-retained');
+    assert(added&&poles.querySelector('[data-custody-insertions]')?.textContent==='3'&&
+      !poles.querySelector('[data-custody-section="added-surveillance"]'),'three added components and no subdivision train');
+    const old=train().querySelector('.custody-memorial-senate-edition');
     const box=el=>el.getBoundingClientRect(),center=el=>box(el).left+box(el).width/2;
-    assert(box(added).bottom<=box(print).top&&box(print).bottom<box(old).top&&box(retained).right<box(old).left,
-      'insertion above House print and retained section left of lower Senate text');
-    assert(Math.abs(center(old)-center(print))<2&&Math.abs(center(print)-center(added))<2,
-      'vertical insertion bond aligns with the center of the raised edition');
+    const midY=el=>box(el).top+box(el).height/2;
+    assert(box(added).bottom<=box(print).top&&box(old).right<box(print).left&&Math.abs(midY(old)-midY(print))<2,
+      'prior and stitched editions share a baseline; inserted badge sits above');
+    assert(Math.abs(center(print)-center(added))<2,
+      'vertical insertion bond aligns with the center of the stitched edition');
+    const count=poles.querySelector('[data-custody-insertions]');
+    assert(count.classList.contains('amendment-section-count')&&box(count).top<box(added).top&&center(count)>center(added),
+      'shared counter sits on the top-right corner');
     searchFor('S. 1353',print);
+    searchFor(added.innerText.trim(),added);
+    print.click();
+    assert(!q('#inspector .change-trail'),'full change trail is removed from the panel');
+    q('#evidence-dialog [data-close-evidence]').click();
+
     const sourceId='fia-11245-house-print-dec16-sec19';
     const source=q('.custody-canvas button[data-event="'+sourceId+'"][data-custody-section]');
     assert(source&&q('.custody-canvas [data-custody-section-of="fia-11245-house-print-dec16"] [data-custody-section-count]')?.textContent==='1','prior House print has one scoped comparison');
-    assert(box(source).bottom<=box(q('.custody-canvas .document[data-event="fia-11245-house-print-dec16"]')).top,'the source provision is above its House print');
+    const donor=q('.custody-canvas .document[data-event="fia-11245-house-print-dec16"]');
+    assert(box(source).left>box(donor).right&&Math.abs(midY(source)-midY(donor))<2,'source provision is to the right of its House print on the same baseline');
+    assert(source.querySelector('[data-text-operation="rewritten"]'),'edited-text icon is inside the source tag');
     poles.querySelector('[data-custody-insertions]').click();
-    assert(q('#inspector').textContent.includes('1 inserted section')&&q('#inspector').textContent.includes('§2(c)'), 'count panel lists the retained and inserted provisions');
+    assert(q('#inspector .custody-stitched-heading').textContent.includes('were stitched in')&&q('#inspector .custody-stitched-list').children.length===3&&q('#inspector').textContent.includes('§2(c)'), 'count panel lists the retained and inserted provisions');
     q('[data-close-evidence]').click();
     added.click();
     const panel=q('#inspector');
+    const actorCount=panel.querySelector('.pane-actor-support-count');
+    const blue=win.getComputedStyle(actorCount);
+    assert(actorCount.textContent==='3'&&blue.color==='rgb(0, 56, 184)'&&blue.borderTopColor===blue.color,
+      'actor intro reuses the three-actor blue outlined support counter');
     assert(panel.textContent.includes('What was negotiated')&&panel.textContent.includes('Why use a memorial bill?'),'section panel explains the deal and vehicle');
+    const diff=panel.querySelector('.custody-archive-diff');
+    diff.querySelector('summary').click();
+    const links=Array.from(diff.querySelectorAll('a')).map(a=>a.href);
+    assert(diff.open&&links[0].includes('/510b1cc')&&links[1].includes('/958472c')
+      &&diff.querySelector('.addition').textContent.includes('SEC. 2.')
+      &&!diff.querySelector('.removal'),'git diff links the exact editions and shows added text');
     for(const actor of ['jeffries','bio-r000606','bio-h001047']){
       assert(panel.querySelector('[data-person-flag="'+actor+'"]'),'verified negotiator has profile '+actor);
     }
     assert(panel.querySelector('a[href*="jeffries.house.gov/2026/12/16/"]'),'negotiators statement linked');
+    for(const [actor,total] of [['member-jamie-raskin-md-08-d','$183,188'],['member-jim-himes-ct-04-d','$76,408'],['member-hakeem-jeffries-ny-08-d','$1,497,947']]){
+      assert(Array.from(panel.querySelectorAll('a')).some(a=>a.href.endsWith('/'+actor)&&a.textContent.includes(total)),'negotiator has exact cited total '+actor);
+    }
+    const boardCount=added.querySelector('.custody-debate-support-count');
+    assert(boardCount.textContent==='3'&&win.getComputedStyle(boardCount).color===blue.color,'flag counter matches actor intro');
     q('[data-close-evidence]').click();
+    const closedGap=box(print).left-box(old).right;
+    assert(win.getComputedStyle(old).marginInlineEnd==='0px','memorial gap starts closed');
     q('#board-text-sources').click();
+    assert(win.getComputedStyle(old).marginInlineEnd==='50px'&&box(print).left-box(old).right>2*closedGap,
+      'showing text sources opens the doubled routing clearance');
     for(let i=0;i<30&&!q('.custody-memorial-source-layer');i++)await new Promise(r=>setTimeout(r,25));
     assert(q('[data-text-source="memorial-s1353-senate-passed"][data-text-target="fia-s1353-house-text-dec16"]'),
       'text-source arrow uses exact Senate and House text badges');
     assert(q('[data-text-source="'+sourceId+'"][data-text-target="'+ids[7]+'-sec2"]')&&
-      q('[data-text-comparison="'+sourceId+'"]'),'edited-text wire joins the two section badges');
+      source.dataset.textComparison===sourceId&&!q('.custody-memorial-source-pin'),'edited-text wire joins the two section badges without a floating icon');
 
     q('#board-text-sources').click();
+    assert(win.getComputedStyle(old).marginInlineEnd==='0px'&&Math.abs(box(print).left-box(old).right-closedGap)<1,
+      'hiding text sources restores the closed gap');
     select(/House passes S. 1353 with/);
-    assert(holder()==='hf'&&train().querySelector('.decision[data-event="'+ids.at(-1)+'"]'),'House vote on same held train');
+    const houseVote=train().querySelector('.decision[data-event="'+ids.at(-1)+'"]');
+    assert(holder()==='hf'&&houseVote,'House vote on same held train');
+    assert(houseVote.hasAttribute('data-custody-context-flag')&&houseVote.querySelector('.custody-board-flag-face')?.textContent==='🇮🇱'
+      &&houseVote.getAttribute('aria-label').includes('Hakeem Jeffries'),'House vote carries a sourced negotiation-context flag');
     assert(train().querySelectorAll('[data-custody-section-of="'+ids[7]+'"]').length===1,'passage does not duplicate the text');
+    if(acts.includes('NDAA')){
+      select(/H.R. 11244.*205/);
+      const us=q('.custody-canvas [data-event="ndaa-11244-suspension-failed-dec16"] .custody-editorial-flag .custody-board-flag-face');
+      const il=q('.custody-canvas .decision[data-event="'+ids.at(-1)+'"] .custody-board-flag-face');
+      assert(us?.textContent==='🇺🇸'&&il?.textContent==='🇮🇱','the setback and House passage show different flags');
+      assert(Math.abs(parseFloat(win.getComputedStyle(us).fontSize)/parseFloat(win.getComputedStyle(il).fontSize)-3)<.01,
+        'U.S. flag face is three times the Israel flag face');
+    }
     select(/House receives the Senate’s memorial/);
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'rewind removes later text');
     frame.remove();

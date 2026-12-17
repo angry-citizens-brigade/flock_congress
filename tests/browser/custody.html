@@ -15,7 +15,7 @@ function check(frame,i){
     assert(!q('#custody-view')&&!q('#board-bill-filter-panel'),'Custody has no mode toggle or bill filters');
     const key=q('.custody-act-key');
     const keyColors=()=>[...key.querySelectorAll('.bill')].map(pill=>pill.textContent).join(',');
-    assert(keyColors()===(i===2?'NDAA,IAA,FIA,Organ,Ukraine,N/A':'Organ,N/A')&&
+    assert(keyColors()===(i===2?'NDAA,IAA,FIA,Organ,Ukraine,Memorial,N/A':'Organ,N/A')&&
       !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Acts’ color coding:'&&
       key.querySelector('.bill:last-child').dataset.actColor==='neutral',
       'the pinned key shows selected Act colors plus N/A without another filter');
@@ -30,7 +30,7 @@ function check(frame,i){
       q('[data-close-evidence]').click();
     }
     if(i===2)assert([...doc.querySelectorAll('#act-filter input:checked')].map(n=>n.value).join(',')===
-      'NDAA,IAA,FIA,Organ,Ukraine','the homepage selects all five Acts by default');
+      'NDAA,IAA,FIA,Organ,Ukraine,Memorial','the homepage selects all six Acts by default');
     assert(region.querySelectorAll('[data-custody-node]').length===12,'fixed topology');
     const styles=element=>doc.defaultView.getComputedStyle(element);
     assert(styles(key.querySelector('.bill')).borderTopLeftRadius===

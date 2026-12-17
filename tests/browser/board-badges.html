@@ -156,12 +156,12 @@ function run(frame) {
     'phone Act control matches New activity; desktop Act control stays white');
   assert(actSummary.textContent.trim()==='Filter acts'&&actSummary.getBoundingClientRect().height>=44,
     'all viewports use a full-size Filter acts trigger');
-  assert(q('#act-selection-status').textContent.includes('All 5 acts selected'), 'trigger exposes its default selection state');
+  assert(q('#act-selection-status').textContent.includes('All 6 acts selected'), 'trigger exposes its default selection state');
   actSummary.click();
   const ndaaDetails=q('[aria-controls="act-detail-ndaa"]'), ndaaContext=q('#act-detail-ndaa');
   {
     const before=all('#act-filter input:checked').map(e=>e.value).join(',');
-    assert(before==='NDAA,IAA,FIA,Organ,Ukraine','all five Acts start visibly selected');
+    assert(before==='NDAA,IAA,FIA,Organ,Ukraine,Memorial','all six Acts start visibly selected');
     assert(!ndaaContext.getClientRects().length &&
       all('#act-filter fieldset label').every(label=>label.offsetHeight>=48) &&
       all('#act-filter fieldset .act-detail-button').every(button=>button.offsetHeight>=44),
@@ -176,7 +176,7 @@ function run(frame) {
     assert(ndaaContext.querySelector('[data-carrier-label="H.R. 11244"] [data-icon="frankenstein"]'),
       'NDAA Details still links the carrier metaphor to the specific defense bill');
     const stamped=all('#act-filter label .act-option-name > [data-icon="frankenstein"]');
-    assert(stamped.map(icon=>icon.closest('label').querySelector('input').value).join(',')==='NDAA,Organ,Ukraine',
+    assert(stamped.map(icon=>icon.closest('label').querySelector('input').value).join(',')==='NDAA,Organ,Ukraine,Memorial',
       'only documented carriers retain the icon in the compact checkbox row');
     for(const icon of stamped){
       const input=icon.closest('label').querySelector('input');
@@ -352,20 +352,25 @@ function run(frame) {
     [...picker.options].some(option=>/Scheduled:/.test(option.textContent)),
     'after rollover, a selected expired forecast returns to Today without removing the scheduled vote');
   const actChecks=all('#act-filter input');
-  const applyActMask=mask=>actChecks.forEach((input,i)=>{
-    if(input.checked!==Boolean(mask&(1<<i)))input.click();
-  });
+  const applyActMask=mask=>{
+    for(const [i,input] of actChecks.entries())input.checked=!!(mask&(1<<i));
+    actChecks[0].dispatchEvent(new win.Event('change',{bubbles:true}));
+  };
   const forecastOptions=menu=>[...menu.options].filter(o=>o.dataset.kind==='forecast');
   for(const day of ['2026-12-07','2026-12-19']){
     setEasternDay(day);
-    for(let mask=0;mask<(1<<actChecks.length);mask++){
-      applyActMask(mask);
+    // Memorial has no forecast. Exercise all combinations of the five
+    // original filters at each date, with Memorial both off and on across
+    // the two dates. The separate Act fixture clicks all six individually.
+    const memorialBit=day.endsWith('19')?32:0;
+    for(let mask=0;mask<32;mask++){
+      applyActMask(mask|memorialBit);
       const detail=day+' with '+(actChecks.filter(input=>input.checked).map(input=>input.value).join(' + ')||'no Acts');
       const visibleForecasts=forecastOptions(picker).map(o=>o.textContent);
       const selected=actChecks.filter(input=>input.checked).map(input=>input.value);
       const description=q('#act-selection-status').textContent;
-      assert(selected.length===actChecks.length?description==='All 5 acts selected.':
-        selected.length?description===selected.length+' of 5 acts selected: '+selected.join(', ')+'.':
+      assert(selected.length===actChecks.length?description==='All 6 acts selected.':
+        selected.length?description===selected.length+' of '+actChecks.length+' acts selected: '+selected.join(', ')+'.':
         description.startsWith('No acts selected.'), 'compact trigger describes every filter combination');
       assert(visibleForecasts.join('|')===forecastOptions(mobile).map(o=>o.textContent).join('|'),
         'both date menus have the same forecast choices: '+detail);
@@ -403,7 +408,7 @@ function run(frame) {
   setEasternDay('2026-12-07');
   q('#replay-today').click();
   const ukraineAct=q('#act-filter input[value="Ukraine"]');
-  assert(ukraineAct===all('#act-filter input').at(-1), 'Ukraine is last in the Act dropdown');
+  assert(ukraineAct===all('#act-filter input').at(-2) && all('#act-filter input').at(-1).value==='Memorial', 'Memorial follows Ukraine in the Act dropdown');
   if(frame.width>760){
     const breaks=all('#replay-date-breaks .replay-date-break');
     assert(breaks.length===1 && breaks[0].dataset.fromYear==='2025' && breaks[0].dataset.toYear==='2026',
@@ -610,8 +615,7 @@ function run(frame) {
   assert(all('#inspector .committee-referrals li').length===9 &&
     q('#inspector .committee-referrals a[href$="#page=1"]'),
     'the bill opens the full sourced referral list');
-  assert(q('#inspector [data-history-record="ukraine-introduced"]').nextElementSibling.textContent.includes('Referred to 9 committees'),
-    'the first history entry also records the referral');
+  assert(!q('#inspector .change-trail'),'the sourced referral list stands without the old change trail');
   q('#evidence-dialog [data-close-evidence]').click();
   const ruleProposed=findStop(s=>s.includes('H.Res. 518 proposed'));
   setStop(ruleProposed);
@@ -769,8 +773,7 @@ function run(frame) {
   assert(receiptRow?.querySelectorAll('button.board-day-badge').length===1,
     'the receipt still appears as one New activity entry');
   receivedBill.click();
-  assert(q('#inspector .change-trail [data-history-record="ukraine-senate-received"]'),
-    'the bill pane still includes the dated receipt');
+  assert(!q('#inspector .change-trail'),'the bill pane omits the full change trail');
   q('#evidence-dialog [data-close-evidence]').click();
   const setupWire=wire('5H.1');
   assert(setupWire.dataset.from==='house-pass-version' && setupWire.dataset.to==='senate-floor-access' && !wire('6S.5') &&
@@ -831,25 +834,8 @@ function run(frame) {
   };
   assertSetupTrain();
   q(board+' [data-board-mark-id="event:senate-procedure"]').click();
-  const trail=all('#inspector [data-history-record]');
-  assert(trail.length===14 && trail[0].dataset.historyRecord==='ukraine-bill-introduced' &&
-    trail.at(-1).dataset.historyRecord==='senate-2913-cloture', 'full dated trail runs from introduction to the scheduled vote');
-  const clotureRefs=all('#inspector .change-trail sup [data-pane-note="cloture"]');
-  assert(clotureRefs.length===2 && clotureRefs[0].textContent===clotureRefs[1].textContent,
-    'both cloture entries point to one numbered definition');
-  assert(q('#inspector').lastElementChild.matches('.pane-glossary-notes') &&
-    q('#pane-note-cloture').textContent.includes('not a vote to take up or pass'), 'the pane footer explains the procedural distinction');
-  clotureRefs[1].click();
-  assert(d.activeElement===q('#pane-note-cloture') && picker.value===filing && mobile.value===filing,
-    'a footnote focuses the definition without changing the active date');
-  q('.pane-glossary-notes [data-event="glossary"]').click();
-  assert(q('#inspector h2').textContent==='Legislative glossary' &&
-    all('#inspector .legislative-glossary dt').some(e=>e.textContent==='Cloture') &&
-    !q('.pane-glossary-notes'),'shared glossary opens without annotating itself');
-  q('#evidence-dialog [data-back]').click();
-  assert(picker.value===filing && q('#pane-note-cloture'),'Back restores the original evidence pane');
-  q('#inspector [data-history-record="ukraine-introduced"]').click();
-  assert(picker.value===firstUkraine && mobile.value===firstUkraine, 'history jump returns to the exact record');
+  assert(!q('#inspector .change-trail'),'the cloture pane omits the full change trail');
+  q('#evidence-dialog [data-close-evidence]').click();
   q('#act-filter summary').click();
   const dateMenuHas = text => [picker,mobile].every(menu=>[...menu.options].some(o=>o.textContent.includes(text)));
   const visibleTick = text => all('#replay-ticks .replay-tick:not([hidden])').some(t=>t.textContent.includes(text));
@@ -871,18 +857,18 @@ function run(frame) {
   assert(dateMenuHas('Ukraine Support Act referred to nine House committees') && dateMenuHas('Scheduled:') &&
     visibleTick('Apr 14'), 'checking immediately restores Ukraine across the menus and desktop timeline');
   const nda=q('#act-filter input[value="NDAA"]'), iaa=q('#act-filter input[value="IAA"]');
-  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();
+  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();q('#act-filter input[value="Memorial"]').click();
   assert(dateMenuHas('Funding only') && !dateMenuHas('Funding + defense bill') && !dateMenuHas('Possible House + Senate') &&
     !dateMenuHas('Luna (R–FL)’s amendments'), 'Ukraine-only retains its funding route and removes unrelated defense forecasts');
   setStop(firstUkraine);
   q('#replay-scrubber').dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true,cancelable:true}));
   assert(picker.value===ruleProposed && mobile.value===picker.value,
     'desktop keyboard scrubbing skips hidden stops and syncs mobile');
-  ukraineAct.click();
+  applyActMask(0);
   assert(picker.options.length===1 && mobile.options.length===1 && picker.selectedOptions[0].dataset.kind==='today' &&
     !q('#replay-ticks .replay-tick:not(.replay-today-tick):not([hidden])') && !q('#records li') &&
     new win.URL(win.location.href).searchParams.get('acts')==='' &&
-    q('#replay-day-entity-count').hidden,'zero Acts leaves Today and the scaffold without legislative events');
+    q('#replay-day-entity-count').hidden,'zero Acts leaves Today and the scaffold without legislative events '+JSON.stringify({sizes:[picker.options.length,mobile.options.length],kind:picker.selectedOptions[0]?.dataset.kind,ticks:all('#replay-ticks .replay-tick:not(.replay-today-tick):not([hidden])').map(t=>t.textContent),records:!!q('#records li'),url:new win.URL(win.location.href).searchParams.get('acts'),count:q('#replay-day-entity-count').textContent,hidden:q('#replay-day-entity-count').hidden,checked:all('#act-filter input:checked').map(b=>b.value)}));
   assert(!all(art).some(actuallyDrawn),'zero Acts draws no badges, including reused published bill chips');
   if(frame.width>760)assert(!q('#replay-date-breaks .replay-date-break'),'Act filters remove obsolete gap markers');
   ukraineAct.click();
@@ -899,7 +885,7 @@ function run(frame) {
 
 
 
-  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();
+  nda.click();iaa.click();q('#act-filter input[value="FIA"]').click();q('#act-filter input[value="Organ"]').click();q('#act-filter input[value="Memorial"]').click();
   assert(!new win.URL(win.location.href).searchParams.has('acts'),'all acts restore the default URL');
   q('#act-filter summary').click();
   const fundingOnly = findStop(s => s.includes('Forecast: Funding only'));
@@ -1036,29 +1022,9 @@ function run(frame) {
   assert(picker.value === scheduled && mobile.value === scheduled, 'ordinary letter references must stay on selected date');
 
   q(board+' [data-board-mark-id="bill:house"]').click();
-  const foot = q('#inspector .change-trail') ?? q('.change-trail');
-  assert(foot && (!foot.nextElementSibling || foot.nextElementSibling.matches('.pane-glossary-notes')), 'only glossary notes may follow the dated history');
-  const ids = [...foot.querySelectorAll('[data-history-record]')].map(b => b.dataset.historyRecord);
-  for (const id of ['house-draft','luna-submitted-1393','luna-submitted-1394','luna-floor-319','luna-floor-320','house-passed','senate-received-house','removal-letter'])
-    assert(ids.includes(id), 'missing history record: ' + id);
-  const june = foot.querySelector('[data-history-record="luna-submitted-1393"]');
-  assert(june.previousElementSibling.dateTime === '2026-06-29', 'verified date appears above badge');
-  june.click();
-  assert(picker.value === findStop(s => s.includes('House Rules submission 1393')) && mobile.value === picker.value, 'historical badge changes both selectors');
-  assert(d.activeElement.dataset.boardMarkId === 'event:luna-submitted-1393:sec219', 'focus exact submitted amendment');
-  assert(mark('event:luna-submitted-1393:sec219').querySelector('.bill-watch-flag') && mark('piece:sec219').querySelector('.bill-watch-flag'),'the §219 provision and the concrete amendment are both flagged');
-  q(board+' [data-board-mark-id="bill:house"]').click();
-  const historyVote=q('.change-trail [data-history-record="house-passed"]');
-  assert(historyVote.firstElementChild.dataset.icon==='vote' && historyVote.children[1].textContent==='H.R. 8800',
-    'the dated history also preserves icon-first bill identification');
-  historyVote.click();
-  assert(picker.value === findStop(s => s.includes('Roll call 278')), 'select House passage, not earlier event on July 22');
-  assert(d.activeElement.dataset.boardMarkId === 'event:house-passed:sec219', 'focus exact recorded vote');
-  assert(mark('event:house-passed:sec219').querySelector('.bill-watch-flag'),'the recorded vote on the NDAA is flagged');
-
-  q(board+' [data-board-mark-id="bill:house"]').click();
-  q('.change-trail [data-history-record="removal-letter"]').click();
-  assert(picker.value === findStop(s => s.includes('Signed letter: 12 senators')), 'letter selects its own date');
+  assert(!q('#inspector .change-trail'),'the draft pane omits the full change trail');
+  q('#evidence-dialog [data-close-evidence]').click();
+  setStop(findStop(s => s.includes('Signed letter: 12 senators')));
   assert(mark('piece:sec618').querySelector('.bill-watch-flag') && !q(board+' .replay-scoped-letter .bill-watch-flag'),'flag the original letter once, not every cross-reference');
   const inbox=mark('piece:sec618');
   q('#board-fit').click();
@@ -1086,7 +1052,6 @@ function run(frame) {
   const passiveColor=win.getComputedStyle(dateCounts.find(b=>!b.parentElement.hasAttribute('aria-current')));
   assert(selectedColor.backgroundColor===passiveColor.color && selectedColor.color===passiveColor.backgroundColor,
     'selected day swaps the badge text and background colors');
-  assert(d.activeElement.dataset.boardMarkId?.includes('removal-letter'), 'focus exact letter on bill trail');
   assert(count.textContent === '3' && all(menu+' [data-activity="removal-letter"]').length===1 &&
     all(menu+' [data-activity="removal-letter"] button.board-day-badge').length > 1,
     'one letter activity can explain and navigate several badges without inflating the count');
@@ -1370,7 +1335,7 @@ function start(){
       try {
         const d=deepLink.contentDocument,q=s=>d.querySelector(s);
         const picker=q('#forecast-select');
-        assert(q('#act-selection-status').textContent.includes('1 of 5 acts selected: NDAA.') && picker.selectedOptions[0].dataset.kind==='today',
+        assert(q('#act-selection-status').textContent.includes('1 of 6 acts selected: NDAA.') && picker.selectedOptions[0].dataset.kind==='today',
           'an expired NDAA-only link opens Today without expanding the scope');
         q('#replay-prev').click();
         assert(picker.selectedOptions[0].dataset.kind==='recorded' && !q('.replay-forecast-text'),

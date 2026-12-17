@@ -32,12 +32,12 @@ async function until(check,message){
       const labels=[...menu.querySelectorAll('label .act-option-name')];
       await until(()=>menu.open&&labels.every(label=>label.getClientRects().length),
         'native picker opens and its Act labels become visible');
-      assert(labels.length===5&&labels.every(label=>!/[HS]\.(?:R\.)?\s*\d/.test(label.textContent)),
+      assert(labels.length===6&&labels.every(label=>!/[HS]\.(?:R\.)?\s*\d/.test(label.textContent)),
         'filter rows contain Act names, not bill lists at every width');
       assert(labels.every(label=>label.getClientRects().length)&&trigger.textContent.trim()==='Filter acts'&&
         trigger.getAttribute('aria-describedby')==='act-selection-status',
         'compact trigger is consistent and exposes accessible selection status');
-      assert([...menu.querySelectorAll('input')].every(input=>input.checked),'five Acts start selected');
+      assert([...menu.querySelectorAll('input')].every(input=>input.checked),'six Acts start selected');
       const bounds=menu.querySelector('form').getBoundingClientRect();
       assert(bounds.left>=0&&bounds.right<=d.documentElement.clientWidth+1,
         'the picker fits the viewport (bounds '+bounds.left+'…'+bounds.right+
@@ -48,6 +48,13 @@ async function until(check,message){
         assert(details.getAttribute('aria-expanded')==='true'&&q('#act-detail-iaa a[href$="#page=38"] [data-icon="frankenstein"]'),
           'IAA Details ties the carrier icon to the official H.R. 11244 draft text');
         assert(q('#act-filter input[value="IAA"]').checked,'opening Details does not change the selection');
+        const memorial=q('#act-filter input[value="Memorial"]').closest('.act-choice');
+        assert(memorial.querySelector('.act-option-name [data-icon="frankenstein"]'),'Memorial gets the carrier icon');
+        memorial.querySelector('button').click();
+        assert(q('#act-detail-memorial').textContent.includes('333–88')&&
+          q('#act-detail-memorial a[href*="BILLS-119s1353es"]')&&q('#act-detail-memorial a[href*="2026365"]'),
+          'Memorial Details explains and links the two different versions');
+
         q('[aria-controls="act-detail-fia"]').click();
         assert(q('#act-detail-fia').textContent.includes('Dec. 14')&&
           q('#act-detail-fia').textContent.includes('H.R. 2306')&&
@@ -68,7 +75,7 @@ async function until(check,message){
         assert(!q('.board-mobile-act-guide'),'phone has no redundant color guide in the legend');
         trigger.click();
         q('#act-filter input[value="IAA"]').click();
-        assert([...key.querySelectorAll('.bill')].map(e=>e.textContent).join(',')==='NDAA,FIA,Organ,Ukraine,N/A',
+        assert([...key.querySelectorAll('.bill')].map(e=>e.textContent).join(',')==='NDAA,FIA,Organ,Ukraine,Memorial,N/A',
           'phone strip still tracks checked Acts after the redundant guide was removed');
         continue;
       }
@@ -93,7 +100,7 @@ async function until(check,message){
       q('#act-filter input[value="IAA"]').click();
       const legend=[...d.querySelectorAll('.custody-act-key .bill')].map(e=>e.textContent).join(',');
       openGuide();
-      assert(legend==='NDAA,FIA,Organ,Ukraine,N/A'&&q('#act-filter input[value="NDAA"]').checked&&
+      assert(legend==='NDAA,FIA,Organ,Ukraine,Memorial,N/A'&&q('#act-filter input[value="NDAA"]').checked&&
         !q('[data-act-guide-bills="IAA"]')&&bills('NDAA')[0].dataset.billIdentity==='H.R. 11244',
         'the guide tracks selected Acts without hiding the NDAA carrier bill when IAA is unchecked');
     }catch(error){document.body.dataset.result=width+'px '+error.message;return;}
