@@ -39,6 +39,10 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
     const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
     assert(hearingIcon()?.dataset.icon==='hearing','the Memorial hearing uses the desk microphone, not a floor debate icon');
+    q('.board-key-action[data-event="lex-hearing"]').click();
+    assert(q('#inspector h2')?.textContent==='Committee hearing'&&q('#inspector').textContent.includes('hears testimony'),
+      'the hearing legend opens the correct definition');
+    q('#evidence-dialog [data-close-evidence]').click();
     select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
     assert(hearingIcon()?.dataset.icon==='hearing','the hearing retains its hearing icon on later dates');
     select(/reports the memorial/);assert(holder()==='sf','reported to Senate');

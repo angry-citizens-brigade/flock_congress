@@ -540,6 +540,10 @@
       "name": "Published text",
       "definition": "Legislative wording made public. A draft bill is proposed bill text that has not been introduced. Once formally introduced or reported as a numbered bill, say “bill” and name the version. Publication is not passage or enactment."
     },
+    "hearing": {
+      "name": "Committee hearing",
+      "definition": "A committee or subcommittee hears testimony. This badge does not show a vote, an amendment, or a rule for debate."
+    },
     "floor-debate": {
       "name": "Floor debate",
       "definition": "Documented debate on a measure. The count, when available, is the number of sourced speaking turns, including repeats. It is not a vote count."
