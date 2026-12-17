@@ -92,4 +92,4 @@ Open [Track bills and provisions](http://127.0.0.1:8000/) after starting the ser
 
 ## License
 
-The project’s code and documentation are available under the [MIT License](LICENSE). The Flock Congress and Angry Citizens Brigade names, logos, wordmarks, and branding artwork are not covered by that license. This includes the logo artwork in `watch/flock-congress-*.png` and branding visible in screenshots. Third-party source materials retain their own terms.
+The project’s code and documentation are available under the [MIT License](https://github.com/angry-citizens-brigade/flock_congress/blob/main/LICENSE). The Flock Congress and Angry Citizens Brigade names, logos, wordmarks, and branding artwork are not covered by that license. This includes the logo artwork in `watch/flock-congress-*.png` and branding visible in screenshots. Third-party source materials retain their own terms.
