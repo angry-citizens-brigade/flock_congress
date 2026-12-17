@@ -1,0 +1,55 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(v,m)=>{if(!v)throw Error(m);};
+(async()=>{
+ try{
+  const ids=['memorial-s1353-introduced','memorial-s1353-senate-referred','memorial-s1353-hearing',
+    'memorial-s1353-reported','memorial-s1353-committee-amendment','memorial-s1353-senate-passed',
+    'memorial-s1353-house-received','fia-s1353-house-text-dec16','fia-s1353-house-motion-dec16',
+    'fia-s1353-house-debate-dec16','fia-s1353-house-passed-dec16'];
+  for(const [acts,width] of [['FIA',320],['FIA,NDAA',1280],['NDAA',320],['',1280],[null,320]]){
+    const frame=document.createElement('iframe'); frame.width=width;frame.height=850;
+    const ready=new Promise(resolve=>frame.onload=resolve);
+    const params=new URLSearchParams();
+    if(acts!==null){params.set('board','custody');params.set('acts',acts);
+      if(acts.includes('FIA'))params.set('replay',ids[0]);}
+    frame.src='explorer.html'+(params.size?'?'+params.toString():'');
+    document.body.append(frame);await ready;
+    const doc=frame.contentDocument,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)];
+    const train=()=>q('.custody-train.active[data-bill="s1353"]');
+    const holder=()=>train()?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+    const menu=q(width===320?'#replay-mobile-date':'#forecast-select');
+    if(acts!==null&&!acts.includes('FIA')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
+    if(acts===null){assert(train()&&holder()==='hf','default fresh load should show S. 1353 held by House');frame.remove();continue;}
+    assert(holder()==='sd','introduced custody, '+width);
+    assert(train().dataset.actColor==='neutral','memorial origin is not labeled surveillance');
+    assert(train().querySelector('[data-custody-section="memorial"]').textContent.includes('2032'),'original deadline');
+    assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'no future clause at introduction');
+    const select=re=>{const o=[...menu.options].find(x=>re.test(x.textContent));assert(o,'missing '+re);menu.value=o.value;menu.dispatchEvent(new frame.contentWindow.Event('change'));};
+    select(/refers the memorial/);assert(holder()==='sc','verified committee referral');
+    select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
+    select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
+    select(/reports the memorial/);assert(holder()==='sf','reported to Senate');
+    select(/Senate passes the memorial-only/);assert(holder()==='sf','Senate passage is not House receipt');
+    select(/House receives the Senate’s memorial/);assert(holder()==='hf','House receipt changes chamber');
+    assert(!train().querySelector('[data-icon="frankenstein"]'),'no stitch before House print');
+    select(/House posts S. 1353/);
+    const print=train().querySelector('.document[data-event="'+ids[7]+'"]');
+    assert(Array.from(train().querySelectorAll('[data-event="'+ids[7]+'"]')).filter(b=>b.parentElement===print.parentElement).length===1,'same-day House print has one procedure badge');
+    assert(print.querySelector('[data-icon="frankenstein"]'),'House uses Frankenstein glyph on actual print');
+    const poles=train().querySelector('[data-custody-section-of="'+ids[7]+'"]');
+    assert(poles.querySelectorAll('[data-custody-section="added-surveillance"]').length===3,'three added policy poles');
+    poles.querySelector('[data-event="'+ids[7]+'-sec2b"]').click();
+    assert(q('#evidence-dialog').open&&q('#inspector a[href$="S1353_SUS_xml.pdf#page=2"]'),'§2(b) opens exact official text');
+    q('[data-close-evidence]').click();
+    select(/House passes S. 1353 with/);
+    assert(holder()==='hf'&&train().querySelector('.decision[data-event="'+ids.at(-1)+'"]'),'House vote on same held train');
+    assert(train().querySelectorAll('[data-custody-section-of="'+ids[7]+'"]').length===1,'passage does not duplicate the text');
+    select(/House receives the Senate’s memorial/);
+    assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'rewind removes later text');
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+ }catch(e){document.body.dataset.result=e.message;}
+})();
+</script>

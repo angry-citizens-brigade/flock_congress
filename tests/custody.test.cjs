@@ -170,3 +170,34 @@ assert.equal(actors('ndaa-11244-fast-track-debate-dec16').qualifying,0);
 assert.equal(actors('fia-house-introduced').qualifying,1);
 assert.equal(actors('fia-warrant-rule-vote').qualifying,0);
 assert.equal(actors('senate-ndaa-cloture-filed').qualifying,0);
+
+const memorialFrames=ordered.filter(f=>!f.displayBefore).flatMap(f=>[
+  ...ordered.filter(step=>step.displayBefore===f.records[0]),f
+]);
+const s1353=(id,allow=true)=>{
+  const stop=memorialFrames.findIndex(f=>f.records.includes(id));
+  assert(stop>=0,id);
+  return model(data,byId,memorialFrames.slice(0,stop+1),{...opts,billInScope:key=>allow&&key==='s1353'});
+};
+const introduced=s1353('memorial-s1353-introduced').trains.get('s1353');
+assert.equal(introduced.at,'sd');
+assert.equal(introduced.editions[0].record.custodyActColor,'neutral');
+assert.equal(introduced.editions[0].record.custodySections[0].label,'§1 · Memorial authority to 2032');
+assert.equal(s1353('memorial-s1353-senate-referred').trains.get('s1353').at,'sc');
+assert.equal(s1353('memorial-s1353-hearing').trains.get('s1353').editions.length,1);
+assert.equal(s1353('memorial-s1353-reported').trains.get('s1353').at,'sf');
+assert.equal(s1353('memorial-s1353-senate-passed').trains.get('s1353').at,'sf');
+const held=s1353('memorial-s1353-house-received');
+assert.equal(held.trains.get('s1353').at,'hf');
+assert.equal(held.trains.get('s1353').editions.length,3);
+assert(held.trains.get('s1353').editions.every(v=>v.record.custodySections.length===1));
+const rewritten=s1353('fia-s1353-house-text-dec16');
+assert.equal(rewritten.trains.get('s1353').editions.at(-1).icon,'frankenstein');
+assert.deepEqual(rewritten.trains.get('s1353').editions.at(-1).record.custodySections.map(s=>s.group),
+  ['memorial','surveillance-heading','added-surveillance','added-surveillance','added-surveillance']);
+const s1353Vote=s1353('fia-s1353-house-passed-dec16');
+assert.equal(s1353Vote.trains.get('s1353').at,'hf');
+assert.equal(s1353Vote.trains.get('s1353').editions.length,4,'house passage cites the previous print, not an invented new edition');
+assert(s1353Vote.trains.get('s1353').parked.get('hf').decisions.some(v=>v.id==='fia-s1353-house-passed-dec16'));
+assert(!s1353('fia-s1353-house-passed-dec16',false).trains.has('s1353'));
+console.log('S. 1353 memorial and later surveillance train: custody, scopes, append-only texts and House-only passage passed.');

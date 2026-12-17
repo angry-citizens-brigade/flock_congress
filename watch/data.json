@@ -36,6 +36,13 @@
     },
     "senate-2913-cloture-failed": {
       "onDateOnly": true
+    },
+    "fia-s1353-house-text-dec16": {
+      "group": "surveillance-s1353",
+      "until": "fia-s1353-house-passed-dec16"
+    },
+    "fia-s1353-house-passed-dec16": {
+      "group": "surveillance-s1353"
     }
   },
   "houseProcedures": {
@@ -417,6 +424,12 @@
       "Iran War Powers withdrawal resolution",
       "H.Con.Res. 126 · separate from any funding cutoff",
       1044
+    ],
+    [
+      "s1353",
+      "S. 1353 · Second Division Memorial",
+      "Memorial bill, later House surveillance carrier",
+      1164
     ]
   ],
   "terms": {
@@ -874,6 +887,11 @@
       "name": "House Rules Committee",
       "definition": "The House committee that recommends rules for floor debate and determines which amendments those rules would allow. The full House decides whether to adopt a proposed rule.",
       "url": "https://rules.house.gov/about/rules-committee-members"
+    },
+    "s1353": {
+      "name": "S. 1353 · Second Division Memorial bill",
+      "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
     }
   },
   "events": [
@@ -5577,7 +5595,13 @@
       "id": "fia-house-introduced",
       "title": "H.R. 11245 introduced in the House",
       "actor": "Rep. Eric A. “Rick” Crawford (R–AR-01)",
-      "verifiedActors": [{"personId": "bio-c001087", "action": "Introduced the bill", "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"}],
+      "verifiedActors": [
+        {
+          "personId": "bio-c001087",
+          "action": "Introduced the bill",
+          "source": "https://www.govinfo.gov/content/pkg/BILLS-119hr11245ih/html/BILLS-119hr11245ih.htm"
+        }
+      ],
       "authorEntity": "bio-c001087",
       "fact": "[[bio-c001087]] introduced the [[hr11245|Foreign Intelligence Accountability Act (H.R. 11245)]].",
       "why": "This is a standalone surveillance bill, not the Intelligence Authorization Act in the defense draft.",
@@ -6723,7 +6747,11 @@
         ]
       },
       "custodySpeech": {
-        "alongside": ["ndaa-compromise", "house", "senate"],
+        "alongside": [
+          "ndaa-compromise",
+          "house",
+          "senate"
+        ],
         "recordedAt": "2026-12-15T23:25:00Z"
       },
       "sources": [
@@ -6778,7 +6806,13 @@
         "caption": "Rogers moves to pass H.R. 11244",
         "explanation": "Motion to pass; no vote yet."
       },
-      "verifiedActors": [{"personId": "rogers", "action": "Moved to pass the bill under suspension", "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"}],
+      "verifiedActors": [
+        {
+          "personId": "rogers",
+          "action": "Moved to pass the bill under suspension",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        }
+      ],
       "authorEntity": "rogers"
     },
     {
@@ -6825,7 +6859,13 @@
         "to": "hf",
         "label": "House takes up bill under suspension of the rules"
       },
-      "custodyContextActors": [{"personId": "rogers", "action": "Moved to pass H.R. 11244 under suspension immediately before debate; not counted as a verified debate turn", "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"}],
+      "custodyContextActors": [
+        {
+          "personId": "rogers",
+          "action": "Moved to pass H.R. 11244 under suspension immediately before debate; not counted as a verified debate turn",
+          "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        }
+      ],
       "debateTurns": {
         "status": "pending",
         "turns": []
@@ -6886,9 +6926,744 @@
       }
     },
     {
+      "id": "memorial-s1353-introduced",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2025-04-08",
+      "title": "Sen. Murkowski introduces the Second Division Memorial bill",
+      "actor": "Sen. Lisa Murkowski (R–AK)",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Introduced in Senate",
+      "fact": "S. 1353 as introduced would extend authority to modify the Second Division Memorial in Washington, D.C., through September 30, 2032. It contained no surveillance provisions.",
+      "why": "It was a memorial-only bill when introduced.",
+      "means": "It was a memorial-only bill when introduced.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Introduced Senate text (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353is/xhtml/BILLS-119s1353is.html"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Sen. Murkowski introduces the Second Division Memorial bill"
+      },
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "Sen. Murkowski introduces the Second Division Memorial bill",
+        "explanation": "It was a memorial-only bill when introduced."
+      },
+      "custodyActColor": "neutral",
+      "custodySections": [
+        {
+          "record": "memorial-s1353-introduced-sec1",
+          "label": "§1 · Memorial authority to 2032",
+          "group": "memorial"
+        }
+      ]
+    },
+    {
+      "id": "memorial-s1353-senate-referred",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2025-04-08",
+      "title": "Senate refers the memorial bill to Energy and Natural Resources",
+      "actor": "U.S. Senate",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Read twice and referred",
+      "fact": "The Senate read S. 1353 twice and referred it to the Committee on Energy and Natural Resources.",
+      "why": "Referral sends the bill for committee work, not approval.",
+      "means": "Referral sends the bill for committee work, not approval.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Introduced print and referral",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353is/xhtml/BILLS-119s1353is.html"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Senate refers the memorial bill to Energy and Natural Resources"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate refers the memorial bill to Energy and Natural Resources",
+        "explanation": "Referral sends the bill for committee work, not approval."
+      },
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "memorial-s1353-hearing",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2025-12-09",
+      "title": "Senate subcommittee hears testimony on the memorial bill",
+      "actor": "Senate Energy and Natural Resources Subcommittee on National Parks",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Hearing · no vote",
+      "fact": "The Subcommittee on National Parks included S. 1353 in a hearing on pending public-lands legislation.",
+      "why": "A hearing collects testimony; it neither amended nor passed the bill.",
+      "means": "A hearing collects testimony; it neither amended nor passed the bill.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Official hearing transcript",
+          "https://www.govinfo.gov/content/pkg/CHRG-119shrg62251/html/CHRG-119shrg62251.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Senate subcommittee hears testimony on the memorial bill"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate subcommittee hears testimony on the memorial bill",
+        "explanation": "A hearing collects testimony; it neither amended nor passed the bill."
+      },
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "memorial-s1353-ordered-reported",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-02-04",
+      "title": "Senate committee orders the memorial bill reported with an amendment",
+      "actor": "Senate Committee on Energy and Natural Resources",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Ordered reported · amended",
+      "fact": "The Senate Energy and Natural Resources Committee ordered S. 1353 favorably reported with an amendment.",
+      "why": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23.",
+      "means": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Congressional Record · committee business meeting",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-02-04/pdf/CREC-2026-02-04-dailydigest.pdf#page=2"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Senate committee orders the memorial bill reported with an amendment"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate committee orders the memorial bill reported with an amendment",
+        "explanation": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23."
+      },
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "memorial-s1353-reported",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-07-23",
+      "title": "Senate committee reports the memorial bill with an amendment",
+      "actor": "Sen. Mike Lee (R–UT), reporting for Senate Energy and Natural Resources",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Reported amended · Calendar 475",
+      "fact": "The committee recommended changing the memorial authority deadline from September 30, 2032 to September 30, 2033. The measure was placed on Senate Calendar 475; no separate written report was filed.",
+      "why": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill.",
+      "means": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Official Senate-reported text (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353rs/xhtml/BILLS-119s1353rs.html"
+        ],
+        [
+          "Calendar 475 listing",
+          "https://www.govinfo.gov/content/pkg/CCAL-119scal-2026-11-12/html/CCAL-119scal-2026-11-12-pt6.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Senate committee reports the memorial bill with an amendment"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate committee reports the memorial bill with an amendment",
+        "explanation": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill."
+      },
+      "custodyActColor": "neutral",
+      "custodySections": [
+        {
+          "record": "memorial-s1353-reported-sec1",
+          "label": "§1 · Proposed 2033 deadline",
+          "group": "memorial"
+        }
+      ]
+    },
+    {
+      "id": "memorial-s1353-committee-amendment",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-11-12",
+      "title": "Senate agrees to the memorial committee amendment",
+      "actor": "U.S. Senate",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Committee amendment agreed to without objection",
+      "fact": "The Senate agreed to the committee amendment, changing the proposed end date from September 30, 2032 to September 30, 2033.",
+      "why": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance.",
+      "means": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Congressional Record · Senate consideration",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-11-12/html/CREC-2026-11-12-pt1-PgS5666-8.htm"
+        ],
+        [
+          "Reported Senate amendment",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353rs/xhtml/BILLS-119s1353rs.html"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "Senate agrees to the memorial committee amendment"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Senate agrees to the memorial committee amendment",
+        "explanation": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance."
+      },
+      "custodyActColor": "neutral",
+      "voteMethod": "unanimous-consent"
+    },
+    {
+      "id": "memorial-s1353-senate-passed",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-11-12",
+      "title": "Senate passes the memorial-only bill as amended",
+      "actor": "U.S. Senate",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Passed amended without objection",
+      "fact": "The Senate passed S. 1353 as amended. Section 1 extends the memorial authority through September 30, 2033; the text contains no surveillance provision.",
+      "why": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December.",
+      "means": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Senate-passed text (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ],
+        [
+          "Congressional Record · Senate passage",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-11-12/html/CREC-2026-11-12-pt1-PgS5666-8.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "vote",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Senate passes memorial text without objection"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-pass-version"
+        ],
+        "caption": "Senate passes the memorial-only bill as amended",
+        "explanation": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December."
+      },
+      "custodyActColor": "neutral",
+      "voteMethod": "unanimous-consent",
+      "custodySections": [
+        {
+          "record": "memorial-s1353-senate-passed-sec1",
+          "label": "§1 · Memorial authority to 2033",
+          "group": "memorial"
+        }
+      ]
+    },
+    {
+      "id": "memorial-s1353-house-received",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-11-16",
+      "timeEastern": "4:44 p.m.",
+      "title": "House Clerk receives Senate notice that the memorial bill passed",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Senate passage notice received",
+      "fact": "The House Clerk received the Senate’s passage message at 4:44 p.m. Eastern on Nov. 16. At the Nov. 17 sitting, the message was presented to the House and S. 1353 was recorded as held at the desk.",
+      "why": "Receipt is not House debate or passage. The text received was still only about the memorial.",
+      "means": "Receipt is not House debate or passage. The text received was still only about the memorial.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "House Clerk’s timed receipt and Nov. 17 floor record (H6236)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-11-17/pdf/CREC-2026-11-17.pdf#page=8"
+        ],
+        [
+          "Official House calendar and action history",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-16/html/CCAL-119hcal-2026-12-16-pt13.htm"
+        ],
+        [
+          "Exact Senate text received by the House",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "House Clerk receives Senate notice that the memorial bill passed"
+      },
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House Clerk receives Senate notice that the memorial bill passed",
+        "explanation": "Receipt is not House debate or passage. The text received was still only about the memorial.",
+        "handoff": true
+      },
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "House posts S. 1353 text with a new surveillance section",
+      "actor": "U.S. House floor repository",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "House floor print · not yet adopted",
+      "fact": "The published floor text keeps the Senate’s memorial extension to September 30, 2033 in §1 and adds §2 on surveillance authority. The print footer is 8:35 p.m. Eastern; the floor repository shows an 8:52 p.m. update.",
+      "why": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version.",
+      "means": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "Exact House floor print · §1 and §2",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ],
+        [
+          "Before: Senate-passed memorial text (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ],
+        [
+          "House floor repository",
+          "https://docs.house.gov/floor/"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "frankenstein",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "House posts S. 1353 text with a new surveillance section"
+      },
+      "processLink": {
+        "nodes": [
+          "house-edits"
+        ],
+        "caption": "House posts S. 1353 text with a new surveillance section",
+        "explanation": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version."
+      },
+      "timeEastern": "8:52 p.m.",
+      "availableAt": "2026-12-17T01:52:00Z",
+      "custodyWatchReason": "The House floor print adds surveillance authority where the Senate version only addressed the memorial.",
+      "custodySections": [
+        {
+          "record": "fia-s1353-house-text-dec16-sec1",
+          "label": "§1 · Memorial retained",
+          "group": "memorial"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2",
+          "label": "§2 · Surveillance added",
+          "group": "surveillance-heading"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2a",
+          "label": "§2(a) · Extend through June 17",
+          "group": "added-surveillance"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2b",
+          "label": "§2(b) · End new collection at cutoff",
+          "group": "added-surveillance"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2c",
+          "label": "§2(c) · Conditions before extension",
+          "group": "added-surveillance"
+        }
+      ]
+    },
+    {
+      "id": "fia-s1353-house-motion-dec16",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "Rep. Lee moves to fast-track S. 1353 with the surveillance amendment",
+      "actor": "Rep. Laurel Lee (R–FL)",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Motion to suspend the rules",
+      "fact": "The House took up the proposed rewrite under suspension of the rules. The motion asked the House to pass S. 1353 as amended.",
+      "why": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill.",
+      "means": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "House Clerk · floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions?date=2026-12-16"
+        ],
+        [
+          "Exact House floor print",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Fast-track motion"
+      },
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "Rep. Lee moves to fast-track S. 1353 with the surveillance amendment",
+        "explanation": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill."
+      },
+      "timeEastern": "9:21 p.m.",
+      "availableAt": "2026-12-17T02:21:06Z"
+    },
+    {
+      "id": "fia-s1353-house-debate-dec16",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "House debates S. 1353 under fast-track rules",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official chamber or committee record; private drafting authorship unknown.",
+      "status": "Debate · no vote yet",
+      "fact": "The House proceeded with forty minutes of debate on S. 1353 under suspension of the rules.",
+      "why": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately.",
+      "means": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "House Clerk · floor debate",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions?date=2026-12-16"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "floor-debate",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · House debate"
+      },
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "House debates S. 1353 under fast-track rules",
+        "explanation": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately."
+      },
+      "timeEastern": "9:21 p.m.",
+      "availableAt": "2026-12-17T02:21:27Z"
+    },
+    {
+      "id": "memorial-s1353-introduced-sec1",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2025-04-08",
+      "title": "S. 1353 §1 · Memorial authority to 2032",
+      "actor": "Sen. Lisa Murkowski (R–AK)",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "Introduced in Senate",
+      "fact": "Would keep the authority to modify the Second Division Memorial through September 30, 2032.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353is/xhtml/BILLS-119s1353is.html"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-memorial-authority",
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "memorial-s1353-reported-sec1",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-07-23",
+      "title": "S. 1353 §1 · Proposed 2033 deadline",
+      "actor": "Sen. Mike Lee (R–UT), reporting for Senate Energy and Natural Resources",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "Reported amended · Calendar 475",
+      "fact": "The reported committee amendment proposes replacing September 30, 2032 with September 30, 2033.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353rs/xhtml/BILLS-119s1353rs.html"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-memorial-authority",
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "memorial-s1353-senate-passed-sec1",
+      "lane": "s1353",
+      "track": "Second Division Memorial bill",
+      "date": "2026-11-12",
+      "title": "S. 1353 §1 · Memorial authority to 2033",
+      "actor": "U.S. Senate",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "Passed amended without objection",
+      "fact": "The memorial-only text passed by the Senate extends the authority through September 30, 2033.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-memorial-authority",
+      "custodyActColor": "neutral"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16-sec1",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "S. 1353 §1 · Memorial retained",
+      "actor": "U.S. House floor repository",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "House floor print · not yet adopted",
+      "fact": "The House floor print retains the Senate’s September 30, 2033 date for modifying the Second Division Memorial.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-memorial-authority",
+      "availableAt": "2026-12-17T01:52:00Z"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16-sec2",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "S. 1353 §2 · Surveillance added",
+      "actor": "U.S. House floor repository",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "House floor print · not yet adopted",
+      "fact": "The House print adds an entire surveillance section to the memorial bill. It proposes a conditional June 17, 2027 extension, a cutoff for new acquisition, and public-disclosure and accounting conditions.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-added-surveillance",
+      "availableAt": "2026-12-17T01:52:00Z"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16-sec2a",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "S. 1353 §2(a) · Extend through June 17",
+      "actor": "U.S. House floor repository",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "House floor print · not yet adopted",
+      "fact": "Would extend Title VII surveillance authority, including Section 702, to June 17, 2027, subject to the conditions in §2(c). This text does not add a general warrant requirement.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-surveillance-extension",
+      "availableAt": "2026-12-17T01:52:00Z"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16-sec2b",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "S. 1353 §2(b) · End new collection at cutoff",
+      "actor": "U.S. House floor repository",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "House floor print · not yet adopted",
+      "fact": "At the June 17, 2027 cutoff, would end the active Section 702 authorizations, orders and directives and stop new acquisition under them, even if the usual statutory transition rules would otherwise preserve them.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=2"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-surveillance-cutoff",
+      "availableAt": "2026-12-17T01:52:00Z"
+    },
+    {
+      "id": "fia-s1353-house-text-dec16-sec2c",
+      "lane": "s1353",
+      "track": "Surveillance extension on S. 1353",
+      "date": "2026-12-16",
+      "title": "S. 1353 §2(c) · Conditions before extension",
+      "actor": "U.S. House floor repository",
+      "authorship": "Version-specific text excerpt; not a separate legislative action.",
+      "status": "House floor print · not yet adopted",
+      "fact": "The changes would apply retroactively to June 11, 2026 only once the required steps are met. Within 45 days after enactment, the intelligence director must publicly release the March 17 surveillance court opinion after review, and Treasury must provide designated committees an unredacted accounting of the Judgment Fund. The intelligence director must then certify and give public notice and notify the House Law Revision Counsel.",
+      "why": "",
+      "means": "Read this provision in the official edition linked below.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "Exact provision text",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=3"
+        ],
+        [
+          "Senate-passed comparison (§1)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ]
+      ],
+      "custodyPolicy": "s1353-surveillance-transparency",
+      "availableAt": "2026-12-17T01:52:00Z"
+    },
+    {
       "id": "fia-s1353-house-passed-dec16",
       "availableAt": "2026-12-17T03:32:02Z",
-      "lane": "house",
+      "lane": "s1353",
       "track": "Foreign Intelligence Accountability Act",
       "date": "2026-12-16",
       "timeEastern": "10:32 p.m.",
@@ -6897,7 +7672,7 @@
       "authorship": "Official House floor record.",
       "status": "House passed as amended · Roll 365",
       "fact": "The House passed an amended version of S. 1353 under suspension of the rules, 333–88. The Senate originally passed the memorial bill without this surveillance text.",
-      "why": "This is a different bill from H.R. 11245. The House amendment keeps the memorial provision and adds a conditional extension of Title VII surveillance authorities to June 17, 2027.",
+      "why": "The House approved the same text shown at the earlier House print stop: §1 retains the memorial extension; new §2 would conditionally extend Title VII surveillance through June 17, 2027. H.R. 11245 did not pass in this vote.",
       "means": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President.",
       "terms": [],
       "sharedActs": [
@@ -6905,14 +7680,15 @@
       ],
       "boardMarker": {
         "icon": "vote",
-        "label": "S. 1353 · House passed"
-      },
-      "custodyFloorActivity": {
-        "alongside": [
-          "fia"
-        ]
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · House passage · 333–88"
       },
       "sources": [
+        [
+          "House Clerk · Roll 365",
+          "https://clerk.house.gov/Votes/2026365"
+        ],
         [
           "House Clerk: December 16 floor actions",
           "https://clerk.house.gov/FloorSummary/ViewFloorActions"
@@ -6936,7 +7712,17 @@
         ],
         "caption": "House passes S. 1353 with a surveillance extension, 333–88",
         "explanation": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President."
-      }
+      },
+      "recordedVote": {
+        "question": "On motion to suspend the rules and pass the bill, as amended",
+        "tally": "333 yes, 88 no",
+        "threshold": "Two-thirds of members voting",
+        "result": "Passed",
+        "source": "https://clerk.house.gov/Votes/2026365",
+        "sourceLabel": "House Clerk · Roll 365"
+      },
+      "custodyWatchReason": "The Senate must now agree to the House rewrite; November’s memorial-only vote does not count as agreement.",
+      "custodyTextRecord": "fia-s1353-house-text-dec16"
     },
     {
       "id": "ndaa-11244-suspension-failed-dec16",
@@ -8028,7 +8814,11 @@
       "bioguide": "S001185"
     },
     "bio-c001087": {
-      "campaignSupport": {"amountUsd": 31435, "checkedOn": "2026-12-16", "source": "https://www.trackaipac.com/tracker/people/member-rick-crawford-ar-01-r"},
+      "campaignSupport": {
+        "amountUsd": 31435,
+        "checkedOn": "2026-12-16",
+        "source": "https://www.trackaipac.com/tracker/people/member-rick-crawford-ar-01-r"
+      },
       "name": "Eric A. \"Rick\" Crawford",
       "familyName": "Crawford",
       "officeRole": "Representative",
@@ -15791,6 +16581,97 @@
       ],
       "label": "House fast-track vote on H.R. 11244 fails, 205–216",
       "auditNew": true
+    },
+    {
+      "records": [
+        "memorial-s1353-introduced"
+      ],
+      "label": "Sen. Murkowski introduces the Second Division Memorial bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-senate-referred"
+      ],
+      "label": "Senate refers the memorial bill to Energy and Natural Resources",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-hearing"
+      ],
+      "label": "Senate subcommittee hears testimony on the memorial bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-reported"
+      ],
+      "label": "Senate committee reports the memorial bill with an amendment",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-committee-amendment"
+      ],
+      "label": "Senate agrees to the memorial committee amendment",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-senate-passed"
+      ],
+      "label": "Senate passes the memorial-only bill as amended",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-house-received"
+      ],
+      "label": "House receives the Senate’s memorial bill and holds it at the desk",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-house-text-dec16"
+      ],
+      "label": "House posts S. 1353 text with a new surveillance section",
+      "auditNew": true,
+      "displayBefore": "fia-s1353-house-passed-dec16",
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-house-motion-dec16"
+      ],
+      "label": "Rep. Lee moves to fast-track S. 1353 with the surveillance amendment",
+      "auditNew": true,
+      "displayBefore": "fia-s1353-house-passed-dec16",
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-house-debate-dec16"
+      ],
+      "label": "House debates S. 1353 under fast-track rules",
+      "auditNew": true,
+      "displayBefore": "fia-s1353-house-passed-dec16",
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "memorial-s1353-ordered-reported"
+      ],
+      "label": "Senate committee orders the memorial bill reported with an amendment",
+      "auditNew": true,
+      "appendProvisionIndex": true
     }
   ],
   "process": {
@@ -16883,6 +17764,17 @@
         "role": "Enacted funding package",
         "carrier": "Signed as a funding package; the organ protections are in Division G.",
         "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+      }
+    },
+    "s1353": {
+      "act": "FIA",
+      "label": "S. 1353",
+      "caption": "Second Division Memorial bill · later House surveillance carrier",
+      "term": "s1353",
+      "actGuide": {
+        "role": "Memorial bill later used as a surveillance carrier",
+        "carrier": "Only the December 16 House version adds surveillance. The Senate had passed the memorial-only text.",
+        "source": "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
       }
     }
   },
