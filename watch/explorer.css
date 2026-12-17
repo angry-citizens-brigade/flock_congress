@@ -1487,3 +1487,18 @@ dialog .breadcrumbs{margin-right:5.2rem}
 }
 @keyframes badge-search-down-right{from{transform:translate(-100%,-100%);clip-path:inset(100% 0 0 100%)}to{transform:none;clip-path:inset(0)}}
 @media(prefers-reduced-motion:reduce){#timeline .board-badge-search-panel:not([hidden]){animation:none}}
+
+/* Keep edited text and its comparison section on one pole, not a second train. */
+.custody-memorial-stack{display:grid;grid-template-columns:max-content max-content;grid-template-rows:auto auto;gap:40px 16px;flex:none}
+.custody-memorial-senate{display:contents}
+.custody-memorial-senate>.document{grid-area:2/2;justify-self:stretch;justify-content:center;align-self:center}
+.custody-memorial-senate .custody-memorial-retained{position:relative;grid-area:2/1;align-self:center}
+.custody-memorial-retained::after{content:"";position:absolute;inset-inline-start:100%;inset-block-start:50%;width:17px;border-block-start:4px solid #48524c;transform:translateY(-50%);pointer-events:none}
+.custody-memorial-raised{display:grid;justify-items:center;grid-area:1/2;isolation:isolate;position:relative}
+.custody-memorial-stack .custody-memorial-raised::after{content:"";position:absolute;inset-block-start:100%;inset-inline-start:50%;height:40px;border-inline-start:3px solid #794128;transform:translateX(-50%);z-index:-1;pointer-events:none}
+.custody-memorial-bond{display:grid;place-items:center;position:relative;height:24px;width:100%}
+.custody-memorial-bond::before{content:"";position:absolute;inset-block:0;inset-inline-start:50%;border-inline-start:5px solid #794128;transform:translateX(-50%);pointer-events:none}
+.custody-memorial-insertions{position:relative;display:grid;place-items:center;margin-inline-start:42px;min-width:23px;min-height:23px;padding:0 .25rem;border:1px solid #794128;border-radius:50%;background:#794128;color:#fffefa;font-weight:750;cursor:pointer}
+.custody-source-layer>svg [data-source-act="FIA"] path{stroke:#794128}
+.custody-source-layer>svg [data-source-act="FIA"] .custody-source-arrow{fill:#794128;stroke:none}
+.custody-source-layer .custody-memorial-source-pin{min-width:22px;padding:3px;transform:translate(-50%,-50%)}
