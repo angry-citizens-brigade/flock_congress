@@ -172,7 +172,7 @@
     'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
     'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
       context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
-    'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · House morning print','draft'],
+    'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · v. Dec 16, ’26','draft'],
       context:'Posted House draft. Publication did not move the bill or pass it.'},
     'fia-house-introduced':{bill:'fia',seed:true,to:'hd',edition:['Introduced surveillance bill','draft']},
     'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to Judiciary and Intelligence'},
@@ -757,12 +757,34 @@
         placed.push({left,right,top,bottom:top+h});
       }
     }
+    function clearEditorialFlags(){
+      const flags=[...root.querySelectorAll('.custody-editorial-flag')];
+      if(!flags.length)return;
+      const clearance=4;
+      for(const flag of flags)flag.style.removeProperty('--custody-flag-lift');
+      const obstacles=[...root.querySelectorAll(badgeSelector+', .custody-debate-support:not(.custody-editorial-flag)')]
+        .map(e=>e.getBoundingClientRect()).filter(r=>r.width&&r.height);
+      flags.sort((a,b)=>a.getBoundingClientRect().bottom-b.getBoundingClientRect().bottom);
+      for(const flag of flags){
+        const rect=flag.getBoundingClientRect();
+        const scale=rect.height/flag.offsetHeight;
+        if(!scale)continue;
+        const pad=clearance*scale;
+        const near=obstacles.filter(r=>rect.left<r.right+pad&&rect.right>r.left-pad);
+        let bottom=rect.bottom;
+        for(let hit;(hit=near.find(r=>bottom>r.top-pad&&bottom-rect.height<r.bottom+pad));)
+          bottom=hit.top-pad;
+        flag.style.setProperty('--custody-flag-lift',Math.ceil((rect.bottom-bottom)/scale)+'px');
+        obstacles.push(flag.getBoundingClientRect());
+      }
+    }
     function sizePanWidth(){
       // The last badge still needs a full viewport of trailing pan room to dock at the left.
       space.style.width=Math.ceil(cameraWidth*zoom+panX+Math.max(panX,edgeLanding?board.clientWidth:0))+'px';
     }
     function sizeTrainWorld(){
       clearTrainStacks();
+      clearEditorialFlags();
       cameraWidth=Math.max(trainExtent(),activityReplay?.bounds?.right??0);
       root.style.width=cameraWidth+'px';
       sizePanWidth();
@@ -833,7 +855,18 @@
         b.prepend(flag);
         const funding=qualifying?' · '+qualifying+' verified action'+(qualifying===1?'':'s')+' by people with sourced pro-Israel campaign support':'';
         const policy=event.custodyIsraelPolicy?' · '+event.custodyIsraelPolicy:'';
-        b.setAttribute('aria-label',stripMarkup(label)+funding+policy);
+        const contextLabel=context&&event.custodyContextLabel?' · '+event.custodyContextLabel:'';
+        if(contextLabel)b.title=event.custodyContextLabel;
+        b.setAttribute('aria-label',stripMarkup(label)+funding+policy+contextLabel);
+      }
+      if(mark==='vote'&&['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id)){
+        const flag=el('span',null,'custody-debate-support custody-editorial-flag');
+        flag.append(el('span','🇺🇸','custody-board-flag-face'));
+        flag.setAttribute('aria-hidden','true');
+        b.prepend(flag);
+        b.dataset.custodyEditorialFlag='';
+        b.title='U.S. flag: editorial milestone, not a final legislative outcome';
+        b.setAttribute('aria-label',(b.getAttribute('aria-label')??stripMarkup(label))+' · U.S. flag: editorial milestone');
       }
       return b;
     };
@@ -851,42 +884,23 @@
       layer.setAttribute('aria-label','S. 1353 text sources');
       layer.append(wires);root.append(layer);
       const base=root.getBoundingClientRect();
-      const anchor=(element,side)=>{
+      const box=element=>{
         const r=element.getBoundingClientRect();
-        return [(r.left+r.width/2-base.left)/zoom,((side==='top'?r.top:r.bottom)-base.top)/zoom];
+        return {left:(r.left-base.left)/zoom,right:(r.right-base.left)/zoom,y:(r.top+r.height/2-base.top)/zoom};
       };
       const paint=(from,to,fromId,toId,changed)=>{
         if(!from||!to)return;
-        const [x,start]=anchor(from,'top'),[endX,end]=anchor(to,'bottom');
+        const a=box(from),b=box(to),direction=b.left>=a.left?1:-1;
+        const sx=(direction>0?a.right:a.left)+direction*3;
+        const tx=(direction>0?b.left:b.right)-direction*3;
+        const tail=tx-direction*8;
+        const elbow=sx+(tail-sx)*.57;
+        const d=changed?'M '+sx+' '+a.y+' H '+elbow+' V '+b.y+' H '+tail:
+          'M '+sx+' '+a.y+' L '+tail+' '+b.y;
         const group=svg('g',{'data-source-act':'FIA'});
-        const tip=end+4,tail=tip+8;
-        let d,arrow,pinX,pinY;
-        if(changed){
-          const fromBox=from.getBoundingClientRect(),toBox=to.getBoundingClientRect();
-          const direction=endX>=x?1:-1;
-          const sx=((direction>0?fromBox.right:fromBox.left)-base.left)/zoom+direction*4;
-          const sy=(fromBox.top+fromBox.height/2-base.top)/zoom;
-          const tx=((direction>0?toBox.left:toBox.right)-base.left)/zoom-direction*4;
-          const ty=(toBox.top+toBox.height/2-base.top)/zoom;
-          pinX=(sx+tx)/2;pinY=(sy+ty)/2;
-          d='M '+sx+' '+sy+' H '+pinX+' V '+ty+' H '+(tx-direction*8);
-          arrow='M '+tx+' '+ty+' l '+(-direction*8)+' -4 v 8 Z';
-        }else{
-          d='M '+x+' '+(start-4)+' C '+(x+25)+' '+(start-6)+' '+(endX+25)+' '+(tip+17)+' '+endX+' '+tail;
-          arrow='M '+endX+' '+tip+' l -4 8 h 8 Z';
-        }
         group.append(svg('path',{d,'data-text-source':fromId,'data-text-target':toId}));
-        group.append(svg('path',{d:arrow,class:'custody-source-arrow'}));
+        group.append(svg('path',{d:'M '+tx+' '+b.y+' l '+(-direction*8)+' -4 v 8 Z',class:'custody-source-arrow'}));
         wires.append(group);
-        if(changed){
-          const pin=btn('','event',insertedSection,'text-source-pin custody-source-pin custody-memorial-source-pin');
-          pin.dataset.actColor='FIA';
-          pin.dataset.textComparison=morningSection;
-          pin.setAttribute('aria-label','Edited and carried into S. 1353: compare the surveillance extension');
-          pin.append(textSourceOperationIcon('rewritten'));
-          locate(pin,pinX,pinY);
-          layer.append(pin);
-        }
       };
       paint(version(memorialSenate),receiver,memorialSenate,memorialHouse,false);
       paint(section(morningSection),section(insertedSection),morningSection,insertedSection,true);
@@ -903,7 +917,12 @@
       const epoch=++sourceEpoch;
       sourceStatus.hidden=true;
       for(const layer of root.querySelectorAll('.custody-source-layer'))layer.remove();
-      if(!open||badgeHidden||navAnchor.getAttribute('aria-pressed')!=='true')return;
+      const on=open&&!badgeHidden&&navAnchor.getAttribute('aria-pressed')==='true';
+      if(root.classList.contains('custody-source-gap-open')!==on){
+        root.classList.toggle('custody-source-gap-open',on);
+        if(built)sizeTrainWorld();
+      }
+      if(!on)return;
       const memorial=()=>{
         if(sourceEpoch!==epoch)return;
         if(motionUntil>performance.now()){setTimeout(memorial,32);return;}
@@ -977,12 +996,20 @@
             t:Math.min(y,end.y)-(dx?spread:0),b:Math.max(y,end.y)+(dx?spread:0)});
         }
       }
+      const receiverBounds=bounds(receiver);
       for(const stack of root.querySelectorAll('.custody-stack')){
         const r=bounds(stack),extension=parseFloat(stack.style.getPropertyValue('--custody-pole-extension'))||0;
-        const y1=stack.classList.contains('down')?r.t-16-extension:r.t;
+        const trim=stack.matches('.up:has(> [data-custody-memorial-aligned]:first-child)')?46:0;
+        const y1=stack.classList.contains('down')?r.t-16-extension:r.t+trim;
         const y2=stack.classList.contains('down')?r.b:r.b+16+extension;
         // Treat flag poles as narrow obstacles, not procedure edges.
-        obstacles.push({l:r.l-sourcePad,r:r.l+2+sourcePad,t:y1-sourcePad,b:y2+sourcePad,pole:r.l});
+        const pole={l:r.l-sourcePad,r:r.l+2+sourcePad,t:y1-sourcePad,b:y2+sourcePad,pole:r.l};
+        // The receiving badge masks its own pole. Keep the actual pole above
+        // and below it as an obstacle, but allow arrows into its left face.
+        if(stack.contains(receiver)&&Math.abs(r.l-receiverBounds.l)<.5){
+          if(pole.t<receiverBounds.t)obstacles.push({...pole,b:Math.min(pole.b,receiverBounds.t)});
+          if(pole.b>receiverBounds.b)obstacles.push({...pole,t:Math.max(pole.t,receiverBounds.b)});
+        }else obstacles.push(pole);
       }
       const worldMargin=Math.ceil(28/zoom);
       const lanes={vertical:new Set([-worldMargin/2,cameraWidth+worldMargin/2]),
@@ -1020,6 +1047,7 @@
         pin.append(textSourceOperationIcon(source.operation),el('span',source.shortLabel,'custody-source-label'));
         if(removedBy)pin.dataset.sourceRemoved='';
         pin.dataset.sourceEdition=exactEdition;
+        pin.dataset.custodySearchText=source.shortLabel;
         pin.dataset.textComparison=source.record;
         pin.dataset.actColor=source.billKey==='intel'?'IAA':'NDAA';
         const removedText=removedBy?' · Removed in later text: '+stripMarkup(removedBy.title??'verified revision'):'';
@@ -1084,32 +1112,31 @@
         const exits=fromRight?[[p.r,p.t+h/2,1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]]:
           [[p.l,p.t+h/2,-1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]];
         const ratio=(i+1)/(sources.length+1);
-        const ends=[[t.l+(t.r-t.l)*ratio,t.t,0,-1],[t.r,t.t+(t.b-t.t)*ratio,1,0],
-          [t.l+(t.r-t.l)*ratio,t.b,0,1],[t.l,t.t+(t.b-t.t)*ratio,-1,0]];
-        // At narrow widths another panel or a previous wire may block a
-        // preferred port. Try different points on the actual badge faces
-        // before giving up; never attach to a neighbouring edition.
+        // Dock on the face toward the source. A source entirely to either
+        // side should not route over the receiving train to a top port.
+        const center={x:(p.l+p.r)/2,y:(p.t+p.b)/2};
+        const sides=[
+          ['left',(k)=>[t.l,t.t+(t.b-t.t)*k,-1,0],Math.abs(center.x-t.l)],
+          ['right',(k)=>[t.r,t.t+(t.b-t.t)*k,1,0],Math.abs(center.x-t.r)],
+          ['top',(k)=>[t.l+(t.r-t.l)*k,t.t,0,-1],Math.abs(center.y-t.t)],
+          ['bottom',(k)=>[t.l+(t.r-t.l)*k,t.b,0,1],Math.abs(center.y-t.b)]
+        ];
+        const preferred=p.r<=t.l?'left':p.l>=t.r?'right':p.b<=t.t?'top':p.t>=t.b?'bottom':null;
+        sides.sort(([a,,ad],[b,,bd])=>Number(b===preferred)-Number(a===preferred)||ad-bd);
         const alternateExits=[
           fromRight?[p.l,p.t+h/2,-1,0]:[p.r,p.t+h/2,1,0],
           [p.l+w/3,p.t,0,-1],[p.l+2*w/3,p.t,0,-1],
           [p.l+w/3,p.b,0,1],[p.l+2*w/3,p.b,0,1]
         ];
-        const alternateEnds=[.2,.5,.8].flatMap(k=>[
-          [t.l+(t.r-t.l)*k,t.t,0,-1],[t.l+(t.r-t.l)*k,t.b,0,1],
-          [t.r,t.t+(t.b-t.t)*k,1,0],[t.l,t.t+(t.b-t.t)*k,-1,0]
-        ]);
-        const attempts=ends.flatMap(end=>exits.map(exit=>[end,exit]));
-        const fallback=[
-          ...ends.flatMap(end=>alternateExits.map(exit=>[end,exit])),
-          ...alternateEnds.flatMap(end=>[...exits,...alternateExits].map(exit=>[end,exit]))
-        ];
+        const attempts=sides.flatMap(([,point])=>[ratio,.2,.5,.8]
+          .flatMap(k=>[...exits,...alternateExits].map(exit=>[point(k),exit])));
         const boxes=obstacles;
         const attempted=new Set();
         let slice=performance.now(),chosen=null;
         const checkpoint=()=>performance.now()-slice<8?null:new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
           if(epoch!==sourceEpoch)throw Error('Superseded text source route');slice=performance.now();
         });
-        for(const [[X,Y,dx,dy],[x,y,dx1,dy1]] of [...attempts,...fallback]){
+        for(const [[X,Y,dx,dy],[x,y,dx1,dy1]] of attempts){
           const key=[X,Y,x,y].join(',');
           if(attempted.has(key))continue;
           attempted.add(key);
@@ -1484,22 +1511,28 @@
             // Text history is append-only. Event relevance prunes procedure,
             // never the original, an earlier edition, or a recorded proposal.
             const revised=train.key==='s1353'&&train.editions.find(v=>v.stamp.id===memorialHouse);
-            let memorialStack;
-            const raisedSection=(car,id,label,group,isTarget)=>{
+            const sectionWithCount=(id,label,group,edition,count,isTarget)=>{
               const evidence=byId.get(id);
-              if(!evidence)return car;
+              if(!evidence)return null;
+              const tag=el('div',null,'custody-section-tag');
+              tag.dataset.actColor='FIA';
               const section=record(evidence,label,'custody-section custody-memorial-inserted','');
               section.dataset.custodySection=group;
-              const bubble=btn('1','event',isTarget?memorialHouse:id,'custody-memorial-insertions');
-              if(isTarget)bubble.dataset.custodyInsertions='';
-              else bubble.dataset.custodySectionCount='';
-              bubble.setAttribute('aria-label',isTarget?'Open contents: 1 inserted statutory section':'Open source: 1 surveillance extension section');
-              const raised=el('div',null,'custody-memorial-raised'+(isTarget?'':' custody-memorial-source-badge'));
-              raised.dataset.custodySectionOf=car.dataset.custodyVersion;
-              const bond=el('div',null,'custody-memorial-bond');
-              bond.append(bubble);
-              raised.append(section,bond,car);
-              return raised;
+              if(!isTarget){
+                section.prepend(textSourceOperationIcon('rewritten'));
+                section.dataset.textComparison=id;
+                section.setAttribute('aria-label',label+' · edited wording sourced into S. 1353');
+              }
+              tag.append(section);
+              if(count){
+                const bubble=btn(String(count),'event',isTarget?edition:id,'amendment-section-count custody-memorial-insertions');
+                if(isTarget)bubble.dataset.custodyInsertions='';
+                else bubble.dataset.custodySectionCount='';
+                bubble.type='button';
+                bubble.setAttribute('aria-label',isTarget?'Open '+count+' stitched-in surveillance components':'Open one source section');
+                tag.append(bubble);
+              }
+              return tag;
             };
             for(const v of train.editions){
               if(v===origin)continue;
@@ -1511,23 +1544,35 @@
               if(v===activeEdition)car.dataset.currentEdition='';
               else car.dataset.custodyStale='version';
               if(currentIds.has(v.stamp.id))car.dataset.custodyCurrent='';
+              if(revised&&rank(v.stamp)<rank(revised.stamp)&&v.stamp.id!==memorialSenate)continue;
               if(revised&&v.stamp.id===memorialSenate){
-                memorialStack=el('div',null,'custody-memorial-stack');
-                const retained=revised.record.custodySections.find(e=>e.group==='memorial');
-                const retainedBadge=record(byId.get(retained.record),retained.label,'custody-section custody-memorial-retained','');
-                retainedBadge.dataset.custodySection='memorial';
-                const senateRow=el('div',null,'custody-memorial-senate');
-                senateRow.append(retainedBadge,car);memorialStack.append(senateRow);
-                appendInOrder(memorialStack,rank(v.stamp));
+                car.classList.add('custody-memorial-senate-edition');
+                appendInOrder(car,rank(v.stamp));
                 continue;
               }
-              if(memorialStack&&v===revised){
+              if(v===revised){
+                strip.dataset.custodyMemorialAligned='';
                 const insertion=v.record.custodySections.find(e=>e.group==='surveillance-heading');
-                memorialStack.prepend(raisedSection(car,insertion.record,insertion.label,insertion.group,true));
+                const count=v.record.custodySections.filter(e=>e.group==='added-surveillance').length;
+                const raised=el('div',null,'custody-memorial-raised');
+                raised.dataset.custodySectionOf=v.stamp.id;
+                const tag=sectionWithCount(insertion.record,insertion.label,insertion.group,v.stamp.id,count,true);
+                if(tag){
+                  const pole=el('div',null,'custody-memorial-top');
+                  pole.append(tag,el('span',null,'custody-memorial-bond'));
+                  raised.append(pole);
+                }
+                raised.append(car);
+                appendInOrder(raised,rank(v.stamp));
                 continue;
               }
               if(v.stamp.id===morningPrint){
-                appendInOrder(raisedSection(car,morningSection,'§19(a) · Surveillance extension','surveillance-source',false),rank(v.stamp));
+                const group=el('div',null,'custody-memorial-source-badge');
+                group.dataset.custodySectionOf=v.stamp.id;
+                const tag=sectionWithCount(morningSection,'§19(a) · Surveillance extensions','surveillance-source',v.stamp.id,1,false);
+                group.append(car);
+                if(tag)group.append(el('span',null,'custody-memorial-inline-bond'),tag);
+                appendInOrder(group,rank(v.stamp));
                 continue;
               }
               appendInOrder(car,rank(v.stamp));
@@ -1658,6 +1703,7 @@
       if(!badgeHidden)for(const [id,holder] of publishedDrafts){
         const row=el('div',null,'custody-parked custody-draft-origin');
         const badge=record(byId.get(id),'Iran funding cutoff · public draft','custody-proposal','amendment');
+        badge.dataset.custodySearchText='Iran funding cutoff · public draft';
         if(currentIds.has(id))badge.dataset.custodyCurrent='';
         row.append(badge);stack(holder).append(row);
       }
@@ -2352,15 +2398,17 @@
     function searchableBadges(){
       if(!open||badgeHidden)return [];
       return [...root.querySelectorAll(badgeSelector)].flatMap(element=>{
-        if(!element.dataset.edition||!element.getClientRects().length||element.closest('[aria-hidden="true"]'))return [];
-        const record=byId.get(element.dataset.custodyVersion??element.dataset.event);
-        const title=stripMarkup(element.getAttribute('aria-label')||element.innerText.trim()||record?.title||'');
+        const sourceBadge=!element.dataset.edition&&(element.dataset.custodySearchText||element.classList.contains('custody-section'));
+        if((!sourceBadge&&!element.dataset.edition)||!element.getClientRects().length||element.closest('[aria-hidden="true"]'))return [];
+        const record=byId.get(element.dataset.sourceEdition??element.dataset.custodyVersion??element.dataset.event);
+        const title=stripMarkup(element.dataset.custodySearchText||element.innerText.trim()||record?.title||'');
         if(!title)return [];
         const stack=element.closest('[data-custody-holder]');
         const node=stack&&nodes[stack.dataset.custodyHolder]?.[2];
         const train=element.closest('[data-bill]')?.dataset.bill;
         const badgeAct=element.closest('[data-act-color]')?.dataset.actColor;
-        const acts=[...new Set(badgeAct&&badgeAct!=='neutral'?[badgeAct]:actsForRecord(record))]
+        const acts=[...new Set(record?.lane==='s1353'?actsForRecord(record):
+          badgeAct&&badgeAct!=='neutral'?[badgeAct]:actsForRecord(record))]
           .filter(act=>activeActs().includes(act));
         const status=element.matches('.custody-scheduled')?'Scheduled':
           element.matches('.custody-agenda-forecast')?'Forecast':
@@ -2368,8 +2416,9 @@
           element.hasAttribute('data-current-edition')?'Current text':null;
         const location=node??(element.closest('[data-custody-labels]')?'On a connector':null);
         const measure=billOf(data,train)?.label;
-        if(!measure)return [];
-        return [{element,title,record,acts,measure,details:[status,location,train&&billOf(data,train)?.label,record?.date]}];
+        if(!measure&&!sourceBadge)return [];
+        const key='source:'+(record?.id??element.dataset.event)+':'+title;
+        return [{element,title,record,acts,measure:measure??title,sourceBadge,key,details:[status,location,train&&billOf(data,train)?.label,record?.date]}];
       });
     }
     function badgesOnDay(date){

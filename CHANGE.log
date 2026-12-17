@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Give the Second Division Memorial bill its own Act filter and link the versions and text comparison for the House surveillance addition.
+- Search visible source badges by name, dock the search tray snugly under the toolbar, and route text-source arrows to the receiving face. Remove the duplicated change trail from evidence panels.
+- Mark verified procedural milestones with U.S. flags that clear nearby badges, and show sourced campaign-support flags in the relevant panels.
+
 - Find badges on the current board with a top-left search, then jump to the exact match without changing Acts or replay dates.
 
 - Keep replay dates and activity labels in sync when Acts are removed or added.

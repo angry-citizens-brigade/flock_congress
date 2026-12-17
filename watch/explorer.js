@@ -6,7 +6,7 @@
   const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
-  const supportedActs=['NDAA','IAA','FIA','Organ','Ukraine'];
+  const supportedActs=['NDAA','IAA','FIA','Organ','Ukraine','Memorial'];
   const iranFundingContextActs=['NDAA','IAA','FIA','Ukraine'];
   const scheduledUkraine=data.events.some(event=>event.id==='senate-2913-rescheduled')?'senate-2913-rescheduled':'senate-2913-cloture';
   const iconDefinitions={
@@ -38,6 +38,7 @@
     // The Organ-only trail follows the bill and its explicitly linked records,
     // not standalone resolutions or cutoff proposals that were never attached.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
+    if(selectedActs.size===1&&selectedActs.has('Memorial'))return actsForRecord(e).includes('Memorial');
     if(e.sharedActs)return e.sharedActs.some(act=>selectedActs.has(act));
     if(e.track?.startsWith('Iran funding'))return iranFundingContextActs.some(act=>selectedActs.has(act)); // Related context, not attached.
     if(e.id==='house-funding-substitute-1520')return selectedActs.has('Organ');
@@ -113,6 +114,7 @@
     actsForBill(billKeyByTerm[termBillScopes[id]??id]);
   function actsForRecord(record){
     if(!record)return [];
+    if(record.lane==='s1353')return ['Memorial'];
     if(record.custodyActColor==='neutral')return [];
     if(record.sharedActs)return record.sharedActs;
     if(data.letterRequests?.[record.id])return actsForLetter(record.id);
@@ -2576,7 +2578,7 @@
     const searchClose=el('button','×');
     searchClose.type='button';
     searchClose.setAttribute('aria-label','Close badge search');
-    const searchHelp=el('p','Search by number, Act, or name.','board-badge-search-help');
+    const searchHelp=el('p','','board-badge-search-help');
     searchHelp.setAttribute('role','status');
     const searchResults=el('ul');
     searchResults.id='board-badge-results';
@@ -2668,13 +2670,14 @@
       IAA:'Intelligence Authorization Act intelligence bill',
       FIA:'Foreign Intelligence Accountability Act FISA surveillance bill',
       Organ:'Charlotte Woodward Organ Transplant Discrimination Prevention Act organ transplant',
-      Ukraine:'Ukraine Support Act'
+      Ukraine:'Ukraine Support Act',
+      Memorial:'Second Division Memorial Act Memorial bill'
     };
     const searchWords=value=>value.toLowerCase().match(/[a-z0-9]+/g)??[];
     function matchesBadgeSearch(choice,query,words){
-      if(measureKeys(choice.measure).some(key=>key.startsWith(query)))return true;
+      if(!choice.sourceBadge&&measureKeys(choice.measure).some(key=>key.startsWith(query)))return true;
       if(/^\d+$/.test(query))return false;
-      const names=searchWords([badgeSearchFullName(choice.measure,choice.record),...choice.acts,
+      const names=searchWords(choice.sourceBadge?choice.title:[badgeSearchFullName(choice.measure,choice.record),...choice.acts,
         ...choice.acts.map(act=>searchActNames[act]??'')].join(' '));
       return words.length>0&&words.every(term=>names.some(name=>name.startsWith(term)));
     }
@@ -2688,12 +2691,12 @@
           Number(b.element.hasAttribute('data-current-edition'))-Number(a.element.hasAttribute('data-current-edition'))):[];
       const seen=new Set();
       searchChoices=ordered.filter(choice=>{
-        const code=normalizedMeasure(choice.measure);
+        const code=choice.sourceBadge?choice.key:normalizedMeasure(choice.measure);
         if(seen.has(code))return false;
         seen.add(code);
         return true;
       });
-      const options=searchChoices.map(({element,measure,record,acts},i)=>{
+      const options=searchChoices.map(({element,measure,record,acts,sourceBadge,title},i)=>{
         const item=el('li');
         item.id='board-badge-result-'+i;
         item.setAttribute('role','option');
@@ -2702,19 +2705,20 @@
         item.dataset.searchDate=record?.date??'';
         const badges=el('span',null,'board-badge-search-labels');
         if(acts.length)badges.append(actPills(acts));
-        badges.append(badgeSearchFace(element,measure));
+        badges.append(badgeSearchFace(element,sourceBadge?title:measure));
         const name=el('span',null,'board-badge-search-name');
         const separator=el('span',': : ','board-badge-search-separator');
         separator.setAttribute('aria-hidden','true');
-        name.append(separator,el('strong',badgeSearchFullName(measure,record)));
+        name.append(separator,el('strong',sourceBadge?(record?.title?stripMarkup(record.title):title):badgeSearchFullName(measure,record)));
         item.append(badges,name);
         return item;
       });
       searchResults.replaceChildren(...options);
       searchResults.hidden=!options.length;
       searchInput.setAttribute('aria-expanded',String(!!options.length));
-      searchHelp.textContent=!query?'Search by number, Act, or name.':!options.length?
-        'No matching badges in this view.':options.length+' matching '+(options.length===1?'badge':'badges');
+      searchHelp.hidden=!words.length;
+      searchHelp.textContent=!words.length?'':!options.length?
+        'No matching badges in this view.':options.length+' matching source '+(options.length===1?'text':'texts')+' on this board today';
       highlightSearchChoice(-1);
     };
     function closeBadgeSearch(returnFocus=true){
@@ -5136,7 +5140,8 @@
       IAA:['Intelligence Authorization Act for Fiscal Year 2027','Sets policy and authorizes intelligence programs. The board distinguishes the standalone Senate bill from intelligence text included in the defense package.'],
       FIA:['Foreign Intelligence Accountability Act','The standalone surveillance bill, H.R. 11245. It addresses authorities under the Foreign Intelligence Surveillance Act; it is not the IAA.'],
       Organ:['Charlotte Woodward Organ Transplant Discrimination Prevention Act','The original H.R. 1520. Congress later reused its bill number for a government funding measure. The same color follows that bill number across versions.'],
-      Ukraine:['Ukraine Support Act','The original H.R. 2913 provides for support to Ukraine. A procedural vote on taking up the bill does not change its text.']
+      Ukraine:['Ukraine Support Act','The original H.R. 2913 provides for support to Ukraine. A procedural vote on taking up the bill does not change its text.'],
+      Memorial:['Second Division Memorial Act','S. 1353 began as a memorial-only bill. This track follows it through the House’s addition of surveillance language. H.R. 11245 remains a separate bill under FIA.']
     };
     const list=el('dl',null,'act-key-definitions');
     for(const act of activeActs()){
@@ -5241,67 +5246,6 @@
       return range;
     }
     return time;
-  }
-  function changeTrail(route){
-    const direct=replayNavigation.provision(route);
-    const letter=letterScope(route);
-    const event=byId.get(letter?.id??billVersions.get(route)?.record??route);
-    const term=route.startsWith('lex-')?route.slice(4):null;
-    const section=direct?.id??letter?.piece??(data.replayPieces[term]?term:null);
-    const billFromPiece=id=>billTerms[data.replayPieces[id]?.hierarchy[0]?.[0]];
-    const bill=(event?.lane==='s1353'||term==='s1353'?'s1353':null)??eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]||term==='hr11245'?term:null);
-    const sourceLetter=event&&data.letterRequests?.[event.id];
-    const codes=bill?[bill]:sourceLetter?[...new Set(Object.values(sourceLetter.boardQueries??{}).flatMap(query=>
-      query.status==='resolved'?query.targets.map(token=>billFromPiece(token.piece)).filter(Boolean):[]))]:[null];
-    const footer=el('section',null,'process-context change-trail');
-    footer.append(el('h3','Follow the full change trail'));
-    footer.append(el('p','Pick a badge to jump to its date. A letter is a request, not a change to the bill.','fine'));
-    footer.dataset.noEnrichment='';
-    let count=0;
-    for(const code of codes){
-      const billKey=Object.keys(data.billColors).find(key=>billTerms[data.billColors[key].label]===code);
-      const list=el('ol',null,'change-trail-list');
-      const trail=code==='hr2913'?[...data.replay.filter(stop=>stop.ukraineHistory&&!stop.displayBefore).flatMap(stop=>[
-        ...data.replay.filter(step=>step.displayBefore===stop.records[0]),stop
-      ]),...(byId.get(scheduledUkraine)?.scheduled?[{records:[scheduledUkraine]}]:[])]:[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date)||Number(!a.displayBefore)-Number(!b.displayBefore));
-      if(code==='hr11245')trail.push(...data.events.filter(record=>record.scheduled&&record.relatedBills?.includes(code)).map(record=>({records:[record.id]})));
-      for(const stop of trail)for(const id of stop.records){
-        const record=byId.get(id),meta=data.replayEvidence[id],version=stop.chipStatus?.[billKey];
-        const isLetter=!!data.letterRequests?.[id];
-        const citedPiece=meta?.pieces.find(piece=>billFromPiece(piece)===code);
-        if(code==='s1353'?record.lane!=='s1353':code?eventBillScopes[id]!==code&&!record.relatedBills?.includes(code)&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
-        const law=enactedPublicLaw(record);
-        if(!record.date||!(meta||version||law||record.boardMarker||record.ukraineBadge||record.stageBadge))continue;
-        const kind=law?'law':meta?.icon==='handoff'?'draft':meta?.icon??record.ukraineBadge?.kind??record.stageBadge?.kind??record.boardMarker?.icon??'draft';
-        const amendment=amendmentBadgeCode(record);
-        const piece=citedPiece??Object.entries(stop.pieceMoves??{}).find(([key,move])=>move.record===id&&billFromPiece(key)===code)?.[0];
-        const mark=id===scheduledUkraine&&record.scheduled?'funding:vehicle':id==='ukraine-bill-introduced'||id==='ukraine-introduced'?'bill:ukraine':record.ukraineBadge||record.stageBadge?'event:'+id:law?'law:'+law.publicLaw:isLetter&&piece?'train-event:'+id+':'+piece+':'+piece+':part-0':
-          kind==='vote'&&piece?'event:'+id+':'+piece:record.boardMarker?.code?'event:'+id:version?.record===id?'bill:'+billKey:
-          piece?(meta?'event:'+id+':'+piece:'piece:'+piece):'event:'+id;
-        const label=record.ukraineBadge?.code??record.stageBadge?.code??(law?'Pub. L. '+law.publicLaw:amendment?amendment+(piece?' · '+data.replayPieces[piece].label:''):
-          isLetter?'Signed letter':kind==='vote'&&eventBillScopes[id]?data.terms[eventBillScopes[id]].name:
-          version?.label??(billKey?data.billColors[billKey].label:'Draft amendment'));
-        const action=record.ukraineBadge?.label??record.stageBadge?.label??(code==='hr1520'?record.title:null)??(law?'Became law':id==='house-passed'?'House passage':isLetter?'Removal requested':
-          amendment?(record.supersedesBadge?'Adopted by House':'Amendment submitted'):
-          id==='senate-received-house'?'Received by Senate':id==='luna-edits'?'House amended text':version?'Published text':stripMarkup(record.title));
-        const item=el('li');
-        const timestamp=recordTimestamp(record);
-        const control=btn(null,'historyRecord',id,'letter-jump-badge');
-        control.dataset.historyMark=mark;
-        control.dataset.billColor=law?.billKey??billKey??'neutral';
-        tagActs(control,record.custodyActColor==='neutral'?[]:law||billKey?actsForBill(control.dataset.billColor):actsForRecord(record));
-        control.title=stripMarkup(record.title);
-        control.setAttribute('aria-label','Jump to '+timestamp.textContent+': '+action+' · '+label);
-        control.append(replayNavigation.icon(kind),el('span',label));
-        item.append(timestamp,control,el('span',action,'change-trail-action'));
-        list.append(item);
-      }
-      if(!list.children.length)continue;
-      count+=list.children.length;
-      if(codes.length>1)footer.append(el('h4',data.billColors[billKey].label));
-      footer.append(list);
-    }
-    return count?footer:null;
   }
   function incorporatedHistory(ids){
     if(!ids?.length)return null;
@@ -5616,8 +5560,14 @@
     if(rule)inspector.append(rule);
     if(e.debateTurns||e.verifiedActors){
       const speakers=el('section',null,'agenda-brief');
-      speakers.append(el('h3',e.verifiedActors?'Verified actors':e.custodySpeech?'Documented remarks':'Speaking turns'));
+      const heading=el('h3',e.verifiedActors?'Verified actors':e.custodySpeech?'Documented remarks':'Speaking turns');
       const evidence=window.FlockCustody.actionEvidence(e,data.people,data.campaignSupportSnapshot);
+      if(e.verifiedActors&&evidence.bySpeaker.size){
+        const count=el('span',String(evidence.bySpeaker.size),'custody-debate-support-count pane-actor-support-count');
+        count.setAttribute('aria-label',evidence.bySpeaker.size+' verified actors with sourced pro-Israel campaign support');
+        heading.prepend(count,' ');
+      }
+      speakers.append(heading);
       if(evidence.partial)speakers.append(el('p','Partial coverage: only verified speaking turns are shown. This is not a complete debate count.'));
       if(evidence.turns.length){
         const turns=el('ol');
@@ -5649,6 +5599,44 @@
         speakers.append(turns);
       }else speakers.append(el('p','An official turn-by-turn source has not been verified. No count is shown.'));
       inspector.append(speakers);
+    }
+    const stitched=(e.custodySections??[]).filter(entry=>entry.group==='added-surveillance');
+    if(stitched.length){
+      const header=el('h3',null,'custody-stitched-heading');
+      const count=el('span',String(stitched.length),'amendment-section-count pane-section-count');
+      count.setAttribute('aria-label',stitched.length+' components');
+      header.append(count,' The following surveillance components were stitched in:');
+      const list=el('ul',null,'process-context custody-stitched-list');
+      for(const {record,label} of stitched){
+        const item=el('li');
+        item.append(btn(label,'event',record,'plain'));
+        const fact=byId.get(record)?.fact;
+        if(fact)item.append(el('p',fact));
+        list.append(item);
+      }
+      const note=el('p','These are three components of one new statutory section (§2). Retained separately: ','card-meta');
+      const memorial=e.custodySections.find(entry=>entry.group==='memorial');
+      if(memorial)note.append(btn(memorial.label,'event',memorial.record,'plain'));
+      inspector.append(header,list,note);
+      const archiveDiff=e.custodyArchiveDiff??byId.get('fia-s1353-house-text-dec16-sec2')?.custodyArchiveDiff;
+      if(archiveDiff){
+        const details=el('details',null,'amendment-contents custody-archive-diff');
+        const editions=el('ul',null,'custody-archive-editions');
+        for(const entry of [archiveDiff.before,archiveDiff.after]){
+          const li=el('li');
+          li.append(document.createTextNode(entry.label+' · '),link(entry.url,entry.url));
+          editions.append(li);
+        }
+        const pre=el('pre',null,'custody-archive-patch');
+        const code=el('code');
+        for(const [i,line] of archiveDiff.lines.entries()){
+          const kind=i>2&&line.startsWith('+')?' addition':i>2&&line.startsWith('-')?' removal':'';
+          code.append(el('span',line+'\n','custody-archive-line'+kind));
+        }
+        pre.append(code);
+        details.append(el('summary','Git diff: what was stitched in'),el('p','Compared the two Git Congress editions. Print headers and line numbers are omitted; §1 is unchanged and §2 is added.'),editions,pre);
+        inspector.append(details);
+      }
     }
     if(e.agendaBrief){
       const brief=el('div',null,'agenda-brief');
@@ -5708,7 +5696,7 @@
       inspector.append(referrals);
     }
     if(e.rollCall)inspector.append(rollCallSummary(e));
-    if(e.custodySections?.length){
+    if(e.custodySections?.length&&!stitched.length){
       const sections=el('ul',null,'process-context');
       const insertionCount=e.custodySections.filter(entry=>entry.group==='surveillance-heading'||entry.group==='extension-source').length;
       for(const {record,label} of e.custodySections){
@@ -6169,8 +6157,6 @@
       }
       inspector.prepend(banner);
     }
-    const trail=changeTrail(id);
-    if(trail)inspector.append(trail);
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null);
     // Flag each linked mention in the scoped defense and surveillance panes,

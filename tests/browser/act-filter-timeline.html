@@ -5,7 +5,7 @@ async function run(width){
   const frame=document.createElement('iframe');
   frame.width=width;frame.height=850;
   const loaded=new Promise(resolve=>frame.onload=resolve);
-  frame.src='index.html?acts=NDAA,IAA,FIA,Organ,Ukraine&replay=ndaa-11244-suspension-failed-dec16';
+  frame.src='index.html?acts=NDAA,IAA,FIA,Organ,Ukraine,Memorial&replay=ndaa-11244-suspension-failed-dec16';
   document.body.append(frame);await loaded;
   const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
   const mobile=q('#replay-mobile-date'),desktop=q('#forecast-select'),picker=width<=760?mobile:desktop;
@@ -28,13 +28,16 @@ async function run(width){
   const selected=()=>picker.selectedOptions[0];
   const history=()=>new URL(win.location.href).searchParams;
   assert(picker.offsetWidth&&selected().textContent.includes(defense),width+' shows the exact initial stop');
-  assert(checked().length===5&&match(surveillance),width+' shows both recorded votes before filtering');
+  assert(checked().length===6&&match(surveillance),width+' shows both recorded votes before filtering');
   q('#act-filter summary').click();
-  setActs('NDAA','FIA');
+  setActs('NDAA','FIA','Memorial');
   assertScope();
   assert(selected().textContent.includes(defense),width+' retains an in-scope selection');
   assert(!match('Senate committee reports a separate intelligence bill'),width+' removes IAA-only dates');
   setActs('FIA');
+  assertScope();
+  assert(!match(surveillance),width+' FIA alone does not keep the Memorial train');
+  setActs('FIA','Memorial');
   assertScope();
   assert(!match(defense)&&match(surveillance),width+' removes the defense vote but retains the S. 1353 vote');
   assert(!records().includes(defense)&&records().includes(surveillance),width+' dated records agree');
@@ -42,21 +45,21 @@ async function run(width){
   assert(match('House rejects H.Res. 1691')?.dataset.actScope==='FIA',width+' shared rule remains listed under the selected Act');
   const agenda=match('Historical House agenda: H.R. 11245');
   assert(agenda?.dataset.actScope==='FIA'&&!agenda.textContent.includes('H.R. 11244'),width+' archive keeps only the chosen agenda item');
-  assert(selected()&&history().get('acts')==='FIA'&&history().get('replay')!=='ndaa-11244-suspension-failed-dec16',width+' falls back to an in-scope option and URL');
+  assert(selected()&&history().get('acts')==='FIA,Memorial'&&history().get('replay')!=='ndaa-11244-suspension-failed-dec16',width+' falls back to an in-scope option and URL');
   // Simulate a native menu handing back a choice opened before the Act changed.
   picker.append(originalDefense);
   jump(originalDefense);
   assertScope();
-  assert(checked().join()==='FIA'&&!match(defense)&&history().get('acts')==='FIA',
+  assert(checked().join()==='FIA,Memorial'&&!match(defense)&&history().get('acts')==='FIA,Memorial',
     width+' stale native choice does not undo filtering');
   jump(match(surveillance));
   assert(same()&&selected().textContent.includes(surveillance),width+' exact vote selectable after removing Acts');
   for(const id of ['replay-prev','replay-next']){
     q('#'+id).click();assertScope();
-    assert(selected()&&checked().join()==='FIA',width+' replay step stays in the requested Act');
+    assert(selected()&&checked().join()==='FIA,Memorial',width+' replay step stays in the requested Act');
   }
   jump(match(surveillance));
-  setActs('NDAA','FIA');
+  setActs('NDAA','FIA','Memorial');
   assertScope();
   assert(selected().textContent.includes(surveillance)&&match(defense)?.dataset.actScope==='NDAA'&&
     records().includes(defense)&&q('.custody-train.active[data-bill="ndaa-compromise"]'),
@@ -85,7 +88,8 @@ async function run(width){
   const exclusive={
     NDAA:'House passes H.R. 8800',
     IAA:'Senate committee reports a separate intelligence bill',
-    FIA:surveillance,
+    FIA:'Historical House agenda: H.R. 11245',
+    Memorial:surveillance,
     Organ:'H.R. 1520 introduced in the House',
     Ukraine:'filed to limit debate on taking up H.R. 2913',
   };

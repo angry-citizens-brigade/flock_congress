@@ -22,7 +22,34 @@ async function run(width){
   let snap=camera();const url=win.location.href;
   toggle.click();await new Promise(resolve=>setTimeout(resolve,240));
   assert(!tray.hidden&&doc.activeElement===input,width+' autofocuses search');
+  assert(input.placeholder==='Search latest bill text'&&tray.querySelector('[role=status]').hidden,
+    width+' removes the extra idle search label');
+  const flag=q('.custody-canvas [data-event="ndaa-11244-suspension-failed-dec16"] .custody-editorial-flag');
+  assert(flag,width+' shows the US flag on the failed defense vote');
+  const r=flag.getBoundingClientRect();
+  assert(![...q('.custody-canvas').querySelectorAll('button[data-event]')].some(mark=>{
+    const b=mark.getBoundingClientRect();
+    return b.width&&b.height&&r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top;
+  }),width+' flag clears other badges');
+  const baseline=q('.custody-canvas .custody-mark > .custody-debate-support:not(.custody-editorial-flag)');
+  const ball=win.getComputedStyle(flag,'::after'),refBall=win.getComputedStyle(baseline,'::after');
+  const pole=win.getComputedStyle(flag,'::before');
+  assert(ball.content!=='none'&&ball.width===refBall.width&&ball.height===refBall.height&&
+    ball.borderTopWidth===refBall.borderTopWidth&&parseFloat(ball.insetBlockStart)+parseFloat(ball.height)+1>=parseFloat(pole.insetBlockStart),
+    width+' US pole ends at the same-sized ball as the Israeli pole '+JSON.stringify([ball.width,refBall.width,ball.insetBlockStart,pole.insetBlockStart]));
+  const failed=q('.custody-canvas [data-event="senate-ndaa-cloture-failed"] .custody-editorial-flag');
+  const flagRow=failed.closest('.custody-train,.custody-parked'),prior=flagRow.previousElementSibling;
+  assert(prior&&Math.abs(flagRow.offsetTop-prior.offsetTop-prior.offsetHeight)<=
+    parseFloat(win.getComputedStyle(flagRow.parentElement).rowGap)+1,width+' no extra gap above the flagged Senate row');
+  type('Iran funding cutoff · public draft');
+  const draft=q('.custody-canvas button[data-event="iran-house-cutoff-draft"]');
+  assert(draft&&rows().some(row=>row.dataset.searchRecord==='iran-house-cutoff-draft'&&
+    row.querySelector('.board-badge-search-face').textContent==='Iran funding cutoff · public draft'),
+    width+' indexes the exact label of the unnumbered public draft');
+  type('');
+
   const tb=tray.getBoundingClientRect(),vb=view.getBoundingClientRect();
+  assert(tb.top>=vb.top&&tb.top-vb.top<=5,width+' open search docks just under the toolbar');
   assert(tb.left>=vb.left&&tb.left<vb.left+12&&tb.right<=vb.right+1,width+' mirrors from top-left without viewport overflow');
   assert(camera()===snap,width+' open does not repaint camera');
   if(width<=393){
@@ -69,12 +96,29 @@ async function run(width){
     type(query);
     assert(rows().some(row=>row.dataset.searchRecord==='ndaa-11244-published'),width+' finds the same text by '+query);
   }
+  type('H');
+  assert(rows().length>1,width+' broad query returns multiple rows');
+  assert(tray.querySelector('[role=status]').textContent===rows().length+' matching source texts on this board today',
+    width+' uses the board-specific message and the number of results');
+  const geometry=rows().map(row=>{
+    const labels=row.querySelector('.board-badge-search-labels').getBoundingClientRect();
+    const name=row.querySelector('.board-badge-search-name').getBoundingClientRect();
+    const title=row.querySelector('strong').getBoundingClientRect();
+    return {labels,name,title,sep:win.getComputedStyle(row,'::before')};
+  });
+  assert(geometry.every(({labels,name,title},i)=>Math.abs(labels.top-name.top)<1&&
+    Math.abs(title.left-geometry[0].title.left)<1&&title.left>labels.right&&title.right<=rows()[i].getBoundingClientRect().right),
+    width+' badge and title top-align and all title columns line up without overflow');
+  assert(geometry[0].sep.content==='none'&&geometry.slice(1).every(({sep})=>
+    sep.height==='1px'&&sep.backgroundColor==='rgb(181, 199, 185)'),
+    width+' matches the Jump to Badge divider only between rows');
   type('H.R.11244');
   const exactRows=rows().map(row=>row.textContent).join('|');
   type('11244');
   assert(exactRows&&rows().map(row=>row.textContent).join('|')===exactRows,width+' accepts compact and numeric measure numbers');
   type('H.R. 11244');
   assert(rows().length===1&&rows()[0].dataset.searchRecord==='ndaa-11244-published'&&rows()[0].querySelector('strong').textContent==='Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027',width+' returns just the latest published text, not votes or motions');
+  assert(tray.querySelector('[role=status]').textContent==='1 matching source text on this board today',width+' singular result copy');
   press('ArrowDown');
   assert(input.getAttribute('aria-activedescendant')===rows()[0].id,width+' arrow selects the first result');
   press('Escape');

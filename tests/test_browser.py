@@ -480,7 +480,7 @@ reportFixture();
                         frame.contentWindow.getComputedStyle(link).backgroundColor===tone.backgroundColor))
                         throw new Error('funding links must share the Frankenstein red highlight');
                     const checkboxes = [...doc.querySelectorAll('#act-filter input')];
-                    if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,FIA,Organ,Ukraine' ||
+                    if (checkboxes.map(x=>x.value).join(',') !== 'NDAA,IAA,FIA,Organ,Ukraine,Memorial' ||
                         !doc.querySelector('[data-carrier-forecast="Organ"]').textContent.includes('Extending government funding (in congressionally approved text).') ||
                         !doc.querySelector('[data-carrier-forecast="Ukraine"]').textContent.includes('Extending government funding (5% chance of having some of its text stitched in)') ||
                         [...doc.querySelectorAll('[data-icon]')].some(icon=>!icon.title) ||
@@ -884,9 +884,9 @@ reportFixture();
                     if (win.getComputedStyle(fundingEye).visibility!=='visible') throw new Error('funding eyes did not appear when checked');
                     watchBox.click();
                     fundingBadge.click();
-                    if (doc.querySelectorAll('#inspector .change-trail [data-history-record]').length!==18 ||
+                    if (doc.querySelector('#inspector .change-trail') ||
                         fundingBadge.querySelector('[data-icon="frankenstein"]')?.title.includes('does not confirm')!==true)
-                        throw new Error('missing Organ history or funding icon');
+                        throw new Error('unexpected change trail or missing funding icon');
                     document.body.dataset.result = 'pass';
                 } catch (err) { document.body.dataset.result = 'fail'; document.body.dataset.error = err.message; }
             };

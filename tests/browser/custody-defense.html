@@ -13,6 +13,7 @@ const frames=[
   ['NDAA,IAA,FIA','ndaa-11244-new-rules-meeting',1280],
   ['NDAA,FIA','ndaa-11244-new-rules-meeting',390],
   ['FIA','ndaa-11244-new-rules-meeting',1280],
+  ['NDAA,IAA,FIA,Organ,Ukraine,Memorial','ndaa-11244-suspension-failed-dec16',1440,'late-sources'],
   ['NDAA,IAA','ndaa-11244-published',1280,'sources'],
   ['NDAA,IAA','ndaa-11244-published',390,'sources'],
   ['NDAA','ndaa-11244-published',1280,'sources'],
@@ -36,6 +37,31 @@ const frames=[
       assert(!q('#custody-scroll').hidden&&q('#flow-scroll').hidden,'custody opens for '+replay);
       assert(!/^\d[A-Z].*·/.test(q('.custody-current-title')?.textContent??q('.custody-note').textContent),
         'reader headings do not expose old node codes');
+      if(scenario==='late-sources'){
+        const receiver=q('[data-custody-version="ndaa-11244-published"]');
+        const memorial=q('[data-custody-version="fia-s1353-house-text-dec16"]');
+        assert(receiver&&memorial,'both trains are present in the regression frame');
+        q('#board-text-sources').click();
+        let routes=[];
+        for(let tries=0;tries<180&&routes.length!==2;tries++){
+          await new Promise(r=>setTimeout(r,30));
+          routes=[...doc.querySelectorAll('path[data-route-points][data-text-target="ndaa-11244-published"]')];
+        }
+        assert(routes.length===2,'both receiving wires are drawn: '+q('.custody-source-layer[data-source-routing-issue]')?.dataset.sourceRoutingIssue);
+        const canvas=q('.custody-canvas'),origin=canvas.getBoundingClientRect();
+        const zoom=Number(doc.defaultView.getComputedStyle(canvas).zoom);
+        const target=receiver.getBoundingClientRect();
+        const x=(target.left-origin.left)/zoom;
+        const arrows=routes.map(route=>{
+          const points=JSON.parse(route.dataset.routePoints);
+          const end=points.at(-1),approach=points.at(-2);
+          assert(Math.abs(end.x-x)<.8&&approach.x<end.x&&approach.y===end.y,'source '+route.dataset.textSource+' comes in the left edge');
+          return end.y;
+        });
+        assert(Math.abs(arrows[0]-arrows[1])>=4,'ports are separate on the receiving edge');
+        assert(q('[data-text-source="memorial-s1353-senate-passed"]'),'memorial text correspondence remains');
+        iframe.remove();continue;
+      }
       if(scenario==='sources'){
         const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
         const scroll=q('#custody-scroll'), coords=()=>[scroll.scrollLeft,scroll.scrollTop,receiver.getBoundingClientRect().left].join(':');

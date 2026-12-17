@@ -6939,7 +6939,7 @@
       "means": "It was a memorial-only bill when introduced.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -6983,7 +6983,7 @@
       "means": "Referral sends the bill for committee work, not approval.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7020,7 +7020,7 @@
       "means": "A hearing collects testimony; it neither amended nor passed the bill.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7057,7 +7057,7 @@
       "means": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7094,7 +7094,7 @@
       "means": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7142,7 +7142,7 @@
       "means": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7184,7 +7184,7 @@
       "means": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7234,7 +7234,7 @@
       "means": "Receipt is not House debate or passage. The text received was still only about the memorial.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7351,6 +7351,7 @@
     {
       "id": "fia-s1353-house-text-dec16",
       "lane": "s1353",
+      "custodyActColor": "FIA",
       "track": "Surveillance extension on S. 1353",
       "date": "2026-12-16",
       "title": "House posts S. 1353 text with a new surveillance section",
@@ -7362,7 +7363,7 @@
       "means": "The House kept the Senate’s memorial text and added one new statutory section. Its two Title VII deadline edits match H.R. 11245 §19(a), apart from the replacement date and punctuation. The cutoff and disclosure conditions are new in this comparison. Posting the print did not make it law.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7410,7 +7411,7 @@
         },
         {
           "record": "fia-s1353-house-text-dec16-sec2",
-          "label": "§2 · Surveillance added",
+          "label": "§2 · Surveillance text added",
           "group": "surveillance-heading"
         },
         {
@@ -7433,6 +7434,7 @@
     {
       "id": "fia-s1353-house-motion-dec16",
       "lane": "s1353",
+      "custodyActColor": "FIA",
       "track": "Surveillance extension on S. 1353",
       "date": "2026-12-16",
       "title": "Rep. Lee moves to fast-track S. 1353 with the surveillance amendment",
@@ -7444,7 +7446,7 @@
       "means": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7475,6 +7477,7 @@
     {
       "id": "fia-s1353-house-debate-dec16",
       "lane": "s1353",
+      "custodyActColor": "FIA",
       "track": "Surveillance extension on S. 1353",
       "date": "2026-12-16",
       "title": "House debates S. 1353 under fast-track rules",
@@ -7486,7 +7489,7 @@
       "means": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "sources": [
         [
@@ -7524,7 +7527,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7554,7 +7557,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7584,7 +7587,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7614,7 +7617,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7635,7 +7638,7 @@
       "lane": "s1353",
       "track": "Surveillance extension on S. 1353",
       "date": "2026-12-16",
-      "title": "S. 1353 §2 · Surveillance added",
+      "title": "S. 1353 §2 · Surveillance text added",
       "actor": "U.S. House floor repository",
       "authorship": "Version-specific text excerpt; not a separate legislative action.",
       "status": "House floor print · not yet adopted",
@@ -7644,7 +7647,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7689,6 +7692,38 @@
         }
       ],
       "custodyNegotiation": true,
+      "custodyArchiveDiff": {
+        "before": {
+          "label": "Senate-passed memorial text (Nov. 12)",
+          "url": "https://github.com/angry-citizens-brigade/git_congress/blob/510b1cc21256fe5fefb0bb6c7bc78901ac9b6c2b/119th-congress/senate-bill-1353-second-division-memorial-and-surveillance-extension/historical-editions/2026-11-12-es/bill-text.txt#L11"
+        },
+        "after": {
+          "label": "House floor print with §2 (Dec. 16)",
+          "url": "https://github.com/angry-citizens-brigade/git_congress/blob/958472cc4cf0337dc527b4d08347b3267627fb57/119th-congress/senate-bill-1353-second-division-memorial-and-surveillance-extension/bill-text.txt#L33"
+        },
+        "lines": [
+          "--- Senate-passed S. 1353 · Nov. 12, 2026",
+          "+++ House floor print · Dec. 16, 2026",
+          "@@ -1,2 +1,17 @@",
+          " SECTION 1. EXTENSION OF AUTHORITY FOR MODIFICATIONS TO SECOND DIVISION MEMORIAL.",
+          " Notwithstanding section 8903(e) of title 40, United States Code, the authority provided by section 352 of the National Defense Authorization Act for Fiscal Year 2018 (Public Law 115–91; 131 Stat. 1367) shall continue to apply through September 30, 2033.",
+          "+SEC. 2. EXTENSION OF AUTHORITIES OF TITLE VII OF THE FOREIGN INTELLIGENCE SURVEILLANCE ACT OF 1978.",
+          "+(a) EXTENSION OF REPEAL DATE OF TITLE VII.— Section 403(b) of the FISA Amendments Act of 2008 (Public Law 110–261), as most recently amended by Public Law 119-87, is further amended—",
+          "+(1) in paragraph (1) (50 U.S.C. 1881 note) by striking ‘‘June 12, 2026’’ and inserting ‘‘June 17, 2027’’; and",
+          "+(2) in paragraph (2) (18 U.S.C. 2511 note), in the matter preceding subparagraph (A), by striking ‘‘June 12, 2026’’ and inserting ‘‘June 17, 2027’’.",
+          "+(b) EXPIRATION OF AUTHORITY TO ACQUIRE INFORMATION ON REPEAL DATE.—Notwithstanding section 404(b) of the FISA Amendments Act of 2008 (Public Law 110–261; 50 U.S.C. 1801 note)—",
+          "+(1) each certification under subsection (h) of section 702 of the Foreign Intelligence Surveillance Act of 1978 (50 U.S.C. 1881a) in effect on the date specified in section 403(b)(1) of the FISA Amendments Act of 2008, as amended by subsection (a) of this section, shall cease to be valid on such date; and",
+          "+(2) no information may be acquired under subsection (a) of such section 702 after the date specified in such section 403(b)(1).",
+          "+(c) EFFECTIVE DATE.—",
+          "+(1) IN GENERAL.—The amendments made by this section shall take effect on the date described in paragraph (2) and shall apply as if enacted on June 11, 2026.",
+          "+(2) DATE DESCRIBED.—The date described in this paragraph is the date on which each of the following requirements are met:",
+          "+(A) Not later than 45 days after the date of the enactment of this Act—",
+          "+(i) pursuant to section 602(a) of the Foreign Intelligence Surveillance Act of 1978 (50 U.S.C. 1872(a)), the Director of National Intelligence conducts a declassification review of, and releases, the March 17, 2026, memorandum opinion and order of the Foreign Intelligence Surveillance Court; and",
+          "+(ii) consistent with applicable law, the Secretary of the Treasury transmits to the Committees on the Judiciary and the Committees on Appropriations of the House of Representatives and the Senate a full and unredacted accounting of the Judgment Fund pursuant to section 1304 of title 31, United States Code.",
+          "+(B) The Director of National Intelligence certifies in writing to the Committee on the Judiciary and the Permanent Select Committee on Intelligence of the House of Representatives and the Committee on the Judiciary and the Select Committee on Intelligence of the Senate, and makes publicly available on the internet website of the Office of the Director of National Intelligence a notice, that the requirements of subparagraph (A) have been met.",
+          "+(C) The Director of National Intelligence notifies the Law Revision Counsel of the House of Representatives that the requirements under subparagraph (A) and (B) have been met so that the Law Revision Counsel may execute the amendments made by this Act."
+        ]
+      },
       "agendaBrief": [
         [
           "What happened",
@@ -7719,7 +7754,7 @@
         },
         {
           "record": "fia-s1353-house-text-dec16-sec2",
-          "label": "§2 · Surveillance added",
+          "label": "§2 · Surveillance text added",
           "group": "surveillance-heading"
         },
         {
@@ -7753,7 +7788,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7783,7 +7818,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7813,7 +7848,7 @@
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "timeline": false,
       "sources": [
@@ -7833,6 +7868,7 @@
       "id": "fia-s1353-house-passed-dec16",
       "availableAt": "2026-12-17T03:32:02Z",
       "lane": "s1353",
+      "custodyActColor": "FIA",
       "track": "Foreign Intelligence Accountability Act",
       "date": "2026-12-16",
       "timeEastern": "10:32 p.m.",
@@ -7845,7 +7881,7 @@
       "means": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President.",
       "terms": [],
       "sharedActs": [
-        "FIA"
+        "Memorial"
       ],
       "boardMarker": {
         "icon": "vote",
@@ -7891,7 +7927,25 @@
         "sourceLabel": "House Clerk · Roll 365"
       },
       "custodyWatchReason": "The Senate must now agree to the House rewrite; November’s memorial-only vote does not count as agreement.",
-      "custodyTextRecord": "fia-s1353-house-text-dec16"
+      "custodyTextRecord": "fia-s1353-house-text-dec16",
+      "custodyContextLabel": "Negotiation context: Track AIPAC lists campaign support for Hakeem Jeffries, Jamie Raskin and Jim Himes",
+      "custodyContextActors": [
+        {
+          "personId": "jeffries",
+          "action": "Speaker-designate; publicly identified himself as part of the House deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        },
+        {
+          "personId": "bio-r000606",
+          "action": "Incoming House Judiciary chair; publicly identified as part of the deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        },
+        {
+          "personId": "bio-h001047",
+          "action": "Incoming House Intelligence chair; publicly identified as part of the deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        }
+      ]
     },
     {
       "id": "ndaa-11244-suspension-failed-dec16",
@@ -9991,7 +10045,12 @@
       "phone": "202-225-5541",
       "contactSource": "https://clerk.house.gov/members/H001047",
       "site": "https://clerk.house.gov/members/H001047",
-      "bioguide": "H001047"
+      "bioguide": "H001047",
+      "campaignSupport": {
+        "amountUsd": 76408,
+        "checkedOn": "2026-12-17",
+        "source": "https://www.trackaipac.com/tracker/people/member-jim-himes-ct-04-d"
+      }
     },
     "bio-h001081": {
       "name": "Jahana Hayes",
@@ -11441,7 +11500,12 @@
       "phone": "202-225-5341",
       "contactSource": "https://clerk.house.gov/members/R000606",
       "site": "https://clerk.house.gov/members/R000606",
-      "bioguide": "R000606"
+      "bioguide": "R000606",
+      "campaignSupport": {
+        "amountUsd": 183188,
+        "checkedOn": "2026-12-17",
+        "source": "https://www.trackaipac.com/tracker/people/member-jamie-raskin-md-08-d"
+      }
     },
     "bio-p000597": {
       "name": "Chellie Pingree",
@@ -17945,7 +18009,7 @@
       }
     },
     "s1353": {
-      "act": "FIA",
+      "act": "Memorial",
       "label": "S. 1353",
       "caption": "Second Division Memorial bill · later House surveillance carrier",
       "term": "s1353",

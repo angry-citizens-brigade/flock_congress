@@ -156,12 +156,12 @@ function run(frame) {
     'phone Act control matches New activity; desktop Act control stays white');
   assert(actSummary.textContent.trim()==='Filter acts'&&actSummary.getBoundingClientRect().height>=44,
     'all viewports use a full-size Filter acts trigger');
-  assert(q('#act-selection-status').textContent.includes('All 5 acts selected'), 'trigger exposes its default selection state');
+  assert(q('#act-selection-status').textContent.includes('All 6 acts selected'), 'trigger exposes its default selection state');
   actSummary.click();
   const ndaaDetails=q('[aria-controls="act-detail-ndaa"]'), ndaaContext=q('#act-detail-ndaa');
   {
     const before=all('#act-filter input:checked').map(e=>e.value).join(',');
-    assert(before==='NDAA,IAA,FIA,Organ,Ukraine','all five Acts start visibly selected');
+    assert(before==='NDAA,IAA,FIA,Organ,Ukraine,Memorial','all six Acts start visibly selected');
     assert(!ndaaContext.getClientRects().length &&
       all('#act-filter fieldset label').every(label=>label.offsetHeight>=48) &&
       all('#act-filter fieldset .act-detail-button').every(button=>button.offsetHeight>=44),
@@ -364,7 +364,7 @@ function run(frame) {
       const visibleForecasts=forecastOptions(picker).map(o=>o.textContent);
       const selected=actChecks.filter(input=>input.checked).map(input=>input.value);
       const description=q('#act-selection-status').textContent;
-      assert(selected.length===actChecks.length?description==='All 5 acts selected.':
+      assert(selected.length===actChecks.length?description==='All 6 acts selected.':
         selected.length?description===selected.length+' of 5 acts selected: '+selected.join(', ')+'.':
         description.startsWith('No acts selected.'), 'compact trigger describes every filter combination');
       assert(visibleForecasts.join('|')===forecastOptions(mobile).map(o=>o.textContent).join('|'),
@@ -769,8 +769,7 @@ function run(frame) {
   assert(receiptRow?.querySelectorAll('button.board-day-badge').length===1,
     'the receipt still appears as one New activity entry');
   receivedBill.click();
-  assert(q('#inspector .change-trail [data-history-record="ukraine-senate-received"]'),
-    'the bill pane still includes the dated receipt');
+  assert(!q('#inspector .change-trail'),'the bill pane omits the full change trail');
   q('#evidence-dialog [data-close-evidence]').click();
   const setupWire=wire('5H.1');
   assert(setupWire.dataset.from==='house-pass-version' && setupWire.dataset.to==='senate-floor-access' && !wire('6S.5') &&
@@ -831,25 +830,8 @@ function run(frame) {
   };
   assertSetupTrain();
   q(board+' [data-board-mark-id="event:senate-procedure"]').click();
-  const trail=all('#inspector [data-history-record]');
-  assert(trail.length===14 && trail[0].dataset.historyRecord==='ukraine-bill-introduced' &&
-    trail.at(-1).dataset.historyRecord==='senate-2913-cloture', 'full dated trail runs from introduction to the scheduled vote');
-  const clotureRefs=all('#inspector .change-trail sup [data-pane-note="cloture"]');
-  assert(clotureRefs.length===2 && clotureRefs[0].textContent===clotureRefs[1].textContent,
-    'both cloture entries point to one numbered definition');
-  assert(q('#inspector').lastElementChild.matches('.pane-glossary-notes') &&
-    q('#pane-note-cloture').textContent.includes('not a vote to take up or pass'), 'the pane footer explains the procedural distinction');
-  clotureRefs[1].click();
-  assert(d.activeElement===q('#pane-note-cloture') && picker.value===filing && mobile.value===filing,
-    'a footnote focuses the definition without changing the active date');
-  q('.pane-glossary-notes [data-event="glossary"]').click();
-  assert(q('#inspector h2').textContent==='Legislative glossary' &&
-    all('#inspector .legislative-glossary dt').some(e=>e.textContent==='Cloture') &&
-    !q('.pane-glossary-notes'),'shared glossary opens without annotating itself');
-  q('#evidence-dialog [data-back]').click();
-  assert(picker.value===filing && q('#pane-note-cloture'),'Back restores the original evidence pane');
-  q('#inspector [data-history-record="ukraine-introduced"]').click();
-  assert(picker.value===firstUkraine && mobile.value===firstUkraine, 'history jump returns to the exact record');
+  assert(!q('#inspector .change-trail'),'the cloture pane omits the full change trail');
+  q('#evidence-dialog [data-close-evidence]').click();
   q('#act-filter summary').click();
   const dateMenuHas = text => [picker,mobile].every(menu=>[...menu.options].some(o=>o.textContent.includes(text)));
   const visibleTick = text => all('#replay-ticks .replay-tick:not([hidden])').some(t=>t.textContent.includes(text));
@@ -1036,29 +1018,9 @@ function run(frame) {
   assert(picker.value === scheduled && mobile.value === scheduled, 'ordinary letter references must stay on selected date');
 
   q(board+' [data-board-mark-id="bill:house"]').click();
-  const foot = q('#inspector .change-trail') ?? q('.change-trail');
-  assert(foot && (!foot.nextElementSibling || foot.nextElementSibling.matches('.pane-glossary-notes')), 'only glossary notes may follow the dated history');
-  const ids = [...foot.querySelectorAll('[data-history-record]')].map(b => b.dataset.historyRecord);
-  for (const id of ['house-draft','luna-submitted-1393','luna-submitted-1394','luna-floor-319','luna-floor-320','house-passed','senate-received-house','removal-letter'])
-    assert(ids.includes(id), 'missing history record: ' + id);
-  const june = foot.querySelector('[data-history-record="luna-submitted-1393"]');
-  assert(june.previousElementSibling.dateTime === '2026-06-29', 'verified date appears above badge');
-  june.click();
-  assert(picker.value === findStop(s => s.includes('House Rules submission 1393')) && mobile.value === picker.value, 'historical badge changes both selectors');
-  assert(d.activeElement.dataset.boardMarkId === 'event:luna-submitted-1393:sec219', 'focus exact submitted amendment');
-  assert(mark('event:luna-submitted-1393:sec219').querySelector('.bill-watch-flag') && mark('piece:sec219').querySelector('.bill-watch-flag'),'the §219 provision and the concrete amendment are both flagged');
-  q(board+' [data-board-mark-id="bill:house"]').click();
-  const historyVote=q('.change-trail [data-history-record="house-passed"]');
-  assert(historyVote.firstElementChild.dataset.icon==='vote' && historyVote.children[1].textContent==='H.R. 8800',
-    'the dated history also preserves icon-first bill identification');
-  historyVote.click();
-  assert(picker.value === findStop(s => s.includes('Roll call 278')), 'select House passage, not earlier event on July 22');
-  assert(d.activeElement.dataset.boardMarkId === 'event:house-passed:sec219', 'focus exact recorded vote');
-  assert(mark('event:house-passed:sec219').querySelector('.bill-watch-flag'),'the recorded vote on the NDAA is flagged');
-
-  q(board+' [data-board-mark-id="bill:house"]').click();
-  q('.change-trail [data-history-record="removal-letter"]').click();
-  assert(picker.value === findStop(s => s.includes('Signed letter: 12 senators')), 'letter selects its own date');
+  assert(!q('#inspector .change-trail'),'the draft pane omits the full change trail');
+  q('#evidence-dialog [data-close-evidence]').click();
+  setStop(findStop(s => s.includes('Signed letter: 12 senators')));
   assert(mark('piece:sec618').querySelector('.bill-watch-flag') && !q(board+' .replay-scoped-letter .bill-watch-flag'),'flag the original letter once, not every cross-reference');
   const inbox=mark('piece:sec618');
   q('#board-fit').click();
