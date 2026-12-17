@@ -113,6 +113,7 @@
     actsForBill(billKeyByTerm[termBillScopes[id]??id]);
   function actsForRecord(record){
     if(!record)return [];
+    if(record.custodyActColor==='neutral')return [];
     if(record.sharedActs)return record.sharedActs;
     if(data.letterRequests?.[record.id])return actsForLetter(record.id);
     const law=enactedPublicLaw(record);
@@ -523,7 +524,7 @@
       ...projectedStops.map(prediction=>({label:prediction.label,records:[],prediction}))];
     // URL indexes are stable even when researched history predates our original replay.
     const legacy=allStops.filter(stop=>!stop.ukraineHistory&&!stop.auditNew);
-    const provisionStops=[...legacy.filter(stop=>!stop.addedAfterLegacyRoutes),...legacy.filter(stop=>stop.addedAfterLegacyRoutes),...sourceHistory.filter(stop=>stop.ukraineHistory&&!stop.displayBefore),...sourceHistory.filter(stop=>stop.ukraineHistory&&stop.displayBefore),...sourceHistory.filter(stop=>stop.auditNew)];
+    const provisionStops=[...legacy.filter(stop=>!stop.addedAfterLegacyRoutes),...legacy.filter(stop=>stop.addedAfterLegacyRoutes),...sourceHistory.filter(stop=>stop.ukraineHistory&&!stop.displayBefore),...sourceHistory.filter(stop=>stop.ukraineHistory&&stop.displayBefore),...sourceHistory.filter(stop=>stop.auditNew&&!stop.appendProvisionIndex),...data.replay.filter(stop=>stop.appendProvisionIndex)];
     // Keep index zero reserved for old provision links, but never make it a visible stop.
     const slicesByStop=new Map();
     for(const stop of historical){
@@ -544,7 +545,9 @@
       .filter(marker=>recordedIds.has(marker.resolvedBy))
       .map(marker=>[marker.id,marker.resolvedBy]));
     // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
+    const legacyReplay=new URLSearchParams(location.search).get('board')==='legacy';
     const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
+      (!legacyReplay||stop.records.every(id=>byId.get(id)?.lane!=='s1353'))&&
       stop.records.every(id=>publishedByNow(byId.get(id)))&&
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
@@ -3480,7 +3483,9 @@
         for(const id of earlier.records){
           recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
-          if(!recordInScope(event)||event.custodySpeech)continue;
+          // The S. 1353 train is drawn by Custody, not the legacy numbered topology.
+          // Its chronological records still participate in the Custody date menus and replay.
+          if(!recordInScope(event)||event.custodySpeech||event.lane==='s1353')continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
@@ -4501,6 +4506,11 @@
         const index=stops.findIndex(stop=>stop.records.includes(id));
         if(index<0)return;
         selectFromTimeline(index);
+        if(byId.get(id)?.lane==='s1353'&&flowScroll.hidden){
+          close();
+          if(!custody.focusRecordedFromMenu([id]))focusSlider();
+          return;
+        }
         // Prefer the exact mark, then the explicit version or record button on this stop.
         const mark=currentMarks.get(markId)??[...currentMarks.values()].find(mark=>
           mark.cause===id&&mark.element.tagName==='BUTTON'&&!mark.element.hidden);
@@ -4664,6 +4674,7 @@
   addAliases('organ-act','Charlotte Woodward Organ Transplant Discrimination Prevention Act');
   for(const key of ['hr8800','s4784','s4615','hr2913','hr11244'])addAliases(key,data.terms[key].name);
   addAliases('hr11245','H.R. 11245','Foreign Intelligence Accountability Act');
+  addAliases('s1353','S. 1353','Second Division Memorial bill');
   addAliases('hr8800','House version of the FY2027 defense bill','House-passed defense bill','House defense bill');
   addAliases('s4784','Senate defense bill','Senate version of the defense bill');
   addAliases('s4615','separate Senate intelligence bill','separate intelligence bill','Senate intelligence bill');
@@ -4848,6 +4859,9 @@
       inspector.append(btn('Show the standalone introduction on the board','replayRecord','fia-house-introduced','plain'),
         btn('Open the proposed attachment record','event','fia-conditional-attachment','plain'),
         link('House Rules docket ↗','https://rules.house.gov/bill/119/hr-11245'));
+    }else if(id==='s1353'){
+      inspector.append(btn('Replay the memorial bill’s introduction','replayRecord','memorial-s1353-introduced','plain'),
+        btn('Open the House surveillance print record','event','fia-s1353-house-text-dec16','plain'));
     }else if(id==='hr11244'){
       inspector.append(btn('Open the House-published draft record','event','ndaa-11244-published','plain'));
     }else if(id==='hr2913'){
@@ -5013,7 +5027,7 @@
     const term=route.startsWith('lex-')?route.slice(4):null;
     const section=direct?.id??letter?.piece??(data.replayPieces[term]?term:null);
     const billFromPiece=id=>billTerms[data.replayPieces[id]?.hierarchy[0]?.[0]];
-    const bill=eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]||term==='hr11245'?term:null);
+    const bill=(event?.lane==='s1353'||term==='s1353'?'s1353':null)??eventBillScopes[direct?.move.record??event?.id]??billFromPiece(section)??(actByBill[term]||term==='hr11245'?term:null);
     const sourceLetter=event&&data.letterRequests?.[event.id];
     const codes=bill?[bill]:sourceLetter?[...new Set(Object.values(sourceLetter.boardQueries??{}).flatMap(query=>
       query.status==='resolved'?query.targets.map(token=>billFromPiece(token.piece)).filter(Boolean):[]))]:[null];
@@ -5033,7 +5047,7 @@
         const record=byId.get(id),meta=data.replayEvidence[id],version=stop.chipStatus?.[billKey];
         const isLetter=!!data.letterRequests?.[id];
         const citedPiece=meta?.pieces.find(piece=>billFromPiece(piece)===code);
-        if(code?eventBillScopes[id]!==code&&!record.relatedBills?.includes(code)&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
+        if(code==='s1353'?record.lane!=='s1353':code?eventBillScopes[id]!==code&&!record.relatedBills?.includes(code)&&!(isLetter&&citedPiece):id!==event?.id&&!(event?.track==='Iran funding'&&record.track===event.track))continue;
         const law=enactedPublicLaw(record);
         if(!record.date||!(meta||version||law||record.boardMarker||record.ukraineBadge||record.stageBadge))continue;
         const kind=law?'law':meta?.icon==='handoff'?'draft':meta?.icon??record.ukraineBadge?.kind??record.stageBadge?.kind??record.boardMarker?.icon??'draft';
@@ -5053,7 +5067,7 @@
         const control=btn(null,'historyRecord',id,'letter-jump-badge');
         control.dataset.historyMark=mark;
         control.dataset.billColor=law?.billKey??billKey??'neutral';
-        tagActs(control,law||billKey?actsForBill(control.dataset.billColor):actsForRecord(record));
+        tagActs(control,record.custodyActColor==='neutral'?[]:law||billKey?actsForBill(control.dataset.billColor):actsForRecord(record));
         control.title=stripMarkup(record.title);
         control.setAttribute('aria-label','Jump to '+timestamp.textContent+': '+action+' · '+label);
         control.append(replayNavigation.icon(kind),el('span',label));
@@ -5467,6 +5481,12 @@
       inspector.append(referrals);
     }
     if(e.rollCall)inspector.append(rollCallSummary(e));
+    if(e.custodySections?.length){
+      const sections=el('ul',null,'process-context');
+      for(const {record,label} of e.custodySections){const item=el('li');item.append(btn(label,'event',record,'plain'));sections.append(item);}
+      inspector.append(el('h3','Provisions in this edition'),sections);
+    }
+    if(e.custodyTextRecord)inspector.append(btn('Read the exact House text approved in this vote','event',e.custodyTextRecord,'plain'));
     if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
     const history=incorporatedHistory(e.incorporatedRecords);
     if(history)inspector.append(history);
@@ -5653,7 +5673,7 @@
     cr:'Continuing Resolution (CR)',
     'ukraine-support':'Ukraine Support Act'
   };
-  const billTerms={'H.R. 11245':'hr11245','H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520'};
+  const billTerms={'H.R. 11245':'hr11245','H.R. 11244':'hr11244','H.R. 8800':'hr8800','S. 4784':'s4784','S. 4615':'s4615','H.R. 2913':'hr2913','H.R. 1520':'hr1520','S. 1353':'s1353'};
   const actByBill={hr11244:'ndaa',hr8800:'ndaa',s4784:'ndaa',s4615:'iaa',hr2913:'ukraine-support',hr1520:'organ-act'};
   const measureTitles={
     hr11245:['H.R. 11245','Foreign Intelligence Accountability Act','BILLS-119hr11245ih'],

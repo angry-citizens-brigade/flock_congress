@@ -154,6 +154,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_iran_resolution_has_verified_senate_referral(self):
         self.check_custody_fixture("custody-iran-referral.html")
 
+    def test_custody_s1353_preserves_memorial_history_and_exact_house_print(self):
+        self.check_custody_fixture("custody-s1353.html", fixed_now="2026-12-17T04:00:00Z")
+
     def test_custody_defense_and_intelligence_are_independent(self):
         self.check_custody_fixture("custody-defense.html")
 

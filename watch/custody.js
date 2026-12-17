@@ -155,6 +155,23 @@
     'senate-2913-rescheduled':{action:'Cloture vote rescheduled',icon:'scheduled-vote',
       context:'The vote was listed second in a series starting at 11:45 a.m. Eastern. This was not its exact start time or its result.'},
     'senate-2913-cloture-failed':{action:'Cloture on taking up H.R. 2913 failed',context:'The motion needed 60 yes votes. The Senate did not take up H.R. 2913 or vote on passage.'},
+    'memorial-s1353-introduced':{bill:'s1353',seed:true,to:'sd',edition:['Introduced memorial text','draft']},
+    'memorial-s1353-senate-referred':{bill:'s1353',seed:true,to:'sc',label:'Senate refers S. 1353 to Energy and Natural Resources'},
+    'memorial-s1353-hearing':{bill:'s1353',action:'S. 1353 · Subcommittee hearing'},
+    'memorial-s1353-ordered-reported':{bill:'s1353',action:'S. 1353 · Committee orders report'},
+    'memorial-s1353-reported':{bill:'s1353',seed:true,from:'sc',to:'sf',label:'S. 1353 reported amended · Calendar 475',
+      edition:['Committee-reported memorial text','draft']},
+    'memorial-s1353-committee-amendment':{bill:'s1353',action:'S. 1353 · Senate agrees to committee amendment',icon:'amendment'},
+    'memorial-s1353-senate-passed':{bill:'s1353',seed:true,stay:true,edition:['Senate-passed memorial text','draft'],
+      action:'S. 1353 · Senate passes memorial bill without objection'},
+    'memorial-s1353-house-received':{bill:'s1353',seed:true,from:'sf',to:'hf',label:'House receives Senate text · held at the desk',
+      context:'Receipt changes chambers, not the text or its approval. The House held it at the desk; no floor debate occurred at receipt.'},
+    'fia-s1353-house-text-dec16':{bill:'s1353',seed:true,stay:true,edition:['S. 1353 · House text adds surveillance','frankenstein'],
+      context:'The posted House print retains the memorial and adds surveillance. It is not a vote and does not amend the Senate-approved copy.'},
+    'fia-s1353-house-motion-dec16':{bill:'s1353',action:'S. 1353 · Fast-track motion'},
+    'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
+    'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
+      context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
     'fia-house-introduced':{bill:'fia',seed:true,to:'hd',edition:['Introduced surveillance bill','draft']},
     'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to Judiciary and Intelligence'},
     'fia-warrant-rule-vote':{bill:'fia',stay:true,focus:false},
@@ -210,7 +227,7 @@
     return defenseBills.has(custodyBill(e))&&code&&!label.includes(code)?code+' · '+label:label;
   }
   const legalLabel=e=>e?.processLink?.caption??e?.title??e?.status??'Official record';
-  const ballot=e=>!!(e?.rollCall||e?.recordedVote||e?.stageBadge?.kind==='vote');
+  const ballot=e=>!!(e?.rollCall||e?.recordedVote||e?.stageBadge?.kind==='vote'||e?.id==='memorial-s1353-senate-passed');
   function model(data,byId,frames,{recordInScope,billInScope,hiddenBillKeys}){
     const trains=new Map(), appearance=new Map(), routes=new Map(background.map(([from,to,label])=>[from+':'+to,{from,to,label,events:[]}]));
     // A holder visit starts at a verified move, not at each replay stop.
@@ -343,6 +360,7 @@
         const key=custodyBill(e);
         const train=trains.get(key);
         if(!train)continue;
+        if(e.custodySections?.length&&train.editions.some(v=>v.stamp.id===e.id)&&!ballot(e))continue;
         if(e.id==='house-funding-substitute-1520'||defenseStops[e.id]?.proposal){
           if(!train.proposals.some(p=>p.id===e.id))train.proposals.push(e);
           if(e.id==='house-funding-substitute-1520')train.proposed=e;
@@ -800,6 +818,7 @@
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       if(mark)b.prepend(icon(mark));
+      if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
       const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
       const context=!qualifying&&event.custodyContextActors?
         actionEvidence({verifiedActors:event.custodyContextActors},data.people,data.campaignSupportSnapshot).qualifying:0;
@@ -1357,11 +1376,36 @@
           if(!here&&!Object.values(pile).some(a=>a.length))continue;
           const parent=here&&train.actKey&&trains.get(train.actKey)?.at===id?activeRows.get(train.actKey):null;
           const strip=el('div',null,here?'custody-train active':'custody-parked');
-          strip.dataset.actColor=billOf(data,train.actKey??train.key).act;
+          strip.dataset.actColor=train.editions.at(-1)?.record.custodyActColor??billOf(data,train.actKey??train.key).act;
           strip.dataset.bill=train.key;
           const tail=[];
           const rank=e=>appearance.get(e.id)??Infinity;
           const appendInOrder=(badge,first)=>tail.push({badge,first});
+          function editionSections(edition){
+            const entries=edition?.record.custodySections??[];
+            if(!entries.length)return null;
+            const pole=el('div',null,'custody-section-pole');
+            pole.dataset.custodySectionOf=edition.record.id;
+            pole.setAttribute('role','group');
+            pole.setAttribute('aria-label','Provisions in '+edition.label);
+            let branch;
+            for(const {record:id,label,group} of entries){
+              const evidence=byId.get(id);
+              if(!evidence||!recordInScope(evidence))continue;
+              const badge=record(evidence,label,'custody-section','');
+              badge.dataset.custodySection=group;
+              if(group==='added-surveillance'){
+                if(!branch){
+                  branch=el('div',null,'custody-section-branch');
+                  branch.setAttribute('role','group');
+                  branch.setAttribute('aria-label','Three new surveillance provisions');
+                  pole.append(branch);
+                }
+                branch.append(badge);
+              }else pole.append(badge);
+            }
+            return pole.childElementCount?pole:null;
+          }
           if(here){
             const docs=el('div',null,'custody-text-train');
             const activeEdition=train.editions.at(-1);
@@ -1373,6 +1417,8 @@
             if(activeEdition&&origin!==activeEdition)lead.dataset.custodyStale='version';
             if(currentIds.has(train.record.id))lead.dataset.custodyCurrent='';
             docs.append(lead);
+            const originalSections=editionSections(origin);
+            if(originalSections)docs.append(originalSections);
             // Text history is append-only. Event relevance prunes procedure,
             // never the original, an earlier edition, or a recorded proposal.
             for(const v of train.editions){
@@ -1386,6 +1432,8 @@
               else car.dataset.custodyStale='version';
               if(currentIds.has(v.stamp.id))car.dataset.custodyCurrent='';
               appendInOrder(car,rank(v.stamp));
+              const sections=editionSections(v);
+              if(sections)appendInOrder(sections,rank(v.stamp)+.25);
             }
             for(const proposal of train.proposals){
               const label=defenseStops[proposal.id]?.proposal;
@@ -2092,7 +2140,7 @@
         // Don't land on the text copy when that action no longer has a
         // visible badge on Today. Genuine draft and publication badges still
         // count as actions of their own. Never land on inferred legs.
-        if(!event||badge.matches('.inferred')||
+        if(!event||event.custodyPolicy||badge.matches('.inferred')||
            (badge.matches('.bill,.document')&&(badge.dataset.event!==id||
              ballot(event)||knownDecision.has(id)||event.custodyCompanion)))continue;
         // One event can also have an exact route and a terminal action.
@@ -2209,7 +2257,7 @@
         // that added it, not the publication date of its evidence link.
         const record=byId.get(element.dataset.custodyVersion??element.dataset.event);
         const introduced=record?.firstShownOnBoard??record?.date;
-        if(introduced!==date)return [];
+        if(introduced!==date||record.custodyPolicy)return [];
         const {x,y}=element.getBoundingClientRect();
         const act=element.closest('[data-act-color]')?.dataset.actColor;
         return [{id:'custody:'+i,mark:{element,x,y},record,act,

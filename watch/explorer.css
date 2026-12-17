@@ -1435,3 +1435,19 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .profile-campaign-flag{font-size:1.25lh;line-height:1;vertical-align:middle}
 
 .israel-policy-inline{white-space:nowrap}
+
+/* Version-scoped provision poles: memorial history stays neutral, and the
+   surveillance clauses branch only from the exact House print. */
+.custody-section-pole{position:relative;display:inline-flex;flex:none;align-items:center;gap:4px;padding-inline-start:9px;margin-inline-end:3px}
+.custody-section-pole::before{content:'';position:absolute;inset-inline-start:-4px;inset-block-start:50%;inline-size:13px;border-block-start:1px solid currentColor;pointer-events:none}
+.custody-train .custody-section-pole .custody-section{font-size:.69rem}
+.custody-train[data-bill="s1353"] [data-act-color="neutral"],
+.custody-train[data-bill="s1353"] [data-custody-section="memorial"]{
+  --bill-ink:#48524c;--bill-paper:#f1f3ef;
+}
+.custody-train[data-bill="s1353"] [data-custody-section="added-surveillance"]{
+  border-color:var(--fia-ink,#794128);border-radius:3px;
+}
+
+.custody-section-branch{display:inline-flex;align-items:center;gap:4px;padding-inline-start:9px;position:relative}
+.custody-section-branch::before{content:'';position:absolute;inset-inline-start:-4px;inset-block-start:50%;inline-size:13px;border-block-start:1px solid var(--fia-ink,#794128);pointer-events:none}

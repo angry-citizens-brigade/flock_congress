@@ -204,7 +204,7 @@ class ExplorerTests(unittest.TestCase):
 
     def test_replay_evidence_clusters_preserve_bill_and_proposal_identity(self):
         colors = self.data["billColors"]
-        self.assertEqual({"house", "senate", "intel", "ukraine", "organ", "ndaa-compromise", "fia"}, set(colors))
+        self.assertEqual({"house", "senate", "intel", "ukraine", "organ", "ndaa-compromise", "fia", "s1353"}, set(colors))
         pieces = self.data["replayPieces"]
         evidence = self.data["replayEvidence"]
         board = self.data["replay"]
