@@ -32,6 +32,10 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'no future clause at introduction');
     const select=re=>{const o=[...menu.options].find(x=>re.test(x.textContent));assert(o,'missing '+re);menu.value=o.value;menu.dispatchEvent(new frame.contentWindow.Event('change'));};
     select(/refers the memorial/);assert(holder()==='sc','verified committee referral');
+    const referral=q('.custody-edge-label[data-event="memorial-s1353-senate-referred"]');
+    assert(referral?.dataset.actColor==='Memorial'&&ink(referral)===memorialInk&&
+      win.getComputedStyle(referral).backgroundColor!=='rgba(0, 0, 0, 0)',
+      'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
     select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
     select(/reports the memorial/);assert(holder()==='sf','reported to Senate');
