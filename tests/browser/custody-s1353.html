@@ -22,7 +22,12 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     if(acts!==null&&!acts.includes('Memorial')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
     if(acts===null){assert(train()&&holder()==='hf','default fresh load should show S. 1353 held by House');frame.remove();continue;}
     assert(holder()==='sd','introduced custody, '+width);
-    assert(train().dataset.actColor==='neutral','memorial origin is not labeled surveillance');
+    const ink=element=>win.getComputedStyle(element).getPropertyValue('--bill-ink').trim();
+    const memorialCheck=q('#act-filter input[value="Memorial"] + .act-check-face');
+    const memorialInk=ink(train());
+    assert(memorialInk===ink(memorialCheck)&&memorialInk&&memorialInk!==ink(q('.custody-act-key [data-act-color="neutral"]')),
+      'Memorial filter and introduction share a distinct, non-neutral color');
+    assert(train().dataset.actColor==='Memorial','memorial origin uses its own color, not surveillance');
     assert(train().querySelector('[data-custody-section="memorial"]').textContent.includes('2032'),'original deadline');
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'no future clause at introduction');
     const select=re=>{const o=[...menu.options].find(x=>re.test(x.textContent));assert(o,'missing '+re);menu.value=o.value;menu.dispatchEvent(new frame.contentWindow.Event('change'));};
@@ -76,6 +81,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const count=poles.querySelector('[data-custody-insertions]');
     assert(count.classList.contains('amendment-section-count')&&box(count).top<box(added).top&&center(count)>center(added),
       'shared counter sits on the top-right corner');
+    assert(ink(old)===memorialInk&&ink(print)!==memorialInk,'the Senate-passed original stays green beside the orange House splice');
     searchFor('S. 1353',print);
     searchFor(added.innerText.trim(),added);
     print.click();

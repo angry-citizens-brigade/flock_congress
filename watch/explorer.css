@@ -979,9 +979,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-icon.replay-ukraine-action.replay-coded-document{height:34px}
 .replay-icon.replay-coded-document.replay-package-scheduled{border-style:solid}
 
-:root{--fia-ink:#9a321d;--fia-paper:#ffe3d9;--organ-ink:#884624;--organ-paper:#f9e8dc}
+:root{--fia-ink:#9a321d;--fia-paper:#ffe3d9;--organ-ink:#884624;--organ-paper:#f9e8dc;--memorial-ink:#35531d;--memorial-paper:#e7f2cd}
 :where([data-act-color="FIA"]){--bill-ink:var(--fia-ink);--bill-paper:var(--fia-paper)}
 :where([data-act-color="Organ"]){--bill-ink:var(--organ-ink);--bill-paper:var(--organ-paper)}
+:where([data-act-color="Memorial"],[data-bill-color="s1353"]:not([data-act-color])){--bill-ink:var(--memorial-ink);--bill-paper:var(--memorial-paper)}
 :root{--frankenstein-red:#ed625a}
 .replay-icon-face[data-icon="frankenstein"]{background:var(--frankenstein-red) url("icon-frankenstein.svg") center/82% no-repeat;mask:none;-webkit-mask:none;border-radius:0}
 [data-carrier-label] .replay-icon-face{width:1.05em;height:1.05em;margin-inline-end:.22em;vertical-align:-.12em}
@@ -1457,9 +1458,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .custody-section-pole{position:relative;display:inline-flex;flex:none;align-items:center;gap:4px;padding-inline-start:9px;margin-inline-end:3px}
 .custody-section-pole::before{content:'';position:absolute;inset-inline-start:-4px;inset-block-start:50%;inline-size:13px;border-block-start:1px solid currentColor;pointer-events:none}
 .custody-train .custody-section-pole .custody-section{font-size:.69rem}
-.custody-train[data-bill="s1353"] [data-act-color="neutral"],
 .custody-train[data-bill="s1353"] [data-custody-section="memorial"]{
-  --bill-ink:#48524c;--bill-paper:#f1f3ef;
+  --bill-ink:var(--memorial-ink);--bill-paper:var(--memorial-paper);
 }
 .custody-train[data-bill="s1353"] [data-custody-section="added-surveillance"]{
   border-color:var(--fia-ink,#794128);border-radius:3px;

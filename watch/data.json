@@ -6960,7 +6960,7 @@
         "caption": "Sen. Murkowski introduces the Second Division Memorial bill",
         "explanation": "It was a memorial-only bill when introduced."
       },
-      "custodyActColor": "neutral",
+      "custodyActColor": "Memorial",
       "custodySections": [
         {
           "record": "memorial-s1353-introduced-sec1",
@@ -7004,7 +7004,7 @@
         "caption": "Senate refers the memorial bill to Energy and Natural Resources",
         "explanation": "Referral sends the bill for committee work, not approval."
       },
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "memorial-s1353-hearing",
@@ -7041,7 +7041,7 @@
         "caption": "Senate subcommittee hears testimony on the memorial bill",
         "explanation": "A hearing collects testimony; it neither amended nor passed the bill."
       },
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "memorial-s1353-ordered-reported",
@@ -7078,7 +7078,7 @@
         "caption": "Senate committee orders the memorial bill reported with an amendment",
         "explanation": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23."
       },
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "memorial-s1353-reported",
@@ -7119,7 +7119,7 @@
         "caption": "Senate committee reports the memorial bill with an amendment",
         "explanation": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill."
       },
-      "custodyActColor": "neutral",
+      "custodyActColor": "Memorial",
       "custodySections": [
         {
           "record": "memorial-s1353-reported-sec1",
@@ -7167,7 +7167,7 @@
         "caption": "Senate agrees to the memorial committee amendment",
         "explanation": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance."
       },
-      "custodyActColor": "neutral",
+      "custodyActColor": "Memorial",
       "voteMethod": "unanimous-consent"
     },
     {
@@ -7209,7 +7209,7 @@
         "caption": "Senate passes the memorial-only bill as amended",
         "explanation": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December."
       },
-      "custodyActColor": "neutral",
+      "custodyActColor": "Memorial",
       "voteMethod": "unanimous-consent",
       "custodySections": [
         {
@@ -7264,7 +7264,7 @@
         "explanation": "Receipt is not House debate or passage. The text received was still only about the memorial.",
         "handoff": true
       },
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "fia-11245-house-print-dec16",
@@ -7541,7 +7541,7 @@
         ]
       ],
       "custodyPolicy": "s1353-memorial-authority",
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "memorial-s1353-reported-sec1",
@@ -7571,7 +7571,7 @@
         ]
       ],
       "custodyPolicy": "s1353-memorial-authority",
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "memorial-s1353-senate-passed-sec1",
@@ -7601,7 +7601,7 @@
         ]
       ],
       "custodyPolicy": "s1353-memorial-authority",
-      "custodyActColor": "neutral"
+      "custodyActColor": "Memorial"
     },
     {
       "id": "fia-s1353-house-text-dec16-sec1",
