@@ -531,8 +531,8 @@ reportFixture();
                     const carrierNames = [...doc.querySelectorAll('#act-filter label .act-option-name')]
                         .filter(label=>{const icon=label.querySelector('[data-icon="frankenstein"]');return icon&&verifyStamp(icon);})
                         .map(label=>label.closest('label').querySelector('input').value);
-                    if (carrierNames.join(',') !== 'NDAA,Organ,Ukraine')
-                        throw new Error('Act picker rows mark the three documented carrier tracks: '+carrierNames);
+                    if (carrierNames.join(',') !== 'NDAA,Organ,Ukraine,Memorial')
+                        throw new Error('Act picker rows mark the four documented carrier tracks: '+carrierNames);
                     const upcoming = [...picker.options].filter(o => ['scheduled','forecast'].includes(o.dataset.kind));
                     if (upcoming.some(o=>o.textContent.includes('H.R. 2913') || o.textContent.includes('Committee meeting on H.R. 11244')))
                         throw new Error('superseded schedule showing as upcoming');
