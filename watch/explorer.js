@@ -4759,7 +4759,15 @@
     const sources=el('p');
     sources.append(btn(label,'event','lex-'+provision,'term'),document.createTextNode(' · '),
       link('Read the official wording ↗',data.terms[provision].url));
-    box.append(el('h3',heading),el('p',concern),sources);
+    const copy=el('p');
+    if(key==='s4615'){
+      const flag=()=>{const f=el('span','🇮🇱','profile-campaign-flag');f.setAttribute('aria-hidden','true');return f;};
+      const topic=el('span',null,'israel-policy-inline');
+      topic.append(flag(),document.createTextNode(' Israel '),flag());
+      const [before,after]=concern.split('Israel');
+      copy.append(document.createTextNode(before),topic,document.createTextNode(after));
+    }else copy.textContent=concern;
+    box.append(el('h3',heading),copy,sources);
     return box;
   }
   function addGroupRoster(root,id,{asOf,source}={}){
@@ -5376,7 +5384,7 @@
           if(turn.action)item.append(document.createTextNode(' · '+turn.action));
           const support=evidence.bySpeaker.get(turn.personId);
           if(support){
-            const flag=btn('🇮🇱','person',turn.personId,'term custody-debate-support');
+            const flag=btn('🇮🇱','personFlag',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
             flag.setAttribute('aria-label','Open '+turn.speaker+' profile: sourced pro-Israel campaign support reported');
             item.append(document.createTextNode(' '),flag);
@@ -5471,7 +5479,7 @@
     const role=el('div',null,'attribution');
     for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],[e.custodySpeech?'Speech attribution':'Draft authorship',e.authorship,null]]){
       if(!val)continue;
-      const box=el('div');box.append(el('small',label),person?btn(val,'entity',person,'term'):rich(el('strong'),val));role.append(box);
+      const box=el('div');box.append(el('small',label),person?btn(val,data.people[person]?'person':'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
     const rulesSource=data.groupRosters?.houseRules?.eventSources?.[e.id];
     if(rulesSource)addGroupRoster(inspector,'houseRules',{asOf:e.date,source:rulesSource});
@@ -5569,7 +5577,13 @@
     caveat.append(link('independent spending',snapshot.independentSpending),
       document.createTextNode('. This total is not a direct AIPAC donation amount. '),
       link('How the tracker counts it',snapshot.methodology),document.createTextNode('.'));
-    parent.append(el('h3','Campaign finance'),link('Tracked pro-Israel campaign support: '+amount,support.source),
+    const source=link('Tracked pro-Israel campaign support: '+amount,support.source);
+    const line=el('div',null,'profile-campaign-support');
+    if(support.amountUsd>0&&/^https:\/\//.test(support.source??'')&&checkedOn){
+      const flag=()=>{const f=el('span','🇮🇱','profile-campaign-flag');f.setAttribute('aria-hidden','true');return f;};
+      line.append(flag(),document.createTextNode(' '),source,document.createTextNode(' '),flag());
+    }else line.append(source);
+    parent.append(el('h3','Campaign finance'),line,
       el('p','Track AIPAC profile snapshot · checked '+pretty(checkedOn)+', '+checkedOn.slice(0,4),'card-meta'),
       caveat);
   }
@@ -5889,6 +5903,23 @@
     if(trail)inspector.append(trail);
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null);
+    // Flag each linked mention in the scoped defense and surveillance panes,
+    // without duplicating the per-turn flag or inferring support for other people.
+    if(subject&&actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act))){
+      const observed=window.FlockCustody.actionEvidence(subject,data.people,data.campaignSupportSnapshot);
+      let mention=0;
+      for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){
+        const personId=name.dataset.person,p=data.people[personId],snapshot=p?.campaignSupport;
+        const cited=observed.bySpeaker.has(personId)||
+          (snapshot?.amountUsd>0 && /^https:\/\//.test(snapshot.source??'') &&
+           (snapshot.checkedOn||data.campaignSupportSnapshot?.checkedOn));
+        if(!cited||name.nextElementSibling?.classList.contains('custody-debate-support'))continue;
+        const flag=btn('🇮🇱','personFlag',personId,'term custody-debate-support');
+        flag.dataset.personMentionFlag=String(mention++);
+        flag.setAttribute('aria-label','Open '+p.name+' profile: sourced pro-Israel campaign support reported');
+        name.after(document.createTextNode(' '),flag);
+      }
+    }
     for(const term of inspector.querySelectorAll('button[data-entity],button[data-event^="lex-"]')){
       const acts=actsForTerm(term.dataset.entity??term.dataset.event.slice(4));
       if(acts.length)tagActs(term,acts);
@@ -5909,13 +5940,14 @@
   function restoreDebateFlag(){
     const saved=debateFlagReturns.get(depth);
     if(!saved||saved.route!==path.at(-1))return;
-    const flag=inspector.querySelector('[data-debate-turn-flag="'+saved.index+'"]');
+    const flag=inspector.querySelector('['+saved.attr+'="'+saved.index+'"]');
     if(flag){evidenceDialog.scrollTop=saved.scroll;flag.focus({preventScroll:true});}
   }
   function navigate(id,trigger){
     if(!validRoute(id))return;
-    if(trigger?.dataset.debateTurnFlag!==undefined)
-      debateFlagReturns.set(depth,{route:path.at(-1),index:trigger.dataset.debateTurnFlag,scroll:evidenceDialog.scrollTop});
+    const turnFlag=trigger?.dataset.debateTurnFlag,mentionFlag=trigger?.dataset.personMentionFlag;
+    if(turnFlag!==undefined||mentionFlag!==undefined)
+      debateFlagReturns.set(depth,{route:path.at(-1),attr:turnFlag!==undefined?'data-debate-turn-flag':'data-person-mention-flag',index:turnFlag??mentionFlag,scroll:evidenceDialog.scrollTop});
     else debateFlagReturns.delete(depth);
     if(id===path[path.length-1]){showRoute(true,trigger);return;}
     path=[...path,id];depth++;save('pushState');showRoute(true,trigger);
@@ -6082,9 +6114,9 @@
       return;
     }
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
-    if(b.dataset.person){
+    if(b.dataset.person||b.dataset.personFlag){
       b.closest('#definition')?.close();
-      navigate('person-'+b.dataset.person,b);
+      navigate('person-'+(b.dataset.person??b.dataset.personFlag),b);
     }
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity){

@@ -20,6 +20,7 @@ async function check(width,query){
 
     badge.click();
     const panel=q('#inspector');
+    assert(panel.querySelector('.attribution [data-person="rogers"] + .custody-debate-support'),'Rogers is flagged beside the Public actor field');
     const verified=w.testDebateFixture==='verified';
     assert(panel?.querySelector('a[href*="FloorSummary/ViewFloorActions"]'),'Clerk source');
     if(verified){
@@ -32,11 +33,13 @@ async function check(width,query){
       assert(flags.length===2&&flags.map(x=>x.dataset.debateTurnFlag).join(',')==='0,2','flag follows every qualifying turn');
       flags[1].click();
       assert(panel.querySelector('h2')?.textContent.includes('Rogers')&&panel.textContent.includes('Campaign finance'),'flag opens established profile: '+panel.querySelector('h2')?.textContent+'; '+d.documentElement.dataset.error);
+      const finance=panel.querySelector('.profile-campaign-support');
+      assert(finance?.firstElementChild.classList.contains('profile-campaign-flag')&&finance.lastElementChild.classList.contains('profile-campaign-flag')&&finance.querySelector('a[href]'),'sourced amount is flanked by flags in the profile');
       q('[data-back]').click();
       assert(d.activeElement.dataset.debateTurnFlag==='2','return restores exact initiating turn');
 
     }else{
-      assert(!badge.querySelector('.custody-debate-support')&&!badge.getAttribute('aria-label').includes('speaking turns'),'unknown is neither zero nor positive');
+      assert(badge.querySelector('.custody-debate-support')&&badge.dataset.custodyContextFlag==='true'&&!badge.getAttribute('aria-label').includes('speaking turns'),'opening motion gets a context flag without a debate count');
       assert(panel.textContent.includes('No count is shown'),'explain unknown turn count');
     }
   } catch(e){throw Error(width+'px: '+e.message);}

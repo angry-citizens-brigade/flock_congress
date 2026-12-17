@@ -781,7 +781,7 @@ class ExplorerTests(unittest.TestCase):
                 self.assertEqual("x".join(str(int.from_bytes(image[n:n+4], "big")) for n in (16, 20)), sizes)
             replay_header = explorer.split('id="bill-replay"', 1)[1].split('class="replay-controls"', 1)[0]
             self.assertRegex(replay_header, r'class="replay-head">\s*<h1 id="approval-title">')
-            self.assertIn('<strong id="replay-label">Track our war-mongering employees&#39; hot mess</strong>',
+            self.assertIn('<strong id="replay-label">Track our war-mongering Israel-first employees&#39; hot mess</strong>',
                           replay_header)
             self.assertEqual((dist / "flock-congress-acb-sticker.png").read_bytes(),
                              (root / "watch" / "flock-congress-acb-sticker.png").read_bytes())

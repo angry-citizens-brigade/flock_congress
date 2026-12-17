@@ -25,6 +25,7 @@ class SiteTests(unittest.TestCase):
         self.assertEqual(ball.attrib["fill"], "white")
         self.assertEqual(ball.attrib["stroke"], "black")
         self.assertTrue(any(e.attrib.get("stroke") == "black" for e in rule.findall("s:path", ns)))
+        self.assertTrue(any(e.attrib.get("stroke") == "white" for e in rule.findall("s:path", ns)))
         debate = ElementTree.parse(assets / "icon-floor-debate.svg")
         self.assertIsNone(debate.find("s:circle", ns))
 

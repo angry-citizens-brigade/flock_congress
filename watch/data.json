@@ -879,6 +879,7 @@
   "events": [
     {
       "id": "intel-bill",
+      "custodyIsraelPolicy": "Section 622 proposes expanding U.S.–Israel intelligence sharing",
       "lane": "intel",
       "date": "2026-05-20",
       "status": "Reported by committee",
@@ -4417,6 +4418,7 @@
     },
     {
       "id": "intel-bill-original",
+      "custodyIsraelPolicy": "Section 622 proposes expanding U.S.–Israel intelligence sharing",
       "lane": "intel",
       "date": "2026-05-20",
       "title": "Original text of S. 4615",
@@ -6823,6 +6825,7 @@
         "to": "hf",
         "label": "House takes up bill under suspension of the rules"
       },
+      "custodyContextActors": [{"personId": "rogers", "action": "Moved to pass H.R. 11244 under suspension immediately before debate; not counted as a verified debate turn", "source": "https://clerk.house.gov/FloorSummary/ViewFloorActions"}],
       "debateTurns": {
         "status": "pending",
         "turns": []
@@ -6880,6 +6883,109 @@
         ],
         "caption": "Recorded vote ordered and postponed",
         "explanation": "House did not vote at this stop."
+      }
+    },
+    {
+      "id": "fia-s1353-house-passed-dec16",
+      "availableAt": "2026-12-17T03:32:02Z",
+      "lane": "house",
+      "track": "Foreign Intelligence Accountability Act",
+      "date": "2026-12-16",
+      "timeEastern": "10:32 p.m.",
+      "title": "House passes S. 1353 with a surveillance extension, 333–88",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official House floor record.",
+      "status": "House passed as amended · Roll 365",
+      "fact": "The House passed an amended version of S. 1353 under suspension of the rules, 333–88. The Senate originally passed the memorial bill without this surveillance text.",
+      "why": "This is a different bill from H.R. 11245. The House amendment keeps the memorial provision and adds a conditional extension of Title VII surveillance authorities to June 17, 2027.",
+      "means": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President.",
+      "terms": [],
+      "sharedActs": [
+        "FIA"
+      ],
+      "boardMarker": {
+        "icon": "vote",
+        "label": "S. 1353 · House passed"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "fia"
+        ]
+      },
+      "sources": [
+        [
+          "House Clerk: December 16 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        ],
+        [
+          "House Cloakroom: December 16 vote sheet",
+          "https://repcloakroom.house.gov/vote_sheet/vote-sheet-i-december-16th-2026/"
+        ],
+        [
+          "Exact House floor print: S. 1353, as amended",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
+        ],
+        [
+          "GovInfo: Senate-passed memorial bill",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/pdf/BILLS-119s1353es.pdf"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "House passes S. 1353 with a surveillance extension, 333–88",
+        "explanation": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President."
+      }
+    },
+    {
+      "id": "ndaa-11244-suspension-failed-dec16",
+      "availableAt": "2026-12-17T03:38:26Z",
+      "lane": "house",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-16",
+      "timeEastern": "10:38 p.m.",
+      "title": "House fast-track vote on H.R. 11244 fails, 205–216",
+      "actor": "U.S. House of Representatives",
+      "authorship": "Official House floor record.",
+      "status": "Suspension motion failed · Roll 366",
+      "fact": "The House returned to the postponed vote. The motion to suspend the rules and pass H.R. 11244 failed, 205–216. It needed two-thirds of members voting yes or no.",
+      "why": "This was a vote to pass the defense bill itself, including its intelligence division. It was not a vote on an Iran funding cutoff. No separate floor amendment was in order under this procedure.",
+      "means": "The bill did not pass. Leadership can still try another route. Look for whether a new rule would allow a recorded vote on the Iran funding cutoff.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA",
+        "IAA"
+      ],
+      "boardMarker": {
+        "icon": "vote",
+        "label": "H.R. 11244 · Failed 205–216 (1.5/3 < 2/3 required)"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "ndaa-compromise"
+        ]
+      },
+      "sources": [
+        [
+          "House Clerk: December 16 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions"
+        ],
+        [
+          "House Cloakroom: December 16 vote sheet",
+          "https://repcloakroom.house.gov/vote_sheet/vote-sheet-i-december-16th-2026/"
+        ],
+        [
+          "GovInfo: H.R. 11244 introduced House text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/pdf/BILLS-119hr11244ih.pdf"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "House fast-track vote on H.R. 11244 fails, 205–216",
+        "explanation": "The bill did not pass. Leadership can still try another route. Look for whether a new rule would allow a recorded vote on the Iran funding cutoff."
       }
     }
   ],
@@ -15670,6 +15776,20 @@
         "ndaa-11244-vote-postponed-dec16"
       ],
       "label": "House orders a recorded vote on H.R. 11244 and postpones it",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "fia-s1353-house-passed-dec16"
+      ],
+      "label": "House passes S. 1353 with a surveillance extension, 333–88",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-suspension-failed-dec16"
+      ],
+      "label": "House fast-track vote on H.R. 11244 fails, 205–216",
       "auditNew": true
     }
   ],
