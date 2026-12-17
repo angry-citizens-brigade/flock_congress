@@ -26,6 +26,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_footer_cue_tracks_hidden_text_at_phone_and_desktop_widths(self):
+        self.check_custody_fixture("footer-scroll-cue.html", fixed_now="2026-12-17T19:50:00Z")
+
     def test_searches_only_current_board_badges(self):
         for reduced in (True, False):
             with self.subTest(reduced_motion=reduced):
