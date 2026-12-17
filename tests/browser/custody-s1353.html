@@ -62,12 +62,22 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(Array.from(train().querySelectorAll('[data-event="'+ids[7]+'"]')).filter(b=>b.parentElement===print.parentElement).length===1,'same-day House print has one procedure badge');
     assert(print.querySelector('[data-icon="frankenstein"]'),'House uses Frankenstein glyph on actual print');
     const poles=train().querySelector('[data-custody-section-of="'+ids[7]+'"]');
-    assert(poles.querySelectorAll('[data-custody-section="added-surveillance"]').length===3,'three added policy poles');
-    const cutoff=poles.querySelector('[data-event="'+ids[7]+'-sec2b"]');
-    searchFor('End new collection at cutoff',cutoff);
-    cutoff.click();
-    assert(q('#evidence-dialog').open&&q('#inspector a[href$="S1353_SUS_xml.pdf#page=2"]'),'§2(b) opens exact official text');
-    q('[data-close-evidence]').click();
+    const added=poles.querySelector('[data-custody-section="surveillance-heading"]');
+    assert(added&&poles.querySelector('[data-custody-insertions]')?.textContent==='1'&&
+      !poles.querySelector('[data-custody-section="added-surveillance"]'),'one insertion and no subdivision train');
+    const old=train().querySelector('.custody-memorial-senate > .document');
+    const retained=train().querySelector('.custody-memorial-retained');
+    const box=el=>el.getBoundingClientRect(),center=el=>box(el).left+box(el).width/2;
+    assert(box(added).bottom<=box(print).top&&box(print).bottom<box(old).top&&box(retained).right<box(old).left,
+      'insertion above House print and retained section left of lower Senate text');
+    assert(Math.abs(center(old)-center(print))<2&&Math.abs(center(print)-center(added))<2,
+      'vertical insertion bond aligns with the center of the raised edition');
+    searchFor('Surveillance added',added);
+    q('#board-text-sources').click();
+    for(let i=0;i<30&&!q('.custody-memorial-source-layer');i++)await new Promise(r=>setTimeout(r,25));
+    assert(q('[data-text-source="memorial-s1353-senate-passed"][data-text-target="fia-s1353-house-text-dec16"]'),
+      'text-source arrow uses exact Senate and House text badges');
+    q('#board-text-sources').click();
     select(/House passes S. 1353 with/);
     assert(holder()==='hf'&&train().querySelector('.decision[data-event="'+ids.at(-1)+'"]'),'House vote on same held train');
     assert(train().querySelectorAll('[data-custody-section-of="'+ids[7]+'"]').length===1,'passage does not duplicate the text');

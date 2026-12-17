@@ -172,6 +172,8 @@
     'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
     'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
       context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
+    'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · House morning print','draft'],
+      context:'Posted House draft. Publication did not move the bill or pass it.'},
     'fia-house-introduced':{bill:'fia',seed:true,to:'hd',edition:['Introduced surveillance bill','draft']},
     'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to Judiciary and Intelligence'},
     'fia-warrant-rule-vote':{bill:'fia',stay:true,focus:false},
@@ -579,7 +581,7 @@
     return {setPan,endDrag};
 
   }
-  const badgeSelector='button[data-event]';
+  const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
     if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
     if(badge.closest('.custody-draft-origin'))return JSON.stringify(['draft-origin',badge.dataset.event,'amendment']);
@@ -836,6 +838,60 @@
       return b;
     };
     const sourceTarget='ndaa-11244-published',sourcePad=5;
+    const memorialSenate='memorial-s1353-senate-passed',memorialHouse='fia-s1353-house-text-dec16';
+    const morningPrint='fia-11245-house-print-dec16',morningSection=morningPrint+'-sec19',insertedSection=memorialHouse+'-sec2';
+    function drawMemorialSources(){
+      root.querySelector('.custody-memorial-source-layer')?.remove();
+      const version=id=>root.querySelector('[data-custody-version="'+id+'"]');
+      const section=id=>root.querySelector('.custody-section[data-event="'+id+'"]');
+      const receiver=version(memorialHouse);
+      if(!receiver)return;
+      const layer=el('div',null,'custody-source-layer custody-memorial-source-layer');
+      const wires=svg('svg',{'aria-hidden':'true'});
+      layer.setAttribute('aria-label','S. 1353 text sources');
+      layer.append(wires);root.append(layer);
+      const base=root.getBoundingClientRect();
+      const anchor=(element,side)=>{
+        const r=element.getBoundingClientRect();
+        return [(r.left+r.width/2-base.left)/zoom,((side==='top'?r.top:r.bottom)-base.top)/zoom];
+      };
+      const paint=(from,to,fromId,toId,changed)=>{
+        if(!from||!to)return;
+        const [x,start]=anchor(from,'top'),[endX,end]=anchor(to,'bottom');
+        const group=svg('g',{'data-source-act':'FIA'});
+        const tip=end+4,tail=tip+8;
+        let d,arrow,pinX,pinY;
+        if(changed){
+          const fromBox=from.getBoundingClientRect(),toBox=to.getBoundingClientRect();
+          const direction=endX>=x?1:-1;
+          const sx=((direction>0?fromBox.right:fromBox.left)-base.left)/zoom+direction*4;
+          const sy=(fromBox.top+fromBox.height/2-base.top)/zoom;
+          const tx=((direction>0?toBox.left:toBox.right)-base.left)/zoom-direction*4;
+          const ty=(toBox.top+toBox.height/2-base.top)/zoom;
+          pinX=(sx+tx)/2;pinY=(sy+ty)/2;
+          d='M '+sx+' '+sy+' H '+pinX+' V '+ty+' H '+(tx-direction*8);
+          arrow='M '+tx+' '+ty+' l '+(-direction*8)+' -4 v 8 Z';
+        }else{
+          d='M '+x+' '+(start-4)+' C '+(x+25)+' '+(start-6)+' '+(endX+25)+' '+(tip+17)+' '+endX+' '+tail;
+          arrow='M '+endX+' '+tip+' l -4 8 h 8 Z';
+        }
+        group.append(svg('path',{d,'data-text-source':fromId,'data-text-target':toId}));
+        group.append(svg('path',{d:arrow,class:'custody-source-arrow'}));
+        wires.append(group);
+        if(changed){
+          const pin=btn('','event',insertedSection,'text-source-pin custody-source-pin custody-memorial-source-pin');
+          pin.dataset.actColor='FIA';
+          pin.dataset.textComparison=morningSection;
+          pin.setAttribute('aria-label','Edited and carried into S. 1353: compare the surveillance extension');
+          pin.append(textSourceOperationIcon('rewritten'));
+          locate(pin,pinX,pinY);
+          layer.append(pin);
+        }
+      };
+      paint(version(memorialSenate),receiver,memorialSenate,memorialHouse,false);
+      paint(section(morningSection),section(insertedSection),morningSection,insertedSection,true);
+      if(!wires.childElementCount)layer.remove();
+    }
     const sourceApproach=sourcePad*2,sourceArrowGap=2,sourceArrowLength=7,sourceArrowHalfWidth=3.8;
     let sourceEpoch=0;
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
@@ -846,9 +902,15 @@
     function refreshTextSources(previousWires=new Map()){
       const epoch=++sourceEpoch;
       sourceStatus.hidden=true;
-      root.querySelector('.custody-source-layer')?.remove();
-      if(!open||badgeHidden||navAnchor.getAttribute('aria-pressed')!=='true'||
-         !root.querySelector('[data-custody-version="'+sourceTarget+'"]'))return;
+      for(const layer of root.querySelectorAll('.custody-source-layer'))layer.remove();
+      if(!open||badgeHidden||navAnchor.getAttribute('aria-pressed')!=='true')return;
+      const memorial=()=>{
+        if(sourceEpoch!==epoch)return;
+        if(motionUntil>performance.now()){setTimeout(memorial,32);return;}
+        drawMemorialSources();
+      };
+      if(root.querySelector('[data-custody-version="'+memorialHouse+'"]'))setTimeout(memorial,0);
+      if(!root.querySelector('[data-custody-version="'+sourceTarget+'"]'))return;
       const sources=textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
         .filter(({source})=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
       if(!sources.length)return;
@@ -1421,6 +1483,24 @@
             if(originalSections)docs.append(originalSections);
             // Text history is append-only. Event relevance prunes procedure,
             // never the original, an earlier edition, or a recorded proposal.
+            const revised=train.key==='s1353'&&train.editions.find(v=>v.stamp.id===memorialHouse);
+            let memorialStack;
+            const raisedSection=(car,id,label,group,isTarget)=>{
+              const evidence=byId.get(id);
+              if(!evidence)return car;
+              const section=record(evidence,label,'custody-section custody-memorial-inserted','');
+              section.dataset.custodySection=group;
+              const bubble=btn('1','event',isTarget?memorialHouse:id,'custody-memorial-insertions');
+              if(isTarget)bubble.dataset.custodyInsertions='';
+              else bubble.dataset.custodySectionCount='';
+              bubble.setAttribute('aria-label',isTarget?'Open contents: 1 inserted statutory section':'Open source: 1 surveillance extension section');
+              const raised=el('div',null,'custody-memorial-raised'+(isTarget?'':' custody-memorial-source-badge'));
+              raised.dataset.custodySectionOf=car.dataset.custodyVersion;
+              const bond=el('div',null,'custody-memorial-bond');
+              bond.append(bubble);
+              raised.append(section,bond,car);
+              return raised;
+            };
             for(const v of train.editions){
               if(v===origin)continue;
               const evidence=v.stamp.id==='organ-house-stopgap-approved'?v.stamp:v.record;
@@ -1431,6 +1511,25 @@
               if(v===activeEdition)car.dataset.currentEdition='';
               else car.dataset.custodyStale='version';
               if(currentIds.has(v.stamp.id))car.dataset.custodyCurrent='';
+              if(revised&&v.stamp.id===memorialSenate){
+                memorialStack=el('div',null,'custody-memorial-stack');
+                const retained=revised.record.custodySections.find(e=>e.group==='memorial');
+                const retainedBadge=record(byId.get(retained.record),retained.label,'custody-section custody-memorial-retained','');
+                retainedBadge.dataset.custodySection='memorial';
+                const senateRow=el('div',null,'custody-memorial-senate');
+                senateRow.append(retainedBadge,car);memorialStack.append(senateRow);
+                appendInOrder(memorialStack,rank(v.stamp));
+                continue;
+              }
+              if(memorialStack&&v===revised){
+                const insertion=v.record.custodySections.find(e=>e.group==='surveillance-heading');
+                memorialStack.prepend(raisedSection(car,insertion.record,insertion.label,insertion.group,true));
+                continue;
+              }
+              if(v.stamp.id===morningPrint){
+                appendInOrder(raisedSection(car,morningSection,'§19(a) · Surveillance extension','surveillance-source',false),rank(v.stamp));
+                continue;
+              }
               appendInOrder(car,rank(v.stamp));
               const sections=editionSections(v);
               if(sections)appendInOrder(sections,rank(v.stamp)+.25);
