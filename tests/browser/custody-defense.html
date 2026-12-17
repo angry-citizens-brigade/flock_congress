@@ -512,7 +512,7 @@ const frames=[
         q('#replay-prev').click();
         assert(!draftCount(),'no draft appears before its publication');
         for(const [label,scope] of [['House publishes FY2027 NDAA draft','NDAA'],
-          ['reports a separate intelligence bill','IAA'],['House rejects H.Res. 1691','NDAA FIA']]){
+          ['reports a separate intelligence bill','IAA'],['House rejects H.Res. 1691','NDAA']]){
           const option=jump(label),shown=width>760?picker:mobile;
           assert(option.dataset.actScope===scope&&shown.dataset.actScope===scope
             &&mobile.selectedOptions[0].dataset.actScope===scope,
@@ -520,9 +520,15 @@ const frames=[
           const fill=doc.defaultView.getComputedStyle(shown).backgroundColor;
           if(scope==='NDAA')assert(fill==='rgb(231, 239, 255)','NDAA field matches its badge palette');
           if(scope==='IAA')assert(fill==='rgb(246, 233, 243)','IAA field matches its badge palette');
-          if(scope==='NDAA FIA')assert(doc.defaultView.getComputedStyle(shown).backgroundColor==='rgb(239, 243, 240)',
-            'joint records use a neutral field instead of implying a single Act');
         }
+        const fiaFilter=q('#act-filter input[value="FIA"]');
+        fiaFilter.click();
+        const joint=picker.selectedOptions[0], shown=width>760?picker:mobile;
+        assert(joint.textContent.includes('House rejects H.Res. 1691')&&joint.dataset.actScope==='NDAA FIA'
+          &&shown.dataset.actScope==='NDAA FIA'&&mobile.selectedOptions[0].value===joint.value
+          &&doc.defaultView.getComputedStyle(shown).backgroundColor==='rgb(239, 243, 240)',
+          'adding FIA restores the joint namespace and neutral field without changing the selected record');
+        fiaFilter.click();
         picker.value=[...picker.options].find(o=>o.textContent.includes('House publishes FY2027 NDAA draft')).value;
         picker.dispatchEvent(new doc.defaultView.Event('change'));
         assert(at('ndaa-compromise')==='hd'

@@ -122,6 +122,8 @@
   }
   const actsForPackage=scenario=>scenario==='funding'?['Ukraine']:['NDAA','Ukraine'];
   const uniqueActs=acts=>supportedActs.filter(act=>acts.includes(act));
+  // Preserve a record’s source scope; show just its selected Acts in replay controls.
+  const activeScope=acts=>uniqueActs(acts).filter(act=>selectedActs.has(act));
   const scopeOf=element=>element?.dataset.actScope?.split(' ').filter(Boolean)??[];
   function tagActs(element,acts){
     const scope=uniqueActs(acts);
@@ -890,7 +892,7 @@
         const same=forecast?inScopeForecasts(offsets[i]):null;
         const scenario=same?.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
         const event=stop.records.length?byId.get(stop.records[0]):null;
-        const scope=uniqueActs(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
+        const scope=activeScope(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
         const namespace=scope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           prediction?.agenda?prediction.agenda.items
@@ -1025,7 +1027,13 @@
       historyByDay.get(day).push(i);
     }
     function selectMenuEvent(menu){
-      const index=menu.value?Number(menu.value):todayIndex;
+      const index=menu.value===''?-1:Number(menu.value);
+      // A mobile native picker can outlive a redraw. Do not let a stale
+      // choice reopen a filtered stop and implicitly re-enable an Act.
+      if(!stops[index]||!stopInScope(stops[index])){
+        buildJumpDates(selected);
+        return;
+      }
       if(index===todayIndex&&todayLanding()!==todayIndex){
         timelineFollowsSelection=true;
         showTimelineFrame(index,{keepCalendar:true,animate:false});
@@ -2198,7 +2206,7 @@
         const count=scheduled?scheduledStops.length:forecastPiecesFor(prediction)
           .filter(marker=>!hiddenBillKeys.has(forecastBillColor(marker))).length;
         badge.textContent=count;badge.hidden=!count;
-        tagActs(tick,scheduled?scheduledStops.flatMap(i=>predictionActs(stops[i].prediction)):predictionActs(prediction));
+        tagActs(tick,activeScope(scheduled?scheduledStops.flatMap(i=>predictionActs(stops[i].prediction)):predictionActs(prediction)));
         const scopedLabel=scheduled?label:label.replace(/, \d+ scenarios$/,'')+(inScopeForecasts(day).length>1?', '+inScopeForecasts(day).length+' scenarios':'');
         tick.setAttribute('aria-label',scopedLabel+(count?', '+activityTally(count,prediction.scheduled?'scheduled':'forecast'):''));
       }
@@ -2322,7 +2330,7 @@
       const count=custodyView?[...groups.values()].reduce((n,row)=>n+row.length,0):groups.size;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
-      tagActs(dayActivityCount,forecastOnly?predictionActs(stops[boardIndex].prediction):[]);
+      tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
       dayActivityCount.textContent=count;
       dayActivityCount.hidden=!count;
       dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
@@ -2336,7 +2344,7 @@
         const line=el('div',null,'board-day-chain-row'),badges=el('div',null,'board-day-chain-badges');
         line.dataset.activity=activity;
         line.append(badges);
-        const rowActs=uniqueActs(row.flatMap(entry=>entry.act?[entry.act]:custodyView?actsForRecord(entry.record):scopeOf(entry.mark.element)));
+        const rowActs=activeScope(row.flatMap(entry=>entry.act?[entry.act]:custodyView?actsForRecord(entry.record):scopeOf(entry.mark.element)));
         if(rowActs.length){
           badges.dataset.floatingAct='';
           const tags=actPills(rowActs);
@@ -3348,7 +3356,7 @@
       }
 
       status.textContent=preview?'Playing latest activity · '+description:description+repeatedForecastNote(index);
-      const forecastNote=tagActs(document.getElementById('forecast-date-note'),prediction?predictionActs(prediction):[]);
+      const forecastNote=tagActs(document.getElementById('forecast-date-note'),prediction?activeScope(predictionActs(prediction)):[]);
       forecastNote.hidden=!prediction||!!prediction.scheduled;
       document.getElementById('forecast-date-disclaimer').textContent=sharedForecastBanner(index)+(!prediction?'':
         prediction.agenda?'On the House agenda for possible consideration. No vote or individual time confirmed.':
