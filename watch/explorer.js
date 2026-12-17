@@ -5384,7 +5384,7 @@
           if(turn.action)item.append(document.createTextNode(' · '+turn.action));
           const support=evidence.bySpeaker.get(turn.personId);
           if(support){
-            const flag=btn('🇮🇱','person',turn.personId,'term custody-debate-support');
+            const flag=btn('🇮🇱','personFlag',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
             flag.setAttribute('aria-label','Open '+turn.speaker+' profile: sourced pro-Israel campaign support reported');
             item.append(document.createTextNode(' '),flag);
@@ -5914,7 +5914,7 @@
           (snapshot?.amountUsd>0 && /^https:\/\//.test(snapshot.source??'') &&
            (snapshot.checkedOn||data.campaignSupportSnapshot?.checkedOn));
         if(!cited||name.nextElementSibling?.classList.contains('custody-debate-support'))continue;
-        const flag=btn('🇮🇱','person',personId,'term custody-debate-support');
+        const flag=btn('🇮🇱','personFlag',personId,'term custody-debate-support');
         flag.dataset.personMentionFlag=String(mention++);
         flag.setAttribute('aria-label','Open '+p.name+' profile: sourced pro-Israel campaign support reported');
         name.after(document.createTextNode(' '),flag);
@@ -6114,9 +6114,9 @@
       return;
     }
     if(b.dataset.flowJump)focusFlowItem(document.getElementById('flow-'+b.dataset.flowJump));
-    if(b.dataset.person){
+    if(b.dataset.person||b.dataset.personFlag){
       b.closest('#definition')?.close();
-      navigate('person-'+b.dataset.person,b);
+      navigate('person-'+(b.dataset.person??b.dataset.personFlag),b);
     }
     if(b.dataset.association!==undefined)navigate('edge-'+b.dataset.association);
     if(b.dataset.entity){

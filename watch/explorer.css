@@ -711,7 +711,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   .replay-heading{position:relative;justify-content:flex-start}
   .replay-heading:has(#bill-hierarchy[open], .act-filter[open]){z-index:15}
   .replay-heading #bill-hierarchy{margin-inline-start:auto}
-  .replay-heading .act-filter{margin-inline-start:0}
+  .replay-heading .act-filter{position:static;margin-inline-start:0}
   .replay-heading #bill-hierarchy summary{min-height:40px;height:40px}
   .replay-heading #bill-hierarchy .board-hierarchy-pane{inset-inline-start:auto;inset-inline-end:0}
   .forecast-choice .replay-clock{flex:none;gap:.2rem .45rem}
