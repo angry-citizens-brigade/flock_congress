@@ -545,7 +545,9 @@
       .filter(marker=>recordedIds.has(marker.resolvedBy))
       .map(marker=>[marker.id,marker.resolvedBy]));
     // Board bookkeeping remains in the source data and legacy URL indexes, not the public replay.
+    const legacyReplay=new URLSearchParams(location.search).get('board')==='legacy';
     const isPublicReplay=stop=>!stop.records.includes('iran-draft-added-to-board')&&
+      (!legacyReplay||stop.records.every(id=>byId.get(id)?.lane!=='s1353'))&&
       stop.records.every(id=>publishedByNow(byId.get(id)))&&
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
@@ -3481,7 +3483,9 @@
         for(const id of earlier.records){
           recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
-          if(!recordInScope(event)||event.custodySpeech)continue;
+          // The S. 1353 train is drawn by Custody, not the legacy numbered topology.
+          // Its chronological records still participate in the Custody date menus and replay.
+          if(!recordInScope(event)||event.custodySpeech||event.lane==='s1353')continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
