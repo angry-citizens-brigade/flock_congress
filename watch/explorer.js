@@ -2576,7 +2576,7 @@
     const searchClose=el('button','×');
     searchClose.type='button';
     searchClose.setAttribute('aria-label','Close badge search');
-    const searchHelp=el('p','Search by bill or resolution number.','board-badge-search-help');
+    const searchHelp=el('p','Search by number, Act, or name.','board-badge-search-help');
     searchHelp.setAttribute('role','status');
     const searchResults=el('ul');
     searchResults.id='board-badge-results';
@@ -2646,63 +2646,74 @@
     }
     const badgeSearchReplayOrder=new Map();
     stops.forEach((stop,index)=>stop.records.forEach(id=>badgeSearchReplayOrder.set(id,index)));
-    function badgeSearchFace(element){
+    function badgeSearchFace(element,measure){
       const face=el('span',null,'board-badge-search-face');
       face.setAttribute('aria-hidden','true');
       const color=element.closest('[data-act-color]')?.dataset.actColor??'neutral';
       face.dataset.actColor=color;
       if(element.matches('.custody-agenda-forecast,.replay-forecast-piece'))face.dataset.forecast='';
-      const copy=node=>{
-        if(node.nodeType===Node.TEXT_NODE)return document.createTextNode(node.textContent);
-        if(node.nodeType!==Node.ELEMENT_NODE||node.matches('svg,script,style'))return null;
-        const span=el('span');
-        for(const cls of ['replay-icon-face','custody-board-flag-face','custody-debate-support-count','custody-act-swatch'])
-          if(node.classList.contains(cls))span.classList.add(cls);
-        if(span.classList.contains('replay-icon-face')&&node.dataset.icon)span.dataset.icon=node.dataset.icon;
-        if(span.classList.contains('custody-act-swatch')&&node.dataset.actColor)span.dataset.actColor=node.dataset.actColor;
-        for(const child of node.childNodes){const replica=copy(child);if(replica)span.append(replica);}
-        return span;
-      };
-      for(const child of element.childNodes){const replica=copy(child);if(replica)face.append(replica);}
+      if(element.querySelector('.custody-board-flag-face,.bill-watch-flag'))
+        face.append(el('span','🇮🇱','custody-board-flag-face'));
+      face.append(document.createTextNode(measure));
       return face;
+    }
+    function badgeSearchFullName(measure,record){
+      const key=normalizedMeasure(measure);
+      if(key==='s1353')return 'To extend the authority for modifications to the Second Division Memorial in the District of Columbia';
+      if(key==='hr1520'&&record?.date>='2026-12-09')return measureTitles.hr1520funding[1];
+      return measureTitles[key]?.[1]??measure;
+    }
+    const searchActNames={
+      NDAA:'National Defense Authorization Act defense bill',
+      IAA:'Intelligence Authorization Act intelligence bill',
+      FIA:'Foreign Intelligence Accountability Act FISA surveillance bill',
+      Organ:'Charlotte Woodward Organ Transplant Discrimination Prevention Act organ transplant',
+      Ukraine:'Ukraine Support Act'
+    };
+    const searchWords=value=>value.toLowerCase().match(/[a-z0-9]+/g)??[];
+    function matchesBadgeSearch(choice,query,words){
+      if(measureKeys(choice.measure).some(key=>key.startsWith(query)))return true;
+      if(/^\d+$/.test(query))return false;
+      const names=searchWords([badgeSearchFullName(choice.measure,choice.record),...choice.acts,
+        ...choice.acts.map(act=>searchActNames[act]??'')].join(' '));
+      return words.length>0&&words.every(term=>names.some(name=>name.startsWith(term)));
     }
     refreshBadgeSearch=()=>{
       if(searchPanel.hidden)return;
-      const query=normalizedMeasure(searchInput.value);
-      const ordered=/^[a-z0-9]+$/.test(query)?badgesInFrame().filter(choice=>
-        measureKeys(choice.measure).some(key=>key.startsWith(query))).sort((a,b)=>
+      const query=normalizedMeasure(searchInput.value),words=searchWords(searchInput.value);
+      const ordered=words.length?badgesInFrame().filter(choice=>
+        matchesBadgeSearch(choice,query,words)).sort((a,b)=>
           (b.record?.date??'').localeCompare(a.record?.date??'')||
           (badgeSearchReplayOrder.get(b.record?.id)??-1)-(badgeSearchReplayOrder.get(a.record?.id)??-1)||
           Number(b.element.hasAttribute('data-current-edition'))-Number(a.element.hasAttribute('data-current-edition'))):[];
       const seen=new Set();
       searchChoices=ordered.filter(choice=>{
-        const code=measureKeys(choice.measure)[0];
+        const code=normalizedMeasure(choice.measure);
         if(seen.has(code))return false;
         seen.add(code);
         return true;
       });
-      const counts=new Map();
-      const options=searchChoices.map(({title,element,acts,details},i)=>{
-        const description=[...new Set(details.filter(Boolean))].join(' · ');
-        const key=title+'\n'+acts.join(' ')+'\n'+description,position=(counts.get(key)??0)+1;
-        counts.set(key,position);
+      const options=searchChoices.map(({element,measure,record,acts},i)=>{
         const item=el('li');
         item.id='board-badge-result-'+i;
         item.setAttribute('role','option');
         item.dataset.choice=i;
-        const info=el('small',null,'board-badge-search-context');
-        if(acts.length)info.append(actPills(acts));
-        if(description)info.append(el('span',description));
-        item.append(badgeSearchFace(element),el('strong',title),info);
-        return {item,key,position,element};
+        item.dataset.searchRecord=record?.id??'';
+        item.dataset.searchDate=record?.date??'';
+        const badges=el('span',null,'board-badge-search-labels');
+        if(acts.length)badges.append(actPills(acts));
+        badges.append(badgeSearchFace(element,measure));
+        const name=el('span',null,'board-badge-search-name');
+        const separator=el('span',': : ','board-badge-search-separator');
+        separator.setAttribute('aria-hidden','true');
+        name.append(separator,el('strong',badgeSearchFullName(measure,record)));
+        item.append(badges,name);
+        return item;
       });
-      for(const {item,key,position} of options){
-        if(counts.get(key)>1)item.lastElementChild.append(el('span','Board badge '+position+' of '+counts.get(key)));
-      }
-      searchResults.replaceChildren(...options.map(o=>o.item));
+      searchResults.replaceChildren(...options);
       searchResults.hidden=!options.length;
       searchInput.setAttribute('aria-expanded',String(!!options.length));
-      searchHelp.textContent=!query?'Search by bill or resolution number.':!options.length?
+      searchHelp.textContent=!query?'Search by number, Act, or name.':!options.length?
         'No matching badges in this view.':options.length+' matching '+(options.length===1?'badge':'badges');
       highlightSearchChoice(-1);
     };

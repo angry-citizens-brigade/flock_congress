@@ -43,12 +43,13 @@ async function run(width){
     assert(rows().length>2&&first.height>=44&&first.top>=clip.top-1&&first.bottom<=Math.min(clip.bottom,visibleBottom)+1,
       width+' displays a full, tappable result above the keyboard despite a short board');
     assert(list.scrollHeight>list.clientHeight,width+' additional search rows can scroll');
-    const renderedDates=rows().map(row=>row.querySelector('small').textContent.match(/\d{4}-\d{2}-\d{2}/)?.[0]).filter(Boolean);
-    assert(renderedDates.length>1&&renderedDates.every((date,index)=>
-      index===0||date<=renderedDates[index-1]),width+' badges sort newest before older');
-    assert(rows().every(row=>row.firstElementChild.matches('.board-badge-search-face[aria-hidden=true]')&&
-      !row.firstElementChild.querySelector('[id],[tabindex],[data-event],button,a,input')),
-      width+' shows actual badge faces first without activating copied controls');
+    const renderedDates=rows().map(row=>row.dataset.searchDate).filter(Boolean);
+    assert(renderedDates.length>1&&renderedDates.every((date,index)=>index===0||date<=renderedDates[index-1]),width+' badges sort newest before older');
+    assert(rows().every(row=>row.firstElementChild.matches('.board-badge-search-labels')&&
+      row.firstElementChild.querySelector('.board-badge-search-face')&&
+      !row.firstElementChild.querySelector('[id],[tabindex],[data-event],button,a,input')&&
+      row.lastElementChild.querySelector('.board-badge-search-separator').textContent.trim()===': :'),
+      width+' shows only Act and bill badges first, separator and full bill title to the right');
     delete visual.height;
     visual.dispatchEvent(new win.Event('resize'));
     board.style.height=originalHeight;
@@ -61,15 +62,19 @@ async function run(width){
   const badge=visibleBadges.find(b=>b.dataset.custodyVersion==='ndaa-11244-published');
   assert(badge,width+' exact published text is in frame');
   const name=badge.getAttribute('aria-label')||badge.innerText.trim();
-  for(const notMeasure of ['Possible suspension','2026-12-16','Rogers','702','NDAA']){
+  for(const notMeasure of ['Possible suspension','2026-12-16','Jim Himes','702']){
     type(notMeasure);assert(!rows().length,width+' rejects non-measure search '+notMeasure);
+  }
+  for(const query of ['NDAA','defense bill','National Defense','Michael D. Rogers']){
+    type(query);
+    assert(rows().some(row=>row.dataset.searchRecord==='ndaa-11244-published'),width+' finds the same text by '+query);
   }
   type('H.R.11244');
   const exactRows=rows().map(row=>row.textContent).join('|');
   type('11244');
   assert(exactRows&&rows().map(row=>row.textContent).join('|')===exactRows,width+' accepts compact and numeric measure numbers');
   type('H.R. 11244');
-  assert(rows().length===1&&rows()[0].querySelector('strong').textContent===name,width+' returns just the latest published text, not votes or motions');
+  assert(rows().length===1&&rows()[0].dataset.searchRecord==='ndaa-11244-published'&&rows()[0].querySelector('strong').textContent==='Michael D. Rogers National Defense Authorization Act for Fiscal Year 2027',width+' returns just the latest published text, not votes or motions');
   press('ArrowDown');
   assert(input.getAttribute('aria-activedescendant')===rows()[0].id,width+' arrow selects the first result');
   press('Escape');
@@ -79,12 +84,11 @@ async function run(width){
   const b=board.getBoundingClientRect();
   type('hr');
   const row=rows().find(row=>visibleBadges.some(mark=>{
-    const r=mark.getBoundingClientRect(),title=mark.getAttribute('aria-label')||mark.innerText.trim();
-    return row.querySelector('strong').textContent===title&&
-      visibleBadges.filter(x=>(x.getAttribute('aria-label')||x.innerText.trim())===title).length===1&&
+    const r=mark.getBoundingClientRect();
+    return row.dataset.searchRecord===mark.dataset.custodyVersion&&
       (r.right<b.left||r.left>b.right||r.bottom<b.top||r.top>b.bottom);
   }));
-  const offscreen=visibleBadges.find(mark=>(mark.getAttribute('aria-label')||mark.innerText.trim())===row?.querySelector('strong').textContent);
+  const offscreen=visibleBadges.find(mark=>mark.dataset.custodyVersion===row?.dataset.searchRecord);
   assert(row,width+' includes offscreen badges');
   if(width===393){
     const index=rows().indexOf(row);
@@ -97,7 +101,7 @@ async function run(width){
     const r=offscreen.getBoundingClientRect(),v=board.getBoundingClientRect();
     return r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;
   });
-  toggle.click();type(name);
+  toggle.click();type('H.R. 11244');
   for(const box of doc.querySelectorAll('#act-filter input')){
     if(box.checked!==(box.value==='Organ'))box.click();
   }
@@ -127,7 +131,7 @@ async function checkForecast(){
   search.value='11245';
   search.dispatchEvent(new win.Event('input',{bubbles:true}));
   const matches=[...q('#board-badge-results').children];
-  assert(matches.length===1&&!matches[0].querySelector('small').textContent.includes('Forecast')&&
+  assert(matches.length===1&&!matches[0].textContent.includes('Forecast')&&
     matches[0].textContent.includes('H.R. 11245'),
     'visible forecast is not itself searchable; one actual text remains');
   frame.remove();

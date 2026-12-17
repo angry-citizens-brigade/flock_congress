@@ -44,7 +44,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       }
       assert(results.length===1,'only the latest text edition of '+query+' is listed');
       const text=badge.getAttribute('aria-label')||badge.innerText.trim();
-      const option=results.find(row=>row.querySelector('strong').textContent===text);
+      const option=results.find(row=>row.dataset.searchRecord===badge.dataset.custodyVersion);
       assert(option,'search includes exact badge for '+query+' target: '+text+' options: '+results.map(r=>r.innerText).join('|'));
       assert(!results.some(row=>row.textContent.includes('2026-11-17')),'no separate Nov. 17 badge was invented');
       option.click();
