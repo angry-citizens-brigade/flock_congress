@@ -28,7 +28,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(memorialInk===ink(memorialCheck)&&memorialInk&&memorialInk!==ink(q('.custody-act-key [data-act-color="neutral"]')),
       'Memorial filter and introduction share a distinct, non-neutral color');
     assert(train().dataset.actColor==='Memorial','memorial origin uses its own color, not surveillance');
-    assert(train().querySelector('[data-custody-section="memorial"]').textContent.includes('2032'),'original deadline');
+    assert(!train().querySelector('[data-custody-section]'),'introduction has no standalone section chip');
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'no future clause at introduction');
     const select=re=>{const o=[...menu.options].find(x=>re.test(x.textContent));assert(o,'missing '+re);menu.value=o.value;menu.dispatchEvent(new frame.contentWindow.Event('change'));};
     select(/refers the memorial/);assert(holder()==='sc','verified committee referral');
@@ -38,9 +38,9 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
     const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
-    assert(hearingIcon()?.dataset.icon==='debate-rules','the Memorial hearing uses the white-ball and strap icon, not the talking head');
+    assert(hearingIcon()?.dataset.icon==='hearing','the Memorial hearing uses the desk microphone, not a floor debate icon');
     select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
-    assert(hearingIcon()?.dataset.icon==='debate-rules','the hearing retains its gag metaphor on later dates');
+    assert(hearingIcon()?.dataset.icon==='hearing','the hearing retains its hearing icon on later dates');
     select(/reports the memorial/);assert(holder()==='sf','reported to Senate');
     select(/Senate passes the memorial-only/);assert(holder()==='sf','Senate passage is not House receipt');
     const searchFor=(query,badge)=>{
@@ -63,6 +63,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       assert(doc.activeElement===badge,'search focuses correct badge for '+query);
     };
     select(/House receives the Senate’s memorial/);assert(holder()==='hf','House receipt changes chamber');
+    assert(!train().querySelector('[data-custody-section]'),'historical memorial-only editions have no standalone section chips');
     const received=q('.custody-canvas button[data-event="memorial-s1353-house-received"]');
     searchFor('S. 1353',q('.custody-canvas button[data-custody-version="memorial-s1353-senate-passed"]'));
     received.click();

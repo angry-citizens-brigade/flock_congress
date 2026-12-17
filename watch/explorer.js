@@ -13,6 +13,7 @@
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
     'floor-debate':'Floor debate: On-record speaking turns, not votes.',
+    hearing:'Committee hearing: Testimony to a committee or subcommittee, not a vote.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
@@ -1137,7 +1138,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
