@@ -1080,6 +1080,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .project-footer-copy{box-sizing:border-box;max-inline-size:70ch;max-block-size:4.75rem;overflow-y:auto;overflow-wrap:anywhere;scrollbar-gutter:stable;padding:.5rem .65rem;border:1px solid var(--line);border-radius:.35rem;line-height:1.5}
 .project-footer-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .project-footer-copy p{margin:0}
+.project-footer-scroll-cue{margin:.25rem 0 0;max-inline-size:70ch;padding-inline:.65rem;text-align:end;font-weight:600}
+.project-footer-scroll-cue[data-at-end]{visibility:hidden}
 .project-footer nav{margin-block-start:.6rem}
 
 /* Verified relationships between document versions, not procedural connectors. */

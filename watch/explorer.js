@@ -1,5 +1,20 @@
 (() => {
   'use strict';
+  const footerBox=document.getElementById('about-flock');
+  const footerCue=document.querySelector('.project-footer-scroll-cue');
+  if(footerBox&&footerCue){
+    const syncFooterCue=()=>footerCue.toggleAttribute('data-at-end',
+      footerBox.scrollHeight-footerBox.clientHeight-Math.max(0,footerBox.scrollTop)<=1);
+    footerBox.addEventListener('scroll',syncFooterCue,{passive:true});
+    if(typeof ResizeObserver==='function'){
+      const footerResize=new ResizeObserver(syncFooterCue);
+      footerResize.observe(footerBox);
+      footerResize.observe(footerBox.firstElementChild);
+    }else{
+      window.addEventListener('resize',syncFooterCue);
+    }
+    syncFooterCue();
+  }
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
