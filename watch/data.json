@@ -879,6 +879,7 @@
   "events": [
     {
       "id": "intel-bill",
+      "custodyIsraelPolicy": "Section 622 proposes expanding U.S.–Israel intelligence sharing",
       "lane": "intel",
       "date": "2026-05-20",
       "status": "Reported by committee",
@@ -4417,6 +4418,7 @@
     },
     {
       "id": "intel-bill-original",
+      "custodyIsraelPolicy": "Section 622 proposes expanding U.S.–Israel intelligence sharing",
       "lane": "intel",
       "date": "2026-05-20",
       "title": "Original text of S. 4615",

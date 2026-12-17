@@ -803,15 +803,16 @@
       const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
       const context=!qualifying&&event.custodyContextActors?
         actionEvidence({verifiedActors:event.custodyContextActors},data.people,data.campaignSupportSnapshot).qualifying:0;
-      if(qualifying||context){
+      if(qualifying||context||event.custodyIsraelPolicy){
         if(context)b.dataset.custodyContextFlag='true';
         const flag=el('span',null,'custody-debate-support');
         flag.append(el('span','🇮🇱','custody-board-flag-face'));
         flag.setAttribute('aria-hidden','true');
         if(qualifying>=2)flag.append(el('span',String(qualifying),'custody-debate-support-count'));
         b.prepend(flag);
-        b.setAttribute('aria-label',stripMarkup(label)+' · '+qualifying+' verified action'+(qualifying===1?'':'s')+
-          ' by people with sourced pro-Israel campaign support');
+        const funding=qualifying?' · '+qualifying+' verified action'+(qualifying===1?'':'s')+' by people with sourced pro-Israel campaign support':'';
+        const policy=event.custodyIsraelPolicy?' · '+event.custodyIsraelPolicy:'';
+        b.setAttribute('aria-label',stripMarkup(label)+funding+policy);
       }
       return b;
     };

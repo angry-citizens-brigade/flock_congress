@@ -4759,7 +4759,15 @@
     const sources=el('p');
     sources.append(btn(label,'event','lex-'+provision,'term'),document.createTextNode(' · '),
       link('Read the official wording ↗',data.terms[provision].url));
-    box.append(el('h3',heading),el('p',concern),sources);
+    const copy=el('p');
+    if(key==='s4615'){
+      const flag=()=>{const f=el('span','🇮🇱','profile-campaign-flag');f.setAttribute('aria-hidden','true');return f;};
+      const topic=el('span',null,'israel-policy-inline');
+      topic.append(flag(),document.createTextNode(' Israel '),flag());
+      const [before,after]=concern.split('Israel');
+      copy.append(document.createTextNode(before),topic,document.createTextNode(after));
+    }else copy.textContent=concern;
+    box.append(el('h3',heading),copy,sources);
     return box;
   }
   function addGroupRoster(root,id,{asOf,source}={}){
