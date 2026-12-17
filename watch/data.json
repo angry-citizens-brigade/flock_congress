@@ -7267,6 +7267,88 @@
       "custodyActColor": "neutral"
     },
     {
+      "id": "fia-11245-house-print-dec16",
+      "lane": "fia",
+      "track": "Standalone Foreign Intelligence Accountability Act",
+      "date": "2026-12-16",
+      "title": "House publishes an H.R. 11245 fast-track draft",
+      "actor": "U.S. House floor repository",
+      "authorship": "Official House floor print; drafting authorship is not established.",
+      "status": "House floor print · not adopted",
+      "fact": "The December 16 morning print proposed extending Title VII through September 30, 2027. The 9:03 a.m. Eastern footer is the print time, not a floor vote or a verified posting time.",
+      "why": "The two deadline edits in §19(a) match S. 1353 §2(a) except for the replacement date and punctuation. This shows shared wording, not who drafted or transferred it.",
+      "means": "This version is separate from the introduced December 2029 draft and the later vote on S. 1353.",
+      "terms": [
+        "hr11245"
+      ],
+      "sharedActs": [
+        "FIA"
+      ],
+      "sources": [
+        [
+          "H.R. 11245 floor print · §19",
+          "https://docs.house.gov/billsthisweek/20261214/H11245_SUS_xml.pdf#page=36"
+        ],
+        [
+          "S. 1353 House floor print · §2",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "code": "H.R. 11245",
+        "billKey": "fia",
+        "label": "H.R. 11245 · Dec. 16 House print"
+      },
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "H.R. 11245 floor print",
+        "explanation": "Published proposal, not an adoption vote."
+      },
+      "availableAt": "2026-12-16T18:06:00Z",
+      "custodySections": [
+        {
+          "record": "fia-11245-house-print-dec16-sec19",
+          "label": "§19 · Extend Title VII authority",
+          "group": "extension-source"
+        }
+      ]
+    },
+    {
+      "id": "fia-11245-house-print-dec16-sec19",
+      "lane": "fia",
+      "track": "Standalone Foreign Intelligence Accountability Act",
+      "date": "2026-12-16",
+      "title": "H.R. 11245 §19 · Extend surveillance authority",
+      "actor": "U.S. House floor repository",
+      "authorship": "Official House floor print; drafting authorship is not established.",
+      "status": "House floor print · not adopted",
+      "fact": "§19(a) would replace June 12, 2026 with September 30, 2027 in both statutory deadline provisions. §19(b) would apply the extension as if enacted June 11, 2026.",
+      "why": "The two deadline edits in §19(a) match S. 1353 §2(a) except for the replacement date and punctuation. This shows shared wording, not who drafted or transferred it.",
+      "means": "The later House S. 1353 print changes the deadline to June 17, 2027 and adds its own cutoff and disclosure requirements.",
+      "terms": [
+        "hr11245"
+      ],
+      "sharedActs": [
+        "FIA"
+      ],
+      "timeline": false,
+      "sources": [
+        [
+          "H.R. 11245 floor print · §19",
+          "https://docs.house.gov/billsthisweek/20261214/H11245_SUS_xml.pdf#page=36"
+        ],
+        [
+          "S. 1353 House floor print · §2",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf#page=1"
+        ]
+      ],
+      "custodyPolicy": "hr11245-title-vii-extension",
+      "availableAt": "2026-12-16T18:06:00Z"
+    },
+    {
       "id": "fia-s1353-house-text-dec16",
       "lane": "s1353",
       "track": "Surveillance extension on S. 1353",
@@ -7276,8 +7358,8 @@
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "House floor print · not yet adopted",
       "fact": "The published floor text keeps the Senate’s memorial extension to September 30, 2033 in §1 and adds §2 on surveillance authority. The print footer is 8:35 p.m. Eastern; the floor repository shows an 8:52 p.m. update.",
-      "why": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version.",
-      "means": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version.",
+      "why": "The House kept the Senate’s memorial text and added one new statutory section. Its two Title VII deadline edits match H.R. 11245 §19(a), apart from the replacement date and punctuation. The cutoff and disclosure conditions are new in this comparison. Posting the print did not make it law.",
+      "means": "The House kept the Senate’s memorial text and added one new statutory section. Its two Title VII deadline edits match H.R. 11245 §19(a), apart from the replacement date and punctuation. The cutoff and disclosure conditions are new in this comparison. Posting the print did not make it law.",
       "terms": [],
       "sharedActs": [
         "FIA"
@@ -7292,8 +7374,16 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
         ],
         [
+          "Earlier House draft · matching deadline edits in H.R. 11245 §19(a)",
+          "https://docs.house.gov/billsthisweek/20261214/H11245_SUS_xml.pdf#page=36"
+        ],
+        [
           "House floor repository",
           "https://docs.house.gov/floor/"
+        ],
+        [
+          "Jeffries, Raskin and Himes · joint statement on the deal",
+          "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
         ]
       ],
       "boardMarker": {
@@ -7307,7 +7397,7 @@
           "house-edits"
         ],
         "caption": "House posts S. 1353 text with a new surveillance section",
-        "explanation": "Same bill number, a new policy attached. This is not H.R. 11245’s text and publication did not add it to the Senate-approved version."
+        "explanation": "The House used a bill the Senate had already sent over as the vehicle for a separate surveillance deal. That gave the House a measure to amend and send back rather than starting a new Senate bill. These subjects are unrelated, and the public record does not establish who chose this vehicle or drafted the wording."
       },
       "timeEastern": "8:52 p.m.",
       "availableAt": "2026-12-17T01:52:00Z",
@@ -7565,10 +7655,89 @@
         [
           "Senate-passed comparison (§1)",
           "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+        ],
+        [
+          "Jeffries, Raskin and Himes · joint statement on the deal",
+          "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        ],
+        [
+          "H.R. 11245 source language · §19(a)",
+          "https://docs.house.gov/billsthisweek/20261214/H11245_SUS_xml.pdf#page=36"
+        ],
+        [
+          "House floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions?date=2026-12-16"
         ]
       ],
       "custodyPolicy": "s1353-added-surveillance",
-      "availableAt": "2026-12-17T01:52:00Z"
+      "availableAt": "2026-12-17T01:52:00Z",
+      "verifiedActors": [
+        {
+          "personId": "jeffries",
+          "action": "Speaker-designate; publicly identified himself as part of the House deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        },
+        {
+          "personId": "bio-r000606",
+          "action": "Incoming House Judiciary chair; publicly identified as part of the deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        },
+        {
+          "personId": "bio-h001047",
+          "action": "Incoming House Intelligence chair; publicly identified as part of the deal",
+          "source": "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
+        }
+      ],
+      "custodyNegotiation": true,
+      "agendaBrief": [
+        [
+          "What happened",
+          "The Senate passed a memorial-only bill. The House evening print kept §1 unchanged and added §2, a surveillance extension. The Senate’s earlier vote did not approve §2."
+        ],
+        [
+          "What was negotiated",
+          "[[jeffries|Hakeem Jeffries]], [[bio-r000606|Jamie Raskin]], and [[bio-h001047|Jim Himes]] said they negotiated a shorter extension after House Democrats rejected the longer proposal. It would run through June 17, 2027 and require disclosure of a surveillance court opinion and an accounting of the Judgment Fund."
+        ],
+        [
+          "Why this matters",
+          "The deadline and disclosure conditions changed, but the House text did not add a general warrant requirement for searching already collected material for Americans’ communications. The other surveillance reforms in H.R. 11245 were not included."
+        ],
+        [
+          "Why use a memorial bill?",
+          "The memorial bill had already arrived from the Senate, so the House could amend it and send back one package rather than asking the Senate to start a new bill. That is a procedural advantage, not evidence of why this vehicle was chosen. The public account names negotiators, not everyone in the room or who drafted the text."
+        ],
+        [
+          "What happens next",
+          "The House’s fast-track vote considered the package together without separate floor amendments. Both chambers must agree to the same wording before it can go to the president."
+        ]
+      ],
+      "custodySections": [
+        {
+          "record": "fia-s1353-house-text-dec16-sec1",
+          "label": "§1 · Memorial retained",
+          "group": "memorial"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2",
+          "label": "§2 · Surveillance added",
+          "group": "surveillance-heading"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2a",
+          "label": "§2(a) · Extend through June 17",
+          "group": "added-surveillance"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2b",
+          "label": "§2(b) · End new collection at cutoff",
+          "group": "added-surveillance"
+        },
+        {
+          "record": "fia-s1353-house-text-dec16-sec2c",
+          "label": "§2(c) · Conditions before extension",
+          "group": "added-surveillance"
+        }
+      ]
     },
     {
       "id": "fia-s1353-house-text-dec16-sec2a",
@@ -7609,7 +7778,7 @@
       "actor": "U.S. House floor repository",
       "authorship": "Version-specific text excerpt; not a separate legislative action.",
       "status": "House floor print · not yet adopted",
-      "fact": "At the June 17, 2027 cutoff, would end the active Section 702 authorizations, orders and directives and stop new acquisition under them, even if the usual statutory transition rules would otherwise preserve them.",
+      "fact": "Existing Section 702 certifications would end June 17, 2027, and agencies could not acquire new information under Section 702 after that date, even if the usual transition rules would otherwise allow continuation. The text does not direct deletion of material already collected.",
       "why": "",
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
@@ -7639,7 +7808,7 @@
       "actor": "U.S. House floor repository",
       "authorship": "Version-specific text excerpt; not a separate legislative action.",
       "status": "House floor print · not yet adopted",
-      "fact": "The changes would apply retroactively to June 11, 2026 only once the required steps are met. Within 45 days after enactment, the intelligence director must publicly release the March 17 surveillance court opinion after review, and Treasury must provide designated committees an unredacted accounting of the Judgment Fund. The intelligence director must then certify and give public notice and notify the House Law Revision Counsel.",
+      "fact": "If enacted, the changes would apply as if enacted June 11, 2026, but only after the required steps are met. Within 45 days, the Director of National Intelligence must review for declassification and release the March 17, 2026 surveillance court opinion and order. Treasury must send a full, unredacted Judgment Fund accounting to the House and Senate Judiciary and Appropriations committees. The intelligence director must then certify compliance to the Judiciary and Intelligence committees in both chambers, post public notice, and notify the House Law Revision Counsel.",
       "why": "",
       "means": "Read this provision in the official edition linked below.",
       "terms": [],
@@ -16635,6 +16804,14 @@
         "memorial-s1353-house-received"
       ],
       "label": "House receives the Senate’s memorial bill and holds it at the desk",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-11245-house-print-dec16"
+      ],
+      "label": "House publishes an H.R. 11245 fast-track draft",
       "auditNew": true,
       "appendProvisionIndex": true
     },

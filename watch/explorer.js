@@ -5555,7 +5555,12 @@
         const shown=new Set();
         for(const [index,turn] of evidence.turns.entries()){
           const item=el('li');
-          item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
+          if(e.custodyNegotiation&&data.people[turn.personId]){
+            const p=data.people[turn.personId];
+            const district=p.district?'–'+p.district:'';
+            item.append(btn(turn.speaker+' ('+p.party+'–'+p.state+district+')','personFlag',turn.personId,'term'));
+            if(turn.source)item.append(' ',link('Source ↗',turn.source));
+          }else item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
           if(turn.action)item.append(document.createTextNode(' · '+turn.action));
           const support=evidence.bySpeaker.get(turn.personId);
           if(support){
@@ -5636,8 +5641,23 @@
     if(e.rollCall)inspector.append(rollCallSummary(e));
     if(e.custodySections?.length){
       const sections=el('ul',null,'process-context');
-      for(const {record,label} of e.custodySections){const item=el('li');item.append(btn(label,'event',record,'plain'));sections.append(item);}
-      inspector.append(el('h3','Provisions in this edition'),sections);
+      const insertionCount=e.custodySections.filter(entry=>entry.group==='surveillance-heading'||entry.group==='extension-source').length;
+      for(const {record,label} of e.custodySections){
+        const item=el('li');
+        item.append(record===e.id?el('strong',label):btn(label,'event',record,'plain'));
+        const summary=insertionCount&&byId.get(record)?.fact;
+        if(summary)item.append(el('p',summary));
+        sections.append(item);
+      }
+      const heading=el('h3','Provisions in this edition');
+      if(insertionCount){
+        const count=el('span',String(insertionCount),'status');
+        count.setAttribute('aria-hidden','true');
+        heading.append(' ',count);
+      }
+      inspector.append(heading);
+      if(insertionCount)inspector.append(el('p',e.custodySections.some(entry=>entry.group==='extension-source')?'1 source section for this comparison: §19. The count does not include the rest of H.R. 11245.':insertionCount+' inserted section: §2. Its three subsections are listed below. §1 is the retained memorial text.'));
+      inspector.append(sections);
     }
     if(e.custodyTextRecord)inspector.append(btn('Read the exact House text approved in this vote','event',e.custodyTextRecord,'plain'));
     if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
@@ -6263,7 +6283,7 @@
       const extra=ev.target.closest('[data-more-letter-scope]');
       const term=b.dataset.letterProvision;
       navigate(extra?.dataset.moreLetterScope??(term?legislativeRoute(term,'removal-letter'):null)??b.dataset.event,
-        b.matches('.custody-mark,.custody-source-pin')?b:undefined);
+        b.matches('.custody-mark,.custody-source-pin,[data-custody-insertions]')?b:undefined);
       if(extra){
         const details=inspector.querySelector('.letter-extra-sections');
         if(details){details.open=true;details.querySelector('summary').focus();}
