@@ -1077,6 +1077,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-text-omission .ukraine-badge-code s{text-decoration-thickness:2px}
 
 .project-footer{margin-top:1.25rem;padding-top:.75rem;border-top:1px solid var(--line);font-size:.875rem}
+.project-footer-copy{box-sizing:border-box;max-inline-size:70ch;max-block-size:4.75rem;overflow-y:auto;overflow-wrap:anywhere;scrollbar-gutter:stable;padding:.5rem .65rem;border:1px solid var(--line);border-radius:.35rem;line-height:1.5}
+.project-footer-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.project-footer-copy p{margin:0}
+.project-footer nav{margin-block-start:.6rem}
 
 /* Verified relationships between document versions, not procedural connectors. */
 .text-source-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;color:#762848}
