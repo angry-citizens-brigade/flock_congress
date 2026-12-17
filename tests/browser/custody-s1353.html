@@ -37,7 +37,10 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       win.getComputedStyle(referral).backgroundColor!=='rgba(0, 0, 0, 0)',
       'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
+    const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
+    assert(hearingIcon()?.dataset.icon==='debate-rules','the Memorial hearing uses the white-ball and strap icon, not the talking head');
     select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
+    assert(hearingIcon()?.dataset.icon==='debate-rules','the hearing retains its gag metaphor on later dates');
     select(/reports the memorial/);assert(holder()==='sf','reported to Senate');
     select(/Senate passes the memorial-only/);assert(holder()==='sf','Senate passage is not House receipt');
     const searchFor=(query,badge)=>{
