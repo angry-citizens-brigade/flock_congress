@@ -2566,9 +2566,9 @@
     const searchHeader=el('div',null,'board-badge-search-header');
     const searchInput=el('input');
     searchInput.type='search';
-    searchInput.placeholder='Find a badge…';
+    searchInput.placeholder='Search latest bill text';
     searchInput.autocomplete='off';
-    searchInput.setAttribute('aria-label','Find a badge in this board view');
+    searchInput.setAttribute('aria-label','Search latest bill text');
     searchInput.setAttribute('role','combobox');
     searchInput.setAttribute('aria-autocomplete','list');
     searchInput.setAttribute('aria-expanded','false');
@@ -2576,7 +2576,7 @@
     const searchClose=el('button','×');
     searchClose.type='button';
     searchClose.setAttribute('aria-label','Close badge search');
-    const searchHelp=el('p','Search the badges on this board.','board-badge-search-help');
+    const searchHelp=el('p','Search by number, Act, or name.','board-badge-search-help');
     searchHelp.setAttribute('role','status');
     const searchResults=el('ul');
     searchResults.id='board-badge-results';
@@ -2591,19 +2591,46 @@
       badgeSearch.style.setProperty('--badge-search-note-height',boardNote.offsetHeight+'px');
     }).observe(boardNote);
     let searchChoices=[],searchIndex=-1;
+    function fitBadgeSearchToKeyboard(){
+      const visual=window.visualViewport;
+      // The board can shrink far below one result row. The tray is outside
+      // the scrollable board; size it against the visible screen instead.
+      if(!visual||!narrowBoard.matches||searchPanel.hidden||visual.scale!==1||
+         document.documentElement.clientHeight-visual.height<110){
+        searchPanel.style.removeProperty('--badge-search-shift');
+        searchPanel.style.removeProperty('--badge-search-room');
+        return;
+      }
+      const top=visual.offsetTop,bottom=top+visual.height;
+      const origin=badgeSearch.getBoundingClientRect().top;
+      const height=Math.max(112,Math.min(280,Math.floor(visual.height-16)));
+      const visibleOrigin=Math.max(top+8,Math.min(origin,bottom-8-height));
+      searchPanel.style.setProperty('--badge-search-room',height+'px');
+      searchPanel.style.setProperty('--badge-search-shift',(visibleOrigin-origin)+'px');
+    }
+    for(const event of ['resize','scroll'])
+      window.visualViewport?.addEventListener(event,fitBadgeSearchToKeyboard);
+
     const badgesInFrame=()=>flowScroll.hidden?custody.searchableBadges():
       flow.classList.contains('board-badges-hidden')?[]:[...currentMarks.values()].flatMap(mark=>{
         const {element}=mark;
-        if(mark.motionOnly||element.tagName!=='BUTTON'||element.hidden||!element.getClientRects().length||
+        if(!element.dataset.publishedRecord||mark.motionOnly||element.tagName!=='BUTTON'||element.hidden||!element.getClientRects().length||
            element.classList.contains('bill-filtered'))return [];
         const title=stripMarkup(element.getAttribute('aria-label')||element.innerText.trim()||element.title);
-        const record=byId.get(mark.state);
-        return title?[{element,mark,title,record,acts:activeScope(scopeOf(element)),details:[
+        const record=byId.get(element.dataset.publishedRecord);
+        const measure=data.billColors[element.dataset.billColor]?.label;
+        return title&&measure?[{element,mark,title,record,measure,acts:activeScope(scopeOf(element)),details:[
           element.matches('.replay-package-scheduled')?'Scheduled':
             element.matches('.replay-forecast-piece')?'Forecast':null,
           flowById.get(mark.node)?.title,element.dataset.documentCode,record?.date]}]:[];
       });
-    const normalizedBadgeText=text=>text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    const normalizedMeasure=text=>text.toLowerCase().replace(/[.\s]/g,'');
+    const measurePattern=/^(?:hr|hres|hconres|hjres|s|sres|sconres|sjres)(\d+)$/;
+    const measureKeys=measure=>{
+      const key=normalizedMeasure(measure);
+      const digits=key.match(measurePattern)?.[1];
+      return digits?[key,digits]:[];
+    };
     function highlightSearchChoice(index){
       searchIndex=index;
       for(const [i,item] of [...searchResults.children].entries())
@@ -2617,35 +2644,76 @@
           searchResults.scrollTop=itemTop+active.offsetHeight-searchResults.clientHeight;
       }else searchInput.removeAttribute('aria-activedescendant');
     }
+    const badgeSearchReplayOrder=new Map();
+    stops.forEach((stop,index)=>stop.records.forEach(id=>badgeSearchReplayOrder.set(id,index)));
+    function badgeSearchFace(element,measure){
+      const face=el('span',null,'board-badge-search-face');
+      face.setAttribute('aria-hidden','true');
+      const color=element.closest('[data-act-color]')?.dataset.actColor??'neutral';
+      face.dataset.actColor=color;
+      if(element.matches('.custody-agenda-forecast,.replay-forecast-piece'))face.dataset.forecast='';
+      if(element.querySelector('.custody-board-flag-face,.bill-watch-flag'))
+        face.append(el('span','🇮🇱','custody-board-flag-face'));
+      face.append(document.createTextNode(measure));
+      return face;
+    }
+    function badgeSearchFullName(measure,record){
+      const key=normalizedMeasure(measure);
+      if(key==='s1353')return 'To extend the authority for modifications to the Second Division Memorial in the District of Columbia';
+      if(key==='hr1520'&&record?.date>='2026-12-09')return measureTitles.hr1520funding[1];
+      return measureTitles[key]?.[1]??measure;
+    }
+    const searchActNames={
+      NDAA:'National Defense Authorization Act defense bill',
+      IAA:'Intelligence Authorization Act intelligence bill',
+      FIA:'Foreign Intelligence Accountability Act FISA surveillance bill',
+      Organ:'Charlotte Woodward Organ Transplant Discrimination Prevention Act organ transplant',
+      Ukraine:'Ukraine Support Act'
+    };
+    const searchWords=value=>value.toLowerCase().match(/[a-z0-9]+/g)??[];
+    function matchesBadgeSearch(choice,query,words){
+      if(measureKeys(choice.measure).some(key=>key.startsWith(query)))return true;
+      if(/^\d+$/.test(query))return false;
+      const names=searchWords([badgeSearchFullName(choice.measure,choice.record),...choice.acts,
+        ...choice.acts.map(act=>searchActNames[act]??'')].join(' '));
+      return words.length>0&&words.every(term=>names.some(name=>name.startsWith(term)));
+    }
     refreshBadgeSearch=()=>{
       if(searchPanel.hidden)return;
-      const terms=normalizedBadgeText(searchInput.value).split(' ').filter(Boolean);
-      searchChoices=terms.length?badgesInFrame().filter(choice=>{
-        const stem=normalizedBadgeText([choice.title,choice.record?.title,...choice.acts,...choice.details].join(' '));
-        return terms.every(term=>stem.includes(term)||stem.replaceAll(' ','').includes(term));
-      }):[];
-      const counts=new Map();
-      const options=searchChoices.map(({title,element,acts,details},i)=>{
-        const description=[...new Set(details.filter(Boolean))].join(' · ');
-        const key=title+'\n'+acts.join(' ')+'\n'+description,position=(counts.get(key)??0)+1;
-        counts.set(key,position);
+      const query=normalizedMeasure(searchInput.value),words=searchWords(searchInput.value);
+      const ordered=words.length?badgesInFrame().filter(choice=>
+        matchesBadgeSearch(choice,query,words)).sort((a,b)=>
+          (b.record?.date??'').localeCompare(a.record?.date??'')||
+          (badgeSearchReplayOrder.get(b.record?.id)??-1)-(badgeSearchReplayOrder.get(a.record?.id)??-1)||
+          Number(b.element.hasAttribute('data-current-edition'))-Number(a.element.hasAttribute('data-current-edition'))):[];
+      const seen=new Set();
+      searchChoices=ordered.filter(choice=>{
+        const code=normalizedMeasure(choice.measure);
+        if(seen.has(code))return false;
+        seen.add(code);
+        return true;
+      });
+      const options=searchChoices.map(({element,measure,record,acts},i)=>{
         const item=el('li');
         item.id='board-badge-result-'+i;
         item.setAttribute('role','option');
         item.dataset.choice=i;
-        const info=el('small',null,'board-badge-search-context');
-        if(acts.length)info.append(actPills(acts));
-        if(description)info.append(el('span',description));
-        item.append(el('strong',title),info);
-        return {item,key,position,element};
+        item.dataset.searchRecord=record?.id??'';
+        item.dataset.searchDate=record?.date??'';
+        const badges=el('span',null,'board-badge-search-labels');
+        if(acts.length)badges.append(actPills(acts));
+        badges.append(badgeSearchFace(element,measure));
+        const name=el('span',null,'board-badge-search-name');
+        const separator=el('span',': : ','board-badge-search-separator');
+        separator.setAttribute('aria-hidden','true');
+        name.append(separator,el('strong',badgeSearchFullName(measure,record)));
+        item.append(badges,name);
+        return item;
       });
-      for(const {item,key,position} of options){
-        if(counts.get(key)>1)item.lastElementChild.append(el('span','Board badge '+position+' of '+counts.get(key)));
-      }
-      searchResults.replaceChildren(...options.map(o=>o.item));
+      searchResults.replaceChildren(...options);
       searchResults.hidden=!options.length;
       searchInput.setAttribute('aria-expanded',String(!!options.length));
-      searchHelp.textContent=!terms.length?'Search the badges on this board.':!options.length?
+      searchHelp.textContent=!query?'Search by number, Act, or name.':!options.length?
         'No matching badges in this view.':options.length+' matching '+(options.length===1?'badge':'badges');
       highlightSearchChoice(-1);
     };
@@ -2679,6 +2747,7 @@
       searchToggle.setAttribute('aria-expanded','true');
       refreshBadgeSearch();
       searchInput.focus({preventScroll:true});
+      fitBadgeSearchToKeyboard();
     });
     searchClose.addEventListener('click',()=>closeBadgeSearch());
     searchInput.addEventListener('input',refreshBadgeSearch);
