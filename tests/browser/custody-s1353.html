@@ -42,6 +42,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
         q('.board-badge-search-header button').click();
         return;
       }
+      assert(results.length===1,'only the latest text edition of '+query+' is listed');
       const text=badge.getAttribute('aria-label')||badge.innerText.trim();
       const option=results.find(row=>row.querySelector('strong').textContent===text);
       assert(option,'search includes exact badge for '+query+' target: '+text+' options: '+results.map(r=>r.innerText).join('|'));
@@ -51,7 +52,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     };
     select(/House receives the Senate’s memorial/);assert(holder()==='hf','House receipt changes chamber');
     const received=q('.custody-canvas button[data-event="memorial-s1353-house-received"]');
-    searchFor('2026-11-16',received);
+    searchFor('S. 1353',q('.custody-canvas button[data-custody-version="memorial-s1353-senate-passed"]'));
     received.click();
     assert(q('#inspector').textContent.includes('Nov. 17'),'Nov. 17 presentation remains in the receipt evidence');
     q('[data-close-evidence]').click();
@@ -72,7 +73,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'insertion above House print and retained section left of lower Senate text');
     assert(Math.abs(center(old)-center(print))<2&&Math.abs(center(print)-center(added))<2,
       'vertical insertion bond aligns with the center of the raised edition');
-    searchFor('Surveillance added',added);
+    searchFor('S. 1353',print);
     const sourceId='fia-11245-house-print-dec16-sec19';
     const source=q('.custody-canvas button[data-event="'+sourceId+'"][data-custody-section]');
     assert(source&&q('.custody-canvas [data-custody-section-of="fia-11245-house-print-dec16"] [data-custody-section-count]')?.textContent==='1','prior House print has one scoped comparison');
