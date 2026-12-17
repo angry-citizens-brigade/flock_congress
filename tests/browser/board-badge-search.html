@@ -1,0 +1,101 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(value,message)=>{if(!value)throw Error(message);};
+async function run(width){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=850;
+  const loaded=new Promise(resolve=>frame.onload=resolve);
+  frame.src='index.html?acts=NDAA,IAA,FIA,Organ&replay=ndaa-11244-suspension-failed-dec16';
+  document.body.append(frame);await loaded;
+  const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
+  const ready=async test=>{
+    for(let i=0;i<150;i++){if(test())return;await new Promise(resolve=>setTimeout(resolve,30));}
+    throw Error(width+' board never loaded '+doc.documentElement.dataset.error);
+  };
+  await ready(()=>q('.custody-canvas button[data-event]'));
+  const toggle=q('.board-badge-search-toggle'),tray=q('.board-badge-search-panel'),view=q('.flow-viewport');
+  const input=tray.querySelector('input'),board=q('#custody-scroll');
+  const camera=()=>[board.scrollLeft,board.scrollTop,q('.custody-canvas').style.zoom,win.scrollY].join('/');
+  const press=key=>input.dispatchEvent(new win.KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+  const type=value=>{input.value=value;input.dispatchEvent(new win.Event('input',{bubbles:true}));};
+  const rows=()=>[...tray.querySelectorAll('[role=option]')];
+  const snap=camera(),url=win.location.href;
+  toggle.click();await new Promise(resolve=>setTimeout(resolve,240));
+  assert(!tray.hidden&&doc.activeElement===input,width+' autofocuses search');
+  const tb=tray.getBoundingClientRect(),vb=view.getBoundingClientRect();
+  assert(tb.left>=vb.left&&tb.left<vb.left+12&&tb.right<=vb.right+1,width+' mirrors from top-left without viewport overflow');
+  assert(camera()===snap,width+' open does not repaint camera');
+  const visibleBadges=[...q('.custody-canvas').querySelectorAll('button[data-event]')];
+  const badge=visibleBadges.find(b=>b.dataset.event==='ndaa-11244-suspension-failed-dec16');
+  assert(badge,width+' exact recorded result is in frame');
+  const name=badge.getAttribute('aria-label')||badge.innerText.trim();
+  type('Possible suspension');
+  assert(!rows().length,width+' does not search a previously available agenda in a recorded frame');
+  type(name);
+  assert(rows().length,width+' returns exact current badge result');
+  press('ArrowDown');
+  assert(input.getAttribute('aria-activedescendant')===rows()[0].id,width+' arrow selects the first result');
+  press('Escape');
+  assert(tray.hidden&&doc.activeElement===toggle&&camera()===snap,width+' Escape restores focus with camera unchanged');
+  board.scrollTo({left:0,top:0,behavior:'instant'});
+  toggle.click();
+  const b=board.getBoundingClientRect(),offscreen=visibleBadges.find(mark=>{
+    const r=mark.getBoundingClientRect();
+    const title=mark.getAttribute('aria-label')||mark.innerText.trim();
+    return title&&visibleBadges.filter(x=>(x.getAttribute('aria-label')||x.innerText.trim())===title).length===1&&
+      (r.right<b.left||r.left>b.right||r.bottom<b.top||r.top>b.bottom);
+  });
+  assert(offscreen,width+' starts with an offscreen badge to find');
+  type(offscreen.getAttribute('aria-label')||offscreen.innerText.trim());
+  const row=rows().find(r=>r.querySelector('strong').textContent===(offscreen.getAttribute('aria-label')||offscreen.innerText.trim()));
+  assert(row,width+' includes offscreen badges');
+  if(width===393){
+    const index=rows().indexOf(row);
+    for(let i=0;i<=index;i++)press('ArrowDown');
+    press('Enter');
+  }else row.click();
+  assert(tray.hidden&&doc.activeElement===offscreen&&offscreen.classList.contains('custody-jump-focus')&&win.location.href===url,
+    width+' activates only that badge without changing Acts or selected date');
+  await ready(()=>{
+    const r=offscreen.getBoundingClientRect(),v=board.getBoundingClientRect();
+    return r.right>v.left&&r.left<v.right&&r.bottom>v.top&&r.top<v.bottom;
+  });
+  toggle.click();type(name);
+  for(const box of doc.querySelectorAll('#act-filter input')){
+    if(box.checked!==(box.value==='Organ'))box.click();
+  }
+  assert(!rows().length&&tray.querySelector('[role=status]').textContent.includes('No matching'),width+' drops results for removed Acts');
+  type('H.R. 1520');
+  assert(rows().length,width+' exposes in-scope Organ badges');
+  const sections=rows().map(row=>row.textContent);
+  assert(new Set(sections).size===sections.length,width+' separates visually identical badges');
+  q('#act-filter input[value=Organ]').click();
+  assert(!rows().length,width+' empty selection updates the open search');
+  press('Escape');
+  frame.remove();
+}
+async function checkForecast(){
+  const frame=document.createElement('iframe');
+  frame.width=393;frame.height=850;
+  await new Promise(resolve=>{
+    frame.onload=resolve;
+    frame.src='index.html?fixtureDate=2026-12-16T14:00:00Z&acts=FIA';
+    document.body.append(frame);
+  });
+  const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s);
+  await new Promise(resolve=>win.requestAnimationFrame(()=>win.requestAnimationFrame(resolve)));
+  assert(q('.custody-agenda-forecast')?.textContent.includes('H.R. 11245'),'forecast test has an actual badge in this frame');
+  q('.board-badge-search-toggle').click();
+  const search=q('.board-badge-search input');
+  search.value='Possible suspension';
+  search.dispatchEvent(new win.Event('input',{bubbles:true}));
+  const matches=[...q('#board-badge-results').children];
+  assert(matches.length===1&&matches[0].textContent.includes('H.R. 11245')&&matches[0].textContent.includes('Forecast'),
+    'only forecast shown on this frame can be searched and is labeled forecast');
+  frame.remove();
+}
+(async()=>{
+  try{for(const width of [320,393,1280])await run(width);await checkForecast();document.body.dataset.result='pass';}
+  catch(error){document.body.dataset.result=error.message;}
+})();
+</script>

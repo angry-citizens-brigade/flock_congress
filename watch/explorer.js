@@ -1313,6 +1313,7 @@
       else custody.endActivityReplay();
     }
     for(const type of ['pointerdown','focus','keydown'])mobileDate.addEventListener(type,takeOverReplay);
+    let refreshBadgeSearch=()=>{};
     const custody=window.FlockCustody.mount({
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,
@@ -2324,6 +2325,7 @@
       return groups;
     }
     function syncDayEntities(){
+      refreshBadgeSearch();
       dayEntities.clear();
       const custodyView=flowScroll.hidden;
       const groups=custodyView?custodyDayGroups():legacyDayGroups();
@@ -2544,6 +2546,157 @@
     mobileLegend.addEventListener('keydown',e=>{
       if(e.key!=='Escape'||!mobileLegend.open)return;
       closeLegend();e.stopPropagation();
+    });
+    const badgeSearch=el('section',null,'board-badge-search');
+    const searchToggle=el('button',null,'board-badge-search-toggle');
+    searchToggle.type='button';
+    searchToggle.setAttribute('aria-label','Find a board badge');
+    searchToggle.setAttribute('aria-expanded','false');
+    searchToggle.setAttribute('aria-controls','board-badge-search-panel');
+    const searchIcon=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    searchIcon.setAttribute('viewBox','0 0 24 24');
+    searchIcon.setAttribute('aria-hidden','true');
+    const searchLens=document.createElementNS(searchIcon.namespaceURI,'path');
+    searchLens.setAttribute('d','M16 10a6 6 0 1 1-12 0 6 6 0 0 1 12 0zm-1.5 4.5L21 21');
+    searchIcon.append(searchLens);
+    searchToggle.append(searchIcon);
+    const searchPanel=el('div',null,'board-badge-search-panel');
+    searchPanel.id='board-badge-search-panel';
+    searchPanel.hidden=true;
+    const searchHeader=el('div',null,'board-badge-search-header');
+    const searchInput=el('input');
+    searchInput.type='search';
+    searchInput.placeholder='Find a badge…';
+    searchInput.autocomplete='off';
+    searchInput.setAttribute('aria-label','Find a badge in this board view');
+    searchInput.setAttribute('role','combobox');
+    searchInput.setAttribute('aria-autocomplete','list');
+    searchInput.setAttribute('aria-expanded','false');
+    searchInput.setAttribute('aria-controls','board-badge-results');
+    const searchClose=el('button','×');
+    searchClose.type='button';
+    searchClose.setAttribute('aria-label','Close badge search');
+    const searchHelp=el('p','Search the badges on this board.','board-badge-search-help');
+    searchHelp.setAttribute('role','status');
+    const searchResults=el('ul');
+    searchResults.id='board-badge-results';
+    searchResults.setAttribute('role','listbox');
+    searchResults.setAttribute('aria-label','Matching badges');
+    searchHeader.append(searchClose,searchInput);
+    searchPanel.append(searchHeader,searchHelp,searchResults);
+    badgeSearch.append(searchToggle,searchPanel);
+    viewport.append(badgeSearch);
+    const boardNote=viewport.querySelector('.custody-note');
+    if(boardNote)new ResizeObserver(()=>{
+      badgeSearch.style.setProperty('--badge-search-note-height',boardNote.offsetHeight+'px');
+    }).observe(boardNote);
+    let searchChoices=[],searchIndex=-1;
+    const badgesInFrame=()=>flowScroll.hidden?custody.searchableBadges():
+      flow.classList.contains('board-badges-hidden')?[]:[...currentMarks.values()].flatMap(mark=>{
+        const {element}=mark;
+        if(mark.motionOnly||element.tagName!=='BUTTON'||element.hidden||!element.getClientRects().length||
+           element.classList.contains('bill-filtered'))return [];
+        const title=stripMarkup(element.getAttribute('aria-label')||element.innerText.trim()||element.title);
+        const record=byId.get(mark.state);
+        return title?[{element,mark,title,record,acts:activeScope(scopeOf(element)),details:[
+          element.matches('.replay-package-scheduled')?'Scheduled':
+            element.matches('.replay-forecast-piece')?'Forecast':null,
+          flowById.get(mark.node)?.title,element.dataset.documentCode,record?.date]}]:[];
+      });
+    const normalizedBadgeText=text=>text.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+    function highlightSearchChoice(index){
+      searchIndex=index;
+      for(const [i,item] of [...searchResults.children].entries())
+        item.setAttribute('aria-selected',String(i===index));
+      const active=searchResults.children[index];
+      if(active){
+        searchInput.setAttribute('aria-activedescendant',active.id);
+        const itemTop=active.offsetTop;
+        if(itemTop<searchResults.scrollTop)searchResults.scrollTop=itemTop;
+        else if(itemTop+active.offsetHeight>searchResults.scrollTop+searchResults.clientHeight)
+          searchResults.scrollTop=itemTop+active.offsetHeight-searchResults.clientHeight;
+      }else searchInput.removeAttribute('aria-activedescendant');
+    }
+    refreshBadgeSearch=()=>{
+      if(searchPanel.hidden)return;
+      const terms=normalizedBadgeText(searchInput.value).split(' ').filter(Boolean);
+      searchChoices=terms.length?badgesInFrame().filter(choice=>{
+        const stem=normalizedBadgeText([choice.title,choice.record?.title,...choice.acts,...choice.details].join(' '));
+        return terms.every(term=>stem.includes(term)||stem.replaceAll(' ','').includes(term));
+      }):[];
+      const counts=new Map();
+      const options=searchChoices.map(({title,element,acts,details},i)=>{
+        const description=[...new Set(details.filter(Boolean))].join(' · ');
+        const key=title+'\n'+acts.join(' ')+'\n'+description,position=(counts.get(key)??0)+1;
+        counts.set(key,position);
+        const item=el('li');
+        item.id='board-badge-result-'+i;
+        item.setAttribute('role','option');
+        item.dataset.choice=i;
+        const info=el('small',null,'board-badge-search-context');
+        if(acts.length)info.append(actPills(acts));
+        if(description)info.append(el('span',description));
+        item.append(el('strong',title),info);
+        return {item,key,position,element};
+      });
+      for(const {item,key,position} of options){
+        if(counts.get(key)>1)item.lastElementChild.append(el('span','Board badge '+position+' of '+counts.get(key)));
+      }
+      searchResults.replaceChildren(...options.map(o=>o.item));
+      searchResults.hidden=!options.length;
+      searchInput.setAttribute('aria-expanded',String(!!options.length));
+      searchHelp.textContent=!terms.length?'Search the badges on this board.':!options.length?
+        'No matching badges in this view.':options.length+' matching '+(options.length===1?'badge':'badges');
+      highlightSearchChoice(-1);
+    };
+    function closeBadgeSearch(returnFocus=true){
+      searchPanel.hidden=true;
+      searchToggle.setAttribute('aria-expanded','false');
+      searchInput.setAttribute('aria-expanded','false');
+      searchInput.removeAttribute('aria-activedescendant');
+      searchInput.value='';
+      searchResults.replaceChildren();
+      searchChoices=[];
+      if(returnFocus)searchToggle.focus({preventScroll:true});
+    }
+    function landSearchChoice(index){
+      const result=searchChoices[index];
+      if(!result||!badgesInFrame().some(({element})=>element===result.element)){
+        refreshBadgeSearch();return;
+      }
+      if(result.mark){
+        closeBadgeSearch(false);
+        centerBoardBadge(result.mark,result.title,true);
+      }else custody.focusBadge(result.element,()=>{
+        closeBadgeSearch(false);
+        setBoardPanel(null);
+        hideOffscreenActivity();
+      },true,true,false,true);
+    }
+    searchToggle.addEventListener('click',()=>{
+      if(!searchPanel.hidden){closeBadgeSearch();return;}
+      searchPanel.hidden=false;
+      searchToggle.setAttribute('aria-expanded','true');
+      refreshBadgeSearch();
+      searchInput.focus({preventScroll:true});
+    });
+    searchClose.addEventListener('click',()=>closeBadgeSearch());
+    searchInput.addEventListener('input',refreshBadgeSearch);
+    searchResults.addEventListener('click',event=>landSearchChoice(event.target.closest('[data-choice]')?.dataset.choice));
+    badgeSearch.addEventListener('keydown',event=>{
+      if(searchPanel.hidden)return;
+      if(event.key==='Escape'){
+        event.preventDefault();event.stopPropagation();closeBadgeSearch();
+      }else if(event.target===searchInput&&searchChoices.length){
+        const count=searchChoices.length;
+        if(event.key==='ArrowDown'||event.key==='ArrowUp'){
+          event.preventDefault();
+          highlightSearchChoice(searchIndex<0?(event.key==='ArrowDown'?0:count-1):
+            (searchIndex+(event.key==='ArrowDown'?1:count-1))%count);
+        }else if(event.key==='Enter'&&(searchIndex>=0||count===1)){
+          event.preventDefault();landSearchChoice(Math.max(0,searchIndex));
+        }
+      }
     });
     const controls=[[billFilterToggle,billFilterPanel],[dayEntitySummary,dayEntityList]];
     function setBoardPanel(open){

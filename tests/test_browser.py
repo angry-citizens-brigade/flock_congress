@@ -26,6 +26,14 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_searches_only_current_board_badges(self):
+        for reduced in (True, False):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture(
+                    "board-badge-search.html", fixed_now="2026-12-17T05:00:00Z",
+                    reduced_motion=reduced,
+                )
+
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 

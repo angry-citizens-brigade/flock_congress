@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Find badges on the current board with a top-left search, then jump to the exact match without changing Acts or replay dates.
+
 - Keep replay dates and activity labels in sync when Acts are removed or added.
 - Follow S. 1353 from its memorial-only origin to the House surveillance rewrite. Version-specific provision badges link to exact official text; House passage does not imply Senate agreement.
 
