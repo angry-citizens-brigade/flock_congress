@@ -113,6 +113,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'actor intro reuses the three-actor blue outlined support counter');
     assert(panel.textContent.includes('What was negotiated')&&panel.textContent.includes('Why use a memorial bill?'),'section panel explains the deal and vehicle');
     const diff=panel.querySelector('.custody-archive-diff');
+    const credit=panel.querySelector('.custody-archive-credit a');
+    assert(credit?.textContent==='git diff from git_congress'&&credit.href==='https://github.com/angry-citizens-brigade/git_congress/blob/main/README.md','diff credit links to the Git Congress README');
     diff.querySelector('summary').click();
     const links=Array.from(diff.querySelectorAll('a')).map(a=>a.href);
     assert(diff.open&&links[0].includes('/510b1cc')&&links[1].includes('/958472c')

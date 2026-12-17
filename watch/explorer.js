@@ -5636,7 +5636,9 @@
         }
         pre.append(code);
         details.append(el('summary','Git diff: what was stitched in'),el('p','Compared the two Git Congress editions. Print headers and line numbers are omitted; §1 is unchanged and §2 is added.'),editions,pre);
-        inspector.append(details);
+        const credit=el('p',null,'custody-archive-credit');
+        credit.append(link('git diff from git_congress','https://github.com/angry-citizens-brigade/git_congress/blob/main/README.md'));
+        inspector.append(credit,details);
       }
     }
     if(e.agendaBrief){
