@@ -84,6 +84,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_smartphone_toolkit_layout(self):
         self.check_custody_fixture("smartphone-toolkit.html", fixed_now="2026-12-15T21:00:00Z")
 
+    def test_act_filter_updates_both_date_menus_board_and_replay(self):
+        self.check_custody_fixture("act-filter-timeline.html", fixed_now="2026-12-17T04:00:00Z")
+
     def test_mobile_plain_date_picker(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):
