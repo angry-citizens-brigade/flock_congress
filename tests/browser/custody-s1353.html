@@ -22,13 +22,29 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     if(acts!==null&&!acts.includes('Memorial')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
     if(acts===null){assert(train()&&holder()==='hf','default fresh load should show S. 1353 held by House');frame.remove();continue;}
     assert(holder()==='sd','introduced custody, '+width);
-    assert(train().dataset.actColor==='neutral','memorial origin is not labeled surveillance');
-    assert(train().querySelector('[data-custody-section="memorial"]').textContent.includes('2032'),'original deadline');
+    const ink=element=>win.getComputedStyle(element).getPropertyValue('--bill-ink').trim();
+    const memorialCheck=q('#act-filter input[value="Memorial"] + .act-check-face');
+    const memorialInk=ink(train());
+    assert(memorialInk===ink(memorialCheck)&&memorialInk&&memorialInk!==ink(q('.custody-act-key [data-act-color="neutral"]')),
+      'Memorial filter and introduction share a distinct, non-neutral color');
+    assert(train().dataset.actColor==='Memorial','memorial origin uses its own color, not surveillance');
+    assert(!train().querySelector('[data-custody-section]'),'introduction has no standalone section chip');
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'no future clause at introduction');
     const select=re=>{const o=[...menu.options].find(x=>re.test(x.textContent));assert(o,'missing '+re);menu.value=o.value;menu.dispatchEvent(new frame.contentWindow.Event('change'));};
     select(/refers the memorial/);assert(holder()==='sc','verified committee referral');
+    const referral=q('.custody-edge-label[data-event="memorial-s1353-senate-referred"]');
+    assert(referral?.dataset.actColor==='Memorial'&&ink(referral)===memorialInk&&
+      win.getComputedStyle(referral).backgroundColor!=='rgba(0, 0, 0, 0)',
+      'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
+    const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
+    assert(hearingIcon()?.dataset.icon==='hearing','the Memorial hearing uses the desk microphone, not a floor debate icon');
+    q('.board-key-action[data-event="lex-hearing"]').click();
+    assert(q('#inspector h2')?.textContent==='Committee hearing'&&q('#inspector').textContent.includes('hears testimony'),
+      'the hearing legend opens the correct definition');
+    q('#evidence-dialog [data-close-evidence]').click();
     select(/orders the memorial bill reported/);assert(holder()==='sc','order to report does not move train');
+    assert(hearingIcon()?.dataset.icon==='hearing','the hearing retains its hearing icon on later dates');
     select(/reports the memorial/);assert(holder()==='sf','reported to Senate');
     select(/Senate passes the memorial-only/);assert(holder()==='sf','Senate passage is not House receipt');
     const searchFor=(query,badge)=>{
@@ -51,6 +67,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       assert(doc.activeElement===badge,'search focuses correct badge for '+query);
     };
     select(/House receives the Senate’s memorial/);assert(holder()==='hf','House receipt changes chamber');
+    assert(!train().querySelector('[data-custody-section]'),'historical memorial-only editions have no standalone section chips');
     const received=q('.custody-canvas button[data-event="memorial-s1353-house-received"]');
     searchFor('S. 1353',q('.custody-canvas button[data-custody-version="memorial-s1353-senate-passed"]'));
     received.click();
@@ -76,6 +93,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const count=poles.querySelector('[data-custody-insertions]');
     assert(count.classList.contains('amendment-section-count')&&box(count).top<box(added).top&&center(count)>center(added),
       'shared counter sits on the top-right corner');
+    assert(ink(old)===memorialInk&&ink(print)!==memorialInk,'the Senate-passed original stays green beside the orange House splice');
     searchFor('S. 1353',print);
     searchFor(added.innerText.trim(),added);
     print.click();
@@ -99,6 +117,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'actor intro reuses the three-actor blue outlined support counter');
     assert(panel.textContent.includes('What was negotiated')&&panel.textContent.includes('Why use a memorial bill?'),'section panel explains the deal and vehicle');
     const diff=panel.querySelector('.custody-archive-diff');
+    const credit=panel.querySelector('.custody-archive-credit a');
+    assert(credit?.textContent==='git diff from git_congress'&&credit.href==='https://github.com/angry-citizens-brigade/git_congress/blob/main/README.md','diff credit links to the Git Congress README');
     diff.querySelector('summary').click();
     const links=Array.from(diff.querySelectorAll('a')).map(a=>a.href);
     assert(diff.open&&links[0].includes('/510b1cc')&&links[1].includes('/958472c')

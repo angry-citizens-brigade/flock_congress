@@ -13,6 +13,7 @@
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
     'floor-debate':'Floor debate: On-record speaking turns, not votes.',
+    hearing:'Committee hearing: Testimony to a committee or subcommittee, not a vote.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
@@ -1137,7 +1138,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2841,7 +2842,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -4929,7 +4930,7 @@
   for(const group of Object.keys(data.groupRosters??{}))addAliases(group,data.terms[group].name);
   addAliases('ssci','Senate Select Committee on Intelligence');
   const draftTermIds=Object.keys(data.terms).filter(id=>data.terms[id].draftParts||data.terms[id].draftParent);
-  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518','frankenstein','scheduled-vote',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
+  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518','frankenstein','scheduled-vote','hearing',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
   const escapedAlias=label=>label.replace(/[.*+?{}\u0024()|[\]\\]/g,'\\$&');
   const legislativePattern=new RegExp(
     '(?<![\\p{L}\\p{N}-])(?:'+[...legislativeAliases.keys()].sort((a,b)=>b.length-a.length).map(escapedAlias).join('|')+'|(?<=amendments 319 and )320)(?![\\p{L}\\p{N}-])','giu');
@@ -5635,7 +5636,9 @@
         }
         pre.append(code);
         details.append(el('summary','Git diff: what was stitched in'),el('p','Compared the two Git Congress editions. Print headers and line numbers are omitted; §1 is unchanged and §2 is added.'),editions,pre);
-        inspector.append(details);
+        const credit=el('p',null,'custody-archive-credit');
+        credit.append(link('git diff from git_congress','https://github.com/angry-citizens-brigade/git_congress/blob/main/README.md'));
+        inspector.append(credit,details);
       }
     }
     if(e.agendaBrief){

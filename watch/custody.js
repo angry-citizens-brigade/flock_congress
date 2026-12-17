@@ -157,7 +157,7 @@
     'senate-2913-cloture-failed':{action:'Cloture on taking up H.R. 2913 failed',context:'The motion needed 60 yes votes. The Senate did not take up H.R. 2913 or vote on passage.'},
     'memorial-s1353-introduced':{bill:'s1353',seed:true,to:'sd',edition:['Introduced memorial text','draft']},
     'memorial-s1353-senate-referred':{bill:'s1353',seed:true,to:'sc',label:'Senate refers S. 1353 to Energy and Natural Resources'},
-    'memorial-s1353-hearing':{bill:'s1353',action:'S. 1353 · Subcommittee hearing'},
+    'memorial-s1353-hearing':{bill:'s1353',action:'S. 1353 · Subcommittee hearing',icon:'hearing'},
     'memorial-s1353-ordered-reported':{bill:'s1353',action:'S. 1353 · Committee orders report'},
     'memorial-s1353-reported':{bill:'s1353',seed:true,from:'sc',to:'sf',label:'S. 1353 reported amended · Calendar 475',
       edition:['Committee-reported memorial text','draft']},
@@ -1471,6 +1471,9 @@
           const rank=e=>appearance.get(e.id)??Infinity;
           const appendInOrder=(badge,first)=>tail.push({badge,first});
           function editionSections(edition){
+            // The memorial comparison joins the two versions directly.
+            // Its surveillance splice is the separate, counted section badge.
+            if(train.key==='s1353')return null;
             const entries=edition?.record.custodySections??[];
             if(!entries.length)return null;
             const pole=el('div',null,'custody-section-pole');
