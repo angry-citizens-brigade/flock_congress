@@ -1077,6 +1077,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-text-omission .ukraine-badge-code s{text-decoration-thickness:2px}
 
 .project-footer{margin-top:1.25rem;padding-top:.75rem;border-top:1px solid var(--line);font-size:.875rem}
+.project-footer-copy{box-sizing:border-box;max-inline-size:70ch;max-block-size:4.75rem;overflow-y:auto;overflow-wrap:anywhere;scrollbar-gutter:stable;padding:.5rem .65rem;border:1px solid var(--line);border-radius:.35rem;line-height:1.5}
+.project-footer-copy:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.project-footer-copy p{margin:0}
+.project-footer nav{margin-block-start:.6rem}
 
 /* Verified relationships between document versions, not procedural connectors. */
 .text-source-overlay{position:absolute;inset:0;pointer-events:none;z-index:1;color:#762848}
@@ -1121,7 +1125,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .text-source-trace{fill:none;stroke:white;stroke-width:24;stroke-linejoin:round;stroke-linecap:round;stroke-dasharray:100px 100px;stroke-dashoffset:100px}
 
 @font-face{font-family:FlockPreamble;src:url("UnifrakturMaguntia-Book.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
-.text-source-preamble{font-family:FlockPreamble,Georgia,serif;font-size:1.34em;font-weight:400;line-height:inherit}
+.text-source-preamble,.project-footer-preamble{font-family:FlockPreamble,Georgia,serif;font-size:1.34em;font-weight:400;line-height:inherit}
 
 .replay-icon.replay-signing-connector{display:grid;place-items:center;width:30px;height:26px;padding:0}
 .replay-signing-connector>.replay-icon-face{width:17px;height:17px}
