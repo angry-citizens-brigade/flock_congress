@@ -2352,7 +2352,7 @@
     function searchableBadges(){
       if(!open||badgeHidden)return [];
       return [...root.querySelectorAll(badgeSelector)].flatMap(element=>{
-        if(!element.getClientRects().length||element.closest('[aria-hidden="true"]'))return [];
+        if(!element.dataset.edition||!element.getClientRects().length||element.closest('[aria-hidden="true"]'))return [];
         const record=byId.get(element.dataset.custodyVersion??element.dataset.event);
         const title=stripMarkup(element.getAttribute('aria-label')||element.innerText.trim()||record?.title||'');
         if(!title)return [];
@@ -2367,7 +2367,9 @@
           element.hasAttribute('data-custody-stale')?'Earlier text':
           element.hasAttribute('data-current-edition')?'Current text':null;
         const location=node??(element.closest('[data-custody-labels]')?'On a connector':null);
-        return [{element,title,record,acts,details:[status,location,train&&billOf(data,train)?.label,record?.date]}];
+        const measure=billOf(data,train)?.label;
+        if(!measure)return [];
+        return [{element,title,record,acts,measure,details:[status,location,train&&billOf(data,train)?.label,record?.date]}];
       });
     }
     function badgesOnDay(date){
