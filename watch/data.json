@@ -2456,7 +2456,16 @@
         "caption": "Senate public draft · no verified filing",
         "explanation": "Not a letter or a formal referral. The text names Senator Tammy Duckworth as the intended proposer and leaves the bill and amendment numbers blank."
       },
+      "evidenceDisclosure": ["Earlier public text, not the verified Senate desk copy", "The Dec. 1 public draft (DAV26K17 N44) leaves the bill and amendment numbers blank. On the Dec. 11 H.R. 1520 train, the dotted border means we placed it alongside Duckworth’s request for comparison. We haven’t verified that the wording matches the desk copy or the White House revisions."],
       "sources": [
+        [
+          "December 11 floor request · Congressional Record",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+        ],
+        [
+          "Van Hollen’s partial floor reading",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6386.htm#:~:text=prohibit%20the%20use%20of%20funds"
+        ],
         [
           "Official draft announcement · Senator Jeff Merkley (D–OR)",
           "https://www.merkley.senate.gov/duckworth-kaine-merkley-announce-new-amendment-to-cut-off-funding-from-trumps-illegal-iran-war/"
@@ -2509,7 +2518,7 @@
         "sections": [
           [
             "Why the published draft later sits on the H.R. 1520 train",
-            "Duckworth identified a cutoff amendment at the Senate desk when seeking consent in connection with H.R. 1520 on December 11. The board places this earlier public draft alongside that attempt for comparison. The dotted border means this PDF has not been verified as the desk copy or formally attached to the bill.",
+            "Duckworth identified a cutoff amendment at the Senate desk when seeking consent in connection with H.R. 1520. Van Hollen later read the core funding restriction, but the public record does not establish whether the desk copy kept all of the Dec. 1 draft’s exceptions or blockade language.",
             [
               [
                 "Duckworth’s floor request in the Congressional Record",
@@ -8820,6 +8829,7 @@
         "caption": "Duckworth’s Senate desk copy is not public in the floor record",
         "explanation": "The dotted badge marks a missing document, not a confirmed new edition. A later reading from the floor supports the core funding restriction, but does not establish that the December public PDF, desk copy and White House wording were identical."
       },
+      "evidenceDisclosure": ["Exact text missing", "The dotted border and question mark mean the floor record identifies an amendment at the Senate clerk’s desk, but we have not verified a public copy of that exact text. The Dec. 1 PDF and Van Hollen’s partial reading are clues, not substitutes."],
       "sources": [
         [
           "Congressional Record · “at the desk”",
@@ -8901,7 +8911,7 @@
           "senate-floor-access"
         ],
         "caption": "Barrasso blocks Duckworth’s request to take up the Iran funding cutoff",
-        "explanation": "The crossed-out badge repeats the cutoff at the moment the request was blocked. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle."
+        "explanation": "The gavel badge marks the moment Barrasso blocked the request to take up the cutoff. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle."
       },
       "sources": [
         [
@@ -8988,6 +8998,7 @@
         "caption": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
         "explanation": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill."
       },
+      "evidenceDisclosure": ["The remarks are on the record; the placement is inferred", "The dotted border means these remarks help explain the stopgap talks, but do not establish that any particular draft was filed or added to H.R. 1520. The reading preserves part of the proposal, not the full text."],
       "sources": [
         [
           "Read Kaine and Van Hollen · Congressional Record, pp. S6388–90",
@@ -9047,6 +9058,7 @@
         "caption": "Negotiators described revised Iran language, but no exact text is public here",
         "explanation": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law."
       },
+      "evidenceDisclosure": ["Negotiated wording missing", "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. We place it at his Dec. 11 floor account, not at a known drafting or approval time."],
       "sources": [
         [
           "Kaine’s Dec. 11 floor account",
@@ -9132,6 +9144,7 @@
         "caption": "Duckworth describes the negotiations after the stopgap became law",
         "explanation": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
       },
+      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed H.R. 1520 effort. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
       "sources": [
         [
           "CBS · watch/read Duckworth’s Dec. 13 interview",
@@ -9190,6 +9203,7 @@
         "caption": "Kaine says there is agreement on Iran wording, but not on the money",
         "explanation": "Placed by the tracked defense compromise because Kaine pointed to the defense bill after the stopgap passed. This is a likely connection, not proof that the language was attached to H.R. 11244 or that the administration had signed off on a complete deal."
       },
+      "evidenceDisclosure": ["Possible defense vehicle, not confirmed", "The dotted border means Kaine floated the defense bill, so we put his remarks on that train for context. His remarks do not establish that the cutoff was added to H.R. 11244 or to any other named bill."],
       "sources": [
         [
           "Kaine’s Dec. 14 remarks to reporters",

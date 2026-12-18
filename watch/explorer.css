@@ -181,6 +181,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .replay-piece{position:absolute;z-index:5;font-size:.7rem;min-width:46px;padding:.16rem .24rem;text-align:center}
 .replay-piece.proposed{border:2px dotted #876629;color:#604513;background:#fff7df}
 .piece-notice{font-weight:700;color:#63491b}
+.evidence-disclosure{background:#fff4d9;border-left:3px dotted var(--gold);font-weight:400;margin:0 0 .8rem;padding:.55rem .75rem}
 
 #board-pan[aria-pressed=true]{background:#173d33;color:white;border-color:#173d33}
 .flow-scroll.board-panning .board-space,.flow-scroll.board-panning .board-space *{cursor:grab;user-select:none}

@@ -26,7 +26,9 @@ const cases=[
         assert(win.getComputedStyle(draft).borderTopStyle==='dotted','the link is inferred, not a verified match');
         assert(draft.nextElementSibling?.dataset.event==='organ-iran-cutoff-desk-copy','the public draft sits before the missing desk copy');
         draft.click();
-        assert(doc.querySelector('#inspector').textContent.includes('has not been verified as the desk copy'),'the source panel explains the uncertain match');
+        const notice=doc.querySelector('#inspector .record-pane-heading + .evidence-disclosure');
+        assert(notice?.textContent.includes('dotted border')&&notice.textContent.includes('desk copy'),'the first content explains the uncertain match');
+        assert(notice.nextElementSibling?.nextElementSibling?.querySelector('a[href*="CREC-2026-12-11"]'),'primary floor evidence comes right after the disclosure');
       }else assert(draft.closest('.custody-draft-origin [data-event]'),'keep the true Dec. 1 draft origin');
       frame.remove();
     }
@@ -50,6 +52,15 @@ const cases=[
       }
       badge.click();
       assert(q('#evidence-dialog')?.open&&q('#inspector')?.textContent.toLowerCase().includes(phrase.toLowerCase()),'wrong panel '+id);
+      const notice=q('#inspector .evidence-disclosure');
+      assert(Boolean(notice)===dotted,'only uncertain records start with a disclosure '+id);
+      if(dotted){
+        const preceding=notice.previousElementSibling;
+        assert(preceding?.matches('.record-pane-heading,.pane-act-tags'),'disclosure is the first content after metadata '+id);
+        assert(notice.textContent.includes('dotted border'),'explain the visual cue '+id);
+        assert(notice.textContent.includes('question mark')===(state==='missing'),'explain missing-text cue '+id);
+        assert(notice.nextElementSibling?.nextElementSibling?.querySelector('a[href]'),'supporting sources go right after the disclosure '+id);
+      }
       assert(q('#inspector .evidence-trail-readout button[data-event]'),'missing related evidence links '+id);
       assert(!q('#inspector .recorded-party-vote'),'evidence badge is not a vote '+id);
       if(id.includes('mast'))assert(q('#inspector a[href="https://ethics.house.gov/file-a-complaint/"]'),'missing anonymous disclosure link');
