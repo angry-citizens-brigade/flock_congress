@@ -21,7 +21,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const holder=()=>train()?.closest('[data-custody-holder]')?.dataset.custodyHolder;
     const menu=q(width===320?'#replay-mobile-date':'#forecast-select');
     if(acts!==null&&!acts.includes('Memorial')){assert(!train(),'excluded scope hides S. 1353');frame.remove();continue;}
-    if(acts===null){assert(train()&&holder()==='hf','default fresh load should show S. 1353 held by House');frame.remove();continue;}
+    if(acts===null){assert(train()&&holder()==='sf','default fresh load should show S. 1353 held by Senate');frame.remove();continue;}
     assert(holder()==='sd','introduced custody, '+width);
     const ink=element=>win.getComputedStyle(element).getPropertyValue('--bill-ink').trim();
     const memorialCheck=q('#act-filter input[value="Memorial"] + .act-check-face');
@@ -209,7 +209,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'every Laurel Lee mention has a sourced inline flag, including the title');
     assert(q('#inspector').textContent.includes('not a vote itself'),'fast-track panel explains what did not happen');
     const paths=q('.s1353-path-guide');
-    assert(paths?.querySelectorAll('h4').length===2&&paths.querySelectorAll('li').length===5&&paths.querySelector('a').href.includes('12_16_2026_Senate_Floor.htm'),'both paths cite the Senate floor record');
+    assert(paths?.querySelectorAll('h4').length===5&&paths.querySelectorAll('li').length===6&&paths.querySelector('a').href.includes('12_16_2026_Senate_Floor.htm'),'all three options cite the Senate floor record');
     const proposal=paths.querySelector('button[data-event="fia-s1353-senate-referral-motion-7122-dec17"]');
     assert(proposal?.textContent==='S.Amdt. 7122 · Proposes referral with instructions','guide uses the exact badge label');
     proposal.click();
@@ -229,6 +229,16 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       assert(Math.abs(parseFloat(win.getComputedStyle(us).fontSize)/parseFloat(win.getComputedStyle(il).fontSize)-3)<.01,
         'U.S. flag face is three times the Israel flag face');
     }
+    select(/Thune offers S.Amdt. 7124/);
+    const options=[...train().querySelectorAll('.custody-senate-option')];
+    assert(holder()==='sf'&&options.length===3,'three options remain on Senate floor: '+holder()+' '+options.length+' '+menu.value);
+    assert(!options[0].querySelector('.amendment-section-count'),'straight concurrence is not a numbered amendment');
+    assert(options[1].textContent.includes('7120–7121')&&options[1].querySelector('.amendment-section-count')?.textContent==='2','accept-with-change groups two proposals');
+    assert(options[2].textContent.includes('7122–7124')&&options[2].querySelector('.amendment-section-count')?.textContent==='3','referral groups three proposals');
+    options[2].click();
+    assert(q('.s1353-path-guide').textContent.includes('four days with five')&&q('.s1353-path-guide a[href*="S6619.pdf"]'),'group panel explains and sources the actual text');
+    assert(q('.s1353-path-guide').textContent.includes('officially pending')&&q('.s1353-path-guide').textContent.includes('inference')&&q('.s1353-path-guide').textContent.includes('no three-way vote'),'panel explains the amendment slots and distinguishes inference from procedure');
+    q('[data-close-evidence]').click();
     select(/House receives the Senate’s memorial/);
     assert(!train().querySelector('[data-custody-section="added-surveillance"]'),'rewind removes later text');
     frame.remove();

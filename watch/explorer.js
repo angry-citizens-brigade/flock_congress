@@ -5703,8 +5703,13 @@
     const guide=data.s1353SenatePathGuide;
     if(!guide||event.lane!=='s1353'||!event.id.startsWith('fia-s1353-'))return null;
     const panel=el('section',null,'process-context s1353-path-guide');
-    panel.append(el('h3','Two paths proposed in the Senate'),
-      el('p','On Dec. 17, after the cloture filing, these were proposed paths, not outcomes.'));
+    panel.append(el('h3','Three options before the Senate'),
+      el('p','These were alternatives before the Senate early Dec. 17, not three actions the bill took. The board’s count bubbles count numbered proposals, not versions adopted.'));
+    panel.append(
+      el('h4','Why five tiny timing edits mattered'),
+      rich(el('p'),'[[thune]] first asked the Senate to accept the House’s surveillance text as-is and filed for a vote to limit debate on that motion. The five numbered proposals only change when the bill would take effect. The Senate Press Gallery describes the maneuver as filling the amendment tree.'),
+      el('p','A slot is a place for a proposal to be officially pending, not a limit on what senators can write or file. Think of a shared document: there is room for one proposed edit and one edit to that edit. The one-day proposal and the two-day edit occupied both places on the accept-with-a-change path. The three-to-five-day proposals filled positions on the separate committee-referral path.'),
+      el('p','For example, a senator could draft a warrant requirement, but generally could not put it into an occupied slot while the other proposal was pending. That example is hypothetical. The effect was to limit what other senators could bring up at that point, not to defeat an amendment on a vote. The timing edits look like placeholders; that is an inference, not a finding about Thune’s private intent.'));
     for(const [title,steps] of guide.paths){
       const list=el('ul');
       for(const [key,copy] of steps){
@@ -5719,8 +5724,13 @@
     }
     const analogy=el('p');
     analogy.append('Think of them as ',el('strong','pending suggestions in a shared document'),
-      '. Some suggestions edit other suggestions. The floor record shows who offered them and how they fit together, but it doesn’t show that any were accepted or tell us exactly what each one said.');
-    panel.append(analogy,link('Senate floor record',guide.source));
+      '. Some suggestions edit other suggestions. The printed amendments change when the bill would take effect, not what the surveillance rules say. The floor record does not show that any were adopted.');
+    panel.append(analogy,
+      el('h4','What happens next'),
+      el('p','There is no three-way vote. If the Senate votes to limit debate on the motion to accept the House text, and that vote succeeds, the pending committee-referral motion falls. The two accept-with-a-change proposals can remain pending. Limiting debate is not passage: accepting the House text unchanged avoids another House vote; changing it requires the House to agree again.'),
+      link('Senate floor record',guide.source),' · ',link('Printed amendments · p. S6628',guide.textSource),' · ',
+      link('Senate Press Gallery · amendment tree','https://www.dailypress.senate.gov/wednesday-december-16-2026/'),' · ',
+      link('Congressional Research Service · procedural rules','https://www.everycrsreport.com/reports/R41003.html'));
     return panel;
   }
   function record(e,bill,scope){
