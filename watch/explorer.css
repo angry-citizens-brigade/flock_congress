@@ -1049,9 +1049,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
   .board-key-strip{grid-template-columns:minmax(0,1fr) max-content;column-gap:.7rem}
   #board-piece-key{min-width:0;align-items:flex-start;flex-wrap:nowrap;justify-content:flex-start;padding-block:0}
   .board-key-events{position:relative;flex:1 1 0;min-width:0}
-  /* Float the hint over the lower edge of the legend, not below the board divider. */
-  .board-legend-hint{position:absolute;z-index:1;inset-inline-start:0;inset-block-start:calc(100% - .8rem);
-    margin:0;padding:0 .2rem;background:#f7faf2;border-radius:.2rem;pointer-events:none;white-space:nowrap}
+  /* Reserve the hint's own line when the legend overflows. */
+  .board-legend-hint{margin:0;padding:0 .2rem;pointer-events:none}
   .board-legend-viewport{overflow-x:auto;scrollbar-width:thin;padding-block-end:.3rem}
   .board-legend-track{min-width:max-content;min-height:40px;flex-wrap:nowrap;cursor:grab}
   .board-key-event{flex:none}
@@ -1626,4 +1625,3 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-mark[data-custody-evidence-state="blocked"]{border-style:solid}
 .custody-mark[data-custody-evidence-state="inferred"],
 .custody-mark[data-custody-evidence-state="missing"]{border-style:dotted;border-width:2px}
-.board-evidence-key{margin:.3em 0;color:var(--muted);font-size:.76rem}

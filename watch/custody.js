@@ -1385,8 +1385,7 @@
       const placedDrafts=new Set([...trains.values()].flatMap(train=>
         [...train.evidence?.values()??[]].flatMap(records=>[...records.values()]
           .filter(e=>e.custodyPlacementRecord).map(e=>e.id))));
-      const assignedDraftIds=new Set(frames.flatMap(step=>step.records??[]).map(id=>byId.get(id)?.custodyDraftPlacement?.record).filter(Boolean));
-      const publishedDrafts=Object.entries(draftOrigins).filter(([id])=>appearance.has(id)&&!placedDrafts.has(id)&&!assignedDraftIds.has(id));
+      const publishedDrafts=Object.entries(draftOrigins).filter(([id])=>appearance.has(id)&&!placedDrafts.has(id));
       const reached=new Set([...trains.values()].map(t=>t.at));
       for(const r of routes.values())if(r.events.length){reached.add(r.from);reached.add(r.to);}
       for(const [,holder] of publishedDrafts)reached.add(holder);

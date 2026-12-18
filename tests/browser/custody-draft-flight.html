@@ -13,6 +13,12 @@ const assert=(ok,text)=>{if(!ok)throw Error(text)};
     assert(draft.dataset.actColor==='neutral'&&frame.contentWindow.getComputedStyle(draft).backgroundColor==='rgb(255, 255, 255)',
       acts+' shows a white neutral draft');
     if(acts==='Organ'){
+      assert(!q('.board-evidence-key'),'board-wide evidence note is absent');
+      const viewport=q('.board-legend-viewport'),hint=q('.board-legend-hint');
+      viewport.style.width='240px';
+      await new Promise(resolve=>frame.contentWindow.requestAnimationFrame(()=>frame.contentWindow.requestAnimationFrame(resolve)));
+      assert(!hint.hidden&&hint.getBoundingClientRect().top>=viewport.getBoundingClientRect().bottom-1,
+        'legend pan hint has its own line below the legend');
       const select=q('#forecast-select');
       const target=[...select.options].find(o=>o.textContent.includes('Iran funding cutoff · public draft'));
       assert(target?.nextElementSibling,'placement stop is available');

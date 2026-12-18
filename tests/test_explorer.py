@@ -242,7 +242,7 @@ class ExplorerTests(unittest.TestCase):
                                                 for _, url in record_data["sources"]))
                             self.assertNotIn("timeEastern", record_data)
                         else:
-                            self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker") or record_data.get("custodyCompanion"))
+                            self.assertTrue(stop.get("chipStatus") or record_data.get("stageBadge") or record_data.get("boardMarker") or record_data.get("custodyCompanion") or record_data.get("custodyDraftPlacement"))
                         continue
                     if stop.get("ukraineHistory"):
                         record_data = next(e for e in self.data["events"] if e["id"] == record)

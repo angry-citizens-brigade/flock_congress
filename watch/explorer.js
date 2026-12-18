@@ -2968,8 +2968,6 @@
       }
       legendTrack.append(item);
     }
-    const evidenceKey=el('p','Evidence badges: dotted = inferred placement; dotted with ? = missing text; “Blocked by” = a procedural objection, not a vote.','board-evidence-key');
-    legendViewport.after(evidenceKey);
     function billKeyMark(key){
       const exact=currentMarks.get(key==='proposal'?'piece:sec618':
         key===packageForecast.color?'funding:vehicle':'bill:'+key);

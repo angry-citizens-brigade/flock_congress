@@ -1285,7 +1285,7 @@ reportFixture();
                   for(const input of actInputs)if(input.checked!==(input.value==='Organ'))input.click();
                   go('House agrees to H.Con.Res. 128');
                   for(const id of ['forecast-select','replay-mobile-date']){
-                    const offAct=[...doc.getElementById(id).options].filter(o=>o.dataset.kind!=='today'&&o.dataset.actScope!=='Organ');
+                    const offAct=[...doc.getElementById(id).options].filter(o=>o.dataset.kind!=='today'&&o.dataset.actScope!=='Organ'&&!(o.dataset.actColor==='neutral'&&/Senators publish the Iran|Rep. Pat Ryan publishes/.test(o.textContent)));
                     if(offAct.length)throw new Error('Organ-only menu contains another Act: '+offAct[0].textContent);
                   }
                   if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
@@ -1344,7 +1344,7 @@ reportFixture();
                     if(motionOf(correction())||parseFloat(debate().style.left)<=parseFloat(correction().style.left))
                       throw new Error('The debate vote must append without shifting the title correction');
                     // The newer evidence-only stops do not move the legacy train.
-                    for(let i=0;i<5&&!current().includes('70–25');i++){
+                    for(let i=0;i<6&&!current().includes('70–25');i++){
                       doc.querySelector('#replay-next').click();
                       if(!current().includes('70–25')&&bill().dataset.boardNode!=='senate-floor-access')
                         throw new Error('Evidence-only stops cannot move the stopgap');
