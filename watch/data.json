@@ -968,6 +968,10 @@
       "name": "S. 1353 · Second Division Memorial bill",
       "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill.",
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
+    },
+    "interview": {
+      "name": "Interview / press remarks",
+      "definition": "An attributed public account given to reporters. It can explain negotiations, but does not itself file or adopt text, record a vote, or move a measure."
     }
   },
   "events": [
@@ -2482,6 +2486,26 @@
         "watch": true,
         "icon": "amendment",
         "label": "Senate draft amendment · Iran funding"
+      },
+      "evidenceTrail": {
+        "related": [
+          [
+            "Earlier defense amendment",
+            "ndaa-iran-funding-amendment-5898"
+          ],
+          [
+            "The missing Senate desk copy",
+            "organ-iran-cutoff-desk-copy"
+          ],
+          [
+            "The blocked attempt to take it up",
+            "organ-iran-cutoff-consent-blocked"
+          ],
+          [
+            "The missing White House compromise text",
+            "iran-cutoff-white-house-text"
+          ]
+        ]
       }
     },
     {
@@ -8618,6 +8642,578 @@
       },
       "custodyKind": "procedure",
       "authorEntity": "thune"
+    },
+    {
+      "id": "ndaa-iran-funding-amendment-5898",
+      "date": "2026-06-22",
+      "lane": "senate",
+      "title": "An earlier Iran cutoff appeared in the Senate defense bill record",
+      "actor": "Senate amendment sponsors",
+      "status": "Published amendment",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "The June proposal addressed [[s4784]]. Its prohibition was limited to funds made available by that bill. Its intelligence exception expressly named Israel.",
+      "why": "The December idea had a predecessor, not an identical earlier version.",
+      "means": "The December public draft reached funds made available under other laws and used general wording for allied support. This badge records the earlier text, not its adoption or a finding that the later draft directly copied it.",
+      "terms": [
+        "s4784"
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "An earlier Iran cutoff appeared in the Senate defense bill record",
+        "explanation": "The December public draft reached funds made available under other laws and used general wording for allied support. This badge records the earlier text, not its adoption or a finding that the later draft directly copied it."
+      },
+      "sources": [
+        [
+          "Congressional Record · S.Amdt. 5898",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-22/pdf/CREC-2026-06-22.pdf#page=46"
+        ],
+        [
+          "December draft for comparison",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "label": "S.Amdt. 5898 · Iran cutoff",
+        "billKey": "senate"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "senate"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "Compare the December public draft",
+            "iran-funding-draft"
+          ]
+        ]
+      },
+      "custodyEvidenceState": "verified"
+    },
+    {
+      "id": "iran-withdrawal-mast-floor-debate",
+      "date": "2026-12-10",
+      "lane": "iran-withdrawal",
+      "title": "Mast attacks colleagues during the Iran withdrawal debate",
+      "actor": "Rep. Brian Mast (R–FL-21)",
+      "status": "House floor debate",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "Mast argued that Iran posed an imminent threat. He distinguished disagreement over how to respond from ignoring that threat, calling legislators he said ignored it “freaking idiots.” He spoke after Rep. Thomas Massie (R–KY-04) called for Congress to vote on whether to authorize the war.",
+      "why": "This was a debate about withdrawal, not a vote on cutting off funding. Here is what the official record actually says.",
+      "means": "Mast voted no. The House nevertheless agreed to the withdrawal resolution 213–208. Whether the remarks violated House rules is a question for the House, not a finding made by this board.",
+      "terms": [
+        "hconres126"
+      ],
+      "processLink": {
+        "nodes": [
+          "house"
+        ],
+        "caption": "Mast attacks colleagues during the Iran withdrawal debate",
+        "explanation": "Mast voted no. The House nevertheless agreed to the withdrawal resolution 213–208. Whether the remarks violated House rules is a question for the House, not a finding made by this board."
+      },
+      "sources": [
+        [
+          "Congressional Record, p. H6847 · exact remarks",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10.pdf#page=31"
+        ],
+        [
+          "House floor video excerpt",
+          "https://www.youtube.com/watch?v=z6b-AouJPWo"
+        ],
+        [
+          "Official House roll call 354",
+          "https://clerk.house.gov/Votes/2026354"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "floor-debate",
+        "label": "Mast · Withdrawal debate"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "iran-withdrawal"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [
+          [
+            "Which rules apply?",
+            "House Rule XVII, clause 1(b), calls for debate to stay on the question and avoid personal attacks. House Rule XXIII, clauses 1–2, covers conduct that reflects creditably on the House and adherence to House rules.",
+            [
+              [
+                "House debate and decorum rule",
+                "https://www.govinfo.gov/content/pkg/HMAN-119/html/HMAN-119-pg792.htm"
+              ],
+              [
+                "House Code of Official Conduct",
+                "https://ethics.house.gov/code-of-official-conduct/"
+              ]
+            ]
+          ],
+          [
+            "How to ask for review",
+            "To submit without your name, use the House Ethics Committee’s anonymous disclosure option. Include the member’s name, date, measure, relevant passages and evidence links. Ask the committee to review the remarks under the rules above. Anonymous information is not a formal Rule 15 complaint and can limit follow-up. The Office of Congressional Conduct also accepts public information; a submission does not automatically trigger an investigation.",
+            [
+              [
+                "House Ethics Committee · submit information anonymously",
+                "https://ethics.house.gov/file-a-complaint/"
+              ],
+              [
+                "Office of Congressional Conduct · how to submit",
+                "https://conduct.house.gov/contact-us/make-a-submission"
+              ]
+            ]
+          ]
+        ],
+        "related": [
+          [
+            "See the withdrawal vote",
+            "iran-withdrawal-house-passed"
+          ]
+        ]
+      },
+      "verifiedActors": [
+        {
+          "personId": "mast",
+          "action": "Spoke against the withdrawal resolution during House floor debate.",
+          "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10.pdf#page=31"
+        }
+      ],
+      "custodyActColor": "neutral",
+      "custodyEvidenceState": "verified"
+    },
+    {
+      "id": "organ-iran-cutoff-desk-copy",
+      "date": "2026-12-11",
+      "lane": "organ",
+      "title": "Duckworth’s Senate desk copy is not public in the floor record",
+      "actor": "Sen. Tammy Duckworth (D–IL)",
+      "status": "Document not publicly verified",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "Duckworth said her amendment was at the desk during the H.R. 1520 exchange. That means the Senate clerk’s desk; Barrasso objected, but the record does not show that he personally held the document. The published Dec. 1 draft has blank bill and amendment numbers.",
+      "why": "We can see the request to take up the amendment. We cannot yet read the exact copy she was asking the Senate to consider.",
+      "means": "The dotted badge marks a missing document, not a confirmed new edition. A later reading from the floor supports the core funding restriction, but does not establish that the December public PDF, desk copy and White House wording were identical.",
+      "terms": [
+        "hr1520"
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Duckworth’s Senate desk copy is not public in the floor record",
+        "explanation": "The dotted badge marks a missing document, not a confirmed new edition. A later reading from the floor supports the core funding restriction, but does not establish that the December public PDF, desk copy and White House wording were identical."
+      },
+      "sources": [
+        [
+          "Congressional Record · “at the desk”",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+        ],
+        [
+          "Senate Press Gallery · H.R. 1520 exchange",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/#:~:text=12%3A37%20p.m."
+        ],
+        [
+          "Public draft DAV26K17 N44",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1"
+        ],
+        [
+          "Van Hollen’s partial floor reading",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6386.htm#:~:text=prohibit%20the%20use%20of%20funds"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Senate desk copy?",
+        "billKey": "organ"
+      },
+      "custodyEvidenceState": "missing",
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [
+          [
+            "How to request it",
+            "Ask Senator Duckworth’s office to publicly release the exact amendment at the Senate clerk’s desk for her December 11 H.R. 1520 unanimous-consent request, including any drafting code and whether it differs from DAV26K17 N44. You can also ask which Senate office retained the copy. This is a voluntary release request, not federal Freedom of Information Act (FOIA); Congress is not subject to that law.",
+            [
+              [
+                "Duckworth’s official contact page",
+                "https://www.duckworth.senate.gov/contact"
+              ],
+              [
+                "Justice Department · scope of FOIA",
+                "https://www.justice.gov/oip/about-foia"
+              ]
+            ]
+          ]
+        ],
+        "related": [
+          [
+            "Read the public draft",
+            "iran-funding-draft"
+          ],
+          [
+            "See what happened when Duckworth asked to take it up",
+            "organ-iran-cutoff-consent-blocked"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "organ-iran-cutoff-consent-blocked",
+      "date": "2026-12-11",
+      "lane": "organ",
+      "title": "Barrasso blocks Duckworth’s request to take up the Iran funding cutoff",
+      "actor": "Sens. Tammy Duckworth (D–IL) and John Barrasso (R–WY)",
+      "status": "Blocked by objection; no vote",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "Duckworth sought unanimous consent to set other pending proposals aside and take up her cutoff in connection with [[hr1520]]. Barrasso objected, arguing that a cutoff would endanger troops. That blocked the request without a roll call. The House text later cleared the Senate without the cutoff.",
+      "why": "The House’s stopgap already offered the Senate a way to avoid a shutdown without accepting the cutoff. This objection shut the requested shortcut for adding it.",
+      "means": "The crossed-out badge repeats the cutoff at the moment the request was blocked. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle.",
+      "terms": [
+        "hr1520"
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Barrasso blocks Duckworth’s request to take up the Iran funding cutoff",
+        "explanation": "The crossed-out badge repeats the cutoff at the moment the request was blocked. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle."
+      },
+      "sources": [
+        [
+          "Senate Daily Press · H.R. 1520, 12:37 p.m. ET",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/#:~:text=12%3A37%20p.m."
+        ],
+        [
+          "Congressional Record · wording of a Duckworth–Barrasso exchange",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+        ],
+        [
+          "Read the enacted stopgap",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "procedure",
+        "label": "Iran funding cutoff",
+        "billKey": "organ"
+      },
+      "custodyEvidenceState": "blocked",
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [
+          [
+            "Two entries in the Senate log",
+            "The 12:37 p.m. log expressly names H.R. 1520. An earlier 11:33 a.m. entry names H.R. 2913, while the printed exchange linked here names H.R. 1520. The board timestamps the later log entry and does not create a second confirmed block or assign the printed exchange that clock time.",
+            [
+              [
+                "Full Senate Press Gallery log",
+                "https://www.dailypress.senate.gov/friday-december-11-2026/"
+              ],
+              [
+                "Printed Congressional Record exchange",
+                "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+              ]
+            ]
+          ]
+        ],
+        "related": [
+          [
+            "Why the House stopgap mattered",
+            "organ-house-stopgap-approved"
+          ],
+          [
+            "What happened to the bill afterward",
+            "organ-senate-stopgap-concurred"
+          ],
+          [
+            "The missing Senate desk copy",
+            "organ-iran-cutoff-desk-copy"
+          ]
+        ]
+      },
+      "timeEastern": "12:37 p.m.",
+      "verifiedActors": [
+        {
+          "personId": "barrasso",
+          "action": "Objected to the request for unanimous consent.",
+          "source": "https://www.dailypress.senate.gov/friday-december-11-2026/#:~:text=12%3A37%20p.m."
+        }
+      ]
+    },
+    {
+      "id": "organ-iran-cutoff-floor-account",
+      "date": "2026-12-11",
+      "lane": "organ",
+      "title": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+      "actor": "Sens. Tim Kaine (D–VA) and Chris Van Hollen (D–MD)",
+      "status": "Placement inferred; see evidence",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "At 6:20 p.m. Eastern, Kaine described revisions worked on with Republican senators and the White House, naming Wicker, Rounds, Sheehy and Sullivan. At 6:35 p.m., Van Hollen read the amendment’s purpose and core funding restriction: it would reach funds from other laws and transfers until Congress authorized force.",
+      "why": "The negotiators were trying to trade a limit on offensive operations for agreement to fund other defense priorities. This is what senators said about the bargain before the final stopgap vote.",
+      "means": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+        "explanation": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill."
+      },
+      "sources": [
+        [
+          "Read Kaine and Van Hollen · Congressional Record, pp. S6388–90",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6386.htm#:~:text=prohibit%20the%20use%20of%20funds"
+        ],
+        [
+          "Speaker times · Senate Press Gallery",
+          "https://www.dailypress.senate.gov/friday-december-11-2026/"
+        ],
+        [
+          "Read the earlier public draft",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "public-speech",
+        "label": "Kaine / Van Hollen · Floor remarks",
+        "billKey": "organ"
+      },
+      "custodyEvidenceState": "inferred",
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "The missing negotiated wording",
+            "iran-cutoff-white-house-text"
+          ],
+          [
+            "The cutoff request that was blocked",
+            "organ-iran-cutoff-consent-blocked"
+          ]
+        ]
+      },
+      "timeEastern": "6:20 p.m."
+    },
+    {
+      "id": "iran-cutoff-white-house-text",
+      "date": "2026-12-11",
+      "lane": "organ",
+      "title": "Negotiators described revised Iran language, but no exact text is public here",
+      "actor": "Sen. Tim Kaine (D–VA); congressional negotiators and the White House",
+      "status": "Document not publicly verified",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "On December 11, Kaine told the Senate that bipartisan talks with the White House had produced revised language. On December 14 he told reporters there was agreement on language as part of a possible defense spending deal, but declined to say whether the blockade restriction remained.",
+      "why": "The public draft is not necessarily the deal. Which words changed matters because the original draft explicitly covered a naval blockade.",
+      "means": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Negotiators described revised Iran language, but no exact text is public here",
+        "explanation": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law."
+      },
+      "sources": [
+        [
+          "Kaine’s Dec. 11 floor account",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6386.htm"
+        ],
+        [
+          "Kaine’s Dec. 14 remarks to reporters",
+          "https://jewishinsider.com/2026/12/tim-kaine-lawmakers-white-house-funding-deal-iran-war/"
+        ],
+        [
+          "Compare the Dec. 1 public baseline",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "label": "White House draft?",
+        "billKey": "organ"
+      },
+      "custodyEvidenceState": "missing",
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [
+          [
+            "How to ask for it",
+            "Ask the sponsoring Senate offices to release the exchanged versions. For copies held by executive agencies, request December 1–16 drafts, redlines, clean copies and transmittals from the Office of Management and Budget and the Department of Defense. Use “Iran War Accountability,” “DAV26K17” and “H.R. 1520” as search terms. Ask for release of portions that can be separated from any exempt material. These agencies are possible holders, not confirmed ones. Some presidential advisory offices are outside FOIA; exemptions can also limit disclosure.",
+            [
+              [
+                "Office of Management and Budget · FOIA",
+                "https://www.whitehouse.gov/omb/information-resources/freedom-of-information-act-foia/"
+              ],
+              [
+                "Department of Defense · how to submit",
+                "https://www.esd.whs.mil/FOID/Submit-Request/"
+              ],
+              [
+                "Duckworth’s office · voluntary release",
+                "https://www.duckworth.senate.gov/contact"
+              ],
+              [
+                "Justice Department · what FOIA covers",
+                "https://www.justice.gov/oip/about-foia"
+              ]
+            ]
+          ]
+        ],
+        "related": [
+          [
+            "See Kaine’s first public floor account on this trail",
+            "organ-iran-cutoff-floor-account"
+          ],
+          [
+            "See the later press remarks",
+            "ndaa-iran-cutoff-kaine-press"
+          ],
+          [
+            "Read the original public draft",
+            "iran-funding-draft"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "organ-iran-cutoff-duckworth-interview",
+      "date": "2026-12-13",
+      "lane": "organ",
+      "title": "Duckworth describes the negotiations after the stopgap became law",
+      "actor": "Sen. Tammy Duckworth (D–IL)",
+      "status": "Placement inferred; see evidence",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "On Face the Nation, Duckworth described exchanges over Iran language and said she was seeking limits on offensive operations, not an end to defensive protection for troops. The interview is her account, not a release of the exchanged drafts.",
+      "why": "The cutoff failed to make it into the stopgap, but the interview explains why the negotiations were not over.",
+      "means": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Duckworth describes the negotiations after the stopgap became law",
+        "explanation": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
+      },
+      "sources": [
+        [
+          "CBS · watch/read Duckworth’s Dec. 13 interview",
+          "https://www.cbsnews.com/news/tammy-duckworth-illinois-democrat-face-the-nation-transcript-12-13-2026/"
+        ],
+        [
+          "Senate objection and request",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+        ],
+        [
+          "Signed stopgap text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr1520enr/html/BILLS-119hr1520enr.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "interview",
+        "label": "Duckworth · CBS interview",
+        "billKey": "organ"
+      },
+      "custodyEvidenceState": "inferred",
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "Why the floor request was blocked",
+            "organ-iran-cutoff-consent-blocked"
+          ],
+          [
+            "What remains missing from the negotiations",
+            "iran-cutoff-white-house-text"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ndaa-iran-cutoff-kaine-press",
+      "date": "2026-12-14",
+      "lane": "senate",
+      "title": "Kaine says there is agreement on Iran wording, but not on the money",
+      "actor": "Sen. Tim Kaine (D–VA)",
+      "status": "Placement inferred; see evidence",
+      "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
+      "fact": "Kaine told reporters that lawmakers and the White House had agreed on language, contingent on a defense spending deal. He said the wording was close to Duckworth’s proposal but declined to confirm whether the blockade restriction stayed in. He floated the defense authorization bill as a possible vehicle and said the text could ride on something else.",
+      "why": "Agreement on words was not agreement on a bill. Negotiators still needed to agree on how much to spend and what could carry the deal.",
+      "means": "Placed by the tracked defense compromise because Kaine pointed to the defense bill after the stopgap passed. This is a likely connection, not proof that the language was attached to H.R. 11244 or that the administration had signed off on a complete deal.",
+      "terms": [],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Kaine says there is agreement on Iran wording, but not on the money",
+        "explanation": "Placed by the tracked defense compromise because Kaine pointed to the defense bill after the stopgap passed. This is a likely connection, not proof that the language was attached to H.R. 11244 or that the administration had signed off on a complete deal."
+      },
+      "sources": [
+        [
+          "Kaine’s Dec. 14 remarks to reporters",
+          "https://jewishinsider.com/2026/12/tim-kaine-lawmakers-white-house-funding-deal-iran-war/"
+        ],
+        [
+          "Compare the published Iran cutoff draft",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf#page=1"
+        ],
+        [
+          "Read H.R. 11244 as published",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "interview",
+        "label": "Kaine · Press remarks"
+      },
+      "custodyEvidenceState": "inferred",
+      "custodyFloorActivity": {
+        "alongside": [
+          "ndaa-compromise"
+        ]
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "The lost route through the stopgap",
+            "organ-iran-cutoff-consent-blocked"
+          ],
+          [
+            "The missing negotiated copy",
+            "iran-cutoff-white-house-text"
+          ]
+        ]
+      },
+      "sharedActs": [
+        "NDAA"
+      ]
     }
   ],
   "next": [
@@ -16334,6 +16930,22 @@
         "checkedOn": "2026-12-18"
       },
       "bioguide": "B001261"
+    },
+    "mast": {
+      "name": "Brian Mast",
+      "familyName": "Mast",
+      "officeRole": "Representative",
+      "title": "Rep.",
+      "party": "R",
+      "state": "FL",
+      "district": "21",
+      "site": "https://mast.house.gov/",
+      "bioguide": "M001199",
+      "campaignSupport": {
+        "amountUsd": 962147,
+        "source": "https://www.trackaipac.com/tracker/people/member-brian-mast-fl-21-r",
+        "checkedOn": "2026-12-16"
+      }
     }
   },
   "actionPlan": {
@@ -16849,6 +17461,13 @@
     },
     {
       "records": [
+        "ndaa-iran-funding-amendment-5898"
+      ],
+      "label": "An earlier Iran cutoff appeared in the Senate defense bill record",
+      "auditNew": true
+    },
+    {
+      "records": [
         "house-ndaa-rule-first"
       ],
       "label": "Rules Committee reports H.Res. 1398 for H.R. 8800",
@@ -17342,6 +17961,13 @@
     },
     {
       "records": [
+        "iran-withdrawal-mast-floor-debate"
+      ],
+      "label": "Mast attacks colleagues during the Iran withdrawal debate",
+      "auditNew": true
+    },
+    {
+      "records": [
         "iran-withdrawal-house-passed"
       ],
       "label": "House passes Iran withdrawal resolution H.Con.Res. 126, 213–208",
@@ -17373,6 +17999,34 @@
         "organ-senate-stopgap-cloture-passed"
       ],
       "label": "Senate ends debate on accepting the House funding text, 85–14",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-iran-cutoff-desk-copy"
+      ],
+      "label": "Duckworth’s Senate desk copy is not public in the floor record",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-iran-cutoff-consent-blocked"
+      ],
+      "label": "Barrasso blocks Duckworth’s request to take up the Iran funding cutoff",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-iran-cutoff-floor-account"
+      ],
+      "label": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-cutoff-white-house-text"
+      ],
+      "label": "Negotiators described revised Iran language, but no exact text is public here",
       "auditNew": true
     },
     {
@@ -17429,6 +18083,20 @@
           ]
         }
       }
+    },
+    {
+      "records": [
+        "organ-iran-cutoff-duckworth-interview"
+      ],
+      "label": "Duckworth describes the negotiations after the stopgap became law",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-iran-cutoff-kaine-press"
+      ],
+      "label": "Kaine says there is agreement on Iran wording, but not on the money",
+      "auditNew": true
     },
     {
       "records": [

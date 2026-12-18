@@ -355,9 +355,10 @@ function check(frame,i){
         }
         if(text.includes('Senate waives the budget objection, 70 yes, 25 no')){
           const waiver=active[0].querySelector(':scope > [data-event="organ-senate-stopgap-budget-waiver"]');
-          assert(waiver&&style(waiver)==='solid'&&style(waiver.previousElementSibling)==='solid',
-            'the current and earlier procedural votes are both solid');
-          assert(waiver?.previousElementSibling?.dataset.event==='organ-senate-stopgap-cloture-passed'
+          const debate=active[0].querySelector(':scope > [data-event="organ-senate-stopgap-cloture-passed"]');
+          assert(waiver&&debate&&style(waiver)==='solid'&&style(debate)==='solid',
+            'both procedural votes are solid, independent of the contextual badges between them');
+          assert(waiver.getBoundingClientRect().left>debate.getBoundingClientRect().left
             &&waiver===active[0].lastElementChild,'Dec. 11 Budget rule waived appends after Debate ended instead of replacing it');
         }
         if(text.includes('Senate agrees to H.Con.Res. 128 by unanimous consent')){

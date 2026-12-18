@@ -673,7 +673,7 @@ function run(frame) {
     'both lines of the ballot text share the same left edge');
   const actions=all('.board-legend-track .board-key-action');
   assert(actions.map(action=>action.firstElementChild.dataset.icon).join('|')===
-    'draft|procedure|hearing|letter|amendment|frankenstein|public-speech|debate-rules|floor-debate|vote|signing|law',
+    'draft|procedure|hearing|letter|amendment|frankenstein|public-speech|interview|debate-rules|floor-debate|vote|signing|law',
     'desktop and phone use the approved legislative legend order');
   const frankensteinAction=q('.board-key-action[data-event="lex-frankenstein"]');
   assert(frankensteinAction?.textContent==='Frankenstein bill','Frankenstein keeps the same label');
