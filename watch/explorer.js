@@ -31,9 +31,11 @@
     hearing:'Committee hearing: Testimony to a committee or subcommittee, not a vote.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
+    procedure:'Procedure: A step such as taking up a bill, filing a motion, or referring a bill. Not a recorded vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
     'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
     vote:'Recorded vote: The chamber or committee voted; read the badge for what was decided.',
+    signing:'Signed bill: A documented signature on an enrolled bill. A congressional officer signing it is not presidential enactment.',
     law:'Became law: Enactment is documented.',
     frankenstein:'Frankenstein bill: An existing bill number used or proposed to carry text from multiple measures. The icon does not confirm a forecast.',
     'scheduled-vote':'Vote schedule: When a vote was expected, not its result.'
@@ -196,7 +198,10 @@
   const personNamePattern=new RegExp('(?<![\\p{L}])(?:(?:Senators?|Representatives?|Sen\\.|Rep\\.) )?('+[...personAliases.keys()]
     .filter(label=>!label.startsWith('Senator ')&&!label.startsWith('Representative ')&&!label.includes(' ('))
     .sort((a,b)=>b.length-a.length).join('|')+'|'+[...ambiguousSurnames].join('|')+')(?: \\(([DRI])[-–]([A-Z]{2})\\))?(?![\\p{L}])','gu');
-  function addPersonLinks(root,self=null){
+  function addPersonLinks(root,self=null,scopedNames={}){
+    const extra=Object.keys(scopedNames).sort((a,b)=>b.length-a.length);
+    const exact=extra.length?new RegExp('(?<![\\p{L}])(?:'+extra.map(name=>
+      [...name].map(c=>'.+*?^$()[]{}|\\'.includes(c)?'\\'+c:c).join('')).join('|')+')(?![\\p{L}])','gu'):null;
     for(const button of root.querySelectorAll('button[data-entity]')){
       const id=data.terms[button.dataset.entity]?.person;
       if(!id||!data.people[id])continue;
@@ -209,8 +214,11 @@
     }
     for(const n of nodes){
       const frag=document.createDocumentFragment();let offset=0;
-      for(const m of n.data.matchAll(personNamePattern)){
-        const id=personAliases.get(m[2]?m[1]+' ('+m[2]+'–'+m[3]+')':'')??
+      const matches=[...n.data.matchAll(personNamePattern),...(exact?n.data.matchAll(exact):[])];
+      matches.sort((a,b)=>a.index-b.index||b[0].length-a[0].length);
+      for(const m of matches){
+        if(m.index<offset)continue;
+        const id=scopedNames[m[0]]??personAliases.get(m[2]?m[1]+' ('+m[2]+'–'+m[3]+')':'')??
           personAliases.get((m[0].startsWith('Rep')?'Representative ':m[0].startsWith('Sen')?'Senator ':'')+m[1])??personAliases.get(m[1]);
         if(!id)continue;
         frag.append(n.data.slice(offset,m.index),id===self?document.createTextNode(personLabel(id)):btn(personLabel(id),'person',id,'term'));
@@ -1153,7 +1161,11 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={
+      draft:'Published text',procedure:'Procedure',hearing:'Committee hearing',letter:'Signed letter',
+      amendment:'Amendment/Proposal',frankenstein:'Frankenstein bill','public-speech':'Public speech',
+      'debate-rules':'Debate rules','floor-debate':'Floor debate',vote:'Recorded vote',signing:'Signed bill',law:'Became law'
+    };
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -1266,25 +1278,14 @@
       flagCheck.setAttribute('aria-controls',flowScroll.hidden?'custody-scroll':'flow-scroll');
       custodyBoard?.classList.toggle('board-flags-hidden',!flagCheck.checked);
     };
-    const hideBoardFlags=()=>{
-      flagCheck.checked=false;
+    const flagPreference='flock.board.flags';
+    try{flagCheck.checked=sessionStorage.getItem(flagPreference)==='on';}catch{}
+    flagCheck.addEventListener('change',()=>{
+      try{sessionStorage.setItem(flagPreference,flagCheck.checked?'on':'off');}catch{}
       syncBoardFlags();
-    };
-    flagCheck.addEventListener('change',syncBoardFlags);
-    window.addEventListener('pageshow',hideBoardFlags);
-    hideBoardFlags();
-    const dismissFlagsOnInteraction=event=>{
-      if(!flagCheck.checked)return;
-      // Direct pointer/keyboard activation of the flag control is the one
-      // exception; e.g. tabbing away from it still clears the temporary view.
-      const onToggle=event.composedPath().includes(flagToggle);
-      const activatesToggle=['pointerdown','click','input','change'].includes(event.type)||
-        (event.type==='keydown'&&[' ','Enter'].includes(event.key));
-      if(!onToggle||!activatesToggle)hideBoardFlags();
-    };
-    for(const type of ['pointerdown','click','wheel','keydown','input','change']){
-      document.addEventListener(type,dismissFlagsOnInteraction,{capture:true,passive:true});
-    }
+    });
+    window.addEventListener('pageshow',syncBoardFlags);
+    syncBoardFlags();
     const watchToggle=el('label',null,'board-watch-toggle');
     const watchCheck=el('input',null,'board-key-filter');
     watchCheck.id='board-watch-visible';
@@ -2891,7 +2892,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -4964,7 +4965,9 @@
   addAliases('published-draft','published draft');
   addAliases('signed-letter','signed letter');
   addAliases('recorded-vote','recorded vote');
+  addAliases('procedure','legislative procedure');
   addAliases('debate-rules','debate rules');
+  addAliases('signed-bill','signed bill');
   addAliases('public-law','became law');
   addAliases('amendment','amendment','amendments','proposed amendment');
   addAliases('iran-funding','Iran war funding');
@@ -5580,6 +5583,30 @@
     panel.append(terms,disposition,sources);
     return panel;
   }
+  function s1353SenatePathGuide(event){
+    const guide=data.s1353SenatePathGuide;
+    if(!guide||event.lane!=='s1353'||!event.id.startsWith('fia-s1353-'))return null;
+    const panel=el('section',null,'process-context s1353-path-guide');
+    panel.append(el('h3','Two paths proposed in the Senate'),
+      el('p','On Dec. 17, after the cloture filing, these were proposed paths, not outcomes.'));
+    for(const [title,steps] of guide.paths){
+      const list=el('ul');
+      for(const [key,copy] of steps){
+        const id='fia-s1353-senate-'+key+'-dec17';
+        const label=byId.get(id).boardMarker.label;
+        const item=el('li'),current=id===event.id;
+        const heading=current?el('strong',label):btn(label,'event',id,'term');
+        if(current){item.dataset.currentPathStep='';heading.setAttribute('aria-current','step');}
+        item.append(heading,rich(el('p'),copy));list.append(item);
+      }
+      panel.append(el('h4',title),list);
+    }
+    const analogy=el('p');
+    analogy.append('Think of them as ',el('strong','pending suggestions in a shared document'),
+      '. Some suggestions edit other suggestions. The floor record shows who offered them and how they fit together, but it doesn’t show that any were accepted or tell us exactly what each one said.');
+    panel.append(analogy,link('Senate floor record',guide.source));
+    return panel;
+  }
   function record(e,bill,scope){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
@@ -5707,6 +5734,8 @@
     if(newCopy(e.means,!rule&&!e.agendaBrief))brief.push(rich(el('p'),e.means));
     if(newCopy(e.fact,!rule&&!e.agendaBrief&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
     if(brief.length)paneBrief(inspector,...brief);
+    const paths=s1353SenatePathGuide(e);
+    if(paths)inspector.append(paths);
     if(e.possibleBill){
       const scopeNote=el('section',null,'process-context vehicle-watch-note');
       scopeNote.append(el('h3','Which bill number?'),rich(el('p'),e.possibleBill));
@@ -6210,10 +6239,10 @@
       inspector.prepend(banner);
     }
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
-    addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null);
+    addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
     // Flag each linked mention in the scoped defense and surveillance panes,
     // without duplicating the per-turn flag or inferring support for other people.
-    if(subject&&actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act))){
+    if(subject&&(subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
       const observed=window.FlockCustody.actionEvidence(subject,data.people,data.campaignSupportSnapshot);
       let mention=0;
       for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){

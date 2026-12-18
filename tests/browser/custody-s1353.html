@@ -13,7 +13,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const params=new URLSearchParams();
     if(acts!==null){params.set('board','custody');params.set('acts',acts);
       if(acts.includes('Memorial'))params.set('replay',ids[0]);}
-    frame.src='explorer.html'+(params.size?'?'+params.toString():'');
+    // The test clock is injected into index.html; keep early stops fixed to it.
+    frame.src='index.html'+(params.size?'?'+params.toString():'');
     document.body.append(frame);await ready;
     const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)];
     const train=()=>q('.custody-train.active[data-bill="s1353"]');
@@ -36,6 +37,24 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(referral?.dataset.actColor==='Memorial'&&ink(referral)===memorialInk&&
       win.getComputedStyle(referral).backgroundColor!=='rgba(0, 0, 0, 0)',
       'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
+    assert(referral?.querySelector('[data-icon="procedure"]'),'the referral edge uses the gavel');
+    const legendIcons=qa('.board-legend-track .board-key-action [data-icon]').map(i=>i.dataset.icon);
+    assert(legendIcons.join('|')==='draft|procedure|hearing|letter|amendment|frankenstein|public-speech|debate-rules|floor-debate|vote|signing|law',
+      'both layouts follow the approved legend order');
+    const signedLegend=q('.board-key-action[data-event="lex-signed-bill"]');
+    assert(signedLegend.textContent==='Signed bill'&&win.getComputedStyle(signedLegend.firstElementChild).maskImage.includes('icon-signing.svg'),
+      'Signed bill uses the same pen-and-document glyph as the signing connector');
+    signedLegend.click();
+    assert(q('#inspector h2')?.textContent==='Signed bill'&&q('#inspector').textContent.includes('does not enact it'),
+      'Signed bill opens a distinct definition from Became law');
+    q('#evidence-dialog [data-close-evidence]').click();
+    const procedureLegend=q('.board-key-action[data-event="lex-procedure"]');
+    const gavel=procedureLegend?.querySelector('[data-icon="procedure"]');
+    assert(gavel&&win.getComputedStyle(gavel).maskImage.includes('icon-procedure.svg'),'the legend uses the shared gavel asset');
+    procedureLegend.click();
+    assert(q('#inspector h2')?.textContent==='Procedure'&&q('#inspector').textContent.includes('not a recorded vote'),
+      'the Procedure legend opens its own definition');
+    q('#evidence-dialog [data-close-evidence]').click();
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
     const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
     assert(hearingIcon()?.dataset.icon==='hearing','the Memorial hearing uses the desk microphone, not a floor debate icon');
@@ -152,8 +171,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible'&&JSON.stringify(box(print).toJSON())===JSON.stringify(position),
       'flags show without moving the badge or changing the replay');
     q('[data-close-evidence]').click();
-    assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
-      'using another control immediately unchecks and hides flags');
+    assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible',
+      'closing evidence does not uncheck or hide flags');
     const board=q('#custody-scroll');
     for(const interaction of [
       new win.PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}),
@@ -161,12 +180,13 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       new win.WheelEvent('wheel',{bubbles:true,deltaY:1}),
       new win.KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}),
     ]){
-      showFlags.click();
-      assert(showFlags.checked,'the checkbox can reveal flags again');
       board.dispatchEvent(interaction);
-      assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
-        interaction.type+' clears the checkbox and hides flags');
+      assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible',
+        interaction.type+' preserves the checkbox and shows flags');
     }
+    showFlags.click();
+    assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
+      'only the checkbox hides board flags');
     const closedGap=box(print).left-box(old).right;
     assert(win.getComputedStyle(old).marginInlineEnd==='0px','memorial gap starts closed');
     q('#board-text-sources').click();
@@ -181,6 +201,20 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     q('#board-text-sources').click();
     assert(win.getComputedStyle(old).marginInlineEnd==='0px'&&Math.abs(box(print).left-box(old).right-closedGap)<1,
       'hiding text sources restores the closed gap');
+    select(/moves to fast-track S. 1353/);
+    const motion=train().querySelector('[data-event="fia-s1353-house-motion-dec16"]');
+    motion.click();
+    const people=qa('#inspector button[data-person="bio-l000597"]');
+    assert(people.length>=3&&people.every(p=>p.nextElementSibling?.dataset.personFlag==='bio-l000597'),
+      'every Laurel Lee mention has a sourced inline flag, including the title');
+    assert(q('#inspector').textContent.includes('not a vote itself'),'fast-track panel explains what did not happen');
+    const paths=q('.s1353-path-guide');
+    assert(paths?.querySelectorAll('h4').length===2&&paths.querySelectorAll('li').length===5&&paths.querySelector('a').href.includes('12_16_2026_Senate_Floor.htm'),'both paths cite the Senate floor record');
+    const proposal=paths.querySelector('button[data-event="fia-s1353-senate-referral-motion-7122-dec17"]');
+    assert(proposal?.textContent==='S.Amdt. 7122 · Proposes referral with instructions','guide uses the exact badge label');
+    proposal.click();
+    assert(q('.s1353-path-guide [aria-current="step"]')?.textContent===proposal.textContent&&q('.s1353-path-guide').textContent.includes('pending suggestions in a shared document'),'cross-link opens and highlights the exact step');
+    q('[data-close-evidence]').click();
     select(/House passes S. 1353 with/);
     const houseVote=train().querySelector('.decision[data-event="'+ids.at(-1)+'"]');
     assert(holder()==='hf'&&houseVote,'House vote on same held train');

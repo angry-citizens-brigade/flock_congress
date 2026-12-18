@@ -201,3 +201,31 @@ assert.equal(s1353Vote.trains.get('s1353').editions.length,4,'house passage cite
 assert(s1353Vote.trains.get('s1353').parked.get('hf').decisions.some(v=>v.id==='fia-s1353-house-passed-dec16'));
 assert(!s1353('fia-s1353-house-passed-dec16',false).trains.has('s1353'));
 console.log('S. 1353 memorial and later surveillance train: custody, scopes, append-only texts and House-only passage passed.');
+
+const senateSteps=['received','taken-up','concurrence-motion','cloture-filed','amendment-7120',
+  'amendment-7121','referral-motion-7122','amendment-7123','amendment-7124'].map(s=>'fia-s1353-senate-'+s+'-dec17');
+assert.deepEqual(senateSteps.map(id=>byId.get(id).boardMarker.icon),[
+  'procedure','procedure','procedure','procedure','amendment','amendment','procedure','amendment','amendment'
+]);
+assert.equal(byId.get('fia-s1353-house-passed-dec16').boardMarker.icon,'vote');
+const receiveS1353=s1353(senateSteps[0]);
+assert(!byId.get('memorial-s1353-senate-passed').custodyTrailFlag);
+assert(!byId.get(senateSteps[0]).custodyTrailFlag,'receipt is the handoff edge, not a car on the flagged trail');
+assert(byId.get('fia-s1353-house-text-dec16').custodyTrailFlag);
+assert(senateSteps.slice(1).every(id=>byId.get(id).custodyTrailFlag));
+assert.equal(data.custodyWatchFocus[senateSteps[3]].group,data.custodyWatchFocus['fia-s1353-house-passed-dec16'].group);
+assert(data.custodyWatchFocus[senateSteps[3]].priority>0);
+const receivedRoute=lookup(receiveS1353,senateSteps[0]);
+assert.equal(receiveS1353.trains.get('s1353').at,'sf','only recorded receipt returns S. 1353 to the Senate');
+assert.equal(receivedRoute.vote,null,'the earlier House vote does not ride the receipt arrow');
+assert(receiveS1353.routes.get('hf:sf').events.some(r=>r.event.id===senateSteps[0]));
+for(const [index,id] of senateSteps.slice(1).entries()){
+  const result=s1353(id), train=result.trains.get('s1353');
+  assert.equal(train.at,'sf','a motion or amendment proposal does not move the bill');
+  assert.equal(train.editions.at(-1).stamp.id,'fia-s1353-house-text-dec16','all proposed changes leave the House version current');
+  assert.equal(train.editions.length,4);
+  assert.deepEqual(train.parked.get('sf').procedure.map(e=>e.id),senateSteps.slice(1,index+2));
+  assert(!train.parked.get('sf').decisions.some(e=>senateSteps.includes(e.id)),'a proposal is not a vote or concurrence');
+}
+assert(!s1353Vote.routes.get('hf:sf')?.events.some(r=>r.event.id===senateSteps[0]),'rewind hides the later receipt');
+console.log('S. 1353 Senate handoff is distinct from House vote, proposals and concurrence.');

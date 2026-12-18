@@ -348,6 +348,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   width:23px;height:23px;display:inline-block;background:currentColor;
   -webkit-mask:var(--silhouette) center/contain no-repeat;mask:var(--silhouette) center/contain no-repeat
 }
+[data-icon="procedure"]{--silhouette:url("icon-procedure.svg")}
 [data-icon="hearing"]{--silhouette:url("icon-hearing.svg")}
 [data-icon="floor-debate"]{--silhouette:url("icon-floor-debate.svg")}
 [data-icon="public-speech"]{--silhouette:url("icon-public-speech.svg")}
@@ -1008,7 +1009,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-flag-toggle .board-flag-glyph{
   inline-size:23px;block-size:24px;background:center/contain no-repeat url("icon-board-flag.svg")
 }
-.custody-scroll.board-flags-hidden .custody-canvas .custody-mark>.custody-debate-support{visibility:hidden}
+/* Hide every board flag, including replay copies outside the canvas.
+   Evidence panel flags are buttons and deliberately independent. */
+body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility:hidden!important}
 .approval-flow.board-watch-hidden .bill-watch-flag{visibility:hidden}
 @media(max-width:760px){
   .board-filter-controls{gap:.2rem}
@@ -1421,6 +1424,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   position:absolute;inset-inline-start:.46em;inset-block-end:calc(100% + .56em);
   display:inline-flex;align-items:center;white-space:nowrap;color:inherit;
 }
+.custody-canvas .custody-mark.document > .custody-trail-flag{inset-inline-start:auto;inset-inline-end:2.3em}
 .custody-canvas .custody-mark > .custody-debate-support::before{
   content:'';position:absolute;inset-inline-start:.05em;inset-block-start:.12em;
   inline-size:max(1px,.065em);block-size:calc(100% + .44em);
@@ -1601,3 +1605,6 @@ dialog .breadcrumbs{margin-right:5.2rem}
 
 /* Only the outgoing provision is dotted: its receiving counterpart stays solid. */
 .custody-canvas :is(.custody-source-pin,.custody-section[data-source-bond-side]){border-style:dotted}
+
+#inspector .s1353-path-guide [data-current-path-step]{border-inline-start:3px solid currentColor;padding-inline-start:.55em}
+#inspector .s1353-path-guide li p{margin-block:.3em .75em}

@@ -671,12 +671,13 @@ function run(frame) {
   assert(win.getComputedStyle(ruleBadge).textAlign==='left' &&
     Math.abs(ruleBadge.children[1].getBoundingClientRect().left-ruleBadge.children[2].getBoundingClientRect().left)<1,
     'both lines of the ballot text share the same left edge');
-  const firstLegendAction=q('.board-legend-track .board-key-action');
-  assert(firstLegendAction?.dataset.event==='lex-frankenstein' &&
-    firstLegendAction.firstElementChild.dataset.icon==='frankenstein' &&
-    firstLegendAction.textContent==='Frankenstein bill',
-    'Frankenstein comes first in the board legend');
-  firstLegendAction.click();
+  const actions=all('.board-legend-track .board-key-action');
+  assert(actions.map(action=>action.firstElementChild.dataset.icon).join('|')===
+    'draft|procedure|hearing|letter|amendment|frankenstein|public-speech|debate-rules|floor-debate|vote|signing|law',
+    'desktop and phone use the approved legislative legend order');
+  const frankensteinAction=q('.board-key-action[data-event="lex-frankenstein"]');
+  assert(frankensteinAction?.textContent==='Frankenstein bill','Frankenstein keeps the same label');
+  frankensteinAction.click();
   assert(q('#inspector').textContent.includes('Frankenstein bill') &&
     q('#inspector').textContent.includes('forecast'),
     'Frankenstein opens the existing legend definition');

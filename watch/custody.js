@@ -372,7 +372,7 @@
         if(!train.parked.has(at))train.parked.set(at,{decisions:[],procedure:[],finalization:[],text:[]});
         const pile=train.parked.get(at);
         const icon=e.boardMarker?.icon??data.replayEvidence[e.id]?.icon;
-        const kind=e.custodyKind==='finalization'?'finalization':
+        const kind=e.custodyKind==='finalization'?'finalization':e.custodyKind==='procedure'?'procedure':
           ballot(e)||knownDecision.has(e.id)?'decisions':
           textIcons.has(icon)&&e.id!==train.record?.id?'text':'procedure';
         if(e.id!==train.record?.id||kind==='decisions'||kind==='finalization')
@@ -858,6 +858,15 @@
         const contextLabel=context&&event.custodyContextLabel?' · '+event.custodyContextLabel:'';
         if(contextLabel)b.title=event.custodyContextLabel;
         b.setAttribute('aria-label',stripMarkup(label)+funding+policy+contextLabel);
+      }
+      if(event.custodyTrailFlag&&!(qualifying||context||event.custodyIsraelPolicy)){
+        const note='Israel flag: editorial marker for the House surveillance rewrite trail, not a claim of campaign support or motive for this action';
+        const flag=el('span',null,'custody-debate-support custody-trail-flag');
+        flag.append(el('span','🇮🇱','custody-board-flag-face'));
+        flag.setAttribute('aria-hidden','true');
+        flag.title=note;
+        b.prepend(flag);
+        b.setAttribute('aria-label',stripMarkup(label)+' · '+note);
       }
       if(mark==='vote'&&['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id)){
         const flag=el('span',null,'custody-debate-support custody-editorial-flag');
@@ -1449,7 +1458,7 @@
           labels.append(el('span',route.label,'custody-edge-label baseline'));
         for(const row of rows){
           const routeVote=defenseStops[row.event.id]?.routeVote;
-          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':null);
+          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':row.event.boardMarker?.icon==='procedure'?'procedure':null);
           const act=billOf(data,row.billKey)?.act;
           if(act)b.dataset.actColor=act;
           if(currentIds.has(row.event.id)&&row.kind!=='inferred')b.dataset.custodyCurrent='';
@@ -1709,7 +1718,8 @@
           for(const [kind,mark] of [['procedure','debate-rules'],['finalization','magnifier'],['text','draft']]){
             for(const e of pile[kind]){
               const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
-                (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):mark));
+                (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):
+                  kind==='procedure'&&(e.boardMarker?.icon==='procedure'||e.custodyKind==='procedure')?(e.boardMarker?.icon??mark):mark));
               if(currentIds.has(e.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(e));
