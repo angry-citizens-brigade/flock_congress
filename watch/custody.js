@@ -1807,7 +1807,7 @@
                 const label=option===0?'S. 1353 · Thune (R–SD) asks Senate to accept House text as-is':
                   'OR '+first+(members.length>1?'–'+last:'')+' · Thune (R–SD) asks Senate to '+
                     (option===1?'accept House text with a change':'send it to committee');
-                const badge=record(active,label,'custody-procedure custody-senate-option',option===1?'amendment':'procedure');
+                const badge=record(active,label,'custody-procedure custody-senate-option',option?'amendment':'procedure');
                 badge.dataset.custodyOptionMembers=members.map(v=>v.id).join(' ');
                 if(members.some(v=>currentIds.has(v.id)))badge.dataset.custodyCurrent='';
                 else badge.dataset.custodyStale='';

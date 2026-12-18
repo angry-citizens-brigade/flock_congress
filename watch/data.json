@@ -72,6 +72,24 @@
     "fia-s1353-senate-cloture-filed-dec17": {
       "group": "surveillance-s1353",
       "priority": 1
+    },
+    "fia-s1353-senate-concurrence-motion-dec17": {
+      "group": "s1353-senate-accept-as-is"
+    },
+    "fia-s1353-senate-amendment-7120-dec17": {
+      "group": "s1353-senate-amend-and-accept"
+    },
+    "fia-s1353-senate-amendment-7121-dec17": {
+      "group": "s1353-senate-amend-and-accept"
+    },
+    "fia-s1353-senate-referral-motion-7122-dec17": {
+      "group": "s1353-senate-refer"
+    },
+    "fia-s1353-senate-amendment-7123-dec17": {
+      "group": "s1353-senate-refer"
+    },
+    "fia-s1353-senate-amendment-7124-dec17": {
+      "group": "s1353-senate-refer"
     }
   },
   "s1353SenatePathGuide": {
@@ -8395,12 +8413,20 @@
         "caption": "Thune moves for the Senate to accept the House amendment to S. 1353",
         "explanation": "The Senate now had a question to decide: should it accept the House’s changes as written? Making the motion did not answer that question."
       },
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Moved to accept the House’s amended S. 1353 without changes.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether the Senate accepts the House surveillance text unchanged."
     },
     {
       "id": "fia-s1353-senate-cloture-filed-dec17",
       "custodyTrailFlag": true,
-      "custodyWatchReason": "Watch for the Senate’s vote on limiting debate. That vote would not itself accept the House surveillance language.",
+      "custodyWatchReason": "Watch for a vote to limit debate; it is not a vote on passage.",
       "lane": "s1353",
       "date": "2026-12-17",
       "timeEastern": "12:45 a.m.",
@@ -8440,7 +8466,7 @@
         "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
-        "label": "S. 1353 · Cloture filed on motion to agree"
+        "label": "S. 1353 · Thune (R–SD) files cloture on motion to agree"
       },
       "processLink": {
         "nodes": [
@@ -8449,7 +8475,14 @@
         "caption": "Thune files to limit debate on accepting the House amendment to S. 1353",
         "explanation": "This started the process for a separate vote to put a time limit on debate. It did not end debate, accept the House’s text, or pass the bill."
       },
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Filed cloture on the motion to accept the House amendment.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ]
     },
     {
       "id": "fia-s1353-senate-amendment-7120-dec17",
@@ -8498,7 +8531,15 @@
         "explanation": "This was a proposed edit before agreeing to the House version. It did not change the bill on its own."
       },
       "custodyKind": "procedure",
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Proposed accepting the House text with a one-day effective-date delay.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether the Senate proposes changes that would require House agreement."
     },
     {
       "id": "fia-s1353-senate-amendment-7121-dec17",
@@ -8547,7 +8588,15 @@
         "explanation": "This proposal edits another proposal. It does not edit the House bill directly."
       },
       "custodyKind": "procedure",
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Proposed changing amendment 7120’s one-day delay to two days.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether the Senate proposes changes that would require House agreement."
     },
     {
       "id": "fia-s1353-senate-referral-motion-7122-dec17",
@@ -8583,7 +8632,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "procedure",
+        "icon": "amendment",
         "code": "S.Amdt. 7122",
         "billKey": "s1353",
         "label": "S.Amdt. 7122 · Proposes referral with instructions"
@@ -8596,7 +8645,15 @@
         "explanation": "This was a request to send the House message to committee, not a transfer. At this step the bill stayed on the Senate floor."
       },
       "custodyKind": "procedure",
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Proposed referral with instructions to report back immediately with amendment 7122.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether referral is adopted or drops out if cloture succeeds."
     },
     {
       "id": "fia-s1353-senate-amendment-7123-dec17",
@@ -8645,7 +8702,15 @@
         "explanation": "This would edit the instructions in the proposed committee referral. It would not send the bill to committee on its own."
       },
       "custodyKind": "procedure",
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Proposed changing the referral instructions from a three-day to a four-day delay.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether referral is adopted or drops out if cloture succeeds."
     },
     {
       "id": "fia-s1353-senate-amendment-7124-dec17",
@@ -8694,7 +8759,15 @@
         "explanation": "This was another edit to a proposed edit. It did not change the House text, move the bill, or show Senate approval."
       },
       "custodyKind": "procedure",
-      "authorEntity": "thune"
+      "authorEntity": "thune",
+      "verifiedActors": [
+        {
+          "personId": "thune",
+          "action": "Proposed changing amendment 7123’s four-day delay to five days.",
+          "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        }
+      ],
+      "custodyWatchReason": "Watch whether referral is adopted or drops out if cloture succeeds."
     },
     {
       "id": "ndaa-iran-funding-amendment-5898",
@@ -10102,7 +10175,8 @@
       "site": "https://www.thune.senate.gov/",
       "campaignSupport": {
         "amountUsd": 306319,
-        "source": "https://www.trackaipac.com/tracker/people/member-john-thune-sd-sen-r"
+        "source": "https://www.trackaipac.com/tracker/people/member-john-thune-sd-sen-r",
+        "checkedOn": "2026-12-18"
       },
       "bioguide": "T000250"
     },

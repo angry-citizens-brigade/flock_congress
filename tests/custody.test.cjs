@@ -205,7 +205,7 @@ console.log('S. 1353 memorial and later surveillance train: custody, scopes, app
 const senateSteps=['received','taken-up','concurrence-motion','cloture-filed','amendment-7120',
   'amendment-7121','referral-motion-7122','amendment-7123','amendment-7124'].map(s=>'fia-s1353-senate-'+s+'-dec17');
 assert.deepEqual(senateSteps.map(id=>byId.get(id).boardMarker.icon),[
-  'procedure','procedure','procedure','procedure','amendment','amendment','procedure','amendment','amendment'
+  'procedure','procedure','procedure','procedure','amendment','amendment','amendment','amendment','amendment'
 ]);
 assert.equal(byId.get('fia-s1353-house-passed-dec16').boardMarker.icon,'vote');
 const receiveS1353=s1353(senateSteps[0]);
