@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+(async()=>{try{
+  for(const [width,instant,count] of [[2048,null,3],[1440,null,3],[900,null,3],[390,null,3],
+    [390,'2026-12-18T15:01:00Z',2],[390,'2026-12-21T14:00:00Z',0]]){
+    const iframe=document.createElement('iframe');
+    iframe.width=width;iframe.height=920;
+    const loaded=new Promise(resolve=>iframe.onload=resolve);
+    iframe.src='index.html?board=custody&acts=FIA,Memorial'+(instant?'&fixtureDate='+encodeURIComponent(instant):'');
+    document.body.append(iframe);await loaded;
+    const d=iframe.contentDocument,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];
+    const box=x=>x.getBoundingClientRect();
+    await new Promise(resolve=>iframe.contentWindow.requestAnimationFrame(()=>iframe.contentWindow.requestAnimationFrame(resolve)));
+    const toggle=q('#replay-day-entity');toggle.click();
+    const list=q('#replay-day-entity-list');
+    const notices=[...list.querySelectorAll('[data-activity-deadline],[data-chamber-notice]')];
+    assert(!list.hidden&&notices.length===count,'menu shows only active notices: '+width+' '+instant+' '+notices.length);
+    assert(qa('[data-activity-deadline],[data-chamber-notice]').every(el=>list.contains(el)),'notices never become board or rail entries');
+    if(count){
+      const deadline=list.querySelector('[data-activity-deadline]');
+      assert(deadline.textContent.includes('1:00 PM ET')&&deadline.textContent.includes('This is not a vote.')&&
+        deadline.querySelector('a').hostname==='www.democrats.senate.gov','filing deadline has time, source and no inferred vote');
+      assert(list.querySelector('[data-chamber-notice="House"] time').dateTime==='2026-12-21T09:00:00-05:00','House return displayed');
+      assert((count===3)===!!list.querySelector('[data-chamber-notice="Senate"]'),'Senate notice ends at scheduled return');
+      const badge=q('#replay-day-entity-count');
+      assert(!badge.hidden&&Number(badge.textContent)===count,'menu counter includes notices');
+      const tick=q('#replay-ticks .replay-today-tick:not([hidden])');
+      assert(tick?.querySelector('.replay-event-count')?.textContent===String(count),'date counter includes notices');
+    }
+    if(width>=900){
+      const rail=q('#replay-timeline-scroll'),days=qa('.replay-weekday-key'),dates=qa('.replay-quiet-date:not([hidden])');
+      assert(Math.abs(box(q('#replay-today-mark')).left+1-box(q('#forecast-select')).left)<=2,'Today marker docks to menu edge: '+width);
+      assert(days.length===15&&days.every(day=>day.textContent.length>=6),'weekday labels are not abbreviated');
+      assert(dates.every(date=>/^[A-Z][a-z]{2} [0-9]/.test(date.textContent))&&dates.some(date=>date.textContent.includes('2027')),
+        'future dates show month and day, and a new year when needed');
+      assert(days.every((day,index)=>!index||box(day).left>=box(days[index-1]).right+6),'weekday labels do not collide');
+      if(width===2048)assert(box(days.at(-1)).right<=box(rail).right+1,'wide display fits all 14 upcoming days');
+    }else assert(box(q('#replay-mobile-date')).width>0&&q('#replay-timeline-scroll').clientWidth===0,'phone retains its date picker');
+    iframe.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>

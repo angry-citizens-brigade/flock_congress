@@ -447,7 +447,7 @@
   const forecastDays=14;
   // Keep older event gaps compact; from Today onward, every calendar day
   // gets the same width, whether it has an event or not.
-  function timelineScale(today,available,dateRow,weekRow){
+  function timelineScale(today,available,dateRow,weekRow,minHistory,futureRoom){
     const gap=(a,b)=>(a.width+b.width)/2+8;
     const history=dateRow.filter(item=>item.day<today);
     const upcoming=dateRow.filter(item=>item.day>today);
@@ -471,16 +471,17 @@
       const needed=gap(history.at(-1),upcoming[0])-pastPixels.at(-1)+pastPixels.at(-2);
       dayWidth=Math.max(dayWidth,needed/(upcoming[0].day-today));
     }
-    const split=pastPixels.at(-1);
+    const padding=Math.max(0,minHistory-pastPixels.at(-1));
+    const split=pastPixels.at(-1)+padding;
     const endDay=Math.max(forecastDays,(upcoming.at(-1)?.day??today)-today);
-    const width=Math.max(available,Math.ceil(split+endDay*dayWidth),1);
+    const width=Math.max(available,Math.ceil(split+Math.max(futureRoom,endDay*dayWidth)),1);
     dayWidth=(width-split)/endDay;
     const position=day=>{
       if(day>=today)return (split+(day-today)*dayWidth)/width;
       for(let i=1;i<past.length;i++){
         if(day<=past[i].day){
           const t=Math.max(0,(day-past[i-1].day)/(past[i].day-past[i-1].day));
-          return (pastPixels[i-1]+t*(pastPixels[i]-pastPixels[i-1]))/width;
+          return (padding+pastPixels[i-1]+t*(pastPixels[i]-pastPixels[i-1]))/width;
         }
       }
       return 0;
@@ -623,6 +624,7 @@
     const mobileDate=document.getElementById('replay-mobile-date');
     const weekStrip=document.getElementById('replay-weekdays');
     const shortWeekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    const weekdaysFull=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'});
     const weekdays=Array.from({length:forecastDays+1},()=>el('span',null,'replay-weekday-key'));
     weekStrip.append(...weekdays);
     const quietDateLabels=Array.from({length:forecastDays},()=>el('time',null,'replay-quiet-date'));
@@ -658,14 +660,24 @@
     }
     const sliderPosition=index=>String(scaleDays.position(offsets[index])*10000);
     const timelineViewport=document.getElementById('replay-timeline-scroll');
-    // Start with the complete upcoming calendar in view. Earlier history stays
-    // reachable by scrolling back; the selected action and board stay put.
+    // Park Today over the leading edge of Jump to. Extra calendar days and
+    // earlier history remain reachable by scrolling this rail, not the page.
     let timelineFollowsSelection=false,timelineInteracted=false;
-    const showInitialTimelineWindow=()=>{
-      if(!timelineFollowsSelection&&!timelineInteracted)
-        timelineViewport.scrollLeft=Math.max(0,timelineViewport.scrollWidth-timelineViewport.clientWidth);
+    const timelineDock=()=>{
+      const width=timelineViewport.clientWidth;
+      if(!width)return 0;
+      const edge=choose.getBoundingClientRect().left-timelineViewport.getBoundingClientRect().left;
+      return Math.min(Math.max(0,edge),Math.max(0,width-44));
     };
-    showInitialTimelineWindow();
+    const timelinePixel=index=>parseFloat(timelineRail.style.getPropertyValue('--rail-gutter'))+8+
+      scaleDays.position(offsets[index])*scaleDays.width;
+    const dockToday=()=>{
+      if(scaleDays&&timelineViewport.clientWidth)
+        timelineViewport.scrollLeft=Math.max(0,timelinePixel(todayIndex)-timelineDock());
+    };
+    const showInitialTimelineWindow=()=>{
+      if(!timelineFollowsSelection&&!timelineInteracted)dockToday();
+    };
     for(const type of ['pointerdown','wheel','keydown']){
       timelineViewport.addEventListener(type,()=>{timelineInteracted=true;},{passive:true});
     }
@@ -751,7 +763,18 @@
         const todayTick=btn(null,'timelineToday','true','replay-tick replay-today-tick');
     todayTick.hidden=true;
     const todayTickLabel=el('span',pretty(todayStop.date),'replay-tick-label');
-    todayTick.append(todayTickLabel);
+    const todayNoticeCount=el('span',null,'replay-event-count');
+    todayNoticeCount.hidden=true;
+    todayNoticeCount.setAttribute('aria-hidden','true');
+    const deadlinesOn=date=>(data.activityDeadlines??[]).filter(record=>record.date===date);
+    const chambersOn=date=>(data.chamberNotices??[]).filter(notice=>{
+      if(date!==todayStop.date)return date===notice.start.slice(0,10);
+      const now=Date.now();
+      return Date.parse(notice.start)<=now&&now<Date.parse(notice.scheduledReturn);
+    });
+    const noticesOn=date=>deadlinesOn(date).length+chambersOn(date).length;
+    const noticeTally=count=>count+' schedule '+(count===1?'notice':'notices');
+    todayTick.append(todayTickLabel,todayNoticeCount);
     todayTick.addEventListener('click',()=>selectTimelineDay(todayIndex));
     tickRow.append(todayTick);
     let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
@@ -760,8 +783,12 @@
       if(!timelineViewport.clientWidth&&scaleDays)return;
       const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
       todayTickLabel.textContent=pretty(todayStop.date);
-      todayTick.setAttribute('aria-label','Jump to today, '+dates.format(new Date(todayStop.date+'T00:00:00Z')));
-      todayTick.hidden=eventTicks.some(([date])=>date===day);
+      const noticeCount=noticesOn(todayStop.date);
+      todayTick.setAttribute('aria-label','Jump to today, '+dates.format(new Date(todayStop.date+'T00:00:00Z'))+
+        (noticeCount?', '+noticeTally(noticeCount):''));
+      todayNoticeCount.textContent=noticeCount;
+      todayNoticeCount.hidden=!noticeCount;
+      todayTick.hidden=eventTicks.some(([date,tick])=>date===day&&(!noticeCount||!tick.classList.contains('replay-forecast-tick')));
       if(!todayTick.hidden)eventTicks.push([day,todayTick]);
       const eventDays=new Set(eventTicks.map(([date])=>date));
       const quiet=quietDateLabels.flatMap((label,i)=>{
@@ -787,16 +814,20 @@
       const yearSuffix=(date,iso)=>yearDays.has(date)||iso<yearAgo||iso>yearAhead?" '"+iso.slice(2,4):'';
       for(const [date,tick] of eventTicks){
         const iso=dateAt(date).toISOString().slice(0,10);
-        tick.querySelector('.replay-tick-label').textContent=pretty(iso)+yearSuffix(date,iso);
+        tick.querySelector('.replay-tick-label').textContent=
+          date>=day&&yearDays.has(date)?dates.format(dateAt(date)):pretty(iso)+yearSuffix(date,iso);
       }
       for(const [date,label] of quiet){
-        label.textContent=Number(label.dateTime.slice(-2))+yearSuffix(date,label.dateTime);
+        const value=dateAt(date);
+        label.textContent=yearDays.has(date)?dates.format(value):pretty(value.toISOString().slice(0,10));
       }
       const dateRow=measureDateRow([...eventTicks,...quiet]);
       const weekRow=measureDateRow(weekdays.map((label,i)=>[day+i,label]));
       const rows=[dateRow,weekRow];
       const gutter=Math.max(8,Math.ceil(Math.max(...rows.flat().map(item=>item.width))/2)+4);
-      scaleDays=timelineScale(day,Math.max(1,timelineViewport.clientWidth-2*gutter),dateRow,weekRow);
+      const width=timelineViewport.clientWidth, dock=timelineDock();
+      scaleDays=timelineScale(day,Math.max(1,width-2*gutter),dateRow,weekRow,
+        Math.max(0,dock-gutter),Math.max(0,width-dock-gutter));
       timelineRail.style.width=(scaleDays.width+2*gutter)+'px';
       timelineRail.style.setProperty('--rail-gutter',(gutter-8)+'px');
       scrollHint.hidden=timelineRail.offsetWidth<=timelineViewport.clientWidth+1;
@@ -975,7 +1006,7 @@
     function updateScale(){
       for(const [i,label] of weekdays.entries()){
         const date=new Date((start+offsets[todayIndex]+i)*86400000);
-        label.textContent=shortWeekdays[date.getUTCDay()];
+        label.textContent=weekdaysFull.format(date);
         label.title=dates.format(date)+(i===0?' · Today':'');
         if(i>0){
           const quiet=quietDateLabels[i-1];
@@ -998,18 +1029,12 @@
     function revealTimelineDate(index){
       if(!timelineFollowsSelection){showInitialTimelineWindow();return;}
       if(scrollHint.hidden)return;
-      const location=parseFloat(timelineRail.style.getPropertyValue('--rail-gutter'))+8+
-        scaleDays.position(offsets[index])*scaleDays.width;
       const visibleWidth=timelineViewport.clientWidth;
-      const forecastSpan=(1-scaleDays.position(offsets[todayIndex]))*scaleDays.width;
-      // When the viewport can fit the full forecast, show its right end from Today
-      // instead of spending the default viewport on older history.
-      if(offsets[index]>=offsets[todayIndex]&&forecastSpan+76<=visibleWidth){
-        timelineViewport.scrollLeft=timelineViewport.scrollWidth-visibleWidth;
-        return;
-      }
+      if(!visibleWidth)return;
+      if(offsets[index]===offsets[todayIndex]){dockToday();return;}
+      const location=timelinePixel(index);
       if(location<timelineViewport.scrollLeft+36||location>timelineViewport.scrollLeft+visibleWidth-36)
-        timelineViewport.scrollLeft=location-(index===todayIndex?36:visibleWidth*.66);
+        timelineViewport.scrollLeft=location-visibleWidth*.66;
     }
     const dayCountBadges=new Map(), projectedCountBadges=new Map();
     const selectedForecastByDay=new Map();
@@ -2249,10 +2274,10 @@
     function refreshTimelineActivityCounts(){
       for(const [day,badge] of dayCountBadges){
         const count=activitiesOnDay(day).size;
-        badge.textContent=count;badge.hidden=!count;
-        const date=eventDate(stops[historyByDay.get(day)[0]]);
+        const date=eventDate(stops[historyByDay.get(day)[0]]),notices=noticesOn(date);
+        badge.textContent=count+notices;badge.hidden=!(count+notices);
         tickButtons.get(day).setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z'))+
-          (count?', '+count+' new '+(count===1?'activity':'activities'):''));
+          (count?', '+count+' new '+(count===1?'activity':'activities'):'')+(notices?', '+noticeTally(notices):''));
       }
       for(const {day,tick,badge,index,label} of projectedCountBadges.values()){
         if(tick.hidden){badge.hidden=true;continue;}
@@ -2262,10 +2287,11 @@
         const prediction=stops[active?selected:scheduled?scheduledStops[0]??index:inScopeForecast(day)??index].prediction;
         const count=scheduled?scheduledStops.length:forecastPiecesFor(prediction)
           .filter(marker=>!hiddenBillKeys.has(forecastBillColor(marker))).length;
-        badge.textContent=count;badge.hidden=!count;
+        const notices=scheduled&&(!tickButtons.has(day)||tickButtons.get(day).hidden)?noticesOn(eventDate(stops[index])):0;
+        badge.textContent=count+notices;badge.hidden=!(count+notices);
         tagActs(tick,activeScope(scheduled?scheduledStops.flatMap(i=>predictionActs(stops[i].prediction)):predictionActs(prediction)));
         const scopedLabel=scheduled?label:label.replace(/, \d+ scenarios$/,'')+(inScopeForecasts(day).length>1?', '+inScopeForecasts(day).length+' scenarios':'');
-        tick.setAttribute('aria-label',scopedLabel+(count?', '+activityTally(count,prediction.scheduled?'scheduled':'forecast'):''));
+        tick.setAttribute('aria-label',scopedLabel+(count?', '+activityTally(count,prediction.scheduled?'scheduled':'forecast'):'')+(notices?', '+noticeTally(notices):''));
       }
       layoutTicks();
     }
@@ -2385,15 +2411,49 @@
       refreshTimelineActivityCounts();
       dayEntityList.replaceChildren(dayEntityHeader);
       const forecastOnly=stops[boardIndex].prediction&&!stops[boardIndex].prediction.scheduled;
+      // A hypothetical package is not the chamber's daily activity.
+      const deadlines=forecastOnly?[]:deadlinesOn(dayPickerDate);
+      const chambers=forecastOnly?[]:chambersOn(dayPickerDate);
+      for(const record of deadlines){
+        const line=el('div',null,'board-day-headline');
+        line.dataset.activityDeadline=record.date;
+        const scheduled=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(record.at));
+        const when=el('time','Scheduled for '+scheduled+' ET');
+        when.dateTime=record.at;
+        const source=el('a','Senate floor schedule','board-day-source');
+        Object.assign(source,{href:record.source,target:'_blank',rel:'noopener noreferrer'});
+        line.append(el('strong',record.title),' · ',when,
+          el('div',record.detail),source);
+        dayEntityList.append(line);
+      }
+      // Notices contribute to the counters without adding board badges or rail marks.
+      if(chambers.length){
+        const returnFormat=new Intl.DateTimeFormat('en-US',{
+          weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'
+        });
+        for(const notice of chambers){
+          const end=Date.parse(notice.scheduledReturn);
+          const row=el('div',null,'board-day-headline');
+          row.dataset.chamberNotice=notice.chamber;
+          const until=el('time','scheduled to return '+returnFormat.format(end)+' ET');
+          until.dateTime=notice.scheduledReturn;
+          const source=el('a','Official schedule','board-day-source');
+          Object.assign(source,{href:notice.source,target:'_blank',rel:'noopener noreferrer'});
+          row.append(el('strong',notice.chamber+' '+notice.status),' · ',until,' · ',source);
+          dayEntityList.append(row);
+        }
+      }
       const count=custodyView?[...groups.values()].reduce((n,row)=>n+row.length,0):groups.size;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
       tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
-      dayActivityCount.textContent=count;
-      dayActivityCount.hidden=!count;
-      dayEntitySummary.setAttribute('aria-label',forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
-        'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day');
-      if(!count)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
+      const noticeCount=deadlines.length+chambers.length;
+      dayActivityCount.textContent=count+noticeCount;
+      dayActivityCount.hidden=!(count+noticeCount);
+      const activityLabel=forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
+        'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day';
+      dayEntitySummary.setAttribute('aria-label',activityLabel+(noticeCount?'; '+noticeTally(noticeCount):''));
+      if(!count&&!noticeCount)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
       // One headline and count per record. Each newly appearing mark remains independently navigable.
       const rows=[...groups].sort(([,a],[,b])=>(evidenceOrder.get(a[0].record?.id)??Infinity)-
         (evidenceOrder.get(b[0].record?.id)??Infinity));
