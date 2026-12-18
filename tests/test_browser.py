@@ -46,6 +46,12 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_organ_funding_negotiations_and_party_totals(self):
         self.check_custody_fixture("custody-organ-funding.html", fixed_now="2026-12-18T09:00:00Z")
 
+    def test_custody_public_draft_stays_neutral_then_arcs_to_organ(self):
+        for reduced in (False, True):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture("custody-draft-flight.html", fixed_now="2026-12-18T15:40:00Z",
+                                           reduced_motion=reduced)
+
     def test_custody_iran_evidence_badges_show_sources_and_uncertainty(self):
         self.check_custody_fixture("custody-iran-evidence.html", fixed_now="2026-12-18T15:40:00Z",
             before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message);")
@@ -1279,7 +1285,7 @@ reportFixture();
                   for(const input of actInputs)if(input.checked!==(input.value==='Organ'))input.click();
                   go('House agrees to H.Con.Res. 128');
                   for(const id of ['forecast-select','replay-mobile-date']){
-                    const offAct=[...doc.getElementById(id).options].filter(o=>o.dataset.kind!=='today'&&o.dataset.actScope!=='Organ');
+                    const offAct=[...doc.getElementById(id).options].filter(o=>o.dataset.kind!=='today'&&o.dataset.actScope!=='Organ'&&!(o.dataset.actColor==='neutral'&&/Senators publish the Iran|Rep. Pat Ryan publishes/.test(o.textContent)));
                     if(offAct.length)throw new Error('Organ-only menu contains another Act: '+offAct[0].textContent);
                   }
                   if(!doc.querySelector('[data-board-mark-id="event:organ-house-enrollment-correction"]'))
@@ -1338,7 +1344,7 @@ reportFixture();
                     if(motionOf(correction())||parseFloat(debate().style.left)<=parseFloat(correction().style.left))
                       throw new Error('The debate vote must append without shifting the title correction');
                     // The newer evidence-only stops do not move the legacy train.
-                    for(let i=0;i<5&&!current().includes('70–25');i++){
+                    for(let i=0;i<6&&!current().includes('70–25');i++){
                       doc.querySelector('#replay-next').click();
                       if(!current().includes('70–25')&&bill().dataset.boardNode!=='senate-floor-access')
                         throw new Error('Evidence-only stops cannot move the stopgap');

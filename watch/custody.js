@@ -84,9 +84,9 @@
     'organ-introduced':['H.R. 1520 - Original organ transplant bill - introduced in the House'],
     'house-funding-substitute-1520':['Same bill number, new proposal','The House published a temporary government funding rewrite. It is not yet the approved text.'],
     'organ-house-stopgap-approved':['House approves the government funding rewrite','Still H.R. 1520. The transplant protections are now in Division G; the Senate has not yet agreed.'],
-    'organ-house-enrollment-correction':['House agrees to a separate title correction','Rep. Dan Newhouse brought H.Con.Res. 128 to the House floor. The House agreed without objection. H.R. 1520 stays in the Senate.'],
-    'organ-correction-senate-received':['Senate receives H.Con.Res. 128','The House requests Senate agreement on the title correction. This message does not move H.R. 1520.'],
-    'organ-correction-senate-agreed':['Senate agrees to H.Con.Res. 128 by unanimous consent','Both chambers approved the title correction. It applies when the House Clerk prepares the final copy; the funding text is unchanged.'],
+    'organ-house-enrollment-correction':['House agrees to a separate title change','Rep. Dan Newhouse brought H.Con.Res. 128 to the House floor. The House agreed without objection. H.R. 1520 stays in the Senate.'],
+    'organ-correction-senate-received':['Senate receives H.Con.Res. 128 · Changes H.R. 1520’s title','The House requests Senate agreement on the title correction. This message does not move H.R. 1520.'],
+    'organ-correction-senate-agreed':['Senate agrees to H.Con.Res. 128 by unanimous consent · Changes H.R. 1520’s title','Both chambers approved the title correction. It applies when the House Clerk prepares the final copy; the funding text is unchanged.'],
     'organ-senate-stopgap-cloture-filed':['Senate takes up the House funding rewrite','The Senate starts the process of ending debate. It has not accepted the text yet.'],
     'organ-senate-stopgap-cloture-passed':['Senate ends debate, 85–14','The bill stays on the Senate floor. This was not approval of the text.'],
     'organ-senate-stopgap-budget-waiver':['Senate waives the budget objection, 70–25','The bill stays on the Senate floor. A separate vote still decides the text.'],
@@ -200,6 +200,13 @@
     'iran-house-cutoff-draft':'hd'
   };
   const custodyBill=e=>e?.custodySpeech?.alongside?.[0]??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
+  // A debate rule is a distinct record, not the default face for a process step.
+  function procedureIcon(event,fallback='procedure'){
+    const rule=event.stageBadge?.kind==='debate-rules'||event.ukraineBadge?.kind==='debate-rules';
+    if(rule)return 'debate-rules';
+    if(event.custodyKind==='procedure'&&event.boardMarker?.icon==='amendment')return 'amendment';
+    return fallback;
+  }
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
     if(e.rollCall?.byParty){
@@ -354,7 +361,7 @@
           for(const key of (e.custodySpeech??e.custodyFloorActivity).alongside){
             const contextualTrain=trains.get(key);
             if(!contextualTrain)continue;
-            if(e.custodyEvidenceState){
+            if(e.custodyEvidenceState||e.custodyDraftPlacement){
               // Context records stay at the stage they explain. In particular,
               // a missing or blocked amendment must not ride to enactment.
               contextualTrain.evidence??=new Map();
@@ -368,7 +375,7 @@
                 ...publicDraft,custodyEvidenceState:'inferred',custodyPlacementRecord:e.id,
                 boardMarker:{...publicDraft.boardMarker,label:placement.label}
               });
-              records.set(e.id,e);
+              if(!e.custodyPlacementOnly)records.set(e.id,e);
             }else{
               contextualTrain.speeches??=new Map();
               contextualTrain.speeches.set(e.id,e);
@@ -1338,6 +1345,8 @@
       if(animateStep)for(const wire of root.querySelectorAll('.custody-source-layer [data-text-source]'))
         previousSourceWires.set(wire.dataset.textSource,wire.parentElement.cloneNode(true));
       const oldMarks=animateStep?badgeMap(true):new Map();
+      const oldCanvas=animateStep?root.getBoundingClientRect():null, oldZoom=zoom;
+      const centerInWorld=(rect,canvas,z)=>[(rect.left+rect.width/2-canvas.left)/z,(rect.top+rect.height/2-canvas.top)/z];
       const oldWires=new Map(animateStep?[...root.querySelectorAll('polyline[data-custody-edge]')]
         .map(w=>[w.dataset.custodyEdge,w.cloneNode()]):[]);
       const floorAgendas=[data.custodyFloorAgenda,data.custodySuspensionAgenda].filter(Boolean);
@@ -1735,7 +1744,11 @@
             appendInOrder(consent,rank(train.record));
           }
           if(here&&train.agreed){
-            const consent=record(train.agreed,train.label+' · Agreed by unanimous consent','custody-consent','consent');
+            const origin=byId.get('organ-house-enrollment-correction')?.boardMarker?.code;
+            const label=train.key==='hconres128'&&origin
+              ? origin+' · Agreed by unanimous consent · Bill’s title changed'
+              : train.label+' · Agreed by unanimous consent';
+            const consent=record(train.agreed,label,'custody-consent','consent');
             consent.dataset.custodyCompanion=train.key;
             if(currentIds.has(train.agreed.id))consent.dataset.custodyCurrent='';
             else consent.dataset.custodyStale='';
@@ -1747,9 +1760,9 @@
           }
           for(const event of evidence?.values()??[]){
             const badge=record(event,event.boardMarker.label,'custody-speech',event.boardMarker.icon);
-            if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
+            if(currentIds.has(event.id)||currentIds.has(event.custodyPlacementRecord))badge.dataset.custodyCurrent='';
             if(event.custodyPlacementRecord)badge.dataset.custodySearchText=event.boardMarker.label;
-            appendInOrder(badge,event.custodyPlacementRecord?appearance.get(event.custodyPlacementRecord)-.25:rank(event));
+            appendInOrder(badge,event.custodyPlacementRecord?appearance.get(event.custodyPlacementRecord):rank(event));
           }
           for(const e of pile.decisions.filter(e=>!edgeKeys.has(e.id))){
             const v=record(e,localLabel(e),'decision','vote');
@@ -1757,11 +1770,11 @@
             else v.dataset.custodyStale='';
             appendInOrder(v,rank(e));
           }
-          for(const [kind,mark] of [['procedure','debate-rules'],['finalization','magnifier'],['text','draft']]){
+          for(const [kind,mark] of [['procedure','procedure'],['finalization','magnifier'],['text','draft']]){
             for(const e of pile[kind]){
               const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
                 (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):
-                  kind==='procedure'&&(e.boardMarker?.icon==='procedure'||e.custodyKind==='procedure')?(e.boardMarker?.icon??mark):mark));
+                  kind==='procedure'?procedureIcon(e,mark):mark));
               if(currentIds.has(e.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(e));
@@ -1782,7 +1795,7 @@
             const subject=agendaItem.rule??agendaItem.bill;
             const action=historical?'Historical House agenda':agendaItem.route??(scheduled?'Scheduled':'Possible House floor action');
             const label=[subject,action,carrier?'Carries IAA text':null,window].filter(Boolean).join(' · ');
-            const badge=record(upcomingAgenda,label,scheduled?'custody-scheduled custody-agenda-scheduled':'custody-agenda-forecast','debate-rules');
+            const badge=record(upcomingAgenda,label,scheduled?'custody-scheduled custody-agenda-scheduled':'custody-agenda-forecast','procedure');
             badge.title=[agendaItem.bill,agendaItem.rule,historical?'Archived agenda; not a vote result':'On the House agenda for possible consideration; vote not confirmed',
               agendaItem.route,carrier?'Carries IAA text':null,window?window+'; not a bill-specific vote time':'No bill-specific vote time'].filter(Boolean).join(' · ');
             badge.setAttribute('aria-label',badge.title);
@@ -1790,7 +1803,7 @@
           }
           if(here&&scheduledTrains?.includes(train.key)){
             const badge=record(appointment,['Scheduled',appointment.schedule?.startEastern,'House Rules Committee'].filter(Boolean).join(' · '),
-              'custody-scheduled','debate-rules');
+              'custody-scheduled','procedure');
             badge.dataset.custodyCurrent='';
             badge.setAttribute('aria-label','Scheduled for '+train.label+' · '+appointment.schedule.startEastern+' · '+appointment.title);
             badge.title=appointment.title+' · Scheduled; no action taken';
@@ -1809,10 +1822,15 @@
       }
       if(!badgeHidden)for(const [id,holder] of publishedDrafts){
         const row=el('div',null,'custody-parked custody-draft-origin');
-        const badge=record(byId.get(id),'Iran funding cutoff · public draft','custody-proposal','amendment');
+        const draft=byId.get(id);
+        const badge=record(draft,'Iran funding cutoff · public draft','custody-proposal','amendment');
+        badge.dataset.actColor='neutral';
+        row.dataset.actColor='neutral';
+        const date=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(draft.date+'T00:00:00Z'));
+        badge.title='Published '+date+' · No verified filing or Act assignment';
         badge.dataset.custodySearchText='Iran funding cutoff · public draft';
         if(currentIds.has(id))badge.dataset.custodyCurrent='';
-        row.append(badge);stack(holder).append(row);
+        row.append(badge,el('small','Published '+date+' · Not filed','custody-draft-date'));stack(holder).append(row);
       }
       const visibleRecordIds=new Set([...root.querySelectorAll('button[data-event]')].map(b=>b.dataset.event));
       const related=current.filter(e=>voteCounts(e)&&!visibleRecordIds.has(e.id));
@@ -1829,7 +1847,7 @@
         if(standaloneAppointment){
           const schedule=standaloneAppointment.schedule;
           const badge=record(standaloneAppointment,[schedule?.startEastern,standaloneAppointment.title].filter(Boolean).join(' · '),
-            'custody-context-badge custody-scheduled','debate-rules');
+            'custody-context-badge custody-scheduled','procedure');
           badge.dataset.custodyCurrent='';
           for(const act of new Set(actsForRecord(standaloneAppointment))){
             const swatch=el('span',null,'custody-act-swatch');
@@ -1893,8 +1911,16 @@
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
       if(!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
-      const leave=[...oldMarks.keys()].filter(key=>!newMarks.has(key)).reverse();
-      const enter=[...newMarks.keys()].filter(key=>!oldMarks.has(key));
+      // Match the same source badge across the origin and the Organ train.
+      // This is an editorial arc, never a legislative route on the board.
+      const publicDraft='iran-funding-draft';
+      const placementStop='organ-iran-cutoff-public-draft-in-train';
+      const draftFrom=[...oldMarks].find(([,snap])=>snap.copy.dataset.event===publicDraft);
+      const draftTo=[...newMarks].find(([,badge])=>badge.dataset.event===publicDraft);
+      const draftArc=draftFrom&&draftTo&&draftFrom[0]!==draftTo[0]&&
+        (currentIds.has(placementStop)||displayedStop?.records?.includes(placementStop));
+      const leave=[...oldMarks.keys()].filter(key=>!newMarks.has(key)&&(!draftArc||key!==draftFrom[0])).reverse();
+      const enter=[...newMarks.keys()].filter(key=>!oldMarks.has(key)&&(!draftArc||key!==draftTo[0]));
       const boardRect=board.getBoundingClientRect();
       foreground.style.clipPath='inset('+[
         Math.max(0,boardRect.top+headerHeight),Math.max(0,innerWidth-boardRect.right),
@@ -2005,6 +2031,20 @@
             temporary.forEach(x=>x.remove());
           });
         }
+      }
+      if(draftArc){
+        const [,badge]=draftTo;
+        const start=centerInWorld(draftFrom[1].view,oldCanvas,oldZoom);
+        const end=centerInWorld(badge.getBoundingClientRect(),root.getBoundingClientRect(),zoom);
+        const lift=125, duration=680;
+        const path=Array.from({length:19},(_,i)=>{
+          const t=i/18;
+          return [start[0]+(end[0]-start[0])*t,start[1]+(end[1]-start[1])*t-lift*4*t*(1-t)];
+        });
+        badge.dataset.custodyDraftFlight='';
+        track(badge.animate(motionFrames(path,end),{duration,delay:routeStart,easing:'ease-in-out',fill:'backwards'}),
+          ()=>delete badge.dataset.custodyDraftFlight);
+        travel=Math.max(travel,duration);
       }
       delay+=travel;
       if(rewind&&leaveEdge.length&&travel)delay+=gateBeat;

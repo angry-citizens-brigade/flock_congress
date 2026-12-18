@@ -12,7 +12,7 @@ const cases=[
 ];
 (async()=>{try{
   for(const width of [390,1440]){
-    for(const [replay,placed] of [['iran-funding-draft',false],['organ-iran-cutoff-desk-copy',true]]){
+    for(const [replay,placed] of [['iran-funding-draft',false],['organ-iran-cutoff-public-draft-in-train',true]]){
       const frame=document.createElement('iframe');frame.width=width;frame.height=920;
       const loaded=new Promise(resolve=>frame.onload=resolve);
       frame.src='index.html?board=custody&acts=NDAA,Organ&replay='+replay;
@@ -24,8 +24,16 @@ const cases=[
       if(placed){
         assert(draft.closest('.custody-train[data-bill="organ"]'),'the public draft joins the Organ train');
         assert(win.getComputedStyle(draft).borderTopStyle==='dotted','the link is inferred, not a verified match');
-        assert(draft.nextElementSibling?.dataset.event==='organ-iran-cutoff-desk-copy','the public draft sits before the missing desk copy');
-        draft.click();
+        assert(!draft.nextElementSibling?.matches('[data-event="iran-cutoff-white-house-text"]'),'the White House draft has not been revealed');
+        const select=doc.querySelector('#forecast-select');
+        const selected=select.selectedOptions[0];
+        assert(selected.textContent.includes('Iran funding cutoff · public draft')&&
+          selected.previousElementSibling?.textContent.includes('White House draft?'),'newest-first dropdown places the White House draft directly above the cutoff draft');
+        doc.querySelector('#replay-next').click();
+        assert(select.selectedOptions[0].textContent.includes('White House draft?'),'Next goes directly from public draft to White House draft');
+        doc.querySelector('#replay-prev').click();
+        assert(select.selectedOptions[0].textContent.includes('Iran funding cutoff · public draft'),'Previous returns to the cutoff draft');
+        doc.querySelector('#custody-scroll .custody-mark[data-event="iran-funding-draft"]').click();
         const notice=doc.querySelector('#inspector .record-pane-heading + .evidence-disclosure');
         assert(notice?.textContent.includes('dotted border')&&notice.textContent.includes('desk copy'),'the first content explains the uncertain match');
         assert(notice.nextElementSibling?.nextElementSibling?.querySelector('a[href*="CREC-2026-12-11"]'),'primary floor evidence comes right after the disclosure');
@@ -45,6 +53,11 @@ const cases=[
       assert(win.getComputedStyle(badge).borderTopStyle===(dotted?'dotted':'solid'),'wrong border '+id);
       assert(badge.textContent.trim().endsWith('?')===(state==='missing'),'wrong question mark '+id);
       assert(!badge.querySelector('s'),'evidence labels have no strike-through '+id);
+      if(id==='iran-cutoff-white-house-text'){
+        assert(badge.textContent.trim()==='H.R. 1520 + Iran funding cutoff · White House draft?', 'White House badge label');
+        assert(badge.previousElementSibling?.dataset.event==='iran-funding-draft', 'public draft precedes White House draft');
+        assert(!q('#custody-scroll [data-event="organ-iran-cutoff-desk-copy"]'), 'the Senate desk copy has not been revealed');
+      }
       if(state==='blocked'){
         assert(badge.textContent.endsWith('Iran funding cutoff · Blocked by Barrasso (R–WY)'), 'blocked label names the text and objector');
         assert(badge.closest('.custody-train[data-bill="organ"]'), 'the blocked request is in the same H.R. 1520 train');

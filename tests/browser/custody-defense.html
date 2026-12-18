@@ -537,7 +537,7 @@ const frames=[
             &&q('[data-custody-node="'+holder+'"].custody-focus'),'public draft is parked in its chamber of origin: '+id);
           assert(!q('.custody-wire.current')&&at('house')==='sf'&&at('intel')==='sf',
             'related evidence does not invent a tracked bill transfer');
-          assert(!mark.dataset.actColor&&option.textContent.includes('No Act')&&option.dataset.actColor==='neutral',
+          assert(mark.dataset.actColor==='neutral'&&option.textContent.includes('No Act')&&option.dataset.actColor==='neutral',
             'unattached records use the neutral fill rather than inheriting another bill color');
           mark.click();assert(q('#evidence-dialog').open,'related badge opens its own evidence: '+id);
           q('[data-close-evidence]').click();

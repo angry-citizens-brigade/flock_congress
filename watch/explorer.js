@@ -54,8 +54,9 @@
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
     if(!selectedActs.size||e.availableAt&&Date.now()<Date.parse(e.availableAt))return false;
-    // The Organ-only trail follows the bill and its explicitly linked records,
-    // not standalone resolutions or cutoff proposals that were never attached.
+    // Unassigned public drafts are visible context, not attributed to any Act.
+    if(e.custodyNeutralDraft)return true;
+    // The Organ-only trail excludes unrelated standalone resolutions.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
     if(selectedActs.size===1&&selectedActs.has('Memorial'))return actsForRecord(e).includes('Memorial');
     if(e.sharedActs)return e.sharedActs.some(act=>selectedActs.has(act));
@@ -532,7 +533,7 @@
       .filter(agenda=>agenda&&publishedByNow(byId.get(agenda.milestoneRecord)));
     const projectedStops=[
       ...floorAgendas.map(agenda=>({agenda,date:agenda.milestoneDate,id:agenda.milestoneRecord,node:'house-floor-access',
-        acts:byId.get(agenda.milestoneRecord).sharedActs,icon:'debate-rules',label:byId.get(agenda.milestoneRecord).title})),
+        acts:byId.get(agenda.milestoneRecord).sharedActs,icon:'procedure',label:byId.get(agenda.milestoneRecord).title})),
       {date:textForecast.start,window:textForecast.caption,label:'Watch for a new defense-bill draft',id:'next-text',node:'agreed-text',icon:'draft',lead:['7.1'],
         note:'Start of our watch window, not an expected publication date. Watch for the full wording, not just an announcement.'},
       ...(byId.get(scheduledUkraine).scheduled?[{date:byId.get(scheduledUkraine).date,label:'Vote on limiting debate before taking up H.R. 2913',
@@ -2967,8 +2968,6 @@
       }
       legendTrack.append(item);
     }
-    const evidenceKey=el('p','Evidence badges: dotted = inferred placement; dotted with ? = missing text; “Blocked by” = a procedural objection, not a vote.','board-evidence-key');
-    legendViewport.after(evidenceKey);
     function billKeyMark(key){
       const exact=currentMarks.get(key==='proposal'?'piece:sec618':
         key===packageForecast.color?'funding:vehicle':'bill:'+key);
@@ -4037,7 +4036,7 @@
         const node=flowById.get(marker.node);
         if(marker.agenda){
           const badge=tagActs(btn(null,'event',marker.id,'replay-icon replay-forecast-piece'),predictionActs(marker));
-          badge.append(iconFace('debate-rules'),el('span',marker.label));
+          badge.append(iconFace(marker.icon),el('span',marker.label));
           badge.title=marker.label+' · Vote not confirmed';
           badge.setAttribute('aria-haspopup','dialog');
           dockBadge('event:'+marker.id,badge,node,marker.id);

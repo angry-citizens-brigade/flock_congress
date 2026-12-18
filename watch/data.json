@@ -2421,6 +2421,7 @@
     },
     {
       "id": "iran-funding-draft",
+      "custodyNeutralDraft": true,
       "custodyWatchReason": "This is the separate public Senate draft to cut off funding for offensive military operations against Iran. Publication did not attach it to any bill.",
       "lane": "iran-funding",
       "track": "Iran funding",
@@ -4850,6 +4851,7 @@
     },
     {
       "id": "iran-house-cutoff-draft",
+      "custodyNeutralDraft": true,
       "custodyWatchReason": "This is the public House draft to cut off funding for offensive military operations against Iran. No formal filing or attachment to a numbered bill is verified.",
       "lane": "iran-funding",
       "track": "Iran funding · House draft",
@@ -6336,7 +6338,7 @@
       "id": "organ-house-enrollment-correction",
       "lane": "organ",
       "date": "2026-12-10",
-      "title": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+      "title": "House agrees to H.Con.Res. 128 · Changes H.R. 1520’s title",
       "actor": "Rep. Dan Newhouse (R–WA); U.S. House of Representatives",
       "status": "House agreed without objection",
       "authorship": "Official public record. Individual drafting authorship is not established.",
@@ -6366,7 +6368,7 @@
         "nodes": [
           "house-edits"
         ],
-        "caption": "House agrees to a separate title correction",
+        "caption": "House agrees to a separate title change",
         "explanation": "This is the House’s action on H.Con.Res. 128 alone. It neither transfers H.R. 1520 nor changes the funding text."
       },
       "timeEastern": "5:41 p.m.",
@@ -6374,7 +6376,7 @@
       "boardMarker": {
         "icon": "draft",
         "code": "H.Con.Res. 128",
-        "label": "House agrees to correction",
+        "label": "Changes H.R. 1520’s title",
         "billKey": "organ",
         "inlineWithBill": true,
         "dockWithBill": true,
@@ -6382,7 +6384,7 @@
       },
       "custodyCompanion": {
         "key": "hconres128",
-        "label": "H.Con.Res. 128",
+        "label": "H.Con.Res. 128 · Changes H.R. 1520’s title",
         "stage": "start",
         "titles": {
           "from": "An Act to prohibit discrimination on the basis of mental or physical disability in cases of organ transplants.",
@@ -6429,7 +6431,7 @@
       "lane": "organ",
       "date": "2026-12-10",
       "timeEastern": "6:42 p.m.",
-      "title": "Senate receives H.Con.Res. 128 from the House",
+      "title": "Senate receives H.Con.Res. 128 · Changes H.R. 1520’s title",
       "actor": "U.S. House of Representatives; U.S. Senate",
       "status": "House message received by the Senate",
       "authorship": "Official public record. Individual drafting authorship is not established.",
@@ -6451,7 +6453,7 @@
         "nodes": [
           "senate"
         ],
-        "caption": "Senate receives H.Con.Res. 128 from the House"
+        "caption": "Senate receives H.Con.Res. 128 · Changes H.R. 1520’s title"
       },
       "custodyCompanion": {
         "key": "hconres128",
@@ -6462,7 +6464,7 @@
       "id": "organ-correction-senate-agreed",
       "lane": "organ",
       "date": "2026-12-11",
-      "title": "Senate agrees to H.Con.Res. 128 by unanimous consent",
+      "title": "Senate agrees to H.Con.Res. 128 by unanimous consent · Changes H.R. 1520’s title",
       "actor": "U.S. Senate",
       "status": "Both chambers agreed to the title correction",
       "authorship": "Official public record. Individual drafting authorship is not established.",
@@ -6484,7 +6486,7 @@
         "nodes": [
           "senate"
         ],
-        "caption": "Senate agrees to H.Con.Res. 128 by unanimous consent"
+        "caption": "Senate agrees to H.Con.Res. 128 by unanimous consent · Changes H.R. 1520’s title"
       },
       "custodyCompanion": {
         "key": "hconres128",
@@ -8809,6 +8811,45 @@
       "custodyEvidenceState": "verified"
     },
     {
+      "id": "organ-iran-cutoff-public-draft-in-train",
+      "date": "2026-12-11",
+      "lane": "organ",
+      "title": "Iran funding cutoff · public draft",
+      "status": "Editorial reference · not a second publication",
+      "terms": ["iran-funding", "amendment"],
+      "actor": "Sens. Tammy Duckworth (D–IL), Tim Kaine (D–VA) and Jeff Merkley (D–OR)",
+      "authorship": "The individual drafting authorship is not established.",
+      "fact": "The public Dec. 1 draft is shown here as a reference for the Dec. 11 H.R. 1520 exchange, not as the text at the Senate desk.",
+      "why": "The public draft, the reported White House wording and the Senate desk copy have not been verified as identical.",
+      "means": "Ten calendar days separate the Dec. 1 public draft from the Dec. 11 H.R. 1520 floor exchange. The badge moves as a reference, not as a verified filing, transfer, or adoption.",
+      "sources": [
+        [
+          "Dec. 1 public draft, DAV26K17 N44",
+          "https://www.warren.senate.gov/wp-content/uploads/2026/12/Iran-War-Funding-Amendment.pdf"
+        ],
+        [
+          "Dec. 11 H.R. 1520 floor exchange",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Iran funding cutoff · public draft"
+      },
+      "custodyFloorActivity": {
+        "alongside": [
+          "organ"
+        ]
+      },
+      "custodyDraftPlacement": {
+        "record": "iran-funding-draft",
+        "label": "Iran funding cutoff · public draft"
+      },
+      "custodyPlacementOnly": true
+    },
+    {
       "id": "organ-iran-cutoff-desk-copy",
       "date": "2026-12-11",
       "lane": "organ",
@@ -8829,7 +8870,7 @@
         "caption": "Duckworth’s Senate desk copy is not public in the floor record",
         "explanation": "The dotted badge marks a missing document, not a confirmed new edition. A later reading from the floor supports the core funding restriction, but does not establish that the December public PDF, desk copy and White House wording were identical."
       },
-      "evidenceDisclosure": ["Exact text missing", "The dotted border and question mark mean the floor record identifies an amendment at the Senate clerk’s desk, but we have not verified a public copy of that exact text. The Dec. 1 PDF and Van Hollen’s partial reading are clues, not substitutes."],
+      "evidenceDisclosure": ["Exact text missing", "The dotted border and question mark mean the floor record identifies an amendment at the Senate clerk’s desk, but we have not verified a public copy of that exact text. The record does not say whether Barrasso saw it. The Dec. 1 PDF and Van Hollen’s partial reading are clues, not substitutes."],
       "sources": [
         [
           "Congressional Record · “at the desk”",
@@ -8850,7 +8891,7 @@
       ],
       "boardMarker": {
         "icon": "draft",
-        "label": "Senate desk copy?",
+        "label": "H.R. 1520 + Iran funding cutoff · Senate desk copy Barrasso (R–WY) saw?",
         "billKey": "organ"
       },
       "custodyEvidenceState": "missing",
@@ -8886,10 +8927,6 @@
             "organ-iran-cutoff-consent-blocked"
           ]
         ]
-      },
-      "custodyDraftPlacement": {
-        "record": "iran-funding-draft",
-        "label": "Iran funding cutoff · public draft"
       }
     },
     {
@@ -8988,7 +9025,7 @@
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "At 6:20 p.m. Eastern, Kaine described revisions worked on with Republican senators and the White House, naming Wicker, Rounds, Sheehy and Sullivan. At 6:35 p.m., Van Hollen read the amendment’s purpose and core funding restriction: it would reach funds from other laws and transfers until Congress authorized force.",
-      "why": "The negotiators were trying to trade a limit on offensive operations for agreement to fund other defense priorities. This is what senators said about the bargain before the final stopgap vote.",
+      "why": "Kaine described a trade over the Iran war funding cutoff: cut off Pentagon funding for unauthorized offensive military operations against Iran in exchange for agreement on other defense spending. The House stopgap gave Congress a way to keep the government open without accepting that cutoff, weakening the senators’ leverage. The exact negotiated text remains unverified.",
       "means": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill.",
       "terms": [],
       "processLink": {
@@ -9058,7 +9095,7 @@
         "caption": "Negotiators described revised Iran language, but no exact text is public here",
         "explanation": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law."
       },
-      "evidenceDisclosure": ["Negotiated wording missing", "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. We place it at his Dec. 11 floor account, not at a known drafting or approval time."],
+      "evidenceDisclosure": ["Negotiated wording missing", "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. This Dec. 11 replay stop is an editorial reconstruction based on Kaine’s floor account, which came after Barrasso’s objection. Its position is not a verified sequence of edits or proof that H.R. 1520 carried it."],
       "sources": [
         [
           "Kaine’s Dec. 11 floor account",
@@ -9075,7 +9112,7 @@
       ],
       "boardMarker": {
         "icon": "draft",
-        "label": "White House draft?",
+        "label": "H.R. 1520 + Iran funding cutoff · White House draft?",
         "billKey": "organ"
       },
       "custodyEvidenceState": "missing",
@@ -9129,22 +9166,22 @@
       "id": "organ-iran-cutoff-duckworth-interview",
       "date": "2026-12-13",
       "lane": "organ",
-      "title": "Duckworth describes the negotiations after the stopgap became law",
+      "title": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
       "actor": "Sen. Tammy Duckworth (D–IL)",
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "On Face the Nation, Duckworth described exchanges over Iran language and said she was seeking limits on offensive operations, not an end to defensive protection for troops. The interview is her account, not a release of the exchanged drafts.",
-      "why": "The cutoff failed to make it into the stopgap, but the interview explains why the negotiations were not over.",
-      "means": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law.",
+      "why": "The Iran war funding cutoff was left out of H.R. 1520. Duckworth said she wanted to block funding for offensive operations against Iran, not stop defensive protection for U.S. troops.",
+      "means": "Placed beside the H.R. 1520 train because it follows the failed effort to add the Iran war funding cutoff to the stopgap. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law.",
       "terms": [],
       "processLink": {
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Duckworth describes the negotiations after the stopgap became law",
-        "explanation": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
+        "caption": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
+        "explanation": "Placed beside the H.R. 1520 train because it follows the failed effort to add the Iran war funding cutoff to the stopgap. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
       },
-      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed H.R. 1520 effort. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
+      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed effort to add the Iran war funding cutoff to H.R. 1520. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
       "sources": [
         [
           "CBS · watch/read Duckworth’s Dec. 13 interview",
@@ -18007,7 +18044,7 @@
       "records": [
         "organ-house-enrollment-correction"
       ],
-      "label": "House agrees to H.Con.Res. 128, a separate H.R. 1520 correction",
+      "label": "House agrees to H.Con.Res. 128 · Changes H.R. 1520’s title",
       "auditNew": true
     },
     {
@@ -18021,7 +18058,7 @@
       "records": [
         "organ-correction-senate-received"
       ],
-      "label": "Senate receives H.Con.Res. 128 from the House",
+      "label": "Senate receives H.Con.Res. 128 · Changes H.R. 1520’s title",
       "auditNew": true
     },
     {
@@ -18029,6 +18066,20 @@
         "organ-senate-stopgap-cloture-passed"
       ],
       "label": "Senate ends debate on accepting the House funding text, 85–14",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "organ-iran-cutoff-public-draft-in-train"
+      ],
+      "label": "Iran funding cutoff · public draft",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "iran-cutoff-white-house-text"
+      ],
+      "label": "H.R. 1520 + Iran funding cutoff · White House draft?",
       "auditNew": true
     },
     {
@@ -18050,13 +18101,6 @@
         "organ-iran-cutoff-floor-account"
       ],
       "label": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
-      "auditNew": true
-    },
-    {
-      "records": [
-        "iran-cutoff-white-house-text"
-      ],
-      "label": "Negotiators described revised Iran language, but no exact text is public here",
       "auditNew": true
     },
     {
@@ -18090,7 +18134,7 @@
       "records": [
         "organ-correction-senate-agreed"
       ],
-      "label": "Senate agrees to H.Con.Res. 128 by unanimous consent",
+      "label": "Senate agrees to H.Con.Res. 128 by unanimous consent · Changes H.R. 1520’s title",
       "auditNew": true
     },
     {
@@ -18118,7 +18162,7 @@
       "records": [
         "organ-iran-cutoff-duckworth-interview"
       ],
-      "label": "Duckworth describes the negotiations after the stopgap became law",
+      "label": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
       "auditNew": true
     },
     {

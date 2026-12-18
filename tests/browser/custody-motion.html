@@ -97,8 +97,8 @@ frame.onload=async()=>{
       moves.push([changes('in'),changes('out')]);
       if(q('.custody-current-title').textContent.includes('signs H.R. 1520')){checkSigningPhases(false);break;}
     }
-    assert(states.length===26&&q('.custody-current-title').textContent.includes('signs H.R. 1520'),
-      'walked every recorded action, including four Dec. 11 evidence stops, through signing: '+states.length);
+    assert(states.length===29&&q('.custody-current-title').textContent.includes('signs H.R. 1520'),
+      'walked every recorded action, including the public drafts and Dec. 11 evidence stops, through signing: '+states.length);
     assert(verifiedWrap,'exercised the long referral badge disappearing before the 46–1 vote');
     assert(moves.some(([ins])=>ins.length>=2),'same-stop append test exercises multiple badges');
     assert(moves.some(([,outs])=>outs.length>=2),'handoff test exercises multiple retirements');
