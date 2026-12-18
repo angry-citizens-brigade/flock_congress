@@ -78,36 +78,46 @@
     "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353",
     "paths": [
       [
-        "Path 1: Accept the House version, but with a change.",
+        "Accept the House text as-is",
         [
           [
-            "amendment-7120",
-            "“Let’s accept the House version with this edit.” That’s a first-degree amendment because it changes what the Senate would agree to directly."
-          ],
-          [
-            "amendment-7121",
-            "“Let’s change that proposed edit.” It edits 7120, not the bill directly. That’s a second-degree amendment."
+            "concurrence-motion",
+            "[[thune]] asked the Senate to accept the House wording unchanged. If the Senate agrees, the House does not need to vote again. This motion has no amendment number."
           ]
         ]
       ],
       [
-        "Path 2: Send it to committee with instructions.",
+        "OR Accept the House text with a change",
+        [
+          [
+            "amendment-7120",
+            "[[thune]] proposed adding an effective date: one day after enactment. If the Senate accepts the House text with a change, the House must agree to the revised text."
+          ],
+          [
+            "amendment-7121",
+            "This second-degree amendment would change the one-day delay in 7120 to two days. It edits the proposal, not the bill directly."
+          ]
+        ]
+      ],
+      [
+        "OR Send it to Senate committee",
         [
           [
             "referral-motion-7122",
-            "[[thune]] proposed sending the House’s version to the Senate Energy and Natural Resources Committee and telling it to report back immediately with amendment 7122. The bill wasn’t actually sent there at this step."
+            "[[thune]] proposed referring the House message to the Senate Energy and Natural Resources Committee with instructions to report back immediately with a three-day delay after enactment. No referral happened at this step."
           ],
           [
             "amendment-7123",
-            "“Change the instructions we’d give the committee.”"
+            "This would change the effective-date delay in the proposed committee instructions from three days to four."
           ],
           [
             "amendment-7124",
-            "“Change that proposed change to the instructions.” It edits 7123."
+            "This edits 7123, replacing four days with five. It does not change the underlying surveillance provisions."
           ]
         ]
       ]
-    ]
+    ],
+    "textSource": "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
   },
   "houseProcedures": {
     "hres1398": {
@@ -8455,7 +8465,7 @@
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
       "fact": "[[thune]] offered S.Amdt. 7120 directly to the pending motion to agree. That is why it is called a first-degree amendment.",
       "why": "This was a proposed edit before agreeing to the House version. It did not change the bill on its own.",
-      "means": "The floor record verifies the proposal, not its wording or adoption.",
+      "means": "The printed amendment adds a one-day delay after enactment. This record does not show adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8468,6 +8478,10 @@
         [
           "Congress.gov · S.Amdt. 7120",
           "https://www.congress.gov/amendment/119th-congress/senate-amendment/7120"
+        ],
+        [
+          "Congressional Record · printed amendment, p. S6628",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
         ]
       ],
       "boardMarker": {
@@ -8500,7 +8514,7 @@
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
       "fact": "[[thune]] offered S.Amdt. 7121 to change his pending S.Amdt. 7120. That is a second-degree amendment, like suggesting a change to someone’s tracked edit.",
       "why": "This proposal edits another proposal. It does not edit the House bill directly.",
-      "means": "The floor record verifies the proposal, not its wording or adoption.",
+      "means": "The printed amendment changes one day to two. This record does not show adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8513,6 +8527,10 @@
         [
           "Congress.gov · S.Amdt. 7121",
           "https://www.congress.gov/amendment/119th-congress/senate-amendment/7121"
+        ],
+        [
+          "Congressional Record · printed amendment, p. S6628",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
         ]
       ],
       "boardMarker": {
@@ -8545,7 +8563,7 @@
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
       "fact": "[[thune]] proposed sending the message to the Energy and Natural Resources Committee with instructions to report it back immediately with S.Amdt. 7122.",
       "why": "This was a request to send the House message to committee, not a transfer. At this step the bill stayed on the Senate floor.",
-      "means": "The record verifies the motion, but the exact amendment wording and any adoption are not verified here.",
+      "means": "The printed referral instructions include a three-day delay after enactment. This record does not show adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8558,6 +8576,10 @@
         [
           "Congress.gov · S.Amdt. 7122",
           "https://www.congress.gov/amendment/119th-congress/senate-amendment/7122"
+        ],
+        [
+          "Congressional Record · printed amendment, p. S6628",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
         ]
       ],
       "boardMarker": {
@@ -8590,7 +8612,7 @@
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
       "fact": "[[thune]] offered S.Amdt. 7123 to change the instructions tied to S.Amdt. 7122.",
       "why": "This would edit the instructions in the proposed committee referral. It would not send the bill to committee on its own.",
-      "means": "The floor record verifies the proposal, not its wording or adoption.",
+      "means": "The printed amendment changes three days to four. This record does not show adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8603,6 +8625,10 @@
         [
           "Congress.gov · S.Amdt. 7123",
           "https://www.congress.gov/amendment/119th-congress/senate-amendment/7123"
+        ],
+        [
+          "Congressional Record · printed amendment, p. S6628",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
         ]
       ],
       "boardMarker": {
@@ -8635,7 +8661,7 @@
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
       "fact": "[[thune]] offered S.Amdt. 7124 to change S.Amdt. 7123, the pending proposal to edit the referral instructions.",
       "why": "This was another edit to a proposed edit. It did not change the House text, move the bill, or show Senate approval.",
-      "means": "The floor record verifies the proposal, not its wording or adoption.",
+      "means": "The printed amendment changes four days to five. This record does not show adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8648,6 +8674,10 @@
         [
           "Congress.gov · S.Amdt. 7124",
           "https://www.congress.gov/amendment/119th-congress/senate-amendment/7124"
+        ],
+        [
+          "Congressional Record · printed amendment, p. S6628",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-pt1-PgS6619.pdf#page=10"
         ]
       ],
       "boardMarker": {

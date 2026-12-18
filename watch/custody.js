@@ -841,7 +841,7 @@
       return bottom;
     }
     function fittedEvidence(ids){
-      const marks=[...root.querySelectorAll(badgeSelector)].filter(b=>ids.has(b.dataset.event));
+      const marks=[...root.querySelectorAll(badgeSelector)].filter(b=>(ids.has(b.dataset.event)||b.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id))));
       const bounds=marks.map(b=>b.getBoundingClientRect()).filter(r=>r.width>0);
       if(!bounds.length)return;
       const view=board.getBoundingClientRect();
@@ -1793,7 +1793,33 @@
             appendInOrder(v,rank(e));
           }
           for(const [kind,mark] of [['procedure','procedure'],['finalization','magnifier'],['text','draft']]){
+            const senateOptions=train.key==='s1353'&&kind==='procedure'&&id==='sf'
+              ? data.s1353SenatePathGuide?.paths.map(([,steps])=>steps
+                  .map(([key])=>pile[kind].find(e=>e.id==='fia-s1353-senate-'+key+'-dec17')).filter(Boolean))??[]
+              : [];
             for(const e of pile[kind]){
+              const option=senateOptions.findIndex(group=>group.includes(e));
+              if(option!==-1){
+                const members=senateOptions[option];
+                if(e!==members[0])continue;
+                const active=members.find(v=>currentIds.has(v.id))??e;
+                const first=e.boardMarker.code, last=members.at(-1).boardMarker.code.split(' ').at(-1);
+                const label=option===0?'S. 1353 · Thune (R–SD) asks Senate to accept House text as-is':
+                  'OR '+first+(members.length>1?'–'+last:'')+' · Thune (R–SD) asks Senate to '+
+                    (option===1?'accept House text with a change':'send it to committee');
+                const badge=record(active,label,'custody-procedure custody-senate-option',option===1?'amendment':'procedure');
+                badge.dataset.custodyOptionMembers=members.map(v=>v.id).join(' ');
+                if(members.some(v=>currentIds.has(v.id)))badge.dataset.custodyCurrent='';
+                else badge.dataset.custodyStale='';
+                if(option){
+                  const bubble=el('span',String(members.length),'amendment-section-count');
+                  bubble.setAttribute('aria-hidden','true');
+                  badge.setAttribute('aria-label',(badge.getAttribute('aria-label')??label)+' · '+members.length+' numbered amendment'+(members.length===1?'':'s'));
+                  badge.append(bubble);
+                }
+                appendInOrder(badge,rank(e));
+                continue;
+              }
               const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
                 (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):
                   kind==='procedure'?procedureIcon(e,mark):mark));
@@ -2637,7 +2663,7 @@
       });
     }
     function activityTargets(ids){
-      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>ids.has(badge.dataset.event));
+      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>(ids.has(badge.dataset.event)||badge.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id))));
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
