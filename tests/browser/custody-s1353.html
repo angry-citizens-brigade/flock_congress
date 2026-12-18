@@ -37,6 +37,14 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(referral?.dataset.actColor==='Memorial'&&ink(referral)===memorialInk&&
       win.getComputedStyle(referral).backgroundColor!=='rgba(0, 0, 0, 0)',
       'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
+    assert(referral?.querySelector('[data-icon="procedure"]'),'the referral edge uses the gavel');
+    const procedureLegend=q('.board-key-action[data-event="lex-procedure"]');
+    const gavel=procedureLegend?.querySelector('[data-icon="procedure"]');
+    assert(gavel&&win.getComputedStyle(gavel).maskImage.includes('icon-procedure.svg'),'the legend uses the shared gavel asset');
+    procedureLegend.click();
+    assert(q('#inspector h2')?.textContent==='Procedure'&&q('#inspector').textContent.includes('not a recorded vote'),
+      'the Procedure legend opens its own definition');
+    q('#evidence-dialog [data-close-evidence]').click();
     select(/hears testimony on the memorial/);assert(holder()==='sc','hearing does not move train');
     const hearingIcon=()=>q('.custody-canvas [data-event="memorial-s1353-hearing"] [data-icon]');
     assert(hearingIcon()?.dataset.icon==='hearing','the Memorial hearing uses the desk microphone, not a floor debate icon');

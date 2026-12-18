@@ -31,6 +31,7 @@
     hearing:'Committee hearing: Testimony to a committee or subcommittee, not a vote.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
+    procedure:'Procedure: A step such as taking up a bill, filing a motion, or referring a bill. Not a recorded vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
     'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
     vote:'Recorded vote: The chamber or committee voted; read the badge for what was decided.',
@@ -1153,7 +1154,7 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing',procedure:'Procedure','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2891,7 +2892,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -4964,6 +4965,7 @@
   addAliases('published-draft','published draft');
   addAliases('signed-letter','signed letter');
   addAliases('recorded-vote','recorded vote');
+  addAliases('procedure','legislative procedure');
   addAliases('debate-rules','debate rules');
   addAliases('public-law','became law');
   addAliases('amendment','amendment','amendments','proposed amendment');

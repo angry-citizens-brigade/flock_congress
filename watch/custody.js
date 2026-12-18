@@ -1449,7 +1449,7 @@
           labels.append(el('span',route.label,'custody-edge-label baseline'));
         for(const row of rows){
           const routeVote=defenseStops[row.event.id]?.routeVote;
-          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':null);
+          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':row.event.boardMarker?.icon==='procedure'?'procedure':null);
           const act=billOf(data,row.billKey)?.act;
           if(act)b.dataset.actColor=act;
           if(currentIds.has(row.event.id)&&row.kind!=='inferred')b.dataset.custodyCurrent='';
@@ -1709,7 +1709,8 @@
           for(const [kind,mark] of [['procedure','debate-rules'],['finalization','magnifier'],['text','draft']]){
             for(const e of pile[kind]){
               const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
-                (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):mark));
+                (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):
+                  kind==='procedure'&&(e.boardMarker?.icon==='procedure'||e.custodyKind==='procedure')?(e.boardMarker?.icon??mark):mark));
               if(currentIds.has(e.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(e));

@@ -560,6 +560,10 @@
       "name": "Awaiting formal committee report",
       "definition": "The committee has voted to recommend the bill, but it has not yet formally filed its recommendation with the chamber. The stop-hand marks that wait, not a delayed vote or a procedural hold."
     },
+    "procedure": {
+      "name": "Procedure",
+      "definition": "The gavel marks a procedural step: for example, a chamber receives or takes up a bill, or a lawmaker files a motion to limit debate or refer a bill. Read the badge for what actually took effect. A motion is not its outcome, and the gavel is not a recorded vote."
+    },
     "debate-rules": {
       "name": "Debate rules",
       "definition": "A House resolution that sets how lawmakers consider a bill, including how long debate lasts and what changes they can propose. See the badge’s evidence panel for what happened to that resolution.",
@@ -6996,7 +7000,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "Senate refers the memorial bill to Energy and Natural Resources"
@@ -7070,7 +7074,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "Senate committee orders the memorial bill reported with an amendment"
@@ -7255,7 +7259,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "House Clerk receives Senate notice that the memorial bill passed"
@@ -7463,7 +7467,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "S. 1353 · Fast-track motion"
@@ -8030,7 +8034,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "S. 1353 · Senate receives House text"
@@ -8075,7 +8079,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "consent",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "S. 1353 · Senate takes up House text"
@@ -8113,7 +8117,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "S. 1353 · Motion to accept House text"
@@ -8160,7 +8164,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "debate-rules",
+        "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
         "label": "S. 1353 · Cloture filed on motion to agree"
@@ -8288,7 +8292,7 @@
         ]
       ],
       "boardMarker": {
-        "icon": "amendment",
+        "icon": "procedure",
         "code": "S.Amdt. 7122",
         "billKey": "s1353",
         "label": "S.Amdt. 7122 · Proposes referral with instructions"
