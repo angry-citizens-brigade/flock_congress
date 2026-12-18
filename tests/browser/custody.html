@@ -534,7 +534,7 @@ function check(frame,i){
       jump.dispatchEvent(new doc.defaultView.Event('change'));
       assert(jump.selectedOptions[0].dataset.kind==='today','selected the calendar-only Today stop');
       const carried=region.querySelector('[data-custody-holder="law"] .custody-enacted');
-      assert(carried?.dataset.event==='organ-stopgap-signed'&&carried.textContent==='Became law',
+      assert(carried?.dataset.event==='organ-stopgap-signed'&&carried.textContent.replace('🇮🇱','').trim()==='Became law',
         'Today keeps the enactment badge with its original signing evidence');
       assert(!region.querySelector('[data-event="organ-stopgap-signed"].outcome'),
         'Today does not replay the signing as a new action');

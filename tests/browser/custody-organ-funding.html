@@ -1,0 +1,47 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,label)=>{if(!ok)throw Error(label)};
+const interview='https://www.instagram.com/breakingpoints/reel/DgyChwJPRYH/';
+const ids={draft:'house-funding-substitute-1520',house:'organ-house-stopgap-approved',
+  senate:'organ-senate-stopgap-concurred',signed:'organ-stopgap-signed'};
+(async()=>{try{
+  for(const [width,id,rows] of [
+    [390,ids.draft,null],
+    [1440,ids.house,'Democrats|160|50;Republicans|183|24;Independents|1|0;Total|344|74'],
+    [390,ids.senate,'Democrats|34|10;Republicans|47|4;Independents|1|0;Total|82|14'],
+    [1440,ids.signed,null]
+  ]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=920;
+    const loaded=new Promise(r=>frame.onload=r);
+    frame.src='index.html?board=custody&acts=Organ&replay='+id;
+    document.body.append(frame);await loaded;
+    const d=frame.contentDocument,q=s=>d.querySelector(s), win=frame.contentWindow;
+    const badge=q('#custody-scroll [data-event="'+id+'"]:has(.custody-board-flag-face)');
+    assert(badge,'scoped board flag exists for '+id);
+    const flag=badge.querySelector('.custody-board-flag-face');
+    if(!q('#board-show-flags').checked)q('#board-show-flags').click();
+    assert(flag.textContent==='🇮🇱'&&win.getComputedStyle(flag).visibility==='visible','flag appears when enabled '+id);
+    q('#board-show-flags').click();
+    assert(win.getComputedStyle(flag).visibility==='hidden','same checkbox hides the board flag');
+    q('#board-show-flags').click();badge.click();
+    const pane=q('#inspector'),guide=pane?.querySelector('.organ-funding-readout');
+    assert(q('#evidence-dialog').open&&guide?.querySelector('a').href===interview,'opens actual panel with exact interview link '+id);
+    assert(guide.textContent.includes('bargaining chip')&&guide.textContent.includes('Andreone’s account'),'explains and attributes the leverage claim');
+    for(const name of ['johnson','jeffries','delauro','kaine','duckworth','merkley']){
+      const linked=guide.querySelector('button[data-person="'+name+'"]');
+      assert(linked?.nextElementSibling?.classList.contains('custody-debate-support'),'source-backed inline flag next to '+name);
+    }
+    const table=pane.querySelector('.recorded-party-vote');
+    if(rows){
+      assert(table&&[...table.querySelectorAll('thead th')].map(x=>x.textContent).join('|')==='Party|Yes|No','three requested columns');
+      const actual=[...table.querySelectorAll('tbody tr,tfoot tr')].map(x=>[...x.cells].map(c=>c.textContent).join('|')).join(';');
+      assert(actual===rows,'exact roll call party totals: '+actual);
+      assert(table.querySelector('a').href.includes(id===ids.house?'2026343':'00305'),'links the correct official named roll');
+      assert(table.getBoundingClientRect().right<=width+1,'vote table stays within the viewport');
+    }else assert(!table,'document and signature do not look like votes');
+    if(id===ids.senate)assert(guide.textContent.includes('objected')&&guide.textContent.includes('Merkley')&&guide.textContent.includes('voted yes'),'reports objection separately from final vote');
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
