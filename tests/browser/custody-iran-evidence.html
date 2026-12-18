@@ -12,6 +12,24 @@ const cases=[
 ];
 (async()=>{try{
   for(const width of [390,1440]){
+    for(const [replay,placed] of [['iran-funding-draft',false],['organ-iran-cutoff-desk-copy',true]]){
+      const frame=document.createElement('iframe');frame.width=width;frame.height=920;
+      const loaded=new Promise(resolve=>frame.onload=resolve);
+      frame.src='index.html?board=custody&acts=NDAA,Organ&replay='+replay;
+      document.body.append(frame);await loaded;
+      const doc=frame.contentDocument,win=frame.contentWindow;
+      const drafts=[...doc.querySelectorAll('#custody-scroll .custody-mark[data-event="iran-funding-draft"]')];
+      assert(drafts.length===1,'the public draft is not duplicated '+replay);
+      const draft=drafts[0];
+      if(placed){
+        assert(draft.closest('.custody-train[data-bill="organ"]'),'the public draft joins the Organ train');
+        assert(win.getComputedStyle(draft).borderTopStyle==='dotted','the link is inferred, not a verified match');
+        assert(draft.nextElementSibling?.dataset.event==='organ-iran-cutoff-desk-copy','the public draft sits before the missing desk copy');
+        draft.click();
+        assert(doc.querySelector('#inspector').textContent.includes('has not been verified as the desk copy'),'the source panel explains the uncertain match');
+      }else assert(draft.closest('.custody-draft-origin [data-event]'),'keep the true Dec. 1 draft origin');
+      frame.remove();
+    }
     for(const [id,act,state,icon,phrase] of cases){
       const frame=document.createElement('iframe');frame.width=width;frame.height=920;
       const loaded=new Promise(resolve=>frame.onload=resolve);
@@ -24,7 +42,12 @@ const cases=[
       const dotted=state==='inferred'||state==='missing';
       assert(win.getComputedStyle(badge).borderTopStyle===(dotted?'dotted':'solid'),'wrong border '+id);
       assert(badge.textContent.trim().endsWith('?')===(state==='missing'),'wrong question mark '+id);
-      assert(!!badge.querySelector('s')===(state==='blocked'),'wrong strike '+id);
+      assert(!badge.querySelector('s'),'evidence labels have no strike-through '+id);
+      if(state==='blocked'){
+        assert(badge.textContent.endsWith('Iran funding cutoff · Blocked by Barrasso (R–WY)'), 'blocked label names the text and objector');
+        assert(badge.closest('.custody-train[data-bill="organ"]'), 'the blocked request is in the same H.R. 1520 train');
+        assert(badge.closest('[data-custody-holder="sf"]'), 'the blocked request sits at the Senate floor');
+      }
       badge.click();
       assert(q('#evidence-dialog')?.open&&q('#inspector')?.textContent.toLowerCase().includes(phrase.toLowerCase()),'wrong panel '+id);
       assert(q('#inspector .evidence-trail-readout button[data-event]'),'missing related evidence links '+id);

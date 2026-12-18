@@ -1623,5 +1623,4 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-mark[data-custody-evidence-state="blocked"]{border-style:solid}
 .custody-mark[data-custody-evidence-state="inferred"],
 .custody-mark[data-custody-evidence-state="missing"]{border-style:dotted;border-width:2px}
-.custody-blocked-label{text-decoration-thickness:.13em}
 .board-evidence-key{margin:.3em 0;color:var(--muted);font-size:.76rem}

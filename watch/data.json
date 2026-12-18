@@ -2505,6 +2505,18 @@
             "The missing White House compromise text",
             "iran-cutoff-white-house-text"
           ]
+        ],
+        "sections": [
+          [
+            "Why the published draft later sits on the H.R. 1520 train",
+            "Duckworth identified a cutoff amendment at the Senate desk when seeking consent in connection with H.R. 1520 on December 11. The board places this earlier public draft alongside that attempt for comparison. The dotted border means this PDF has not been verified as the desk copy or formally attached to the bill.",
+            [
+              [
+                "Duckworth’s floor request in the Congressional Record",
+                "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm"
+              ]
+            ]
+          ]
         ]
       }
     },
@@ -8864,6 +8876,10 @@
             "organ-iran-cutoff-consent-blocked"
           ]
         ]
+      },
+      "custodyDraftPlacement": {
+        "record": "iran-funding-draft",
+        "label": "Iran funding cutoff · public draft"
       }
     },
     {
@@ -8876,7 +8892,7 @@
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "Duckworth sought unanimous consent to set other pending proposals aside and take up her cutoff in connection with [[hr1520]]. Barrasso objected, arguing that a cutoff would endanger troops. That blocked the request without a roll call. The House text later cleared the Senate without the cutoff.",
       "why": "The House’s stopgap already offered the Senate a way to avoid a shutdown without accepting the cutoff. This objection shut the requested shortcut for adding it.",
-      "means": "The crossed-out badge repeats the cutoff at the moment the request was blocked. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle.",
+      "means": "The gavel badge marks the moment Barrasso blocked the request to take up the cutoff. It does not say the Senate voted it down or that the idea was permanently dead. Senators could still introduce separate legislation or seek another vehicle.",
       "terms": [
         "hr1520"
       ],
@@ -8903,7 +8919,7 @@
       ],
       "boardMarker": {
         "icon": "procedure",
-        "label": "Iran funding cutoff",
+        "label": "Iran funding cutoff · Blocked by Barrasso (R–WY)",
         "billKey": "organ"
       },
       "custodyEvidenceState": "blocked",
