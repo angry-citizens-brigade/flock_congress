@@ -354,8 +354,16 @@
           for(const key of (e.custodySpeech??e.custodyFloorActivity).alongside){
             const contextualTrain=trains.get(key);
             if(!contextualTrain)continue;
-            contextualTrain.speeches??=new Map();
-            contextualTrain.speeches.set(e.id,e);
+            if(e.custodyEvidenceState){
+              // Context records stay at the stage they explain. In particular,
+              // a missing or blocked amendment must not ride to enactment.
+              contextualTrain.evidence??=new Map();
+              if(!contextualTrain.evidence.has(contextualTrain.at))contextualTrain.evidence.set(contextualTrain.at,new Map());
+              contextualTrain.evidence.get(contextualTrain.at).set(e.id,e);
+            }else{
+              contextualTrain.speeches??=new Map();
+              contextualTrain.speeches.set(e.id,e);
+            }
           }
           continue;
         }
@@ -844,6 +852,14 @@
       .map(child=>child.textContent).join('').trim();
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
+      const state=event.custodyEvidenceState;
+      if(state){
+        b.dataset.custodyEvidenceState=state;
+        if(state==='blocked'){
+          b.replaceChildren(el('s',stripMarkup(label),'custody-blocked-label'));
+          b.title='Blocked by objection; no vote';
+        }
+      }
       if(mark)b.prepend(icon(mark));
       if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
       const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
@@ -880,6 +896,12 @@
         b.dataset.custodyEditorialFlag='';
         b.title='U.S. flag: editorial milestone, not a final legislative outcome';
         b.setAttribute('aria-label',(b.getAttribute('aria-label')??stripMarkup(label))+' · U.S. flag: editorial milestone');
+      }
+      if(state){
+        const note={inferred:'placement inferred',missing:'document not publicly verified',
+          blocked:'blocked by objection; no vote',verified:'documented; no change in custody'}[state];
+        const named=b.getAttribute('aria-label')??stripMarkup(label);
+        b.setAttribute('aria-label',named+' · '+note);
       }
       return b;
     };
@@ -1515,14 +1537,15 @@
       }
       const arrivals=[];
       if(!badgeHidden)for(const train of trains.values()){
-        for(const id of new Set([...train.parked.keys(),train.at])){
+        for(const id of new Set([...train.parked.keys(),...(train.evidence?.keys()??[]),train.at])){
           const here=id===train.at;
+          const evidence=train.evidence?.get(id);
           const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
             .map(([kind,items])=>[kind,items.filter(e=>{
               if(here)return appearance.get(e.id)>=train.heldSince;
               return kind!=='procedure'&&relevant.has(e.id);
             })]));
-          if(!here&&!Object.values(pile).some(a=>a.length))continue;
+          if(!here&&!evidence?.size&&!Object.values(pile).some(a=>a.length))continue;
           const parent=here&&train.actKey&&trains.get(train.actKey)?.at===id?activeRows.get(train.actKey):null;
           const strip=el('div',null,here?'custody-train active':'custody-parked');
           strip.dataset.actColor=train.editions.at(-1)?.record.custodyActColor??billOf(data,train.actKey??train.key).act;
@@ -1712,6 +1735,11 @@
           }
           if(here&&id==='law'&&train.enactment){
             appendInOrder(record(train.enactment,'Became law','custody-enacted','law'),rank(train.enactment));
+          }
+          for(const event of evidence?.values()??[]){
+            const badge=record(event,event.boardMarker.label,'custody-speech',event.boardMarker.icon);
+            if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
+            appendInOrder(badge,rank(event));
           }
           for(const e of pile.decisions.filter(e=>!edgeKeys.has(e.id))){
             const v=record(e,localLabel(e),'decision','vote');
@@ -2279,6 +2307,18 @@
         const rightLimit=Math.min(centered.left*zoom-4,centered.badgeLeft*zoom-moat)+vw/2;
         centerX=Math.max(leftLimit,Math.min(rightLimit,badgeMid));
       }
+      if(recenter||centerOverview){
+        // New evidence badges can shift the visual center to one side of
+        // the chart. Keep the promised reserve from that actual center.
+        const offset=centerX-vw/2;
+        const reserve=Math.ceil(Math.max(0,vw/2-(panX+offset),
+          vw/2-(cameraWidth*zoom+panX-vw-offset)));
+        if(reserve){
+          panX+=reserve;
+          sizePanWidth();
+          anchor.style.left=panX+'px';
+        }
+      }
       board.scrollTo({
         left:recenter||centerOverview?panX+centerX-vw/2:
           preserveScreen?oldLeft+panX-oldPanX:beforeX*zoom+panX-x,
@@ -2382,7 +2422,7 @@
       const visible=recordedActionBadges();
       function focus(id){
         const event=byId.get(id),badge=visible.get(id)?.badge;
-        if(!event||!badge||event.scheduled||event.date>frame.selectedDate||!recordInScope(event))return false;
+        if(!event||!badge||event.scheduled||event.custodyEvidenceState||event.date>frame.selectedDate||!recordInScope(event))return false;
         function land(){
           // Use badge layout units, not a screen rect at the current zoom.
           const target=Math.min(.85,(board.clientWidth-28)/Math.max(1,badge.offsetWidth));

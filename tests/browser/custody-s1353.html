@@ -39,7 +39,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       'the dated Senate referral edge label gets the Memorial palette, not the baseline route color');
     assert(referral?.querySelector('[data-icon="procedure"]'),'the referral edge uses the gavel');
     const legendIcons=qa('.board-legend-track .board-key-action [data-icon]').map(i=>i.dataset.icon);
-    assert(legendIcons.join('|')==='draft|procedure|hearing|letter|amendment|frankenstein|public-speech|debate-rules|floor-debate|vote|signing|law',
+    assert(legendIcons.join('|')==='draft|procedure|hearing|letter|amendment|frankenstein|public-speech|interview|debate-rules|floor-debate|vote|signing|law',
       'both layouts follow the approved legend order');
     const signedLegend=q('.board-key-action[data-event="lex-signed-bill"]');
     assert(signedLegend.textContent==='Signed bill'&&win.getComputedStyle(signedLegend.firstElementChild).maskImage.includes('icon-signing.svg'),

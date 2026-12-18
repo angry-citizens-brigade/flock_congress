@@ -41,10 +41,14 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("timeline-activity-notices.html", fixed_now="2026-12-18T07:00:00Z")
 
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
-        self.check_custody_fixture("custody.html")
+        self.check_custody_fixture("custody.html", real_paint=True)
 
     def test_custody_organ_funding_negotiations_and_party_totals(self):
         self.check_custody_fixture("custody-organ-funding.html", fixed_now="2026-12-18T09:00:00Z")
+
+    def test_custody_iran_evidence_badges_show_sources_and_uncertainty(self):
+        self.check_custody_fixture("custody-iran-evidence.html", fixed_now="2026-12-18T15:40:00Z",
+            before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message);")
 
     def test_custody_public_speech_is_context_not_custody(self):
         self.check_custody_fixture("custody-public-speech.html", fixed_now="2026-12-15T23:45:00Z", before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message+' at '+e.lineno);")
@@ -247,7 +251,7 @@ reportFixture();
                 server.shutdown()
                 thread.join()
 
-    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts=""):
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts="", real_paint=False):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
@@ -271,7 +275,7 @@ reportFixture();
                 )
                 html.write_text(html.read_text().replace("<main id=", script + f"<script>{before_scripts}</script><main id=", 1))
             copyfile(HERE / "browser" / fixture, dist / fixture)
-            if fixed_now:
+            if fixed_now or real_paint:
                 self.run_paint_fixture(dist, root, fixture, reduced_motion=reduced_motion)
                 return
             with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
@@ -346,6 +350,15 @@ reportFixture();
             for name in ("README.md", "AGENTS.md"):
                 copyfile(HERE.parent / name, root / name)
             copytree(HERE.parent / "watch", root / "watch")
+            # Keep the synthetic quiet Dec. 13 scenario distinct from the
+            # new interview replay tested by custody-iran-evidence.html.
+            fixture_data = root / "watch" / "data.json"
+            fixture_records = json.loads(fixture_data.read_text())
+            interview = "organ-iran-cutoff-duckworth-interview"
+            fixture_records["replay"] = [
+                frame for frame in fixture_records["replay"] if interview not in frame["records"]
+            ]
+            fixture_data.write_text(json.dumps(fixture_records))
             build(root)
             dist = root / "dist"
             copyfile(HERE / "browser/text-sources-replay-today.html", dist / "text-sources-replay-today.html")
@@ -381,6 +394,15 @@ reportFixture();
             for name in ("README.md", "AGENTS.md"):
                 copyfile(HERE.parent / name, root / name)
             copytree(HERE.parent / "watch", root / "watch")
+            # Keep the synthetic quiet Dec. 13 scenario distinct from the
+            # new interview replay tested by custody-iran-evidence.html.
+            fixture_data = root / "watch" / "data.json"
+            fixture_records = json.loads(fixture_data.read_text())
+            interview = "organ-iran-cutoff-duckworth-interview"
+            fixture_records["replay"] = [
+                frame for frame in fixture_records["replay"] if interview not in frame["records"]
+            ]
+            fixture_data.write_text(json.dumps(fixture_records))
             build(root)
             dist = root / "dist"
             (dist / "current-explorer.html").write_bytes((dist / "explorer.html").read_bytes())
@@ -1315,7 +1337,12 @@ reportFixture();
                     };
                     if(motionOf(correction())||parseFloat(debate().style.left)<=parseFloat(correction().style.left))
                       throw new Error('The debate vote must append without shifting the title correction');
-                    doc.querySelector('#replay-next').click();
+                    // The newer evidence-only stops do not move the legacy train.
+                    for(let i=0;i<5&&!current().includes('70–25');i++){
+                      doc.querySelector('#replay-next').click();
+                      if(!current().includes('70–25')&&bill().dataset.boardNode!=='senate-floor-access')
+                        throw new Error('Evidence-only stops cannot move the stopgap');
+                    }
                     if(!current().includes('70–25')||motionOf(correction())||
                        parseFloat(budget().style.left)<=parseFloat(debate().style.left))
                       throw new Error('The budget waiver must append after both the correction and the debate vote');

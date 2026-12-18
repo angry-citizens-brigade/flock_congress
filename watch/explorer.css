@@ -1616,3 +1616,12 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 
 #inspector .s1353-path-guide [data-current-path-step]{border-inline-start:3px solid currentColor;padding-inline-start:.55em}
 #inspector .s1353-path-guide li p{margin-block:.3em .75em}
+
+/* Evidence status is independent of age, voting and train movement. */
+[data-icon="interview"]{--silhouette:url("icon-interview.svg")}
+.custody-mark[data-custody-evidence-state="verified"],
+.custody-mark[data-custody-evidence-state="blocked"]{border-style:solid}
+.custody-mark[data-custody-evidence-state="inferred"],
+.custody-mark[data-custody-evidence-state="missing"]{border-style:dotted;border-width:2px}
+.custody-blocked-label{text-decoration-thickness:.13em}
+.board-evidence-key{margin:.3em 0;color:var(--muted);font-size:.76rem}

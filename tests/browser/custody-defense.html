@@ -513,6 +513,9 @@ const frames=[
         assert(parseFloat(doc.defaultView.getComputedStyle(resolutionFlag.closest('.custody-stack'))
           .getPropertyValue('--custody-pole-extension'))>0,'the pole extends to support the lifted flag');
         q('#replay-next').click();
+        assert(at('iran-withdrawal')==='hf'&&row('iran-withdrawal').querySelector('[data-event="iran-withdrawal-mast-floor-debate"]'),
+          'documented floor speech precedes the vote and does not move the train');
+        q('#replay-next').click();
         assert(at('iran-withdrawal')==='hf'&&row('iran-withdrawal').lastElementChild.textContent==='House-approved resolution'
           &&row('iran-withdrawal').querySelector('.decision').textContent.includes('213 yes, 208 no')
           &&at('house')==='sf','passage records the tally and House print, without moving the resolution or the NDAA');
@@ -711,8 +714,9 @@ const frames=[
         const options=[...q('#forecast-select').options];
         assert(options.filter(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('H.R. 11244 and H.R. 11245')).length===1,
           'copies do not create an extra timeline stop');
-        assert(+q('#replay-day-entity-count').textContent===keys.length,
-          'the exact-badge menu links to each train copy');
+        const pressBadgeCount=acts.includes('NDAA')?1:0;
+        assert(+q('#replay-day-entity-count').textContent===keys.length+pressBadgeCount,
+          'the exact-badge menu links to each train copy and the in-scope same-day press remarks');
         q('#replay-prev').click();
         assert(!q('.custody-canvas .custody-scheduled')&&keys.every(k=>at(k)==='hc'),
           'rewinding removes the schedule copies, not the bills');

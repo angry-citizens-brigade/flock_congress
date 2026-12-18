@@ -30,6 +30,7 @@
     'floor-debate':'Floor debate: On-record speaking turns, not votes.',
     hearing:'Committee hearing: Testimony to a committee or subcommittee, not a vote.',
     'public-speech':'Public speech: Documented remarks, not a vote or change in custody.',
+    interview:'Interview / press remarks: An attributed account, not a filing, vote, or change in custody.',
     letter:'Signed letter: A written request, not a legislative vote.',
     procedure:'Procedure: A step such as taking up a bill, filing a motion, or referring a bill. Not a recorded vote.',
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
@@ -1188,7 +1189,7 @@
     }
     const iconNames={
       draft:'Published text',procedure:'Procedure',hearing:'Committee hearing',letter:'Signed letter',
-      amendment:'Amendment/Proposal',frankenstein:'Frankenstein bill','public-speech':'Public speech',
+      amendment:'Amendment/Proposal',frankenstein:'Frankenstein bill','public-speech':'Public speech',interview:'Interview / press remarks',
       'debate-rules':'Debate rules','floor-debate':'Floor debate',vote:'Recorded vote',signing:'Signed bill',law:'Became law'
     };
     const proposalLabel='Intelligence bill · exact draft not identified';
@@ -2952,7 +2953,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',interview:'interview','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -2966,6 +2967,8 @@
       }
       legendTrack.append(item);
     }
+    const evidenceKey=el('p','Evidence badges: dotted = inferred placement; dotted with ? = missing text; crossed out = blocked, not necessarily voted down.','board-evidence-key');
+    legendViewport.after(evidenceKey);
     function billKeyMark(key){
       const exact=currentMarks.get(key==='proposal'?'piece:sec618':
         key===packageForecast.color?'funding:vehicle':'bill:'+key);
@@ -3822,7 +3825,7 @@
           const event=byId.get(id),meta=data.replayEvidence[id];
           // The S. 1353 train is drawn by Custody, not the legacy numbered topology.
           // Its chronological records still participate in the Custody date menus and replay.
-          if(!recordInScope(event)||event.custodySpeech||event.lane==='s1353')continue;
+          if(!recordInScope(event)||event.custodySpeech||event.custodyEvidenceState||event.lane==='s1353')continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
@@ -5643,6 +5646,29 @@
     panel.append(terms,disposition,sources);
     return panel;
   }
+  function evidenceTrailReadout(event){
+    const trail=event.evidenceTrail;
+    if(!trail)return null;
+    const panel=el('section',null,'process-context evidence-trail-readout');
+    panel.append(el('h3','Follow the evidence'));
+    for(const [heading,copy,sources] of trail.sections??[]){
+      const part=el('section');
+      part.append(el('h4',heading),rich(el('p'),copy));
+      const links=el('ul',null,'organ-funding-sources');
+      for(const [label,url] of sources){
+        const row=el('li');row.append(link(label+' ↗',url));links.append(row);
+      }
+      part.append(links);panel.append(part);
+    }
+    if(trail.related?.length){
+      const links=el('ul',null,'organ-funding-sources');
+      for(const [label,id] of trail.related){
+        const row=el('li');row.append(btn(label,'event',id,'term'));links.append(row);
+      }
+      panel.append(links);
+    }
+    return panel;
+  }
   function organFundingReadout(event){
     const guide=data.organFundingGuide, step=guide?.records[event.id];
     if(!step)return null;
@@ -5947,6 +5973,8 @@
     if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
     const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     inspector.append(el('h3','Check the record'),links);
+    const trail=evidenceTrailReadout(e);
+    if(trail)inspector.append(trail);
   }
   function showProcess(n){
     inspector.replaceChildren(el('p',n.displayNumber===false?'PROPOSALS':'FLOW NODE '+n.code,'eyebrow'),el('h2',n.title));

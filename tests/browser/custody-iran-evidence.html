@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,label)=>{if(!ok)throw Error(label)};
+const cases=[
+  ['ndaa-iran-funding-amendment-5898','NDAA','verified','amendment','earlier'],
+  ['iran-withdrawal-mast-floor-debate','NDAA','verified','floor-debate','anonymous disclosure'],
+  ['organ-iran-cutoff-desk-copy','Organ','missing','draft','FOIA'],
+  ['organ-iran-cutoff-consent-blocked','Organ','blocked','procedure','without a roll call'],
+  ['organ-iran-cutoff-floor-account','Organ','inferred','public-speech','Van Hollen'],
+  ['iran-cutoff-white-house-text','Organ','missing','draft','clean copies'],
+  ['organ-iran-cutoff-duckworth-interview','Organ','inferred','interview','Face the Nation'],
+  ['ndaa-iran-cutoff-kaine-press','NDAA','inferred','interview','not proof']
+];
+(async()=>{try{
+  for(const width of [390,1440]){
+    for(const [id,act,state,icon,phrase] of cases){
+      const frame=document.createElement('iframe');frame.width=width;frame.height=920;
+      const loaded=new Promise(resolve=>frame.onload=resolve);
+      frame.src='index.html?board=custody&acts='+act+'&replay='+id;
+      document.body.append(frame);await loaded;
+      const doc=frame.contentDocument,q=selector=>doc.querySelector(selector),win=frame.contentWindow;
+      const badge=q('#custody-scroll .custody-mark[data-event="'+id+'"][data-custody-evidence-state="'+state+'"]');
+      assert(badge,'missing board badge '+id+' '+(doc.documentElement.dataset.error??''));
+      assert(badge.querySelector('[data-icon="'+icon+'"]'),'wrong icon '+id);
+      const dotted=state==='inferred'||state==='missing';
+      assert(win.getComputedStyle(badge).borderTopStyle===(dotted?'dotted':'solid'),'wrong border '+id);
+      assert(badge.textContent.trim().endsWith('?')===(state==='missing'),'wrong question mark '+id);
+      assert(!!badge.querySelector('s')===(state==='blocked'),'wrong strike '+id);
+      badge.click();
+      assert(q('#evidence-dialog')?.open&&q('#inspector')?.textContent.toLowerCase().includes(phrase.toLowerCase()),'wrong panel '+id);
+      assert(q('#inspector .evidence-trail-readout button[data-event]'),'missing related evidence links '+id);
+      assert(!q('#inspector .recorded-party-vote'),'evidence badge is not a vote '+id);
+      if(id.includes('mast'))assert(q('#inspector a[href="https://ethics.house.gov/file-a-complaint/"]'),'missing anonymous disclosure link');
+      frame.remove();
+    }
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
