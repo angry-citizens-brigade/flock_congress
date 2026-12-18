@@ -517,7 +517,7 @@
       transform:'translate('+(x-end[0])+'px,'+(y-end[1])+'px)'}));
   }
   function bindBoardGestures({viewport,panButton,getScale,zoom,zoomIn}){
-    let gestureStartScale=null,drag=null,suppressClick=false;
+    let gestureStartScale=null,touchPinch=null,drag=null,suppressClick=false;
     viewport.addEventListener('wheel',event=>{
       // Keep horizontal gestures and Shift-scroll available for panning.
       // Chromium and Firefox report trackpad pinch as a wheel event with Ctrl set.
@@ -529,10 +529,32 @@
       const delta=Math.max(-120,Math.min(120,event.deltaY*unit));
       zoom(getScale()*Math.exp(-delta*(event.ctrlKey ? .012 : .0035)),false,event);
     },{passive:false});
+    // Touchscreen pinch is board-local. One finger still scrolls/pans natively.
+    const pinchPoint=touches=>({
+      clientX:(touches[0].clientX+touches[1].clientX)/2,
+      clientY:(touches[0].clientY+touches[1].clientY)/2,
+      span:Math.hypot(touches[0].clientX-touches[1].clientX,touches[0].clientY-touches[1].clientY)
+    });
+    viewport.addEventListener('touchstart',event=>{
+      if(event.touches.length!==2)return;
+      const point=pinchPoint(event.touches);
+      if(!point.span)return;
+      event.preventDefault();
+      gestureStartScale=null;
+      touchPinch={span:point.span,scale:getScale()};
+    },{passive:false});
+    viewport.addEventListener('touchmove',event=>{
+      if(!touchPinch||event.touches.length!==2)return;
+      event.preventDefault();
+      const point=pinchPoint(event.touches);
+      zoom(touchPinch.scale*point.span/touchPinch.span,false,point);
+    },{passive:false});
+    for(const type of ['touchend','touchcancel'])
+      viewport.addEventListener(type,()=>{touchPinch=null;},{passive:true});
     // Safari offers separate gesture events for a trackpad pinch.
     viewport.addEventListener('gesturestart',event=>{
       event.preventDefault();
-      gestureStartScale=getScale();
+      if(!touchPinch)gestureStartScale=getScale();
     },{passive:false});
     viewport.addEventListener('gesturechange',event=>{
       if(gestureStartScale===null)return;
@@ -2074,6 +2096,12 @@
     const nav=el('span',null,'custody-nav');nav.hidden=!open;
     const zoomLevel=el('output','100%');zoomLevel.setAttribute('aria-live','polite');
     let fitReference=1,fitReferenceKey='',fitBounds=null;
+    function manualOverflowFloor(){
+      if(badgeHidden||trainExtent()<=diagramWidth+12)return fitReference;
+      const extent=Math.max(1,trainExtent()-chamberLeft);
+      return Math.min(fitReference,Math.max(.012,Math.min(fitReference*.78,(board.clientWidth-24)/(extent+120))));
+    }
+    const manualZoom=(value,recenter,point)=>paint(value,recenter,point,headerHeight,false,null,false,true);
     const controls=[['−','Zoom custody board out',-1],['+','Zoom custody board in',1],
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
@@ -2259,7 +2287,7 @@
       }
       return bounds;
     }
-    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null,holdReplayCamera=false){
+    function paint(value,recenter,point,oldHeader=headerHeight,keepFit=false,overview=null,holdReplayCamera=false,manualZoom=false){
       if(!open||!board.clientWidth)return;
       const rect=board.getBoundingClientRect(),vw=board.clientWidth;
       const oldZoom=zoom,oldPanX=panX,oldPanY=panY;
@@ -2305,8 +2333,11 @@
         fitReference=activityFitFloor??probe;
         fitReferenceKey=referenceKey;
       }
-      const floor=fitReference;
-      zoom=holdReplayCamera?oldZoom:recenter?floor:Math.max(floor,Math.min(1.6,value));
+      // Fit is still the established 100% overview. Only manual navigation
+      // can go farther, and only while a train extends beyond the diagram.
+      const zoomFloor=manualOverflowFloor();
+      const floor=manualZoom||oldZoom<fitReference&&!fitMode?zoomFloor:fitReference;
+      zoom=holdReplayCamera?oldZoom:recenter?fitReference:Math.max(floor,Math.min(1.6,value));
       fitMode=keepFit||recenter;
       root.style.zoom=zoom;
       diagramStrokes(zoom);
@@ -2339,7 +2370,7 @@
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
       zoomLevel.textContent=Math.round(zoom/fitReference*100)+'%';
-      controls[0].disabled=zoom<=floor+1e-6;controls[1].disabled=zoom>=1.6;
+      controls[0].disabled=zoom<=fitReference+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
       // At the end of button zoom-out, center the whole board. Gestures
       // retain their pointer/pinch anchor and the board can still be panned.
@@ -2404,7 +2435,7 @@
     }
     window.visualViewport?.addEventListener('resize',()=>{if(phoneViewport.matches&&window.visualViewport.scale===1)resizeCamera();});
     addEventListener('resize',()=>resizeCamera());
-    const gestures=bindBoardGestures({viewport:board,panButton,getScale:()=>zoom,zoom:paint,
+    const gestures=bindBoardGestures({viewport:board,panButton,getScale:()=>zoom,zoom:manualZoom,
       zoomIn:()=>controls[1].click()});
     board.hidden=!open;legacy.hidden=open;
     const panOn=panButton.getAttribute('aria-pressed')==='true';

@@ -9020,7 +9020,7 @@
       "id": "organ-iran-cutoff-floor-account",
       "date": "2026-12-11",
       "lane": "organ",
-      "title": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+      "title": "Kaine explains the Iran war funding cutoff; Van Hollen reads part of the proposal",
       "actor": "Sens. Tim Kaine (D–VA) and Chris Van Hollen (D–MD)",
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
@@ -9032,7 +9032,7 @@
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+        "caption": "Kaine explains the Iran war funding cutoff; Van Hollen reads part of the proposal",
         "explanation": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill."
       },
       "evidenceDisclosure": ["The remarks are on the record; the placement is inferred", "The dotted border means these remarks help explain the stopgap talks, but do not establish that any particular draft was filed or added to H.R. 1520. The reading preserves part of the proposal, not the full text."],
@@ -9080,7 +9080,7 @@
       "id": "iran-cutoff-white-house-text",
       "date": "2026-12-11",
       "lane": "organ",
-      "title": "Negotiators described revised Iran language, but no exact text is public here",
+      "title": "Negotiators described changes to the Iran war funding cutoff; exact text unverified",
       "actor": "Sen. Tim Kaine (D–VA); congressional negotiators and the White House",
       "status": "Document not publicly verified",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
@@ -9092,7 +9092,7 @@
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Negotiators described revised Iran language, but no exact text is public here",
+        "caption": "Negotiators described changes to the Iran war funding cutoff; exact text unverified",
         "explanation": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law."
       },
       "evidenceDisclosure": ["Negotiated wording missing", "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. This Dec. 11 replay stop is an editorial reconstruction based on Kaine’s floor account, which came after Barrasso’s objection. Its position is not a verified sequence of edits or proof that H.R. 1520 carried it."],
@@ -9225,7 +9225,7 @@
       "id": "ndaa-iran-cutoff-kaine-press",
       "date": "2026-12-14",
       "lane": "senate",
-      "title": "Kaine says there is agreement on Iran wording, but not on the money",
+      "title": "Kaine says negotiators agreed on Iran war funding cutoff wording, but not on funding",
       "actor": "Sen. Tim Kaine (D–VA)",
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
@@ -9237,7 +9237,7 @@
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Kaine says there is agreement on Iran wording, but not on the money",
+        "caption": "Kaine says negotiators agreed on Iran war funding cutoff wording, but not on funding",
         "explanation": "Placed by the tracked defense compromise because Kaine pointed to the defense bill after the stopgap passed. This is a likely connection, not proof that the language was attached to H.R. 11244 or that the administration had signed off on a complete deal."
       },
       "evidenceDisclosure": ["Possible defense vehicle, not confirmed", "The dotted border means Kaine floated the defense bill, so we put his remarks on that train for context. His remarks do not establish that the cutoff was added to H.R. 11244 or to any other named bill."],
@@ -18100,7 +18100,7 @@
       "records": [
         "organ-iran-cutoff-floor-account"
       ],
-      "label": "Kaine explains the bargain; Van Hollen reads part of the cutoff",
+      "label": "Kaine explains the Iran war funding cutoff; Van Hollen reads part of the proposal",
       "auditNew": true
     },
     {
@@ -18169,7 +18169,7 @@
       "records": [
         "ndaa-iran-cutoff-kaine-press"
       ],
-      "label": "Kaine says there is agreement on Iran wording, but not on the money",
+      "label": "Kaine says negotiators agreed on Iran war funding cutoff wording, but not on funding",
       "auditNew": true
     },
     {

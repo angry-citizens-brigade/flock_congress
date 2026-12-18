@@ -46,6 +46,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_organ_funding_negotiations_and_party_totals(self):
         self.check_custody_fixture("custody-organ-funding.html", fixed_now="2026-12-18T09:00:00Z")
 
+    def test_custody_manual_zoom_gives_overflowing_trains_extra_room(self):
+        self.check_custody_fixture("custody-overflow-zoom.html", fixed_now="2026-12-18T15:40:00Z")
+
     def test_custody_public_draft_stays_neutral_then_arcs_to_organ(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):
