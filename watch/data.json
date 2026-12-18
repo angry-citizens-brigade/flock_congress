@@ -49,6 +49,41 @@
       "priority": 1
     }
   },
+  "s1353SenatePathGuide": {
+    "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353",
+    "paths": [
+      [
+        "Path 1: Accept the House version, but with a change.",
+        [
+          [
+            "amendment-7120",
+            "“Let’s accept the House version with this edit.” That’s a first-degree amendment because it changes what the Senate would agree to directly."
+          ],
+          [
+            "amendment-7121",
+            "“Let’s change that proposed edit.” It edits 7120, not the bill directly. That’s a second-degree amendment."
+          ]
+        ]
+      ],
+      [
+        "Path 2: Send it to committee with instructions.",
+        [
+          [
+            "referral-motion-7122",
+            "[[thune]] proposed sending the House’s version to the Senate Energy and Natural Resources Committee and telling it to report back immediately with amendment 7122. The bill wasn’t actually sent there at this step."
+          ],
+          [
+            "amendment-7123",
+            "“Change the instructions we’d give the committee.”"
+          ],
+          [
+            "amendment-7124",
+            "“Change that proposed change to the instructions.” It edits 7123."
+          ]
+        ]
+      ]
+    ]
+  },
   "houseProcedures": {
     "hres1398": {
       "heading": "What H.Res. 1398 proposed for H.R. 8800",

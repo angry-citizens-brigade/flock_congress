@@ -5583,6 +5583,30 @@
     panel.append(terms,disposition,sources);
     return panel;
   }
+  function s1353SenatePathGuide(event){
+    const guide=data.s1353SenatePathGuide;
+    if(!guide||event.lane!=='s1353'||!event.id.startsWith('fia-s1353-'))return null;
+    const panel=el('section',null,'process-context s1353-path-guide');
+    panel.append(el('h3','Two paths proposed in the Senate'),
+      el('p','On Dec. 17, after the cloture filing, these were proposed paths, not outcomes.'));
+    for(const [title,steps] of guide.paths){
+      const list=el('ul');
+      for(const [key,copy] of steps){
+        const id='fia-s1353-senate-'+key+'-dec17';
+        const label=byId.get(id).boardMarker.label;
+        const item=el('li'),current=id===event.id;
+        const heading=current?el('strong',label):btn(label,'event',id,'term');
+        if(current){item.dataset.currentPathStep='';heading.setAttribute('aria-current','step');}
+        item.append(heading,rich(el('p'),copy));list.append(item);
+      }
+      panel.append(el('h4',title),list);
+    }
+    const analogy=el('p');
+    analogy.append('Think of them as ',el('strong','pending suggestions in a shared document'),
+      '. Some suggestions edit other suggestions. The floor record shows who offered them and how they fit together, but it doesn’t show that any were accepted or tell us exactly what each one said.');
+    panel.append(analogy,link('Senate floor record',guide.source));
+    return panel;
+  }
   function record(e,bill,scope){
     if(!e)return;
     const heading=el('div',null,'record-pane-heading');
@@ -5710,6 +5734,8 @@
     if(newCopy(e.means,!rule&&!e.agendaBrief))brief.push(rich(el('p'),e.means));
     if(newCopy(e.fact,!rule&&!e.agendaBrief&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
     if(brief.length)paneBrief(inspector,...brief);
+    const paths=s1353SenatePathGuide(e);
+    if(paths)inspector.append(paths);
     if(e.possibleBill){
       const scopeNote=el('section',null,'process-context vehicle-watch-note');
       scopeNote.append(el('h3','Which bill number?'),rich(el('p'),e.possibleBill));

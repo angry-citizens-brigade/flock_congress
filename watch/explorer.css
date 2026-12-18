@@ -1605,3 +1605,6 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 
 /* Only the outgoing provision is dotted: its receiving counterpart stays solid. */
 .custody-canvas :is(.custody-source-pin,.custody-section[data-source-bond-side]){border-style:dotted}
+
+#inspector .s1353-path-guide [data-current-path-step]{border-inline-start:3px solid currentColor;padding-inline-start:.55em}
+#inspector .s1353-path-guide li p{margin-block:.3em .75em}
