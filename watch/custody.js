@@ -359,7 +359,16 @@
               // a missing or blocked amendment must not ride to enactment.
               contextualTrain.evidence??=new Map();
               if(!contextualTrain.evidence.has(contextualTrain.at))contextualTrain.evidence.set(contextualTrain.at,new Map());
-              contextualTrain.evidence.get(contextualTrain.at).set(e.id,e);
+              const records=contextualTrain.evidence.get(contextualTrain.at);
+              const placement=e.custodyDraftPlacement;
+              const publicDraft=byId.get(placement?.record);
+              // Reposition the public reference, not the legislative text.
+              // Its original replay stop and evidence panel stay intact.
+              if(publicDraft&&publicDraft.date<=e.date)records.set(publicDraft.id,{
+                ...publicDraft,custodyEvidenceState:'inferred',custodyPlacementRecord:e.id,
+                boardMarker:{...publicDraft.boardMarker,label:placement.label}
+              });
+              records.set(e.id,e);
             }else{
               contextualTrain.speeches??=new Map();
               contextualTrain.speeches.set(e.id,e);
@@ -1364,7 +1373,10 @@
       const focusNode=draftOrigin||(focusedTrain&&(review?.focus??review?.local??focusedTrain.at));
       // A later frame may add an independent draft, but cannot erase an
       // earlier publication. Rewind still stops before unpublished drafts.
-      const publishedDrafts=Object.entries(draftOrigins).filter(([id])=>appearance.has(id));
+      const placedDrafts=new Set([...trains.values()].flatMap(train=>
+        [...train.evidence?.values()??[]].flatMap(records=>[...records.values()]
+          .filter(e=>e.custodyPlacementRecord).map(e=>e.id))));
+      const publishedDrafts=Object.entries(draftOrigins).filter(([id])=>appearance.has(id)&&!placedDrafts.has(id));
       const reached=new Set([...trains.values()].map(t=>t.at));
       for(const r of routes.values())if(r.events.length){reached.add(r.from);reached.add(r.to);}
       for(const [,holder] of publishedDrafts)reached.add(holder);
@@ -1736,7 +1748,8 @@
           for(const event of evidence?.values()??[]){
             const badge=record(event,event.boardMarker.label,'custody-speech',event.boardMarker.icon);
             if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
-            appendInOrder(badge,rank(event));
+            if(event.custodyPlacementRecord)badge.dataset.custodySearchText=event.boardMarker.label;
+            appendInOrder(badge,event.custodyPlacementRecord?appearance.get(event.custodyPlacementRecord)-.25:rank(event));
           }
           for(const e of pile.decisions.filter(e=>!edgeKeys.has(e.id))){
             const v=record(e,localLabel(e),'decision','vote');
