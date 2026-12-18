@@ -2055,7 +2055,7 @@
         // Do not move the page when Fit starts with a visible board, even
         // if fitting changes its height slightly. Ignore subpixel clipping.
         const needsReveal=Math.abs(manualFitScrollOffset())>1;
-        fitActivityScene([],null,{bounds:null});
+        fitActivityScene([],null,{bounds:null,manual:true});
         const delta=needsReveal?manualFitScrollOffset():0;
         if(Math.abs(delta)>1)
           window.scrollBy({top:delta<0?Math.floor(delta):Math.ceil(delta),behavior:'instant'});
@@ -2101,6 +2101,17 @@
       lastWidth=board.clientWidth;lastCap=cap();
       const height=Math.max(1,Math.min(board.clientHeight-headerHeight,innerHeight-headerHeight));
       session.bounds=bounds;
+      if(session.manual){
+        // Start every manual fit from the same geometry. CSS zoom changes
+        // badge widths and can otherwise make adjacent trains clear at
+        // slightly different scales depending on the previous camera.
+        zoom=Math.min(1,Math.max(1,lastWidth-16)/Math.max(1,bounds.right-bounds.left),
+          Math.max(1,height-16)/Math.max(1,bounds.bottom-bounds.top));
+        root.style.zoom=zoom;
+        diagramStrokes(zoom);
+        reflowDiagram();
+        sizeTrainWorld();
+      }
       // Stale edges and badges keep a visible screen stroke at every zoom.
       // Re-measure after scaling so that stroke rounding cannot clip the tail.
       for(let pass=0;pass<4;pass++){

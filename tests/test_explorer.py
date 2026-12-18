@@ -601,7 +601,7 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("legend.append(eventLegend,billLegend)", js)
         self.assertIn("What the badge means", js)
         self.assertIn("billFilterPanel.append(billFilterHeader,badgeScroll)", js)
-        self.assertIn("filterControls.append(watchToggle,billFilterToggle)", js)
+        self.assertIn("filterControls.append(flagToggle,watchToggle,billFilterToggle)", js)
         self.assertIn("billLegend.append(fogButton,filterControls,billFilterPanel)", js)
         self.assertIn("badgeScroll.append(section)", js)
         css = (ROOT / "watch/explorer.css").read_text()
