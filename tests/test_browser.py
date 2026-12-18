@@ -46,6 +46,12 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_organ_funding_negotiations_and_party_totals(self):
         self.check_custody_fixture("custody-organ-funding.html", fixed_now="2026-12-18T09:00:00Z")
 
+    def test_custody_public_draft_stays_neutral_then_arcs_to_organ(self):
+        for reduced in (False, True):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture("custody-draft-flight.html", fixed_now="2026-12-18T15:40:00Z",
+                                           reduced_motion=reduced)
+
     def test_custody_iran_evidence_badges_show_sources_and_uncertainty(self):
         self.check_custody_fixture("custody-iran-evidence.html", fixed_now="2026-12-18T15:40:00Z",
             before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message);")

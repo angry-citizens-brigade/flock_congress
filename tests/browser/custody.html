@@ -229,8 +229,15 @@ function check(frame,i){
         assert(new Set(current.map(b=>b[0])).size===current.length,'unique text badge identities');
         replayStates.push(current);companionStates.push(correctionState());
         const [holder,badges]=fullRow(),last=fullStates.at(-1);
-        if(holder===last?.[0])assert(JSON.stringify(badges.slice(0,last[1].length))===JSON.stringify(last[1]),
-          'the entire badge row appends while the bill stays with '+holder+': '+text);
+        if(holder===last?.[0]){
+          // The negotiated draft is inserted beside its evidence siblings at
+          // its own replay stop. No earlier badge may move relative to another.
+          const white='iran-cutoff-white-house-text';
+          const newlyShowsWhite=badges.some(b=>b[0]===white)&&!last[1].some(b=>b[0]===white);
+          const comparable=newlyShowsWhite?badges.filter(b=>b[0]!==white):badges;
+          assert(JSON.stringify(comparable.slice(0,last[1].length))===JSON.stringify(last[1]),
+            'the badge row preserves all earlier badges while the bill stays with '+holder+': '+text);
+        }
         fullStates.push([holder,badges]);
         if(count===0){
           assert(current.length===1&&current[0][2]==='H.R. 1520'
@@ -279,15 +286,17 @@ function check(frame,i){
           seenSenateCleanup=true;
         }
         if(q('#forecast-select')?.selectedOptions[0]?.textContent.includes('House posts the Senate transplant amendment')){
+          assert(active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"] [data-icon="procedure"]'),
+            'a House agenda posting uses the procedure gavel, not the debate-rule icon');
           seenHousePosting=current.map(b=>b[0]).join('|')==='organ-introduced|organ-senate-amendment'
             &&!!active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]');
         }
         if(text.includes('Same bill number, new proposal')){
           const procedure=active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]');
           const proposal=active[0].querySelector('[data-custody-version="house-funding-substitute-1520"]');
-          assert(procedure?.querySelector('[data-icon="debate-rules"]')
+          assert(procedure?.querySelector('[data-icon="procedure"]')
             &&procedure.nextElementSibling===proposal,
-            'Dec. 8 appends the proposal after the unchanged Nov. 25 talking-head badge');
+            'Dec. 8 appends the proposal after the Nov. 25 procedure badge');
 
           seenDraft=current.map(b=>b[0]).join('|')==='organ-introduced|organ-senate-amendment|house-funding-substitute-1520'
             &&active[0].querySelector('[data-current-edition]')?.dataset.custodyVersion==='organ-senate-amendment';
@@ -313,14 +322,14 @@ function check(frame,i){
           assert(rewrite?.dataset.event==='organ-house-stopgap-approved',
             'the rewrite still opens the House approval and its official sources');
         }
-        if(text.includes('House agrees to a separate title correction')){
+        if(text.includes('House agrees to a separate title change')){
           const titles=[...region.querySelectorAll('.custody-note .custody-title-change dd')].map(el=>el.textContent);
           assert(titles.join('|')==='An Act to prohibit discrimination on the basis of mental or physical disability in cases of organ transplants.|Making continuing appropriations and extensions for fiscal year 2027, and for other purposes.',
             'the correction description gives both exact formal titles');
           assert(active[0].parentElement.dataset.flagDirection==='down'
             &&q('.custody-focus')?.dataset.custodyNode==='hf','House action focuses the correction without moving H.R. 1520');
           assert(companion()?.parentElement.dataset.flagDirection==='up'
-            &&companion().querySelector('.bill').textContent==='H.Con.Res. 128',
+            &&companion().querySelector('.bill').textContent==='H.Con.Res. 128 · Changes H.R. 1520’s title',
             'the resolution starts with its own House floor train');
           const houseConsent=companion().querySelector('.custody-consent');
           assert(houseConsent?.textContent==='House agreed without objection'
@@ -367,7 +376,7 @@ function check(frame,i){
 
           const consent=active[0].lastElementChild;
           assert(consent?.dataset.custodyCompanion==='hconres128'&&consent.dataset.event==='organ-correction-senate-agreed'
-            &&consent.textContent==='H.Con.Res. 128 · Agreed by unanimous consent'
+            &&consent.textContent==='H.Con.Res. 128 · Agreed by unanimous consent · Bill’s title changed'
             &&consent.previousElementSibling?.dataset.event==='organ-senate-stopgap-concurred',
             'consent names the resolution and appends after the main bill votes');
           seenConsent=true;

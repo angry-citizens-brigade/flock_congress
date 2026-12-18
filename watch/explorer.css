@@ -1292,6 +1292,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-mark:is(.decision,.custody-procedure,.custody-consent,.custody-finalization),.custody-edge-vote{border-style:solid;border-radius:0}
 .custody-parked[data-act-color] .custody-mark{background:var(--bill-paper,#f8f4e8);border-color:var(--bill-ink,#c1ae87);color:var(--bill-ink,#392c16)}
 
+.custody-draft-origin[data-act-color="neutral"],.custody-draft-origin .custody-mark[data-act-color="neutral"]{--bill-paper:#fff;--bill-ink:#435048}
+.custody-draft-date{display:block;color:#526158;font-size:max(12px,var(--custody-font-floor,0px))}
 .custody-stack.custody-in-flight::after{visibility:hidden}
 .custody-wire.custody-motion-guide{stroke:#53786a;stroke-dasharray:5 5}
 

@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,text)=>{if(!ok)throw Error(text)};
+(async()=>{try{
+  for(const acts of ['Organ','Memorial','FIA','IAA','NDAA','Ukraine']){
+    const frame=document.createElement('iframe');frame.width=1440;frame.height=920;
+    const loaded=new Promise(r=>frame.onload=r);
+    frame.src='index.html?board=custody&acts='+acts+'&replay=iran-funding-draft';
+    document.body.append(frame);await loaded;
+    const doc=frame.contentDocument,q=s=>doc.querySelector(s);
+    const name='#custody-scroll .custody-mark[data-event="iran-funding-draft"]';
+    const draft=q(name);
+    assert(draft?.closest('.custody-draft-origin')?.textContent.includes('Published Dec 1 · Not filed'),acts+' shows Dec. 1 origin');
+    assert(draft.dataset.actColor==='neutral'&&frame.contentWindow.getComputedStyle(draft).backgroundColor==='rgb(255, 255, 255)',
+      acts+' shows a white neutral draft');
+    if(acts==='Organ'){
+      const select=q('#forecast-select');
+      const target=[...select.options].find(o=>o.textContent.includes('Iran funding cutoff · public draft'));
+      assert(target?.nextElementSibling,'placement stop is available');
+      select.value=target.nextElementSibling.value;
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+      assert(q(name)?.closest('.custody-draft-origin'),'draft stays parked immediately before placement');
+      q('#replay-next').click();
+      const attached=q(name);
+      assert(attached?.closest('.custody-train[data-bill="organ"]'),'same draft joins the train');
+      assert(doc.querySelectorAll(name).length===1,'no duplicate during the transition');
+      const reduced=frame.contentWindow.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      assert(attached.hasAttribute('data-custody-draft-flight')===!reduced,'animation respects reduced motion');
+      if(!reduced){
+        const motion=attached.getAnimations().find(a=>a.effect.getKeyframes().length>10);
+        assert(motion,'badge traverses an arc with its own animation');
+        await motion.finished;
+        assert(!attached.hasAttribute('data-custody-draft-flight'),'animation completes at its dock');
+      }
+    }
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
