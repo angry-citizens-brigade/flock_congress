@@ -1,6 +1,8 @@
 # Flock Congress release log
 
 ## Unreleased
+- Use free donor edges, evenly spaced nearby approaches, and dotted outgoing provision badges in Text Sources.
+- Show board flags temporarily with a checkbox that clears on interaction, connect train cars chronologically, and align bonded provisions above their source badges.
 
 - Give the Second Division Memorial bill its own Act filter and link the versions and text comparison for the House surveillance addition.
 - Search visible source badges by name, dock the search tray snugly under the toolbar, and route text-source arrows to the receiving face. Remove the duplicated change trail from evidence panels.

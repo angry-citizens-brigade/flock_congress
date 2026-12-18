@@ -1003,8 +1003,12 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .committee-hold-hand[data-hold-release]{pointer-events:none}
 
 .board-filter-controls{display:flex;align-items:center;gap:.35rem;min-width:0}
-.board-watch-toggle{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:.2rem;min-height:40px;cursor:pointer;font-size:1rem}
+:is(.board-watch-toggle,.board-flag-toggle){display:inline-flex;flex:none;align-items:center;justify-content:center;gap:.2rem;min-height:40px;cursor:pointer;font-size:1rem}
 .board-watch-toggle>span{font-size:2em;line-height:1}
+.board-flag-toggle .board-flag-glyph{
+  inline-size:23px;block-size:24px;background:center/contain no-repeat url("icon-board-flag.svg")
+}
+.custody-scroll.board-flags-hidden .custody-canvas .custody-mark>.custody-debate-support{visibility:hidden}
 .approval-flow.board-watch-hidden .bill-watch-flag{visibility:hidden}
 @media(max-width:760px){
   .board-filter-controls{gap:.2rem}
@@ -1347,8 +1351,8 @@ dialog .breadcrumbs{margin-right:5.2rem}
   #timeline .custody-nav button:nth-child(3){order:3}
   #timeline .board-key-strip>.board-day-picker{grid-column:1/-1;display:block;margin:0}
   #timeline .board-day-controls{display:flex;align-items:center;gap:4px}
-  #timeline .board-day-controls>.board-watch-toggle{min-width:44px}
-  #timeline .board-day-controls>.board-badge-toggle{width:auto;flex:1;min-height:44px}
+  #timeline .board-day-controls>:is(.board-watch-toggle,.board-flag-toggle){min-width:44px;min-height:44px}
+  #timeline .board-day-controls>.board-badge-toggle{width:auto;flex:1 1 0;min-height:44px;padding-inline:.35rem}
   #timeline .board-mobile-legend{display:block;position:absolute;z-index:12;inset-inline-end:8px;inset-block-start:var(--phone-legend-top,8px)}
   #timeline .board-mobile-legend summary{
     display:grid;place-items:center;inline-size:44px;block-size:44px;border:1px solid #9fb4a3;
@@ -1477,7 +1481,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 /* The search tray mirrors the legend without entering the board's pan/zoom world. */
 #timeline .board-badge-search{
   position:absolute;z-index:12;inset-inline-start:8px;
-  inset-block-start:calc(var(--badge-search-note-height,0px) + 8px);
+  inset-block-start:8px;
 }
 #timeline .board-badge-search:has(.board-badge-search-panel:not([hidden])){z-index:14}
 #timeline .board-badge-search-toggle,#timeline .board-badge-search-header>button{
@@ -1512,6 +1516,10 @@ dialog .breadcrumbs{margin-right:5.2rem}
 @media(max-width:760px){
   #timeline .board-badge-search{inset-block-start:var(--phone-legend-top,8px)}
 }
+/* Desktop Search shares the note's top edge; leave its own gutter. */
+@media(min-width:761px){
+  #timeline .custody-note-dock{padding-inline-start:56px}
+}
 /* The open tray docks to the toolbar even when the note strip grows. */
 #timeline .board-badge-search:has(.board-badge-search-panel:not([hidden])){inset-block-start:4px}
 @keyframes badge-search-down-right{from{transform:translate(-100%,-100%);clip-path:inset(100% 0 0 100%)}to{transform:none;clip-path:inset(0)}}
@@ -1521,27 +1529,29 @@ dialog .breadcrumbs{margin-right:5.2rem}
    single short bond to the added section and a separate dotted source path. */
 .custody-canvas{--custody-bond-stroke:max(4.75px,calc(var(--custody-source-stroke,2px) * 2.35))}
 .custody-source-layer>svg .custody-source-bond{stroke-width:var(--custody-bond-stroke)}
-.custody-stack:has(>[data-custody-memorial-aligned]){gap:4px}
-.custody-stack.up:has(>[data-custody-memorial-aligned]:first-child)::after{
-  top:46px;height:calc(100% + 16px + var(--custody-pole-extension,0px) - 46px)
+.custody-stack:has(>.custody-train>.custody-memorial-raised){gap:4px}
+.custody-stack.up:has(>.custody-train:first-child>.custody-memorial-raised){
+  --custody-stack-top-trim:46px
 }
-.custody-train[data-custody-memorial-aligned]{margin-block-start:44px;gap:3px}
+.custody-stack.up:has(>.custody-train:first-child>.custody-memorial-raised)::after{
+  top:var(--custody-stack-top-trim);
+  height:calc(100% + 16px + var(--custody-pole-extension,0px) - var(--custody-stack-top-trim))
+}
+.custody-train:has(>.custody-memorial-raised){margin-block-start:44px}
 .custody-memorial-senate-edition{margin-inline-end:0}
 .custody-source-gap-open .custody-memorial-senate-edition{margin-inline-end:50px}
 .custody-memorial-raised{position:relative;display:inline-flex;align-items:center}
 .custody-memorial-top{
-  position:absolute;inset-block-end:100%;inset-inline-start:50%;
-  transform:translateX(-50%);display:grid;justify-items:center
+  position:absolute;inset-block-end:100%;inset-inline-start:0;
+  display:grid;justify-items:start
 }
 .custody-section-tag{position:relative;display:inline-flex;align-items:center;flex:none}
 .custody-memorial-insertions{padding:0 .18em;border:0;cursor:pointer}
 .custody-memorial-insertions:focus-visible{outline:2px solid #164477;outline-offset:2px}
-.custody-memorial-bond,.custody-memorial-inline-bond{
+.custody-memorial-bond{
   background:#794128;border-radius:1px;pointer-events:none;flex:none
 }
-.custody-memorial-bond{height:12px;width:var(--custody-bond-stroke)}
-.custody-memorial-inline-bond{height:var(--custody-bond-stroke);width:14px}
-.custody-memorial-source-badge{display:inline-flex;align-items:center;flex:none;margin-inline-end:6px}
+.custody-memorial-bond{height:12px;width:var(--custody-bond-stroke);transform:scaleY(1.4)}
 .custody-memorial-source-badge .text-source-operation{width:1.25rem;height:.92rem;flex:none}
 .custody-source-layer>svg [data-source-act="FIA"] path{stroke:#794128}
 .custody-source-layer>svg [data-source-act="FIA"] .custody-source-arrow{fill:#794128;stroke:none}
@@ -1568,3 +1578,26 @@ dialog .breadcrumbs{margin-right:5.2rem}
 #timeline .board-badge-search-separator{white-space:nowrap;color:var(--deep);font-size:.86rem}
 
 #timeline .board-badge-search-face{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* A thin solid arrow marks chronology within a train, not a legislative
+   route or the dotted transfer of text. The arrow is not interactive. */
+.custody-canvas :is(.custody-train,.custody-parked,.custody-text-train){
+  --custody-car-gap:11px;gap:var(--custody-car-gap)
+}
+.custody-canvas :is(.custody-train,.custody-parked,.custody-text-train)>:not(:first-child,.custody-section-pole){
+  position:relative
+}
+.custody-canvas :is(.custody-train,.custody-parked,.custody-text-train)>:not(:first-child,.custody-section-pole)::before{
+  content:'';position:absolute;pointer-events:none;
+  inset-inline-start:calc(-1 * var(--custody-car-gap));inset-block-start:50%;
+  inline-size:calc(var(--custody-car-gap) - 1px);block-size:7px;transform:translateY(-50%);
+  background:color-mix(in srgb,var(--bill-ink,#465b77) 65%,#fff);
+  clip-path:polygon(0 43%,65% 43%,65% 0,100% 50%,65% 100%,65% 57%,0 57%);
+}
+.custody-source-gap-open .custody-memorial-senate-edition+.custody-memorial-raised::before{visibility:hidden}
+
+/* Provision pins must clear the earlier row and the chamber card. */
+.custody-stack>[data-custody-source-room]{margin-block-start:76px}
+
+/* Only the outgoing provision is dotted: its receiving counterpart stays solid. */
+.custody-canvas :is(.custody-source-pin,.custody-section[data-source-bond-side]){border-style:dotted}

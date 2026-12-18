@@ -181,7 +181,7 @@ const s1353=(id,allow=true)=>{
 };
 const introduced=s1353('memorial-s1353-introduced').trains.get('s1353');
 assert.equal(introduced.at,'sd');
-assert.equal(introduced.editions[0].record.custodyActColor,'neutral');
+assert.equal(introduced.editions[0].record.custodyActColor,'Memorial');
 assert.equal(introduced.editions[0].record.custodySections[0].label,'§1 · Memorial authority to 2032');
 assert.equal(s1353('memorial-s1353-senate-referred').trains.get('s1353').at,'sc');
 assert.equal(s1353('memorial-s1353-hearing').trains.get('s1353').editions.length,1);

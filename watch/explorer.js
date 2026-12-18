@@ -1251,6 +1251,40 @@
       fogText.textContent=hidden?'Show fog':'Hide fog';
     });
     const [filterAll,filterAllText]=legendToggle('Uncheck all','Uncheck all');
+    const flagToggle=el('label',null,'board-flag-toggle');
+    const flagCheck=el('input',null,'board-key-filter');
+    flagCheck.id='board-show-flags';
+    flagCheck.type='checkbox';
+    flagCheck.autocomplete='off';
+    flagCheck.setAttribute('aria-label','Show flags on the board');
+    flagToggle.title='Show flags on the board';
+    const flagGlyph=el('span',null,'board-flag-glyph');
+    flagGlyph.setAttribute('aria-hidden','true');
+    flagToggle.append(flagCheck,flagGlyph);
+    const syncBoardFlags=()=>{
+      const custodyBoard=document.getElementById('custody-scroll');
+      flagCheck.setAttribute('aria-controls',flowScroll.hidden?'custody-scroll':'flow-scroll');
+      custodyBoard?.classList.toggle('board-flags-hidden',!flagCheck.checked);
+    };
+    const hideBoardFlags=()=>{
+      flagCheck.checked=false;
+      syncBoardFlags();
+    };
+    flagCheck.addEventListener('change',syncBoardFlags);
+    window.addEventListener('pageshow',hideBoardFlags);
+    hideBoardFlags();
+    const dismissFlagsOnInteraction=event=>{
+      if(!flagCheck.checked)return;
+      // Direct pointer/keyboard activation of the flag control is the one
+      // exception; e.g. tabbing away from it still clears the temporary view.
+      const onToggle=event.composedPath().includes(flagToggle);
+      const activatesToggle=['pointerdown','click','input','change'].includes(event.type)||
+        (event.type==='keydown'&&[' ','Enter'].includes(event.key));
+      if(!onToggle||!activatesToggle)hideBoardFlags();
+    };
+    for(const type of ['pointerdown','click','wheel','keydown','input','change']){
+      document.addEventListener(type,dismissFlagsOnInteraction,{capture:true,passive:true});
+    }
     const watchToggle=el('label',null,'board-watch-toggle');
     const watchCheck=el('input',null,'board-key-filter');
     watchCheck.id='board-watch-visible';
@@ -1284,7 +1318,7 @@
     billFilterClose.title='Close Bill filters';
     billFilterHeader.append(filterAll,billFilterClose);
     billFilterPanel.append(billFilterHeader,badgeScroll);
-    filterControls.append(watchToggle,billFilterToggle);
+    filterControls.append(flagToggle,watchToggle,billFilterToggle);
     billLegend.append(fogButton,filterControls,billFilterPanel);
     function updateBillFilters({redrawSources=true}={}){
       const available=[...billKeyLabels].filter(([,entry])=>!entry.group.hidden);
@@ -2822,10 +2856,10 @@
         viewport.after(mobilePicker,dateArrows,calendar);
         dateArrows.insertBefore(replayClock,next);
         dayEntityPicker.prepend(dayControls);
-        dayControls.prepend(watchToggle);
+        dayControls.prepend(flagToggle,watchToggle);
         tools.after(dayEntityPicker);
         dayEntityPicker.append(dayEntityList,dayEntityStatus);
-        if(!flowScroll.hidden){watchToggle.before(billFilterToggle);dayEntityPicker.append(billFilterPanel);}
+        if(!flowScroll.hidden){flagToggle.before(billFilterToggle);dayEntityPicker.append(billFilterPanel);}
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
         accessoryControls.append(badgeVisibility,fogButton);
@@ -2839,7 +2873,7 @@
         accessoryHome.after(badgeVisibility,panButton);
         accessoryHome.parentElement.insertBefore(textSourcesToggle,accessoryHome);
         zoomTools.append(fogButton);
-        filterControls.prepend(watchToggle);
+        filterControls.prepend(flagToggle,watchToggle);
         if(!flowScroll.hidden){filterControls.append(billFilterToggle);billLegend.append(billFilterPanel);}
         mobileLegend.remove();
         billLegend.append(dayEntityPicker);

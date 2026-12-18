@@ -42,6 +42,11 @@ async function openLegend(opener,panel,w){
       assert(zoom.every((r,i)=>r.width>0&&Math.abs((r.top+r.bottom)/2-(zoom[0].top+zoom[0].bottom)/2)<3&&
         r.left>=0&&r.right<=width&&(!i||r.left>=zoom[i-1].right-1)), width+' one zoom row: '+JSON.stringify(zoom));
       assert(zoom.every((r,i)=>i===1||r.width>=44&&r.height>=44),width+' zoom touch targets');
+      const flags=q('#board-show-flags').closest('label'),eyes=q('#board-watch-visible').closest('label');
+      const flagsBox=flags.getBoundingClientRect(),eyesBox=eyes.getBoundingClientRect(),activityBox=activity.getBoundingClientRect();
+      assert(flagsBox.width>=44&&flagsBox.height>=44&&flagsBox.right<=eyesBox.left&&
+        eyesBox.right<=activityBox.left&&activityBox.right<=width&&activityBox.width>100&&
+        Math.abs(flagsBox.top-activityBox.top)<2,width+' flag checkbox, Eyes and compact activity fit one row');
       const below=['#bill-hierarchy summary','#board-minus,.custody-nav','#board-watch-visible',
         '#custody-scroll','#replay-mobile-date','#replay-first','.records'].map(s=>
           s==='#board-minus,.custody-nav'?rect('.custody-nav'):rect(s));
