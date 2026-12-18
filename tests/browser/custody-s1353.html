@@ -13,7 +13,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const params=new URLSearchParams();
     if(acts!==null){params.set('board','custody');params.set('acts',acts);
       if(acts.includes('Memorial'))params.set('replay',ids[0]);}
-    frame.src='explorer.html'+(params.size?'?'+params.toString():'');
+    // The test clock is injected into index.html; keep early stops fixed to it.
+    frame.src='index.html'+(params.size?'?'+params.toString():'');
     document.body.append(frame);await ready;
     const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s),qa=s=>[...doc.querySelectorAll(s)];
     const train=()=>q('.custody-train.active[data-bill="s1353"]');

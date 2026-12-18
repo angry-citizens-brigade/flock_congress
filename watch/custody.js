@@ -372,7 +372,7 @@
         if(!train.parked.has(at))train.parked.set(at,{decisions:[],procedure:[],finalization:[],text:[]});
         const pile=train.parked.get(at);
         const icon=e.boardMarker?.icon??data.replayEvidence[e.id]?.icon;
-        const kind=e.custodyKind==='finalization'?'finalization':
+        const kind=e.custodyKind==='finalization'?'finalization':e.custodyKind==='procedure'?'procedure':
           ballot(e)||knownDecision.has(e.id)?'decisions':
           textIcons.has(icon)&&e.id!==train.record?.id?'text':'procedure';
         if(e.id!==train.record?.id||kind==='decisions'||kind==='finalization')

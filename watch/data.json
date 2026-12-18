@@ -1,5 +1,5 @@
 {
-  "asOf": "2026-12-16",
+  "asOf": "2026-12-17",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -8000,6 +8000,393 @@
         "caption": "House fast-track vote on H.R. 11244 fails, 205–216",
         "explanation": "The bill did not pass. Leadership can still try another route. Look for whether a new rule would allow a recorded vote on the Iran funding cutoff."
       }
+    },
+    {
+      "id": "fia-s1353-senate-received-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "U.S. Senate",
+      "title": "Senate receives the House-amended S. 1353",
+      "status": "Received and held at the desk",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "The Senate received the House’s message returning S. 1353 with the surveillance amendment and held it at the desk.",
+      "why": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
+      "means": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Exact House text returned to the Senate",
+          "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Senate receives House text"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate receives the House-amended S. 1353",
+        "explanation": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
+        "handoff": true
+      },
+      "custodyRoute": {
+        "billKey": "s1353",
+        "from": "hf",
+        "to": "sf",
+        "label": "Senate receives House-amended S. 1353"
+      }
+    },
+    {
+      "id": "fia-s1353-senate-taken-up-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "U.S. Senate",
+      "title": "Senate takes up the House-amended S. 1353 without objection",
+      "status": "Taken up by unanimous consent",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "The Senate laid S. 1353 before the chamber by unanimous consent.",
+      "why": "Taking up the bill lets the Senate consider the House text. It does not approve that text.",
+      "means": "Taking up the bill lets the Senate consider the House text. It does not approve that text.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "consent",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Senate takes up House text"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Senate takes up the House-amended S. 1353 without objection",
+        "explanation": "Taking up the bill lets the Senate consider the House text. It does not approve that text."
+      }
+    },
+    {
+      "id": "fia-s1353-senate-concurrence-motion-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune moves for the Senate to accept the House amendment to S. 1353",
+      "status": "Motion to concur · no vote in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune made a motion for the Senate to agree to the House amendment.",
+      "why": "The motion asks for agreement. It does not establish that the Senate agreed.",
+      "means": "The motion asks for agreement. It does not establish that the Senate agreed.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Motion to accept House text"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune moves for the Senate to accept the House amendment to S. 1353",
+        "explanation": "The motion asks for agreement. It does not establish that the Senate agreed."
+      }
+    },
+    {
+      "id": "fia-s1353-senate-cloture-filed-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "timeEastern": "12:45 a.m.",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune files to limit debate on accepting the House amendment to S. 1353",
+      "status": "Cloture filed · not a vote",
+      "authorship": "Senate floor and Daily Press records. The Press Gallery reports 12:45 a.m. Eastern on December 17, during the December 16 legislative sitting.",
+      "fact": "At 12:45 a.m. Eastern on December 17 (9:45 p.m. Pacific on December 16), Thune filed cloture on the motion to accept the House amendment.",
+      "why": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern.",
+      "means": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Senate Daily Press · 12:45 a.m. filing",
+          "https://www.dailypress.senate.gov/wednesday-december-16-2026/#:~:text=12%3A45%20a.m."
+        ],
+        [
+          "Senate schedule · first-degree amendment deadline",
+          "https://www.democrats.senate.gov/2026/12/17/schedule-for-thursday-december-17-2026"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "debate-rules",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Cloture filed on motion to agree"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune files to limit debate on accepting the House amendment to S. 1353",
+        "explanation": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern."
+      }
+    },
+    {
+      "id": "fia-s1353-senate-amendment-7120-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune offers S.Amdt. 7120 on S. 1353",
+      "status": "Proposed amendment · no adoption in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune moved to agree to the House amendment with a further amendment, S.Amdt. 7120.",
+      "why": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here.",
+      "means": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Congress.gov · S.Amdt. 7120",
+          "https://www.congress.gov/amendment/119th-congress/senate-amendment/7120"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 7120",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7120 · First-degree amendment proposed"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune offers S.Amdt. 7120 on S. 1353",
+        "explanation": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here."
+      },
+      "custodyKind": "procedure"
+    },
+    {
+      "id": "fia-s1353-senate-amendment-7121-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune offers S.Amdt. 7121 to amend S.Amdt. 7120",
+      "status": "Proposed second-degree amendment · no adoption in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune offered S.Amdt. 7121 to change his earlier proposal, S.Amdt. 7120.",
+      "why": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here.",
+      "means": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Congress.gov · S.Amdt. 7121",
+          "https://www.congress.gov/amendment/119th-congress/senate-amendment/7121"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 7121",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7121 · Amends proposed S.Amdt. 7120"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune offers S.Amdt. 7121 to amend S.Amdt. 7120",
+        "explanation": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here."
+      },
+      "custodyKind": "procedure"
+    },
+    {
+      "id": "fia-s1353-senate-referral-motion-7122-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune proposes referral of S. 1353 with instructions carrying S.Amdt. 7122",
+      "status": "Motion to refer · no transfer in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune moved to send the House message to the Senate Energy and Natural Resources Committee with instructions to report it back immediately with S.Amdt. 7122.",
+      "why": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here.",
+      "means": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Congress.gov · S.Amdt. 7122",
+          "https://www.congress.gov/amendment/119th-congress/senate-amendment/7122"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 7122",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7122 · Proposes referral with instructions"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune proposes referral of S. 1353 with instructions carrying S.Amdt. 7122",
+        "explanation": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here."
+      },
+      "custodyKind": "procedure"
+    },
+    {
+      "id": "fia-s1353-senate-amendment-7123-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune offers S.Amdt. 7123 to the referral instructions",
+      "status": "Proposed amendment · no adoption in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune offered S.Amdt. 7123 to amend the instructions associated with S.Amdt. 7122.",
+      "why": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here.",
+      "means": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Congress.gov · S.Amdt. 7123",
+          "https://www.congress.gov/amendment/119th-congress/senate-amendment/7123"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 7123",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7123 · Amends proposed referral instructions"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune offers S.Amdt. 7123 to the referral instructions",
+        "explanation": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here."
+      },
+      "custodyKind": "procedure"
+    },
+    {
+      "id": "fia-s1353-senate-amendment-7124-dec17",
+      "lane": "s1353",
+      "date": "2026-12-17",
+      "availableAt": "2026-12-18T06:22:48Z",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "actor": "Senate Majority Leader John Thune (R–SD)",
+      "title": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
+      "status": "Proposed amendment · no adoption in this record",
+      "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
+      "fact": "Thune offered S.Amdt. 7124 to amend S.Amdt. 7123.",
+      "why": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here.",
+      "means": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here.",
+      "terms": [],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · Dec. 17 legislative business",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.htm#:~:text=Motion%20by%20Senator%20Thune%20to%20concur%20in%20the%20House%20amendment%20to%20S.%201353"
+        ],
+        [
+          "Congress.gov · S.Amdt. 7124",
+          "https://www.congress.gov/amendment/119th-congress/senate-amendment/7124"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 7124",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7124 · Amends proposed S.Amdt. 7123"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
+        "explanation": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here."
+      },
+      "custodyKind": "procedure"
     }
   ],
   "next": [
@@ -16916,6 +17303,78 @@
         "memorial-s1353-ordered-reported"
       ],
       "label": "Senate committee orders the memorial bill reported with an amendment",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-received-dec17"
+      ],
+      "label": "Senate receives the House-amended S. 1353",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-taken-up-dec17"
+      ],
+      "label": "Senate takes up the House-amended S. 1353 without objection",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-concurrence-motion-dec17"
+      ],
+      "label": "Thune moves for the Senate to accept the House amendment to S. 1353",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-cloture-filed-dec17"
+      ],
+      "label": "Thune files to limit debate on accepting the House amendment to S. 1353",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-amendment-7120-dec17"
+      ],
+      "label": "Thune offers S.Amdt. 7120 on S. 1353",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-amendment-7121-dec17"
+      ],
+      "label": "Thune offers S.Amdt. 7121 to amend S.Amdt. 7120",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-referral-motion-7122-dec17"
+      ],
+      "label": "Thune proposes referral of S. 1353 with instructions carrying S.Amdt. 7122",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-amendment-7123-dec17"
+      ],
+      "label": "Thune offers S.Amdt. 7123 to the referral instructions",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-amendment-7124-dec17"
+      ],
+      "label": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
       "auditNew": true,
       "appendProvisionIndex": true
     }
