@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,text)=>{if(!ok)throw Error(text)};
+(async()=>{try{
+  for(const width of [390,1440]){
+    const frame=document.createElement('iframe');frame.width=width;frame.height=920;
+    const loaded=new Promise(r=>frame.onload=r);
+    frame.src='index.html?board=custody&acts=Organ&replay=organ-senate-stopgap-concurred';
+    document.body.append(frame);await loaded;
+    const doc=frame.contentDocument,w=frame.contentWindow,q=s=>doc.querySelector(s);
+    const board=q('#custody-scroll'),fit=q('[aria-label="Fit the custody board"]');
+    const z=()=>+q('.custody-canvas').style.zoom;
+    const around=()=>{const r=board.getBoundingClientRect();return {clientX:r.left+r.width/2,clientY:r.top+r.height/2}};
+    const wheel=()=>board.dispatchEvent(new w.WheelEvent('wheel',{...around(),deltaY:115,bubbles:true,cancelable:true}));
+    const pinch=()=>{
+      const {clientX:x,clientY:y}=around();
+      const send=(type,span)=>{
+        const e=new w.Event(type,{bubbles:true,cancelable:true});
+        Object.defineProperty(e,'touches',{value:span?[{clientX:x-span/2,clientY:y},{clientX:x+span/2,clientY:y}]:[]});
+        board.dispatchEvent(e);
+      };
+      send('touchstart',160);send('touchmove',105);send('touchend',0);
+    };
+    let settled=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+    fit.click();await settled();
+    const normal=z();
+    assert(normal>0,'valid initial zoom '+width);
+    if(width<760)pinch();else wheel();
+    assert(z()<normal*.98,'manual gesture goes below Fit at '+width+': '+normal+' → '+z());
+    fit.click();await settled();
+    assert(Math.abs(z()-normal)<.0005,'Fit returns to its usual scale '+width);
+    const select=q(width<760?'#replay-mobile-date':'#forecast-select');
+    const short=[...select.options].find(o=>o.textContent.includes('H.R. 1520 introduced in the House'));
+    assert(short,'short train exists');
+    select.value=short.value;select.dispatchEvent(new w.Event('change',{bubbles:true}));
+    fit.click();await settled();
+    const shortFit=z();wheel();
+    assert(Math.abs(z()-shortFit)<.0005,'short train retains normal zoom floor '+width);
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>

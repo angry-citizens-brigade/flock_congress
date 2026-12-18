@@ -28,6 +28,21 @@ class ExplorerTests(unittest.TestCase):
         self.assertIn("bio-g000585", roll["roster"]["no"])
         self.assertTrue(self.data["people"]["bio-g000585"]["leftOffice"])
 
+    def test_debate_rule_icon_has_a_named_house_rule_not_a_generic_procedure(self):
+        for event in self.data["events"]:
+            for field in ("stageBadge", "ukraineBadge", "boardMarker"):
+                badge = event.get(field) or {}
+                if (badge.get("kind") or badge.get("icon")) == "debate-rules":
+                    with self.subTest(record=event["id"]):
+                        self.assertRegex(badge.get("code", ""), r"^H\.Res\. \d+$")
+                        self.assertTrue("rule" in event["title"].lower() or event["id"] == "ukraine-rule-proposed")
+
+    def test_iran_cutoff_remarks_name_the_issue_in_the_headline(self):
+        events = {event["id"]: event for event in self.data["events"]}
+        for identifier in ("organ-iran-cutoff-floor-account", "iran-cutoff-white-house-text",
+                           "organ-iran-cutoff-duckworth-interview", "ndaa-iran-cutoff-kaine-press"):
+            self.assertIn("Iran war funding cutoff", events[identifier]["title"])
+
     def test_events_and_sources_are_consistent(self):
         lanes = {lane[0] for lane in self.data["lanes"]}
         events = {row["id"]: row for row in self.data["events"]}
