@@ -235,6 +235,15 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(!options[0].querySelector('.amendment-section-count'),'straight concurrence is not a numbered amendment');
     assert(options[1].textContent.includes('7120–7121')&&options[1].querySelector('.amendment-section-count')?.textContent==='2','accept-with-change groups two proposals');
     assert(options[2].textContent.includes('7122–7124')&&options[2].querySelector('.amendment-section-count')?.textContent==='3','referral groups three proposals');
+    const cloture=train().querySelector('[data-event="fia-s1353-senate-cloture-filed-dec17"]');
+    assert(cloture?.textContent.includes('Thune (R–SD) files cloture')&&cloture.querySelector('[data-icon="procedure"]'),'cloture is labeled with Thune and keeps the gavel');
+    assert(options[2].querySelector('[data-icon="amendment"]'),'committee proposal uses the amendment icon');
+    for(const badge of [...options,cloture]){
+      assert(badge.hasAttribute('data-custody-watch')&&badge.querySelector('.custody-debate-support'),'documented Thune actions carry separate watch and support markers');
+      badge.click();
+      assert(q('#inspector').textContent.includes('Verified actors')&&q('#inspector').textContent.includes('$306,319')&&q('#inspector [data-debate-turn-flag]'),'panel lists Thune, his sourced role, and campaign-support receipt');
+      q('[data-close-evidence]').click();
+    }
     options[2].click();
     assert(q('.s1353-path-guide').textContent.includes('four days with five')&&q('.s1353-path-guide a[href*="S6619.pdf"]'),'group panel explains and sources the actual text');
     assert(q('.s1353-path-guide').textContent.includes('officially pending')&&q('.s1353-path-guide').textContent.includes('inference')&&q('.s1353-path-guide').textContent.includes('no three-way vote'),'panel explains the amendment slots and distinguishes inference from procedure');
