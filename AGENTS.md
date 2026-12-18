@@ -74,6 +74,8 @@ While GitHub visibility is private, the clone requires an account explicitly gra
 
 ## Deploy or recover
 
+**Flock push preflight.** For an assistant-run Flock push, start in GitHub Desktop and verify the exact checkout’s **Repository → Repository Settings → Remote → Account** is `angry-citizens-brigade`, the remote is `angry-citizens-brigade/flock_congress`, and the checked-out branch and commit are the reviewed ones. Publish or push that branch from the verified Desktop session. If the account cannot be verified, stop before attempting a push. A Firefox login, commit author, Git username, or successful remote read does not verify push credentials. Never try a bare Terminal HTTPS push with default saved credentials as a fallback. See [release procedure](docs/release.md#verify-the-push-account-first).
+
 The [release procedure](docs/release.md) is mandatory. No Cloudflare upload from a dirty or local-only checkout: build in CI from verified public GitHub source and promote the exact staged artifact. If a requested push fails, inform the owner immediately and stop the release.
 
 Push to production through staging first. Build from the source commit, test, deploy the exact bundle to staging, and verify desktop and mobile behavior before promoting the same bundle to production. Check the production result before recording a release. Put significant user-facing changes in [CHANGE.log](CHANGE.log), using the v.0.0.0 version format; leave unpublished work under Unreleased.

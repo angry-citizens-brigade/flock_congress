@@ -2,6 +2,20 @@
 
 GitHub is the source of record. The live board must correspond to an exact, publicly reachable commit in this repository. Development branches and pull requests can get ahead of the last verified release; verify what is actually live at `https://flock-congress.pages.dev/release.json` once the workflow is activated.
 
+## Verify the push account first
+
+This preflight applies to assistant-run pushes for `angry-citizens-brigade/flock_congress` in GitHub Desktop. It does not change other repositories or the GitHub Actions deployment process.
+
+1. Open the exact reviewed checkout in GitHub Desktop, then use **Repository → Repository Settings → Remote → Account**. Verify that this checkout is assigned to `angry-citizens-brigade`. A different, missing, or unverified account is a blocker: stop before any push. Do not sign out other accounts or change their credentials.
+2. Verify that the checkout’s remote is `https://github.com/angry-citizens-brigade/flock_congress.git` and that its branch and commit match the tested changes. Independently check both the author and committer of the outgoing commits use the approved project identity and no-reply email. Publish or push that branch in GitHub Desktop. A browser session, the no-reply commit author, and successful reads of a public repository are not tests of write identity.
+3. Read back the remote branch and match the exact commit SHA. A successful branch push is not a merge or a deployment.
+
+Terminal can independently select a saved personal HTTPS credential, even when the browser is signed into the project account. Do not probe it with a push. If the verified Desktop path is unavailable, leave the reviewed commit local. Use a different publisher only after it has been separately authorized and its actual write identity and repository scope have been verified.
+
+GitHub Desktop accounts are assigned [per repository](https://docs.github.com/en/desktop/installing-and-authenticating-to-github-desktop/using-multiple-accounts-in-github-desktop#changing-the-account-for-a-repository). Recheck a new checkout even if another checkout was already configured.
+
+## Release steps
+
 1. Push the reviewed source. If the push fails, inform the owner immediately with the failure, what remains local, and what will unblock it. Stop the release. A local upload is not a workaround.
 2. Require the **Test and build** check on `main` before merging. That check runs on pushes and pull requests without any Cloudflare credentials. It runs the board browser tests and produces a static artifact that excludes Tutorial Studio.
 3. Deliberately run **Flock CI and Pages release** from `main`. **verify** (default) checks the exact SHA with the job’s read-only GitHub token, builds the artifact, and does not contact Cloudflare. It works when the repo is private. **staging** also deploys and compares every staged file with the tested artifact. While the repo is private, use only access-controlled staging; an unlisted URL is not access control. Review staging on desktop and at phone width before any public release.
