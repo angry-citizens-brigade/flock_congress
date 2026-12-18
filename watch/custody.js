@@ -839,12 +839,16 @@
     const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
     const locate=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';return e;};
     const icon=(name)=>{const e=el('span',null,'replay-icon-face');e.dataset.icon=name;e.setAttribute('aria-hidden','true');return e;};
+    const badgeLabel=badge=>[...badge.childNodes]
+      .filter(child=>child.nodeType===3||!child.classList?.contains('custody-debate-support'))
+      .map(child=>child.textContent).join('').trim();
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       if(mark)b.prepend(icon(mark));
       if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
       const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
-      const context=!qualifying&&event.custodyContextActors?
+      const contextKind=event.custodyContextMarkClasses?.some(name=>b.classList.contains(name))??true;
+      const context=!qualifying&&contextKind&&event.custodyContextActors?
         actionEvidence({verifiedActors:event.custodyContextActors},data.people,data.campaignSupportSnapshot).qualifying:0;
       if(qualifying||context||event.custodyIsraelPolicy){
         if(context)b.dataset.custodyContextFlag='true';
@@ -2333,7 +2337,7 @@
       if(!badge)return null;
       const billKey=badge.dataset.custodyCompanion??badge.closest('[data-bill]')?.dataset.bill;
       const target=currentBadge(billKey);
-      return {billKey,label:target!==badge?target?.textContent.trim():null,
+      return {billKey,label:target&&target!==badge?badgeLabel(target):null,
         isVersion:badge.dataset.custodyStale==='version'};
     }
     function focusCurrentBadge(billKey,beforeFocus){
@@ -2477,7 +2481,7 @@
         const sourceBadge=!element.dataset.edition&&(element.dataset.custodySearchText||element.classList.contains('custody-section'));
         if((!sourceBadge&&!element.dataset.edition)||!element.getClientRects().length||element.closest('[aria-hidden="true"]'))return [];
         const record=byId.get(element.dataset.sourceEdition??element.dataset.custodyVersion??element.dataset.event);
-        const title=stripMarkup(element.dataset.custodySearchText||element.innerText.trim()||record?.title||'');
+        const title=stripMarkup(element.dataset.custodySearchText||badgeLabel(element)||record?.title||'');
         if(!title)return [];
         const stack=element.closest('[data-custody-holder]');
         const node=stack&&nodes[stack.dataset.custodyHolder]?.[2];
@@ -2508,7 +2512,7 @@
         const {x,y}=element.getBoundingClientRect();
         const act=element.closest('[data-act-color]')?.dataset.actColor;
         return [{id:'custody:'+i,mark:{element,x,y},record,act,
-          title:element.textContent.trim()||element.getAttribute('aria-label')||record.title}];
+          title:badgeLabel(element)||element.getAttribute('aria-label')||record.title}];
       });
     }
     function activityTargets(ids){

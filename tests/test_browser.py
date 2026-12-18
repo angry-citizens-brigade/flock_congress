@@ -43,6 +43,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
+    def test_custody_organ_funding_negotiations_and_party_totals(self):
+        self.check_custody_fixture("custody-organ-funding.html", fixed_now="2026-12-18T09:00:00Z")
+
     def test_custody_public_speech_is_context_not_custody(self):
         self.check_custody_fixture("custody-public-speech.html", fixed_now="2026-12-15T23:45:00Z", before_scripts="window.addEventListener('error',e=>document.documentElement.dataset.error=e.message+' at '+e.lineno);")
 

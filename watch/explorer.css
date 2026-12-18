@@ -293,6 +293,14 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .vote-summary{padding:.65rem .85rem;margin:0 0 .8rem;border:1px solid #a1b6aa;border-radius:.45rem;background:#edf3e9}
 .vote-summary ul{padding-inline-start:1.25rem;margin:.4rem 0}
 .vote-summary li+li{margin-top:.15rem}
+.recorded-party-vote table{border-collapse:collapse;width:100%;max-width:27rem;margin:.4rem 0;font-variant-numeric:tabular-nums}
+.recorded-party-vote caption{text-align:left;font-weight:600;padding:.2rem 0}
+.recorded-party-vote :is(th,td){text-align:right;padding:.3rem .4rem;border-bottom:1px solid #a1b6aa}
+.recorded-party-vote th:first-child{text-align:left}
+.recorded-party-vote tfoot{font-weight:700}
+.organ-funding-readout h4{margin:.75rem 0 .2rem}
+.organ-funding-sources{margin:.2rem 0 .65rem}
+
 .provision-parts dt{font-weight:750}
 .provision-parts dd{margin:0 0 .45rem}
 

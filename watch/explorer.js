@@ -5643,6 +5643,37 @@
     panel.append(terms,disposition,sources);
     return panel;
   }
+  function organFundingReadout(event){
+    const guide=data.organFundingGuide, step=guide?.records[event.id];
+    if(!step)return null;
+    const panel=el('section',null,'process-context organ-funding-readout');
+    panel.append(el('h3','How the stopgap changed the Iran negotiations'),
+      rich(el('p'),step),link('Watch Julian Andreone’s Breaking Points interview ↗',guide.interview));
+    for(const [heading,copy,sources] of guide.sections){
+      const item=el('section'), citations=el('ul',null,'organ-funding-sources');
+      for(const [label,url] of sources){const li=el('li');li.append(link(label+' ↗',url));citations.append(li);}
+      item.append(el('h4',heading),rich(el('p'),copy),citations);panel.append(item);
+    }
+    return panel;
+  }
+  function recordedPartyVote(vote){
+    const box=el('section',null,'vote-summary recorded-party-vote');
+    const table=el('table'),head=el('thead'),headRow=el('tr'),body=el('tbody'),foot=el('tfoot');
+    table.append(el('caption','Recorded vote by party · yes and no only'),head,body,foot);
+    head.append(headRow);
+    for(const label of ['Party','Yes','No']){
+      const header=el('th',label);header.scope='col';headRow.append(header);
+    }
+    const row=(parent,label,yes,no)=>{
+      const tr=el('tr'),header=el('th',label);header.scope='row';
+      tr.append(header,el('td',String(yes)),el('td',String(no)));parent.append(tr);
+    };
+    const parties=Object.entries(vote.byParty);
+    for(const [party,{yes,no}] of parties)row(body,party,yes,no);
+    row(foot,'Total',...['yes','no'].map(k=>parties.reduce((n,[,counts])=>n+counts[k],0)));
+    box.append(el('strong',vote.tally),table,link(vote.sourceLabel??'Official roll call and named voters',vote.source));
+    return box;
+  }
   function s1353SenatePathGuide(event){
     const guide=data.s1353SenatePathGuide;
     if(!guide||event.lane!=='s1353'||!event.id.startsWith('fia-s1353-'))return null;
@@ -5693,6 +5724,12 @@
       return true;
     }
     newCopy(e.title);
+    const organGuide=organFundingReadout(e);
+    if(organGuide){
+      if(newCopy(e.why))paneWhy(inspector,e.why);
+      if(e.recordedVote?.byParty)inspector.append(recordedPartyVote(e.recordedVote));
+      inspector.append(organGuide);
+    }
     const rule=procedureReadout(e);
     if(rule)inspector.append(rule);
     if(e.debateTurns||e.verifiedActors){
@@ -5858,7 +5895,7 @@
       inspector.append(sections);
     }
     if(e.custodyTextRecord)inspector.append(btn('Read the exact House text approved in this vote','event',e.custodyTextRecord,'plain'));
-    if(e.recordedVote){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
+    if(e.recordedVote&&!e.recordedVote.byParty){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
     const history=incorporatedHistory(e.incorporatedRecords);
     if(history)inspector.append(history);
     const law=enactedPublicLaw(e);
@@ -6300,9 +6337,9 @@
     }
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
-    // Flag each linked mention in the scoped defense and surveillance panes,
+    // Flag each linked mention in scoped defense, surveillance and funding panes,
     // without duplicating the per-turn flag or inferring support for other people.
-    if(subject&&(subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
+    if(subject&&(data.organFundingGuide?.records[subject.id]||subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
       const observed=window.FlockCustody.actionEvidence(subject,data.people,data.campaignSupportSnapshot);
       let mention=0;
       for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){

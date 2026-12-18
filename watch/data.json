@@ -4850,7 +4850,7 @@
       "actor": "U.S. House of Representatives",
       "authorship": "Official public record; authorship of individual provisions is not established.",
       "fact": "The House posted a proposed amendment to the Senate amendment to H.R. 1520. It would extend most federal funding through March 19, 2027, and retain organ-transplant discrimination protections in Division G, Section 104. Sections 165–166 of the posted draft include $2.3B in additional Pentagon funding: $2B for cybersecurity and AI and $300M for classified Air Force procurement.",
-      "why": "This is a separate route from H.R. 2913 in the Senate. Neither posting the text nor discussing it extends funding. Dec. 11 remains the deadline.",
+      "why": "The draft opened a route to avert the Dec. 11 shutdown without securing the proposed Iran funding cutoff. It was not yet approved.",
       "means": "The posted House text does not contain the proposed Iran war funding cutoff. Watch for an actual House decision and any response from the Senate, not just a floor listing. The live bill badge stays on the Senate-amended transplant text unless the House adopts the new proposal.",
       "terms": [
         "hr1520",
@@ -4894,7 +4894,25 @@
         "inlineWithBill": true,
         "carryAfter": "organ-house-stopgap-approved",
         "carriedLabel": "House funding text"
-      }
+      },
+      "custodyContextActors": [
+        {
+          "personId": "johnson",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "jeffries",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "delauro",
+          "action": "Spoke for the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        }
+      ],
+      "custodyContextLabel": "Israel flag: campaign-support context for the named House backers of the rewrite, not an action or motive attributed to this badge"
     },
     {
       "id": "ndaa-11244-published",
@@ -5600,6 +5618,7 @@
     },
     {
       "id": "organ-house-stopgap-approved",
+      "custodyNegotiation": true,
       "custodyWatchReason": "The House used H.R. 1520 for a funding package; the original organ protections appear in Division G. The House approved its rewrite, not a standalone vote on the cutoff.",
       "lane": "organ",
       "date": "2026-12-09",
@@ -5608,7 +5627,7 @@
       "status": "Recorded action",
       "authorship": "Official public record; authorship of individual provisions is not established.",
       "fact": "The House adopted H.Res. 1689, 344–74. Under that resolution, the House agreed to the Senate amendment with its own replacement text. The House text extends most funding through March 19, 2027, keeps transplant protections in Division G, and includes $2.3 billion in Pentagon funding in sections 165–166.",
-      "why": "The revised bill is now the House’s funding package, not just the original transplant bill. It does not include the proposed Iran war funding cutoff. No separate cutoff vote took place.",
+      "why": "The House advanced a stopgap without the Iran cutoff, giving the Senate a way to avert a shutdown without that condition.",
       "means": "The Senate still needs to agree to this House text. The House vote did not extend funding by itself.",
       "terms": [],
       "processLink": {
@@ -5643,8 +5662,39 @@
       },
       "recordedVote": {
         "tally": "344 yes, 74 no, 14 not voting; resolution adopted.",
-        "source": "https://clerk.house.gov/Votes/2026343"
-      }
+        "source": "https://clerk.house.gov/Votes/2026343",
+        "byParty": {
+          "Democrats": {
+            "yes": 160,
+            "no": 50
+          },
+          "Republicans": {
+            "yes": 183,
+            "no": 24
+          },
+          "Independents": {
+            "yes": 1,
+            "no": 0
+          }
+        }
+      },
+      "verifiedActors": [
+        {
+          "personId": "johnson",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "jeffries",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "delauro",
+          "action": "Spoke for the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        }
+      ]
     },
     {
       "lane": "fia",
@@ -6474,7 +6524,21 @@
       },
       "recordedVote": {
         "tally": "85 yes, 14 no, 1 not voting; debate limit agreed to.",
-        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00303.htm"
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00303.htm",
+        "byParty": {
+          "Democrats": {
+            "yes": 34,
+            "no": 10
+          },
+          "Republicans": {
+            "yes": 49,
+            "no": 4
+          },
+          "Independents": {
+            "yes": 2,
+            "no": 0
+          }
+        }
       }
     },
     {
@@ -6515,7 +6579,21 @@
       "recordedVote": {
         "tally": "70 yes, 25 no, 5 not voting; budget rule waived.",
         "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00304.htm",
-        "sourceLabel": "Official Senate roll call 304 and named voters"
+        "sourceLabel": "Official Senate roll call 304 and named voters",
+        "byParty": {
+          "Democrats": {
+            "yes": 36,
+            "no": 8
+          },
+          "Republicans": {
+            "yes": 33,
+            "no": 17
+          },
+          "Independents": {
+            "yes": 1,
+            "no": 0
+          }
+        }
       }
     },
     {
@@ -6570,8 +6648,30 @@
       "recordedVote": {
         "tally": "82 yes, 14 no, 4 not voting; House text accepted.",
         "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00305.htm",
-        "sourceLabel": "Official Senate roll call 305 and named voters"
-      }
+        "sourceLabel": "Official Senate roll call 305 and named voters",
+        "byParty": {
+          "Democrats": {
+            "yes": 34,
+            "no": 10
+          },
+          "Republicans": {
+            "yes": 47,
+            "no": 4
+          },
+          "Independents": {
+            "yes": 1,
+            "no": 0
+          }
+        }
+      },
+      "custodyContextActors": [
+        {
+          "personId": "barrasso",
+          "action": "Objected to Duckworth’s unanimous-consent request to take up the proposed cutoff.",
+          "source": "https://www.dailypress.senate.gov/friday-december-11-2026/#:~:text=Senator%20Barrasso%20objected"
+        }
+      ],
+      "custodyContextLabel": "Israel flag: sourced campaign-support context for the senator who objected to taking up the cutoff, not a claim about all senators"
     },
     {
       "id": "organ-stopgap-signed",
@@ -6629,7 +6729,29 @@
         "inlineWithBill": true,
         "trainPosition": "tail",
         "connector": "10.1"
-      }
+      },
+      "custodyContextActors": [
+        {
+          "personId": "johnson",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "jeffries",
+          "action": "Publicly backed the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        },
+        {
+          "personId": "delauro",
+          "action": "Spoke for the House stopgap; voted yes on H.Res. 1689.",
+          "source": "https://clerk.house.gov/Votes/2026343"
+        }
+      ],
+      "custodyContextMarkClasses": [
+        "custody-enacted",
+        "outcome"
+      ],
+      "custodyContextLabel": "Israel flag: campaign-support context for the named House backers of the rewrite, not an action or motive attributed to this badge"
     },
     {
       "id": "ndaa-11244-new-rules-meeting",
@@ -9352,7 +9474,8 @@
       "site": "https://mikejohnson.house.gov/",
       "campaignSupport": {
         "amountUsd": 1140006,
-        "source": "https://www.trackaipac.com/tracker/people/member-mike-johnson-la-04-r"
+        "source": "https://www.trackaipac.com/tracker/people/member-mike-johnson-la-04-r",
+        "checkedOn": "2026-12-18"
       },
       "bioguide": "J000299"
     },
@@ -9369,7 +9492,8 @@
       "site": "https://jeffries.house.gov/",
       "campaignSupport": {
         "amountUsd": 1497947,
-        "source": "https://www.trackaipac.com/tracker/people/member-hakeem-jeffries-ny-08-d"
+        "source": "https://www.trackaipac.com/tracker/people/member-hakeem-jeffries-ny-08-d",
+        "checkedOn": "2026-12-18"
       },
       "bioguide": "J000294"
     },
@@ -16177,6 +16301,39 @@
       "site": "https://meeks.house.gov/",
       "phone": "202-225-3461",
       "contactSource": "https://meeks.house.gov/#:~:text=225%2D3461"
+    },
+    "delauro": {
+      "name": "Rosa DeLauro",
+      "familyName": "DeLauro",
+      "officeRole": "Representative",
+      "title": "Rep.",
+      "party": "D",
+      "state": "CT",
+      "district": "03",
+      "site": "https://delauro.house.gov/",
+      "contactSource": "https://clerk.house.gov/members/D000216",
+      "campaignSupport": {
+        "amountUsd": 201867,
+        "source": "https://www.trackaipac.com/tracker/people/member-rosa-delauro-ct-03-d",
+        "checkedOn": "2026-12-18"
+      },
+      "bioguide": "D000216"
+    },
+    "barrasso": {
+      "name": "John Barrasso",
+      "familyName": "Barrasso",
+      "officeRole": "Senator",
+      "title": "Sen.",
+      "party": "R",
+      "state": "WY",
+      "site": "https://www.barrasso.senate.gov/",
+      "contactSource": "https://www.barrasso.senate.gov/contact/office-locations/",
+      "campaignSupport": {
+        "amountUsd": 703209,
+        "source": "https://www.trackaipac.com/tracker/people/member-john-barrasso-wy-sen-r",
+        "checkedOn": "2026-12-18"
+      },
+      "bioguide": "B001261"
     }
   },
   "actionPlan": {
@@ -21903,5 +22060,79 @@
     ],
     "milestoneDate": "2026-12-16",
     "milestoneRecord": "house-suspension-agenda-dec16"
+  },
+  "organFundingGuide": {
+    "interview": "https://www.instagram.com/breakingpoints/reel/DgyChwJPRYH/",
+    "records": {
+      "house-funding-substitute-1520": "The House put its continuing resolution, or CR, on the existing organ-transplant bill number. Posting it gave lawmakers another way to avoid a shutdown, but did not yet extend funding.",
+      "organ-house-stopgap-approved": "The 344–74 vote adopted H.Res. 1689, carrying the House’s rewrite of H.R. 1520. The House chose a government funding bill without an Iran cutoff. It did not take a separate vote on the cutoff.",
+      "organ-senate-stopgap-cloture-filed": "The Senate took up the House route: it filed to end debate on whether to accept that text. Filing was not agreement and did not settle the Iran proposal.",
+      "organ-senate-stopgap-cloture-passed": "This vote ended debate on accepting the House text. It was not final approval of the spending bill or a vote on an Iran funding cutoff.",
+      "organ-senate-stopgap-budget-waiver": "This vote waived a budget objection to the House funding text. It did not pass the bill or decide the Iran funding cutoff.",
+      "organ-senate-stopgap-concurred": "The Senate accepted the House text without an Iran cutoff. In its separate floor exchange, [[duckworth]] asked to bring up her amendment by unanimous consent; [[barrasso]] objected. That blocked the request, not a recorded yes-or-no vote on the cutoff. On final agreement, [[duckworth]] and [[kaine]] voted no; [[merkley]] voted yes.",
+      "organ-stopgap-signed": "The President signed the stopgap Dec. 12. It funds most agencies through March 19, 2027 without the proposed cutoff. March 19 is the funding deadline, not the earliest Congress can consider a standalone cutoff."
+    },
+    "sections": [
+      [
+        "Before the House vote",
+        "[[kaine]], [[duckworth]], and [[merkley]] proposed cutting off Pentagon funding for unauthorized offensive operations against Iran. Julian Andreone reports that they were exchanging edits with the White House and that Kaine believed they were near a deal.",
+        [
+          [
+            "Senators announce the cutoff proposal",
+            "https://www.kaine.senate.gov/press-releases/kaine-duckworth-and-merkley-announce-amendment-to-cut-off-funding-for-trumps-war-in-iran"
+          ]
+        ]
+      ],
+      [
+        "What the House leaders did",
+        "[[johnson]] publicly pushed the House stopgap as a way to take a shutdown off the table. [[jeffries]] publicly backed it, saying it rejected a large additional war-funding request. House Appropriations ranking member [[delauro]] helped negotiate and spoke for this alternative. All three voted yes. That vote records support for the full funding bill, not authorship of any particular line.",
+        [
+          [
+            "Johnson’s Dec. 9 remarks",
+            "https://mikejohnson.house.gov/news/documentsingle.aspx?documentid=2959"
+          ],
+          [
+            "Jeffries’s Dec. 9 statement",
+            "https://jeffries.house.gov/2026/12/09/speaker-designate-jeffries-statement-on-government-funding/"
+          ],
+          [
+            "DeLauro’s floor remarks",
+            "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgH6616-6.htm"
+          ],
+          [
+            "DeLauro’s negotiating role",
+            "https://tran.house.gov/media/press-releases/representative-tran-issues-statement-continuing-resolution-vote-fund"
+          ],
+          [
+            "House Clerk: the three votes",
+            "https://clerk.house.gov/Votes/2026343"
+          ]
+        ]
+      ],
+      [
+        "Two competing funding routes",
+        "House leaders put the stopgap on [[hr1520]], the organ-transplant bill. Senate leaders had been working on a broader route through [[hr2913]], a different bill number. On Dec. 9, a vote to move toward debating H.R. 2913 fell short, 45–50. That was not a vote on any specific war restriction. On Dec. 11, [[barrasso]] objected to [[duckworth]]’s requests to take up the cutoff on both routes.",
+        [
+          [
+            "Dec. 9 Senate floor record: H.R. 2913 vote",
+            "https://www.senate.gov/legislative/LIS/floor_activity/12_09_2026_Senate_Floor.htm"
+          ],
+          [
+            "Dec. 11 Senate floor log: both objections",
+            "https://www.dailypress.senate.gov/friday-december-11-2026/"
+          ]
+        ]
+      ],
+      [
+        "Why Julian says the Senate lost leverage",
+        "The approaching shutdown gave the senators a bargaining chip: the White House wanted a funding bill, and they wanted a cutoff. Once the House advanced a bill without requiring that trade, the White House had a path to keep the government open without accepting the cutoff. That is Andreone’s account of the negotiating effect, not proof of anyone’s private motive. A shutdown and a legal cutoff of war funding are not the same thing.",
+        [
+          [
+            "Dec. 11 Senate exchange and votes",
+            "https://www.dailypress.senate.gov/friday-december-11-2026/#:~:text=Senator%20Barrasso%20objected"
+          ]
+        ]
+      ]
+    ]
   }
 }
