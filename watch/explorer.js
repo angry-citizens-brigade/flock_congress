@@ -5739,6 +5739,14 @@
       actions.append(location);heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
+    const links=el('ul',null,'sources');
+    for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
+    if(e.evidenceDisclosure){
+      const [label,copy]=e.evidenceDisclosure;
+      const notice=el('p',null,'piece-notice evidence-disclosure');
+      notice.append(el('strong',label+': '),document.createTextNode(copy));
+      inspector.append(notice,el('h3','What the evidence shows'),links);
+    }
     const billKey=eventBillScopes[e.id]??(bill&&billTerms[bill.label]);
     // Keep one instance of each explanation, whether it came from the
     // lead, the reader brief, or the linked process node.
@@ -5971,8 +5979,7 @@
       inspector.append(el('h3','Text sources'),list);
     }
     if(e.terms.length&&!scope){const wrap=el('div',null,'terms');wrap.append(el('span','Explain:'),...e.terms.map(t=>btn(data.terms[t].name,'entity',t,'term')));inspector.append(wrap);}
-    const links=el('ul',null,'sources');for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
-    inspector.append(el('h3','Check the record'),links);
+    if(!e.evidenceDisclosure)inspector.append(el('h3','Check the record'),links);
     const trail=evidenceTrailReadout(e);
     if(trail)inspector.append(trail);
   }
