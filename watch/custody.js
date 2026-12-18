@@ -918,10 +918,20 @@
       sourceStatus.hidden=true;
       for(const layer of root.querySelectorAll('.custody-source-layer'))layer.remove();
       const on=open&&!badgeHidden&&navAnchor.getAttribute('aria-pressed')==='true';
-      if(root.classList.contains('custody-source-gap-open')!==on){
-        root.classList.toggle('custody-source-gap-open',on);
-        if(built)sizeTrainWorld();
+      const sources=on&&root.querySelector('[data-custody-version="'+sourceTarget+'"]')
+        ?textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
+          .filter(({source})=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey)):[];
+      const sourceRows=new Set(sources.map(({source})=>root
+        .querySelector('[data-custody-version="'+source.record+'-original"]')
+        ?.closest('.custody-stack > :is(.custody-train,.custody-parked)')).filter(Boolean));
+      let surroundingsChanged=root.classList.contains('custody-source-gap-open')!==on;
+      root.classList.toggle('custody-source-gap-open',on);
+      for(const row of root.querySelectorAll('.custody-stack > :is(.custody-train,.custody-parked)')){
+        const reserve=sourceRows.has(row);
+        surroundingsChanged||=row.hasAttribute('data-custody-source-room')!==reserve;
+        row.toggleAttribute('data-custody-source-room',reserve);
       }
+      if(built&&surroundingsChanged)sizeTrainWorld();
       if(!on)return;
       const memorial=()=>{
         if(sourceEpoch!==epoch)return;
@@ -929,9 +939,6 @@
         drawMemorialSources();
       };
       if(root.querySelector('[data-custody-version="'+memorialHouse+'"]'))setTimeout(memorial,0);
-      if(!root.querySelector('[data-custody-version="'+sourceTarget+'"]'))return;
-      const sources=textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
-        .filter(({source})=>billInScope(source.billKey)&&!hiddenBillKeys.has(source.billKey));
       if(!sources.length)return;
       const settle=()=>{
         if(sourceEpoch!==epoch)return;
@@ -999,7 +1006,7 @@
       const receiverBounds=bounds(receiver);
       for(const stack of root.querySelectorAll('.custody-stack')){
         const r=bounds(stack),extension=parseFloat(stack.style.getPropertyValue('--custody-pole-extension'))||0;
-        const trim=stack.matches('.up:has(> [data-custody-memorial-aligned]:first-child)')?46:0;
+        const trim=parseFloat(getComputedStyle(stack).getPropertyValue('--custody-stack-top-trim'))||0;
         const y1=stack.classList.contains('down')?r.t-16-extension:r.t+trim;
         const y2=stack.classList.contains('down')?r.b:r.b+16+extension;
         // Treat flag poles as narrow obstacles, not procedure edges.
@@ -1047,6 +1054,7 @@
         pin.append(textSourceOperationIcon(source.operation),el('span',source.shortLabel,'custody-source-label'));
         if(removedBy)pin.dataset.sourceRemoved='';
         pin.dataset.sourceEdition=exactEdition;
+        pin.dataset.sourceBondSide='bottom';
         pin.dataset.custodySearchText=source.shortLabel;
         pin.dataset.textComparison=source.record;
         pin.dataset.actColor=source.billKey==='intel'?'IAA':'NDAA';
@@ -1055,41 +1063,74 @@
         pin.title=source.note+removedText;
         layer.append(pin);
         const from=bounds(donor),w=pin.offsetWidth,h=pin.offsetHeight;
-        const midX=(from.l+from.r)/2,midY=(from.t+from.b)/2;
-        const clearSegment=(a,b,rs)=>!rs.some(o=>a.x===b.x?
-          a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
-          a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
         const own=pad(from,sourcePad);
-        const withoutDonor=obstacles.filter(o=>!(o.l===own.l&&o.r===own.r&&o.t===own.t&&o.b===own.b));
+        const ownPole=o=>o.pole!==undefined&&Math.abs(o.pole-from.l)<.2&&o.t<from.t&&o.b>from.t;
+        // The flush-left bond overlays the train's own alignment pole.
+        // It still must clear every other badge, pole and procedural wire.
+        const withoutDonor=obstacles.filter(o=>!ownPole(o)&&!(o.l===own.l&&o.r===own.r&&o.t===own.t&&o.b===own.b));
         let place;
-        // Slide along the exact donor face to find a nearby clear slot.
-        // Only the dotted route spans the rest of the board.
+        // Keep the provision chip flush left and bonded to the donor's top.
+        // Vary vertical clearance only; the dotted wire still routes independently.
         for(const gap of [12,18,26,38,54,72]){
-          place=[0,.25,-.25,.5,-.5,.75,-.75,1,-1].flatMap(slide=>{
-            const x=midX-w/2+slide*((from.r-from.l+w)/2-5);
-            const y=midY-h/2+slide*((from.b-from.t+h)/2-5);
-            const X=(Math.max(x,from.l)+Math.min(x+w,from.r))/2;
-            const Y=(Math.max(y,from.t)+Math.min(y+h,from.b))/2;
-            return [
-              [from.r+gap,y,{x:from.r,y:Y},{x:from.r+gap,y:Y}],
-              [x,from.t-h-gap,{x:X,y:from.t},{x:X,y:from.t-gap}],
-              [x,from.b+gap,{x:X,y:from.b},{x:X,y:from.b+gap}],
-              [from.l-w-gap,y,{x:from.l,y:Y},{x:from.l-gap,y:Y}]
-            ];
-          }).find(([x,y,a,b])=>!skipped.get(exactEdition)?.has(x+','+y)&&x>=0&&y>=0&&x+w<=cameraWidth&&y+h<=root.offsetHeight&&
-            clearSegment(a,b,withoutDonor.filter(o=>!(a.x===from.l&&b.x<a.x&&
-              o.pole!==undefined&&Math.abs(o.pole-a.x)<.2)))&&laneClear(a,b)&&!crossing(a,b).length&&
-            !obstacles.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))));
-          if(place)break;
+          const x=from.l,y=from.t-h-gap;
+          const at=x+Math.max(4.75,Math.max(2,1.15/zoom)*2.35)/2;
+          const a={x:at,y:from.t},b={x:at,y:from.t-gap};
+          const crossesObstacle=withoutDonor.some(o=>at>o.l&&at<o.r&&overlap(a.y,b.y,o.t,o.b));
+          if(skipped.get(exactEdition)?.has(x+','+y)||y<0||x+w>cameraWidth||crossesObstacle||
+            !laneClear(a,b)||crossing(a,b).length||withoutDonor.some(o=>overlaps(o,pad({l:x,r:x+w,t:y,b:y+h},sourcePad))))continue;
+          place=[x,y,a,b];break;
         }
         if(!place){layer.dataset.sourceRoutingIssue=source.record+':label';pin.remove();continue;}
         const [x,y,bondStart,bondEnd]=place;locate(pin,x,y);
         const p={l:x,r:x+w,t:y,b:y+h},t=bounds(receiver);
+        for(let j=obstacles.length-1;j>=0;j--){
+          const o=obstacles[j];
+          if(!ownPole(o))continue;
+          obstacles.splice(j,1,...[
+            {...o,b:Math.min(o.b,p.t-1)},
+            {...o,t:Math.max(o.t,bondStart.y+1)}
+          ].filter(part=>part.b>part.t));
+        }
         // The dashed run cannot cross its own solid bond or a different donor’s bond.
         const bond={l:Math.min(bondStart.x,bondEnd.x)-3,r:Math.max(bondStart.x,bondEnd.x)+3,
           t:Math.min(bondStart.y,bondEnd.y)-3,b:Math.max(bondStart.y,bondEnd.y)+3};
         obstacles.push(pad(p,sourcePad),bond);
         placements.push({i,source,removedBy,exactEdition,pin,p,t,w,h,bondStart,bondEnd});
+      }
+      // When the source and receiving badges sit on the same left guide,
+      // use one compact corridor. The more distant source gets the outer
+      // track and the higher port, so its bends do not cross its neighbor.
+      const localEntries=placements.filter(e=>!e.removedBy).sort((a,b)=>b.p.t-a.p.t);
+      const stackedOnLeft=localEntries.length>0&&localEntries.every(({p,t})=>
+        Math.abs(p.l-t.l)<=8&&p.t>t.b+sourceApproach);
+      const arrivalOrder=new Map(localEntries.map(({source},i)=>[source.record,(i+1)/(localEntries.length+1)]));
+      const packedRoutes=new Map();
+      if(stackedOnLeft){
+        const near=Math.min(...localEntries.map(({p,t})=>Math.min(p.l,t.l)));
+        const slotCount=localEntries.length+1,minimum=(sourceApproach+sourceArrowGap+10)*slotCount;
+        const panels=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-source-pin')].map(bounds);
+        const costOf=(a,b)=>panels.reduce((score,o)=>score+(a.x===b.x
+          ?(a.x>o.l&&a.x<o.r?Math.max(0,Math.min(Math.max(a.y,b.y),o.b)-Math.max(Math.min(a.y,b.y),o.t)):0)
+          :(a.y>o.t&&a.y<o.b?Math.max(0,Math.min(Math.max(a.x,b.x),o.r)-Math.max(Math.min(a.x,b.x),o.l)):0)),0);
+        // Compare a few compact widths as a group. Overlay coverage is a
+        // cost, not a veto, so a nearby label can't force a board-wide loop.
+        const options=[minimum,minimum+24,minimum+54,minimum+90,minimum+126].filter(span=>span<=near-8)
+          .map(span=>{
+            let cost=0;
+            const routes=localEntries.map(({source,p,t})=>{
+              const ratio=arrivalOrder.get(source.record),rail=near-span*(1-ratio);
+              const y=(p.t+p.b)/2,Y=t.t+(t.b-t.t)*ratio;
+              const route=[{x:p.l,y},{x:rail,y},{x:rail,y:Y},{x:t.l,y:Y}];
+              for(let j=1;j<route.length;j++){
+                const a=route[j-1],b=route[j];
+                if(!laneClear(a,b))cost+=1e6;
+                cost+=Math.abs(b.x-a.x)+Math.abs(b.y-a.y)+costOf(a,b)*1.75;
+              }
+              return [source.record,route];
+            });
+            return {cost,routes};
+          }).sort((a,b)=>a.cost-b.cost);
+        if(options[0]?.cost<1e6)for(const [record,route] of options[0].routes)packedRoutes.set(record,route);
       }
       for(const {i,source,removedBy,exactEdition,pin,p,t,w,h,bondStart,bondEnd} of placements){
         const attributes={'data-source-act':source.billKey==='intel'?'IAA':'NDAA'};
@@ -1108,35 +1149,41 @@
         const clearSegment=(a,b,rs)=>!rs.some(o=>a.x===b.x?
           a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
           a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
-        const fromRight=t.l>p.l;
-        const exits=fromRight?[[p.r,p.t+h/2,1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]]:
-          [[p.l,p.t+h/2,-1,0],[p.l+w/2,p.t,0,-1],[p.l+w/2,p.b,0,1]];
-        const ratio=(i+1)/(sources.length+1);
-        // Dock on the face toward the source. A source entirely to either
-        // side should not route over the receiving train to a top port.
         const center={x:(p.l+p.r)/2,y:(p.t+p.b)/2};
+        const ratio=stackedOnLeft?arrivalOrder.get(source.record):(i+1)/(sources.length+1);
         const sides=[
-          ['left',(k)=>[t.l,t.t+(t.b-t.t)*k,-1,0],Math.abs(center.x-t.l)],
-          ['right',(k)=>[t.r,t.t+(t.b-t.t)*k,1,0],Math.abs(center.x-t.r)],
-          ['top',(k)=>[t.l+(t.r-t.l)*k,t.t,0,-1],Math.abs(center.y-t.t)],
-          ['bottom',(k)=>[t.l+(t.r-t.l)*k,t.b,0,1],Math.abs(center.y-t.b)]
+          ['left',k=>[t.l,t.t+(t.b-t.t)*k,-1,0]],
+          ['right',k=>[t.r,t.t+(t.b-t.t)*k,1,0]],
+          ['top',k=>[t.l+(t.r-t.l)*k,t.t,0,-1]],
+          ['bottom',k=>[t.l+(t.r-t.l)*k,t.b,0,1]]
         ];
-        const preferred=p.r<=t.l?'left':p.l>=t.r?'right':p.b<=t.t?'top':p.t>=t.b?'bottom':null;
-        sides.sort(([a,,ad],[b,,bd])=>Number(b===preferred)-Number(a===preferred)||ad-bd);
-        const alternateExits=[
-          fromRight?[p.l,p.t+h/2,-1,0]:[p.r,p.t+h/2,1,0],
-          [p.l+w/3,p.t,0,-1],[p.l+2*w/3,p.t,0,-1],
-          [p.l+w/3,p.b,0,1],[p.l+2*w/3,p.b,0,1]
-        ];
-        const attempts=sides.flatMap(([,point])=>[ratio,.2,.5,.8]
-          .flatMap(k=>[...exits,...alternateExits].map(exit=>[point(k),exit])));
+        const preferred=stackedOnLeft?'left':p.r<=t.l?'left':p.l>=t.r?'right':p.b<=t.t?'top':p.t>=t.b?'bottom':null;
+        const exits=[
+          [p.l,p.t+h/2,-1,0],[p.r,p.t+h/2,1,0],
+          [p.l+w/2,p.t,0,-1],[p.l+w/3,p.t,0,-1],[p.l+2*w/3,p.t,0,-1]
+        ]; // The bottom face is occupied by the provision's bond.
+        const attempts=sides.flatMap(([side,point])=>[ratio,.2,.5,.8].flatMap((k,slot)=>
+          exits.map(exit=>{
+            const target=point(k),[X,Y,dx,dy]=target,[x,y]=exit;
+            const gap=Math.abs(X-x)+Math.abs(Y-y);
+            const facing=Math.sign(X-center.x)===exit[2]||Math.sign(Y-center.y)===exit[3];
+            return [target,exit,gap+slot*100+(facing?0:12)+(side===preferred?0:40)];
+          }))).sort((a,b)=>a[2]-b[2]);
         const boxes=obstacles;
         const attempted=new Set();
         let slice=performance.now(),chosen=null;
         const checkpoint=()=>performance.now()-slice<8?null:new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
           if(epoch!==sourceEpoch)throw Error('Superseded text source route');slice=performance.now();
         });
-        for(const [[X,Y,dx,dy],[x,y,dx1,dy1]] of attempts){
+        const packed=packedRoutes.get(source.record);
+        if(packed){
+          const Y=packed.at(-1).y,tip={x:t.l-sourceArrowGap,y:Y};
+          const arcs=makeBridgePath([...packed.slice(0,-1),tip],true);
+          const base=tip.x-sourceArrowLength;
+          if(arcs)chosen={route:packed,tip,left:{x:base,y:Y-sourceArrowHalfWidth},
+            right:{x:base,y:Y+sourceArrowHalfWidth},...arcs,packed:true};
+        }
+        for(const [[X,Y,dx,dy],[x,y,dx1,dy1]] of chosen?[]:attempts){
           const key=[X,Y,x,y].join(',');
           if(attempted.has(key))continue;
           attempted.add(key);
@@ -1185,7 +1232,7 @@
           routePoints.push([a,b,axis]);reserveAxis(a,axis);
         }
         group.append(svg('path',{d,'data-text-source':source.record,'data-text-target':sourceTarget,
-          'data-route-points':JSON.stringify(route)}));
+          'data-route-points':JSON.stringify(route),...(chosen.packed?{'data-route-layout':'even-corridor'}:{})}));
         for(const arc of bridges)group.append(svg('path',{d:arc,class:'custody-source-bridge'}));
         group.append(svg('path',{class:'custody-source-arrow',
           d:'M'+tip.x+' '+tip.y+' L'+left.x+' '+left.y+' L'+right.x+' '+right.y+'Z'}));
@@ -1214,8 +1261,8 @@
           {delay:100,duration:480,easing:'ease-in-out',fill:'forwards'});
         motion.finished.then(()=>{old.remove();mask.remove();},()=>{old.remove();mask.remove();});
       }
-      function makeBridgePath(points){
-        const radius=Math.max(5,2.1/zoom),rise=radius*1.8;
+      function makeBridgePath(points,compact=false){
+        const radius=Math.max(5,2.1/zoom);
         let d='M'+points[0].x+' '+points[0].y;
         const bridges=[];
         for(let j=1;j<points.length;j++){
@@ -1223,15 +1270,15 @@
           if(!len)continue;
           const dx=(b.x-a.x)/len,dy=(b.y-a.y)/len;
           const hits=[...new Set(crossing(a,b).map(p=>Math.hypot(p.x-a.x,p.y-a.y)).map(n=>Math.round(n*100)/100))].sort((m,n)=>m-n);
-          let last=-radius;
-          for(const at of hits){
-            // No flat crossings: a bend or crowded pair needs another route.
-            if(at<radius+1||at>len-radius-1||at-last<2*radius+1)return null;
-            const x=a.x+dx*at,y=a.y+dy*at;
-            const start=(x-dx*radius)+' '+(y-dy*radius),end=(x+dx*radius)+' '+(y+dy*radius);
+          for(const [index,at] of hits.entries()){
+            const r=compact?Math.min(radius,at-.1,len-at-.1,
+              (at-(hits[index-1]??-Infinity))/2-.1,((hits[index+1]??Infinity)-at)/2-.1):radius;
+            if(r<=0){if(compact)continue;return null;}
+            if(!compact&&(at<r+1||at>len-r-1||(index&&at-hits[index-1]<2*r+1)))return null;
+            const x=a.x+dx*at,y=a.y+dy*at,rise=r*1.8;
+            const start=(x-dx*r)+' '+(y-dy*r),end=(x+dx*r)+' '+(y+dy*r);
             d+='L'+start+'M'+end;
             bridges.push('M'+start+'Q'+(x+(vert?rise:0))+' '+(y-(vert?0:rise))+' '+end);
-            last=at;
           }
           d+='L'+b.x+' '+b.y;
         }
@@ -1483,7 +1530,7 @@
             let branch;
             for(const {record:id,label,group} of entries){
               const evidence=byId.get(id);
-              if(!evidence||!recordInScope(evidence))continue;
+              if(!evidence||group==='memorial'||!recordInScope(evidence))continue;
               const badge=record(evidence,label,'custody-section','');
               badge.dataset.custodySection=group;
               if(group==='added-surveillance'){
@@ -1524,6 +1571,7 @@
               if(!isTarget){
                 section.prepend(textSourceOperationIcon('rewritten'));
                 section.dataset.textComparison=id;
+                section.dataset.sourceBondSide='bottom';
                 section.setAttribute('aria-label',label+' · edited wording sourced into S. 1353');
               }
               tag.append(section);
@@ -1570,11 +1618,15 @@
                 continue;
               }
               if(v.stamp.id===morningPrint){
-                const group=el('div',null,'custody-memorial-source-badge');
+                const group=el('div',null,'custody-memorial-source-badge custody-memorial-raised');
                 group.dataset.custodySectionOf=v.stamp.id;
                 const tag=sectionWithCount(morningSection,'§19(a) · Surveillance extensions','surveillance-source',v.stamp.id,1,false);
+                if(tag){
+                  const pole=el('div',null,'custody-memorial-top');
+                  pole.append(tag,el('span',null,'custody-memorial-bond'));
+                  group.append(pole);
+                }
                 group.append(car);
-                if(tag)group.append(el('span',null,'custody-memorial-inline-bond'),tag);
                 appendInOrder(group,rank(v.stamp));
                 continue;
               }

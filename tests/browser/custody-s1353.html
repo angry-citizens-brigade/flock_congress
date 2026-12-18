@@ -88,8 +88,13 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const midY=el=>box(el).top+box(el).height/2;
     assert(box(added).bottom<=box(print).top&&box(old).right<box(print).left&&Math.abs(midY(old)-midY(print))<2,
       'prior and stitched editions share a baseline; inserted badge sits above');
-    assert(Math.abs(center(print)-center(added))<2,
-      'vertical insertion bond aligns with the center of the stitched edition');
+    const insertionBond=poles.querySelector('.custody-memorial-bond');
+    assert(Math.abs(box(print).left-box(added).left)<1&&Math.abs(box(insertionBond).left-box(print).left)<1&&box(insertionBond).bottom>=box(print).top,
+      'inserted section is flush left and bonded to the top edge');
+    assert(!train().querySelector('[data-custody-section="memorial"],[data-event$="-sec1"]'),
+      'Memorial §1 stays in evidence, not on the train');
+    assert(win.getComputedStyle(print.parentElement,'::before').clipPath.startsWith('polygon'),
+      'the Senate and House editions have a thin chronological arrow');
     const count=poles.querySelector('[data-custody-insertions]');
     assert(count.classList.contains('amendment-section-count')&&box(count).top<box(added).top&&center(count)>center(added),
       'shared counter sits on the top-right corner');
@@ -104,8 +109,12 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const source=q('.custody-canvas button[data-event="'+sourceId+'"][data-custody-section]');
     assert(source&&q('.custody-canvas [data-custody-section-of="fia-11245-house-print-dec16"] [data-custody-section-count]')?.textContent==='1','prior House print has one scoped comparison');
     const donor=q('.custody-canvas .document[data-event="fia-11245-house-print-dec16"]');
-    assert(box(source).left>box(donor).right&&Math.abs(midY(source)-midY(donor))<2,'source provision is to the right of its House print on the same baseline');
+    const donorBond=donor.parentElement.querySelector('.custody-memorial-bond');
+    assert(Math.abs(box(source).left-box(donor).left)<1&&box(source).bottom<=box(donor).top&&
+      Math.abs(box(donorBond).left-box(donor).left)<1&&box(donorBond).bottom>=box(donor).top,'source provision is flush left and bonded above its House print');
     assert(source.querySelector('[data-text-operation="rewritten"]'),'edited-text icon is inside the source tag');
+    assert(win.getComputedStyle(source).borderTopStyle==='dotted'&&win.getComputedStyle(added).borderTopStyle==='solid',
+      'only the outgoing sub-badge gets the dotted source border');
     poles.querySelector('[data-custody-insertions]').click();
     assert(q('#inspector .custody-stitched-heading').textContent.includes('were stitched in')&&q('#inspector .custody-stitched-list').children.length===3&&q('#inspector').textContent.includes('§2(c)'), 'count panel lists the retained and inserted provisions');
     q('[data-close-evidence]').click();
@@ -133,7 +142,31 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     }
     const boardCount=added.querySelector('.custody-debate-support-count');
     assert(boardCount.textContent==='3'&&win.getComputedStyle(boardCount).color===blue.color,'flag counter matches actor intro');
+    const showFlags=q('#board-show-flags'),eyes=q('#board-watch-visible');
+    const flag=added.querySelector('.custody-debate-support');
+    const position=box(print).toJSON();
+    assert(!showFlags.checked&&showFlags.closest('label').nextElementSibling===eyes.closest('label')&&
+      win.getComputedStyle(flag).visibility==='hidden'&&win.getComputedStyle(actorCount).visibility==='visible',
+      'board flags start hidden, beside Eyes, without hiding panel evidence');
+    showFlags.click();
+    assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible'&&JSON.stringify(box(print).toJSON())===JSON.stringify(position),
+      'flags show without moving the badge or changing the replay');
     q('[data-close-evidence]').click();
+    assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
+      'using another control immediately unchecks and hides flags');
+    const board=q('#custody-scroll');
+    for(const interaction of [
+      new win.PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}),
+      new win.PointerEvent('pointerdown',{bubbles:true,pointerType:'mouse'}),
+      new win.WheelEvent('wheel',{bubbles:true,deltaY:1}),
+      new win.KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}),
+    ]){
+      showFlags.click();
+      assert(showFlags.checked,'the checkbox can reveal flags again');
+      board.dispatchEvent(interaction);
+      assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
+        interaction.type+' clears the checkbox and hides flags');
+    }
     const closedGap=box(print).left-box(old).right;
     assert(win.getComputedStyle(old).marginInlineEnd==='0px','memorial gap starts closed');
     q('#board-text-sources').click();
