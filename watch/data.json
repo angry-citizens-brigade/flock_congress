@@ -9025,7 +9025,7 @@
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "At 6:20 p.m. Eastern, Kaine described revisions worked on with Republican senators and the White House, naming Wicker, Rounds, Sheehy and Sullivan. At 6:35 p.m., Van Hollen read the amendment’s purpose and core funding restriction: it would reach funds from other laws and transfers until Congress authorized force.",
-      "why": "Kaine described a trade: cut off Pentagon funding for unauthorized offensive military operations against Iran in exchange for agreement on other defense spending. The House stopgap gave Congress a way to keep the government open without accepting that cutoff, weakening the senators’ leverage. The exact negotiated text remains unverified.",
+      "why": "Kaine described a trade over the Iran war funding cutoff: cut off Pentagon funding for unauthorized offensive military operations against Iran in exchange for agreement on other defense spending. The House stopgap gave Congress a way to keep the government open without accepting that cutoff, weakening the senators’ leverage. The exact negotiated text remains unverified.",
       "means": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill.",
       "terms": [],
       "processLink": {
@@ -9166,22 +9166,22 @@
       "id": "organ-iran-cutoff-duckworth-interview",
       "date": "2026-12-13",
       "lane": "organ",
-      "title": "Duckworth describes the negotiations after the stopgap became law",
+      "title": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
       "actor": "Sen. Tammy Duckworth (D–IL)",
       "status": "Placement inferred; see evidence",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "On Face the Nation, Duckworth described exchanges over Iran language and said she was seeking limits on offensive operations, not an end to defensive protection for troops. The interview is her account, not a release of the exchanged drafts.",
-      "why": "The cutoff failed to make it into the stopgap, but the interview explains why the negotiations were not over.",
-      "means": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law.",
+      "why": "The Iran war funding cutoff was left out of H.R. 1520. Duckworth said she wanted to block funding for offensive operations against Iran, not stop defensive protection for U.S. troops.",
+      "means": "Placed beside the H.R. 1520 train because it follows the failed effort to add the Iran war funding cutoff to the stopgap. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law.",
       "terms": [],
       "processLink": {
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Duckworth describes the negotiations after the stopgap became law",
-        "explanation": "Placed beside the H.R. 1520 train because it follows the failed stopgap effort. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
+        "caption": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
+        "explanation": "Placed beside the H.R. 1520 train because it follows the failed effort to add the Iran war funding cutoff to the stopgap. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
       },
-      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed H.R. 1520 effort. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
+      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed effort to add the Iran war funding cutoff to H.R. 1520. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
       "sources": [
         [
           "CBS · watch/read Duckworth’s Dec. 13 interview",
@@ -18162,7 +18162,7 @@
       "records": [
         "organ-iran-cutoff-duckworth-interview"
       ],
-      "label": "Duckworth describes the negotiations after the stopgap became law",
+      "label": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
       "auditNew": true
     },
     {
