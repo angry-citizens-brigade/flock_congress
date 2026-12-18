@@ -855,10 +855,7 @@
       const state=event.custodyEvidenceState;
       if(state){
         b.dataset.custodyEvidenceState=state;
-        if(state==='blocked'){
-          b.replaceChildren(el('s',stripMarkup(label),'custody-blocked-label'));
-          b.title='Blocked by objection; no vote';
-        }
+        if(state==='blocked')b.title='Blocked by objection; no vote';
       }
       if(mark)b.prepend(icon(mark));
       if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
