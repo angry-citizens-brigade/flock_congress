@@ -859,6 +859,15 @@
         if(contextLabel)b.title=event.custodyContextLabel;
         b.setAttribute('aria-label',stripMarkup(label)+funding+policy+contextLabel);
       }
+      if(event.custodyTrailFlag&&!(qualifying||context||event.custodyIsraelPolicy)){
+        const note='Israel flag: editorial marker for the House surveillance rewrite trail, not a claim of campaign support or motive for this action';
+        const flag=el('span',null,'custody-debate-support custody-trail-flag');
+        flag.append(el('span','🇮🇱','custody-board-flag-face'));
+        flag.setAttribute('aria-hidden','true');
+        flag.title=note;
+        b.prepend(flag);
+        b.setAttribute('aria-label',stripMarkup(label)+' · '+note);
+      }
       if(mark==='vote'&&['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id)){
         const flag=el('span',null,'custody-debate-support custody-editorial-flag');
         flag.append(el('span','🇺🇸','custody-board-flag-face'));

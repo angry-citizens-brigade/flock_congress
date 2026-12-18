@@ -1422,6 +1422,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
   position:absolute;inset-inline-start:.46em;inset-block-end:calc(100% + .56em);
   display:inline-flex;align-items:center;white-space:nowrap;color:inherit;
 }
+.custody-canvas .custody-mark.document > .custody-trail-flag{inset-inline-start:auto;inset-inline-end:2.3em}
 .custody-canvas .custody-mark > .custody-debate-support::before{
   content:'';position:absolute;inset-inline-start:.05em;inset-block-start:.12em;
   inline-size:max(1px,.065em);block-size:calc(100% + .44em);

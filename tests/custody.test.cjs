@@ -209,6 +209,12 @@ assert.deepEqual(senateSteps.map(id=>byId.get(id).boardMarker.icon),[
 ]);
 assert.equal(byId.get('fia-s1353-house-passed-dec16').boardMarker.icon,'vote');
 const receiveS1353=s1353(senateSteps[0]);
+assert(!byId.get('memorial-s1353-senate-passed').custodyTrailFlag);
+assert(!byId.get(senateSteps[0]).custodyTrailFlag,'receipt is the handoff edge, not a car on the flagged trail');
+assert(byId.get('fia-s1353-house-text-dec16').custodyTrailFlag);
+assert(senateSteps.slice(1).every(id=>byId.get(id).custodyTrailFlag));
+assert.equal(data.custodyWatchFocus[senateSteps[3]].group,data.custodyWatchFocus['fia-s1353-house-passed-dec16'].group);
+assert(data.custodyWatchFocus[senateSteps[3]].priority>0);
 const receivedRoute=lookup(receiveS1353,senateSteps[0]);
 assert.equal(receiveS1353.trains.get('s1353').at,'sf','only recorded receipt returns S. 1353 to the Senate');
 assert.equal(receivedRoute.vote,null,'the earlier House vote does not ride the receipt arrow');

@@ -43,6 +43,10 @@
     },
     "fia-s1353-house-passed-dec16": {
       "group": "surveillance-s1353"
+    },
+    "fia-s1353-senate-cloture-filed-dec17": {
+      "group": "surveillance-s1353",
+      "priority": 1
     }
   },
   "houseProcedures": {
@@ -7362,6 +7366,7 @@
     },
     {
       "id": "fia-s1353-house-text-dec16",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "custodyActColor": "FIA",
       "track": "Surveillance extension on S. 1353",
@@ -8060,6 +8065,7 @@
     },
     {
       "id": "fia-s1353-senate-taken-up-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8098,6 +8104,7 @@
     },
     {
       "id": "fia-s1353-senate-concurrence-motion-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8136,6 +8143,8 @@
     },
     {
       "id": "fia-s1353-senate-cloture-filed-dec17",
+      "custodyTrailFlag": true,
+      "custodyWatchReason": "Watch for the Senate’s vote on limiting debate. That vote would not itself accept the House surveillance language.",
       "lane": "s1353",
       "date": "2026-12-17",
       "timeEastern": "12:45 a.m.",
@@ -8183,6 +8192,7 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7120-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8226,6 +8236,7 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7121-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8269,6 +8280,7 @@
     },
     {
       "id": "fia-s1353-senate-referral-motion-7122-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8312,6 +8324,7 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7123-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
@@ -8355,6 +8368,7 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7124-dec17",
+      "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
       "availableAt": "2026-12-18T06:22:48Z",
