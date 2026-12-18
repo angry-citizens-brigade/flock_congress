@@ -35,6 +35,7 @@
     'debate-rules':'Debate rules: How a chamber will consider a measure.',
     'committee-hold':'Awaiting formal committee report: The committee voted, but has not formally filed its recommendation.',
     vote:'Recorded vote: The chamber or committee voted; read the badge for what was decided.',
+    signing:'Signed bill: A documented signature on an enrolled bill. A congressional officer signing it is not presidential enactment.',
     law:'Became law: Enactment is documented.',
     frankenstein:'Frankenstein bill: An existing bill number used or proposed to carry text from multiple measures. The icon does not confirm a forecast.',
     'scheduled-vote':'Vote schedule: When a vote was expected, not its result.'
@@ -1154,7 +1155,11 @@
         currentMarks.set(key+':part-'+index,{element:control,node:node.id,x:(box.left-board.left)/scale,y:(box.top-board.top)/scale,state,motionParent:parent});
       }
     }
-    const iconNames={frankenstein:'Frankenstein bill',draft:'Published text',amendment:'Amendment/Proposal',letter:'Signed letter','public-speech':'Public speech','floor-debate':'Floor debate',hearing:'Committee hearing',procedure:'Procedure','debate-rules':'Debate rules',vote:'Recorded vote',law:'Became law'};
+    const iconNames={
+      draft:'Published text',procedure:'Procedure',hearing:'Committee hearing',letter:'Signed letter',
+      amendment:'Amendment/Proposal',frankenstein:'Frankenstein bill','public-speech':'Public speech',
+      'debate-rules':'Debate rules','floor-debate':'Floor debate',vote:'Recorded vote',signing:'Signed bill',law:'Became law'
+    };
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
@@ -2892,7 +2897,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -4967,6 +4972,7 @@
   addAliases('recorded-vote','recorded vote');
   addAliases('procedure','legislative procedure');
   addAliases('debate-rules','debate rules');
+  addAliases('signed-bill','signed bill');
   addAliases('public-law','became law');
   addAliases('amendment','amendment','amendments','proposed amendment');
   addAliases('iran-funding','Iran war funding');

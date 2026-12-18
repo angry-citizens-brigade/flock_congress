@@ -518,6 +518,10 @@
         "luna"
       ]
     },
+    "signed-bill": {
+      "name": "Signed bill",
+      "definition": "The pen and document mark a documented signature on an enrolled bill. A congressional officer may sign the official copy before it goes to the President; that signature does not enact it. The President’s signature ordinarily makes the bill law. The separate Became law badge marks a verified enactment, whether it happened by signature or another constitutional route."
+    },
     "public-law": {
       "name": "Became law",
       "definition": "The sealed document marks an enacted public law. It does not mark a recorded vote or a prediction. The public law number links the outcome to its official text."
