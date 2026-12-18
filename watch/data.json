@@ -1,4 +1,29 @@
 {
+  "activityDeadlines": [
+    {
+      "date": "2026-12-18",
+      "at": "2026-12-18T13:00:00-05:00",
+      "title": "Senate · S. 1353 amendment filing deadline",
+      "detail": "Deadline to submit first-degree amendments to the motion to agree to the House’s surveillance changes. This is not a vote.",
+      "source": "https://www.democrats.senate.gov/2026/12/17/schedule-for-thursday-december-17-2026"
+    }
+  ],
+  "chamberNotices": [
+    {
+      "chamber": "House",
+      "status": "adjourned",
+      "start": "2026-12-17T14:23:34-05:00",
+      "scheduledReturn": "2026-12-21T09:00:00-05:00",
+      "source": "https://clerk.house.gov/Static/"
+    },
+    {
+      "chamber": "Senate",
+      "status": "adjourned",
+      "start": "2026-12-17T23:01:00-05:00",
+      "scheduledReturn": "2026-12-18T10:00:00-05:00",
+      "source": "https://www.dailypress.senate.gov/thursday-december-17-2026/#:~:text=11%3A01%20p.m."
+    }
+  ],
   "asOf": "2026-12-17",
   "custodyWatchFocus": {
     "house-passed": {

@@ -37,6 +37,9 @@ class BoardBrowserTests(unittest.TestCase):
                     reduced_motion=reduced,
                 )
 
+    def test_future_date_labels_and_menu_only_schedule_notices(self):
+        self.check_custody_fixture("timeline-activity-notices.html", fixed_now="2026-12-18T07:00:00Z")
+
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html")
 
