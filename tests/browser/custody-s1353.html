@@ -171,8 +171,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible'&&JSON.stringify(box(print).toJSON())===JSON.stringify(position),
       'flags show without moving the badge or changing the replay');
     q('[data-close-evidence]').click();
-    assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
-      'using another control immediately unchecks and hides flags');
+    assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible',
+      'closing evidence does not uncheck or hide flags');
     const board=q('#custody-scroll');
     for(const interaction of [
       new win.PointerEvent('pointerdown',{bubbles:true,pointerType:'touch'}),
@@ -180,12 +180,13 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
       new win.WheelEvent('wheel',{bubbles:true,deltaY:1}),
       new win.KeyboardEvent('keydown',{bubbles:true,key:'ArrowRight'}),
     ]){
-      showFlags.click();
-      assert(showFlags.checked,'the checkbox can reveal flags again');
       board.dispatchEvent(interaction);
-      assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
-        interaction.type+' clears the checkbox and hides flags');
+      assert(showFlags.checked&&win.getComputedStyle(flag).visibility==='visible',
+        interaction.type+' preserves the checkbox and shows flags');
     }
+    showFlags.click();
+    assert(!showFlags.checked&&win.getComputedStyle(flag).visibility==='hidden',
+      'only the checkbox hides board flags');
     const closedGap=box(print).left-box(old).right;
     assert(win.getComputedStyle(old).marginInlineEnd==='0px','memorial gap starts closed');
     q('#board-text-sources').click();
@@ -200,6 +201,14 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     q('#board-text-sources').click();
     assert(win.getComputedStyle(old).marginInlineEnd==='0px'&&Math.abs(box(print).left-box(old).right-closedGap)<1,
       'hiding text sources restores the closed gap');
+    select(/moves to fast-track S. 1353/);
+    const motion=train().querySelector('[data-event="fia-s1353-house-motion-dec16"]');
+    motion.click();
+    const people=qa('#inspector button[data-person="bio-l000597"]');
+    assert(people.length>=3&&people.every(p=>p.nextElementSibling?.dataset.personFlag==='bio-l000597'),
+      'every Laurel Lee mention has a sourced inline flag, including the title');
+    assert(q('#inspector').textContent.includes('not a vote itself'),'fast-track panel explains what did not happen');
+    q('[data-close-evidence]').click();
     select(/House passes S. 1353 with/);
     const houseVote=train().querySelector('.decision[data-event="'+ids.at(-1)+'"]');
     assert(holder()==='hf'&&houseVote,'House vote on same held train');

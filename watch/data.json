@@ -6950,9 +6950,9 @@
       "actor": "Sen. Lisa Murkowski (R–AK)",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Introduced in Senate",
-      "fact": "S. 1353 as introduced would extend authority to modify the Second Division Memorial in Washington, D.C., through September 30, 2032. It contained no surveillance provisions.",
-      "why": "It was a memorial-only bill when introduced.",
-      "means": "It was a memorial-only bill when introduced.",
+      "fact": "The proposal would give officials until September 30, 2032, to make authorized changes to the Second Division Memorial in Washington, D.C.",
+      "why": "The original bill dealt only with the memorial. It did not change surveillance law.",
+      "means": "Introducing it put the idea before Congress; it did not extend anything yet.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -6974,7 +6974,7 @@
           "draft"
         ],
         "caption": "Sen. Murkowski introduces the Second Division Memorial bill",
-        "explanation": "It was a memorial-only bill when introduced."
+        "explanation": "The original bill dealt only with the memorial. It did not change surveillance law."
       },
       "custodyActColor": "Memorial",
       "custodySections": [
@@ -6983,7 +6983,13 @@
           "label": "§1 · Memorial authority to 2032",
           "group": "memorial"
         }
-      ]
+      ],
+      "authorEntity": "bio-m001153",
+      "panelPersonAliases": {
+        "Sen. Lisa Murkowski (R–AK)": "bio-m001153",
+        "Lisa Murkowski": "bio-m001153",
+        "Sen. Murkowski": "bio-m001153"
+      }
     },
     {
       "id": "memorial-s1353-senate-referred",
@@ -6994,9 +7000,9 @@
       "actor": "U.S. Senate",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Read twice and referred",
-      "fact": "The Senate read S. 1353 twice and referred it to the Committee on Energy and Natural Resources.",
-      "why": "Referral sends the bill for committee work, not approval.",
-      "means": "Referral sends the bill for committee work, not approval.",
+      "fact": "The Senate read the bill twice and assigned it to the Energy and Natural Resources Committee.",
+      "why": "The Senate sent the bill to a committee to review it. This was a handoff, not an approval.",
+      "means": "The Senate sent the bill to a committee to review it. This was a handoff, not an approval.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7018,7 +7024,7 @@
           "senate-committee"
         ],
         "caption": "Senate refers the memorial bill to Energy and Natural Resources",
-        "explanation": "Referral sends the bill for committee work, not approval."
+        "explanation": "The Senate sent the bill to a committee to review it. This was a handoff, not an approval."
       },
       "custodyActColor": "Memorial"
     },
@@ -7031,9 +7037,9 @@
       "actor": "Senate Energy and Natural Resources Subcommittee on National Parks",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Hearing · no vote",
-      "fact": "The Subcommittee on National Parks included S. 1353 in a hearing on pending public-lands legislation.",
-      "why": "A hearing collects testimony; it neither amended nor passed the bill.",
-      "means": "A hearing collects testimony; it neither amended nor passed the bill.",
+      "fact": "The National Parks Subcommittee took up the memorial bill at a hearing that covered several public-lands proposals.",
+      "why": "A hearing lets lawmakers hear testimony before deciding what to do. No one voted on the bill at this step.",
+      "means": "A hearing lets lawmakers hear testimony before deciding what to do. No one voted on the bill at this step.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7055,7 +7061,7 @@
           "senate-committee"
         ],
         "caption": "Senate subcommittee hears testimony on the memorial bill",
-        "explanation": "A hearing collects testimony; it neither amended nor passed the bill."
+        "explanation": "A hearing lets lawmakers hear testimony before deciding what to do. No one voted on the bill at this step."
       },
       "custodyActColor": "Memorial"
     },
@@ -7068,9 +7074,9 @@
       "actor": "Senate Committee on Energy and Natural Resources",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Ordered reported · amended",
-      "fact": "The Senate Energy and Natural Resources Committee ordered S. 1353 favorably reported with an amendment.",
-      "why": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23.",
-      "means": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23.",
+      "fact": "The committee ordered the bill reported favorably with an amendment. The formal report to the Senate came later, on July 23.",
+      "why": "The committee decided to recommend the bill with a change. The full Senate had not agreed to either one.",
+      "means": "The committee decided to recommend the bill with a change. The full Senate had not agreed to either one.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7092,7 +7098,7 @@
           "senate-committee"
         ],
         "caption": "Senate committee orders the memorial bill reported with an amendment",
-        "explanation": "The bill remains with the committee at this point. The amended text is formally reported and placed on the calendar on July 23."
+        "explanation": "The committee decided to recommend the bill with a change. The full Senate had not agreed to either one."
       },
       "custodyActColor": "Memorial"
     },
@@ -7105,9 +7111,9 @@
       "actor": "Sen. Mike Lee (R–UT), reporting for Senate Energy and Natural Resources",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Reported amended · Calendar 475",
-      "fact": "The committee recommended changing the memorial authority deadline from September 30, 2032 to September 30, 2033. The measure was placed on Senate Calendar 475; no separate written report was filed.",
-      "why": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill.",
-      "means": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill.",
+      "fact": "[[bio-l000577]] reported the committee’s recommendation: give the memorial project one more year, to September 30, 2033. The bill went on the Senate calendar as No. 475.",
+      "why": "Putting a bill on the Senate calendar makes it available for consideration. It does not guarantee a debate or vote.",
+      "means": "The committee reported the bill without a separate written report.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7133,7 +7139,7 @@
           "senate-floor-access"
         ],
         "caption": "Senate committee reports the memorial bill with an amendment",
-        "explanation": "A report and a place on the calendar make it available for floor consideration. Neither adopts the amendment nor passes the bill."
+        "explanation": "Putting a bill on the Senate calendar makes it available for consideration. It does not guarantee a debate or vote."
       },
       "custodyActColor": "Memorial",
       "custodySections": [
@@ -7142,7 +7148,12 @@
           "label": "§1 · Proposed 2033 deadline",
           "group": "memorial"
         }
-      ]
+      ],
+      "authorEntity": "bio-l000577",
+      "panelPersonAliases": {
+        "Sen. Mike Lee (R–UT)": "bio-l000577",
+        "Mike Lee": "bio-l000577"
+      }
     },
     {
       "id": "memorial-s1353-committee-amendment",
@@ -7153,9 +7164,9 @@
       "actor": "U.S. Senate",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Committee amendment agreed to without objection",
-      "fact": "The Senate agreed to the committee amendment, changing the proposed end date from September 30, 2032 to September 30, 2033.",
-      "why": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance.",
-      "means": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance.",
+      "fact": "The change dealt only with the memorial. There was no surveillance language to approve.",
+      "why": "The Senate agreed to one edit: move the proposed memorial deadline from 2032 to 2033. Passing the amended bill was a separate step.",
+      "means": "The Senate agreed to one edit: move the proposed memorial deadline from 2032 to 2033. Passing the amended bill was a separate step.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7181,7 +7192,7 @@
           "senate-edits"
         ],
         "caption": "Senate agrees to the memorial committee amendment",
-        "explanation": "Agreeing to the amendment set the text for the separate passage step. It did not add surveillance."
+        "explanation": "The Senate agreed to one edit: move the proposed memorial deadline from 2032 to 2033. Passing the amended bill was a separate step."
       },
       "custodyActColor": "Memorial",
       "voteMethod": "unanimous-consent"
@@ -7195,9 +7206,9 @@
       "actor": "U.S. Senate",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Passed amended without objection",
-      "fact": "The Senate passed S. 1353 as amended. Section 1 extends the memorial authority through September 30, 2033; the text contains no surveillance provision.",
-      "why": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December.",
-      "means": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December.",
+      "fact": "The Senate agreed without objection to the version extending the memorial authority through September 30, 2033.",
+      "why": "The Senate passed a memorial-only bill. Its November approval did not cover the surveillance language the House added in December.",
+      "means": "The Senate passed a memorial-only bill. Its November approval did not cover the surveillance language the House added in December.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7223,7 +7234,7 @@
           "senate-pass-version"
         ],
         "caption": "Senate passes the memorial-only bill as amended",
-        "explanation": "This was passage of the Senate’s memorial-only text, not approval of the House surveillance language published in December."
+        "explanation": "The Senate passed a memorial-only bill. Its November approval did not cover the surveillance language the House added in December."
       },
       "custodyActColor": "Memorial",
       "voteMethod": "unanimous-consent",
@@ -7245,9 +7256,9 @@
       "actor": "U.S. House of Representatives",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Senate passage notice received",
-      "fact": "The House Clerk received the Senate’s passage message at 4:44 p.m. Eastern on Nov. 16. At the Nov. 17 sitting, the message was presented to the House and S. 1353 was recorded as held at the desk.",
-      "why": "Receipt is not House debate or passage. The text received was still only about the memorial.",
-      "means": "Receipt is not House debate or passage. The text received was still only about the memorial.",
+      "fact": "The House Clerk received the Senate’s message at 4:44 p.m. Eastern on November 16. The House was formally notified on November 17 and kept the bill at its desk.",
+      "why": "The House had the Senate’s text, but had not started debating or voting on it.",
+      "means": "Think of “held at the desk” as “received and waiting for the next step.”",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7277,7 +7288,7 @@
           "house-floor-access"
         ],
         "caption": "House Clerk receives Senate notice that the memorial bill passed",
-        "explanation": "Receipt is not House debate or passage. The text received was still only about the memorial.",
+        "explanation": "The House had the Senate’s text, but had not started debating or voting on it.",
         "handoff": true
       },
       "custodyActColor": "Memorial"
@@ -7375,9 +7386,9 @@
       "actor": "U.S. House floor repository",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "House floor print · not yet adopted",
-      "fact": "The published floor text keeps the Senate’s memorial extension to September 30, 2033 in §1 and adds §2 on surveillance authority. The print footer is 8:35 p.m. Eastern; the floor repository shows an 8:52 p.m. update.",
-      "why": "The House kept the Senate’s memorial text and added one new statutory section. Its two Title VII deadline edits match H.R. 11245 §19(a), apart from the replacement date and punctuation. The cutoff and disclosure conditions are new in this comparison. Posting the print did not make it law.",
-      "means": "The House kept the Senate’s memorial text and added one new statutory section. Its two Title VII deadline edits match H.R. 11245 §19(a), apart from the replacement date and punctuation. The cutoff and disclosure conditions are new in this comparison. Posting the print did not make it law.",
+      "fact": "Section 1 leaves the memorial deadline at September 30, 2033. Section 2 would extend federal foreign-intelligence surveillance authority through June 17, 2027, subject to conditions. See the list above for the three parts of that addition.",
+      "why": "The House kept the memorial provision and added a surveillance extension to the same bill. Posting that version was not a vote.",
+      "means": "The House used wording from [[hr11245|a separate House surveillance draft]] for the deadline edits, with a different end date. It did not bring over that whole bill.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7400,7 +7411,7 @@
           "https://docs.house.gov/floor/"
         ],
         [
-          "Jeffries, Raskin and Himes · joint statement on the deal",
+          "House negotiators’ joint statement on the deal",
           "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
         ]
       ],
@@ -7415,7 +7426,7 @@
           "house-edits"
         ],
         "caption": "House posts S. 1353 text with a new surveillance section",
-        "explanation": "The House used a bill the Senate had already sent over as the vehicle for a separate surveillance deal. That gave the House a measure to amend and send back rather than starting a new Senate bill. These subjects are unrelated, and the public record does not establish who chose this vehicle or drafted the wording."
+        "explanation": "The House kept the memorial provision and added a surveillance extension to the same bill. Posting that version was not a vote."
       },
       "timeEastern": "8:52 p.m.",
       "availableAt": "2026-12-17T01:52:00Z",
@@ -7458,9 +7469,9 @@
       "actor": "Rep. Laurel Lee (R–FL)",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Motion to suspend the rules",
-      "fact": "The House took up the proposed rewrite under suspension of the rules. The motion asked the House to pass S. 1353 as amended.",
-      "why": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill.",
-      "means": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill.",
+      "fact": "[[bio-l000597]] asked the House to use its fast-track process, called suspension of the rules.",
+      "why": "This was a request to vote on the memorial and surveillance text as one package, not a vote itself.",
+      "means": "Fast track limits debate, does not allow separate floor amendments, and requires two-thirds of members voting to pass the package.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7486,10 +7497,15 @@
           "house"
         ],
         "caption": "Rep. Lee moves to fast-track S. 1353 with the surveillance amendment",
-        "explanation": "This procedure requires two-thirds of members voting, limits debate and does not allow separate floor amendments. The motion alone did not pass the bill."
+        "explanation": "This was a request to vote on the memorial and surveillance text as one package, not a vote itself."
       },
       "timeEastern": "9:21 p.m.",
-      "availableAt": "2026-12-17T02:21:06Z"
+      "availableAt": "2026-12-17T02:21:06Z",
+      "authorEntity": "bio-l000597",
+      "panelPersonAliases": {
+        "Rep. Lee": "bio-l000597",
+        "Laurel Lee": "bio-l000597"
+      }
     },
     {
       "id": "fia-s1353-house-debate-dec16",
@@ -7501,9 +7517,9 @@
       "actor": "U.S. House of Representatives",
       "authorship": "Official chamber or committee record; private drafting authorship unknown.",
       "status": "Debate · no vote yet",
-      "fact": "The House proceeded with forty minutes of debate on S. 1353 under suspension of the rules.",
-      "why": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately.",
-      "means": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately.",
+      "fact": "The House took up the bill under fast-track rules, which allow up to 40 minutes of debate.",
+      "why": "Members debated the combined package. They did not get separate votes on the memorial and surveillance sections.",
+      "means": "Members debated the combined package. They did not get separate votes on the memorial and surveillance sections.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7525,7 +7541,7 @@
           "house"
         ],
         "caption": "House debates S. 1353 under fast-track rules",
-        "explanation": "This was debate on the combined memorial and surveillance proposal, not a vote for either provision separately."
+        "explanation": "Members debated the combined package. They did not get separate votes on the memorial and surveillance sections."
       },
       "timeEastern": "9:21 p.m.",
       "availableAt": "2026-12-17T02:21:27Z"
@@ -7677,7 +7693,7 @@
           "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
         ],
         [
-          "Jeffries, Raskin and Himes · joint statement on the deal",
+          "House negotiators’ joint statement on the deal",
           "https://jeffries.house.gov/2026/12/16/speaker-designate-jeffries-incoming-chairs-raskin-and-himes-statement-on-fisa-legislation/"
         ],
         [
@@ -7893,9 +7909,9 @@
       "actor": "U.S. House of Representatives",
       "authorship": "Official House floor record.",
       "status": "House passed as amended · Roll 365",
-      "fact": "The House passed an amended version of S. 1353 under suspension of the rules, 333–88. The Senate originally passed the memorial bill without this surveillance text.",
-      "why": "The House approved the same text shown at the earlier House print stop: §1 retains the memorial extension; new §2 would conditionally extend Title VII surveillance through June 17, 2027. H.R. 11245 did not pass in this vote.",
-      "means": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President.",
+      "fact": "The vote covered both the memorial extension and the proposed surveillance extension. It did not pass the separate surveillance bill, [[hr11245|H.R. 11245]].",
+      "why": "The House approved the package 333–88. The Senate had approved only the memorial text in November, so it still needed to agree to the House’s changes.",
+      "means": "Both chambers must agree to the same wording before it can go to the President.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -7933,7 +7949,7 @@
           "house"
         ],
         "caption": "House passes S. 1353 with a surveillance extension, 333–88",
-        "explanation": "The House vote does not make the amendment law. The Senate would have to agree to the same text before it can go to the President."
+        "explanation": "The House approved the package 333–88. The Senate had approved only the memorial text in November, so it still needed to agree to the House’s changes."
       },
       "recordedVote": {
         "question": "On motion to suspend the rules and pass the bill, as amended",
@@ -8025,9 +8041,9 @@
       "title": "Senate receives the House-amended S. 1353",
       "status": "Received and held at the desk",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "The Senate received the House’s message returning S. 1353 with the surveillance amendment and held it at the desk.",
-      "why": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
-      "means": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
+      "fact": "The Senate received the House’s official message and held it at the desk. That means the paperwork was in hand and waiting for the next floor step.",
+      "why": "The House sent its revised bill back. The Senate now had it, but had not agreed to any of the changes.",
+      "means": "The House sent its revised bill back. The Senate now had it, but had not agreed to any of the changes.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8053,7 +8069,7 @@
           "senate-floor-access"
         ],
         "caption": "Senate receives the House-amended S. 1353",
-        "explanation": "This is the first verified return of the House-amended bill to Senate custody. Receipt is not approval.",
+        "explanation": "The House sent its revised bill back. The Senate now had it, but had not agreed to any of the changes.",
         "handoff": true
       },
       "custodyRoute": {
@@ -8075,9 +8091,9 @@
       "title": "Senate takes up the House-amended S. 1353 without objection",
       "status": "Taken up by unanimous consent",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "The Senate laid S. 1353 before the chamber by unanimous consent.",
-      "why": "Taking up the bill lets the Senate consider the House text. It does not approve that text.",
-      "means": "Taking up the bill lets the Senate consider the House text. It does not approve that text.",
+      "fact": "The floor record calls this “laid before the Senate by unanimous consent.” No vote on accepting the surveillance text occurred at this step.",
+      "why": "No senator objected to putting the House version before the Senate. That was permission to consider it, not agreement with what it said.",
+      "means": "No senator objected to putting the House version before the Senate. That was permission to consider it, not agreement with what it said.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8099,7 +8115,7 @@
           "senate-edits"
         ],
         "caption": "Senate takes up the House-amended S. 1353 without objection",
-        "explanation": "Taking up the bill lets the Senate consider the House text. It does not approve that text."
+        "explanation": "No senator objected to putting the House version before the Senate. That was permission to consider it, not agreement with what it said."
       }
     },
     {
@@ -8114,9 +8130,9 @@
       "title": "Thune moves for the Senate to accept the House amendment to S. 1353",
       "status": "Motion to concur · no vote in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune made a motion for the Senate to agree to the House amendment.",
-      "why": "The motion asks for agreement. It does not establish that the Senate agreed.",
-      "means": "The motion asks for agreement. It does not establish that the Senate agreed.",
+      "fact": "Majority Leader [[thune]] formally asked the Senate to agree to the House amendment. The Senate calls this “moving to concur.”",
+      "why": "The Senate now had a question to decide: should it accept the House’s changes as written? Making the motion did not answer that question.",
+      "means": "The Senate now had a question to decide: should it accept the House’s changes as written? Making the motion did not answer that question.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8138,8 +8154,9 @@
           "senate-edits"
         ],
         "caption": "Thune moves for the Senate to accept the House amendment to S. 1353",
-        "explanation": "The motion asks for agreement. It does not establish that the Senate agreed."
-      }
+        "explanation": "The Senate now had a question to decide: should it accept the House’s changes as written? Making the motion did not answer that question."
+      },
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-cloture-filed-dec17",
@@ -8155,9 +8172,9 @@
       "title": "Thune files to limit debate on accepting the House amendment to S. 1353",
       "status": "Cloture filed · not a vote",
       "authorship": "Senate floor and Daily Press records. The Press Gallery reports 12:45 a.m. Eastern on December 17, during the December 16 legislative sitting.",
-      "fact": "At 12:45 a.m. Eastern on December 17 (9:45 p.m. Pacific on December 16), Thune filed cloture on the motion to accept the House amendment.",
-      "why": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern.",
-      "means": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern.",
+      "fact": "Majority Leader [[thune]] filed the request at 12:45 a.m. Eastern on December 17 (9:45 p.m. Pacific on December 16). The Senate normally needs 60 votes to limit debate on legislation.",
+      "why": "This started the process for a separate vote to put a time limit on debate. It did not end debate, accept the House’s text, or pass the bill.",
+      "means": "The Friday, December 18 deadline at 1 p.m. Eastern (10 a.m. Pacific) was for filing proposals to change what the Senate would agree to. It was not a vote time.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8174,6 +8191,10 @@
         [
           "Senate schedule · first-degree amendment deadline",
           "https://www.democrats.senate.gov/2026/12/17/schedule-for-thursday-december-17-2026"
+        ],
+        [
+          "U.S. Senate · three-fifths vote to limit debate",
+          "https://www.senate.gov/about/powers-procedures/voting.htm"
         ]
       ],
       "boardMarker": {
@@ -8187,8 +8208,9 @@
           "senate-edits"
         ],
         "caption": "Thune files to limit debate on accepting the House amendment to S. 1353",
-        "explanation": "Filing starts the process for limiting debate. It is not a cloture vote or a vote on the House text. The separately scheduled first-degree amendment filing deadline is Friday, Dec. 18 at 1 p.m. Eastern."
-      }
+        "explanation": "This started the process for a separate vote to put a time limit on debate. It did not end debate, accept the House’s text, or pass the bill."
+      },
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-amendment-7120-dec17",
@@ -8202,9 +8224,9 @@
       "title": "Thune offers S.Amdt. 7120 on S. 1353",
       "status": "Proposed amendment · no adoption in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune moved to agree to the House amendment with a further amendment, S.Amdt. 7120.",
-      "why": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here.",
-      "means": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here.",
+      "fact": "[[thune]] offered S.Amdt. 7120 directly to the pending motion to agree. That is why it is called a first-degree amendment.",
+      "why": "This was a proposed edit before agreeing to the House version. It did not change the bill on its own.",
+      "means": "The floor record verifies the proposal, not its wording or adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8230,9 +8252,10 @@
           "senate-edits"
         ],
         "caption": "Thune offers S.Amdt. 7120 on S. 1353",
-        "explanation": "This proposes a change to what the Senate would agree to. It does not replace the House text. The amendment’s wording is not verified here."
+        "explanation": "This was a proposed edit before agreeing to the House version. It did not change the bill on its own."
       },
-      "custodyKind": "procedure"
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-amendment-7121-dec17",
@@ -8246,9 +8269,9 @@
       "title": "Thune offers S.Amdt. 7121 to amend S.Amdt. 7120",
       "status": "Proposed second-degree amendment · no adoption in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune offered S.Amdt. 7121 to change his earlier proposal, S.Amdt. 7120.",
-      "why": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here.",
-      "means": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here.",
+      "fact": "[[thune]] offered S.Amdt. 7121 to change his pending S.Amdt. 7120. That is a second-degree amendment, like suggesting a change to someone’s tracked edit.",
+      "why": "This proposal edits another proposal. It does not edit the House bill directly.",
+      "means": "The floor record verifies the proposal, not its wording or adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8274,9 +8297,10 @@
           "senate-edits"
         ],
         "caption": "Thune offers S.Amdt. 7121 to amend S.Amdt. 7120",
-        "explanation": "This is an amendment to a proposed amendment, not an adopted change to S. 1353. The wording is not verified here."
+        "explanation": "This proposal edits another proposal. It does not edit the House bill directly."
       },
-      "custodyKind": "procedure"
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-referral-motion-7122-dec17",
@@ -8290,9 +8314,9 @@
       "title": "Thune proposes referral of S. 1353 with instructions carrying S.Amdt. 7122",
       "status": "Motion to refer · no transfer in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune moved to send the House message to the Senate Energy and Natural Resources Committee with instructions to report it back immediately with S.Amdt. 7122.",
-      "why": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here.",
-      "means": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here.",
+      "fact": "[[thune]] proposed sending the message to the Energy and Natural Resources Committee with instructions to report it back immediately with S.Amdt. 7122.",
+      "why": "This was a request to send the House message to committee, not a transfer. At this step the bill stayed on the Senate floor.",
+      "means": "The record verifies the motion, but the exact amendment wording and any adoption are not verified here.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8318,9 +8342,10 @@
           "senate-edits"
         ],
         "caption": "Thune proposes referral of S. 1353 with instructions carrying S.Amdt. 7122",
-        "explanation": "This is a proposed route, not a verified referral. S. 1353 stays on the Senate floor. The instructions’ wording is not verified here."
+        "explanation": "This was a request to send the House message to committee, not a transfer. At this step the bill stayed on the Senate floor."
       },
-      "custodyKind": "procedure"
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-amendment-7123-dec17",
@@ -8334,9 +8359,9 @@
       "title": "Thune offers S.Amdt. 7123 to the referral instructions",
       "status": "Proposed amendment · no adoption in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune offered S.Amdt. 7123 to amend the instructions associated with S.Amdt. 7122.",
-      "why": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here.",
-      "means": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here.",
+      "fact": "[[thune]] offered S.Amdt. 7123 to change the instructions tied to S.Amdt. 7122.",
+      "why": "This would edit the instructions in the proposed committee referral. It would not send the bill to committee on its own.",
+      "means": "The floor record verifies the proposal, not its wording or adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8362,9 +8387,10 @@
           "senate-edits"
         ],
         "caption": "Thune offers S.Amdt. 7123 to the referral instructions",
-        "explanation": "It would change proposed instructions, not automatically change the House text or send the bill to committee. The wording is not verified here."
+        "explanation": "This would edit the instructions in the proposed committee referral. It would not send the bill to committee on its own."
       },
-      "custodyKind": "procedure"
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-amendment-7124-dec17",
@@ -8378,9 +8404,9 @@
       "title": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
       "status": "Proposed amendment · no adoption in this record",
       "authorship": "Official Senate floor record. The events are dated December 17; no clock time established in this record.",
-      "fact": "Thune offered S.Amdt. 7124 to amend S.Amdt. 7123.",
-      "why": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here.",
-      "means": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here.",
+      "fact": "[[thune]] offered S.Amdt. 7124 to change S.Amdt. 7123, the pending proposal to edit the referral instructions.",
+      "why": "This was another edit to a proposed edit. It did not change the House text, move the bill, or show Senate approval.",
+      "means": "The floor record verifies the proposal, not its wording or adoption.",
       "terms": [],
       "sharedActs": [
         "Memorial"
@@ -8406,9 +8432,10 @@
           "senate-edits"
         ],
         "caption": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
-        "explanation": "This is a further proposal on the referral branch. It is not a committee transfer, Senate agreement, or a new published bill version. The wording is not verified here."
+        "explanation": "This was another edit to a proposed edit. It did not change the House text, move the bill, or show Senate approval."
       },
-      "custodyKind": "procedure"
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     }
   ],
   "next": [
@@ -10674,6 +10701,11 @@
       "bioguide": "C001066"
     },
     "bio-l000597": {
+      "campaignSupport": {
+        "amountUsd": 60255,
+        "checkedOn": "2026-12-17",
+        "source": "https://www.trackaipac.com/tracker/people/member-laurel-lee-fl-15-r"
+      },
       "name": "Laurel M. Lee",
       "familyName": "Lee",
       "officeRole": "Representative",
@@ -15668,6 +15700,11 @@
       "bioguide": "L000575"
     },
     "bio-l000577": {
+      "campaignSupport": {
+        "amountUsd": 289624,
+        "checkedOn": "2026-12-17",
+        "source": "https://www.trackaipac.com/tracker/people/member-mike-lee-ut-sen-r"
+      },
       "name": "Mike Lee",
       "familyName": "Lee",
       "officeRole": "Senator",
@@ -15776,6 +15813,11 @@
       "bioguide": "M001242"
     },
     "bio-m001153": {
+      "campaignSupport": {
+        "amountUsd": 265261,
+        "checkedOn": "2026-12-17",
+        "source": "https://www.trackaipac.com/tracker/people/member-lisa-murkowski-ak-sen-r"
+      },
       "name": "Lisa Murkowski",
       "familyName": "Murkowski",
       "officeRole": "Senator",

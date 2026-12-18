@@ -1,6 +1,7 @@
 # Flock Congress release log
 
 ## Unreleased
+- Keep the flag checkbox setting while navigating and clarify the S. 1353 panels with sourced flags next to named lawmakers.
 - Add editorial flags to the S. 1353 surveillance trail and move its watch eyes to the Senate cloture filing.
 - Put the legend in legislative order and restore Signed bill before Became law.
 - Add a gavel legend entry for procedural steps and distinguish S. 1353 motions from amendments and votes.

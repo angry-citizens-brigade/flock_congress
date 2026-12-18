@@ -1009,7 +1009,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-flag-toggle .board-flag-glyph{
   inline-size:23px;block-size:24px;background:center/contain no-repeat url("icon-board-flag.svg")
 }
-.custody-scroll.board-flags-hidden .custody-canvas .custody-mark>.custody-debate-support{visibility:hidden}
+/* Hide every board flag, including replay copies outside the canvas.
+   Evidence panel flags are buttons and deliberately independent. */
+body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility:hidden!important}
 .approval-flow.board-watch-hidden .bill-watch-flag{visibility:hidden}
 @media(max-width:760px){
   .board-filter-controls{gap:.2rem}

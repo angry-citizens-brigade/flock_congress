@@ -198,7 +198,10 @@
   const personNamePattern=new RegExp('(?<![\\p{L}])(?:(?:Senators?|Representatives?|Sen\\.|Rep\\.) )?('+[...personAliases.keys()]
     .filter(label=>!label.startsWith('Senator ')&&!label.startsWith('Representative ')&&!label.includes(' ('))
     .sort((a,b)=>b.length-a.length).join('|')+'|'+[...ambiguousSurnames].join('|')+')(?: \\(([DRI])[-–]([A-Z]{2})\\))?(?![\\p{L}])','gu');
-  function addPersonLinks(root,self=null){
+  function addPersonLinks(root,self=null,scopedNames={}){
+    const extra=Object.keys(scopedNames).sort((a,b)=>b.length-a.length);
+    const exact=extra.length?new RegExp('(?<![\\p{L}])(?:'+extra.map(name=>
+      [...name].map(c=>'.+*?^$()[]{}|\\'.includes(c)?'\\'+c:c).join('')).join('|')+')(?![\\p{L}])','gu'):null;
     for(const button of root.querySelectorAll('button[data-entity]')){
       const id=data.terms[button.dataset.entity]?.person;
       if(!id||!data.people[id])continue;
@@ -211,8 +214,11 @@
     }
     for(const n of nodes){
       const frag=document.createDocumentFragment();let offset=0;
-      for(const m of n.data.matchAll(personNamePattern)){
-        const id=personAliases.get(m[2]?m[1]+' ('+m[2]+'–'+m[3]+')':'')??
+      const matches=[...n.data.matchAll(personNamePattern),...(exact?n.data.matchAll(exact):[])];
+      matches.sort((a,b)=>a.index-b.index||b[0].length-a[0].length);
+      for(const m of matches){
+        if(m.index<offset)continue;
+        const id=scopedNames[m[0]]??personAliases.get(m[2]?m[1]+' ('+m[2]+'–'+m[3]+')':'')??
           personAliases.get((m[0].startsWith('Rep')?'Representative ':m[0].startsWith('Sen')?'Senator ':'')+m[1])??personAliases.get(m[1]);
         if(!id)continue;
         frag.append(n.data.slice(offset,m.index),id===self?document.createTextNode(personLabel(id)):btn(personLabel(id),'person',id,'term'));
@@ -1272,25 +1278,14 @@
       flagCheck.setAttribute('aria-controls',flowScroll.hidden?'custody-scroll':'flow-scroll');
       custodyBoard?.classList.toggle('board-flags-hidden',!flagCheck.checked);
     };
-    const hideBoardFlags=()=>{
-      flagCheck.checked=false;
+    const flagPreference='flock.board.flags';
+    try{flagCheck.checked=sessionStorage.getItem(flagPreference)==='on';}catch{}
+    flagCheck.addEventListener('change',()=>{
+      try{sessionStorage.setItem(flagPreference,flagCheck.checked?'on':'off');}catch{}
       syncBoardFlags();
-    };
-    flagCheck.addEventListener('change',syncBoardFlags);
-    window.addEventListener('pageshow',hideBoardFlags);
-    hideBoardFlags();
-    const dismissFlagsOnInteraction=event=>{
-      if(!flagCheck.checked)return;
-      // Direct pointer/keyboard activation of the flag control is the one
-      // exception; e.g. tabbing away from it still clears the temporary view.
-      const onToggle=event.composedPath().includes(flagToggle);
-      const activatesToggle=['pointerdown','click','input','change'].includes(event.type)||
-        (event.type==='keydown'&&[' ','Enter'].includes(event.key));
-      if(!onToggle||!activatesToggle)hideBoardFlags();
-    };
-    for(const type of ['pointerdown','click','wheel','keydown','input','change']){
-      document.addEventListener(type,dismissFlagsOnInteraction,{capture:true,passive:true});
-    }
+    });
+    window.addEventListener('pageshow',syncBoardFlags);
+    syncBoardFlags();
     const watchToggle=el('label',null,'board-watch-toggle');
     const watchCheck=el('input',null,'board-key-filter');
     watchCheck.id='board-watch-visible';
@@ -6218,10 +6213,10 @@
       inspector.prepend(banner);
     }
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
-    addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null);
+    addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
     // Flag each linked mention in the scoped defense and surveillance panes,
     // without duplicating the per-turn flag or inferring support for other people.
-    if(subject&&actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act))){
+    if(subject&&(subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
       const observed=window.FlockCustody.actionEvidence(subject,data.people,data.campaignSupportSnapshot);
       let mention=0;
       for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){
