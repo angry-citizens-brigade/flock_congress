@@ -1,12 +1,14 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending">
 <script>
 const law=['organ-stopgap-signed','.custody-enacted','Became law'];
+const cutoff=['ndaa-11244-crow-rule-vote-439','.decision','Floor vote blocked'];
 const routes=[
-  [320,568,'',law],[320,874,'',law],[393,852,'',law],
+  // Dec. 14 now has a documented committee vote; Organ-only still lands on enactment.
+  [320,568,'',cutoff],[320,874,'',cutoff],[393,852,'',cutoff],
   [375,545,'?acts=Organ&fixtureDate=2026-12-15T23:24:00Z&fixtureColdStartRect=1',law],
   [393,852,'?fixtureDate=2026-12-15T23:45:00Z',['ndaa-1699-previous-question','.decision','Previous question ordered']],
   [393,852,'?acts=Organ',law],
-  [393,852,'?acts=NDAA',['ndaa-11244-rule-rejected','.decision','Rule rejected']],
+  [393,852,'?acts=NDAA',cutoff],
   [393,852,'?acts=FIA',['fia-warrant-rule-vote','.decision','Warrant motion tied']],
   [393,852,'?acts=IAA',['iran-house-cutoff-draft','.custody-proposal','public draft']],
   [393,852,'?acts=Ukraine',['senate-2913-cloture-failed','.decision','45 yes, 50 no']],

@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+async function frame(width,params){
+  const f=document.createElement('iframe');
+  f.width=width; f.height=920;
+  const load=new Promise(resolve=>f.onload=resolve);
+  f.src='index.html?board=custody&'+params;
+  document.body.append(f);
+  await load;
+  return f;
+}
+(async()=>{try{
+  for(const width of [1440,390]){
+    for(const [number,yes,notVoting,dem,rep] of [[430,5,1,4,1],[439,3,3,3,0]]){
+      const id='ndaa-11244-crow-rule-vote-'+number;
+      const f=await frame(width,'acts=NDAA&replay='+id);
+      const d=f.contentDocument,q=s=>d.querySelector(s);
+      const location=q('#custody-scroll .custody-train.active[data-bill="ndaa-compromise"]');
+      assert(location?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc','bill stayed with its documented holder '+id);
+      const badge=q('#custody-scroll button[data-event="'+id+'"]');
+      assert(badge?.textContent.includes(yes+' yes, 7 no'),'vote badge tally '+id);
+      badge.click();
+      const pane=q('#inspector'), vote=pane.querySelector('.recorded-party-vote');
+      assert(q('#evidence-dialog').open&&pane.textContent.includes('did not vote on the cutoff itself'),'panel distinguishes gate from policy vote '+width+' '+id);
+      assert(vote?.textContent.includes(notVoting+' did not vote'),'absences visible');
+      const rows=[...vote.querySelectorAll('tbody tr,tfoot tr')].map(x=>[...x.cells].map(c=>c.textContent).join('|')).join(';');
+      assert(rows==='Democrats|'+dem+'|0;Republicans|'+rep+'|7;Total|'+yes+'|7','party counts '+rows);
+      assert(vote.querySelector('a').href.includes(number===430?'119hrpt926':'119hrpt932'),'exact named vote source');
+      assert(vote.getBoundingClientRect().right<=width+1,'vote panel fits '+width);
+      f.remove();
+    }
+    const f=await frame(width,'acts=Memorial'),d=f.contentDocument,q=s=>d.querySelector(s);
+    q('#replay-day-entity').click();
+    const row=q('#replay-day-entity-list [data-activity-deadline="2026-12-19"]');
+    assert(row?.textContent.includes('one hour before')&&row.textContent.includes('No vote time announced')&&!row.querySelector('time'),'conditional filing notice has no dummy timestamp');
+    assert(!q('#custody-scroll [data-activity-deadline]'),'filing notice does not add a graph badge');
+    assert(q('#replay-day-entity-count').textContent==='2','deadline and House adjournment both counted');
+    assert(q('#replay-ticks .replay-today-tick .replay-event-count').textContent==='2','Today counts both notices');
+    const oldOdds=[...d.querySelectorAll('[data-carrier-forecast="Ukraine"] [data-carrier-estimate]')];
+    assert(oldOdds.length===12&&oldOdds.every(el=>el.hidden),'expired Ukraine odds stay archived and out of the active view');
+    f.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
