@@ -48,6 +48,10 @@ const cases=[
       const doc=frame.contentDocument,q=selector=>doc.querySelector(selector),win=frame.contentWindow;
       const badge=q('#custody-scroll .custody-mark[data-event="'+id+'"][data-custody-evidence-state="'+state+'"]');
       assert(badge,'missing board badge '+id+' '+(doc.documentElement.dataset.error??''));
+      if(id==='iran-withdrawal-mast-floor-debate'){
+        const title=[...badge.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim();
+        assert(title==='Brian Mast (R–FL-21) · Iran withdrawal debate', 'Mast debate badge has exact label: '+title);
+      }
       assert(badge.querySelector('[data-icon="'+icon+'"]'),'wrong icon '+id);
       const dotted=state==='inferred'||state==='missing';
       assert(win.getComputedStyle(badge).borderTopStyle===(dotted?'dotted':'solid'),'wrong border '+id);
