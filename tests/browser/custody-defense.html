@@ -109,7 +109,14 @@ const frames=[
         assert(pins.length===sources&&routes.length===sources,'text sources: '+pins.length+' pins, '+routes.length+' links at '+width+' width; '+acts+' '+JSON.stringify([drawing.hidden,q('.custody-source-layer')?.dataset.sourceRoutingIssue,[...doc.querySelectorAll('[data-custody-version]')].map(b=>b.dataset.custodyVersion)]));
         assert(pins[0].querySelector('[data-text-operation="matching"]'),'defense cap match');
         assert(pins[0].textContent.includes('§1215(3)(C), §1216'),'source label prefixes each section number');
-        if(sources===2)assert(pins[1].querySelector('[data-text-operation="rewritten"]'),'intelligence notice rewrite');
+        if(sources===2){
+          const pm=pins[1],cut=pm.querySelector('[data-text-operation="rewritten"]');
+          const wire=routes.find(w=>w.dataset.textSource===pm.dataset.textComparison);
+          const [a,b]=JSON.parse(wire.dataset.routePoints);
+          assert(cut&&b.x<a.x&&pm.dataset.sourceExit==='left'&&
+            cut.getBoundingClientRect().right<pm.getBoundingClientRect().left+pm.getBoundingClientRect().width/2,
+            'plum scissors sit by the outgoing left-hand wire at '+width);
+        }
         assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
         const canvas=q('.custody-canvas'),origin=canvas.getBoundingClientRect();
         const scale=Number(doc.defaultView.getComputedStyle(canvas).zoom)||origin.width/canvas.offsetWidth;

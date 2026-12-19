@@ -198,6 +198,16 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(q('[data-text-source="'+sourceId+'"][data-text-target="'+ids[7]+'-sec2"]')&&
       source.dataset.textComparison===sourceId&&!q('.custody-memorial-source-pin'),'edited-text wire joins the two section badges without a floating icon');
 
+    const cut=source.querySelector('[data-text-operation="rewritten"]');
+    const sourceWire=q('[data-text-source="'+sourceId+'"]');
+    const [sx,,ex]=sourceWire.getAttribute('d').match(/-?[\d.]+/g).map(Number);
+    assert(ex>sx&&source.dataset.sourceExit==='right'&&box(cut).left>box(source).left+box(source).width/2,
+      'orange scissors sit by the outgoing right-hand wire at '+width);
+    const cutStyle=win.getComputedStyle(cut);
+    const floor=parseFloat(win.getComputedStyle(q('.custody-canvas')).getPropertyValue('--custody-font-floor'));
+    assert(Math.abs(parseFloat(cutStyle.width)-Math.max(12,floor)*2.25)<.1&&
+      Math.abs(parseFloat(cutStyle.height)-Math.max(12,floor)*1.5)<.1,
+      'orange scissors use the same size formula as the plum source icon');
     q('#board-text-sources').click();
     assert(win.getComputedStyle(old).marginInlineEnd==='0px'&&Math.abs(box(print).left-box(old).right-closedGap)<1,
       'hiding text sources restores the closed gap');

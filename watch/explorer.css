@@ -1579,7 +1579,11 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
   background:#794128;border-radius:1px;pointer-events:none;flex:none
 }
 .custody-memorial-bond{height:12px;width:var(--custody-bond-stroke);transform:scaleY(1.4)}
-.custody-memorial-source-badge .text-source-operation{width:1.25rem;height:.92rem;flex:none}
+.custody-memorial-source-badge .text-source-operation[data-text-operation="rewritten"]{
+  width:calc(max(12px,var(--custody-font-floor)) * 2.25);
+  height:calc(max(12px,var(--custody-font-floor)) * 1.5);flex:none
+}
+.custody-canvas [data-source-exit="right"]>.text-source-operation[data-text-operation="rewritten"]{order:1}
 .custody-source-layer>svg [data-source-act="FIA"] path{stroke:#794128}
 .custody-source-layer>svg [data-source-act="FIA"] .custody-source-arrow{fill:#794128;stroke:none}
 .custody-mark:has(>.custody-debate-support:not(.custody-editorial-flag))>.custody-editorial-flag{inset-inline-start:2.3em}
