@@ -64,10 +64,13 @@ async function until(check,message){
       const phone=width<=760,key=q('.custody-act-key'),strip=q('.custody-note'),dock=q('.custody-note-dock');
       const openGuide=()=>q('.custody-act-key-guide').click();
       if(phone){
-        const first=key.querySelector('.bill').getBoundingClientRect(),box=key.getBoundingClientRect();
-        const board=q('#custody-scroll').getBoundingClientRect(),stripBox=dock.getBoundingClientRect();
-        assert(!q('.custody-act-key-guide').getClientRects().length&&Math.abs(first.left-box.left)<1&&
-          Math.abs(stripBox.width-q("#custody-scroll").clientWidth)<1,'unlabeled phone badges start at the left in a full-width strip '+JSON.stringify({label:q('.custody-act-key-guide').getClientRects().length,first:first.left,key:box.left,strip:stripBox.width,board:board.width}));
+        const bills=[...key.querySelectorAll('.bill')].map(b=>b.getBoundingClientRect());
+        const box=key.getBoundingClientRect(),note=strip.getBoundingClientRect();
+        const board=q('#custody-scroll').getBoundingClientRect(),rowEnd=q('#custody-scroll').clientWidth+board.left;
+        assert(!q('.custody-act-key-guide').getClientRects().length&&Math.abs(note.right-rowEnd)<2&&
+          Math.abs(Math.max(...bills.map(b=>b.right))-box.right)<2&&
+          bills.every(b=>b.left>=board.left&&b.right<=rowEnd+1),
+          'phone key stays at the top right and wraps within the board');
         const style=w.getComputedStyle(strip);
         assert(parseFloat(style.borderBlockStartWidth)>0&&parseFloat(style.borderBlockEndWidth)>0&&
           style.backgroundColor!==w.getComputedStyle(q('#custody-scroll')).backgroundColor,

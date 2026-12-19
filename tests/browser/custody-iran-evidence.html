@@ -76,7 +76,37 @@ const cases=[
       }
       assert(q('#inspector .evidence-trail-readout button[data-event]'),'missing related evidence links '+id);
       assert(!q('#inspector .recorded-party-vote'),'evidence badge is not a vote '+id);
-      if(id.includes('mast'))assert(q('#inspector a[href="https://ethics.house.gov/file-a-complaint/"]'),'missing anonymous disclosure link');
+      if(id.includes('mast')){
+        const pane=q('#inspector');
+        const names=[...pane.querySelectorAll('button[data-person="mast"]')];
+        const refs=pane.querySelector('.campaign-source-references');
+        assert(names.length>=5,'enrich the visible Mast mentions: '+names.length);
+        assert(names.every(n=>n.textContent==='Rep. Brian Mast (R–FL-21)'&&
+          n.nextElementSibling?.dataset.personFlag==='mast'&&
+          n.nextElementSibling?.nextElementSibling?.querySelector('button[data-campaign-reference="mast"]')?.textContent==='1'),
+          'each mention places the linked flag and superscript directly after the name');
+        assert(!pane.querySelector('.pane-actor-support-count'),'no duplicate count above verified actors');
+        assert(refs===pane.lastElementChild&&refs.querySelectorAll('li').length===1&&
+          refs.textContent.includes('$962,147')&&refs.textContent.includes('coverage period not specified')&&
+          refs.querySelector('a[href*="member-brian-mast"]')&&refs.querySelector('a[href*="updated-methodology"]'),
+          'one sourced finance reference at the bottom');
+        assert(!pane.querySelector('.agenda-brief').textContent.includes('Track AIPAC'),'no long tracker line inline');
+        names[0].nextElementSibling.nextElementSibling.querySelector('button').click();
+        assert(doc.activeElement===refs.querySelector('li')&&q('#evidence-dialog').open,'reference focuses the source without changing panes');
+        const trail=pane.querySelector('.evidence-trail-readout');
+        assert(trail.querySelector('h3').textContent==='Report misbehavior by our employees in Congress'&&
+          trail.querySelector('a[href="https://ethics.house.gov/file-a-complaint/"]')&&
+          trail.querySelector('a[href="mailto:EthicsCommittee@mail.house.gov"]')&&
+          trail.querySelector('a[href^="mailto:conduct@mail.house.gov?subject="]')&&
+          trail.textContent.includes('Email can reveal your address'),
+          'show the anonymous form, both published email routes, and the privacy distinction');
+        const walker=doc.createTreeWalker(pane,win.NodeFilter.SHOW_TEXT);
+        while(walker.nextNode()){
+          const n=walker.currentNode;
+          if(n.parentElement.closest('a,button'))continue;
+          assert(!/\bMast\b/.test(n.data),'unlinked Mast mention: '+n.data);
+        }
+      }
       frame.remove();
     }
   }

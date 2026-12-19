@@ -8823,10 +8823,15 @@
     },
     {
       "id": "iran-withdrawal-mast-floor-debate",
+      "campaignSupportReferences": true,
+      "panelPersonAliases": {
+        "Rep. Brian Mast (R–FL-21)": "mast"
+      },
       "date": "2026-12-10",
       "lane": "iran-withdrawal",
       "title": "Mast attacks colleagues during the Iran withdrawal debate",
       "actor": "Rep. Brian Mast (R–FL-21)",
+      "authorEntity": "mast",
       "status": "House floor debate",
       "authorship": "Public record or attributed remarks; individual drafting authorship is not established.",
       "fact": "Mast argued that Iran posed an imminent threat. He distinguished disagreement over how to respond from ignoring that threat, calling legislators he said ignored it “freaking idiots.” He spoke after Rep. Thomas Massie (R–KY-04) called for Congress to vote on whether to authorize the war.",
@@ -8866,6 +8871,7 @@
         ]
       },
       "evidenceTrail": {
+        "heading": "Report misbehavior by our employees in Congress",
         "sections": [
           [
             "Which rules apply?",
@@ -8883,10 +8889,10 @@
           ],
           [
             "How to ask for review",
-            "To submit without your name, use the House Ethics Committee’s anonymous disclosure option. Include the member’s name, date, measure, relevant passages and evidence links. Ask the committee to review the remarks under the rules above. Anonymous information is not a formal Rule 15 complaint and can limit follow-up. The Office of Congressional Conduct also accepts public information; a submission does not automatically trigger an investigation.",
+            "For an anonymous disclosure, use the House Ethics Committee’s form below and leave out your name and contact details. For questions about the process, email EthicsCommittee@mail.house.gov. To submit a tip by email, the Office of Congressional Conduct explicitly accepts public reports at conduct@mail.house.gov. Email can reveal your address. Include Rep. Brian Mast (R–FL-21), Dec. 10, 2026, H.Con.Res. 126, the relevant passage from the Congressional Record, and the timestamped video if available. Ask for review under the rules above. An anonymous disclosure is not a formal Rule 15 complaint, may limit follow-up, and does not automatically trigger an investigation.",
             [
               [
-                "House Ethics Committee · submit information anonymously",
+                "House Ethics Committee · anonymous disclosure form",
                 "https://ethics.house.gov/file-a-complaint/"
               ],
               [
@@ -8896,6 +8902,12 @@
             ]
           ]
         ],
+        "contactsBySection": {
+          "How to ask for review": [
+            ["EthicsCommittee@mail.house.gov", "mailto:EthicsCommittee@mail.house.gov"],
+            ["conduct@mail.house.gov", "mailto:conduct@mail.house.gov?subject=Request%20for%20review%3A%20Dec.%2010%20House%20floor%20remarks%20on%20H.Con.Res.%20126"]
+          ]
+        },
         "related": [
           [
             "See the withdrawal vote",
