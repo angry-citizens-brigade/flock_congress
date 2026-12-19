@@ -6,6 +6,13 @@
       "title": "Senate · S. 1353 amendment filing deadline",
       "detail": "Deadline to submit first-degree amendments to the motion to agree to the House’s surveillance changes. This is not a vote.",
       "source": "https://www.democrats.senate.gov/2026/12/17/schedule-for-thursday-december-17-2026"
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Senate · S. 1353 deadline for amendments to amendments",
+      "when": "Conditional · No vote time announced",
+      "detail": "Changes to proposed changes are due one hour before the vote to limit debate on the House’s surveillance changes, if the Senate invokes cloture.",
+      "source": "https://www.democrats.senate.gov/2026/12/18/schedule-for-saturday-december-19-2026"
     }
   ],
   "chamberNotices": [
@@ -2485,7 +2492,10 @@
         "caption": "Senate public draft · no verified filing",
         "explanation": "Not a letter or a formal referral. The text names Senator Tammy Duckworth as the intended proposer and leaves the bill and amendment numbers blank."
       },
-      "evidenceDisclosure": ["Earlier public text, not the verified Senate desk copy", "The Dec. 1 public draft (DAV26K17 N44) leaves the bill and amendment numbers blank. On the Dec. 11 H.R. 1520 train, the dotted border means we placed it alongside Duckworth’s request for comparison. We haven’t verified that the wording matches the desk copy or the White House revisions."],
+      "evidenceDisclosure": [
+        "Earlier public text, not the verified Senate desk copy",
+        "The Dec. 1 public draft (DAV26K17 N44) leaves the bill and amendment numbers blank. On the Dec. 11 H.R. 1520 train, the dotted border means we placed it alongside Duckworth’s request for comparison. We haven’t verified that the wording matches the desk copy or the White House revisions."
+      ],
       "sources": [
         [
           "December 11 floor request · Congressional Record",
@@ -5905,6 +5915,60 @@
       }
     },
     {
+      "id": "ndaa-11244-crow-rule-vote-430",
+      "lane": "house",
+      "date": "2026-12-09",
+      "title": "House Rules blocks floor vote on the Iran war funding cutoff, 5–7",
+      "actor": "House Committee on Rules",
+      "status": "Recorded Rules Committee vote",
+      "authorship": "House Rules Committee report, record vote 430. The report does not list a clock time.",
+      "fact": "[[bio-m000312]] moved to let the full House consider amendment No. 4 from [[bio-c001121]] to the FY2027 defense bill (H.R. 11244). The motion failed 5–7.",
+      "why": "The committee voted on whether the full House could consider the proposal under this rule. House members did not vote on the cutoff itself.",
+      "means": "The same proposal came up again five days later. The amendment would bar federal funds for military force against Iran through Dec. 31, 2027, absent a declaration of war or new statutory authorization, subject to specified exceptions.",
+      "terms": [
+        "hr11244"
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House Rules blocks floor vote on the Iran war funding cutoff, 5–7",
+        "explanation": "Rules denied a floor vote on this proposed amendment; the defense bill did not move."
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.R. 11244",
+        "label": "Iran war funding cutoff · Floor vote blocked 5–7",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "sources": [
+        [
+          "House Rules · Record vote 430 and named voters",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt926/html/CRPT-119hrpt926.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20430"
+        ],
+        [
+          "Crow amendment No. 4 · submitted text",
+          "https://amendments-rules.house.gov/amendments/H11244_amdt_xml261208205532929.pdf"
+        ]
+      ],
+      "recordedVote": {
+        "tally": "5 yes, 7 no; 1 did not vote. Motion failed.",
+        "source": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt926/html/CRPT-119hrpt926.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20430",
+        "sourceLabel": "House Rules · Record vote 430 and named voters",
+        "byParty": {
+          "Democrats": {
+            "yes": 4,
+            "no": 0
+          },
+          "Republicans": {
+            "yes": 1,
+            "no": 7
+          }
+        }
+      }
+    },
+    {
       "id": "ndaa-11244-rule-recommended",
       "custodyWatchReason": "The closed rule would have blocked floor amendments. Rules Committee vote 430 rejected, 5 yes to 7 no, allowing a vote on Rep. Jason Crow’s proposed Iran force restriction. That was not a House vote on whether to adopt the restriction.",
       "watchSource": "https://rules.house.gov/bill/119/NDAA-FY-27#:~:text=Record%20Vote%20No.%20430",
@@ -5937,6 +6001,10 @@
         [
           "House floor documents for the week of Dec. 7",
           "https://docs.house.gov/floor/Default.aspx?date=2026-12-07"
+        ],
+        [
+          "Separate Iran war funding cutoff gate vote · No. 430",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt926/html/CRPT-119hrpt926.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20430"
         ]
       ],
       "stageBadge": {
@@ -6848,6 +6916,10 @@
         [
           "Official schedule",
           "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"
+        ],
+        [
+          "Separate Iran war funding cutoff gate vote · No. 439",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20439"
         ]
       ],
       "processLink": {
@@ -6885,6 +6957,60 @@
       "relatedBills": [
         "hr11245"
       ]
+    },
+    {
+      "id": "ndaa-11244-crow-rule-vote-439",
+      "lane": "house",
+      "date": "2026-12-14",
+      "title": "House Rules blocks floor vote on the Iran war funding cutoff, 3–7",
+      "actor": "House Committee on Rules",
+      "status": "Recorded Rules Committee vote",
+      "authorship": "House Rules Committee report, record vote 439. The report does not list a clock time.",
+      "fact": "[[bio-m000312]] moved to let the full House consider amendment No. 4 from [[bio-c001121]] to the FY2027 defense bill (H.R. 11244). The motion failed 3–7.",
+      "why": "The committee voted on whether the full House could consider the proposal under this rule. House members did not vote on the cutoff itself.",
+      "means": "The committee had already blocked a floor vote on the same proposal, 5–7, on Dec. 9. The amendment would bar federal funds for military force against Iran through Dec. 31, 2027, absent a declaration of war or new statutory authorization, subject to specified exceptions.",
+      "terms": [
+        "hr11244"
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House Rules blocks floor vote on the Iran war funding cutoff, 3–7",
+        "explanation": "Rules denied a floor vote on this proposed amendment; the defense bill did not move."
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "H.R. 11244",
+        "label": "Iran war funding cutoff · Floor vote blocked 3–7",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "sources": [
+        [
+          "House Rules · Record vote 439 and named voters",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20439"
+        ],
+        [
+          "Crow amendment No. 4 · submitted text",
+          "https://amendments-rules.house.gov/amendments/H11244_amdt_xml261208205532929.pdf"
+        ]
+      ],
+      "recordedVote": {
+        "tally": "3 yes, 7 no; 3 did not vote. Motion failed.",
+        "source": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20439",
+        "sourceLabel": "House Rules · Record vote 439 and named voters",
+        "byParty": {
+          "Democrats": {
+            "yes": 3,
+            "no": 0
+          },
+          "Republicans": {
+            "yes": 0,
+            "no": 7
+          }
+        }
+      }
     },
     {
       "id": "ndaa-1699-previous-question",
@@ -8904,8 +9030,14 @@
         ],
         "contactsBySection": {
           "How to ask for review": [
-            ["EthicsCommittee@mail.house.gov", "mailto:EthicsCommittee@mail.house.gov"],
-            ["conduct@mail.house.gov", "mailto:conduct@mail.house.gov?subject=Request%20for%20review%3A%20Dec.%2010%20House%20floor%20remarks%20on%20H.Con.Res.%20126"]
+            [
+              "EthicsCommittee@mail.house.gov",
+              "mailto:EthicsCommittee@mail.house.gov"
+            ],
+            [
+              "conduct@mail.house.gov",
+              "mailto:conduct@mail.house.gov?subject=Request%20for%20review%3A%20Dec.%2010%20House%20floor%20remarks%20on%20H.Con.Res.%20126"
+            ]
           ]
         },
         "related": [
@@ -8931,7 +9063,10 @@
       "lane": "organ",
       "title": "Iran funding cutoff · public draft",
       "status": "Editorial reference · not a second publication",
-      "terms": ["iran-funding", "amendment"],
+      "terms": [
+        "iran-funding",
+        "amendment"
+      ],
       "actor": "Sens. Tammy Duckworth (D–IL), Tim Kaine (D–VA) and Jeff Merkley (D–OR)",
       "authorship": "The individual drafting authorship is not established.",
       "fact": "The public Dec. 1 draft is shown here as a reference for the Dec. 11 H.R. 1520 exchange, not as the text at the Senate desk.",
@@ -8985,7 +9120,10 @@
         "caption": "Duckworth’s Senate desk copy is not public in the floor record",
         "explanation": "The dotted badge marks a missing document, not a confirmed new edition. A later reading from the floor supports the core funding restriction, but does not establish that the December public PDF, desk copy and White House wording were identical."
       },
-      "evidenceDisclosure": ["Exact text missing", "The dotted border and question mark mean the floor record identifies an amendment at the Senate clerk’s desk, but we have not verified a public copy of that exact text. The record does not say whether Barrasso saw it. The Dec. 1 PDF and Van Hollen’s partial reading are clues, not substitutes."],
+      "evidenceDisclosure": [
+        "Exact text missing",
+        "The dotted border and question mark mean the floor record identifies an amendment at the Senate clerk’s desk, but we have not verified a public copy of that exact text. The record does not say whether Barrasso saw it. The Dec. 1 PDF and Van Hollen’s partial reading are clues, not substitutes."
+      ],
       "sources": [
         [
           "Congressional Record · “at the desk”",
@@ -9150,7 +9288,10 @@
         "caption": "Kaine explains the Iran war funding cutoff; Van Hollen reads part of the proposal",
         "explanation": "The reading gives us more than a press summary, but does not give us all the exceptions, the blockade language, or the final negotiated text. The badge belongs next to the stopgap because the remarks explain the choices facing senators that day; it is not a filing or a vote on that bill."
       },
-      "evidenceDisclosure": ["The remarks are on the record; the placement is inferred", "The dotted border means these remarks help explain the stopgap talks, but do not establish that any particular draft was filed or added to H.R. 1520. The reading preserves part of the proposal, not the full text."],
+      "evidenceDisclosure": [
+        "The remarks are on the record; the placement is inferred",
+        "The dotted border means these remarks help explain the stopgap talks, but do not establish that any particular draft was filed or added to H.R. 1520. The reading preserves part of the proposal, not the full text."
+      ],
       "sources": [
         [
           "Read Kaine and Van Hollen · Congressional Record, pp. S6388–90",
@@ -9210,7 +9351,10 @@
         "caption": "Negotiators described changes to the Iran war funding cutoff; exact text unverified",
         "explanation": "Placed at the first documented on-floor account in this trail, not at a known drafting or approval time. The board has no White House redline, clean negotiated copy, or confirmation of which bill would have carried it. It does not assume who wrote the changes or that the text became law."
       },
-      "evidenceDisclosure": ["Negotiated wording missing", "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. This Dec. 11 replay stop is an editorial reconstruction based on Kaine’s floor account, which came after Barrasso’s objection. Its position is not a verified sequence of edits or proof that H.R. 1520 carried it."],
+      "evidenceDisclosure": [
+        "Negotiated wording missing",
+        "The dotted border and question mark mean Kaine described revised language, but we have not verified a public copy or a bill carrying it. This Dec. 11 replay stop is an editorial reconstruction based on Kaine’s floor account, which came after Barrasso’s objection. Its position is not a verified sequence of edits or proof that H.R. 1520 carried it."
+      ],
       "sources": [
         [
           "Kaine’s Dec. 11 floor account",
@@ -9296,7 +9440,10 @@
         "caption": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
         "explanation": "Placed beside the H.R. 1520 train because it follows the failed effort to add the Iran war funding cutoff to the stopgap. The interview did not tie an exact negotiated version to a bill, file an amendment, or change the signed law."
       },
-      "evidenceDisclosure": ["The interview is real; the placement is inferred", "The dotted border means the interview helps explain what followed the failed effort to add the Iran war funding cutoff to H.R. 1520. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."],
+      "evidenceDisclosure": [
+        "The interview is real; the placement is inferred",
+        "The dotted border means the interview helps explain what followed the failed effort to add the Iran war funding cutoff to H.R. 1520. It is not a filing, an amendment to the signed stopgap, or proof of the exact negotiated wording."
+      ],
       "sources": [
         [
           "CBS · watch/read Duckworth’s Dec. 13 interview",
@@ -9355,7 +9502,10 @@
         "caption": "Kaine says negotiators agreed on Iran war funding cutoff wording, but not on funding",
         "explanation": "Placed by the tracked defense compromise because Kaine pointed to the defense bill after the stopgap passed. This is a likely connection, not proof that the language was attached to H.R. 11244 or that the administration had signed off on a complete deal."
       },
-      "evidenceDisclosure": ["Possible defense vehicle, not confirmed", "The dotted border means Kaine floated the defense bill, so we put his remarks on that train for context. His remarks do not establish that the cutoff was added to H.R. 11244 or to any other named bill."],
+      "evidenceDisclosure": [
+        "Possible defense vehicle, not confirmed",
+        "The dotted border means Kaine floated the defense bill, so we put his remarks on that train for context. His remarks do not establish that the cutoff was added to H.R. 11244 or to any other named bill."
+      ],
       "sources": [
         [
           "Kaine’s Dec. 14 remarks to reporters",
@@ -18066,6 +18216,13 @@
     },
     {
       "records": [
+        "ndaa-11244-crow-rule-vote-430"
+      ],
+      "label": "House Rules blocks floor vote on the Iran war funding cutoff, 5–7",
+      "auditNew": true
+    },
+    {
+      "records": [
         "ndaa-11244-rule-recommended"
       ],
       "label": "Rules Committee recommends H.Res. 1691, 7–5",
@@ -18279,6 +18436,13 @@
         "organ-iran-cutoff-duckworth-interview"
       ],
       "label": "Duckworth explains the Iran war funding cutoff after the stopgap became law",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-11244-crow-rule-vote-439"
+      ],
+      "label": "House Rules blocks floor vote on the Iran war funding cutoff, 3–7",
       "auditNew": true
     },
     {
@@ -22734,82 +22898,88 @@
       ]
     },
     "Ukraine": {
-      "components": [
-        {
-          "label": "Extending government funding",
-          "why": "The first procedural vote fell short, 45–50. The Senate has now scheduled a vote on ending debate on H.R. 1520 instead. No replacement funding text is confirmed under H.R. 2913.",
-          "source": "https://www.dailypress.senate.gov/",
-          "percent": 5,
-          "showReason": true
-        },
-        {
-          "label": "National Defense Authorization Act (NDAA)",
-          "percent": 5,
-          "why": "The House is moving its defense text separately, and the Senate did not clear the first vote on H.R. 2913.",
-          "source": "https://www.majorityleader.gov/schedule/"
-        },
-        {
-          "label": "Intelligence Authorization Act (IAA) provisions",
-          "percent": 5,
-          "why": "The House put intelligence text in Division F of the separate NDAA draft, not in a verified H.R. 2913 replacement.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
-        },
-        {
-          "label": "Farm Bill compromise provisions",
-          "percent": 5,
-          "why": "The House lists a separate Farm Bill, H.R. 11270, and the Senate’s Ukraine vehicle stalled.",
-          "source": "https://rules.house.gov/bill/119/hr-11270"
-        },
-        {
-          "label": "FISA Section 702 surveillance renewal",
-          "percent": 5,
-          "why": "The concrete House route for surveillance renewal is a conditional attachment to the NDAA.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
-        },
-        {
-          "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 5,
-          "why": "No filing under H.R. 2913 was verified. The 45–50 vote blocked the first step on that vehicle, not the cutoff itself.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "showReason": true
-        },
-        {
-          "label": "Legislative Branch Appropriations Act, FY2027",
-          "why": "The annual bill is already in the House funding package; the separately released Senate funding text is not verified as filed under H.R. 2913.",
-          "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
-          "percent": 5
-        },
-        {
-          "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
-          "why": "The annual bill is already in the House funding package; getting it under H.R. 2913 would require reviving that vehicle.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 5
-        },
-        {
-          "label": "Health program extensions",
-          "why": "Some health extensions are in the House package. None were verified in replacement text under H.R. 2913.",
-          "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
-          "percent": 5
-        },
-        {
-          "label": "Additional Pentagon appropriations",
-          "why": "The separately published Senate stopgap contains extra Pentagon funds, but it is not verified as a substitute filed under H.R. 2913.",
-          "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
-          "percent": 5
-        },
-        {
-          "label": "Disaster relief provisions",
-          "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 5
-        },
-        {
-          "label": "Water Resources Development Act provisions",
-          "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "percent": 5
-        }
-      ]
+      "components": [],
+      "retiredEstimates": {
+        "windowEnded": "2026-12-11",
+        "reason": "H.R. 1520 became law instead; no replacement funding text was verified under H.R. 2913 by Dec. 11. The underlying Ukraine bill remains separate.",
+        "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/",
+        "components": [
+          {
+            "label": "Extending government funding",
+            "why": "The first procedural vote fell short, 45–50. The Senate has now scheduled a vote on ending debate on H.R. 1520 instead. No replacement funding text is confirmed under H.R. 2913.",
+            "source": "https://www.dailypress.senate.gov/",
+            "percent": 5,
+            "showReason": true
+          },
+          {
+            "label": "National Defense Authorization Act (NDAA)",
+            "percent": 5,
+            "why": "The House is moving its defense text separately, and the Senate did not clear the first vote on H.R. 2913.",
+            "source": "https://www.majorityleader.gov/schedule/"
+          },
+          {
+            "label": "Intelligence Authorization Act (IAA) provisions",
+            "percent": 5,
+            "why": "The House put intelligence text in Division F of the separate NDAA draft, not in a verified H.R. 2913 replacement.",
+            "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
+          },
+          {
+            "label": "Farm Bill compromise provisions",
+            "percent": 5,
+            "why": "The House lists a separate Farm Bill, H.R. 11270, and the Senate’s Ukraine vehicle stalled.",
+            "source": "https://rules.house.gov/bill/119/hr-11270"
+          },
+          {
+            "label": "FISA Section 702 surveillance renewal",
+            "percent": 5,
+            "why": "The concrete House route for surveillance renewal is a conditional attachment to the NDAA.",
+            "source": "https://rules.house.gov/bill/119/NDAA-FY-27"
+          },
+          {
+            "label": "Cutoff for offensive U.S. military funding against Iran",
+            "percent": 5,
+            "why": "No filing under H.R. 2913 was verified. The 45–50 vote blocked the first step on that vehicle, not the cutoff itself.",
+            "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+            "showReason": true
+          },
+          {
+            "label": "Legislative Branch Appropriations Act, FY2027",
+            "why": "The annual bill is already in the House funding package; the separately released Senate funding text is not verified as filed under H.R. 2913.",
+            "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
+            "percent": 5
+          },
+          {
+            "label": "Military Construction and Veterans Affairs Appropriations Act, FY2027",
+            "why": "The annual bill is already in the House funding package; getting it under H.R. 2913 would require reviving that vehicle.",
+            "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+            "percent": 5
+          },
+          {
+            "label": "Health program extensions",
+            "why": "Some health extensions are in the House package. None were verified in replacement text under H.R. 2913.",
+            "source": "https://docs.house.gov/billsthisweek/20261207/H1520%20ANS%20%28FY%202027%20CR%29.pdf",
+            "percent": 5
+          },
+          {
+            "label": "Additional Pentagon appropriations",
+            "why": "The separately published Senate stopgap contains extra Pentagon funds, but it is not verified as a substitute filed under H.R. 2913.",
+            "source": "https://www.appropriations.senate.gov/imo/media/doc/crfy27b.pdf",
+            "percent": 5
+          },
+          {
+            "label": "Disaster relief provisions",
+            "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
+            "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+            "percent": 5
+          },
+          {
+            "label": "Water Resources Development Act provisions",
+            "why": "No updated text or agreement for this addition under H.R. 2913 was verified.",
+            "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+            "percent": 5
+          }
+        ]
+      }
     },
     "expiresAfter": "2026-12-11",
     "fundingOutcome": {

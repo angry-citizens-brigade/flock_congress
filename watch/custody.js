@@ -186,6 +186,8 @@
       context:'The House Rules Committee met to set terms for debate. That meeting did not move or pass H.R. 11244.'},
     'ndaa-11244-rule-recommended':{bill:'ndaa-compromise',stay:true,focus:false,
       context:'The Rules Committee recommended a debate rule. The bill remains at its last documented custody stop.'},
+    'ndaa-11244-crow-rule-vote-430':{bill:'ndaa-compromise',stay:true,local:'hf',focus:'hf'},
+    'ndaa-11244-crow-rule-vote-439':{bill:'ndaa-compromise',stay:true,local:'hf',focus:'hf'},
     'ndaa-1699-previous-question':{bill:'ndaa-compromise',stay:true,focus:'hf',
       context:'The House ordered a vote on the proposed rule, without adopting it or passing the bill.'},
     'ndaa-1699-rule-rejected':{bill:'ndaa-compromise',stay:true,focus:'hf',

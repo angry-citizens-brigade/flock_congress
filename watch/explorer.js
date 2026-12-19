@@ -2379,7 +2379,7 @@
       }
       return groups;
     }
-    function legacyDayGroups(){
+    function legacyDayGroups(forecastOnly){
       const groups=new Map();
       for(const [id,mark] of currentMarks){
         if(mark.motionOnly)continue;
@@ -2388,6 +2388,7 @@
         element.classList.remove('board-on-selected-date');
         if(element.hidden||hiddenBillKeys.has(key))continue;
         const bill=data.billColors[key],isForecast=element.classList.contains('replay-forecast-piece');
+        if(forecastOnly&&!isForecast)continue;
         const group=element.dataset.documentCode??(element.dataset.letterPart?'Signed letter to defense bill negotiators':id==='piece:sec618'?'Signed letter to defense bill negotiators':bill?bill.act+' › '+bill.label:key===packageForecast.color?
           packageForecast.bill+' › '+packageForecast.originalTitle:key==='proposal'?
           'Signed letter › Exact amendment not specified':isForecast?'Forecast › No bill number confirmed':'No bill attached');
@@ -2414,7 +2415,7 @@
         groups.get(activity).push({id,mark,title,status,group,date,headline:stripMarkup(headline),record});
       }
       const day=time(dayPickerDate)-start;
-      for(const [id,{record,index}] of activitiesOnDay(day)){
+      if(!forecastOnly)for(const [id,{record,index}] of activitiesOnDay(day)){
         if(!groups.has(id))groups.set(id,[archivedActivity(record,index)]);
       }
       return groups;
@@ -2423,19 +2424,22 @@
       refreshBadgeSearch();
       dayEntities.clear();
       const custodyView=flowScroll.hidden;
-      const groups=custodyView?custodyDayGroups():legacyDayGroups();
+      const forecastOnly=stops[boardIndex].prediction&&!stops[boardIndex].prediction.scheduled;
+      const groups=custodyView?custodyDayGroups():legacyDayGroups(forecastOnly);
       refreshTimelineActivityCounts();
       dayEntityList.replaceChildren(dayEntityHeader);
-      const forecastOnly=stops[boardIndex].prediction&&!stops[boardIndex].prediction.scheduled;
       // A hypothetical package is not the chamber's daily activity.
       const deadlines=forecastOnly?[]:deadlinesOn(dayPickerDate);
       const chambers=forecastOnly?[]:chambersOn(dayPickerDate);
       for(const record of deadlines){
         const line=el('div',null,'board-day-headline');
         line.dataset.activityDeadline=record.date;
-        const scheduled=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(record.at));
-        const when=el('time','Scheduled for '+scheduled+' ET');
-        when.dateTime=record.at;
+        let when;
+        if(record.at){
+          const scheduled=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(record.at));
+          when=el('time','Scheduled for '+scheduled+' ET');
+          when.dateTime=record.at;
+        }else when=el('span',record.when??'Time not announced');
         const source=el('a','Senate floor schedule','board-day-source');
         Object.assign(source,{href:record.source,target:'_blank',rel:'noopener noreferrer'});
         line.append(el('strong',record.title),' · ',when,
@@ -4893,7 +4897,10 @@
     const list=el('ul',null,'act-carrier-items');
     const pinned=['Extending government funding','National Defense Authorization Act (NDAA)','Intelligence Authorization Act (IAA) provisions'];
     const priority=component=>pinned.includes(component.label)?pinned.indexOf(component.label):pinned.length;
-    const components=[...forecast.components].sort((a,b)=>Number(!a.status)-Number(!b.status)||
+    // Keep the old list available to historical replay; refreshCarrierForecasts
+    // hides its estimates after the recorded funding window ends.
+    const archive=forecast.retiredEstimates?.components??[];
+    const components=[...forecast.components,...archive].sort((a,b)=>Number(!a.status)-Number(!b.status)||
       priority(a)-priority(b)||(b.percent??-1)-(a.percent??-1));
     for(const component of components){
       const bullet=el('li');
@@ -5966,6 +5973,7 @@
       inspector.append(sections);
     }
     if(e.custodyTextRecord)inspector.append(btn('Read the exact House text approved in this vote','event',e.custodyTextRecord,'plain'));
+    if(e.recordedVote?.byParty&&!organGuide)inspector.append(recordedPartyVote(e.recordedVote));
     if(e.recordedVote&&!e.recordedVote.byParty){const result=el('p',null,'vote-summary');result.append(el('strong',e.recordedVote.tally),' ',link(e.recordedVote.sourceLabel??'Official roll call',e.recordedVote.source));inspector.append(result);}
     const history=incorporatedHistory(e.incorporatedRecords);
     if(history)inspector.append(history);
