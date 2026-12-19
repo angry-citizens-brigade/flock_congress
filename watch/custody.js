@@ -962,6 +962,7 @@
       const paint=(from,to,fromId,toId,changed)=>{
         if(!from||!to)return;
         const a=box(from),b=box(to),direction=b.left>=a.left?1:-1;
+        if(changed)from.dataset.sourceExit=direction>0?'right':'left';
         const sx=(direction>0?a.right:a.left)+direction*3;
         const tx=(direction>0?b.left:b.right)-direction*3;
         const tail=tx-direction*8;
@@ -988,6 +989,7 @@
       const epoch=++sourceEpoch;
       sourceStatus.hidden=true;
       for(const layer of root.querySelectorAll('.custody-source-layer'))layer.remove();
+      for(const badge of root.querySelectorAll('[data-source-exit]'))delete badge.dataset.sourceExit;
       const on=open&&!badgeHidden&&navAnchor.getAttribute('aria-pressed')==='true';
       const sources=on&&root.querySelector('[data-custody-version="'+sourceTarget+'"]')
         ?textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
@@ -1302,6 +1304,9 @@
           layer.dataset.sourceRoutingIssue=source.record+':path';pin.remove();continue;
         }
         const {route,d,bridges,tip,left,right}=chosen;
+        // Match the icon to the routed exit, not the destination’s direction.
+        pin.dataset.sourceExit=route[1].x>route[0].x?'right':route[1].x<route[0].x?'left':
+          route[0].x>(p.l+p.r)/2?'right':'left';
         for(let j=1;j<route.length;j++){
           const a=route[j-1],b=route[j],axis=a.x===b.x?'v':'h';
           routePoints.push([a,b,axis]);reserveAxis(a,axis);
