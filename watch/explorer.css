@@ -913,6 +913,7 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .change-trail{margin-block-start:1.15rem;padding-block-start:.8rem;border-block-start:1px solid #b8cabc}
 /* Superscripts lead to definitions within the current pane, not another replay date. */
 .pane-note-ref{margin-inline-start:.1em;padding:0 .12em;border:0;background:transparent;color:var(--deep);font:inherit;font-weight:750;text-decoration:underline;cursor:pointer}
+.campaign-inline-attribution .campaign-note-ref{margin:0;padding:0;vertical-align:baseline}
 .pane-glossary-notes{margin-block-start:1.15rem;padding-block-start:.8rem;border-block-start:1px solid #b8cabc}
 .pane-glossary-notes h3{margin-block:0 .45rem}
 .pane-glossary-notes ol{padding-inline-start:1.5rem}

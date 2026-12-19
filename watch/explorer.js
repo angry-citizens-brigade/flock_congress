@@ -5895,7 +5895,12 @@
     }
     const brief=[];
     if(newCopy(e.means,!rule&&!e.agendaBrief))brief.push(rich(el('p'),e.means));
-    if(newCopy(e.fact,!rule&&!e.agendaBrief&&!data.letterRequests?.[e.id]))brief.push(rich(el('p'),e.fact));
+    if(newCopy(e.fact,!rule&&!e.agendaBrief&&!data.letterRequests?.[e.id])){
+      const facts=rich(el('p'),e.fact);
+      if(e.campaignSupportReferences&&e.verifiedActors?.[0]?.source)
+        facts.append(' ',link('Congressional Record ↗',e.verifiedActors[0].source));
+      brief.push(facts);
+    }
     if(brief.length)paneBrief(inspector,...brief);
     const paths=s1353SenatePathGuide(e);
     if(paths)inspector.append(paths);
@@ -6404,6 +6409,9 @@
     }
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
+    if(subject?.campaignSupportReferences)refreshNavigation();
+    const campaignCrumbs=subject?.campaignSupportReferences?document.getElementById('inspect-crumbs'):null;
+    if(campaignCrumbs)addPersonLinks(campaignCrumbs,null,subject.panelPersonAliases);
     // Flag each linked mention in scoped defense, surveillance and funding panes,
     // without duplicating the per-turn flag or inferring support for other people.
     if(subject&&(subject.campaignSupportReferences||data.organFundingGuide?.records[subject.id]||subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
@@ -6411,7 +6419,9 @@
       let mention=0;
       const references=new Map();
       const list=el('ol');
-      for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){
+      const personSelector='button[data-person]:not(.custody-debate-support)';
+      const names=[...inspector.querySelectorAll(personSelector),...(campaignCrumbs?.querySelectorAll(personSelector)??[])];
+      for(const name of names){
         const personId=name.dataset.person,p=data.people[personId],snapshot=p?.campaignSupport;
         const cited=observed.bySpeaker.has(personId)||
           (snapshot?.amountUsd>0 && /^https:\/\//.test(snapshot.source??'') &&
@@ -6424,7 +6434,7 @@
         const support=subject.campaignSupportReferences&&observed.bySpeaker.get(personId);
         if(!support)continue;
         const district=p.district?'-'+p.district:'';
-        name.textContent=(p.title??p.officeRole)+' '+p.name+' ('+p.party+'–'+p.state+district+')';
+        name.textContent=p.name;
         if(!references.has(personId)){
           const item=el('li');
           item.tabIndex=-1;
@@ -6435,10 +6445,15 @@
           list.append(item);
           references.set(personId,{item,number:references.size+1});
         }
-        const {item,number}=references.get(personId),sup=el('sup'),ref=btn(String(number),'campaignReference',personId,'pane-note-ref');
+        const {item,number}=references.get(personId);
+        const superscript=String(number).replace(/[0-9]/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(n)]);
+        const ref=btn(superscript,'campaignReference',personId,'pane-note-ref campaign-note-ref');
+        const citation=el('span',null,'campaign-inline-attribution');
+        citation.append(' ('+p.party+'–'+p.state+district+'; ',
+          link('Track AIPAC: '+formatSupport(support.amount),support.source),ref,')');
         ref.setAttribute('aria-label','Reference '+number+': '+p.name+' campaign support');
         ref.addEventListener('click',()=>{item.scrollIntoView({block:'nearest'});item.focus({preventScroll:true});});
-        sup.append(ref);flag.after(sup);
+        name.after(citation);
       }
       if(references.size){
         const section=el('section',null,'campaign-source-references');
@@ -6454,7 +6469,7 @@
     if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
     const campaignRefs=inspector.querySelector('.campaign-source-references');
     if(campaignRefs)inspector.append(campaignRefs);
-    refreshNavigation();
+    if(!subject?.campaignSupportReferences)refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
     if(focus){
       const comparison=trigger?.dataset.textComparison;

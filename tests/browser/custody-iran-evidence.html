@@ -85,17 +85,26 @@ const cases=[
         const names=[...pane.querySelectorAll('button[data-person="mast"]')];
         const refs=pane.querySelector('.campaign-source-references');
         assert(names.length>=5,'enrich the visible Mast mentions: '+names.length);
-        assert(names.every(n=>n.textContent==='Rep. Brian Mast (R–FL-21)'&&
-          n.nextElementSibling?.dataset.personFlag==='mast'&&
-          n.nextElementSibling?.nextElementSibling?.querySelector('button[data-campaign-reference="mast"]')?.textContent==='1'),
-          'each mention places the linked flag and superscript directly after the name');
+        const crumb=q('#inspect-crumbs button[data-person="mast"]');
+        assert(crumb,'Mast appears enriched in the breadcrumb');
+        assert([...names,crumb].every(n=>n.textContent+n.nextElementSibling?.textContent==='Brian Mast (R–FL-21; Track AIPAC: $962,147¹)'&&
+          n.nextElementSibling.querySelector('a')?.href==='https://www.trackaipac.com/tracker/people/member-brian-mast-fl-21-r'&&
+          n.nextElementSibling.querySelector('[data-campaign-reference="mast"]')?.textContent==='¹'&&
+          n.nextElementSibling.nextElementSibling?.dataset.personFlag==='mast'&&
+          !n.parentElement.closest('a,button')),
+          'each mention has exact inline citation, independent profile/source/reference controls and linked flag');
+        assert(!badge.querySelector('a, [data-campaign-reference]'),'board badge stays plain');
+        const remarks=[...pane.querySelectorAll('p')].find(p=>p.textContent.includes('435 Representatives'));
+        assert(remarks?.textContent.includes('“freaking idiots.” He added, “I hate that there are idiots here in the body of 435 Representatives.”')&&
+          remarks.querySelector('a[href*="CREC-2026-12-10.pdf#page=31"]'),
+          'the two verbatim remarks appear with an inline Congressional Record link');
         assert(!pane.querySelector('.pane-actor-support-count'),'no duplicate count above verified actors');
         assert(refs===pane.lastElementChild&&refs.querySelectorAll('li').length===1&&
           refs.textContent.includes('$962,147')&&refs.textContent.includes('coverage period not specified')&&
           refs.querySelector('a[href*="member-brian-mast"]')&&refs.querySelector('a[href*="updated-methodology"]'),
           'one sourced finance reference at the bottom');
-        assert(!pane.querySelector('.agenda-brief').textContent.includes('Track AIPAC'),'no long tracker line inline');
-        names[0].nextElementSibling.nextElementSibling.querySelector('button').click();
+        assert(!pane.querySelector('.agenda-brief').textContent.includes('coverage period not specified'),'methodology stays in references');
+        names[0].nextElementSibling.querySelector('button').click();
         assert(doc.activeElement===refs.querySelector('li')&&q('#evidence-dialog').open,'reference focuses the source without changing panes');
         const trail=pane.querySelector('.evidence-trail-readout');
         assert(trail.querySelector('h3').textContent==='Report misbehavior by our employees in Congress'&&
