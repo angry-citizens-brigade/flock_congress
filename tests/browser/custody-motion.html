@@ -170,7 +170,7 @@ frame.onload=async()=>{
     const panned=board.scrollLeft;
     jump(last10);
     assert(!panel.hidden&&win.getComputedStyle(panel).display!=='none'&&
-      panel.textContent.includes('Activity out of screen')&&Math.abs(board.scrollLeft-panned)<1,
+      panel.querySelector('#offscreen-activity-title')?.textContent==='Replay happened off-screen'&&Math.abs(board.scrollLeft-panned)<1,
       'manual navigation catches off-screen events without moving the reader’s view');
     const playOrder=[...picker.options].filter(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 10'))
       .map(o=>o.value).reverse();

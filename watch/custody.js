@@ -1014,6 +1014,10 @@
       const settle=()=>{
         if(sourceEpoch!==epoch)return;
         if(motionUntil>performance.now()){setTimeout(settle,32);return;}
+        // The desktop note overlays the board without taking a row.
+        // Position the short-lived progress message below the visible note.
+        const noteBounds=status.getBoundingClientRect(),dockBounds=noteDock.getBoundingClientRect();
+        sourceStatus.style.setProperty('--custody-source-note-bottom',Math.max(0,noteBounds.bottom-dockBounds.top)+'px');
         sourceStatus.hidden=false;
         setTimeout(()=>{
           if(sourceEpoch!==epoch)return;

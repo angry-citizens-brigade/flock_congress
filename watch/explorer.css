@@ -1355,7 +1355,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-source-pin{font-size:max(12px,var(--custody-font-floor));color:var(--bill-ink);background:var(--bill-paper)}
 .custody-source-pin[data-source-removed] .custody-source-label{text-decoration:line-through;text-decoration-thickness:.12em}
 
-.custody-source-status{top:calc(100% + .65rem);z-index:8}
+.custody-source-status{top:calc(var(--custody-source-note-bottom,100%) + .65rem);z-index:8}
 .custody-source-status[hidden]{display:none}
 
 .custody-canvas .custody-train[data-act-color] .custody-agenda-scheduled{border-style:dotted;border-width:2px}
