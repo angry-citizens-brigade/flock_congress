@@ -1422,14 +1422,29 @@
     sourceStatus.setAttribute('role','status');
     sourceStatus.hidden=true;
     flowScroll.closest('.flow-viewport').append(sourceStatus);
-    const activityPanel=el('div',null,'text-source-status offscreen-activity');
-    const activityStatus=el('span','Activity out of screen');
+    const activityPanel=el('section',null,'offscreen-activity');
+    activityPanel.setAttribute('aria-labelledby','offscreen-activity-title');
+    const activityStatus=el('strong','Replay happened off-screen');
+    activityStatus.id='offscreen-activity-title';
     activityStatus.setAttribute('role','status');
-    const activityReplay=el('button','Zoom out and replay');
+    const activityReplay=el('button','Zoom out and replay','offscreen-activity-replay');
     activityReplay.type='button';
-    activityPanel.append(activityStatus,activityReplay);
+    const activityClose=el('button','×','offscreen-activity-close');
+    activityClose.type='button';
+    activityClose.setAttribute('aria-label','Dismiss replay alert');
+    activityPanel.append(activityStatus,activityReplay,activityClose);
     activityPanel.hidden=true;
-    sourceStatus.after(activityPanel);
+    document.body.append(activityPanel);
+    const dismissActivity=()=>{
+      const hadFocus=activityPanel.contains(document.activeElement);
+      hideOffscreenActivity();
+      if(hadFocus)(flowScroll.hidden?custody.activityView():flowScroll).focus({preventScroll:true});
+    };
+    activityClose.addEventListener('click',dismissActivity);
+    activityPanel.addEventListener('keydown',event=>{
+      if(event.key!=='Escape')return;
+      event.preventDefault();event.stopPropagation();dismissActivity();
+    });
     function hideOffscreenActivity(){
       offscreenDay=null;
       activityPanel.hidden=true;
@@ -1452,7 +1467,6 @@
       const bounds=candidates.map(target=>target.getBoundingClientRect()).filter(r=>r.width&&r.height);
       if(!bounds.length||!bounds.some(r=>r.right<=left||r.left>=right||r.bottom<=top+header||r.top>=bottom))return;
       offscreenDay=offsets[boardIndex];
-      activityPanel.style.setProperty('--activity-header',(view.offsetTop+header)+'px');
       activityPanel.hidden=false;
       refreshPlayButton();
     }
@@ -5649,10 +5663,19 @@
     const trail=event.evidenceTrail;
     if(!trail)return null;
     const panel=el('section',null,'process-context evidence-trail-readout');
-    panel.append(el('h3','Follow the evidence'));
+    panel.append(el('h3',trail.heading??'Follow the evidence'));
     for(const [heading,copy,sources] of trail.sections??[]){
-      const part=el('section');
-      part.append(el('h4',heading),rich(el('p'),copy));
+      const part=el('section'),paragraph=el('p');
+      let remaining=copy;
+      for(const [address,url] of trail.contactsBySection?.[heading]??[]){
+        const index=remaining.indexOf(address);
+        if(index<0)continue;
+        rich(paragraph,remaining.slice(0,index));
+        paragraph.append(link(address,url));
+        remaining=remaining.slice(index+address.length);
+      }
+      rich(paragraph,remaining);
+      part.append(el('h4',heading),paragraph);
       const links=el('ul',null,'organ-funding-sources');
       for(const [label,url] of sources){
         const row=el('li');row.append(link(label+' ↗',url));links.append(row);
@@ -5779,7 +5802,7 @@
       const speakers=el('section',null,'agenda-brief');
       const heading=el('h3',e.verifiedActors?'Verified actors':e.custodySpeech?'Documented remarks':'Speaking turns');
       const evidence=window.FlockCustody.actionEvidence(e,data.people,data.campaignSupportSnapshot);
-      if(e.verifiedActors&&evidence.bySpeaker.size){
+      if(e.verifiedActors&&evidence.bySpeaker.size&&!e.campaignSupportReferences){
         const count=el('span',String(evidence.bySpeaker.size),'custody-debate-support-count pane-actor-support-count');
         count.setAttribute('aria-label',evidence.bySpeaker.size+' verified actors with sourced pro-Israel campaign support');
         heading.prepend(count,' ');
@@ -5791,21 +5814,21 @@
         const shown=new Set();
         for(const [index,turn] of evidence.turns.entries()){
           const item=el('li');
-          if(e.custodyNegotiation&&data.people[turn.personId]){
+          if((e.custodyNegotiation||e.campaignSupportReferences)&&data.people[turn.personId]){
             const p=data.people[turn.personId];
             const district=p.district?'–'+p.district:'';
             item.append(btn(turn.speaker+' ('+p.party+'–'+p.state+district+')','personFlag',turn.personId,'term'));
-            if(turn.source)item.append(' ',link('Source ↗',turn.source));
+            if(turn.source&&!e.campaignSupportReferences)item.append(' ',link('Source ↗',turn.source));
           }else item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
           if(turn.action)item.append(document.createTextNode(' · '+turn.action));
           const support=evidence.bySpeaker.get(turn.personId);
-          if(support){
+          if(support&&!e.campaignSupportReferences){
             const flag=btn('🇮🇱','personFlag',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
             flag.setAttribute('aria-label','Open '+turn.speaker+' profile: sourced pro-Israel campaign support reported');
             item.append(document.createTextNode(' '),flag);
           }
-          if(support&&!shown.has(turn.personId)){
+          if(support&&!e.campaignSupportReferences&&!shown.has(turn.personId)){
             shown.add(turn.personId);
             item.append(document.createTextNode(' · '),link('Track AIPAC: '+formatSupport(support.amount)+' ('+support.period+')',support.source));
             if(support.methodology)item.append(document.createTextNode(' · '+support.methodology));
@@ -5956,7 +5979,7 @@
       inspector.append(panel);
     }
     const role=el('div',null,'attribution');
-    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity],[e.custodySpeech?'Speech attribution':'Draft authorship',e.authorship,null]]){
+    for(const [label,val,person] of [['Public actor',e.actor,e.authorEntity??(e.campaignSupportReferences?e.panelPersonAliases?.[e.actor]:null)],[e.custodySpeech?'Speech attribution':'Draft authorship',e.authorship,null]]){
       if(!val)continue;
       const box=el('div');box.append(el('small',label),person?btn(val,data.people[person]?'person':'entity',person,'term'):rich(el('strong'),val));role.append(box);
     }inspector.append(role);
@@ -6383,9 +6406,11 @@
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
     // Flag each linked mention in scoped defense, surveillance and funding panes,
     // without duplicating the per-turn flag or inferring support for other people.
-    if(subject&&(data.organFundingGuide?.records[subject.id]||subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
+    if(subject&&(subject.campaignSupportReferences||data.organFundingGuide?.records[subject.id]||subject.lane==='s1353'||actsForRecord(subject).some(act=>['NDAA','IAA','FIA'].includes(act)))){
       const observed=window.FlockCustody.actionEvidence(subject,data.people,data.campaignSupportSnapshot);
       let mention=0;
+      const references=new Map();
+      const list=el('ol');
       for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)')){
         const personId=name.dataset.person,p=data.people[personId],snapshot=p?.campaignSupport;
         const cited=observed.bySpeaker.has(personId)||
@@ -6396,6 +6421,30 @@
         flag.dataset.personMentionFlag=String(mention++);
         flag.setAttribute('aria-label','Open '+p.name+' profile: sourced pro-Israel campaign support reported');
         name.after(document.createTextNode(' '),flag);
+        const support=subject.campaignSupportReferences&&observed.bySpeaker.get(personId);
+        if(!support)continue;
+        const district=p.district?'-'+p.district:'';
+        name.textContent=(p.title??p.officeRole)+' '+p.name+' ('+p.party+'–'+p.state+district+')';
+        if(!references.has(personId)){
+          const item=el('li');
+          item.tabIndex=-1;
+          item.dataset.campaignReferenceEntry=personId;
+          item.append(link('Track AIPAC: '+formatSupport(support.amount),support.source),
+            document.createTextNode(' ('+support.period+'). Tracked campaign contributions and independent spending; not a direct donation total or evidence of motive.'));
+          if(support.methodologySource)item.append(' ',link('Methodology',support.methodologySource));
+          list.append(item);
+          references.set(personId,{item,number:references.size+1});
+        }
+        const {item,number}=references.get(personId),sup=el('sup'),ref=btn(String(number),'campaignReference',personId,'pane-note-ref');
+        ref.setAttribute('aria-label','Reference '+number+': '+p.name+' campaign support');
+        ref.addEventListener('click',()=>{item.scrollIntoView({block:'nearest'});item.focus({preventScroll:true});});
+        sup.append(ref);flag.after(sup);
+      }
+      if(references.size){
+        const section=el('section',null,'campaign-source-references');
+        section.setAttribute('data-no-enrichment','');
+        section.append(el('h3','References'),list);
+        inspector.append(section);
       }
     }
     for(const term of inspector.querySelectorAll('button[data-entity],button[data-event^="lex-"]')){
@@ -6403,6 +6452,8 @@
       if(acts.length)tagActs(term,acts);
     }
     if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
+    const campaignRefs=inspector.querySelector('.campaign-source-references');
+    if(campaignRefs)inspector.append(campaignRefs);
     refreshNavigation();
     if(!evidenceDialog.open)evidenceDialog.showModal();
     if(focus){

@@ -41,6 +41,24 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
       for(let i=0;i<5&&!selection()?.includes('President signs H.R. 1520');i++)q('#replay-prev').click();
       assert(selection()?.includes('President signs H.R. 1520')&&!action.parentElement.hidden,
         'the signing stop offers Zoom out and replay while its activity is outside the camera');
+      const panel=action.parentElement,close=panel.querySelector('.offscreen-activity-close');
+      const alertBox=panel.getBoundingClientRect(),closeBox=close.getBoundingClientRect();
+      const viewportWidth=d.documentElement.clientWidth,viewportHeight=d.documentElement.clientHeight;
+      assert(Math.abs(alertBox.x+alertBox.width/2-viewportWidth/2)<=1&&
+        Math.abs(alertBox.y+alertBox.height/2-viewportHeight/2)<=1&&alertBox.left>=0&&alertBox.right<=viewportWidth,
+        'the alert card sits in the center of the viewport without clipping');
+      assert(close.getAttribute('aria-label')==='Dismiss replay alert'&&closeBox.width>=44&&
+        closeBox.right<=alertBox.right&&closeBox.left>alertBox.x+alertBox.width/2&&
+        closeBox.top>alertBox.top&&closeBox.top<alertBox.top+10&&w.getComputedStyle(panel).boxShadow!=='none',
+        'the card has a top-right dismissal button and a raised surface');
+      if(!normalMotion&&width===320&&!query){
+        const selected=selection(),zoomBeforeClose=canvas.style.zoom;
+        close.click();
+        assert(panel.hidden&&selection()===selected&&canvas.style.zoom===zoomBeforeClose,
+          'dismiss leaves the selected date and zoom unchanged');
+        q('#replay-next').click();q('#replay-prev').click();
+        assert(!panel.hidden&&selection()===selected,'a later off-screen replay can show the alert again');
+      }
       const originalZoom=Number(canvas.style.zoom),outerY=w.scrollY;
       const inside=e=>{
         const r=e.getBoundingClientRect(),viewport=board.getBoundingClientRect();

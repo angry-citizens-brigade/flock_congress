@@ -847,7 +847,8 @@
       const view=board.getBoundingClientRect();
       const right=Math.max(...bounds.map(r=>r.right)),left=Math.min(...bounds.map(r=>r.left));
       const top=Math.min(...bounds.map(r=>r.top)),bottom=Math.max(...bounds.map(r=>r.bottom));
-      const contentTop=status.getBoundingClientRect().bottom;
+      const note=status.getBoundingClientRect();
+      const contentTop=left<note.right&&right>note.left?Math.max(view.top,note.bottom):view.top;
       const dx=right>view.right?right-view.right+8:left<view.left?left-view.left-8:0;
       const dy=bottom>view.bottom?bottom-view.bottom+6:top<contentTop?top-contentTop-6:0;
       if(Math.abs(dx)>2||Math.abs(dy)>2)board.scrollBy({left:dx,top:dy,behavior:'instant'});
@@ -2243,7 +2244,7 @@
         bounds.top=Math.min(bounds.top,top);bounds.bottom=Math.max(bounds.bottom,bottom);
       };
       const oldHeader=headerHeight;
-      headerHeight=fitHeader=status.offsetHeight;
+      headerHeight=fitHeader=noteDock.offsetHeight;
       lastWidth=board.clientWidth;lastCap=cap();
       const height=Math.max(1,Math.min(board.clientHeight-headerHeight,innerHeight-headerHeight));
       session.bounds=bounds;
@@ -2438,7 +2439,7 @@
     let lastWidth=0,lastCap=0;
     function resizeCamera(recenter=false){
       if(!open||!board.clientWidth)return;
-      const width=board.clientWidth,limit=cap(),head=status.offsetHeight;
+      const width=board.clientWidth,limit=cap(),head=noteDock.offsetHeight;
       if(!recenter&&built&&head===headerHeight&&width===lastWidth&&limit===lastCap){
         sizeTrainWorld();
         return;

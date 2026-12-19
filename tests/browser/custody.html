@@ -19,6 +19,15 @@ function check(frame,i){
       !key.querySelector('.custody-act-swatch,input')&&key.firstElementChild.textContent==='Acts’ color coding:'&&
       key.querySelector('.bill:last-child').dataset.actColor==='neutral',
       'the pinned key shows selected Act colors plus N/A without another filter');
+    const note=q('.custody-note'),dock=q('.custody-note-dock');
+    const noteRect=note.getBoundingClientRect(),dockRect=dock.getBoundingClientRect();
+    assert(Math.abs(noteRect.right-dockRect.right)<1&&Math.abs(noteRect.top-dockRect.top)<1,
+      'Act key stays pinned in the top-right corner');
+    assert(noteRect.width<=dockRect.width&&noteRect.width<dockRect.width*.8&&
+      [...key.querySelectorAll('.bill')].every(p=>p.getBoundingClientRect().right<=noteRect.right),
+      'Act key shrink-wraps and its pills stay inside the dock');
+    if(frame.contentWindow.innerWidth>760)assert(dockRect.height<1,
+      'the desktop key no longer reserves a full board row');
     if(frame.contentWindow.innerWidth<=760){
       assert(!key.firstElementChild.getClientRects().length,'phone Act key removes the visual label');
       assert(!q('.board-mobile-act-guide'),'the phone legend has no duplicate Act guide');
@@ -141,7 +150,7 @@ function check(frame,i){
     }
     function fitsBoard(){
       const canvas=region.querySelector('.custody-canvas'),rect=canvas.getBoundingClientRect();
-      const clip=region.getBoundingClientRect(),note=region.querySelector('.custody-note');
+      const clip=region.getBoundingClientRect(),note=region.querySelector('.custody-note-dock');
       const diagram=region.querySelector('.custody-wires').getBoundingClientRect();
       assert(diagram.left>=clip.left-2&&diagram.right<=clip.right+2
         &&rect.height+note.offsetHeight<=region.clientHeight+1,'diagram fits without user action: '+[i,diagram.left,diagram.right,clip.left,clip.right,rect.height,note.offsetHeight,region.clientHeight].map(Math.round).join(','));
