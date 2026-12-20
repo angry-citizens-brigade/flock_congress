@@ -852,12 +852,34 @@
     }
     function fittedEvidence(ids){
       const marks=[...root.querySelectorAll(badgeSelector)].filter(b=>(ids.has(b.dataset.event)||b.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id))));
-      const bounds=marks.map(b=>b.getBoundingClientRect()).filter(r=>r.width>0);
-      if(!bounds.length)return;
-      const view=board.getBoundingClientRect();
-      const right=Math.max(...bounds.map(r=>r.right)),left=Math.min(...bounds.map(r=>r.left));
-      const top=Math.min(...bounds.map(r=>r.top)),bottom=Math.max(...bounds.map(r=>r.bottom));
-      const note=status.getBoundingClientRect();
+      if(!marks.length)return;
+      const readBounds=()=>{
+        const rects=marks.map(b=>b.getBoundingClientRect()).filter(r=>r.width>0);
+        if(!rects.length)return null;
+        return {
+          left:Math.min(...rects.map(r=>r.left)),right:Math.max(...rects.map(r=>r.right)),
+          top:Math.min(...rects.map(r=>r.top)),bottom:Math.max(...rects.map(r=>r.bottom)),
+        };
+      };
+      let bounds=readBounds(),view=board.getBoundingClientRect(),note=status.getBoundingClientRect();
+      if(!bounds)return;
+      // Some records appear alongside several independent bills. Panning
+      // alone cannot fit all those copies if their combined span is wider
+      // than the viewport. Keep this correction confined to automatic Fit.
+      const floor=Math.min(zoom,Math.max(.012,minimum(false)*.4));
+      for(let pass=0;pass<3;pass++){
+        const width=Math.max(1,board.clientWidth-16);
+        const height=Math.max(1,view.bottom-Math.max(view.top,note.bottom)-12);
+        const ratio=Math.min(1,width/Math.max(1,bounds.right-bounds.left),
+          height/Math.max(1,bounds.bottom-bounds.top));
+        const next=Math.max(floor,zoom*ratio);
+        if(next>=zoom-.0001)break;
+        paint(next,true,undefined,headerHeight,true,liveOverviewBounds(zoom));
+        bounds=readBounds();
+        if(!bounds)return;
+        view=board.getBoundingClientRect();note=status.getBoundingClientRect();
+      }
+      const {left,right,top,bottom}=bounds;
       const contentTop=left<note.right&&right>note.left?Math.max(view.top,note.bottom):view.top;
       const dx=right>view.right?right-view.right+8:left<view.left?left-view.left-8:0;
       const dy=bottom>view.bottom?bottom-view.bottom+6:top<contentTop?top-contentTop-6:0;
@@ -895,7 +917,15 @@
     const ns='http://www.w3.org/2000/svg';
     const svg=(tag,attrs={})=>{const a=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))a.setAttribute(k,v);return a;};
     const locate=(e,x,y)=>{e.style.left=x+'px';e.style.top=y+'px';return e;};
-    const icon=(name)=>{const e=el('span',null,'replay-icon-face');e.dataset.icon=name;e.setAttribute('aria-hidden','true');return e;};
+    function icon(name){
+      const e=el(name==='debate-rules'?'img':'span',null,'replay-icon-face');
+      if(name==='debate-rules'){
+        e.alt='';
+        e.src='icon-debate-rules.svg';
+      }
+      e.dataset.icon=name;e.setAttribute('aria-hidden','true');
+      return e;
+    }
     const badgeLabel=badge=>[...badge.childNodes]
       .filter(child=>child.nodeType===3||!child.classList?.contains('custody-debate-support'))
       .map(child=>child.textContent).join('').trim();

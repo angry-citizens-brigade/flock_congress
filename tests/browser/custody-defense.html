@@ -479,6 +479,13 @@ const frames=[
           jump(entry);
           const record=q('#custody-scroll .custody-canvas button[data-event="'+recordId+'"]');
           assert(record,'the event is reachable from its badge: '+recordId);
+          if(recordId==='house-ndaa-rule-first'){
+            const artwork=record.querySelector('img[data-icon="debate-rules"]');
+            assert(artwork,'a custody-board Debate rules badge uses the actual artwork');
+            await artwork.decode();
+            assert(artwork.naturalWidth>0&&artwork.getBoundingClientRect().width>0,
+              'the rules artwork actually loads and renders');
+          }
           record.click();
           const block=q('#inspector .rule-readout');
           assert(q('#evidence-dialog').open&&q('.custody-current-title').dataset.event===recordId&&block
