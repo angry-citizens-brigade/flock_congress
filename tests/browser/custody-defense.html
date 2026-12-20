@@ -37,6 +37,24 @@ const frames=[
       assert(!q('#custody-scroll').hidden&&q('#flow-scroll').hidden,'custody opens for '+replay);
       assert(!/^\d[A-Z].*·/.test(q('.custody-current-title')?.textContent??q('.custody-note').textContent),
         'reader headings do not expose old node codes');
+      for(const [key,name] of [
+        ['house','H.R. 8800 · FY2027 NDAA'],['senate','S. 4784 · FY2027 NDAA'],
+        ['intel','S. 4615 · FY2027 IAA'],['ukraine','H.R. 2913 · Ukraine Support'],
+        ['ndaa-compromise','H.R. 11244 · FY2027 NDAA'],
+        ['fia','H.R. 11245 · FIA'],['s1353',"S. 1353 · U.S. Army's 2nd Infantry Division Memorial"],
+        ['organ','H.R. 1520 · Organ transplant bill']
+      ]){
+        const source=row(key)?.querySelector('.custody-text-train > .bill');
+        if(source)assert(source.textContent.includes(name),'source bill name '+name+' at '+width+' / '+replay);
+      }
+      if(replay==='senate-ndaa-cloture-failed'||replay==='ukraine-house-passed'){
+        const name=replay==='senate-ndaa-cloture-failed'?'senate':'ukraine';
+        if(name==='senate'){
+          const filing=mark(name,'senate-ndaa-cloture-filed');
+          assert(filing?.textContent.includes('S. 4784 · Cloture filed · Request to take up bill for debate'),
+            'the filing names the motion on the visible bill train');
+        }
+      }
       if(scenario==='late-sources'){
         const receiver=q('[data-custody-version="ndaa-11244-published"]');
         const memorial=q('[data-custody-version="fia-s1353-house-text-dec16"]');
@@ -113,9 +131,11 @@ const frames=[
           const pm=pins[1],cut=pm.querySelector('[data-text-operation="rewritten"]');
           const wire=routes.find(w=>w.dataset.textSource===pm.dataset.textComparison);
           const [a,b]=JSON.parse(wire.dataset.routePoints);
-          assert(cut&&b.x<a.x&&pm.dataset.sourceExit==='left'&&
-            cut.getBoundingClientRect().right<pm.getBoundingClientRect().left+pm.getBoundingClientRect().width/2,
-            'plum scissors sit by the outgoing left-hand wire at '+width);
+          const box=pm.getBoundingClientRect(),center=box.left+box.width/2,icon=cut?.getBoundingClientRect();
+          const exit=b.x===a.x?pm.dataset.sourceExit:b.x>a.x?'right':'left';
+          assert(icon&&pm.dataset.sourceExit===exit&&
+            (exit==='right'?icon.left>center:exit==='left'&&icon.right<center),
+            'plum scissors sit by the actual outgoing wire at '+width+' '+JSON.stringify({a,b,exit,side:pm.dataset.sourceExit,box,icon}));
         }
         assert(routes.every(p=>p.dataset.textTarget==='ndaa-11244-published'),'exact receiver version');
         const canvas=q('.custody-canvas'),origin=canvas.getBoundingClientRect();
@@ -213,7 +233,9 @@ const frames=[
             if(layer&&layer!==oldLayer&&layer.querySelectorAll('path[data-text-source]').length===sources)return layer;
             await new Promise(r=>setTimeout(r,30));
           }
-          throw Error('missing refreshed source routes: '+label+' at '+width+' with '+acts);
+          const layer=q('.custody-source-layer');
+          throw Error('missing refreshed source routes: '+label+' at '+width+' with '+acts+' '+
+            JSON.stringify({issue:layer?.dataset.sourceRoutingIssue,records:[...layer?.querySelectorAll('path[data-text-source]')??[]].map(p=>p.dataset.textSource)}));
         };
         let last=q('.custody-source-layer');
         q('#replay-next').click();
@@ -457,6 +479,13 @@ const frames=[
           jump(entry);
           const record=q('#custody-scroll .custody-canvas button[data-event="'+recordId+'"]');
           assert(record,'the event is reachable from its badge: '+recordId);
+          if(recordId==='house-ndaa-rule-first'){
+            const artwork=record.querySelector('img[data-icon="debate-rules"]');
+            assert(artwork,'a custody-board Debate rules badge uses the actual artwork');
+            await artwork.decode();
+            assert(artwork.naturalWidth>0&&artwork.getBoundingClientRect().width>0,
+              'the rules artwork actually loads and renders');
+          }
           record.click();
           const block=q('#inspector .rule-readout');
           assert(q('#evidence-dialog').open&&q('.custody-current-title').dataset.event===recordId&&block
@@ -540,7 +569,7 @@ const frames=[
           const option=jump(fragment);
           const mark=q('[data-custody-holder="'+holder+'"] .custody-draft-origin [data-event="'+id+'"]');
           assert(mark&&mark.getBoundingClientRect().width>0&&!mark.closest('.custody-train')
-            &&mark.textContent==='Iran funding cutoff · public draft'
+            &&mark.textContent===(holder==='sd'?'Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft':'Iran funding cutoff · Rep. Ryan (D–NY-18) / public draft')
             &&q('[data-custody-node="'+holder+'"].custody-focus'),'public draft is parked in its chamber of origin: '+id);
           assert(!q('.custody-wire.current')&&at('house')==='sf'&&at('intel')==='sf',
             'related evidence does not invent a tracked bill transfer');
@@ -721,9 +750,9 @@ const frames=[
         const options=[...q('#forecast-select').options];
         assert(options.filter(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('H.R. 11244 and H.R. 11245')).length===1,
           'copies do not create an extra timeline stop');
-        const pressBadgeCount=acts.includes('NDAA')?1:0;
-        assert(+q('#replay-day-entity-count').textContent===keys.length+pressBadgeCount,
-          'the exact-badge menu links to each train copy and the in-scope same-day press remarks');
+        const sameDayEvidence=acts.includes('NDAA')?3:0;
+        assert(+q('#replay-day-entity-count').textContent===keys.length+sameDayEvidence,
+          'the exact-badge menu links to each train copy and three in-scope same-day records: '+q('#replay-day-entity-count').textContent+' '+acts);
         q('#replay-prev').click();
         assert(!q('.custody-canvas .custody-scheduled')&&keys.every(k=>at(k)==='hc'),
           'rewinding removes the schedule copies, not the bills');

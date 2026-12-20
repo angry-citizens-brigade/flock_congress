@@ -38,15 +38,35 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         assert(board.getBoundingClientRect().bottom>w.innerHeight,'the unscrolled board initially clips');
       }
       if(width>760){plus.click();plus.click();plus.click();board.scrollLeft=0;}
-      for(let i=0;i<5&&!selection()?.includes('President signs H.R. 1520');i++)q('#replay-prev').click();
-      assert(selection()?.includes('President signs H.R. 1520')&&!action.parentElement.hidden,
+      const previous=q('#replay-prev');
+      for(let i=0;i<date.options.length&&!previous.disabled&&!selection()?.includes('President signs H.R. 1520');i++)previous.click();
+      assert(selection()?.includes('President signs H.R. 1520'),'reach the signing stop, got '+selection());
+      // A wider overview can keep the signing badge visible. Deliberately move
+      // the camera away before testing the recovery control in that case.
+      for(let i=0;i<5&&action.parentElement.hidden;i++){
+        previous.click();
+        plus.click();
+        board.scrollTo({left:0,top:0,behavior:'instant'});
+        q('#replay-next').click();
+      }
+      assert(!action.parentElement.hidden,
         'the signing stop offers Zoom out and replay while its activity is outside the camera');
       const panel=action.parentElement,close=panel.querySelector('.offscreen-activity-close');
+      await Promise.all(panel.getAnimations().map(animation=>animation.finished));
       const alertBox=panel.getBoundingClientRect(),closeBox=close.getBoundingClientRect();
       const viewportWidth=d.documentElement.clientWidth,viewportHeight=d.documentElement.clientHeight;
-      assert(Math.abs(alertBox.x+alertBox.width/2-viewportWidth/2)<=1&&
-        Math.abs(alertBox.y+alertBox.height/2-viewportHeight/2)<=1&&alertBox.left>=0&&alertBox.right<=viewportWidth,
-        'the alert card sits in the center of the viewport without clipping');
+      if(width<=760){
+        const search=q('.board-badge-search-toggle').getBoundingClientRect();
+        const legend=q('.board-mobile-legend summary').getBoundingClientRect();
+        assert(Math.abs(alertBox.top-search.top)<=2&&alertBox.left>=search.right&&alertBox.right<=legend.left,
+          'the mobile alert docks between Search and Legend without covering either');
+      }else{
+        const dock=q('.flow-viewport').getBoundingClientRect();
+        assert(Math.abs(alertBox.top-dock.top-8)<=2&&
+          Math.abs(alertBox.left+alertBox.width/2-(dock.left+dock.width/2))<=2&&
+          alertBox.left>=0&&alertBox.right<=viewportWidth&&alertBox.height<64,
+          'the desktop alert docks near the board top without clipping');
+      }
       assert(close.getAttribute('aria-label')==='Dismiss replay alert'&&closeBox.width>=44&&
         closeBox.right<=alertBox.right&&closeBox.left>alertBox.x+alertBox.width/2&&
         closeBox.top>alertBox.top&&closeBox.top<alertBox.top+10&&w.getComputedStyle(panel).boxShadow!=='none',

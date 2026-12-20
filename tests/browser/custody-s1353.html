@@ -89,6 +89,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(!train().querySelector('[data-custody-section]'),'historical memorial-only editions have no standalone section chips');
     const received=q('.custody-canvas button[data-event="memorial-s1353-house-received"]');
     searchFor('S. 1353',q('.custody-canvas button[data-custody-version="memorial-s1353-senate-passed"]'));
+    assert(q('.custody-canvas button[data-custody-version="memorial-s1353-senate-passed"]').textContent==='Version of text passed by the Senate',
+      'the Senate-approved version is labeled as text, not a separate vote');
     received.click();
     assert(q('#inspector').textContent.includes('Nov. 17'),'Nov. 17 presentation remains in the receipt evidence');
     q('[data-close-evidence]').click();
@@ -128,12 +130,11 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     const source=q('.custody-canvas button[data-event="'+sourceId+'"][data-custody-section]');
     assert(source&&q('.custody-canvas [data-custody-section-of="fia-11245-house-print-dec16"] [data-custody-section-count]')?.textContent==='1','prior House print has one scoped comparison');
     const donor=q('.custody-canvas .document[data-event="fia-11245-house-print-dec16"]');
+    assert(donor?.textContent==='H.R. 11245 · Fast-track draft','the Dec. 16 version displays the requested fast-track draft name');
     const donorBond=donor.parentElement.querySelector('.custody-memorial-bond');
-    assert(Math.abs(box(source).left-box(donor).left)<1&&box(source).bottom<=box(donor).top&&
-      Math.abs(box(donorBond).left-box(donor).left)<1&&box(donorBond).bottom>=box(donor).top,'source provision is flush left and bonded above its House print');
-    assert(source.querySelector('[data-text-operation="rewritten"]'),'edited-text icon is inside the source tag');
-    assert(win.getComputedStyle(source).borderTopStyle==='dotted'&&win.getComputedStyle(added).borderTopStyle==='solid',
-      'only the outgoing sub-badge gets the dotted source border');
+    const sourceCount=donor.parentElement.querySelector('[data-custody-section-count]');
+    assert(box(donor).width>0&&!box(source).width&&!box(sourceCount).width&&!box(donorBond).width,
+      'text sources off leaves the published text badge but hides the excerpt, count and bond');
     poles.querySelector('[data-custody-insertions]').click();
     assert(q('#inspector .custody-stitched-heading').textContent.includes('were stitched in')&&q('#inspector .custody-stitched-list').children.length===3&&q('#inspector').textContent.includes('§2(c)'), 'count panel lists the retained and inserted provisions');
     q('[data-close-evidence]').click();
@@ -198,7 +199,14 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(q('[data-text-source="'+sourceId+'"][data-text-target="'+ids[7]+'-sec2"]')&&
       source.dataset.textComparison===sourceId&&!q('.custody-memorial-source-pin'),'edited-text wire joins the two section badges without a floating icon');
 
+    assert(box(source).width>0&&box(sourceCount).width>0&&
+      Math.abs(box(source).left-box(donor).left)<1&&box(source).bottom<=box(donor).top&&
+      Math.abs(box(donorBond).left-box(donor).left)<1&&box(donorBond).bottom>=box(donor).top,
+      'text sources on reveals the provision and its count, bonded above the exact text badge');
+    assert(win.getComputedStyle(source).borderTopStyle==='dotted'&&win.getComputedStyle(added).borderTopStyle==='solid',
+      'only the outgoing sub-badge gets the dotted source border');
     const cut=source.querySelector('[data-text-operation="rewritten"]');
+    assert(win.getComputedStyle(cut).visibility==='visible','scissors appear when there is a routed wire');
     const sourceWire=q('[data-text-source="'+sourceId+'"]');
     const [sx,,ex]=sourceWire.getAttribute('d').match(/-?[\d.]+/g).map(Number);
     assert(ex>sx&&source.dataset.sourceExit==='right'&&box(cut).left>box(source).left+box(source).width/2,
@@ -211,6 +219,8 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     q('#board-text-sources').click();
     assert(win.getComputedStyle(old).marginInlineEnd==='0px'&&Math.abs(box(print).left-box(old).right-closedGap)<1,
       'hiding text sources restores the closed gap');
+    assert(box(donor).width>0&&!box(source).width&&!box(sourceCount).width&&!box(donorBond).width&&
+      !q('[data-text-source="'+sourceId+'"]'),'toggle off hides comparison aids without hiding the official bill edition');
     select(/moves to fast-track S. 1353/);
     const motion=train().querySelector('[data-event="fia-s1353-house-motion-dec16"]');
     motion.click();
@@ -246,7 +256,7 @@ const assert=(v,m)=>{if(!v)throw Error(m);};
     assert(options[1].textContent.includes('7120–7121')&&options[1].querySelector('.amendment-section-count')?.textContent==='2','accept-with-change groups two proposals');
     assert(options[2].textContent.includes('7122–7124')&&options[2].querySelector('.amendment-section-count')?.textContent==='3','referral groups three proposals');
     const cloture=train().querySelector('[data-event="fia-s1353-senate-cloture-filed-dec17"]');
-    assert(cloture?.textContent.includes('Thune (R–SD) files cloture')&&cloture.querySelector('[data-icon="procedure"]'),'cloture is labeled with Thune and keeps the gavel');
+    assert(cloture?.textContent.includes('Sen. Thune (R–SD) · Cloture filed · Request to end debate on agreeing to House amendment')&&cloture.querySelector('[data-icon="procedure"]'),'cloture is labeled with Thune and keeps the gavel');
     assert(options[2].querySelector('[data-icon="amendment"]'),'committee proposal uses the amendment icon');
     for(const badge of [...options,cloture]){
       assert(badge.hasAttribute('data-custody-watch')&&badge.querySelector('.custody-debate-support'),'documented Thune actions carry separate watch and support markers');

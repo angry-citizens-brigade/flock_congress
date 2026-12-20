@@ -4,7 +4,33 @@ const data=require('../watch/data.json');
 global.window={};
 require('../watch/custody.js');
 const {model,routeLayout,routePoints,motionFrames,textSourceStates,crossingGaps}=window.FlockCustody;
+const {sourceBillLabel}=window.FlockCustody;
+assert.equal(sourceBillLabel(data,'H.R. 2913','ukraine'),'H.R. 2913 · Ukraine Support');
+assert.equal(sourceBillLabel(data,'S. 4615'),'S. 4615 · FY2027 IAA');
+for(const code of ['H.R. 8800','S. 4784','H.R. 11244']){
+  assert.equal(sourceBillLabel(data,code),code+' · FY2027 NDAA');
+}
+assert.equal(sourceBillLabel(data,'S. 1353'),"S. 1353 · U.S. Army's 2nd Infantry Division Memorial");
+assert.equal(sourceBillLabel(data,'H.Con.Res. 126','iran-withdrawal'),'H.Con.Res. 126 · Iran withdrawal');
+assert.equal(sourceBillLabel(data,'H.R. 9999'),'H.R. 9999');
+assert(Object.values(data.billColors).every(bill=>bill.shortName));
 const byId=new Map([...data.events,...data.next].map(e=>[e.id,e]));
+for(const [id,label] of Object.entries({
+  'ndaa-reed-floor-remarks-dec15':'Sen. Reed (D–RI) · Floor remarks',
+  'organ-iran-cutoff-floor-account':'Sen. Kaine (D–VA) / Sen. Van Hollen (D–MD) · Floor remarks',
+  'organ-iran-cutoff-duckworth-interview':'Sen. Duckworth (D–IL) · CBS interview',
+  'ndaa-iran-cutoff-kaine-press':'Sen. Kaine (D–VA) · Press remarks'
+}))assert.equal(byId.get(id).boardMarker.label,label);
+const clotureMarks=data.events.map(e=>e.stageBadge??e.ukraineBadge??e.boardMarker).filter(b=>b?.clotureScope);
+assert.equal(clotureMarks.length,10);
+assert(clotureMarks.every(b=>b.label.includes('Cloture')&&
+  (b.clotureScope==='take-up'?/Tak(e|ing) up bill for debate/i.test(b.label):/agreeing to House (text|amendment)/.test(b.label))));
+assert.equal(byId.get('senate-ndaa-cloture-filed').stageBadge.label,'Cloture filed · Request to take up bill for debate');
+for(const id of ['senate-ndaa-cloture-failed','senate-2913-cloture-failed']){
+  const row=byId.get(id);
+  assert.equal((row.stageBadge??row.ukraineBadge??row.boardMarker).label,
+    'Cloture failed · Request to take up bill for debate');
+}
 const ordered=[...data.replay].sort((a,b)=>byId.get(a.records[0]).date.localeCompare(byId.get(b.records[0]).date));
 const opts={recordInScope:()=>true,billInScope:key=>key==='organ',hiddenBillKeys:new Set()};
 // Synthetic later editions test the lifetime without inventing a live NDAA amendment.
@@ -77,7 +103,10 @@ assert.equal(funding.trains.get('organ').proposed,null);
 assert.equal(funding.trains.get('organ').editions.at(-1).record.id,'house-funding-substitute-1520');
 assert.equal(funding.trains.get('organ').record.id,'organ-introduced','lead badge keeps its original evidence');
 assert.equal(funding.trains.get('organ').texts.length,0,'old amendment does not ride the replacement text');
-assert.equal(lookup(funding,'organ-senate-stopgap-cloture-filed').vote.id,'organ-house-stopgap-approved');
+assert.equal(lookup(funding,'organ-house-funding-received-senate').vote.id,'organ-house-stopgap-approved');
+assert.equal(lookup(funding,'organ-senate-stopgap-cloture-filed'),undefined,'cloture filing does not move the House text');
+assert(funding.trains.get('organ').parked.get('sf').procedure.some(e=>e.id==='organ-senate-stopgap-cloture-filed'),
+  'filing stays on the Senate-floor train');
 const agreement=snapshot('organ-senate-stopgap-concurred');
 assert.equal(agreement.trains.get('organ').at,'sf','concurrence is not a documented clerk receipt');
 assert(agreement.trains.get('organ').parked.get('sf').decisions.some(e=>e.id==='organ-senate-stopgap-concurred'));

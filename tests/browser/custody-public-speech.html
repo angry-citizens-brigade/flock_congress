@@ -18,6 +18,7 @@ async function check(width,query,visible){
     const marks=[...root.querySelectorAll('[data-event="'+id+'"]')];
     assert(marks.length===(visible?3:0),'one copy per tracked defense train, got '+marks.length+' '+d.documentElement.dataset.error+' '+[...root.querySelectorAll('[data-bill]')].map(n=>n.dataset.bill));
     if(!visible)return;
+    assert(marks.every(b=>b.textContent.includes('Sen. Reed (D–RI) · Floor remarks')&&!b.textContent.includes('NDAA')), 'cross-chamber copies retain title and surname, not the Act acronym');
     const mark=marks.find(b=>b.closest('[data-bill="ndaa-compromise"]'));
     assert(marks.map(b=>b.closest('[data-bill]')?.dataset.bill).sort().join(',')==='house,ndaa-compromise,senate',
       'marks relate to the three NDAA text trains only');

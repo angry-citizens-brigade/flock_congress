@@ -4,7 +4,7 @@
 <script>
 const board = '.approval-flow';
 function assert(ok, message) { if (!ok) throw new Error(message); }
-function run(frame) {
+async function run(frame) {
   const d = frame.contentDocument, win = frame.contentWindow;
   const q = (selector) => d.querySelector(selector);
   const all = (selector) => [...d.querySelectorAll(selector)];
@@ -689,9 +689,10 @@ function run(frame) {
   const legendMetaphor=legendRule.firstElementChild;
   const glyphStyle=win.getComputedStyle(legendMetaphor);
   const ruleGlyph=ruleDocument.firstElementChild;
-  assert(glyphStyle.backgroundImage.includes('icon-debate-rules.svg') &&
-    win.getComputedStyle(ruleGlyph).backgroundImage===glyphStyle.backgroundImage &&
-    glyphStyle.maskImage==='none',
+  await Promise.all([legendMetaphor.decode(),ruleGlyph.decode()]);
+  assert(legendMetaphor.src.endsWith('/icon-debate-rules.svg') &&
+    ruleGlyph.src===legendMetaphor.src && legendMetaphor.naturalWidth>0 &&
+    legendMetaphor.getBoundingClientRect().width>0 && glyphStyle.maskImage==='none',
     'rule badge and legend share the two-tone talking-head, ball and strap artwork');
   const debateGlyph=q('.board-key-action[data-event="lex-floor-debate"] [data-icon="floor-debate"]');
   assert(debateGlyph&&win.getComputedStyle(debateGlyph).maskImage.includes('icon-floor-debate.svg'),
@@ -1351,8 +1352,8 @@ function start(){
     const frame = document.createElement('iframe');
     frame.width = width;
     frame.height = 900;
-    frame.addEventListener('load', () => {
-      try {(location.search ? motionRun : run)(frame); document.body.setAttribute('data-result-'+width, 'pass');}
+    frame.addEventListener('load', async () => {
+      try {await (location.search ? motionRun : run)(frame); document.body.setAttribute('data-result-'+width, 'pass');}
       catch (error) {document.body.setAttribute('data-result-'+width, (error.stack||error.message).split('\n').slice(0,2).join(' '));}
     }, {once:true});
     frame.src = location.search ? 'explorer.html?board=legacy&replay=removal-letter' : 'explorer.html?board=legacy';

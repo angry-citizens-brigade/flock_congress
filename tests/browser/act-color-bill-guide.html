@@ -71,10 +71,10 @@ async function until(check,message){
           Math.abs(Math.max(...bills.map(b=>b.right))-box.right)<2&&
           bills.every(b=>b.left>=board.left&&b.right<=rowEnd+1),
           'phone key stays at the top right and wraps within the board');
-        const style=w.getComputedStyle(strip);
-        assert(parseFloat(style.borderBlockStartWidth)>0&&parseFloat(style.borderBlockEndWidth)>0&&
-          style.backgroundColor!==w.getComputedStyle(q('#custody-scroll')).backgroundColor,
-          'phone strip is visually separate from the board');
+        const dock=q('.custody-note-dock'),style=w.getComputedStyle(dock);
+        assert(style.boxShadow!=='none'&&style.backgroundColor!==w.getComputedStyle(q('#custody-scroll')).backgroundColor&&
+          w.getComputedStyle(strip).backgroundColor==='rgba(0, 0, 0, 0)',
+          'a continuous divider separates the compact phone key from the board');
         assert(!q('.board-mobile-act-guide'),'phone has no redundant color guide in the legend');
         trigger.click();
         q('#act-filter input[value="IAA"]').click();

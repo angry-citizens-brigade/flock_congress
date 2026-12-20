@@ -1020,7 +1020,9 @@
       layoutTicks();
     }
     // Replay moves the legislation, not the view the reader zoomed into.
+    let offscreenSettleTimer=null;
     function showTimelineFrame(index,options={}){
+      clearTimeout(offscreenSettleTimer);
       show(index,false,{...options,preserveCamera:!fitMode});
       if(options.snap!==false&&!options.deferActivityCheck)checkOffscreenActivity(options.dayReplay);
     }
@@ -1434,8 +1436,9 @@
     activityClose.setAttribute('aria-label','Dismiss replay alert');
     activityPanel.append(activityStatus,activityReplay,activityClose);
     activityPanel.hidden=true;
-    document.body.append(activityPanel);
+    flowScroll.closest('.flow-viewport').append(activityPanel);
     const dismissActivity=()=>{
+      clearTimeout(offscreenSettleTimer);
       const hadFocus=activityPanel.contains(document.activeElement);
       hideOffscreenActivity();
       if(hadFocus)(flowScroll.hidden?custody.activityView():flowScroll).focus({preventScroll:true});
@@ -1445,33 +1448,59 @@
       if(event.key!=='Escape')return;
       event.preventDefault();event.stopPropagation();dismissActivity();
     });
+    let activityPulse=null;
     function hideOffscreenActivity(){
+      activityPulse?.cancel();
+      activityPulse=null;
       offscreenDay=null;
       activityPanel.hidden=true;
       refreshPlayButton();
     }
-    function checkOffscreenActivity(dayReplay=false){
-      if(!dayReplay)hideOffscreenActivity();
+    function checkOffscreenActivity(dayReplay=false,{repeatPulse=true}={}){
       const stop=stops[boardIndex];
-      if(!stop?.records.length||stop.prediction||stop.today)return;
+      const noTargets=()=>{if(!dayReplay)hideOffscreenActivity();};
+      if(!stop?.records.length||stop.prediction||stop.today)return noTargets();
       const view=flowScroll.hidden?custody.activityView():flowScroll;
-      if(view.classList.contains('board-dragging')||!view.clientWidth)return;
+      if(view.classList.contains('board-dragging')||!view.clientWidth)return noTargets();
       const ids=new Set(stop.records);
-      const header=view.querySelector('.custody-note')?.offsetHeight??0;
+      const note=view.querySelector('.custody-note')?.getBoundingClientRect();
       const candidates=flowScroll.hidden?custody.activityTargets(ids):
         [...currentMarks.values()].filter(mark=>!mark.contextOnly&&!mark.element.hidden&&
           !mark.element.classList.contains('bill-filtered')&&(ids.has(mark.state)||ids.has(mark.cause))).map(mark=>mark.element);
       const box=view.getBoundingClientRect();
-      const left=box.left+view.clientLeft,top=box.top+view.clientTop;
-      const right=left+view.clientWidth,bottom=top+view.clientHeight;
+      const viewLeft=box.left+view.clientLeft,viewTop=box.top+view.clientTop;
+      const viewport=window.visualViewport,doc=document.documentElement;
+      const vx=viewport?.offsetLeft??0,vy=viewport?.offsetTop??0;
+      const left=Math.max(vx,viewLeft),top=Math.max(vy,viewTop);
+      const right=Math.min(doc.clientWidth,vx+(viewport?.width??doc.clientWidth),viewLeft+view.clientWidth);
+      const bottom=Math.min(doc.clientHeight,vy+(viewport?.height??doc.clientHeight),viewTop+view.clientHeight);
       const bounds=candidates.map(target=>target.getBoundingClientRect()).filter(r=>r.width&&r.height);
-      if(!bounds.length||!bounds.some(r=>r.right<=left||r.left>=right||r.bottom<=top+header||r.top>=bottom))return;
+      const tolerance=1;
+      const hidesBadge=r=>note?.width&&note?.height&&r.left<note.right-tolerance&&
+        r.right>note.left+tolerance&&r.top<note.bottom-tolerance&&r.bottom>note.top+tolerance;
+      const fullyVisible=r=>left<right&&top<bottom&&r.left>=left-tolerance&&r.right<=right+tolerance&&
+        r.top>=top-tolerance&&r.bottom<=bottom+tolerance&&!hidesBadge(r);
+      // A sliver of a badge does not count. A fully visible sibling does.
+      if(!bounds.length)return noTargets();
+      if(bounds.some(fullyVisible)){
+        if(!activityPanel.hidden)hideOffscreenActivity();
+        return;
+      }
+      const alreadyVisible=!activityPanel.hidden;
       offscreenDay=offsets[boardIndex];
       activityPanel.hidden=false;
+      if(alreadyVisible&&repeatPulse&&!reducedMotion.matches){
+        activityPulse?.cancel();
+        activityPulse=activityPanel.animate(
+          [{transform:'scale(1)'},{transform:'scale(1.08)',offset:.45},{transform:'scale(1)'}],
+          {duration:340,easing:'ease-in-out'}
+        );
+      }
       refreshPlayButton();
     }
     activityReplay.addEventListener('click',()=>{
       if(offscreenDay===null)return;
+      clearTimeout(offscreenSettleTimer);
       const events=inScopeHistory(offscreenDay);
       if(!events.length){hideOffscreenActivity();return;}
       hideOffscreenActivity();
@@ -1768,8 +1797,11 @@
               const tail=train.reduce((right,m)=>Math.max(right,m.x+m.element.offsetWidth),donor.x+donor.element.offsetWidth);
               label.textContent=source.shortLabel;
               const rowY=donor.y+(donor.element.offsetHeight-mark.offsetHeight)/2;
-              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;mark.dataset.sourceTrain=donor.key;}
-              else label.textContent=source.label;
+              // The short text stays associated with its verified donor.
+              // If the end of the train is crowded, use the nearby fallback
+              // below instead of extending an already long row further.
+              mark.dataset.sourceTrain=donor.key;
+              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;}
             }
             if(!joined&&donor&&source.billKey!=='organ'){
               const w=mark.offsetWidth,h=mark.offsetHeight,dw=donor.element.offsetWidth,dh=donor.element.offsetHeight;
@@ -2354,7 +2386,7 @@
       else if(record.boardMarker?.code)element=documentBadge(record,'span');
       else if(version&&meta?.icon!=='vote'){
         element=color(el('span',null,'replay-chip replay-published-bill'),record.lane);
-        codedIcon(element,publishedVersionIcon(version),version.label,'bill-code');
+        codedIcon(element,publishedVersionIcon(version),window.FlockCustody.sourceBillLabel(data,version.label),'bill-code');
       }else if(piece)element=eventIcon(record,meta.icon,piece,meta.actorLabel);
       else{
         element=tagActs(el('span',null,'replay-icon'),actsForRecord(record));
@@ -2513,7 +2545,9 @@
             for(const property of ['background-color','color','border-color','border-style','border-width','border-radius'])
               face.style.setProperty(property,style.getPropertyValue(property));
           }
-          if(source.classList.contains('replay-amendment-section')&&source.style.width)face.style.width=source.style.width;
+          if((source.classList.contains('replay-amendment-section')||source.dataset.clotureScope)&&source.style.width)
+            face.style.width=source.style.width;
+          if(source.dataset.clotureScope)face.dataset.clotureScope=source.dataset.clotureScope;
           for(const key of ['billColor','actColor','actScope','edgeDock','packageNode'])
             if(source.dataset[key])face.dataset[key]=source.dataset[key];
           face.setAttribute('aria-hidden','true');
@@ -2836,7 +2870,7 @@
         item.dataset.searchDate=record?.date??'';
         const badges=el('span',null,'board-badge-search-labels');
         if(acts.length)badges.append(actPills(acts));
-        badges.append(badgeSearchFace(element,sourceBadge?title:measure));
+        badges.append(badgeSearchFace(element,sourceBadge?title:element.matches('.custody-text-train > .bill,.replay-published-bill')?window.FlockCustody.sourceBillLabel(data,measure):measure));
         const name=el('span',null,'board-badge-search-name');
         const separator=el('span',': : ','board-badge-search-separator');
         separator.setAttribute('aria-hidden','true');
@@ -2977,6 +3011,11 @@
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
       action.title=iconDefinitions[key]+(key==='amendment'?' Dotted border: public proposal, not formally filed.':'');
+      if(legendTrack.childElementCount){
+        const separator=el('span','·','board-key-separator');
+        separator.setAttribute('aria-hidden','true');
+        item.append(separator);
+      }
       item.append(action);
       if(key==='letter'){
         const info=btn('ⓘ','event',letterInfo,'board-key-info');
@@ -3033,7 +3072,11 @@
     // Keep the system emoji's outline and sound lines, but use only its alpha.
     // The same currentColor fill as every other badge supplies the visible ink.
     function iconFace(key){
-      const icon=el('span',null,'replay-icon-face');
+      const icon=el(key==='debate-rules'?'img':'span',null,'replay-icon-face');
+      if(key==='debate-rules'){
+        icon.alt='';
+        icon.src='icon-debate-rules.svg';
+      }
       icon.dataset.icon=key;icon.title=iconDefinitions[key]??'Legislative record';icon.setAttribute('aria-hidden','true');
       return icon;
     }
@@ -3043,16 +3086,23 @@
     const isDebateRule=kind=>kind==='debate-rules';
     const isInlineHouseRule=stage=>stage?.dock==='house-floor-access'&&!stage.edge&&
       (isDebateRule(stage.kind)||stage.kind==='vote'&&stage.ruleOutcome==='rejected');
-    const ukraineBadgeWidth=record=>isDebateRule((record.ukraineBadge??record.stageBadge).kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
+    const ukraineBadgeWidth=record=>{
+      const {kind,label,clotureScope}=record.ukraineBadge??record.stageBadge;
+      return clotureScope?Math.ceil(42+label.length*6.1):isDebateRule(kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
+    };
     function committeeHoldHand(){
       const hand=iconFace('committee-hold');
       hand.classList.add('committee-hold-hand');
       return hand;
     }
     function ukraineActionBadge(record,tag='button',showWatch=false){
-      const {kind,code,label}=record.ukraineBadge??record.stageBadge;
+      const {kind,code,label,clotureScope}=record.ukraineBadge??record.stageBadge;
       const badge=color(tag==='button'?btn(null,'event',record.id,'replay-icon replay-ukraine-action'):el(tag,null,'replay-icon replay-ukraine-action'),record.stageBadge?(record.stageBadge.billKey??record.lane):'ukraine');
       codedIcon(badge,kind,code,'ukraine-badge-code');
+      if(clotureScope){
+        badge.style.width=ukraineBadgeWidth(record)+'px';
+        badge.dataset.clotureScope=clotureScope;
+      }
       badge.classList.toggle('replay-postponed-vote',record.id==='senate-2913-cloture'&&!record.scheduled);
       if(isDebateRule(kind)){
         badge.classList.add('replay-debate-rule');
@@ -3075,7 +3125,7 @@
       const hasSources=!!byId.get(versionId)?.textSources?.length;
       if(hasSources)token.dataset.textSourceRecord=versionId;
       else delete token.dataset.textSourceRecord;
-      codedIcon(token,publishedVersionIcon(version),version.label,'bill-code');
+      codedIcon(token,publishedVersionIcon(version),window.FlockCustody.sourceBillLabel(data,version.label,key),'bill-code');
       token.classList.add('replay-published-bill');
       color(token,key);
       const referralEvent=byId.get(version.record)??byId.get(version.textRecord);
@@ -4243,7 +4293,7 @@
             }
           }
           for(const record of group.stages??[]){
-            layout.push({width:134,evidenceDate:record.date,eventOrder:evidenceOrder.get(record.id),draw:(x,y)=>{
+            layout.push({width:ukraineBadgeWidth(record),evidenceDate:record.date,eventOrder:evidenceOrder.get(record.id),draw:(x,y)=>{
               const badge=ukraineActionBadge(record);
               flow.append(badge);
               place('event:'+record.id,badge,node,x,y,record.id);
@@ -4587,7 +4637,8 @@
         dayReplayTimer=null;
         const last=frames.length===1;
         if(last&&!preview)deferDaySources=false;
-        showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,repaint:last&&!preview});
+        showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,
+          repaint:last&&!preview,deferActivityCheck:activityOverview});
         if(!frames.length){
           if(preview)afterBoardSettles(()=>{
             hideOffscreenActivity();
@@ -4683,7 +4734,7 @@
     }
     function jumpTimelineBoundary(end){
       const index=orderedStops().at(end?-1:0);
-      if(index===undefined)return;
+      if(index===undefined){dismissActivity();return;}
       timelineFollowsSelection=true;
       showTimelineFrame(index,{animate:false,repaint:true,staticSources:true});
     }
@@ -4691,11 +4742,19 @@
       const index=relativeStop(direction);
       // A manual arrow click takes over from Today playback and moves exactly one stop.
       if(index===undefined||index===selected&&index===boardIndex){
+        dismissActivity();
         if(cancelDayReplay())queueTextSources();
         return;
       }
       selectFromTimeline(index);
       focusReplayStep();
+      if(!reducedMotion.matches){
+        // The immediate sample may catch a moving badge before it leaves the camera.
+        const stop=boardIndex;
+        offscreenSettleTimer=setTimeout(()=>{
+          if(boardIndex===stop)checkOffscreenActivity(false,{repeatPulse:false});
+        },boardSettleDelay());
+      }
     }
     function focusReplayStep(){
       const stop=stops[selected],id=stop.records[0]??stop.prediction?.id;

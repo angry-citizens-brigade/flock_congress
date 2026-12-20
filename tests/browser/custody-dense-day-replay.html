@@ -1,0 +1,42 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+(async()=>{
+  const assert=(c,message)=>{if(!c)throw Error(message);};
+  const event='ndaa-11244-suspension-failed-dec16';
+  try{
+    const frame=document.createElement('iframe');frame.width=1366;frame.height=700;
+    await new Promise(resolve=>{
+      frame.onload=resolve;frame.src='index.html?board=custody&replay='+event;document.body.append(frame);
+    });
+    const w=frame.contentWindow,d=frame.contentDocument,q=s=>d.querySelector(s);
+    const board=q('#custody-scroll'),canvas=q('.custody-canvas'),panel=q('.offscreen-activity'),picker=q('#forecast-select');
+    const label=()=>picker.selectedOptions[0]?.textContent;
+    const start=label();
+    assert(start.includes('House fast-track vote on H.R. 11244 fails'),'opens the actual Dec. 16 vote');
+    const errors=[];
+    w.addEventListener('error',e=>errors.push(e.message));
+    w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
+    if(panel.hidden){
+      for(let i=0;i<5;i++)q('[aria-label="Zoom custody board in"]').click();
+      board.scrollTo({left:board.scrollWidth,top:board.scrollHeight,behavior:'instant'});
+      picker.dispatchEvent(new w.Event('change'));
+    }
+    assert(!panel.hidden,'zoom and pan make the actual target off-screen');
+    panel.querySelector('.offscreen-activity-replay').click();
+    let advanced=false,min=Infinity,backAtEnd=0;
+    const timeout=performance.now()+11000;
+    while(performance.now()<timeout){
+      await new Promise(r=>setTimeout(r,35));
+      min=Math.min(min,Number(canvas.style.zoom));
+      if(label()!==start){advanced=true;backAtEnd=0;}
+      else if(advanced){
+        backAtEnd ||= performance.now();
+        if(performance.now()-backAtEnd>900)break;
+      }
+    }
+    assert(backAtEnd>0&&label()===start,'finishes on the same historical day after actually replaying earlier actions');
+    assert(min>=.05&&board.clientHeight>100&&panel.hidden,'board stays in view without reopening the recovery alert: '+min);
+    assert(!errors.length,'replaying does not throw: '+errors.join('; '));
+    document.body.dataset.result='pass';
+  }catch(e){document.body.dataset.result=e.message;}
+})();
+</script>

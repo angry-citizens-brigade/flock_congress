@@ -27,7 +27,7 @@ const assert=(ok,text)=>{if(!ok)throw Error(text)};
     if(width<760)pinch();else wheel();
     assert(z()<normal*.98,'manual gesture goes below Fit at '+width+': '+normal+' → '+z());
     fit.click();await settled();
-    assert(Math.abs(z()-normal)<.0005,'Fit returns to its usual scale '+width);
+    assert(Math.abs(z()-normal)<.0005,'Fit returns to its usual scale '+width+': '+normal+' → '+z());
     const select=q(width<760?'#replay-mobile-date':'#forecast-select');
     const short=[...select.options].find(o=>o.textContent.includes('H.R. 1520 introduced in the House'));
     assert(short,'short train exists');

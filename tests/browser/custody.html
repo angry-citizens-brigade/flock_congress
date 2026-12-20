@@ -249,8 +249,8 @@ function check(frame,i){
         }
         fullStates.push([holder,badges]);
         if(count===0){
-          assert(current.length===1&&current[0][2]==='H.R. 1520'
-            &&active[0].querySelectorAll('button').length===1,'one ID-only introduction badge');
+          assert(current.length===1&&current[0][2]==='H.R. 1520 · Organ transplant bill'
+            &&active[0].querySelectorAll('button').length===1,'one source badge with the bill code and short name');
           assert(region.querySelector('.custody-note .custody-current-title').textContent===
             'H.R. 1520 - Original organ transplant bill - introduced in the House','full wording goes in the description title');
         }
@@ -317,19 +317,24 @@ function check(frame,i){
           seenRewrite=draft>0&&enacted>draft
             &&row[draft].dataset.event==='house-funding-substitute-1520'
             &&row[enacted].dataset.event==='organ-house-stopgap-approved';
-          assert(row[0].textContent.trim()==='H.R. 1520','original bill badge is never rewritten');
+          assert(row[0].textContent.trim()==='H.R. 1520 · Organ transplant bill','original bill badge is never rewritten');
         }
-        if(text.includes('Senate takes up the House funding rewrite')){
+        if(text.includes('Senate receives the House funding rewrite')){
           assert(!active[0].querySelector('button.custody-procedure[data-event="organ-house-listed"]'),
             'confirmed handoff does not carry local House procedure to the Senate');
         }
-        if(text.includes('Senate takes up the House funding rewrite')){
+        if(text.includes('Senate receives the House funding rewrite')){
           const handoff=q('[data-custody-labels="hf:sf"]');
-          assert(handoff?.querySelector('[data-event="organ-senate-stopgap-cloture-filed"]')
+          assert(handoff?.querySelector('[data-event="organ-house-funding-received-senate"]')
             &&!handoff.querySelector('.custody-edge-vote'),'later Senate handoff has no duplicate House vote');
           const rewrite=active[0].querySelector('[data-current-edition]');
           assert(rewrite?.dataset.event==='organ-house-stopgap-approved',
             'the rewrite still opens the House approval and its official sources');
+        }
+        if(text.includes('files to end debate on accepting the House funding text')){
+          assert(active[0].querySelector('[data-event="organ-senate-stopgap-cloture-filed"]')
+            &&!q('[data-custody-labels="hf:sf"] [data-event="organ-senate-stopgap-cloture-filed"]'),
+            'cloture filing is on the existing Senate-floor train, not the handoff');
         }
         if(text.includes('House agrees to a separate title change')){
           const titles=[...region.querySelectorAll('.custody-note .custody-title-change dd')].map(el=>el.textContent);
