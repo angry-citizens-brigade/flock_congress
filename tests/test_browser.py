@@ -43,6 +43,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_crow_floor_access_votes_and_conditional_s1353_notice(self):
         self.check_custody_fixture("crow-rules-and-s1353-notice.html", fixed_now="2026-12-19T18:00:00Z")
 
+    def test_s1353_concurrence_keeps_house_text_and_does_not_invent_presentment(self):
+        self.check_custody_fixture("custody-s1353-concurrence.html", fixed_now="2026-12-20T17:00:00Z")
+
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html", real_paint=True)
 

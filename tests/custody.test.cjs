@@ -258,3 +258,13 @@ for(const [index,id] of senateSteps.slice(1).entries()){
 }
 assert(!s1353Vote.routes.get('hf:sf')?.events.some(r=>r.event.id===senateSteps[0]),'rewind hides the later receipt');
 console.log('S. 1353 Senate handoff is distinct from House vote, proposals and concurrence.');
+const acceptedId='fia-s1353-senate-concurred-dec20';
+const accepted=s1353(acceptedId), acceptedTrain=accepted.trains.get('s1353');
+assert.equal(acceptedTrain.at,'sf','concurrence alone does not establish a handoff');
+assert.equal(acceptedTrain.editions.at(-1).stamp.id,'fia-s1353-house-text-dec16');
+assert.equal(acceptedTrain.editions.length,4,'concurrence does not create a text edition');
+assert(acceptedTrain.parked.get('sf').decisions.some(event=>event.id===acceptedId));
+assert(!accepted.routes.get('sf:se').events.some(route=>route.billKey==='s1353'));
+for(const id of senateSteps.slice(2)){
+  assert.equal(data.custodyWatchFocus[id].until,acceptedId);
+}
