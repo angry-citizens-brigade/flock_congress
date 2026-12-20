@@ -1,0 +1,99 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+function openFrame(width){
+  return new Promise(resolve=>{
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=850;frame.onload=()=>resolve(frame);frame.src='index.html?acts=Organ';
+    document.body.append(frame);
+  });
+}
+function setup(frame){
+  const w=frame.contentWindow,d=frame.contentDocument,q=s=>d.querySelector(s);
+  const panel=q('.offscreen-activity'),handle=q('#offscreen-activity-title'),date=q('#forecast-select');
+  const signed=[...date.options].find(o=>o.textContent.includes('President signs H.R. 1520'));
+  const prior=[...date.options].find(o=>o.textContent.includes('Senate accepts the House'));
+  const jump=option=>{date.value=option.value;date.dispatchEvent(new w.Event('change'));};
+  const toggle=mode=>{
+    jump(prior);
+    const board=q('#custody-scroll');
+    w.scrollBy(0,board.getBoundingClientRect().top-120);
+    w.replayAlertTestMode=mode;
+    jump(signed);
+  };
+  assert(signed&&prior,'historical replay options exist');
+  return {w,d,panel,handle,date,signed,prior,toggle,jump};
+}
+(async()=>{try{
+  const desktop=await openFrame(1280);
+  const a=setup(desktop);
+  a.toggle('mixed');
+  assert(a.panel.hidden,'one visible replay target keeps the alert hidden');
+  a.toggle('off');
+  assert(!a.panel.hidden,'all targets off-camera show the alert');
+  for(const edge of ['left','right','top','bottom','fraction']){
+    const w=a.w,d=a.d;
+    d.querySelector('#replay-prev').click();
+    w.replayAlertTestMode=edge;
+    d.querySelector('#replay-next').click();
+    assert(a.date.value===a.signed.value,'right arrow reached the selected action');
+    assert(a.panel.hidden===(edge==='fraction'),'right arrow recognizes the '+edge+' canvas edge');
+  }
+  a.toggle('off');
+  assert(!a.panel.getAnimations().length,'the desktop alert appears immediately');
+  const desktopBox=a.panel.getBoundingClientRect(),board=a.d.querySelector('.flow-viewport').getBoundingClientRect();
+  assert(Math.abs(desktopBox.top-board.top-8)<2&&Math.abs(desktopBox.left+desktopBox.width/2-(board.left+board.width/2))<2&&
+    desktopBox.height<64&&a.handle.tabIndex===-1,'desktop alert is compact and docked at the board top');
+  a.jump(a.signed);
+  assert(!a.panel.hidden&&a.panel.getAnimations().length===(a.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
+    'a repeat pulses on desktop only with motion enabled');
+  a.w.replayAlertTestMode='both-off';
+  a.d.querySelector('#replay-prev').click();
+  assert(!a.panel.hidden&&a.date.value!==a.signed.value&&a.panel.getAnimations().length===
+    (a.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
+    'desktop arrows pulse an already-open alert on consecutive off-screen stops');
+  a.w.replayAlertTestMode='off';
+  a.d.querySelector('#replay-next').click();
+  a.d.querySelector('#replay-prev').click();
+  assert(a.panel.hidden&&a.date.value!==a.signed.value,'previous arrow dismisses the alert when the new stop needs none');
+  a.w.replayAlertTestMode='fraction';
+  a.d.querySelector('#replay-next').click();
+  assert(a.panel.hidden&&a.date.value===a.signed.value,'next arrow does not resurrect the old alert for a visible badge');
+  a.toggle('off');
+  a.d.querySelector('#replay-first').click();
+  assert(a.panel.hidden&&a.date.value!==a.signed.value,'first arrow dismisses the current alert');
+  desktop.remove();
+
+  for(const width of [320,390]){
+    const phone=await openFrame(width),m=setup(phone);
+    m.toggle('mixed');
+    assert(m.panel.hidden,'phone also does not cover the visible replay');
+    m.toggle('off');
+    assert(!m.panel.hidden&&m.handle.tabIndex===-1,'phone alert is not draggable');
+    assert(!m.panel.getAnimations().length,'the phone alert appears immediately');
+    const box=m.panel.getBoundingClientRect();
+    const pick=s=>m.d.querySelector(s).getBoundingClientRect();
+    const search=pick('.board-badge-search-toggle'),legend=pick('.board-mobile-legend summary');
+    const key=pick('.custody-note');
+    assert(box.left>=search.right+3&&box.right<=legend.left-3&&Math.abs(box.top-search.top)<2&&
+      Math.abs(box.top-legend.top)<2&&box.top>=key.bottom&&box.height<110,
+      width+' compact phone alert fits below the Act key between search and legend '+JSON.stringify({box,search,legend,key}));
+    for(const s of ['.offscreen-activity-replay','.offscreen-activity-close']){
+      const button=pick(s);assert(button.width>=44&&button.height>=44,'phone controls retain touch targets');
+    }
+    m.jump(m.signed);
+    assert(!m.panel.hidden&&m.panel.getAnimations().length===(m.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
+      'a repeat pulses on the phone only with motion enabled');
+    m.w.replayAlertTestMode='both-off';
+    m.d.querySelector('#replay-prev').click();
+    assert(!m.panel.hidden&&m.date.value!==m.signed.value&&m.panel.getAnimations().length===
+      (m.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
+      'phone arrows pulse an already-open alert on consecutive off-screen stops');
+    const chosen=m.date.value;
+    m.panel.querySelector('.offscreen-activity-close').click();
+    assert(m.panel.hidden&&m.date.value===chosen,'closing the mobile alert preserves the historical date');
+    phone.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>

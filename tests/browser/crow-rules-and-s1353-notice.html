@@ -19,6 +19,9 @@ async function frame(width,params){
       assert(location?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc','bill stayed with its documented holder '+id);
       const badge=q('#custody-scroll button[data-event="'+id+'"]');
       assert(badge?.textContent.includes(yes+' yes, 7 no'),'vote badge tally '+id);
+      assert(badge.textContent.includes('House Rules Committee blocks floor vote'),'committee name appears on the cutoff badge '+id);
+      assert(badge.closest('.custody-train')===location,'cutoff gate stays on its train '+id);
+      assert(badge.textContent.includes(number===430?'H.Res. 1691':'H.Res. 1699'),'which rule '+id);
       badge.click();
       const pane=q('#inspector'), vote=pane.querySelector('.recorded-party-vote');
       assert(q('#evidence-dialog').open&&pane.textContent.includes('did not vote on the cutoff itself'),'panel distinguishes gate from policy vote '+width+' '+id);
@@ -29,6 +32,21 @@ async function frame(width,params){
       assert(vote.getBoundingClientRect().right<=width+1,'vote panel fits '+width);
       f.remove();
     }
+    const kaine=await frame(width,'acts=NDAA&replay=ndaa-iran-cutoff-kaine-press');
+    const press=kaine.contentDocument.querySelector('.custody-canvas button[data-event="ndaa-iran-cutoff-kaine-press"]');
+    assert(press?.textContent==='Sen. Kaine (D–VA) · Press remarks','Kaine badge shows Sen. and surname at '+width);
+    assert(press.dataset.custodyEvidenceState==='inferred','Kaine placement remains visibly inferred');
+    kaine.remove();
+    const referral=await frame(width,'acts=FIA&replay=fia-house-referred');
+    const dReferral=referral.contentDocument;
+    const referralBadge=[...dReferral.querySelectorAll('#custody-scroll button')].find(b=>b.textContent.includes('House refers H.R. 11245'));
+    assert(referralBadge?.textContent==='House refers H.R. 11245 to the Judiciary and Intelligence Committees',
+      'referral badge names both committees in plain English at '+width);
+    referral.remove();
+    const warrant=await frame(width,'acts=FIA&replay=fia-warrant-rule-vote');
+    const motion=warrant.contentDocument.querySelector('.custody-canvas button[data-event="fia-warrant-rule-vote"]');
+    assert(motion?.textContent.includes('House Rules Committee blocks floor vote on Section 702 warrant amendment')&&motion.textContent.includes('6 yes, 6 no'),'warrant badge explains the consequence at '+width);
+    warrant.remove();
     const f=await frame(width,'acts=Memorial'),d=f.contentDocument,q=s=>d.querySelector(s);
     q('#replay-day-entity').click();
     const row=q('#replay-day-entity-list [data-activity-deadline="2026-12-19"]');

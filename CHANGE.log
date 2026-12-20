@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+- Prevent long full-day replays from shrinking the board out of view.
+
+- Close the white notch beside the mobile Act key without expanding the pills.
+
+- Show the compact mobile replay alert beneath the Act key, between Search and Legend, without an entrance animation.
+
+- Remove the hand icon from Pan while keeping the control across screen sizes.
+
+- Show the §19(a) comparison badge only with Text sources enabled; put scissors next to the outgoing wire.
+
+- Name the underlying motion on cloture filings, schedules, and results.
+
+- Check all four replay viewport edges after an arrow step settles; a clipped badge no longer counts as in-frame.
+
+- Dock the replay alert on desktop and mobile, dismiss it on date arrows, and pulse once when retriggered while already visible.
+
+- Keep the two House Rules rounds distinct by rule and date, surface the warrant vote’s consequence, and show Tim Kaine’s party and state.
+
+- Add short names after source bill codes on the board and in its badge views.
+
 - Show the Dec. 9 and 14 Rules votes on allowing House consideration of the Iran war funding cutoff.
 - Add the conditional S. 1353 amendment deadline to Activity without inventing a vote time; archive expired Ukraine carrier odds.
 

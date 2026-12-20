@@ -9,10 +9,15 @@ const assert=(ok,text)=>{if(!ok)throw Error(text)};
     const doc=frame.contentDocument,q=s=>doc.querySelector(s);
     const name='#custody-scroll .custody-mark[data-event="iran-funding-draft"]';
     const draft=q(name);
-    assert(draft?.closest('.custody-draft-origin')?.textContent.includes('Published Dec 1 · Not filed'),acts+' shows Dec. 1 origin');
+    const origin=draft?.closest('.custody-draft-origin');
+    assert(origin?.textContent.trim()==='Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft',acts+' shows the parked draft without a side caption');
     assert(draft.dataset.actColor==='neutral'&&frame.contentWindow.getComputedStyle(draft).backgroundColor==='rgb(255, 255, 255)',
       acts+' shows a white neutral draft');
     if(acts==='Organ'){
+      draft.click();
+      assert(q('#evidence-dialog').open&&q('#inspector').textContent.includes('No formal filing'),
+        'filing status is explained in the evidence panel');
+      q('#evidence-dialog').close();
       assert(!q('.board-evidence-key'),'board-wide evidence note is absent');
       const viewport=q('.board-legend-viewport'),hint=q('.board-legend-hint');
       viewport.style.width='240px';
@@ -20,7 +25,7 @@ const assert=(ok,text)=>{if(!ok)throw Error(text)};
       assert(!hint.hidden&&hint.getBoundingClientRect().top>=viewport.getBoundingClientRect().bottom-1,
         'legend pan hint has its own line below the legend');
       const select=q('#forecast-select');
-      const target=[...select.options].find(o=>o.textContent.includes('Iran funding cutoff · public draft'));
+      const target=[...select.options].find(o=>o.textContent.includes('Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft'));
       assert(target?.nextElementSibling,'placement stop is available');
       select.value=target.nextElementSibling.value;
       select.dispatchEvent(new Event('change',{bubbles:true}));

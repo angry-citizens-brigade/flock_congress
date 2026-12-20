@@ -27,12 +27,12 @@ const cases=[
         assert(!draft.nextElementSibling?.matches('[data-event="iran-cutoff-white-house-text"]'),'the White House draft has not been revealed');
         const select=doc.querySelector('#forecast-select');
         const selected=select.selectedOptions[0];
-        assert(selected.textContent.includes('Iran funding cutoff · public draft')&&
+        assert(selected.textContent.includes('Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft')&&
           selected.previousElementSibling?.textContent.includes('White House draft?'),'newest-first dropdown places the White House draft directly above the cutoff draft');
         doc.querySelector('#replay-next').click();
         assert(select.selectedOptions[0].textContent.includes('White House draft?'),'Next goes directly from public draft to White House draft');
         doc.querySelector('#replay-prev').click();
-        assert(select.selectedOptions[0].textContent.includes('Iran funding cutoff · public draft'),'Previous returns to the cutoff draft');
+        assert(select.selectedOptions[0].textContent.includes('Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft'),'Previous returns to the cutoff draft');
         doc.querySelector('#custody-scroll .custody-mark[data-event="iran-funding-draft"]').click();
         const notice=doc.querySelector('#inspector .record-pane-heading + .evidence-disclosure');
         assert(notice?.textContent.includes('dotted border')&&notice.textContent.includes('desk copy'),'the first content explains the uncertain match');
@@ -50,7 +50,7 @@ const cases=[
       assert(badge,'missing board badge '+id+' '+(doc.documentElement.dataset.error??''));
       if(id==='iran-withdrawal-mast-floor-debate'){
         const title=[...badge.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim();
-        assert(title==='Brian Mast (R–FL-21) · Iran withdrawal debate', 'Mast debate badge has exact label: '+title);
+        assert(title==='Rep. Mast (R–FL-21) · Iran withdrawal debate', 'Mast debate badge has exact label: '+title);
       }
       assert(badge.querySelector('[data-icon="'+icon+'"]'),'wrong icon '+id);
       const dotted=state==='inferred'||state==='missing';
@@ -63,7 +63,7 @@ const cases=[
         assert(!q('#custody-scroll [data-event="organ-iran-cutoff-desk-copy"]'), 'the Senate desk copy has not been revealed');
       }
       if(state==='blocked'){
-        assert(badge.textContent.endsWith('Iran funding cutoff · Blocked by Barrasso (R–WY)'), 'blocked label names the text and objector');
+        assert(badge.textContent.endsWith('Iran funding cutoff · Blocked by Sen. Barrasso (R–WY)'), 'blocked label names the text and objector');
         assert(badge.closest('.custody-train[data-bill="organ"]'), 'the blocked request is in the same H.R. 1520 train');
         assert(badge.closest('[data-custody-holder="sf"]'), 'the blocked request sits at the Senate floor');
       }

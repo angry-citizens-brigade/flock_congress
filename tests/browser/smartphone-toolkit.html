@@ -24,7 +24,24 @@ async function openLegend(opener,panel,w){
     await settled(w);
     const acts=q('#act-filter'),summary=acts.querySelector('summary'),activity=q('#replay-day-entity');
     const style=(el,pseudo)=>w.getComputedStyle(el,pseudo);
+    const legendItems=[...d.querySelectorAll('.board-legend-track>.board-key-event')];
+    assert(legendItems.length>5&&legendItems.every((item,i)=>{
+      const dot=item.querySelector('.board-key-separator');
+      return !i?!dot:dot?.textContent==='·'&&dot.getAttribute('aria-hidden')==='true'&&
+        (style(dot).display==='none')===(width<761);
+    }),width+' legend separators appear between horizontal items only');
+    const pan=q('#board-pan'), panBoard=q('#custody-scroll');
+    assert(pan.textContent.trim()==='Pan',width+' Pan uses a text-only label');
+    pan.click();
+    assert(pan.getAttribute('aria-pressed')==='true'&&panBoard.classList.contains('board-panning'),width+' Pan still activates');
+    pan.click();
+    assert(pan.getAttribute('aria-pressed')==='false'&&!panBoard.classList.contains('board-panning'),width+' Pan still deactivates');
     if(width<761){
+      const dock=q('.custody-note-dock'),note=q('.custody-note');
+      const dockBox=dock.getBoundingClientRect(), keyBox=note.getBoundingClientRect();
+      assert(keyBox.right===dockBox.right&&keyBox.height===dockBox.height,width+' key stays right aligned without adding a row');
+      assert(style(dock).backgroundColor==='rgb(245, 247, 240)'&&style(dock).boxShadow!=='none'&&
+        style(note).backgroundColor==='rgba(0, 0, 0, 0)',width+' Act key has no white notch before the first chip');
       assert(style(summary).backgroundColor===style(activity).backgroundColor,width+' both menu triggers share the same background');
       assert(style(summary).listStyleType==='none'&&style(summary,'::before').content===style(activity,'::before').content&&
         style(summary,'::before').fontSize===style(activity,'::before').fontSize&&

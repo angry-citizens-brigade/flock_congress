@@ -153,6 +153,40 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z",
                                    before_scripts=startup_rect)
 
+    def test_replay_alert_moves_and_only_shows_if_all_targets_are_offscreen(self):
+        inject_targets = r"""
+          let api;
+          Object.defineProperty(window,'FlockCustody',{configurable:true,get(){return api;},set(value){
+            api=value;
+            const mount=api.mount;
+            api.mount=(opts)=>{
+              const board=mount(opts);
+              board.activityTargets=(ids)=>{
+                const mode=window.replayAlertTestMode;
+                if(!mode||!ids.has('organ-stopgap-signed')&&mode!=='both-off')return [];
+                const view=board.activityView(),rect=view.getBoundingClientRect(),doc=document.documentElement;
+                const left=Math.max(0,rect.left+view.clientLeft),top=Math.max(0,rect.top+view.clientTop);
+                const right=Math.min(doc.clientWidth,rect.left+view.clientLeft+view.clientWidth);
+                const bottom=Math.min(doc.clientHeight,rect.top+view.clientTop+view.clientHeight);
+                const box=(x,y)=>({left:x,right:x+40,top:y,bottom:y+20,width:40,height:20});
+                const x=left+35,y=top+125;
+                const off=box(x-3000,y),on=box(x,y);
+                const edges={left:box(left-5,y),right:box(right-35,y),top:box(x,top-5),bottom:box(x,bottom-15),fraction:box(left-.4,y)};
+                return [off,mode==='mixed'?on:edges[mode]??off].map(b=>({getBoundingClientRect:()=>b}));
+              };
+              return board;
+            };
+          }});
+        """
+        for reduced in (True, False):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture('replay-alert-position.html', fixed_now='2026-12-15T06:00:00Z',
+                                           before_scripts=inject_targets, reduced_motion=reduced)
+
+    def test_dense_dec16_replay_never_collapses_the_board(self):
+        self.check_custody_fixture("custody-dense-day-replay.html", fixed_now="2026-12-20T05:00:00Z",
+                                   reduced_motion=False)
+
     def test_custody_offscreen_replay_frames_the_long_train(self):
         for reduced_motion in (True, False):
             with self.subTest(reduced_motion=reduced_motion):
@@ -451,11 +485,15 @@ reportFixture();
                     const exposed = [...picker.options].some(o => o.dataset.kind === 'forecast');
                     const badge = doc.querySelector('.approval-flow [data-board-mark-id="event:senate-2913-cloture"] .ukraine-badge-label');
                     doc.querySelector('#replay-day-entity').click();
+                    const wording = 'Cloture vote postponed · Taking up bill for debate';
                     const panelLabel = [...doc.querySelectorAll('#replay-day-entity-list .ukraine-badge-label')]
-                        .find(el => el.textContent === 'Vote postponed');
+                        .find(el => el.textContent === wording);
                     const fits = el => el && el.clientWidth > 0 && el.scrollWidth <= el.clientWidth + 1;
-                    if (!fits(badge) || !fits(panelLabel) || badge.textContent !== 'Vote postponed') {
-                        throw new Error('postponement label overflows the graph or activity pane');
+                    if (!fits(badge) || !fits(panelLabel) || badge.textContent !== wording) {
+                        throw new Error('postponement label overflows the graph or activity pane: '+JSON.stringify({
+                          board:[badge?.textContent,badge?.clientWidth,badge?.scrollWidth],
+                          pane:[panelLabel?.textContent,panelLabel?.clientWidth,panelLabel?.scrollWidth],
+                          available:[...doc.querySelectorAll('#replay-day-entity-list .ukraine-badge-label')].map(el=>el.textContent)}));
                     }
                     const group = doc.querySelector('#forecast-choice');
                     const bounds = group.getBoundingClientRect();
@@ -637,13 +675,13 @@ reportFixture();
                        !blocked?.textContent.includes('Route blocked') ||
                        !blocked.title.includes('remained separate') ||
                        rejection.offsetLeft<blocked.offsetLeft+blocked.offsetWidth ||
-                       !nextMeeting?.textContent.includes('Dec. 14 Rules meeting') ||
+                       !nextMeeting?.textContent.includes('Dec. 14 · House Rules Committee meeting') ||
                        nextMeeting.offsetTop!==rejection.offsetTop ||
                        nextMeeting.offsetLeft<rejection.offsetLeft+rejection.offsetWidth)
                         throw new Error('Rejection and meeting must append at 3H without moving or removing existing train badges');
                     const ndaaLead=trainMark('bill:ndaa-compromise');
                     if(!ndaaLead?.querySelector('[data-icon="frankenstein"]') ||
-                       !trainMark('event:ndaa-11244-rules')?.querySelector('[data-icon="draft"]'))
+                       !trainMark('event:ndaa-11244-rules')?.querySelector('[data-icon="procedure"]'))
                         throw new Error('Only the carrier text uses Frankenstein, not the Rules meeting');
                     ndaaLead.click();
                     if(!doc.querySelector('#evidence-dialog').open ||
@@ -959,15 +997,16 @@ reportFixture();
                 const picker=doc.querySelector('#forecast-select');
                 const current=()=>picker.selectedOptions[0].textContent;
                 const isToday=label=>label.startsWith('Today · ');
-                const seen=[current()];
+                const seen=[current()],errors=[];
+                frame.contentWindow.addEventListener('error',e=>errors.push(e.message+' at '+e.lineno));
                 const observer=new frame.contentWindow.MutationObserver(()=>seen.push(current()));
                 observer.observe(doc.querySelector('#replay-announcement'),{childList:true,subtree:true});
                 const until=async (condition,label)=>{
-                  for(let n=0;n<200;n++){
+                  for(let n=0;n<350;n++){
                     if(condition())return;
                     await new Promise(resolve=>setTimeout(resolve,60));
                   }
-                  throw new Error('Replay wait '+label+' did not complete: '+current());
+                  throw new Error('Replay wait '+label+' did not complete: '+current()+' / '+JSON.stringify(errors));
                 };
                 try {
                 if(![...doc.querySelectorAll('.approval-flow [data-motion="arrival"]')].some(
@@ -999,7 +1038,9 @@ reportFixture();
                 for(const id of ['forecast-select','replay-mobile-date']){
                   const today=[...doc.getElementById(id).options].filter(option=>
                     option.dataset.kind==='recorded'&&isToday(option.textContent));
-                  if(today.length<3||today[0].textContent!==selected||!today[1].textContent.includes('falls short, 45–50'))
+                  if(today.length<4||today[0].textContent!==selected||
+                     !today[1].textContent.includes('Senate receives the House funding rewrite')||
+                     !today[2].textContent.includes('falls short, 45–50'))
                     throw new Error('Both Jump to menus must put the last recorded event first within Today');
                 }
                 frame.width=1300;
@@ -1044,7 +1085,7 @@ reportFixture();
                 doc.querySelector('#replay-prev').click();
                 const previous=current();
                 assertCamera();
-                if(!previous.includes('falls short, 45–50'))throw new Error('Previous must land on the immediately preceding event on Dec. 9');
+                if(!previous.includes('Senate receives the House funding rewrite'))throw new Error('Previous must land on the immediately preceding event on Dec. 9');
                 const exiting=doc.querySelector('[data-badge-exit="event:organ-senate-stopgap-cloture-filed"]');
                 const exit=exiting?.getAnimations()[0];
                 const phases=exit?.effect.getKeyframes().map(({transform,opacity})=>[transform,opacity]);
@@ -1056,9 +1097,9 @@ reportFixture();
                 if(!burst||burst.effect.getTiming().delay!==exit.effect.getComputedTiming().endTime||
                    !puff.src.includes('comic-burst.png')||puff.alt!=='')
                   throw new Error('The wordless burst must begin at the end of the shrink');
-                const rewindTrain=doc.querySelector('[data-board-mark-id="bill:organ"]')?.getAnimations()[0];
-                if(!rewindTrain || rewindTrain.effect.getTiming().delay<burst.effect.getComputedTiming().endTime)
-                  throw new Error('The rewinding train must stay put until the badge burst is finished');
+                const receivedTrain=doc.querySelector('[data-board-mark-id="bill:organ"]');
+                if(receivedTrain?.dataset.boardNode!=='senate-floor-access'||receivedTrain.getAnimations().length)
+                  throw new Error('The bill stays in the Senate when only the cloture filing is rewound');
                 exit.finish();
 
                 await new Promise(resolve=>setTimeout(resolve,2500));
@@ -1370,7 +1411,7 @@ reportFixture();
                     assertSpacedTrain([bill(),fundingCar(),correction()],'Rewinding from the acceptance');
                     go('House approved its funding rewrite');
                     doc.querySelector('#replay-next').click();
-                    if(!current().includes('Senate files to end debate'))
+                    if(!current().includes('Senate receives the House funding rewrite'))
                       throw new Error('House approval should lead to the next scoped Senate action');
                     assertSpacedTrain([bill(),fundingCar()],'House to Senate');
                   }

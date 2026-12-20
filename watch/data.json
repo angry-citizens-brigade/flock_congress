@@ -526,7 +526,7 @@
     ],
     [
       "s1353",
-      "S. 1353 · Second Division Memorial",
+      "S. 1353 · U.S. Army's 2nd Infantry Division Memorial",
       "Memorial bill, later House surveillance carrier",
       1164
     ]
@@ -1000,7 +1000,7 @@
       "url": "https://rules.house.gov/about/rules-committee-members"
     },
     "s1353": {
-      "name": "S. 1353 · Second Division Memorial bill",
+      "name": "S. 1353 · U.S. Army's 2nd Infantry Division Memorial",
       "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill.",
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
     },
@@ -2316,11 +2316,12 @@
         "explanation": "The Senate had not adopted any temporary funding text."
       },
       "ukraineBadge": {
-        "kind": "draft",
+        "kind": "procedure",
         "code": "H.R. 2913",
-        "label": "Cloture filed",
+        "label": "Cloture filed · Request to take up bill for debate",
         "verb": "filed",
-        "output": "to limit debate on whether to take up H.R. 2913"
+        "output": "to limit debate on whether to take up H.R. 2913",
+        "clotureScope": "take-up"
       }
     },
     {
@@ -2372,13 +2373,14 @@
         ]
       ],
       "ukraineBadge": {
-        "kind": "draft",
+        "kind": "scheduled-vote",
         "code": "H.R. 2913",
-        "label": "Vote postponed",
+        "label": "Cloture vote postponed · Taking up bill for debate",
         "retireBeforeEdge": "3S.1",
         "verb": "postponed",
         "output": "the procedural vote on taking up H.R. 2913",
-        "dock": "senate-floor-access"
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
       },
       "priorSchedule": {
         "status": "Scheduled procedural vote · no result yet",
@@ -2533,7 +2535,7 @@
       "boardMarker": {
         "watch": true,
         "icon": "amendment",
-        "label": "Senate draft amendment · Iran funding"
+        "label": "Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft"
       },
       "evidenceTrail": {
         "related": [
@@ -4837,11 +4839,12 @@
         "explanation": "Considering the motion is not the same as taking up or passing the bill."
       },
       "stageBadge": {
-        "kind": "amendment",
+        "kind": "procedure",
         "code": "S. 4784",
-        "label": "Cloture filed",
+        "label": "Cloture filed · Request to take up bill for debate",
         "keepInTrain": true,
-        "dock": "senate-floor-access"
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
       }
     },
     {
@@ -4877,9 +4880,10 @@
       "stageBadge": {
         "kind": "vote",
         "code": "S. 4784",
-        "label": "Cloture failed",
+        "label": "Cloture failed · Request to take up bill for debate",
         "dock": "senate-floor-access",
-        "edge": "3S.2"
+        "edge": "3S.2",
+        "clotureScope": "take-up"
       },
       "timeEastern": "2:41 p.m.",
       "recordedVote": {
@@ -4921,7 +4925,7 @@
       ],
       "boardMarker": {
         "icon": "amendment",
-        "label": "House draft amendment · Iran funding",
+        "label": "Iran funding cutoff · Rep. Ryan (D–NY-18) / public draft",
         "watch": true
       }
     },
@@ -5199,7 +5203,7 @@
         "nodes": [
           "house-floor-access"
         ],
-        "caption": "Rules meeting",
+        "caption": "Dec. 9 · House Rules Committee meets on debate terms",
         "explanation": "Watch for a published rule, allowed amendments, and any subsequent House floor votes."
       },
       "sources": [
@@ -5213,8 +5217,8 @@
         ]
       ],
       "boardMarker": {
-        "icon": "draft",
-        "label": "Rules meeting",
+        "icon": "procedure",
+        "label": "Dec. 9 · House Rules Committee meets on debate terms",
         "code": "H.R. 11244",
         "billKey": "ndaa-compromise",
         "retireBeforeEdge": "4H.1",
@@ -5223,7 +5227,8 @@
       "scheduled": false,
       "schedule": {
         "startEastern": "12:00 p.m. EST"
-      }
+      },
+      "custodyKind": "procedure"
     },
     {
       "id": "senate-2913-rescheduled",
@@ -5266,12 +5271,14 @@
       "track": "Historical Ukraine procedural vote schedule",
       "boardMarker": {
         "icon": "scheduled-vote",
-        "label": "Vote rescheduled",
+        "label": "Cloture vote rescheduled · Taking up bill for debate",
         "code": "H.R. 2913",
         "billKey": "ukraine",
         "inlineWithBill": true,
         "trainPosition": "tail",
-        "eventDayOnly": true
+        "eventDayOnly": true,
+        "clotureScope": "take-up",
+        "width": 334
       }
     },
     {
@@ -5850,7 +5857,7 @@
       "id": "fia-house-referred",
       "title": "H.R. 11245 referred to House Judiciary and Intelligence",
       "actor": "U.S. House of Representatives",
-      "fact": "The House referred [[hr11245]] to Judiciary and the Permanent Select Committee on Intelligence.",
+      "fact": "The House referred [[hr11245]] to the Committee on the Judiciary and the Permanent Select Committee on Intelligence.",
       "why": "The referrals tell us who received the bill, not who approved it.",
       "means": "The introduced text does not give separate times for introduction and referral. The later Rules Committee actions concern floor procedure, not a reported bill from Judiciary or Intelligence.",
       "processLink": {
@@ -5890,7 +5897,7 @@
       "boardMarker": {
         "icon": "vote",
         "code": "H.R. 11245",
-        "label": "Warrant motion tied 6–6",
+        "label": "House Rules Committee blocks floor vote on Section 702 warrant amendment · 6–6",
         "billKey": "fia"
       },
       "id": "fia-warrant-rule-vote",
@@ -5923,7 +5930,7 @@
       "status": "Recorded Rules Committee vote",
       "authorship": "House Rules Committee report, record vote 430. The report does not list a clock time.",
       "fact": "[[bio-m000312]] moved to let the full House consider amendment No. 4 from [[bio-c001121]] to the FY2027 defense bill (H.R. 11244). The motion failed 5–7.",
-      "why": "The committee voted on whether the full House could consider the proposal under this rule. House members did not vote on the cutoff itself.",
+      "why": "The committee blocked a floor vote on the Iran war funding cutoff while considering H.Res. 1691. The full House did not vote on the cutoff itself.",
       "means": "The same proposal came up again five days later. The amendment would bar federal funds for military force against Iran through Dec. 31, 2027, absent a declaration of war or new statutory authorization, subject to specified exceptions.",
       "terms": [
         "hr11244"
@@ -5937,8 +5944,8 @@
       },
       "stageBadge": {
         "kind": "vote",
-        "code": "H.R. 11244",
-        "label": "Iran war funding cutoff · Floor vote blocked 5–7",
+        "code": "H.Res. 1691",
+        "label": "Dec. 9 · House Rules Committee blocks floor vote on Iran war funding cutoff, 5–7",
         "dock": "house-floor-access",
         "billKey": "ndaa-compromise"
       },
@@ -6010,7 +6017,7 @@
       "stageBadge": {
         "kind": "debate-rules",
         "code": "H.Res. 1691",
-        "label": "Closed rule recommended, 7–5",
+        "label": "Dec. 9 · House Rules Committee recommends closed rule, 7–5",
         "dock": "house-floor-access",
         "billKey": "ndaa-compromise"
       },
@@ -6109,14 +6116,44 @@
       "ukraineBadge": {
         "kind": "vote",
         "code": "H.R. 2913",
-        "label": "Cloture failed",
+        "label": "Cloture failed · Request to take up bill for debate",
         "dock": "senate-floor-access",
-        "edge": "3S.2"
+        "edge": "3S.2",
+        "clotureScope": "take-up"
       },
       "recordedVote": {
         "tally": "45 yes, 50 no, 5 not voting; cloture not invoked.",
         "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm"
       }
+    },
+    {
+      "id": "organ-house-funding-received-senate",
+      "date": "2026-12-09",
+      "lane": "organ",
+      "track": "House funding text in the Senate",
+      "title": "Senate receives the House funding rewrite of H.R. 1520",
+      "actor": "U.S. Senate",
+      "status": "Recorded receipt and unanimous-consent take-up",
+      "authorship": "Official Senate floor record. No separate receipt or take-up clock time verified.",
+      "fact": "The Senate received the House amendment to the Senate amendment to [[hr1520]]. The Senate then took up the House text by unanimous consent.",
+      "why": "The House text reached the Senate before Thune filed to end debate on whether to accept it.",
+      "means": "Taking up the House text did not approve it, end debate, or settle the proposed Iran funding cutoff.",
+      "terms": [
+        "hr1520"
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Senate receives House funding text",
+        "handoff": true
+      },
+      "sources": [
+        [
+          "Senate floor record: receipt, take-up and cloture filing",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_09_2026_Senate_Floor.htm"
+        ]
+      ]
     },
     {
       "id": "organ-senate-stopgap-cloture-filed",
@@ -6153,11 +6190,12 @@
       ],
       "timeEastern": "7:46 p.m.",
       "stageBadge": {
-        "kind": "draft",
+        "kind": "procedure",
         "code": "H.R. 1520",
-        "label": "Motion filed",
+        "label": "Cloture filed · Request to end debate on agreeing to House text",
         "dock": "senate-floor-access",
-        "keepInTrain": true
+        "keepInTrain": true,
+        "clotureScope": "agree-house-text"
       }
     },
     {
@@ -6195,7 +6233,7 @@
       "stageBadge": {
         "kind": "vote",
         "code": "H.Res. 1691",
-        "label": "Rule rejected, 197–224",
+        "label": "Dec. 10 · House rejects debate rule, 197–224",
         "ruleOutcome": "rejected",
         "dock": "house-floor-access",
         "billKey": "ndaa-compromise"
@@ -6623,9 +6661,11 @@
       "boardMarker": {
         "icon": "scheduled-vote",
         "code": "H.R. 1520",
-        "label": "Vote to end debate",
+        "label": "Cloture vote scheduled · Ending debate on agreeing to House text",
         "billKey": "organ",
-        "trainPosition": "tail"
+        "trainPosition": "tail",
+        "clotureScope": "agree-house-text",
+        "width": 403
       },
       "watchReason": "Watch the result of the procedural vote; final agreement is a separate step.",
       "resolvedBy": "organ-senate-stopgap-cloture-passed"
@@ -6661,9 +6701,10 @@
       "stageBadge": {
         "kind": "vote",
         "code": "H.R. 1520",
-        "label": "Debate ended",
+        "label": "Cloture invoked · Debate limited on agreeing to House text",
         "dock": "senate-floor-access",
-        "keepInTrain": true
+        "keepInTrain": true,
+        "clotureScope": "agree-house-text"
       },
       "recordedVote": {
         "tally": "85 yes, 14 no, 1 not voting; debate limit agreed to.",
@@ -6937,9 +6978,9 @@
         "historical": true
       },
       "boardMarker": {
-        "icon": "draft",
+        "icon": "procedure",
         "code": "H.R. 11244",
-        "label": "Dec. 14 Rules meeting",
+        "label": "Dec. 14 · House Rules Committee meeting",
         "billKey": "ndaa-compromise",
         "trainPosition": "tail"
       },
@@ -6967,7 +7008,7 @@
       "status": "Recorded Rules Committee vote",
       "authorship": "House Rules Committee report, record vote 439. The report does not list a clock time.",
       "fact": "[[bio-m000312]] moved to let the full House consider amendment No. 4 from [[bio-c001121]] to the FY2027 defense bill (H.R. 11244). The motion failed 3–7.",
-      "why": "The committee voted on whether the full House could consider the proposal under this rule. House members did not vote on the cutoff itself.",
+      "why": "The committee blocked a floor vote on the Iran war funding cutoff while considering H.Res. 1699. The full House did not vote on the cutoff itself.",
       "means": "The committee had already blocked a floor vote on the same proposal, 5–7, on Dec. 9. The amendment would bar federal funds for military force against Iran through Dec. 31, 2027, absent a declaration of war or new statutory authorization, subject to specified exceptions.",
       "terms": [
         "hr11244"
@@ -6981,8 +7022,8 @@
       },
       "stageBadge": {
         "kind": "vote",
-        "code": "H.R. 11244",
-        "label": "Iran war funding cutoff · Floor vote blocked 3–7",
+        "code": "H.Res. 1699",
+        "label": "Dec. 14 · House Rules Committee blocks floor vote on Iran war funding cutoff, 3–7",
         "dock": "house-floor-access",
         "billKey": "ndaa-compromise"
       },
@@ -7011,6 +7052,48 @@
           }
         }
       }
+    },
+    {
+      "id": "ndaa-1699-rule-recommended",
+      "lane": "house",
+      "date": "2026-12-14",
+      "title": "House Rules recommends H.Res. 1699, 8–3",
+      "actor": "House Committee on Rules",
+      "status": "Recorded Rules Committee vote",
+      "authorship": "House Rules Committee report, record vote 441. The report does not list a clock time.",
+      "fact": "After voting 3–7 against allowing a floor vote on the Iran war funding cutoff, House Rules voted 8–3 to recommend H.Res. 1699.",
+      "why": "The closed rule would have barred floor amendments to the defense bill, H.R. 11244. It was a recommendation, not House adoption, and did not move the bill.",
+      "means": "Unlike H.Res. 1691, this rule did not package the separate surveillance bill with the defense bill. It would have put the defense text onto H.R. 2306 only after House passage of H.R. 11244.",
+      "terms": [
+        "hr11244"
+      ],
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "House Rules recommends H.Res. 1699, 8–3",
+        "explanation": "The committee recommended a closed rule; it did not pass or transfer the defense bill."
+      },
+      "stageBadge": {
+        "kind": "debate-rules",
+        "code": "H.Res. 1699",
+        "label": "Dec. 14 · House Rules Committee recommends closed rule, 8–3",
+        "dock": "house-floor-access",
+        "billKey": "ndaa-compromise"
+      },
+      "sources": [
+        [
+          "House Rules · Record vote 441 and named voters",
+          "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20441"
+        ]
+      ],
+      "recordedVote": {
+        "tally": "8 yes, 3 no; committee recommended the rule.",
+        "source": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20441"
+      },
+      "sharedActs": [
+        "NDAA"
+      ]
     },
     {
       "id": "ndaa-1699-previous-question",
@@ -7126,7 +7209,7 @@
       ],
       "boardMarker": {
         "icon": "public-speech",
-        "label": "NDAA · Sen. Reed speaks"
+        "label": "Sen. Reed (D–RI) · Floor remarks"
       },
       "debateTurns": {
         "status": "verified",
@@ -8592,7 +8675,9 @@
         "icon": "procedure",
         "code": "S. 1353",
         "billKey": "s1353",
-        "label": "S. 1353 · Thune (R–SD) files cloture on motion to agree"
+        "label": "Sen. Thune (R–SD) · Cloture filed · Request to end debate on agreeing to House amendment",
+        "clotureScope": "agree-house-amendment",
+        "width": 510
       },
       "processLink": {
         "nodes": [
@@ -8989,7 +9074,7 @@
       ],
       "boardMarker": {
         "icon": "floor-debate",
-        "label": "Brian Mast (R–FL-21) · Iran withdrawal debate"
+        "label": "Rep. Mast (R–FL-21) · Iran withdrawal debate"
       },
       "custodyFloorActivity": {
         "alongside": [
@@ -9061,7 +9146,7 @@
       "id": "organ-iran-cutoff-public-draft-in-train",
       "date": "2026-12-11",
       "lane": "organ",
-      "title": "Iran funding cutoff · public draft",
+      "title": "Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft",
       "status": "Editorial reference · not a second publication",
       "terms": [
         "iran-funding",
@@ -9086,7 +9171,7 @@
         "nodes": [
           "senate-floor-access"
         ],
-        "caption": "Iran funding cutoff · public draft"
+        "caption": "Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft"
       },
       "custodyFloorActivity": {
         "alongside": [
@@ -9095,7 +9180,7 @@
       },
       "custodyDraftPlacement": {
         "record": "iran-funding-draft",
-        "label": "Iran funding cutoff · public draft"
+        "label": "Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft"
       },
       "custodyPlacementOnly": true
     },
@@ -9144,7 +9229,7 @@
       ],
       "boardMarker": {
         "icon": "draft",
-        "label": "H.R. 1520 + Iran funding cutoff · Senate desk copy Barrasso (R–WY) saw?",
+        "label": "H.R. 1520 + Iran funding cutoff · Senate desk copy Sen. Barrasso (R–WY) saw?",
         "billKey": "organ"
       },
       "custodyEvidenceState": "missing",
@@ -9219,7 +9304,7 @@
       ],
       "boardMarker": {
         "icon": "procedure",
-        "label": "Iran funding cutoff · Blocked by Barrasso (R–WY)",
+        "label": "Iran funding cutoff · Blocked by Sen. Barrasso (R–WY)",
         "billKey": "organ"
       },
       "custodyEvidenceState": "blocked",
@@ -9308,7 +9393,7 @@
       ],
       "boardMarker": {
         "icon": "public-speech",
-        "label": "Kaine / Van Hollen · Floor remarks",
+        "label": "Sen. Kaine (D–VA) / Sen. Van Hollen (D–MD) · Floor remarks",
         "billKey": "organ"
       },
       "custodyEvidenceState": "inferred",
@@ -9460,7 +9545,7 @@
       ],
       "boardMarker": {
         "icon": "interview",
-        "label": "Duckworth · CBS interview",
+        "label": "Sen. Duckworth (D–IL) · CBS interview",
         "billKey": "organ"
       },
       "custodyEvidenceState": "inferred",
@@ -9522,7 +9607,7 @@
       ],
       "boardMarker": {
         "icon": "interview",
-        "label": "Kaine · Press remarks"
+        "label": "Sen. Kaine (D–VA) · Press remarks"
       },
       "custodyEvidenceState": "inferred",
       "custodyFloorActivity": {
@@ -18247,22 +18332,29 @@
     },
     {
       "records": [
-        "organ-senate-stopgap-cloture-filed"
+        "organ-house-funding-received-senate"
       ],
-      "label": "Senate files to end debate on accepting the House’s H.R. 1520 text",
+      "label": "Senate receives the House funding rewrite of H.R. 1520",
       "auditNew": true,
       "chipStatus": {
         "organ": {
           "label": "H.R. 1520",
           "version": "House funding text; Senate has not agreed",
           "node": "senate-floor-access",
-          "record": "organ-senate-stopgap-cloture-filed",
+          "record": "organ-house-funding-received-senate",
           "textRecord": "house-funding-substitute-1520",
           "via": [
             "5H.1"
           ]
         }
       }
+    },
+    {
+      "records": [
+        "organ-senate-stopgap-cloture-filed"
+      ],
+      "label": "Senate files to end debate on accepting the House’s H.R. 1520 text",
+      "auditNew": true
     },
     {
       "records": [
@@ -18345,7 +18437,7 @@
       "records": [
         "organ-iran-cutoff-public-draft-in-train"
       ],
-      "label": "Iran funding cutoff · public draft",
+      "label": "Iran funding cutoff · Sen. Duckworth (D–IL) et al. / public draft",
       "auditNew": true
     },
     {
@@ -18443,6 +18535,13 @@
         "ndaa-11244-crow-rule-vote-439"
       ],
       "label": "House Rules blocks floor vote on the Iran war funding cutoff, 3–7",
+      "auditNew": true
+    },
+    {
+      "records": [
+        "ndaa-1699-rule-recommended"
+      ],
+      "label": "House Rules recommends H.Res. 1699, 8–3",
       "auditNew": true
     },
     {
@@ -19700,6 +19799,7 @@
     "fia": {
       "act": "FIA",
       "label": "H.R. 11245",
+      "shortName": "FIA",
       "caption": "Standalone surveillance bill · introduction and procedural history",
       "term": "hr11245",
       "actGuide": {
@@ -19710,6 +19810,7 @@
     "ndaa-compromise": {
       "act": "NDAA",
       "label": "H.R. 11244",
+      "shortName": "FY2027 NDAA",
       "caption": "Published standalone defense compromise",
       "term": "hr11244",
       "actGuide": {
@@ -19730,6 +19831,7 @@
     "house": {
       "act": "NDAA",
       "label": "H.R. 8800",
+      "shortName": "FY2027 NDAA",
       "caption": "House defense bill",
       "actGuide": {
         "role": "Earlier House-passed bill",
@@ -19739,6 +19841,7 @@
     "senate": {
       "act": "NDAA",
       "label": "S. 4784",
+      "shortName": "FY2027 NDAA",
       "caption": "Senate defense bill",
       "actGuide": {
         "role": "Earlier Senate committee bill",
@@ -19748,6 +19851,7 @@
     "intel": {
       "act": "IAA",
       "label": "S. 4615",
+      "shortName": "FY2027 IAA",
       "caption": "Separate Senate intelligence bill",
       "actGuide": {
         "role": "Standalone Senate bill",
@@ -19757,6 +19861,7 @@
     "ukraine": {
       "act": "Ukraine",
       "label": "H.R. 2913",
+      "shortName": "Ukraine Support",
       "caption": "Ukraine Support Act · original bill history",
       "actGuide": {
         "role": "Standalone bill · past carrier forecast",
@@ -19767,6 +19872,7 @@
     "organ": {
       "label": "H.R. 1520",
       "act": "Organ",
+      "shortName": "Organ transplant bill",
       "caption": "Organ transplant protections and later proposed funding text",
       "actGuide": {
         "role": "Enacted funding package",
@@ -19777,7 +19883,8 @@
     "s1353": {
       "act": "Memorial",
       "label": "S. 1353",
-      "caption": "Second Division Memorial bill · later House surveillance carrier",
+      "shortName": "U.S. Army's 2nd Infantry Division Memorial",
+      "caption": "U.S. Army's 2nd Infantry Division Memorial bill · later House surveillance carrier",
       "term": "s1353",
       "actGuide": {
         "role": "Memorial bill later used as a surveillance carrier",

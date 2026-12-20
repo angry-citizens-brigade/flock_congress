@@ -41,10 +41,10 @@ async function run(width){
   const flagRow=failed.closest('.custody-train,.custody-parked'),prior=flagRow.previousElementSibling;
   assert(prior&&Math.abs(flagRow.offsetTop-prior.offsetTop-prior.offsetHeight)<=
     parseFloat(win.getComputedStyle(flagRow.parentElement).rowGap)+1,width+' no extra gap above the flagged Senate row');
-  type('Iran funding cutoff · public draft');
+  type('Rep. Ryan');
   const draft=q('.custody-canvas button[data-event="iran-house-cutoff-draft"]');
   assert(draft&&rows().some(row=>row.dataset.searchRecord==='iran-house-cutoff-draft'&&
-    row.querySelector('.board-badge-search-face').textContent==='Iran funding cutoff · public draft'),
+    row.querySelector('.board-badge-search-face').textContent==='Iran funding cutoff · Rep. Ryan (D–NY-18) / public draft'),
     width+' indexes the exact label of the unnumbered public draft');
   type('');
 

@@ -6,6 +6,14 @@ Flock Congress is an independent, source-linked record of public legislative act
 
 ## Editorial and visual standards
 
+- On annual authorization source badges, use “Bill code · FY2027 NDAA” or “Bill code · FY2027 IAA” for these measures. The bill code identifies the originating chamber; do not repeat House or Senate in the namespace. Keep chamber words when they describe a real action or text version, such as “House-passed text.”
+
+- Write labels for someone parachuting into the board with no prior context. Name the actor or institution, what it actually did, and the target or destination. Spell out committee names and avoid unexplained procedural shorthand; keep the official names and exact source in the evidence panel. Cut repetition before meaning, and check that each badge and its Activity label make sense on their own.
+
+- Every cloture badge names the underlying motion. For filing on the motion to proceed, use “Bill code · Cloture filed · Request to take up bill for debate.” The result or schedule names the same motion. For cloture on concurrence or an amendment, say what text the Senate would end debate on; do not describe that as taking up the bill. A cloture result is never a vote to adopt submitted amendments or pass a bill.
+
+- On actor badges, always use Sen. or Rep. before the surname, then party/state (district in the House) and the action, even when the lane already indicates the chamber. Do not repeat the Act acronym already conveyed by the train. Keep full names and roles in the panel. On vote badges, identify what the vote controlled, not merely that a motion tied or failed. Check the displayed badge on the actual replay date at desktop and phone widths.
+
 - When referring to the intelligence-sharing provisions tracked here, name Israel explicitly. Say “U.S. intelligence sharing with Israel” or “proposed expansion of U.S. intelligence sharing with Israel” as appropriate. Distinguish removing proposed language from ending existing sharing, and do not use this wording for unrelated intelligence provisions.
 - Start each evidence pane with why it matters, then a plain-English cheat sheet. Explain the sequence to someone new to Congress. Link named lawmakers inline using role, surname, party and state. Link provisions to the exact document version.
 - Cut repetition before cutting meaning. In the graph’s activity summary as well as the full pane, spell out who would do what, what triggers any notice or deadline, and what does not. When a technical distinction matters, give a short concrete example rather than sending the reader to a glossary or making them guess.

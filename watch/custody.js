@@ -57,12 +57,12 @@
     'organ-house-referral':'House refers to committee',
     'organ-house-report':'Committee reports to House',
     'organ-senate-referral':'organ-house-passed','organ-house-received':'organ-senate-passed',
-    'organ-senate-stopgap-cloture-filed':'organ-house-stopgap-approved'
+    'organ-house-funding-received-senate':'organ-house-stopgap-approved'
   };
   const routeLabels={
     'organ-senate-referral':'Senate receives; refers to committee',
     'organ-house-received':'House receives Senate amendment',
-    'organ-senate-stopgap-cloture-filed':'Senate takes up House funding text',
+    'organ-house-funding-received-senate':'Senate receives House funding text',
     'organ-senate-take-up':'Discharge committee; take up bill',
     'organ-stopgap-signed':'Signs into law'
   };
@@ -87,7 +87,8 @@
     'organ-house-enrollment-correction':['House agrees to a separate title change','Rep. Dan Newhouse brought H.Con.Res. 128 to the House floor. The House agreed without objection. H.R. 1520 stays in the Senate.'],
     'organ-correction-senate-received':['Senate receives H.Con.Res. 128 · Changes H.R. 1520’s title','The House requests Senate agreement on the title correction. This message does not move H.R. 1520.'],
     'organ-correction-senate-agreed':['Senate agrees to H.Con.Res. 128 by unanimous consent · Changes H.R. 1520’s title','Both chambers approved the title correction. It applies when the House Clerk prepares the final copy; the funding text is unchanged.'],
-    'organ-senate-stopgap-cloture-filed':['Senate takes up the House funding rewrite','The Senate starts the process of ending debate. It has not accepted the text yet.'],
+    'organ-house-funding-received-senate':['Senate receives the House funding rewrite','The Senate then took it up without objection. It had not agreed to the text.'],
+    'organ-senate-stopgap-cloture-filed':['Sen. Thune (R–SD) files to end debate on accepting the House funding text','The Senate already had the text. Filing did not move it or approve it.'],
     'organ-senate-stopgap-cloture-passed':['Senate ends debate, 85–14','The bill stays on the Senate floor. This was not approval of the text.'],
     'organ-senate-stopgap-budget-waiver':['Senate waives the budget objection, 70–25','The bill stays on the Senate floor. A separate vote still decides the text.'],
     'organ-senate-stopgap-concurred':['Senate accepts the House text, 82–14','Both chambers now agree. The House enrolling clerk prepares the final copy; the delivery time is not established here.'],
@@ -96,8 +97,13 @@
   // Reviewed custody readings for the existing defense and intelligence records.
   // These override the numbered board's process stages, which also include
   // debate gates and proposals that do not transfer custody.
-  const standaloneBills={'iran-withdrawal':{label:'H.Con.Res. 126',act:'neutral'}};
+  const standaloneBills={'iran-withdrawal':{label:'H.Con.Res. 126',shortName:'Iran withdrawal',act:'neutral'}};
   const billOf=(data,key)=>data.billColors[key]??standaloneBills[key];
+  // Format badge faces only. The original bill code stays the identifier.
+  function sourceBillLabel(data,code,key){
+    const bill=billOf(data,key)??Object.values({...data.billColors,...standaloneBills}).find(b=>b.label===code);
+    return bill?.shortName?code+' · '+bill.shortName:code;
+  }
   const defenseStops={
     'iran-withdrawal-house-introduced':{bill:'iran-withdrawal',seed:true,to:'hd',edition:['Introduced withdrawal resolution','draft']},
     'iran-withdrawal-house-referred':{bill:'iran-withdrawal',seed:true,to:'hc',label:'Referred to House Foreign Affairs',
@@ -150,11 +156,11 @@
       context:'The Senate received the House text. Receipt did not begin debate or pass the bill.'},
     'ukraine-senate-first-reading':{action:'First reading · H.R. 2913',context:'The clerk read the title. The Senate did not take up the bill.'},
     'ukraine-senate-calendar':{action:'Second reading · Calendar No. 462',context:'Calendar placement makes the bill available for consideration. It does not start debate.'},
-    'senate-procedure':{action:'Cloture filed on taking up H.R. 2913',context:'A motion to limit debate on whether to take up the bill. This is neither the cloture vote nor a vote on passage.'},
-    'senate-2913-cloture':{action:'Cloture vote postponed',icon:'scheduled-vote'},
-    'senate-2913-rescheduled':{action:'Cloture vote rescheduled',icon:'scheduled-vote',
+    'senate-procedure':{action:'H.R. 2913 · Cloture filed · Request to take up bill for debate',context:'A motion to limit debate on whether to take up the bill. This is neither the cloture vote nor a vote on passage.'},
+    'senate-2913-cloture':{action:'H.R. 2913 · Cloture vote postponed · Taking up bill for debate',icon:'scheduled-vote'},
+    'senate-2913-rescheduled':{action:'H.R. 2913 · Cloture vote rescheduled · Taking up bill for debate',icon:'scheduled-vote',
       context:'The vote was listed second in a series starting at 11:45 a.m. Eastern. This was not its exact start time or its result.'},
-    'senate-2913-cloture-failed':{action:'Cloture on taking up H.R. 2913 failed',context:'The motion needed 60 yes votes. The Senate did not take up H.R. 2913 or vote on passage.'},
+    'senate-2913-cloture-failed':{action:'H.R. 2913 · Cloture failed · Request to take up bill for debate',context:'The motion needed 60 yes votes. The Senate did not take up H.R. 2913 or vote on passage.'},
     'memorial-s1353-introduced':{bill:'s1353',seed:true,to:'sd',edition:['Introduced memorial text','draft']},
     'memorial-s1353-senate-referred':{bill:'s1353',seed:true,to:'sc',label:'Senate refers S. 1353 to Energy and Natural Resources'},
     'memorial-s1353-hearing':{bill:'s1353',action:'S. 1353 · Subcommittee hearing',icon:'hearing'},
@@ -162,7 +168,7 @@
     'memorial-s1353-reported':{bill:'s1353',seed:true,from:'sc',to:'sf',label:'S. 1353 reported amended · Calendar 475',
       edition:['Committee-reported memorial text','draft']},
     'memorial-s1353-committee-amendment':{bill:'s1353',action:'S. 1353 · Senate agrees to committee amendment',icon:'amendment'},
-    'memorial-s1353-senate-passed':{bill:'s1353',seed:true,stay:true,edition:['Senate-passed memorial text','draft'],
+    'memorial-s1353-senate-passed':{bill:'s1353',seed:true,stay:true,edition:['Version of text passed by the Senate','draft'],
       action:'S. 1353 · Senate passes memorial bill without objection'},
     'memorial-s1353-house-received':{bill:'s1353',seed:true,from:'sf',to:'hf',label:'House receives Senate text · held at the desk',
       context:'Receipt changes chambers, not the text or its approval. The House held it at the desk; no floor debate occurred at receipt.'},
@@ -172,10 +178,10 @@
     'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
     'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
       context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
-    'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · v. Dec 16, ’26','draft'],
+    'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · Fast-track draft','draft'],
       context:'Posted House draft. Publication did not move the bill or pass it.'},
     'fia-house-introduced':{bill:'fia',seed:true,to:'hd',edition:['Introduced surveillance bill','draft']},
-    'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to Judiciary and Intelligence'},
+    'fia-house-referred':{bill:'fia',seed:true,to:'hc',label:'House refers H.R. 11245 to the Judiciary and Intelligence Committees'},
     'fia-warrant-rule-vote':{bill:'fia',stay:true,focus:false},
     'ndaa-11244-published':{bill:'ndaa-compromise',seed:true,to:'hd',edition:['Introduced defense package','frankenstein'],
       context:'The introduced package already includes Division F. The 6:49 p.m. Eastern timestamp is for the House text posting, not the formal introduction or referral.'},
@@ -186,8 +192,9 @@
       context:'The House Rules Committee met to set terms for debate. That meeting did not move or pass H.R. 11244.'},
     'ndaa-11244-rule-recommended':{bill:'ndaa-compromise',stay:true,focus:false,
       context:'The Rules Committee recommended a debate rule. The bill remains at its last documented custody stop.'},
-    'ndaa-11244-crow-rule-vote-430':{bill:'ndaa-compromise',stay:true,local:'hf',focus:'hf'},
-    'ndaa-11244-crow-rule-vote-439':{bill:'ndaa-compromise',stay:true,local:'hf',focus:'hf'},
+    'ndaa-11244-crow-rule-vote-430':{bill:'ndaa-compromise',stay:true,focus:false},
+    'ndaa-11244-crow-rule-vote-439':{bill:'ndaa-compromise',stay:true,focus:false},
+    'ndaa-1699-rule-recommended':{bill:'ndaa-compromise',stay:true,focus:false},
     'ndaa-1699-previous-question':{bill:'ndaa-compromise',stay:true,focus:'hf',
       context:'The House ordered a vote on the proposed rule, without adopting it or passing the bill.'},
     'ndaa-1699-rule-rejected':{bill:'ndaa-compromise',stay:true,focus:'hf',
@@ -234,8 +241,9 @@
   }
   function localLabel(e){
     const label=voteLabel(e,defenseStops[e.id]?.action??e.stageBadge?.label??e.boardMarker?.label??e.ukraineBadge?.label??legalLabel(e));
-    const code=e.stageBadge?.code;
-    return defenseBills.has(custodyBill(e))&&code&&!label.includes(code)?code+' · '+label:label;
+    const badge=e.stageBadge??e.boardMarker??e.ukraineBadge;
+    const code=badge?.code;
+    return (defenseBills.has(custodyBill(e))||badge?.clotureScope)&&code&&!label.includes(code)?code+' · '+label:label;
   }
   const legalLabel=e=>e?.processLink?.caption??e?.title??e?.status??'Official record';
   const ballot=e=>!!(e?.rollCall||e?.recordedVote||e?.stageBadge?.kind==='vote'||e?.id==='memorial-s1353-senate-passed');
@@ -1180,8 +1188,11 @@
       // use one compact corridor. The more distant source gets the outer
       // track and the higher port, so its bends do not cross its neighbor.
       const localEntries=placements.filter(e=>!e.removedBy).sort((a,b)=>b.p.t-a.p.t);
+      // Phone layouts may split the donor and receiver across horizontal
+      // guides. The same compact corridor preserves both connections there.
+      const phoneCorridor=phoneViewport.matches&&localEntries.length>1;
       const stackedOnLeft=localEntries.length>0&&localEntries.every(({p,t})=>
-        Math.abs(p.l-t.l)<=8&&p.t>t.b+sourceApproach);
+        (Math.abs(p.l-t.l)<=8||phoneCorridor)&&p.t>t.b+sourceApproach);
       const arrivalOrder=new Map(localEntries.map(({source},i)=>[source.record,(i+1)/(localEntries.length+1)]));
       const packedRoutes=new Map();
       if(stackedOnLeft){
@@ -1536,7 +1547,7 @@
           labels.append(el('span',route.label,'custody-edge-label baseline'));
         for(const row of rows){
           const routeVote=defenseStops[row.event.id]?.routeVote;
-          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':row.event.boardMarker?.icon==='procedure'?'procedure':null);
+          const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':(row.event.boardMarker?.icon==='procedure'||row.event.stageBadge?.kind==='procedure')?'procedure':null);
           const act=billOf(data,row.billKey)?.act;
           if(act)b.dataset.actColor=act;
           if(currentIds.has(row.event.id)&&row.kind!=='inferred')b.dataset.custodyCurrent='';
@@ -1637,7 +1648,7 @@
             const docs=el('div',null,'custody-text-train');
             const activeEdition=train.editions.at(-1);
             const origin=train.editions.find(v=>v.stamp.id===train.record.id&&v.record.id===train.record.id);
-            const lead=record(train.record,train.label,'bill',origin?.icon??'draft');
+            const lead=record(train.record,sourceBillLabel(data,train.label,train.key),'bill',origin?.icon??'draft');
             lead.dataset.custodyVersion=train.record.id;
             if(origin)lead.dataset.edition=origin.label;
             if(origin&&origin===activeEdition)lead.dataset.currentEdition='';
@@ -1816,8 +1827,8 @@
                 if(e!==members[0])continue;
                 const active=members.find(v=>currentIds.has(v.id))??e;
                 const first=e.boardMarker.code, last=members.at(-1).boardMarker.code.split(' ').at(-1);
-                const label=option===0?'S. 1353 · Thune (R–SD) asks Senate to accept House text as-is':
-                  'OR '+first+(members.length>1?'–'+last:'')+' · Thune (R–SD) asks Senate to '+
+                const label=option===0?'S. 1353 · Sen. Thune (R–SD) asks Senate to accept House text as-is':
+                  'OR '+first+(members.length>1?'–'+last:'')+' · Sen. Thune (R–SD) asks Senate to '+
                     (option===1?'accept House text with a change':'send it to committee');
                 const badge=record(active,label,'custody-procedure custody-senate-option',option?'amendment':'procedure');
                 badge.dataset.custodyOptionMembers=members.map(v=>v.id).join(' ');
@@ -1883,14 +1894,13 @@
       if(!badgeHidden)for(const [id,holder] of publishedDrafts){
         const row=el('div',null,'custody-parked custody-draft-origin');
         const draft=byId.get(id);
-        const badge=record(draft,'Iran funding cutoff · public draft','custody-proposal','amendment');
+        const label=draft.boardMarker.label;
+        const badge=record(draft,label,'custody-proposal','amendment');
         badge.dataset.actColor='neutral';
         row.dataset.actColor='neutral';
-        const date=new Intl.DateTimeFormat('en-US',{month:'short',day:'numeric',timeZone:'UTC'}).format(new Date(draft.date+'T00:00:00Z'));
-        badge.title='Published '+date+' · No verified filing or Act assignment';
-        badge.dataset.custodySearchText='Iran funding cutoff · public draft';
+        badge.dataset.custodySearchText=label;
         if(currentIds.has(id))badge.dataset.custodyCurrent='';
-        row.append(badge,el('small','Published '+date+' · Not filed','custody-draft-date'));stack(holder).append(row);
+        row.append(badge);stack(holder).append(row);
       }
       const visibleRecordIds=new Set([...root.querySelectorAll('button[data-event]')].map(b=>b.dataset.event));
       const related=current.filter(e=>voteCounts(e)&&!visibleRecordIds.has(e.id));
@@ -2249,7 +2259,11 @@
     }
     function fitActivityScene(arrivals,geometry,session=activityReplay){
       if(!session||session.input?.signal.aborted)return false;
-      const bounds=session.bounds??{left:chamberLeft,right:diagramWidth,top:0,bottom:diagramHeight};
+      // Rebuild the hull at each measurement scale. Badge padding, icon
+      // sizing and scroll geometry are scale-dependent, so a hull measured
+      // at an earlier scale cannot safely be reused as world coordinates.
+      const newBounds=()=>({left:chamberLeft,right:diagramWidth,top:0,bottom:diagramHeight});
+      let bounds=newBounds();
       const include=({left,right,top,bottom})=>{
         bounds.left=Math.min(bounds.left,left);bounds.right=Math.max(bounds.right,right);
         bounds.top=Math.min(bounds.top,top);bounds.bottom=Math.max(bounds.bottom,bottom);
@@ -2258,6 +2272,9 @@
       headerHeight=fitHeader=noteDock.offsetHeight;
       lastWidth=board.clientWidth;lastCap=cap();
       const height=Math.max(1,Math.min(board.clientHeight-headerHeight,innerHeight-headerHeight));
+      // A train may be too long to fit at a useful scale. Keep it pannable
+      // rather than repeatedly magnifying rounding errors as zoom tends to 0.
+      const floor=session.manual?0:Math.max(.001,minimum(false)*.4);
       session.bounds=bounds;
       if(session.manual){
         // Start every manual fit from the same geometry. CSS zoom changes
@@ -2273,6 +2290,7 @@
       // Stale edges and badges keep a visible screen stroke at every zoom.
       // Re-measure after scaling so that stroke rounding cannot clip the tail.
       for(let pass=0;pass<4;pass++){
+        bounds=newBounds();
         clearTrainStacks();
         const canvas=root.getBoundingClientRect();
         const world=element=>{
@@ -2293,9 +2311,11 @@
             include({left:train.left+px-x,right:train.right+px-x,
               top:train.top+py-y,bottom:train.bottom+py-y});
         }
-        const next=Math.min(1,Math.max(1,lastWidth-16)/Math.max(1,bounds.right-bounds.left),
+        const computed=Math.min(1,Math.max(1,lastWidth-16)/Math.max(1,bounds.right-bounds.left),
           Math.max(1,height-16)/Math.max(1,bounds.bottom-bounds.top));
+        const next=Number.isFinite(computed)?Math.max(floor,computed):Math.max(floor,minimum(false));
         const settled=Math.abs(next-zoom)<.0001;
+        session.bounds=bounds;
         activityFitFloor=next;
         paint(next,true,undefined,pass?headerHeight:oldHeader,true,bounds);
         if(settled)break;
@@ -2675,7 +2695,9 @@
       });
     }
     function activityTargets(ids){
-      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>(ids.has(badge.dataset.event)||badge.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id))));
+      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>
+        ids.has(badge.dataset.event)||ids.has(badge.dataset.custodyVersion)||
+        badge.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id)));
       const focus=root.querySelector('.custody-focus');
       return marks.length?marks:focus?[focus]:[];
     }
@@ -2689,5 +2711,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
