@@ -1797,14 +1797,11 @@
               const tail=train.reduce((right,m)=>Math.max(right,m.x+m.element.offsetWidth),donor.x+donor.element.offsetWidth);
               label.textContent=source.shortLabel;
               const rowY=donor.y+(donor.element.offsetHeight-mark.offsetHeight)/2;
-              // Longer bill labels can leave the first slot blocked by a nearby
-              // node. Keep the source on its donor's row at the next open slot.
-              let slot=tail+13;
-              for(const o of [...obstacles].sort((a,b)=>a.l-b.l))
-                if(rowY<o.b&&rowY+mark.offsetHeight>o.t&&slot<o.r&&slot+mark.offsetWidth>o.l)
-                  slot=o.r+4;
-              if(free(slot,rowY)){x=slot;y=rowY;joined=true;mark.dataset.sourceTrain=donor.key;}
-              else label.textContent=source.label;
+              // The short text stays associated with its verified donor.
+              // If the end of the train is crowded, use the nearby fallback
+              // below instead of extending an already long row further.
+              mark.dataset.sourceTrain=donor.key;
+              if(free(tail+13,rowY)){x=tail+13;y=rowY;joined=true;}
             }
             if(!joined&&donor&&source.billKey!=='organ'){
               const w=mark.offsetWidth,h=mark.offsetHeight,dw=donor.element.offsetWidth,dh=donor.element.offsetHeight;
