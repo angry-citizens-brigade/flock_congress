@@ -1400,7 +1400,19 @@
       board:document.getElementById('custody-scroll'), legacy:flowScroll,
       navAnchor:document.getElementById('board-text-sources'), badgeVisibility, fogButton,panButton,
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
-      textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities()
+      textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities(),
+      onManualFit:()=>{
+        clearTimeout(offscreenSettleTimer);
+        if(activityPanel.hidden)return;
+        checkOffscreenActivity(false,{repeatPulse:false,showIfOffscreen:false});
+        // A late resize or scroll correction can expose a badge after Fit.
+        // Clear an obsolete alert, but never create or pulse one for Fit.
+        const stop=boardIndex;
+        if(!activityPanel.hidden)offscreenSettleTimer=setTimeout(()=>{
+          if(boardIndex===stop&&!activityPanel.hidden)
+            checkOffscreenActivity(false,{repeatPulse:false,showIfOffscreen:false});
+        },boardSettleDelay());
+      }
     });
     custodyNavigation=custody;
     if(flowScroll.hidden){billFilterToggle.remove();billFilterPanel.remove();}
@@ -1456,7 +1468,7 @@
       activityPanel.hidden=true;
       refreshPlayButton();
     }
-    function checkOffscreenActivity(dayReplay=false,{repeatPulse=true}={}){
+    function checkOffscreenActivity(dayReplay=false,{repeatPulse=true,showIfOffscreen=true}={}){
       const stop=stops[boardIndex];
       const noTargets=()=>{if(!dayReplay)hideOffscreenActivity();};
       if(!stop?.records.length||stop.prediction||stop.today)return noTargets();
@@ -1486,6 +1498,7 @@
         if(!activityPanel.hidden)hideOffscreenActivity();
         return;
       }
+      if(!showIfOffscreen)return;
       const alreadyVisible=!activityPanel.hidden;
       offscreenDay=offsets[boardIndex];
       activityPanel.hidden=false;

@@ -183,6 +183,9 @@ class BoardBrowserTests(unittest.TestCase):
                 self.check_custody_fixture('replay-alert-position.html', fixed_now='2026-12-15T06:00:00Z',
                                            before_scripts=inject_targets, reduced_motion=reduced)
 
+    def test_phone_fit_ignores_hidden_shapes_and_clears_a_stale_offscreen_alert(self):
+        self.check_custody_fixture("custody-mobile-fit-hotfix.html", fixed_now="2026-12-20T18:30:00Z")
+
     def test_dense_dec16_replay_never_collapses_the_board(self):
         self.check_custody_fixture("custody-dense-day-replay.html", fixed_now="2026-12-20T05:00:00Z",
                                    reduced_motion=False)

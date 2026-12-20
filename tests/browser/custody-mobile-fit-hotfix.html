@@ -1,0 +1,41 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+(async()=>{try{
+  const id='ndaa-11244-suspension-failed-dec16';
+  for(const [width,height] of [[320,568],[375,667]]){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=height;
+    const loaded=new Promise(resolve=>frame.onload=resolve);
+    frame.src='index.html?board=custody&replay='+id;
+    document.body.append(frame);await loaded;
+    const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+    const board=q('#custody-scroll'),canvas=q('.custody-canvas'),panel=q('.offscreen-activity');
+    const fit=q('[aria-label="Fit the custody board"]'),plus=q('[aria-label="Zoom custody board in"]');
+    const badge=()=>q('.custody-canvas [data-event="'+id+'"]');
+    const off=()=>{
+      plus.click();plus.click();q('#replay-prev').click();
+      board.scrollTo({left:0,top:0,behavior:'instant'});q('#replay-next').click();
+      assert(!panel.hidden,'offscreen action offers recovery at '+width);
+    };
+    const fits=()=>{
+      const r=badge().getBoundingClientRect(),v=board.getBoundingClientRect();
+      return r.width>0&&r.left>=v.left-1&&r.right<=v.right+1&&
+        r.top>=q('.custody-note-dock').getBoundingClientRect().bottom-1&&r.bottom<=v.bottom+1;
+    };
+    fit.click();const ordinary=Number(canvas.style.zoom);
+    off();fit.click();
+    assert(fits()&&panel.hidden,'Fit reveals the vote and clears the old alert at '+width);
+    off();
+    panel.querySelector('.offscreen-activity-replay').click();
+    await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+    fit.click();
+    const after=Number(canvas.style.zoom);
+    assert(fits()&&panel.hidden&&after>=ordinary*.9,'Fit after replay does not collapse the viewport at '+width+' ('+after+' vs '+ordinary+')');
+    fit.click();
+    assert(Math.abs(Number(canvas.style.zoom)-after)<.0001&&panel.hidden,'repeating Fit is stable and silent at '+width);
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>
