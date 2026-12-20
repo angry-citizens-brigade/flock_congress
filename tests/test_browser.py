@@ -43,6 +43,9 @@ class BoardBrowserTests(unittest.TestCase):
     def test_crow_floor_access_votes_and_conditional_s1353_notice(self):
         self.check_custody_fixture("crow-rules-and-s1353-notice.html", fixed_now="2026-12-19T18:00:00Z")
 
+    def test_s1353_concurrence_keeps_house_text_and_does_not_invent_presentment(self):
+        self.check_custody_fixture("custody-s1353-concurrence.html", fixed_now="2026-12-20T17:00:00Z")
+
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html", real_paint=True)
 
@@ -182,6 +185,9 @@ class BoardBrowserTests(unittest.TestCase):
             with self.subTest(reduced_motion=reduced):
                 self.check_custody_fixture('replay-alert-position.html', fixed_now='2026-12-15T06:00:00Z',
                                            before_scripts=inject_targets, reduced_motion=reduced)
+
+    def test_phone_fit_ignores_hidden_shapes_and_clears_a_stale_offscreen_alert(self):
+        self.check_custody_fixture("custody-mobile-fit-hotfix.html", fixed_now="2026-12-20T18:30:00Z")
 
     def test_dense_dec16_replay_never_collapses_the_board(self):
         self.check_custody_fixture("custody-dense-day-replay.html", fixed_now="2026-12-20T05:00:00Z",

@@ -685,7 +685,7 @@
       return [{source,removedBy:strike?.event??null}];
     });
   }
-  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{}}){
+  function mount({board,legacy,navAnchor,badgeVisibility,fogButton,panButton,data,byId,el,btn,stripMarkup,recordInScope,billInScope,hiddenBillKeys,textSourceOperationIcon,circuitPath,activeActs=()=>[],realToday=()=>'',actsForRecord=()=>[],onRender=()=>{},onManualFit=()=>{}}){
     const open=new URLSearchParams(location.search).get('board')!=='legacy';
     let frame=null,lastTrains=new Map(),badgeHidden=false,displayedStop=null,displayedFrameCount=0,zoom=1,fitMode=true;
     let lastVisit=null,paneReturn=null;
@@ -2184,7 +2184,7 @@
       ['Fit','Fit the custody board',null]].map(([label,title,factor])=>{
       const button=el('button',label);button.type='button';button.setAttribute('aria-label',title);
       button.addEventListener('click',()=>{
-        if(factor===null)return fitBoard();
+        if(factor===null){fitBoard();onManualFit();return;}
         const target=zoom+fitReference*.2*factor;
         if(target<=fitReference+1e-6&&activityFitFloor===null)
           return resizeCamera(true);
@@ -2306,7 +2306,7 @@
       const height=Math.max(1,Math.min(board.clientHeight-headerHeight,innerHeight-headerHeight));
       // A train may be too long to fit at a useful scale. Keep it pannable
       // rather than repeatedly magnifying rounding errors as zoom tends to 0.
-      const floor=session.manual?0:Math.max(.001,minimum(false)*.4);
+      const floor=Math.max(.001,minimum(false)*.4);
       session.bounds=bounds;
       if(session.manual){
         // Start every manual fit from the same geometry. CSS zoom changes
@@ -2327,17 +2327,23 @@
         const canvas=root.getBoundingClientRect();
         const world=element=>{
           const r=element.getBoundingClientRect();
+          // Hidden source badges report a zero rectangle at the viewport origin,
+          // not a point in the board. Including it makes each fit pass shrink.
+          if(!r.width||!r.height)return null;
           return {left:(r.left-canvas.left)/zoom,right:(r.right-canvas.left)/zoom,
             top:(r.top-canvas.top)/zoom,bottom:(r.bottom-canvas.top)/zoom};
         };
         include({left:chamberLeft,right:diagramWidth,top:0,bottom:diagramHeight});
-        for(const element of root.querySelectorAll('.custody-stack,.custody-context,.custody-labels,.custody-mark'))
-          include(world(element));
+        for(const element of root.querySelectorAll('.custody-stack,.custody-context,.custody-labels,.custody-mark')){
+          const rect=world(element);
+          if(rect)include(rect);
+        }
         // Attached cars travel with their lead through each corner. Reserve
         // that entire footprint along the route, not just at the endpoints.
         for(const {docs,strip,via,oldBounds:prior} of arrivals){
           if(!prior)continue;
           const train=world(strip),lead=world(docs.querySelector('.bill'));
+          if(!train||!lead)continue;
           const x=(lead.left+lead.right)/2,y=(lead.top+lead.bottom)/2;
           for(const [px,py] of [prior,...routePoints(via,geometry)])
             include({left:train.left+px-x,right:train.right+px-x,
