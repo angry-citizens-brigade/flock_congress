@@ -2367,8 +2367,10 @@
         fitReferenceKey=referenceKey;
       }else if(fitReferenceKey!==referenceKey){
         const moat=horizontalMoat(vw);
-        // Leave room for subpixel and font-metric differences at narrow Fit scales.
-        const fitWidth=Math.max(1,vw-2*moat-(phoneViewport.matches?8:0)),fitHeight=Math.max(1,frameHeight-2);
+        // Reserve a little extra for final font metrics, classic scrollbars,
+        // and subpixel layout in the overview rather than crowding either edge.
+        const fitSlack=8;
+        const fitWidth=Math.max(1,vw-2*moat-2*fitSlack),fitHeight=Math.max(1,frameHeight-2);
         let probe=Math.min(1,fitWidth/Math.max(1,cameraWidth-chamberLeft),
           fitHeight/Math.max(H,root.offsetHeight));
         // The CSS zoom changes the physical badge footprints (including
@@ -2381,7 +2383,7 @@
           sizeTrainWorld();
           const bounds=liveOverviewBounds(probe);
           fitBounds=bounds;
-          const clearHeading=Math.max(1,vw-moat-4);
+          const clearHeading=Math.max(1,vw-moat-4-fitSlack);
           const next=Math.min(1,fitWidth/Math.max(1,bounds.badgeRight-bounds.badgeLeft),
             Math.max(1,vw-8)/Math.max(1,bounds.right-bounds.left),
             clearHeading/Math.max(1,bounds.badgeRight-bounds.left,bounds.right-bounds.badgeLeft),
