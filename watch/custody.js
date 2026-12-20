@@ -2156,10 +2156,8 @@
       button.addEventListener('click',()=>{
         if(factor===null)return fitBoard();
         const target=zoom+fitReference*.2*factor;
-        if(target<=fitReference+1e-6&&activityFitFloor===null){
-          fitReferenceKey='';
+        if(target<=fitReference+1e-6&&activityFitFloor===null)
           return resizeCamera(true);
-        }
         paint(target,false);
       });
       nav.append(button);return button;
@@ -2229,8 +2227,12 @@
           window.scrollBy({top:delta<0?Math.floor(delta):Math.ceil(delta),behavior:'instant'});
         return;
       }
+      const hadReplayFit=activityFitFloor!==null;
       activityFitFloor=null;
-      fitReferenceKey='';
+      // Return to the same measured 100% after a gesture. A fresh
+      // measurement starting at a different scale can round differently.
+      // The frame/viewport reference key still invalidates changed layouts.
+      if(fitMode||hadReplayFit)fitReferenceKey='';
       resizeCamera(true);
     }
     function endActivityReplay(session=activityReplay,keepLanding=false){
