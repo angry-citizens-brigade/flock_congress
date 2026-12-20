@@ -3069,7 +3069,11 @@
     // Keep the system emoji's outline and sound lines, but use only its alpha.
     // The same currentColor fill as every other badge supplies the visible ink.
     function iconFace(key){
-      const icon=el('span',null,'replay-icon-face');
+      const icon=el(key==='debate-rules'?'img':'span',null,'replay-icon-face');
+      if(key==='debate-rules'){
+        icon.alt='';
+        icon.src='icon-debate-rules.svg';
+      }
       icon.dataset.icon=key;icon.title=iconDefinitions[key]??'Legislative record';icon.setAttribute('aria-hidden','true');
       return icon;
     }

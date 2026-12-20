@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Restore the Debate rules icon in the board legend.
+
 - Prevent long full-day replays from shrinking the board out of view.
 
 - Close the white notch beside the mobile Act key without expanding the pills.
