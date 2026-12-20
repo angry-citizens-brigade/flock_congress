@@ -2367,7 +2367,8 @@
         fitReferenceKey=referenceKey;
       }else if(fitReferenceKey!==referenceKey){
         const moat=horizontalMoat(vw);
-        const fitWidth=Math.max(1,vw-2*moat),fitHeight=Math.max(1,frameHeight-2);
+        // Leave room for subpixel and font-metric differences at narrow Fit scales.
+        const fitWidth=Math.max(1,vw-2*moat-(phoneViewport.matches?8:0)),fitHeight=Math.max(1,frameHeight-2);
         let probe=Math.min(1,fitWidth/Math.max(1,cameraWidth-chamberLeft),
           fitHeight/Math.max(H,root.offsetHeight));
         // The CSS zoom changes the physical badge footprints (including

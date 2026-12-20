@@ -3091,7 +3091,7 @@
       (isDebateRule(stage.kind)||stage.kind==='vote'&&stage.ruleOutcome==='rejected');
     const ukraineBadgeWidth=record=>{
       const {kind,label,clotureScope}=record.ukraineBadge??record.stageBadge;
-      return clotureScope?Math.round(38+label.length*5.7):isDebateRule(kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
+      return clotureScope?Math.ceil(42+label.length*6.1):isDebateRule(kind)?104:record.id==='senate-2913-cloture'&&!record.scheduled?150:134;
     };
     function committeeHoldHand(){
       const hand=iconFace('committee-hold');
