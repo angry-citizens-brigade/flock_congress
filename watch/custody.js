@@ -885,6 +885,7 @@
       };
       let bounds=readBounds(),view=board.getBoundingClientRect(),note=status.getBoundingClientRect();
       if(!bounds)return;
+      const minViewportHeight=board.clientHeight-headerHeight;
       // Some records appear alongside several independent bills. Panning
       // alone cannot fit all those copies if their combined span is wider
       // than the viewport. Keep this correction confined to automatic Fit.
@@ -896,7 +897,7 @@
           height/Math.max(1,bounds.bottom-bounds.top));
         const next=Math.max(floor,zoom*ratio);
         if(next>=zoom-.0001)break;
-        paint(next,true,undefined,headerHeight,true,liveOverviewBounds(zoom));
+        paint(next,true,undefined,headerHeight,true,{...liveOverviewBounds(zoom),minViewportHeight});
         bounds=readBounds();
         if(!bounds)return;
         view=board.getBoundingClientRect();note=status.getBoundingClientRect();
@@ -911,7 +912,8 @@
         const required=Math.ceil(board.scrollTop+dy+board.clientHeight);
         if(required>board.scrollHeight)space.style.height=(space.offsetHeight+required-board.scrollHeight)+'px';
       }
-      if(Math.abs(dx)>2||Math.abs(dy)>2)board.scrollBy({left:dx,top:dy,behavior:'instant'});
+      if(Math.abs(dx)>2)board.scrollLeft+=dx;
+      if(Math.abs(dy)>2)board.scrollTop+=dy;
     }
     root.style.width=W+'px';root.style.height=H+'px';
     const status=el('div',null,'custody-note');
@@ -2061,11 +2063,6 @@
       // The provisional first camera runs before the trains exist.
       if(initialCamera)fitReferenceKey='';
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
-      // Timeline playback keeps the reader's framing, even at 100% Fit.
-      // Panning to the final badge here strands outgoing badges at their old
-      // screen positions and makes the train appear to jump on rewind.
-      if(!animateStep&&!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)
-        fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
       // Match the same source badge across the origin and the Organ train.
       // This is an editorial arc, never a legislative route on the board.
@@ -2292,6 +2289,15 @@
       // Queue lineage only after this frame has registered its motion.
       refreshTextSources(previousSourceWires);
       onRender();
+      // Navigation updates the activity controls and can reflow the viewport.
+      // In reduced motion / static Fit, use the finished viewport. Never
+      // pull the camera to a badge while the train is still animating.
+      if(!animateStep&&!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden){
+        const ids=new Set([...currentIds,appointment?.id]);
+        fittedEvidence(ids);
+        // One more measurement handles synchronous scrollbar and note reflow.
+        fittedEvidence(ids);
+      }
       if(initialCamera)settleInitialOverview(frame);
     }
     function settleInitialOverview(landing){
@@ -2585,7 +2591,7 @@
       const heightScale=activityFitFloor===null?min:minimum(false);
       const phoneHeight=phoneBoardLimit();
       const height=Number.isFinite(phoneHeight)?Math.max(1,phoneHeight-headerHeight):
-        Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),
+        Math.max(1,Math.ceil(Math.max(H,contentHeight)*heightScale),overview?.minViewportHeight??0,
           vw<620?Math.min(300,Math.floor(cap())):0);
       board.style.height=(height+headerHeight)+'px';
       if(Number.isFinite(phoneHeight)){
