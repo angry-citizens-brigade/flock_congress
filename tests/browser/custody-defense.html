@@ -27,7 +27,9 @@ const frames=[
       const iframe=document.createElement('iframe');
       iframe.width=width;iframe.height=850;
       const ready=new Promise(resolve=>iframe.onload=resolve);
-      iframe.src='explorer.html?board=custody&acts='+acts+'&replay='+replay;
+      // The explicitly scheduled scenarios exercise a date before the committee acted.
+      const clock=replay==='ndaa-11244-new-rules-meeting'?'&fixtureDate=2026-12-13T23:00:00Z':'';
+      iframe.src='index.html?board=custody&acts='+acts+'&replay='+replay+clock;
       document.body.append(iframe);await ready;
       const doc=iframe.contentDocument,q=s=>doc.querySelector(s);
       const row=k=>q('.custody-train.active[data-bill="'+k+'"]');

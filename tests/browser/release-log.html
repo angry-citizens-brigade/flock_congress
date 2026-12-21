@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+(async()=>{try{
+  for(const [width,height] of [[1280,900],[375,667],[320,568]]){
+    localStorage.setItem('flock:last-opened-release','v.1.9.5');
+    const f=document.createElement('iframe');f.width=width;f.height=height;
+    await new Promise(r=>{f.onload=r;f.src='/';document.body.append(f);});
+    const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+    const trigger=q('#release-log-open'),guide=q('#bill-hierarchy summary'),acts=q('#act-filter summary');
+    const panel=q('#release-log-dialog'),scroll=q('.release-log-scroll'),footer=panel.querySelector('footer');
+    const close=panel.querySelector('header button');
+    const place=x=>x.getBoundingClientRect();
+    const locked=()=>[q('#forecast-select').value,q('.custody-nav output').textContent,q('#board-text-sources').getAttribute('aria-pressed')].join('|');
+    assert(trigger.children[0].textContent==='NEW'&&!trigger.children[0].hidden&&/^v\.\d+\.\d+\.\d+$/.test(trigger.children[1].textContent),'version is read from numbered release history');
+    await paint(w);
+    const b=place(trigger),g=place(guide),a=place(acts);
+    assert(b.width>=44&&b.height>=44&&b.right<=g.left&&g.right<=a.left&&Math.abs(b.y-g.y)<7,'left of Guide; all controls fit '+width);
+    const prior=locked();
+    trigger.click();await paint(w);
+    assert(trigger.children[0].hidden&&localStorage.getItem('flock:last-opened-release')==='v.1.10.0',
+      'opening the notes remembers their version locally and acknowledges NEW');
+    assert(panel.open&&d.activeElement===close&&panel.querySelector(':modal')===null,'modal opens and focuses Close');
+    assert(place(panel).left>=0&&place(panel).right<=w.innerWidth&&place(panel).bottom<=w.innerHeight,'contained modal '+width);
+    assert(scroll.scrollHeight>scroll.clientHeight&&scroll.querySelector('time')?.dateTime==='2026-12-21'&&scroll.querySelector('.release-log-version h4')?.textContent==='v.1.10.0','dated notes scroll inside the panel');
+    assert(footer.querySelector('a')?.href==='https://github.com/angry-citizens-brigade/flock_congress/blob/main/CHANGE.log','footer points to source log');
+    const versions=[...scroll.querySelectorAll('.release-log-version')];
+    const names=versions.map(v=>v.querySelector('h4').textContent);
+    const history=versions.find(v=>v.querySelector('h4').textContent==='v.1.0.0');
+    assert(names.length===76&&new Set(names).size===76&&names.filter(n=>n.startsWith('v.0.')).length===37,
+      'all verified production builds have separate version headings');
+    assert(names.at(-1)==='v.0.1.0'&&names[names.indexOf('v.1.0.0')+1]==='v.0.9.2',
+      'pilot releases lead chronologically up to the redesigned v.1.0.0 board');
+    assert(history.querySelectorAll('li').length===4&&history.textContent.includes('background flow diagram'),
+      'major milestone describes the redesign instead of listing every pilot change');
+    assert(history.parentElement.querySelector('time').dateTime==='2026-12-14','major milestone is grouped by Eastern release date');
+    const footerTop=place(footer).top;
+    scroll.scrollTop=scroll.scrollHeight;await paint(w);
+    assert(scroll.scrollTop>0&&place(footer).top===footerTop,'scrolling notes leaves footer in place');
+    close.click();await paint(w);
+    assert(!panel.open&&d.activeElement===trigger&&locked()===prior,'closing restores focus and does not change the board');
+    trigger.click();assert(scroll.scrollTop===0,'a fresh open shows the latest note');
+    panel.close();
+    await new Promise(r=>{f.onload=r;f.src='/';});
+    assert(f.contentDocument.querySelector('.release-log-new').hidden&&
+      !f.contentDocument.querySelector('#release-log-open').hidden,
+      'reload keeps the version button but not NEW');
+    f.remove();
+  }
+  document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>

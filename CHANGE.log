@@ -6,6 +6,34 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.1.10.0
+
+Released: 2026-12-21
+
+- Retire the completed House Rules Committee appointment from the board and date menu.
+- Show Crow’s Iran funding cutoff text and McGovern’s separate attempt to give it a floor vote.
+- Tighten the desktop legend and keep its scrollbar clear of labels.
+- Give the H.R. 11244 vote-postponement badge a procedure gavel.
+- Keep speeches and procedures at the nodes they explain; only text rides the handoff.
+- Lead the December 14 Rules Committee panel with what its vote would have done and why the rule never took effect.
+
+- Give Rep. Rogers’s H.R. 11244 fast-track request a procedure gavel and explicit attribution.
+
+- Show Paul’s written warrant proposal and its Senate disposition separately. Cross out proposed text when it stops moving forward, not as if the final vote rejected it.
+
+- Add a red ! before flagged conduct icons. The evidence panel explains why each action was flagged.
+
+- Keep the board steady and clear procedural badges while a bill’s text moves. Restore destination badges after docking and leave pinned conduct badges in place.
+
+- Keep the phone startup logo available on a fresh load, refresh, and hard refresh without waiting for the desktop image.
+
+- Add an in-app release log beside the board guide.
+- The NEW badge points you to new features and fixes so you don’t have to hunt for what changed. After you open the release notes, Flock stores just that version number in this browser and hides the badge until the next release. It doesn’t send that information to a server.
+- Recalculate Fit after leaving a phone-sized replay so desktop zoom uses the desktop scale.
+- Show the replay alert when an active badge crosses the visible edge. Recovery undoes, fits, and redoes the exact navigation action.
+
+- Same-day replay dropdowns follow adjacent recorded events in either direction; date jumps stay instant. Surviving text badges slide when a train tightens.
+
 ## v.1.9.5
 
 Released: 2026-12-20

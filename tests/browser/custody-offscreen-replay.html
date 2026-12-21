@@ -48,7 +48,9 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         plus.click();
         board.scrollTo({left:0,top:0,behavior:'instant'});
         q('#replay-next').click();
+        await delay(90);
       }
+      for(let i=0;i<20&&action.parentElement.hidden;i++)await delay(25);
       assert(!action.parentElement.hidden,
         'the signing stop offers Zoom out and replay while its activity is outside the camera');
       const panel=action.parentElement,close=panel.querySelector('.offscreen-activity-close');

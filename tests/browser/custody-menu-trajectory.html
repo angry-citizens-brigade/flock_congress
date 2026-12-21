@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+(async()=>{
+  const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+  const pause=ms=>new Promise(r=>setTimeout(r,ms));
+  async function run(width){
+    const frame=document.createElement('iframe');
+    frame.width=width;frame.height=820;
+    await new Promise(r=>{
+      frame.onload=r;
+      frame.src='index.html?board=custody&replay=ndaa-11244-suspension-failed-dec16';
+      document.body.append(frame);
+    });
+    const w=frame.contentWindow,d=frame.contentDocument,q=s=>d.querySelector(s);
+    const picker=q(width<760?'#replay-mobile-date':'#forecast-select');
+    const root=q('.custody-canvas');
+    assert(!w.matchMedia('(prefers-reduced-motion: reduce)').matches,'motion disabled');
+    const values=[...picker.options].filter(o=>o.textContent.includes('Dec 16')&&o.dataset.kind==='recorded').map(o=>o.value).reverse();
+    assert(values.length>=5,width+' has a dense Dec 16');
+    const [a,b,c]=values.slice(-3);
+    assert(picker.value===c,width+' loads the last stop');
+    const selected=()=>picker.value;
+    const seq=[];
+    const observer=new w.MutationObserver(()=>{if(seq.at(-1)!==selected())seq.push(selected());});
+    observer.observe(root,{childList:true,subtree:true});
+    const choose=value=>{picker.value=value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));};
+    async function until(value){
+      for(let tries=0;tries<240&&(!seq.includes(value)||selected()!==value);tries++)await pause(25);
+      assert(selected()===value&&seq.includes(value),width+' did not reach '+value);
+      await pause(240);
+    }
+    choose(a); await until(a);
+    assert(seq[0]===b&&seq[1]===a,width+' rewind skipped its middle stop: '+seq);
+    seq.length=0;
+    choose(c); await until(c);
+    assert(seq[0]===b&&seq[1]===c,width+' forward skipped its middle stop: '+seq);
+    seq.length=0;
+    q('#replay-prev').click();await until(b);
+    assert(seq[0]===b,width+' backward arrow missed adjacent stop');
+    seq.length=0;
+    q('#replay-next').click();await until(c);
+    assert(seq[0]===c,width+' forward arrow missed adjacent stop');
+    const other=[...picker.options].find(o=>o.textContent.includes('Dec 15')&&o.dataset.kind==='recorded').value;
+    choose(other);
+    assert(selected()===other&&!root.querySelector('[data-custody-pop]'),width+' cross-day menu did not jump directly');
+    const tick=[...d.querySelectorAll('button')].find(o=>o.getAttribute('aria-label')?.startsWith('Jump to Dec 16, 2026'));
+    tick.click();
+    assert(selected()===c&&!root.querySelector('[data-custody-pop]'),width+' date tick did not jump directly');
+    observer.disconnect();frame.remove();
+  }
+  await run(1366);
+  await run(375);
+  document.body.dataset.result='pass';
+})().catch(e=>document.body.dataset.result=e.message);
+</script>

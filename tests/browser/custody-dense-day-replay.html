@@ -15,25 +15,27 @@
     const errors=[];
     w.addEventListener('error',e=>errors.push(e.message));
     w.addEventListener('unhandledrejection',e=>errors.push(String(e.reason)));
-    if(panel.hidden){
-      for(let i=0;i<5;i++)q('[aria-label="Zoom custody board in"]').click();
-      board.scrollTo({left:board.scrollWidth,top:board.scrollHeight,behavior:'instant'});
-      picker.dispatchEvent(new w.Event('change'));
-    }
-    assert(!panel.hidden,'zoom and pan make the actual target off-screen');
+    assert(panel.hidden,'a deep link is a static landing, not an overflow alert');
+    const next=q('#replay-next'),prev=q('#replay-prev'),today=q('#replay-today');
+    prev.click();
+    const origin=label();
+    assert(origin!==start,'previous arrow reaches the real source of the Dec. 16 action');
+    for(let i=0;i<5;i++)q('[aria-label="Zoom custody board in"]').click();
+    board.scrollIntoView({block:'center'});
+    board.scrollTo({left:board.scrollWidth,top:board.scrollHeight,behavior:'instant'});
+    next.click();
+    const alertLimit=performance.now()+7000;
+    while(panel.hidden&&performance.now()<alertLimit)await new Promise(r=>setTimeout(r,30));
+    assert(label()===start&&!panel.hidden,'actual forward replay detects the panned-off Dec. 16 vote');
     panel.querySelector('.offscreen-activity-replay').click();
-    let advanced=false,min=Infinity,backAtEnd=0;
+    assert(label()===origin&&today.textContent==='Pause replay','restores the exact pre-vote stop before rerunning');
+    let min=Number(canvas.style.zoom);
     const timeout=performance.now()+11000;
-    while(performance.now()<timeout){
+    while(performance.now()<timeout&&(label()!==start||today.textContent==='Pause replay')){
       await new Promise(r=>setTimeout(r,35));
       min=Math.min(min,Number(canvas.style.zoom));
-      if(label()!==start){advanced=true;backAtEnd=0;}
-      else if(advanced){
-        backAtEnd ||= performance.now();
-        if(performance.now()-backAtEnd>900)break;
-      }
     }
-    assert(backAtEnd>0&&label()===start,'finishes on the same historical day after actually replaying earlier actions');
+    assert(label()===start&&today.textContent==='Jump to today','replays the exact vote and hands control back');
     assert(min>=.05&&board.clientHeight>100&&panel.hidden,'board stays in view without reopening the recovery alert: '+min);
     assert(!errors.length,'replaying does not throw: '+errors.join('; '));
     document.body.dataset.result='pass';

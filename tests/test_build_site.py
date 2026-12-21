@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from xml.etree import ElementTree
 from pathlib import Path
-from scripts.build_site import build, inline, render
+from scripts.build_site import build, inline, released_notes, render
 
 class SiteTests(unittest.TestCase):
     def test_source_links_and_html_escaping(self):
@@ -10,6 +10,31 @@ class SiteTests(unittest.TestCase):
         self.assertIn('href="https://example.gov/#:~:text=319.%20Luna%20(FL)"', out)
         self.assertIn('&lt;script&gt;', out)
         self.assertNotIn('href="javascript:', inline('[not a link](javascript:alert(1))'))
+
+    def test_release_log_groups_physical_dates_and_ignores_unreleased(self):
+        latest, out = released_notes("""## Unreleased
+- Not shipped
+## v.1.9.0
+Released: 2026-12-14
+- First & safe
+
+- Another note
+## v.1.10.0
+Released: 2026-12-15
+- New
+## v.1.9.1
+Released: 2026-12-14
+- Patch
+""")
+        self.assertEqual(latest, "v.1.10.0")
+        self.assertEqual(out.count("<time "), 2)
+        self.assertEqual(out.count("<h4>"), 3)
+        self.assertLess(out.index("Dec. 15, 2026"), out.index("Dec. 14, 2026"))
+        self.assertLess(out.index("v.1.9.1"), out.index("v.1.9.0"))
+        self.assertIn("<li>First &amp; safe</li><li>Another note</li>", out)
+        self.assertNotIn("Not shipped", out)
+        with self.assertRaises(ValueError):
+            released_notes("## v.1.2.3\n- Missing date")
 
     def test_table(self):
         out = render("| Who | Action |\n| --- | --- |\n| Senator | Signed |\n")

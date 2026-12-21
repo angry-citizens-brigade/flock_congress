@@ -88,23 +88,23 @@
     },
     "fia-s1353-senate-amendment-7120-dec17": {
       "group": "s1353-senate-amend-and-accept",
-      "until": "fia-s1353-senate-concurred-dec20"
+      "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
     "fia-s1353-senate-amendment-7121-dec17": {
       "group": "s1353-senate-amend-and-accept",
-      "until": "fia-s1353-senate-concurred-dec20"
+      "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
     "fia-s1353-senate-referral-motion-7122-dec17": {
       "group": "s1353-senate-refer",
-      "until": "fia-s1353-senate-concurred-dec20"
+      "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
     "fia-s1353-senate-amendment-7123-dec17": {
       "group": "s1353-senate-refer",
-      "until": "fia-s1353-senate-concurred-dec20"
+      "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
     "fia-s1353-senate-amendment-7124-dec17": {
       "group": "s1353-senate-refer",
-      "until": "fia-s1353-senate-concurred-dec20"
+      "until": "fia-s1353-senate-thune-withdrawals-dec20"
     }
   },
   "s1353SenatePathGuide": {
@@ -654,6 +654,10 @@
     "hearing": {
       "name": "Committee hearing",
       "definition": "A committee or subcommittee hears testimony. This badge does not show a vote, an amendment, or a rule for debate."
+    },
+    "conduct-watch": {
+      "name": "Flagged for scrutiny",
+      "definition": "A red exclamation mark before an ordinary event icon is Flock’s editorial flag. Open the badge for the documented action, why Flock flagged it, and the source. The mark is not an official finding of misconduct."
     },
     "floor-debate": {
       "name": "Floor debate",
@@ -5930,6 +5934,68 @@
       }
     },
     {
+      "id": "ndaa-11244-crow-amendment-text",
+      "custodyContextStops": ["ndaa-11244-crow-amendment-text", "ndaa-11244-crow-rule-vote-430", "ndaa-11244-crow-rule-vote-439", "ndaa-1699-mcgovern-prints-rule-change", "ndaa-1699-previous-question"],
+      "lane": "house",
+      "date": "2026-12-09",
+      "track": "FY2027 NDAA",
+      "title": "H.R. 11244 · Rep. Crow (D–CO-06) · Iran funding cutoff amendment text",
+      "actor": "Rep. Jason Crow (D–CO-06)",
+      "status": "Proposed text · not part of H.R. 11244",
+      "authorship": "Official public record. No exact clock time established.",
+      "fact": "[[bio-c001121]] and his cosponsors submitted House Rules amendment No. 4. The committee record shows it was pending for possible floor access by Dec. 9.",
+      "why": "The proposal would add section 1714 to bar funding for most military force against Iran through Dec. 31, 2027, unless Congress declares war or passes specific authorization. It includes defense exceptions and requires a regional military and diplomatic plan.",
+      "means": "This is the official proposed text, not a new version of the defense bill. The full House never voted on this amendment.",
+      "terms": [
+        "hr11244"
+      ],
+      "sharedActs": [
+        "NDAA"
+      ],
+      "sources": [
+        [
+          "House Rules · Crow amendment No. 4, original text",
+          "https://amendments-rules.house.gov/amendments/H11244_amdt_xml261208205532929.pdf"
+        ],
+        [
+          "House Rules · sponsors and amendment listing",
+          "https://rules.house.gov/bill/119/NDAA-FY-27"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "H.R. 11244",
+        "label": "H.R. 11244 · Rep. Crow (D–CO-06) · Iran funding cutoff amendment text",
+        "billKey": "ndaa-compromise"
+      },
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "H.R. 11244 · Rep. Crow (D–CO-06) · Iran funding cutoff amendment text",
+        "explanation": "The proposal would add section 1714 to bar funding for most military force against Iran through Dec. 31, 2027, unless Congress declares war or passes specific authorization. It includes defense exceptions and requires a regional military and diplomatic plan."
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "Dec. 9 · First Rules Committee vote on floor access",
+            "ndaa-11244-crow-rule-vote-430"
+          ],
+          [
+            "Dec. 14 · Second Rules Committee vote on floor access",
+            "ndaa-11244-crow-rule-vote-439"
+          ],
+          [
+            "Dec. 15 · McGovern’s proposed change to the rule",
+            "ndaa-1699-mcgovern-prints-rule-change"
+          ]
+        ]
+      },
+      "authorEntity": "bio-c001121",
+      "custodyDocumentKind": "amendment"
+    },
+    {
       "id": "ndaa-11244-crow-rule-vote-430",
       "lane": "house",
       "date": "2026-12-09",
@@ -6947,6 +7013,7 @@
     },
     {
       "id": "ndaa-11244-new-rules-meeting",
+      "resolvedBy": "ndaa-1699-rule-recommended",
       "lane": "house",
       "date": "2026-12-14",
       "title": "House Rules Committee to consider new rules for H.R. 11244 and H.R. 11245",
@@ -7070,7 +7137,7 @@
       "status": "Recorded Rules Committee vote",
       "authorship": "House Rules Committee report, record vote 441. The report does not list a clock time.",
       "fact": "After voting 3–7 against allowing a floor vote on the Iran war funding cutoff, House Rules voted 8–3 to recommend H.Res. 1699.",
-      "why": "The closed rule would have barred floor amendments to the defense bill, H.R. 11244. It was a recommendation, not House adoption, and did not move the bill.",
+      "why": "The committee voted 8–3 to recommend debating H.R. 11244 without floor amendments. The full House later rejected the rule, 212–216, so it never took effect.",
       "means": "Unlike H.Res. 1691, this rule did not package the separate surveillance bill with the defense bill. It would have put the defense text onto H.R. 2306 only after House passage of H.R. 11244.",
       "terms": [
         "hr11244"
@@ -7090,9 +7157,14 @@
         "billKey": "ndaa-compromise"
       },
       "sources": [
+        ["Dec. 14 meeting announcement (archived)", "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"],
         [
           "House Rules · Record vote 441 and named voters",
           "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20441"
+        ],
+        [
+          "House Clerk · Dec. 15 vote rejecting H.Res. 1699",
+          "https://clerk.house.gov/Votes/2026359"
         ]
       ],
       "recordedVote": {
@@ -7104,6 +7176,140 @@
       ]
     },
     {
+      "id": "ndaa-1699-mcgovern-prints-rule-change",
+      "custodyContextStops": ["ndaa-1699-mcgovern-prints-rule-change", "ndaa-1699-previous-question"],
+      "lane": "house",
+      "date": "2026-12-15",
+      "track": "FY2027 NDAA",
+      "title": "H.Res. 1699 · Rep. McGovern (D–MA-02) prints a proposal to allow a cutoff vote",
+      "actor": "Rep. Jim McGovern (D–MA-02), ranking member of the House Rules Committee",
+      "status": "Proposal printed · not offered for a vote",
+      "authorship": "Official public record. No exact clock time established.",
+      "fact": "[[bio-m000312]] asked unanimous consent to print his proposed change to H.Res. 1699 in the Congressional Record. No one objected.",
+      "why": "Crow’s amendment had no floor slot. McGovern said he would offer a change to the rule to give it one if the House voted against ending debate on the rule.",
+      "means": "Printing the proposal did not change the rule or the bill. The House voted 213–210 to end debate and proceed without changing the rule, so McGovern did not offer the change.",
+      "terms": [
+        "hr11244"
+      ],
+      "sharedActs": [
+        "NDAA"
+      ],
+      "sources": [
+        [
+          "Congressional Record · McGovern’s request and Crow’s remarks",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+        ],
+        [
+          "Congressional Record · proposed rule language",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm#:~:text=An%20Amendment%20To%20H.%20Res.%201699%20Offered%20By%20Mr.%20McGovern"
+        ],
+        [
+          "House Clerk · vote to end debate on the rule",
+          "https://clerk.house.gov/Votes/2026358"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "H.Res. 1699",
+        "label": "H.Res. 1699 · Rep. McGovern (D–MA-02) prints proposal to allow a cutoff vote",
+        "billKey": "ndaa-compromise"
+      },
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "H.Res. 1699 · Rep. McGovern (D–MA-02) prints a proposal to allow a cutoff vote",
+        "explanation": "Crow’s amendment had no floor slot. McGovern said he would offer a change to the rule to give it one if the House voted against ending debate on the rule."
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "Crow’s separate proposal to amend the defense bill",
+            "ndaa-11244-crow-amendment-text"
+          ],
+          [
+            "The House votes to end debate on the rule",
+            "ndaa-1699-previous-question"
+          ]
+        ]
+      },
+      "authorEntity": "bio-m000312",
+      "custodyKind": "procedure",
+      "custodyProposalText": "ndaa-1699-mcgovern-prints-rule-change-text",
+      "availableAt": "2026-12-15T21:15:00Z",
+      "verifiedActors": [
+        {
+          "personId": "bio-m000312",
+          "action": "Asked to print the proposal; said he would offer it only if the House voted to keep the rule open to changes.",
+          "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm"
+        }
+      ]
+    },
+    {
+      "id": "ndaa-1699-mcgovern-prints-rule-change-text",
+      "custodyContextStops": ["ndaa-1699-mcgovern-prints-rule-change", "ndaa-1699-previous-question"],
+      "lane": "house",
+      "date": "2026-12-15",
+      "track": "FY2027 NDAA",
+      "title": "H.Res. 1699 · Rep. McGovern (D–MA-02) · Proposed rule text",
+      "actor": "Rep. Jim McGovern (D–MA-02), ranking member of the House Rules Committee",
+      "status": "Proposed rule text · not adopted",
+      "authorship": "Official public record. No exact clock time established.",
+      "fact": "The proposed rule language would let Crow or a designee offer the cutoff amendment to H.R. 11244 and give it ten minutes of separate debate.",
+      "why": "McGovern’s text would change the rules for debating the bill, not add the cutoff by itself. The House would still have to adopt the changed rule and then agree to Crow’s amendment.",
+      "means": "The Congressional Record prints both texts: the proposed change to the rule, followed by Crow’s proposed section 1714. Neither took effect.",
+      "terms": [
+        "hr11244"
+      ],
+      "sharedActs": [
+        "NDAA"
+      ],
+      "sources": [
+        [
+          "Congressional Record · exact proposed rule amendment and cutoff text",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-15/html/CREC-2026-12-15-pt1-PgH7193.htm#:~:text=An%20Amendment%20To%20H.%20Res.%201699%20Offered%20By%20Mr.%20McGovern"
+        ],
+        [
+          "House Clerk · vote to end debate on the rule",
+          "https://clerk.house.gov/Votes/2026358"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "H.Res. 1699",
+        "label": "H.Res. 1699 · Rep. McGovern (D–MA-02) · Proposed rule text",
+        "billKey": "ndaa-compromise"
+      },
+      "processLink": {
+        "nodes": [
+          "house-floor-access"
+        ],
+        "caption": "H.Res. 1699 · Rep. McGovern (D–MA-02) · Proposed rule text",
+        "explanation": "McGovern’s text would change the rules for debating the bill, not add the cutoff by itself. The House would still have to adopt the changed rule and then agree to Crow’s amendment."
+      },
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "Read how the proposed rule change was printed",
+            "ndaa-1699-mcgovern-prints-rule-change"
+          ],
+          [
+            "Read Crow’s original cutoff amendment",
+            "ndaa-11244-crow-amendment-text"
+          ]
+        ]
+      },
+      "authorEntity": "bio-m000312",
+      "custodyDocumentKind": "amendment",
+      "availableAt": "2026-12-15T21:15:00Z",
+      "custodyProposalDisposition": {
+        "record": "ndaa-1699-previous-question",
+        "label": "Not offered; House moved to a vote on the rule without changing it"
+      }
+    },
+    {
       "id": "ndaa-1699-previous-question",
       "availableAt": "2026-12-15T21:15:00Z",
       "lane": "house",
@@ -7113,7 +7319,8 @@
       "status": "Recorded House vote",
       "authorship": "Official public roll call. Individual drafting authorship is not established.",
       "fact": "The House voted 213–210 to close debate on H.Res. 1699 and proceed toward a vote on the resolution.",
-      "why": "This was a procedural decision on the proposed floor rule, not adoption of the rule or passage of the defense bill.",
+      "why": "The House moved to a vote on the rule without changing it. That kept McGovern from offering his change to allow a separate vote on Crow’s Iran funding cutoff.",
+      "evidenceTrail": {"sections": [], "related": [["McGovern’s change to allow a cutoff vote", "ndaa-1699-mcgovern-prints-rule-change"], ["Crow’s separate amendment text", "ndaa-11244-crow-amendment-text"]]},
       "means": "No text was adopted or transferred. The proposed rule would have set terms for H.R. 11244 and addressed the Senate amendment to H.R. 2306 only if adopted.",
       "terms": [],
       "sources": [
@@ -7258,11 +7465,11 @@
       "track": "FY2027 NDAA",
       "date": "2026-12-16",
       "timeEastern": "12:50 p.m.",
-      "title": "Rogers moves to pass H.R. 11244 on the fast track",
-      "actor": "Rep. Mike Rogers (R–AL)",
+      "title": "Rep. Mike Rogers (R–AL-03) moves to pass H.R. 11244 on the fast track",
+      "actor": "Rep. Mike Rogers (R–AL-03)",
       "authorship": "Official House Clerk floor record.",
       "status": "Motion made; no vote",
-      "fact": "At 12:50:03 p.m. Eastern, Rep. Mike Rogers (R–AL) moved to suspend the rules and pass H.R. 11244. The House Clerk describes a motion to pass the bill, without saying “as amended.”",
+      "fact": "At 12:50:03 p.m. Eastern, Rep. Mike Rogers (R–AL-03) moved to suspend the rules and pass H.R. 11244. The House Clerk describes a motion to pass the bill, without saying “as amended.”",
       "why": "This made fast-track consideration real, not just an agenda possibility. It was not a passage vote.",
       "means": "On this route, no floor amendments can be added and passage takes two-thirds of members voting yes or no.",
       "terms": [],
@@ -7271,15 +7478,20 @@
         "IAA"
       ],
       "boardMarker": {
-        "icon": null,
-        "label": "H.R. 11244 · Fast-track motion"
+        "icon": "procedure",
+        "label": "H.R. 11244 · Fast-track motion · Rep. Mike Rogers (R–AL-03) requests passage under expedited House rules"
       },
       "custodyFloorActivity": {
+        "holder": "hf",
         "alongside": [
           "ndaa-compromise"
         ]
       },
       "sources": [
+        [
+          "Congressional Record: Rogers makes the motion",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7266-6.htm"
+        ],
         [
           "House Clerk: Dec. 16 floor actions",
           "https://clerk.house.gov/FloorSummary/ViewFloorActions"
@@ -7293,7 +7505,7 @@
         "nodes": [
           "house"
         ],
-        "caption": "Rogers moves to pass H.R. 11244",
+        "caption": "Rep. Mike Rogers (R–AL-03) asks the House to pass H.R. 11244 under expedited rules",
         "explanation": "Motion to pass; no vote yet."
       },
       "verifiedActors": [
@@ -7389,7 +7601,7 @@
         "IAA"
       ],
       "boardMarker": {
-        "icon": null,
+        "icon": "procedure",
         "label": "H.R. 11244 · Vote postponed"
       },
       "custodyFloorActivity": {
@@ -8705,6 +8917,8 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7120-dec17",
+      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
@@ -8762,6 +8976,8 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7121-dec17",
+      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
@@ -8819,6 +9035,8 @@
     },
     {
       "id": "fia-s1353-senate-referral-motion-7122-dec17",
+      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
@@ -8876,6 +9094,8 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7123-dec17",
+      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
@@ -8933,6 +9153,8 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7124-dec17",
+      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
       "date": "2026-12-17",
@@ -9148,7 +9370,9 @@
         }
       ],
       "custodyActColor": "neutral",
-      "custodyEvidenceState": "verified"
+      "custodyEvidenceState": "verified",
+      "custodyPinnedAtEvent": true,
+      "custodyConductWatch": "Flock flagged Mast’s personal attacks on fellow representatives during the Iran withdrawal debate as disrespectful. The Congressional Record shows the remarks; the House, not Flock, decides whether they violated its debate rules."
     },
     {
       "id": "organ-iran-cutoff-public-draft-in-train",
@@ -9618,6 +9842,7 @@
         "label": "Sen. Kaine (D–VA) · Press remarks"
       },
       "custodyEvidenceState": "inferred",
+      "custodyRetiresWithTrain": true,
       "custodyFloorActivity": {
         "alongside": [
           "ndaa-compromise"
@@ -9639,6 +9864,221 @@
       "sharedActs": [
         "NDAA"
       ]
+    },
+    {
+      "id": "fia-s1353-senate-paul-filed-dec18",
+      "availableAt": "2026-12-19T05:00:00Z",
+      "custodyProposalText": "fia-s1353-senate-paul-text-dec18",
+      "lane": "s1353",
+      "date": "2026-12-18",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "title": "S.Amdt. 7137 · Sen. Paul (R–KY) submits warrant amendment",
+      "actor": "Sen. Rand Paul (R–KY), chair of the Senate Homeland Security and Governmental Affairs Committee",
+      "status": "Written submission · not offered on the floor",
+      "authorship": "Official Senate record gives the date and procedural order, not an exact clock time.",
+      "fact": "[[bio-p000603]], chair of the Senate Homeland Security and Governmental Affairs Committee submitted S.Amdt. 7137 in writing for S. 1353.",
+      "why": "Would require a warrant for certain Section 702 searches of Americans’ communications. It does not impose a blanket warrant requirement.",
+      "means": "Submission printed the proposal in the public record. It did not change the House text.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "Congressional Record · list of submitted amendments",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=49"
+        ],
+        [
+          "Congressional Record · Paul’s exact S.Amdt. 7137 text",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=52"
+        ],
+        [
+          "Rand Paul · Senate committee role",
+          "https://www.paul.senate.gov/dr-rand-pauls-statement-on-transition-to-ranking-member-of-the-help-committee/"
+        ],
+        [
+          "Track AIPAC · Rand Paul",
+          "https://www.trackaipac.com/tracker/people/member-rand-paul-ky-sen-r"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.Amdt. 7137",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7137 · Sen. Paul (R–KY) submits warrant amendment"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "S.Amdt. 7137 · Sen. Paul (R–KY) submits warrant amendment",
+        "explanation": "Would require a warrant for certain Section 702 searches of Americans’ communications. It does not impose a blanket warrant requirement."
+      },
+      "custodyKind": "procedure",
+      "authorEntity": "bio-p000603",
+      "verifiedActors": [
+        {
+          "personId": "bio-p000603",
+          "action": "Submitted S.Amdt. 7137 in writing.",
+          "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=49"
+        }
+      ]
+    },
+    {
+      "id": "fia-s1353-senate-paul-text-dec18",
+      "availableAt": "2026-12-19T05:00:00Z",
+      "lane": "s1353",
+      "date": "2026-12-18",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "title": "S.Amdt. 7137 · Sen. Paul (R–KY) · Warrant amendment text",
+      "actor": "Sen. Rand Paul (R–KY), chair of the Senate Homeland Security and Governmental Affairs Committee",
+      "status": "Proposed text · not part of S. 1353",
+      "authorship": "Official Senate record gives the date and procedural order, not an exact clock time.",
+      "fact": "Would require a warrant for certain Section 702 searches of Americans’ communications. It does not impose a blanket warrant requirement.",
+      "why": "This is the text submitted by [[bio-p000603]], chair of the Senate Homeland Security and Governmental Affairs Committee.",
+      "means": "The proposal never became pending and never changed the House text.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "Congressional Record · list of submitted amendments",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=49"
+        ],
+        [
+          "Congressional Record · Paul’s exact S.Amdt. 7137 text",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=52"
+        ],
+        [
+          "Rand Paul · Senate committee role",
+          "https://www.paul.senate.gov/dr-rand-pauls-statement-on-transition-to-ranking-member-of-the-help-committee/"
+        ],
+        [
+          "Track AIPAC · Rand Paul",
+          "https://www.trackaipac.com/tracker/people/member-rand-paul-ky-sen-r"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S.Amdt. 7137",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7137 · Warrant amendment text"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "S.Amdt. 7137 · Sen. Paul (R–KY) · Warrant amendment text",
+        "explanation": "This is the text submitted by [[bio-p000603]], chair of the Senate Homeland Security and Governmental Affairs Committee."
+      },
+      "authorEntity": "bio-p000603",
+      "custodyDocumentKind": "draft",
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-paul-lie-on-table-dec18",
+        "label": "Not taken up"
+      }
+    },
+    {
+      "id": "fia-s1353-senate-paul-lie-on-table-dec18",
+      "availableAt": "2026-12-19T05:00:00Z",
+      "lane": "s1353",
+      "date": "2026-12-18",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "title": "S.Amdt. 7137 · Sen. Paul (R–KY) · Senate orders amendment to lie on the table",
+      "actor": "U.S. Senate · amendment submitted by Sen. Rand Paul (R–KY), chair of the Senate Homeland Security and Governmental Affairs Committee",
+      "status": "Ordered to lie on the table · no vote",
+      "authorship": "Official Senate record gives the date and procedural order, not an exact clock time.",
+      "fact": "The Senate ordered the written amendment from [[bio-p000603]], chair of the Senate Homeland Security and Governmental Affairs Committee to lie on the table. The record does not name an individual mover.",
+      "why": "The proposal was kept in the record, not taken up for consideration. This was not a vote to table or reject it.",
+      "means": "No warrant language from S.Amdt. 7137 entered S. 1353.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "Congressional Record · list of submitted amendments",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=49"
+        ],
+        [
+          "Congressional Record · Paul’s exact S.Amdt. 7137 text",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18-senate.pdf#page=52"
+        ],
+        [
+          "Rand Paul · Senate committee role",
+          "https://www.paul.senate.gov/dr-rand-pauls-statement-on-transition-to-ranking-member-of-the-help-committee/"
+        ],
+        [
+          "Track AIPAC · Rand Paul",
+          "https://www.trackaipac.com/tracker/people/member-rand-paul-ky-sen-r"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.Amdt. 7137",
+        "billKey": "s1353",
+        "label": "S.Amdt. 7137 · Sen. Paul (R–KY) · Senate orders amendment to lie on the table"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "S.Amdt. 7137 · Senate orders Sen. Paul’s amendment to lie on the table",
+        "explanation": "The proposal was kept in the record, not taken up for consideration. This was not a vote to table or reject it."
+      },
+      "custodyKind": "procedure",
+      "authorEntity": "bio-p000603"
+    },
+    {
+      "id": "fia-s1353-senate-thune-withdrawals-dec20",
+      "lane": "s1353",
+      "date": "2026-12-20",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "title": "S. 1353 · Senate clears Sen. Thune’s amendment motions before the vote",
+      "actor": "U.S. Senate · motions by Senate Majority Leader John Thune (R–SD)",
+      "status": "Two motions withdrawn without objection · five amendments fell",
+      "authorship": "Official Senate record gives the date and procedural order, not an exact clock time.",
+      "fact": "By unanimous consent, the Senate withdrew [[thune]]’s motion to agree with changes and his motion to refer with instructions. S.Amdts. 7120, 7121, 7122, 7123 and 7124 fell.",
+      "why": "This happened before the roll call on accepting the House text, not because that roll call rejected the amendments.",
+      "means": "None of the five amendments entered the bill. The motion to accept the House text unchanged remained for the vote.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "U.S. Senate floor record · withdrawals and five amendments that fell",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_19_2026_Senate_Floor.htm#:~:text=SA%207120%20fell"
+        ]
+      ],
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Sen. Thune (R–SD) · Motions withdrawn without objection"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-edits"
+        ],
+        "caption": "S. 1353 · Senate clears Sen. Thune’s amendment motions before the vote",
+        "explanation": "This happened before the roll call on accepting the House text, not because that roll call rejected the amendments."
+      },
+      "custodyKind": "procedure",
+      "authorEntity": "thune"
     },
     {
       "id": "fia-s1353-senate-concurred-dec20",
@@ -11674,7 +12114,8 @@
       "phone": "202-225-7882",
       "contactSource": "https://clerk.house.gov/members/C001121",
       "site": "https://crow.house.gov/",
-      "bioguide": "C001121"
+      "bioguide": "C001121",
+      "campaignSupport": {"amountUsd": 261159, "source": "https://www.trackaipac.com/tracker/people/member-jason-crow-co-06-d", "checkedOn": "2026-12-21"}
     },
     "bio-p000620": {
       "name": "Brittany Pettersen",
@@ -18370,6 +18811,13 @@
     },
     {
       "records": [
+        "ndaa-11244-crow-amendment-text"
+      ],
+      "label": "H.R. 11244 · Rep. Crow (D–CO-06) · Iran funding cutoff amendment text",
+      "auditNew": true
+    },
+    {
+      "records": [
         "ndaa-11244-crow-rule-vote-430"
       ],
       "label": "House Rules blocks floor vote on the Iran war funding cutoff, 5–7",
@@ -18622,6 +19070,13 @@
     },
     {
       "records": [
+        "ndaa-1699-mcgovern-prints-rule-change"
+      ],
+      "label": "H.Res. 1699 · Rep. McGovern (D–MA-02) prints a proposal to allow a cutoff vote",
+      "auditNew": true
+    },
+    {
+      "records": [
         "ndaa-1699-previous-question"
       ],
       "label": "House orders the previous question on H.Res. 1699, 213–210",
@@ -18646,7 +19101,7 @@
       "records": [
         "ndaa-11244-suspension-motion-dec16"
       ],
-      "label": "Rogers moves to pass H.R. 11244 on the fast track",
+      "label": "Rep. Mike Rogers (R–AL-03) moves to pass H.R. 11244 on the fast track",
       "auditNew": true
     },
     {
@@ -18846,6 +19301,30 @@
         "fia-s1353-senate-amendment-7124-dec17"
       ],
       "label": "Thune offers S.Amdt. 7124 to amend S.Amdt. 7123",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-paul-filed-dec18"
+      ],
+      "label": "S.Amdt. 7137 · Sen. Paul (R–KY) submits warrant amendment",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-paul-lie-on-table-dec18"
+      ],
+      "label": "S.Amdt. 7137 · Sen. Paul (R–KY) · Senate orders amendment to lie on the table",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-senate-thune-withdrawals-dec20"
+      ],
+      "label": "S. 1353 · Sen. Thune (R–SD) · Motions withdrawn without objection",
       "auditNew": true,
       "appendProvisionIndex": true
     },

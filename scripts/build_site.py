@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Render the checked-in brief and methodology as a dependency-free static site."""
+from base64 import b64encode
+from datetime import date
 from hashlib import sha256
 from html import escape
 from pathlib import Path
@@ -89,6 +91,33 @@ def render(markdown):
             out.append(f"<p>{inline(line)}</p>")
     return "\n".join(out)
 
+def released_notes(markdown):
+    """Render only dated, numbered entries from the checkout's release log."""
+    sections = re.split(r"^## (.+)$", markdown, flags=re.MULTILINE)
+    groups = {}
+    newest = None
+    for title, notes in zip(sections[1::2], sections[2::2]):
+        if not re.fullmatch(r"v\.\d+\.\d+\.\d+", title):
+            continue
+        stamp = re.search(r"^Released: (\d{4}-\d{2}-\d{2})$", notes, re.MULTILINE)
+        if not stamp:
+            raise ValueError(f"Missing Released: YYYY-MM-DD in {title}")
+        day = date.fromisoformat(stamp[1])
+        version = tuple(int(part) for part in title[2:].split("."))
+        newest = max(newest, (version, title)) if newest else (version, title)
+        clean = notes[:stamp.start()] + notes[stamp.end():]
+        clean = re.sub(r"(?<=\n)\n+(?=- )", "", clean.strip())
+        groups.setdefault(day, []).append((version, title, clean))
+    output = []
+    for day, entries in sorted(groups.items(), reverse=True):
+        label = f"{day:%b}. {day.day}, {day.year}"
+        output.append(f'<section class="release-log-day"><h3><time datetime="{day}">{label}</time></h3>')
+        for _, title, notes in sorted(entries, reverse=True):
+            output.append(f'<section class="release-log-version"><h4>{title}</h4>{render(notes)}</section>')
+        output.append('</section>')
+    return (newest[1] if newest else "", "".join(output))
+
+
 def build(root=ROOT):
     dest = root / "dist"
     dest.mkdir(exist_ok=True)
@@ -145,7 +174,20 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         for attr, asset in (("href", "explorer.css"), ("href", "comic-burst.png"), ("href", "apple-touch-icon.png"), ("href", "flock.webmanifest"), ("src", "explorer.js"), ("src", "custody.js"), ("src", "flock-congress-acb-sticker.png")):
             version = sha256((watch / asset).read_bytes()).hexdigest()[:12]
             page = page.replace(f'{attr}="{asset}"', f'{attr}="{asset}?v={version}"')
-        page = page.replace("@@DATA@@", evidence)
+        # Keep the startup logo available even on a cache-bypassing phone
+        # refresh; don't race a second request for the large desktop sticker.
+        intro = watch / "flock-congress-phone-intro.webp"
+        if intro.is_file():
+            encoded = b64encode(intro.read_bytes()).decode("ascii")
+            page = page.replace("@@PHONE_INTRO_IMAGE@@", "data:image/webp;base64," + encoded)
+        else:
+            stamp = sha256((watch / "flock-congress-acb-sticker.png").read_bytes()).hexdigest()[:12]
+            page = page.replace("@@PHONE_INTRO_IMAGE@@", f"flock-congress-acb-sticker.png?v={stamp}")
+        version, notes = released_notes(changelog.read_text(encoding="utf-8")) if changelog.is_file() else ("", "")
+        page = (page.replace("@@DATA@@", evidence)
+                .replace("@@RELEASE_VERSION@@", version)
+                .replace("@@RELEASE_TRIGGER_STATE@@", "" if version else " hidden")
+                .replace("@@RELEASE_NOTES@@", notes))
         # Serve Explorer directly at /; keep the old route and its deep links working.
         for entry in ("index.html", "explorer.html"):
             (dest / entry).write_text(page, encoding="utf-8")

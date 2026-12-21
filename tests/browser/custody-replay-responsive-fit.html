@@ -1,0 +1,50 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+(async()=>{
+  const assert=(ok,message)=>{if(!ok)throw Error(message);};
+  const delay=ms=>new Promise(r=>setTimeout(r,ms));
+  try{
+    const f=document.createElement('iframe');f.width=375;f.height=667;
+    await new Promise(r=>{f.onload=r;f.src='/';document.body.append(f);});
+    const d=f.contentDocument,w=f.contentWindow,q=s=>d.querySelector(s);
+    const board=q('#custody-scroll'), canvas=q('.custody-canvas'), picker=q('#forecast-select');
+    const plus=q('[aria-label="Zoom custody board in"]'),fit=q('[aria-label="Fit the custody board"]');
+    const panel=q('.offscreen-activity'),prev=q('#replay-prev'),next=q('#replay-next');
+    const opts=[...picker.options], signed=opts.find(o=>o.textContent.includes('President signs H.R. 1520'));
+    const prior=opts.find(o=>o.textContent.includes('Changes H.R. 1520’s title')&&o.textContent.includes('agrees'));
+    const scale=()=>Number(canvas.style.zoom),label=()=>q('.custody-nav output').textContent;
+    const jump=o=>{picker.value=o.value;picker.dispatchEvent(new w.Event('change'));};
+    const until=async (predicate,problem)=>{
+      const t=performance.now();
+      while(!predicate()&&performance.now()-t<7000)await delay(25);
+      assert(predicate(),problem);
+    };
+    jump(prior);board.scrollIntoView({block:'center'});
+    for(let i=0;i<4;i++)plus.click();
+    board.scrollLeft=0;next.click();
+    await until(()=>!panel.hidden,'phone must detect the clipped signing badge');
+    panel.querySelector('.offscreen-activity-replay').click();
+    await until(()=>picker.value===signed.value&&q('#replay-today').getAttribute('aria-label')!=='Pause replay',
+      'phone recovery must settle on the signing action');
+    const phone=scale();
+    assert(phone<.2&&label()==='100%'&&fit.getAttribute('aria-pressed')==='true','phone has its own Fit: '+phone);
+    f.width=2140;f.height=1050;
+    await until(()=>w.innerWidth===2140,'viewport must resize to the wide desktop');
+    await delay(180);
+    const desktop=scale(),titleAfterResize=picker.value;
+    assert(titleAfterResize===signed.value&&label()==='100%'&&panel.hidden,'resize leaves the action and controls settled');
+    for(let i=0;i<3;i++)plus.click();
+    const magnified=scale(),magnifiedLabel=label();
+    prev.click();await delay(65);
+    const onRewind=scale();
+    fit.click();await delay(100);
+    const correctFit=scale();
+    const sizes={phone,desktop,magnified,magnifiedLabel,onRewind,correctFit};
+    document.body.dataset.scales=JSON.stringify(sizes);
+    assert(desktop>phone*2&&Math.abs(desktop/correctFit-1)<.25,
+      'desktop must not use the old phone-sized Fit: '+JSON.stringify(sizes));
+    assert(magnifiedLabel==='160%'&&Math.abs(magnified/desktop-1.6)<.02&&Math.abs(onRewind/magnified-1)<.02,
+      'zoom label matches the physical scale and rewind preserves it: '+JSON.stringify(sizes));
+    document.body.dataset.result='pass';
+  }catch(e){document.body.dataset.result=e.message;}
+})();
+</script>

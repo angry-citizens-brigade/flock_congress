@@ -51,6 +51,11 @@ const cases=[
       if(id==='iran-withdrawal-mast-floor-debate'){
         const title=[...badge.childNodes].filter(node=>node.nodeType===3).map(node=>node.textContent).join('').trim();
         assert(title==='Rep. Mast (R–FL-21) · Iran withdrawal debate', 'Mast debate badge has exact label: '+title);
+        assert(q('.custody-canvas [data-event="iran-withdrawal-mast-floor-debate"][data-custody-pinned-at-event]'),'conduct stays pinned to the floor event');
+        const flag=badge.firstElementChild,icon=badge.querySelector('[data-icon="floor-debate"]');
+        assert(flag?.matches('.conduct-exclamation')&&flag.textContent==='!'&&
+          flag.compareDocumentPosition(icon)&win.Node.DOCUMENT_POSITION_FOLLOWING,'red mark precedes the debate icon');
+        assert(win.getComputedStyle(flag).color==='rgb(165, 33, 35)','conduct mark is red');
       }
       assert(badge.querySelector('[data-icon="'+icon+'"]'),'wrong icon '+id);
       const dotted=state==='inferred'||state==='missing';

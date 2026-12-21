@@ -11,10 +11,15 @@
 <link rel="preload" as="image" href="comic-burst.png" data-badge-burst>
 <div class="phone-page-intro" id="phone-page-intro" hidden aria-hidden="true">
   <div class="phone-page-intro-brand">
-    <div class="phone-page-intro-sticker"><img src="flock-congress-acb-sticker.png" alt="" width="1658" height="949"></div>
+    <div class="phone-page-intro-sticker"><img src="@@PHONE_INTRO_IMAGE@@" decoding="async" alt="" width="1658" height="949"></div>
     <p>Track our war-mongering Israel-first employees&#39; hot mess</p>
   </div>
 </div>
+<dialog id="release-log-dialog" aria-labelledby="release-log-title">
+  <header><h2 id="release-log-title">Release log</h2><form method="dialog"><button type="submit" aria-label="Close release log" autofocus>×</button></form></header>
+  <div class="release-log-scroll" role="region" aria-label="Release notes" tabindex="0">@@RELEASE_NOTES@@</div>
+  <footer>Check out the <a href="https://github.com/angry-citizens-brigade/flock_congress/blob/main/CHANGE.log" target="_blank" rel="noopener noreferrer">release log on GitHub.com</a></footer>
+</dialog>
 <main id="timeline">
   <section class="process-panel" aria-labelledby="approval-title">
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
@@ -38,6 +43,9 @@
           <div class="replay-clock">
             <button id="replay-today" type="button">Jump to today</button>
           </div>
+          <button type="button" id="release-log-open" aria-haspopup="dialog" aria-controls="release-log-dialog" aria-label="Release log, @@RELEASE_VERSION@@"@@RELEASE_TRIGGER_STATE@@>
+            <span class="release-log-new">NEW</span><span class="release-log-label">@@RELEASE_VERSION@@</span>
+          </button>
           <details class="act-filter" id="act-filter">
             <summary aria-describedby="act-selection-status">Filter acts</summary>
             <form>
@@ -243,7 +251,7 @@
         <div id="board-piece-key" role="group" aria-label="Bill colors and event icons"></div>
         <div class="board-tools">
           <div class="board-zoom" role="group" aria-label="Flowchart navigation">
-            <button type="button" id="board-text-sources" aria-pressed="false" aria-controls="board-text-source-layer" title="Show verified text links, not procedural steps"><svg class="text-sources-new-ribbon" aria-hidden="true" focusable="false" viewBox="-3 0 39 39"><path fill="#ffd52d" d="M36 5A5 5 0 0 0 31 0H-3L36 39Z"/><g fill="none" stroke="#171714" stroke-width="1.8" stroke-linejoin="round" transform="translate(22 14) rotate(45)"><path d="M-11 4V-4L-5 4V-4M3 -4H-2V4H3M-2 0H2M6 -4L8 4L10 0L12 4L14 -4"/></g></svg><span class="text-sources-button-label">Text sources</span></button>
+            <button type="button" id="board-text-sources" aria-pressed="false" aria-controls="board-text-source-layer" title="Show verified text links, not procedural steps"><span class="text-sources-button-label">Text sources</span></button>
             <button type="button" id="board-badge-visibility" class="board-key-toggle-all" aria-controls="flow-scroll"><span>Hide badges</span></button>
             <button type="button" id="board-pan" aria-pressed="false" aria-controls="flow-scroll" aria-describedby="board-pan-help">Pan</button>
             <button type="button" id="board-minus" aria-label="Zoom out">−</button>

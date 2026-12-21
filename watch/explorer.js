@@ -25,6 +25,7 @@
   const iranFundingContextActs=['NDAA','IAA','FIA','Ukraine'];
   const scheduledUkraine=data.events.some(event=>event.id==='senate-2913-rescheduled')?'senate-2913-rescheduled':'senate-2913-cloture';
   const iconDefinitions={
+    'conduct-watch':data.terms['conduct-watch'].definition,
     draft:'Published text: Proposed wording made public. Not a vote.',
     amendment:'Amendment or proposal: Suggested changes to a measure. Not necessarily filed or adopted.',
     'floor-debate':'Floor debate: On-record speaking turns, not votes.',
@@ -599,7 +600,7 @@
     }));
     const reachedScheduleResult=id=>{
       const result=scheduleResults.get(id);
-      return result&&byId.get(result).date<=todayStop.date?result:null;
+      return result&&byId.get(result).date<=todayStop.date&&publishedByNow(byId.get(result))?result:null;
     };
     const historicAgenda=prediction=>prediction?.agenda?.historical&&prediction.date<todayStop.date;
     const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.agenda?.historical&&(stop.prediction.scheduled?
@@ -780,7 +781,7 @@
     todayTick.addEventListener('click',()=>selectTimelineDay(todayIndex));
     tickRow.append(todayTick);
     let selected=0,rendered=false,boardIndex=0,freeScrub=false,dayReplayTimer=null;
-    let previewingLatest=false,deferDaySources=false,mobileReplayRunning=false,offscreenDay=null;
+    let previewingLatest=false,deferDaySources=false,mobileReplayRunning=false;
     function layoutTicks(){
       if(!timelineViewport.clientWidth&&scaleDays)return;
       const day=offsets[todayIndex], eventTicks=[...tickButtons,...scheduledMarks,...forecastMarks].filter(([,tick])=>!tick.hidden);
@@ -1019,16 +1020,19 @@
       }
       layoutTicks();
     }
-    // Replay moves the legislation, not the view the reader zoomed into.
-    let offscreenSettleTimer=null;
+    // Only an actual replay action can offer recovery. Static date jumps,
+    // startup, Fit, filtering and resize must not resurrect an old alert.
+    let overflowFrame=0, overflowAction=null, recoveryAction=null;
+    function stopOverflowWatch(){
+      cancelAnimationFrame(overflowFrame);
+      overflowFrame=0;
+    }
     function showTimelineFrame(index,options={}){
-      clearTimeout(offscreenSettleTimer);
-      show(index,false,{...options,preserveCamera:!fitMode});
-      if(options.snap!==false&&!options.deferActivityCheck)checkOffscreenActivity(options.dayReplay);
+      show(index,false,{...options,preserveCamera:options.preserveCamera??!fitMode});
+      if(options.watchAction)watchBadgeOverflow(options.watchAction,options.animate!==false);
     }
     function selectFromTimeline(index){
-      timelineFollowsSelection=true;
-      showTimelineFrame(index);
+      if(index!==undefined&&index!==selected)playNavigationPath([index]);
     }
     function revealTimelineDate(index){
       if(!timelineFollowsSelection){showInitialTimelineWindow();return;}
@@ -1096,12 +1100,21 @@
         timelineFollowsSelection=true;
         showTimelineFrame(index,{keepCalendar:true,animate:false});
       }else if(index===todayIndex)selectTimelineDay(index);
+      else if(!flowScroll.hidden){
+        // The query-only legacy diagram is a separate renderer and retains
+        // its direct transitions and Text sources progress display.
+        timelineFollowsSelection=true;
+        showTimelineFrame(index);
+      }else if(playSameDaySelection(index))return;
       else if(menu===mobileDate&&narrowBoard.matches&&flowScroll.hidden&&!stops[index]?.prediction){
         timelineFollowsSelection=true;
-        showTimelineFrame(index,{animate:false,deferActivityCheck:true});
-        if(!custody.focusRecordedFromMenu(stops[index]?.records??[]))checkOffscreenActivity(false);
-        else hideOffscreenActivity();
-      }else selectFromTimeline(index);
+        showTimelineFrame(index,{animate:false});
+        custody.focusRecordedFromMenu(stops[index]?.records??[]);
+      }else{
+        timelineFollowsSelection=true;
+        // A calendar-day jump is a destination, not a replay of the gap.
+        showTimelineFrame(index,{animate:false,staticSources:true});
+      }
     }
     mobileDate.addEventListener('change',()=>selectMenuEvent(mobileDate));
     for(let i=historyEnd+1;i<todayIndex;i++){
@@ -1193,11 +1206,48 @@
     const iconNames={
       draft:'Published text',procedure:'Procedure',hearing:'Committee hearing',letter:'Signed letter',
       amendment:'Amendment/Proposal',frankenstein:'Frankenstein bill','public-speech':'Public speech',interview:'Interview / press remarks',
-      'debate-rules':'Debate rules','floor-debate':'Floor debate',vote:'Recorded vote',signing:'Signed bill',law:'Became law'
+      'debate-rules':'Debate rules','floor-debate':'Floor debate','conduct-watch':'Flagged for scrutiny',vote:'Recorded vote',signing:'Signed bill',law:'Became law'
     };
     const proposalLabel='Intelligence bill · exact draft not identified';
     function color(element,key,acts=actsForBill(key)){element.dataset.billColor=key;return tagActs(element,acts);}
     const hierarchyGuide=document.getElementById('bill-hierarchy');
+    const releaseLogButton=document.getElementById('release-log-open');
+    const releaseLogDialog=document.getElementById('release-log-dialog');
+    const releaseVersion=releaseLogButton.querySelector('.release-log-label').textContent.trim();
+    const releaseNewBadge=releaseLogButton.querySelector('.release-log-new');
+    const seenReleaseKey='flock:last-opened-release';
+    let seenRelease='';
+    try{seenRelease=localStorage.getItem(seenReleaseKey)??'';}catch{}
+    const versionParts=value=>/^v\.\d+\.\d+\.\d+$/.test(value)?value.slice(2).split('.').map(Number):[];
+    const releaseAlreadySeen=()=>{
+      const seen=versionParts(seenRelease),current=versionParts(releaseVersion);
+      if(!seen.length||!current.length)return false;
+      for(let i=0;i<current.length;i++)if(seen[i]!==current[i])return seen[i]>current[i];
+      return true;
+    };
+    function updateReleaseBadge(){
+      releaseNewBadge.hidden=releaseAlreadySeen();
+      releaseLogButton.setAttribute('aria-label',
+        'Release log, '+releaseVersion+(releaseNewBadge.hidden?'':', new release'));
+    }
+    updateReleaseBadge();
+    window.addEventListener('storage',event=>{
+      if(event.key!==seenReleaseKey&&event.key!==null)return;
+      seenRelease=event.newValue??'';
+      updateReleaseBadge();
+    });
+    releaseLogButton.addEventListener('click',()=>{
+      if(releaseLogButton.hidden||releaseLogDialog.open)return;
+      takeOverReplay();
+      releaseLogDialog.showModal();
+      releaseLogDialog.querySelector('.release-log-scroll').scrollTop=0;
+      if(!releaseAlreadySeen()){
+        seenRelease=releaseVersion;
+        try{localStorage.setItem(seenReleaseKey,seenRelease);}catch{}
+        updateReleaseBadge();
+      }
+    });
+    releaseLogDialog.addEventListener('close',()=>releaseLogButton.focus({preventScroll:true}));
     hierarchyGuide.addEventListener('keydown',event=>{
       if(event.key!=='Escape'||!hierarchyGuide.open)return;
       hierarchyGuide.open=false;
@@ -1402,16 +1452,8 @@
       data, byId, el, btn, stripMarkup, recordInScope, billInScope, hiddenBillKeys,activeActs,realToday,
       textSourceOperationIcon,circuitPath,actsForRecord:e=>uniqueActs(actsForRecord(e)),onRender:()=>syncDayEntities(),
       onManualFit:()=>{
-        clearTimeout(offscreenSettleTimer);
-        if(activityPanel.hidden)return;
-        checkOffscreenActivity(false,{repeatPulse:false,showIfOffscreen:false});
-        // A late resize or scroll correction can expose a badge after Fit.
-        // Clear an obsolete alert, but never create or pulse one for Fit.
-        const stop=boardIndex;
-        if(!activityPanel.hidden)offscreenSettleTimer=setTimeout(()=>{
-          if(boardIndex===stop&&!activityPanel.hidden)
-            checkOffscreenActivity(false,{repeatPulse:false,showIfOffscreen:false});
-        },boardSettleDelay());
+        stopOverflowWatch();
+        if(!activityPanel.hidden&&!hasBadgeOverflow())hideOffscreenActivity();
       }
     });
     custodyNavigation=custody;
@@ -1450,7 +1492,8 @@
     activityPanel.hidden=true;
     flowScroll.closest('.flow-viewport').append(activityPanel);
     const dismissActivity=()=>{
-      clearTimeout(offscreenSettleTimer);
+      stopOverflowWatch();
+      if(overflowAction)overflowAction.dismissed=true;
       const hadFocus=activityPanel.contains(document.activeElement);
       hideOffscreenActivity();
       if(hadFocus)(flowScroll.hidden?custody.activityView():flowScroll).focus({preventScroll:true});
@@ -1464,18 +1507,17 @@
     function hideOffscreenActivity(){
       activityPulse?.cancel();
       activityPulse=null;
-      offscreenDay=null;
+      recoveryAction=null;
       activityPanel.hidden=true;
       refreshPlayButton();
     }
-    function checkOffscreenActivity(dayReplay=false,{repeatPulse=true,showIfOffscreen=true}={}){
+    function hasBadgeOverflow(){
       const stop=stops[boardIndex];
-      const noTargets=()=>{if(!dayReplay)hideOffscreenActivity();};
-      if(!stop?.records.length||stop.prediction||stop.today)return noTargets();
+      if(!stop?.records.length||stop.prediction||stop.today)return false;
       const view=flowScroll.hidden?custody.activityView():flowScroll;
-      if(view.classList.contains('board-dragging')||!view.clientWidth)return noTargets();
+      if(view.classList.contains('board-dragging')||!view.clientWidth||
+         flow.classList.contains('board-badges-hidden'))return false;
       const ids=new Set(stop.records);
-      const note=view.querySelector('.custody-note')?.getBoundingClientRect();
       const candidates=flowScroll.hidden?custody.activityTargets(ids):
         [...currentMarks.values()].filter(mark=>!mark.contextOnly&&!mark.element.hidden&&
           !mark.element.classList.contains('bill-filtered')&&(ids.has(mark.state)||ids.has(mark.cause))).map(mark=>mark.element);
@@ -1486,41 +1528,82 @@
       const left=Math.max(vx,viewLeft),top=Math.max(vy,viewTop);
       const right=Math.min(doc.clientWidth,vx+(viewport?.width??doc.clientWidth),viewLeft+view.clientWidth);
       const bottom=Math.min(doc.clientHeight,vy+(viewport?.height??doc.clientHeight),viewTop+view.clientHeight);
-      const bounds=candidates.map(target=>target.getBoundingClientRect()).filter(r=>r.width&&r.height);
+      const note=view.querySelector('.custody-note')?.getBoundingClientRect();
+      if(left>=right||top>=bottom)return false;
       const tolerance=1;
-      const hidesBadge=r=>note?.width&&note?.height&&r.left<note.right-tolerance&&
-        r.right>note.left+tolerance&&r.top<note.bottom-tolerance&&r.bottom>note.top+tolerance;
-      const fullyVisible=r=>left<right&&top<bottom&&r.left>=left-tolerance&&r.right<=right+tolerance&&
-        r.top>=top-tolerance&&r.bottom<=bottom+tolerance&&!hidesBadge(r);
-      // A sliver of a badge does not count. A fully visible sibling does.
-      if(!bounds.length)return noTargets();
-      if(bounds.some(fullyVisible)){
-        if(!activityPanel.hidden)hideOffscreenActivity();
-        return;
-      }
-      if(!showIfOffscreen)return;
-      const alreadyVisible=!activityPanel.hidden;
-      offscreenDay=offsets[boardIndex];
-      activityPanel.hidden=false;
-      if(alreadyVisible&&repeatPulse&&!reducedMotion.matches){
-        activityPulse?.cancel();
-        activityPulse=activityPanel.animate(
-          [{transform:'scale(1)'},{transform:'scale(1.08)',offset:.45},{transform:'scale(1)'}],
-          {duration:340,easing:'ease-in-out'}
-        );
-      }
-      refreshPlayButton();
+      return candidates.some(target=>{
+        if(target.nodeType===1){
+          const style=getComputedStyle(target);
+          // A destination badge can be in layout before its entrance.
+          if(style.visibility!=='visible'||Number(style.opacity)===0)return false;
+        }
+        const r=target.getBoundingClientRect();
+        if(!r.width||!r.height)return false;
+        const covered=note?.width&&note?.height&&r.left<note.right-tolerance&&
+          r.right>note.left+tolerance&&r.top<note.bottom-tolerance&&r.bottom>note.top+tolerance;
+        return covered||r.left<left-tolerance||r.right>right+tolerance||
+          r.top<top-tolerance||r.bottom>bottom+tolerance;
+      });
+    }
+    function watchBadgeOverflow(action,animated){
+      stopOverflowWatch();
+      if(action.dismissed)return;
+      const stop=boardIndex;
+      const until=performance.now()+(animated&&!reducedMotion.matches?boardSettleDelay():0);
+      const sample=()=>{
+        overflowFrame=0;
+        if(boardIndex!==stop||overflowAction!==action||action.dismissed)return;
+        if(hasBadgeOverflow()){
+          const alreadyVisible=!activityPanel.hidden;
+          recoveryAction=action;
+          activityPanel.hidden=false;
+          if(alreadyVisible&&!reducedMotion.matches){
+            activityPulse?.cancel();
+            activityPulse=activityPanel.animate(
+              [{transform:'scale(1)'},{transform:'scale(1.08)',offset:.45},{transform:'scale(1)'}],
+              {duration:340,easing:'ease-in-out'});
+          }
+          return;
+        }
+        if(performance.now()<until)overflowFrame=requestAnimationFrame(sample);
+      };
+      // Reduced motion has no intermediate painted frames.
+      if(reducedMotion.matches)sample();
+      else overflowFrame=requestAnimationFrame(sample);
     }
     activityReplay.addEventListener('click',()=>{
-      if(offscreenDay===null)return;
-      clearTimeout(offscreenSettleTimer);
-      const events=inScopeHistory(offscreenDay);
-      if(!events.length){hideOffscreenActivity();return;}
+      const action=recoveryAction;
+      if(!action)return;
+      stopOverflowWatch();
+      cancelDayReplay();
       hideOffscreenActivity();
-      const activityOverview=flowScroll.hidden;
-      if(!activityOverview)fitVisibleBoard();
-      playRecordedDay(events,{replaySources:true,fitOnFinish:true,activityOverview});
-      (activityOverview?custody.activityView():todayButton).focus({preventScroll:true});
+      mobileReplayRunning=true;
+      refreshPlayButton();
+      // Undo the exact action that was missed, then fit that earlier scene,
+      // then redo only the original stops, in their original direction.
+      showTimelineFrame(action.origin??action.from,{animate:false,dayReplay:true,enforceActs:false,keepCalendar:true,preview:action.preview});
+      const overview=flowScroll.hidden;
+      const session=overview?custody.beginActivityReplay():null;
+      if(!overview)fitVisibleBoard();
+      const frames=[...action.frames];
+      const finish=()=>{
+        if(action.preview)showTimelineFrame(action.from,{animate:false,dayReplay:true,enforceActs:false,keepCalendar:true});
+        if(session)custody.endActivityReplay(session,true);
+        endMobileReplayState();
+      };
+      const redo=()=>{
+        dayReplayTimer=null;
+        if(session&&!custody.activityReplayIsCurrent(session)){endMobileReplayState();return;}
+        if(reducedMotion.matches)frames.splice(0,frames.length-1);
+        showTimelineFrame(frames.shift(),{dayReplay:true,enforceActs:false,keepCalendar:true,preview:action.preview});
+        afterBoardSettles(frames.length?redo:finish);
+      };
+      (overview?custody.activityView():todayButton).focus({preventScroll:true});
+      if(reducedMotion.matches)redo();
+      else{
+        // Paint the fitted origin before starting the redo.
+        dayReplayTimer=setTimeout(redo,50);
+      }
     });
     const sourceOverlay=el('div',null,'text-source-overlay');
     sourceOverlay.id='board-text-source-layer';
@@ -2127,7 +2210,7 @@
       custody.setBadgesHidden(hidden);
       if(hidden)sourceOverlay.hidden=true;
       queueTextSources();
-      if(hidden)cancelDayFocus();
+      if(hidden){cancelDayFocus();dismissActivity();}
     }
     badgeVisibility.addEventListener('click',()=>setBadgesHidden(!flow.classList.contains('board-badges-hidden')));
     window.addEventListener('pageshow',()=>setBadgesHidden(flow.classList.contains('board-badges-hidden')));
@@ -2367,6 +2450,7 @@
       const badge=tagActs(tag==='button'?btn(null,'event',record.id,style):el(tag,null,style),actsForRecord(record));
       if(codeOnly)codedIcon(badge,icon,code,'bill-code');
       else badge.append(iconFace(icon),el('span',code,'ukraine-badge-code'),el('span',label,'ukraine-badge-label'));
+      window.FlockCustody.flagConduct(badge,record);
       if(record.boardMarker.omission){
         badge.classList.add('replay-text-omission');
         const text=badge.querySelector('.ukraine-badge-code');
@@ -2410,6 +2494,7 @@
           codedIcon(element,'vote',data.terms[bill].name,'vote-bill-code');
         }else element.append(iconFace(kind));
       }
+      window.FlockCustody.flagConduct(element,record);
       return {id:'archive:'+record.id,index,mark:{element,x:0,y:0},title:record.title,
         status:'New this day',group:'From another replay step on this day',date:record.date,
         headline:stripMarkup(record.title),record};
@@ -2979,7 +3064,7 @@
       if(arrangedNarrow===narrow)return;
       arrangedNarrow=narrow;
       if(narrow){
-        strip.prepend(hierarchyGuide);
+        strip.prepend(releaseLogButton,hierarchyGuide);
         hierarchyGuide.after(actControl);
         viewport.after(mobilePicker,dateArrows,calendar);
         dateArrows.insertBefore(replayClock,next);
@@ -2994,7 +3079,7 @@
         viewport.append(mobileLegend,switchboard);
       }else{
         switchboardHome.after(switchboard);
-        actHome.append(hierarchyGuide,actControl);
+        actHome.append(releaseLogButton,hierarchyGuide,actControl);
         calendarHome.after(mobilePicker,calendar);
         choice.append(replayClock,dateArrows);
         dayEntityPicker.append(dayControls,dayEntityList,dayEntityStatus);
@@ -3019,7 +3104,7 @@
     addBillKey('proposal','§618','NDAA · LETTER REFERENCE','Nov. 10 signed letter; exact Senate amendment not specified');
     for(const [key,name] of Object.entries(iconNames)){
       const item=el('span',null,'board-key-event');
-      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',interview:'interview','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
+      const definition={draft:'published-draft',letter:'signed-letter','public-speech':'public-speech',interview:'interview','floor-debate':'floor-debate',hearing:'hearing',amendment:'amendment',procedure:'procedure','debate-rules':'debate-rules',vote:'recorded-vote','committee-hold':'committee-hold','conduct-watch':'conduct-watch',signing:'signed-bill',law:'public-law',frankenstein:'frankenstein'}[key];
       const action=btn(null,'event','lex-'+definition,'board-key-action');
       action.setAttribute('aria-haspopup','dialog');
       action.append(iconFace(key),document.createTextNode(name));
@@ -3085,6 +3170,7 @@
     // Keep the system emoji's outline and sound lines, but use only its alpha.
     // The same currentColor fill as every other badge supplies the visible ink.
     function iconFace(key){
+      if(key==='conduct-watch')return window.FlockCustody.conductIcon();
       const icon=el(key==='debate-rules'?'img':'span',null,'replay-icon-face');
       if(key==='debate-rules'){
         icon.alt='';
@@ -3715,6 +3801,7 @@
       const camera=preserveCamera?{left:flowScroll.scrollLeft,top:flowScroll.scrollTop,
         width:parseFloat(boardSpace.style.width)||0,height:parseFloat(boardSpace.style.height)||0}:null;
       const cancelledReplay=!dayReplay&&cancelDayReplay();
+      if(!dayReplay){stopOverflowWatch();hideOffscreenActivity();}
       if((index===todayIndex&&!keepCalendar)||forecastExpired(stops[index]))index=todayLanding();
       if(!preview){
         freeScrub=!snap;
@@ -4098,6 +4185,7 @@
         }
         const marker=tagActs(btn(null,'event',event.id,'replay-icon replay-draft-amendment'),actsForRecord(event));
         marker.append(iconFace(icon));
+        window.FlockCustody.flagConduct(marker,event);
         if(event.boardMarker.watch)addWatchFlag(marker);
         marker.title=label+' · No bill or formal amendment number verified'+(event.boardMarker.watch?' · On the watch list':'');
         marker.setAttribute('aria-label',marker.title);
@@ -4593,7 +4681,12 @@
     });
     function relativeStop(direction){
       const order=orderedStops(true,historicAgenda(stops[selected]?.prediction));
-      return order[Math.max(0,Math.min(order.length-1,order.indexOf(selected)+direction))];
+      const current=order.indexOf(selected);
+      if(current>=0)return order[Math.max(0,Math.min(order.length-1,current+direction))];
+      // The phone can keep the calendar-only Today row selected even when
+      // a recorded Today stop replaced it in the normal arrow order.
+      const day=offsets[selected];
+      return direction<0?order.findLast(i=>offsets[i]<=day):order.find(i=>offsets[i]>day);
     }
     function endMobileReplayState(){
       if(!mobileReplayRunning)return;
@@ -4602,6 +4695,8 @@
     }
     function cancelDayReplay(){
       endMobileReplayState();
+      stopOverflowWatch();
+      overflowAction=null;
       if(dayReplayTimer!==null)clearTimeout(dayReplayTimer);
       dayReplayTimer=null;
       custody.endActivityReplay();
@@ -4630,11 +4725,39 @@
         done();
       },boardSettleDelay()+extra);
     }
-    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,activityOverview=false}={}){
+    // Use exactly the same adjacent recorded stops as the arrows. Do not
+    // interpolate between two distant same-day snapshots: that loses the
+    // intermediate badge, gate, and train phases, especially in rewind.
+    function playNavigationPath(frames){
+      const action={from:selected,frames:[...frames]};
       cancelDayReplay();
-      const session=activityOverview?custody.beginActivityReplay():null;
+      hideOffscreenActivity();
+      overflowAction=action;
+      timelineFollowsSelection=true;
+      const advance=()=>{
+        dayReplayTimer=null;
+        const next=frames.shift();
+        showTimelineFrame(next,{dayReplay:true,enforceActs:false,watchAction:action});
+        if(frames.length)afterBoardSettles(advance);
+        else focusReplayStep();
+      };
+      advance();
+    }
+    function playSameDaySelection(target){
+      if(offsets[target]!==offsets[selected])return false;
+      const order=inScopeHistory(offsets[target]);
+      const from=order.indexOf(selected),to=order.indexOf(target);
+      if(from<0||to<0||from===to)return false;
+      const path=to>from?order.slice(from+1,to+1):order.slice(to,from).reverse();
+      playNavigationPath(reducedMotion.matches?[target]:path);
+      return true;
+    }
+    function playFrames(frames,{before,openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,userReplay=false}={}){
+      cancelDayReplay();
+      const action=userReplay?{from:selected,origin:before,frames:[...frames],preview}:null;
+      if(action)overflowAction=action;
       const finish=()=>{
-        if(session)custody.endActivityReplay(session,true);else fitVisibleBoard();
+        if(!recoveryAction)fitVisibleBoard();
         endMobileReplayState();
       };
       mobileReplayRunning=true;
@@ -4651,11 +4774,13 @@
         const last=frames.length===1;
         if(last&&!preview)deferDaySources=false;
         showTimelineFrame(frames.shift(),{enforceActs:false,dayReplay:true,preview,
-          repaint:last&&!preview,deferActivityCheck:activityOverview});
+          repaint:last&&!preview,watchAction:action});
         if(!frames.length){
           if(preview)afterBoardSettles(()=>{
-            hideOffscreenActivity();
-            showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false,deferActivityCheck:true});
+            stopOverflowWatch();
+            previewingLatest=false;
+            deferDaySources=false;
+            showTimelineFrame(selected,{repaint:true,enforceActs:false,animate:false,dayReplay:true,keepCalendar:true});
             if(fitOnFinish)finish();else endMobileReplayState();
           },650);
           else afterBoardSettles(fitOnFinish?finish:endMobileReplayState);
@@ -4665,22 +4790,18 @@
         dayReplayTimer=setTimeout(frame,boardSettleDelay());
       };
       const begin=()=>{
-        if(session&&!custody.activityReplayIsCurrent(session))return;
         if(before!==undefined&&!reducedMotion.matches)
-          showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview,deferActivityCheck:true});
+          showTimelineFrame(before,{animate:openingSpread,enforceActs:false,dayReplay:true,preview});
         if(reducedMotion.matches){frames=[frames.at(-1)];frame();}
         else if(openingSpread&&before!==undefined)dayReplayTimer=setTimeout(frame,boardSettleDelay());
         else frame();
       };
-      // Only wait for Gecko or another browser that has not exposed the
-      // board after scrolling. Otherwise, the button starts replay immediately.
-      if(session?.waitForScroll&&!reducedMotion.matches)requestAnimationFrame(()=>requestAnimationFrame(begin));
-      else begin();
+      begin();
     }
-    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,activityOverview=false}={}){
+    function playRecordedDay(events,{openingSpread=false,preview=false,replaySources=false,fitOnFinish=false,userReplay=false}={}){
       const day=offsets[events[0]];
       const before=orderedStops().findLast(i=>!stops[i].prediction&&!stops[i].today&&offsets[i]<day);
-      playFrames([...events],{before,openingSpread,preview,replaySources,fitOnFinish,activityOverview});
+      playFrames([...events],{before,openingSpread,preview,replaySources,fitOnFinish,userReplay});
     }
     function playableDay(){
       const today=offsets[todayIndex];
@@ -4717,6 +4838,12 @@
       }else{
         todayButton.removeAttribute('aria-label');
         delete todayButton.dataset.mobileAction;
+        if(mobileReplayRunning){
+          todayButton.textContent='Pause replay';
+          todayButton.title='Pause replay';
+          todayButton.disabled=false;
+          return;
+        }
         todayButton.textContent=isToday?'Replay day':'Jump to today';
         todayButton.disabled=isToday&&latest===null;
         todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
@@ -4744,9 +4871,8 @@
         stop.prediction?.scheduled?inScopeScheduled(day):inScopeHistory(day);
       const target=candidates.at(-1)??(index===todayIndex?todayLanding():index);
       // Repaint even on the same stop to clear any in-flight replay effects.
-      showTimelineFrame(target,{animate:false,repaint:true,staticSources:true,deferActivityCheck:true});
+      showTimelineFrame(target,{animate:false,repaint:true,staticSources:true});
       if(day===offsets[todayIndex])fitVisibleBoard();
-      checkOffscreenActivity();
     }
     function jumpTimelineBoundary(end){
       const index=orderedStops().at(end?-1:0);
@@ -4763,14 +4889,6 @@
         return;
       }
       selectFromTimeline(index);
-      focusReplayStep();
-      if(!reducedMotion.matches){
-        // The immediate sample may catch a moving badge before it leaves the camera.
-        const stop=boardIndex;
-        offscreenSettleTimer=setTimeout(()=>{
-          if(boardIndex===stop)checkOffscreenActivity(false,{repeatPulse:false});
-        },boardSettleDelay());
-      }
     }
     function focusReplayStep(){
       const stop=stops[selected],id=stop.records[0]??stop.prediction?.id;
@@ -4803,14 +4921,12 @@
     lastButton.addEventListener('click',()=>jumpTimelineBoundary(true));
     todayButton.addEventListener('click',()=>{
       const isToday=offsets[selected]===offsets[todayIndex];
-      if(matchMedia('(max-width:760px)').matches){
-        if(mobileReplayRunning){takeOverReplay();endMobileReplayState();return;}
-      }
+      if(mobileReplayRunning){takeOverReplay();endMobileReplayState();return;}
       if(!isToday){selectTimelineDay(todayIndex);return;}
       const events=playableDay();
       if(!events.length)return;
       hideOffscreenActivity();
-      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true,fitOnFinish:true});
+      playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true,fitOnFinish:true,userReplay:true});
     });
     function refreshToday(){
       refreshDayRecency();
@@ -4854,8 +4970,9 @@
         window.addEventListener(type,dismissIntro,{signal,once:true,capture:true,passive:true});
       introMedia.addEventListener('change',dismissIntro,{signal,once:true});
       intro.addEventListener('animationend',dismissIntro,{signal,once:true});
-      // Don't pop the brand in late if a slow asset delays decoding.
-      const cutoff=setTimeout(dismissIntro,400);
+      // The image is inline on built pages. If decoding itself stalls for
+      // too long, leave the board usable rather than flashing a late logo.
+      const cutoff=setTimeout(dismissIntro,800);
       intro.querySelector('img').decode().then(()=>{
         clearTimeout(cutoff);
         if(!signal.aborted)intro.hidden=false;
@@ -5140,7 +5257,7 @@
   for(const group of Object.keys(data.groupRosters??{}))addAliases(group,data.terms[group].name);
   addAliases('ssci','Senate Select Committee on Intelligence');
   const draftTermIds=Object.keys(data.terms).filter(id=>data.terms[id].draftParts||data.terms[id].draftParent);
-  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518','frankenstein','scheduled-vote','hearing',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
+  const legislativeTermIds=new Set([...draftTermIds,...legislativeAliases.values(),...Object.keys(data.replayPieces),'sec618-published','hres518','frankenstein','scheduled-vote','hearing','conduct-watch',...Object.keys(termBillScopes),...['act','subsection','paragraph','subparagraph','clause','subclause','section'].map(key=>key+'-level')]);
   const escapedAlias=label=>label.replace(/[.*+?{}\u0024()|[\]\\]/g,'\\$&');
   const legislativePattern=new RegExp(
     '(?<![\\p{L}\\p{N}-])(?:'+[...legislativeAliases.keys()].sort((a,b)=>b.length-a.length).map(escapedAlias).join('|')+'|(?<=amendments 319 and )320)(?![\\p{L}\\p{N}-])','giu');
@@ -5812,9 +5929,14 @@
       el('p','These were alternatives before the Senate early Dec. 17, not three actions the bill took. The board’s count bubbles count numbered proposals, not versions adopted.'));
     panel.append(
       el('h4','Why five tiny timing edits mattered'),
-      rich(el('p'),'[[thune]] first asked the Senate to accept the House’s surveillance text as-is and filed for a vote to limit debate on that motion. The five numbered proposals only change when the bill would take effect. The Senate Press Gallery describes the maneuver as filling the amendment tree.'),
+      rich(el('p'),'[[thune]] first asked the Senate to accept the House’s surveillance text as-is and filed for a vote to limit debate on that motion. The five numbered proposals only change when the bill would take effect. The Senate Press Gallery calls that “filling the tree”: occupying the available amendment slots.'),
       el('p','A slot is a place for a proposal to be officially pending, not a limit on what senators can write or file. Think of a shared document: there is room for one proposed edit and one edit to that edit. The one-day proposal and the two-day edit occupied both places on the accept-with-a-change path. The three-to-five-day proposals filled positions on the separate committee-referral path.'),
-      el('p','For example, a senator could draft a warrant requirement, but generally could not put it into an occupied slot while the other proposal was pending. That example is hypothetical. The effect was to limit what other senators could bring up at that point, not to defeat an amendment on a vote. The timing edits look like placeholders; that is an inference, not a finding about Thune’s private intent.'));
+      el('p','Treating the timing edits as placeholders is an inference, not a finding about Thune’s motive.'));
+    const occupancy=el('p','All five slots were occupied starting around 12:45 a.m. Eastern on Dec. 17. The Senate withdrew both branches by unanimous consent before it began voting on the unchanged House text at 3:01 a.m. Eastern on Dec. 20, about 74 hours later. This was elapsed time, not time spent debating. ');
+    occupancy.append(link('Withdrawals and final vote','https://www.senate.gov/legislative/LIS/floor_activity/12_19_2026_Senate_Floor.htm'));
+    const filed=el('p','Senators could still file proposals in writing. On Dec. 18, Sen. Rand Paul submitted S.Amdt. 7137, which would require a warrant for certain searches of Americans’ communications. It was printed, ordered to lie on the table, and did not get a floor vote. Filing it did not open a slot. ');
+    filed.append(link('Paul’s printed warrant amendment','https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18.pdf#page=52'));
+    panel.append(occupancy,filed);
     for(const [title,steps] of guide.paths){
       const list=el('ul');
       for(const [key,copy] of steps){
@@ -5823,6 +5945,10 @@
         const item=el('li'),current=id===event.id;
         const heading=current?el('strong',label):btn(label,'event',id,'term');
         if(current){item.dataset.currentPathStep='';heading.setAttribute('aria-current','step');}
+        if(byId.get(id).custodyConductWatch){
+          heading.classList.add('conduct-path-label');
+          heading.prepend(window.FlockCustody.conductIcon(),replayNavigation.icon('amendment'));
+        }
         item.append(heading,rich(el('p'),copy));list.append(item);
       }
       panel.append(el('h4',title),list);
@@ -6470,13 +6596,16 @@
     if(subject?.boardMarker?.icon==='scheduled-vote'||subject?.scheduled&&subject.scheduleVehicle==='ukraine')
       marks.push('scheduled-vote');
     if(subject?.stageBadge?.holdUntil)marks.push('committee-hold');
+    if(subject?.custodyConductWatch)marks.push('conduct-watch');
     if(marks.length){
       const definitions=el('section',null,'pane-metaphor-list');
       definitions.append(el('h3','What the badge means'));
       for(const kind of marks){
         const row=el('p',null,'pane-metaphor');
         row.dataset.metaphor=kind;
-        row.append(replayNavigation.icon(kind),document.createTextNode(iconDefinitions[kind]));
+        row.append(replayNavigation.icon(kind),document.createTextNode(kind==='conduct-watch'
+          ?'Flagged for scrutiny: '+subject.custodyConductWatch+' This is Flock’s editorial mark, not an official finding.'
+          :iconDefinitions[kind]));
         definitions.append(row);
       }
       inspector.append(definitions);

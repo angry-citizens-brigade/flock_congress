@@ -32,10 +32,72 @@ async function frame(width,params){
       assert(vote.getBoundingClientRect().right<=width+1,'vote panel fits '+width);
       f.remove();
     }
+    const trail=document.createElement('iframe');
+    trail.width=width;trail.height=920;
+    await new Promise(r=>{trail.onload=r;trail.src='/';document.body.append(trail)});
+    const w=trail.contentWindow,doc=trail.contentDocument,qtrail=s=>doc.querySelector(s);
+    const selector=qtrail('#forecast-select'),previous=qtrail('#replay-prev'),next=qtrail('#replay-next');
+    const badge=id=>qtrail('.custody-canvas [data-bill="ndaa-compromise"] button[data-event="'+id+'"]');
+    const current=()=>qtrail('.custody-current-title')?.dataset.event;
+    const turn=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+    const jump=async (name,id)=>{
+      const option=[...selector.options].find(o=>o.textContent.includes(name));
+      assert(option,'root day menu contains '+name);
+      selector.value=option.value;selector.dispatchEvent(new w.Event('change'));
+      for(let i=0;i<90&&current()!==id;i++) await turn();
+      assert(current()===id,'navigate to '+id+' not '+current());
+    };
+    const crow='ndaa-11244-crow-amendment-text',mc='ndaa-1699-mcgovern-prints-rule-change',prev='ndaa-1699-previous-question';
+    const mct=mc+'-text';
+    await jump('Iran funding cutoff amendment text',crow);
+    assert(badge(crow)?.querySelector('[data-icon="amendment"]')&&!badge('ndaa-11244-crow-rule-vote-430'),
+      'Crow’s proposed text is on the train before the first documented committee vote');
+    badge(crow).click();
+    assert(qtrail('#inspector a[href*="H11244_amdt_xml261208205532929.pdf"]')&&qtrail('#inspector').textContent.includes('not a new version'),
+      'Crow’s badge opens exact text not represented as adopted');
+    qtrail('#evidence-dialog [data-close-evidence]').click();
+    await jump('prints a proposal to allow a cutoff vote',mc);
+    assert(badge(mc)?.querySelector('[data-icon="procedure"]')&&badge(mct)?.querySelector('[data-icon="amendment"]'),
+      'McGovern’s procedure and proposed rule text are separate');
+    assert(badge(crow)&&!badge(mct).dataset.custodyProposalDisposed,
+      'Crow’s earlier bill amendment is still distinct; no premature rejection');
+    badge(mct).click();
+    assert(qtrail('#inspector a[href*="PgH7193.htm"]')&&qtrail('#inspector').textContent.includes('not add the cutoff by itself'),
+      'printed rule text opens the exact Record and explains its effect');
+    qtrail('#evidence-dialog [data-close-evidence]').click();
+    next.click();await turn();
+    assert(current()===prev&&badge(mct)?.dataset.custodyProposalDisposed===prev,
+      'the next stop is the vote that blocked offering McGovern’s change');
+    assert(!badge(crow)?.dataset.custodyProposalDisposed&&badge(prev)?.querySelector('[data-icon="vote"]'),
+      'the recorded vote is not a vote on Crow’s amendment');
+    previous.click();await turn();
+    assert(current()===mc&&!badge(mct)?.dataset.custodyProposalDisposed,
+      'rewinding removes the strike without moving the bill');
+    trail.remove();
+    const meeting=await frame(width,'acts=NDAA,FIA&replay=ndaa-11244-new-rules-meeting');
+    const md=meeting.contentDocument;
+    assert(md.querySelector('.custody-current-title')?.dataset.event==='ndaa-1699-rule-recommended',
+      'a completed meeting deep link opens the recorded outcome');
+    assert(!md.querySelector('.custody-scheduled[data-event="ndaa-11244-new-rules-meeting"]')&&
+      ![...md.querySelectorAll('#forecast-select option')].some(o=>o.textContent.includes('Scheduled: House Rules Committee to consider new rules')),
+      'completed meeting is removed from both trains and the menu');
+    meeting.remove();
+    const rule=await frame(width,'acts=NDAA&replay=ndaa-1699-rule-recommended');
+    const rd=rule.contentDocument;
+    const recommendation=rd.querySelector('.custody-canvas button[data-event="ndaa-1699-rule-recommended"]');
+    assert(recommendation,'committee recommendation has a board badge');
+    recommendation.click();
+    const rp=rd.querySelector('#inspector');
+    const lead=rp.textContent.indexOf('The committee voted 8–3 to recommend debating H.R. 11244 without floor amendments.');
+    const rejection=rp.textContent.indexOf('The full House later rejected the rule, 212–216');
+    assert(lead>=0&&rejection>lead&&rejection-lead<120&&rp.querySelector('a[href="https://clerk.house.gov/Votes/2026359"]'),
+      'the panel leads with what the rule would do, then links its separate defeat');
+    rule.remove();
     const kaine=await frame(width,'acts=NDAA&replay=ndaa-iran-cutoff-kaine-press');
     const press=kaine.contentDocument.querySelector('.custody-canvas button[data-event="ndaa-iran-cutoff-kaine-press"]');
     assert(press?.textContent==='Sen. Kaine (D–VA) · Press remarks','Kaine badge shows Sen. and surname at '+width);
     assert(press.dataset.custodyEvidenceState==='inferred','Kaine placement remains visibly inferred');
+    assert(!press.querySelector('.conduct-exclamation'),'ordinary reporting is not flagged for conduct');
     kaine.remove();
     const referral=await frame(width,'acts=FIA&replay=fia-house-referred');
     const dReferral=referral.contentDocument;

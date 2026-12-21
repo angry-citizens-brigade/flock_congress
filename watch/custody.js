@@ -371,7 +371,7 @@
           for(const key of (e.custodySpeech??e.custodyFloorActivity).alongside){
             const contextualTrain=trains.get(key);
             if(!contextualTrain)continue;
-            if(e.custodyEvidenceState||e.custodyDraftPlacement){
+            if(e.custodyEvidenceState||e.custodyDraftPlacement||e.custodyConductWatch){
               // Context records stay at the stage they explain. In particular,
               // a missing or blocked amendment must not ride to enactment.
               contextualTrain.evidence??=new Map();
@@ -387,8 +387,12 @@
               });
               if(!e.custodyPlacementOnly)records.set(e.id,e);
             }else{
+              // Put the evidence on the node it describes. A text handoff
+              // cannot turn an earlier speech or floor action into a new one.
+              const holder=e.custodyFloorActivity?.holder??contextualTrain.at;
               contextualTrain.speeches??=new Map();
-              contextualTrain.speeches.set(e.id,e);
+              if(!contextualTrain.speeches.has(holder))contextualTrain.speeches.set(holder,new Map());
+              contextualTrain.speeches.get(holder).set(e.id,e);
             }
           }
           continue;
@@ -405,6 +409,12 @@
         const at=defenseStops[e.id]?.local??train.at;
         if(!train.parked.has(at))train.parked.set(at,{decisions:[],procedure:[],finalization:[],text:[]});
         const pile=train.parked.get(at);
+        const proposedText=byId.get(e.custodyProposalText);
+        if(proposedText&&recordInScope(proposedText)&&custodyBill(proposedText)===key){
+          // One submission stop, two distinct records: action and exact text.
+          appearance.set(proposedText.id,appearance.get(e.id)+.25);
+          if(!pile.text.some(x=>x.id===proposedText.id))pile.text.push(proposedText);
+        }
         const icon=e.boardMarker?.icon??data.replayEvidence[e.id]?.icon;
         const kind=e.custodyKind==='finalization'?'finalization':e.custodyKind==='procedure'?'procedure':
           ballot(e)||knownDecision.has(e.id)?'decisions':
@@ -637,6 +647,18 @@
     return {setPan,endDrag};
 
   }
+  function conductIcon(){
+    const mark=document.createElement('span');
+    mark.className='conduct-exclamation';
+    mark.textContent='!';
+    mark.setAttribute('aria-hidden','true');
+    return mark;
+  }
+  function flagConduct(badge,event){
+    if(!event?.custodyConductWatch||badge.querySelector(':scope > .conduct-exclamation'))return;
+    badge.prepend(conductIcon());
+    badge.dataset.custodyPinnedAtEvent='';
+  }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
     if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
@@ -757,15 +779,15 @@
       board.scrollTo({left:position.left,top:position.top,behavior:'instant'});
       scrollTo({left:position.x,top:position.y,behavior:'instant'});
     }
-    function switchAt(node,at,appearing,done=()=>{}){
+    function switchAt(node,at,appearing,done=()=>{},recordChange=true){
       const before=appearing?'hidden':'visible',after=appearing?'visible':'hidden';
-      node.dataset.custodyPop=appearing?'in':'out';
+      if(recordChange)node.dataset.custodyPop=appearing?'in':'out';
       track(node.animate([{visibility:before},{visibility:after}],
         {duration:at,fill:'backwards',easing:'steps(1, end)'}),()=>{
         delete node.dataset.custodyPop;done();
       });
     }
-    function retire(key,picture,at){
+    function retire(key,picture,at,layoutOnly=false){
       const {copy,view}=picture;
       const shell=el('div',null,'custody-retiring-badge');
       shell.dataset.custodyPopScope=JSON.parse(key)[0];
@@ -773,7 +795,7 @@
       shell.style.left=view.left+'px';shell.style.top=view.top+'px';
       shell.style.width=view.width+'px';shell.style.height=view.height+'px';
       shell.append(copy);foreground.append(shell);
-      switchAt(shell,at,false,()=>shell.remove());
+      switchAt(shell,at,false,()=>shell.remove(),!layoutOnly);
     }
     let panX=0,panY=0,edgeLanding=false,built=false,cameraWidth=W,headerHeight=0,fitHeader=0;
     let reflowDiagram=()=>{},diagramWidth=W,diagramHeight=H;
@@ -927,8 +949,24 @@
       return e;
     }
     const badgeLabel=badge=>[...badge.childNodes]
-      .filter(child=>child.nodeType===3||!child.classList?.contains('custody-debate-support'))
+      .filter(child=>child.nodeType===3||!child.matches?.('.custody-debate-support,.conduct-exclamation'))
       .map(child=>child.textContent).join('').trim();
+    // The proposal's own disposition, never an unrelated later vote, controls
+    // the strike. Replay supplies only the appearances at the selected stop.
+    const markProposalDisposition=(badge,events,appearance)=>{
+      const states=events.map(event=>event.custodyProposalDisposition).filter(Boolean);
+      if(!states.length)return;
+      const label=[...badge.childNodes].find(node=>node.nodeType===3&&node.textContent.trim());
+      if(label){
+        const span=el('span',label.textContent,'custody-proposal-label');
+        label.replaceWith(span);
+      }
+      const disposition=states.find(state=>appearance.has(state.record));
+      if(!disposition)return;
+      badge.dataset.custodyProposalDisposed=disposition.record;
+      badge.setAttribute('aria-label',(badge.getAttribute('aria-label')??badgeLabel(badge))+' · '+disposition.label);
+      badge.title=disposition.label;
+    };
     const record=(event,label,kind,mark)=>{
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       const state=event.custodyEvidenceState;
@@ -973,6 +1011,7 @@
         b.title='U.S. flag: editorial milestone, not a final legislative outcome';
         b.setAttribute('aria-label',(b.getAttribute('aria-label')??stripMarkup(label))+' · U.S. flag: editorial milestone');
       }
+      flagConduct(b,event);
       if(state){
         const note={inferred:'placement inferred',missing:'document not publicly verified',
           blocked:'blocked by objection; no vote',verified:'documented; no change in custody'}[state];
@@ -1630,15 +1669,19 @@
       }
       const arrivals=[];
       if(!badgeHidden)for(const train of trains.values()){
-        for(const id of new Set([...train.parked.keys(),...(train.evidence?.keys()??[]),train.at])){
+        for(const id of new Set([...train.parked.keys(),...(train.evidence?.keys()??[]),...(train.speeches?.keys()??[]),train.at])){
           const here=id===train.at;
           const evidence=train.evidence?.get(id);
+          const speeches=[...train.speeches?.get(id)?.values()??[]].filter(event=>here||currentIds.has(event.id));
           const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
             .map(([kind,items])=>[kind,items.filter(e=>{
+              if(e.custodyConductWatch)return true;
+              // Keep unadopted proposals in historical replay, not on later bill trains.
+              if(e.custodyContextStops&&!e.custodyContextStops.some(id=>currentIds.has(id)))return false;
               if(here)return appearance.get(e.id)>=train.heldSince;
               return kind!=='procedure'&&relevant.has(e.id);
             })]));
-          if(!here&&!evidence?.size&&!Object.values(pile).some(a=>a.length))continue;
+          if(!here&&!speeches.length&&!evidence?.size&&!Object.values(pile).some(a=>a.length))continue;
           const parent=here&&train.actKey&&trains.get(train.actKey)?.at===id?activeRows.get(train.actKey):null;
           const strip=el('div',null,here?'custody-train active':'custody-parked');
           strip.dataset.actColor=train.editions.at(-1)?.record.custodyActColor??billOf(data,train.actKey??train.key).act;
@@ -1783,20 +1826,6 @@
               if(currentIds.has(event.id))car.dataset.custodyCurrent='';
               appendInOrder(car,rank(event));
             }
-            for(const event of train.speeches?.values()??[]){
-              const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
-              const {partial,turns,qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
-              const count=event.debateTurns&&turns.length?' · '+turns.length+(partial?' verified so far':''):'';
-              const badge=record(event,event.boardMarker.label+count,'custody-speech',mark);
-              badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+
-                (event.debateTurns&&turns.length?' · '+turns.length+' speaking turn'+(turns.length===1?'':'s')+(partial?' verified so far':''):'')+
-                (qualifying?' · '+qualifying+(event.debateTurns?' qualifying speaking turn':' qualifying action')+(qualifying===1?'':'s')+
-                  ' with sourced pro-Israel campaign support':'')+
-                (badge.dataset.custodyContextFlag?' · Opening motion by Rep. Mike Rogers, who has sourced pro-Israel campaign support. No speaking turn counted.':''));
-              if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
-              else badge.dataset.custodyStale='';
-              appendInOrder(badge,rank(event));
-            }
             strip.append(docs);
             const old=lastTrains.get(train.key);
             if(animateStep&&old&&old.at!==id){
@@ -1806,7 +1835,7 @@
               // single rewind. A multi-event jump must not animate a fake edge.
               if(backward||forward){
                 const via=forward?train.via:old.via;
-                arrivals.push({docs,strip,oldBounds:oldBounds.get(train.key),via,forward,terminal:via.length>2});
+                arrivals.push({bill:train.key,docs,strip,oldBounds:oldBounds.get(train.key),via,forward,terminal:via.length>2});
               }
             }
             nextTrains.set(train.key,{at:id,via:train.via?.slice()});
@@ -1833,8 +1862,24 @@
           if(here&&id==='law'&&train.enactment){
             appendInOrder(record(train.enactment,'Became law','custody-enacted','law'),rank(train.enactment));
           }
+          for(const event of speeches){
+            const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
+            const {partial,turns,qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
+            const count=event.debateTurns&&turns.length?' · '+turns.length+(partial?' verified so far':''):'';
+            const badge=record(event,event.boardMarker.label+count,'custody-speech',mark);
+            badge.setAttribute('aria-label',(event.custodySpeech?'Public speech · ':'')+event.title+
+              (event.debateTurns&&turns.length?' · '+turns.length+' speaking turn'+(turns.length===1?'':'s')+(partial?' verified so far':''):'')+
+              (qualifying?' · '+qualifying+(event.debateTurns?' qualifying speaking turn':' qualifying action')+(qualifying===1?'':'s')+
+                ' with sourced pro-Israel campaign support':'')+
+              (badge.dataset.custodyContextFlag?' · Opening motion by Rep. Mike Rogers, who has sourced pro-Israel campaign support. No speaking turn counted.':''));
+            if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
+            else badge.dataset.custodyStale='';
+            appendInOrder(badge,rank(event));
+          }
           for(const event of evidence?.values()??[]){
+            if(!here&&event.custodyRetiresWithTrain)continue;
             const badge=record(event,event.boardMarker.label,'custody-speech',event.boardMarker.icon);
+            if(event.custodyPinnedAtEvent)badge.dataset.custodyPinnedAtEvent='';
             if(currentIds.has(event.id)||currentIds.has(event.custodyPlacementRecord))badge.dataset.custodyCurrent='';
             if(event.custodyPlacementRecord)badge.dataset.custodySearchText=event.boardMarker.label;
             appendInOrder(badge,event.custodyPlacementRecord?appearance.get(event.custodyPlacementRecord):rank(event));
@@ -1856,11 +1901,12 @@
                 const members=senateOptions[option];
                 if(e!==members[0])continue;
                 const active=members.find(v=>currentIds.has(v.id))??e;
-                const first=e.boardMarker.code, last=members.at(-1).boardMarker.code.split(' ').at(-1);
+                const filings=members.map((member,i)=>i?member.boardMarker.code.split(' ').at(-1):member.boardMarker.code).join(', ');
                 const label=option===0?'S. 1353 · Sen. Thune (R–SD) asks Senate to accept House text as-is':
-                  'OR '+first+(members.length>1?'–'+last:'')+' · Sen. Thune (R–SD) asks Senate to '+
+                  'OR '+filings+' · Sen. Thune (R–SD) asks Senate to '+
                     (option===1?'accept House text with a change':'send it to committee');
                 const badge=record(active,label,'custody-procedure custody-senate-option',option?'amendment':'procedure');
+                flagConduct(badge,members.find(member=>member.custodyConductWatch));
                 badge.dataset.custodyOptionMembers=members.map(v=>v.id).join(' ');
                 if(members.some(v=>currentIds.has(v.id)))badge.dataset.custodyCurrent='';
                 else badge.dataset.custodyStale='';
@@ -1870,13 +1916,15 @@
                   badge.setAttribute('aria-label',(badge.getAttribute('aria-label')??label)+' · '+members.length+' numbered amendment'+(members.length===1?'':'s'));
                   badge.append(bubble);
                 }
+                markProposalDisposition(badge,members,appearance);
                 appendInOrder(badge,rank(e));
                 continue;
               }
               const badge=record(e,localLabel(e),'custody-'+kind,defenseStops[e.id]?.icon??
                 (kind==='text'?(e.custodyDocumentKind??e.boardMarker?.icon??mark):
                   kind==='procedure'?procedureIcon(e,mark):mark));
-              if(currentIds.has(e.id))badge.dataset.custodyCurrent='';
+              markProposalDisposition(badge,[e],appearance);
+              if(currentIds.has(e.id)||[...currentIds].some(id=>byId.get(id)?.custodyProposalText===e.id))badge.dataset.custodyCurrent='';
               else badge.dataset.custodyStale='';
               appendInOrder(badge,rank(e));
             }
@@ -2009,7 +2057,11 @@
       // The provisional first camera runs before the trains exist.
       if(initialCamera)fitReferenceKey='';
       if(!fitActivityScene(arrivals,geometry))resizeCamera(initialCamera);
-      if(!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)fittedEvidence(new Set([...currentIds,appointment?.id]));
+      // Timeline playback keeps the reader's framing, even at 100% Fit.
+      // Panning to the final badge here strands outgoing badges at their old
+      // screen positions and makes the train appear to jump on rewind.
+      if(!animateStep&&!activityReplay&&!replayCameraTaken&&fitMode&&!initialCamera&&!badgeHidden)
+        fittedEvidence(new Set([...currentIds,appointment?.id]));
       const newMarks=animateStep?badgeMap():new Map();
       // Match the same source badge across the origin and the Organ train.
       // This is an editorial arc, never a legislative route on the board.
@@ -2099,6 +2151,44 @@
         }else flyIn(enterEdge);
       }
       flyOut(leaveLocal);
+      // Non-text cars disappear before a node change, not at their new
+      // coordinates while the text is still traveling. A pinned conduct
+      // badge explains its own event and never participates in this swap.
+      const movingStrips=new Set(arrivals.map(({strip})=>strip));
+      const carriedContext=new Map();
+      const movingBills=new Set(arrivals.map(({bill})=>bill));
+      for(const [key,badge] of newMarks){
+        const [kind,bill]=JSON.parse(key);
+        // A parked row or context stack can contain the same procedure as
+        // the old active row. It must not flash at the destination during
+        // travel. Gates have their own choreography; conduct stays pinned.
+        if(kind!=='train'||!movingBills.has(bill)
+          ||badge.matches('.custody-moving-text,[data-current-edition],[data-custody-pinned-at-event],.custody-section')
+          ||badge.closest('.custody-text-train,.custody-moving-text'))continue;
+        const prior=oldMarks.get(key);
+        if(prior)carriedContext.set(key,{badge,prior});
+      }
+      if(carriedContext.size){
+        delay+=badgeBeat;
+        for(const [key,{prior}] of carriedContext)retire(key,prior,delay,true);
+      }
+      // Keep surviving texts together while space closes before departure.
+      const canvas=root.getBoundingClientRect();
+      const reflowDuration=170;
+      let reflowed=false;
+      for(const [key,badge] of newMarks){
+        const prior=oldMarks.get(key);
+        if(!prior||!badge.matches('.custody-moving-text,[data-current-edition]')
+          ||[...movingStrips].some(strip=>strip.contains(badge)))continue;
+        const a=centerInWorld(prior.view,oldCanvas,oldZoom);
+        const b=centerInWorld(badge.getBoundingClientRect(),canvas,zoom);
+        const dx=a[0]-b[0],dy=a[1]-b[1];
+        if(Math.abs(dx)<1&&Math.abs(dy)<1)continue;
+        track(badge.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],
+          {duration:reflowDuration,delay,easing:'ease-in-out',fill:'backwards'}));
+        reflowed=true;
+      }
+      if(reflowed)delay+=reflowDuration;
       if(!rewind&&enterEdge.length&&arrivals.length)delay+=gateBeat;
       const routeStart=delay;
       let travel=0;
@@ -2121,11 +2211,29 @@
         const ownsPole=strip.parentElement===stack;
         if(ownsPole)stack.classList.add('custody-in-flight');
         const duration=terminal?1750:850;
-        travel=Math.max(travel,duration);
-        const cars=[docs,...strip.querySelectorAll(':scope > .custody-moving-text')]
-          .filter(car=>car===docs||oldMarks.has(stageKey(car)));
-        for(const car of cars){
-          const motion=car.animate(frames,{duration,delay:routeStart,easing:'linear',fill:'backwards'});
+        const leadShift=[prior[0]-next[0],prior[1]-next[1]];
+        const cars=[{car:docs,shift:leadShift}];
+        for(const child of strip.children){
+          const text=child.matches('.custody-moving-text')?child:
+            child.querySelector(':scope > .custody-moving-text');
+          const old=text&&oldMarks.get(stageKey(text));
+          if(!old)continue;
+          // Some text cars carry a raised section tag. Move the wrapper as
+          // one car, so the tag and its text never split during the handoff.
+          const start=centerInWorld(old.view,oldCanvas,oldZoom);
+          const finish=centerInWorld(text.getBoundingClientRect(),canvas,zoom);
+          cars.push({car:child,shift:[start[0]-finish[0],start[1]-finish[1]]});
+        }
+        const pack=cars.some(({shift})=>Math.hypot(shift[0]-leadShift[0],shift[1]-leadShift[1])>=1)
+          ?reflowDuration:0;
+        const elapsed=duration+pack;
+        travel=Math.max(travel,elapsed);
+        for(const {car,shift} of cars){
+          // Only the text cars travel. Close any gaps before undocking.
+          const keyframes=pack?[{
+            offset:0,transform:'translate('+shift[0]+'px,'+shift[1]+'px)',easing:'ease-in-out'
+          },...frames.map(k=>({...k,offset:(pack+k.offset*duration)/elapsed}))]:frames;
+          const motion=car.animate(keyframes,{duration:elapsed,delay:routeStart,easing:'linear',fill:'backwards'});
           track(motion,car!==docs?undefined:()=>{
             if(ownsPole)stack.classList.remove('custody-in-flight');
             temporary.forEach(x=>x.remove());
@@ -2148,7 +2256,16 @@
       }
       delay+=travel;
       if(rewind&&leaveEdge.length&&travel)delay+=gateBeat;
-      flyIn(enterLocal);
+      // Restore the compacted row only after the text docks. Use its
+      // chronological DOM order for both returning and newly added badges.
+      const show=new Set([...enterLocal,...carriedContext.keys()]);
+      for(const [key,badge] of newMarks){
+        if(!show.has(key))continue;
+        if(carriedContext.has(key)){
+          delay+=badgeBeat;
+          switchAt(badge,delay,true,undefined,false);
+        }else flyIn([key]);
+      }
       if(rewind){flyOut(leaveEdge);flyIn(enterEdge);}
       motionUntil=animateStep&&delay?performance.now()+delay:0;
       lastTrains=nextTrains;
@@ -2407,7 +2524,7 @@
         const moat=horizontalMoat(vw);
         // Reserve a little extra for final font metrics, classic scrollbars,
         // and subpixel layout in the overview rather than crowding either edge.
-        const fitSlack=8;
+        const fitSlack=phoneViewport.matches?5:8;
         const fitWidth=Math.max(1,vw-2*moat-2*fitSlack),fitHeight=Math.max(1,frameHeight-2);
         let probe=Math.min(1,fitWidth/Math.max(1,cameraWidth-chamberLeft),
           fitHeight/Math.max(H,root.offsetHeight));
@@ -2517,6 +2634,15 @@
         return;
       }
       const resized=width!==lastWidth||limit!==lastCap,oldHeader=headerHeight;
+      // Recovery Fit is measured in CSS pixels for one viewport. Keeping
+      // a phone's scale as desktop's 100% produces a tiny board even at
+      // 160%. Rebaseline settled automatic fits, not an active replay or
+      // a camera the reader took over during the motion.
+      if(resized&&built&&!activityReplay&&!replayCameraTaken&&activityFitFloor!==null){
+        activityFitFloor=null;
+        activityLanding=null;
+        fitReferenceKey='';
+      }
       headerHeight=head;lastWidth=width;lastCap=limit;
       // Use a stable layout for Fit. Long, readable trains can extend into
       // the panning room without shrinking the entire board on each step.
@@ -2736,11 +2862,14 @@
       });
     }
     function activityTargets(ids){
-      const marks=[...root.querySelectorAll(badgeSelector)].filter(badge=>
+      if(badgeHidden)return [];
+      return [...root.querySelectorAll(badgeSelector)].filter(badge=>
         ids.has(badge.dataset.event)||ids.has(badge.dataset.custodyVersion)||
-        badge.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id)));
-      const focus=root.querySelector('.custody-focus');
-      return marks.length?marks:focus?[focus]:[];
+        badge.dataset.custodyOptionMembers?.split(' ').some(id=>ids.has(id))||
+        [badge,badge.closest('.custody-moving-text'),badge.closest('.custody-text-train')]
+          .some(node=>node?.getAnimations().some(animation=>
+            animation.playState==='running'&&animation.effect?.getKeyframes().some(key=>key.transform))));
+
     }
     return {setBadgesHidden(hidden){
       if(badgeHidden===hidden)return;
@@ -2752,5 +2881,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
