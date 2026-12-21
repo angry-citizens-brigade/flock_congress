@@ -1,10 +1,12 @@
 # Flock Congress release log
 
-Versions v.1.0.1–v.1.0.37 were reconstructed from successful production promotions and were not numbered at the time. Dates are the linked production runs’ dates in Eastern time. Staging and verification runs do not count.
+Retrospective versions for 75 verified production builds, grouped by Eastern date. The v.0 series reconstructs the original Explorer board. Dec. 14’s v.1.0.0 marks the redesign of the background process diagram and the change to Custody as the default view. The version labels are new; the original builds and source commits are unchanged.
+
+**Major** marks a redesign that changes how readers use the board or an incompatible interface change. **Minor** adds a capability or a major new way to explore the record. **Patch** fixes or refines existing behavior, wording, or evidence. Each verified production deployment gets its own entry and the highest applicable bump. Staging and verification-only runs do not count.
 
 ## Unreleased
 
-## v.1.0.37
+## v.1.9.5
 
 Released: 2026-12-20
 
@@ -12,7 +14,7 @@ Released: 2026-12-20
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50703910035) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/248b3011c9ef9637ec062094fc89a8886ad5afaa)
 
-## v.1.0.36
+## v.1.9.4
 
 Released: 2026-12-20
 
@@ -20,7 +22,7 @@ Released: 2026-12-20
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50690597342) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/847bafe59861306cae1905916d42da1b45870987)
 
-## v.1.0.35
+## v.1.9.3
 
 Released: 2026-12-20
 
@@ -28,7 +30,7 @@ Released: 2026-12-20
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50592209090) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1f37a587e797802d4556d399c35a330513ceadda)
 
-## v.1.0.34
+## v.1.9.2
 
 Released: 2026-12-19
 
@@ -36,7 +38,7 @@ Released: 2026-12-19
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50465733443) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/845d2ae94983edfff3cfe4b2ac5d515e58f3d223)
 
-## v.1.0.33
+## v.1.9.1
 
 Released: 2026-12-18
 
@@ -44,15 +46,15 @@ Released: 2026-12-18
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50391989435) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/82f152168ddf6bf68cd6569ebac56f20e57a9a9a)
 
-## v.1.0.32
+## v.1.9.0
 
 Released: 2026-12-18
 
-- Trace the Iran cutoff drafts and blocked request, and show missing evidence.
+- Trace the Iran cutoff negotiations, including missing or inferred evidence, and distinguish attributed interviews from legislative actions.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50359192431) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f05d510ac846a1e27530e37320aa1d20678898e6)
 
-## v.1.0.31
+## v.1.8.1
 
 Released: 2026-12-18
 
@@ -60,23 +62,23 @@ Released: 2026-12-18
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50269016963) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/7c175b716748f56891225e0c899f6fd5c6a7790d)
 
-## v.1.0.30
+## v.1.8.0
 
 Released: 2026-12-18
 
-- Give upcoming dates room and distinguish chamber notices.
+- Show verified chamber notices and deadlines in Activity without treating them as votes. Give upcoming dates more room.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50256054919) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/96291b55b0b06fb6b2d3492afb480f57e3ce2cc1)
 
-## v.1.0.29
+## v.1.7.0
 
 Released: 2026-12-18
 
-- Record S. 1353’s Senate handoff and pending proposals.
+- Show the Senate’s competing paths on S. 1353 with linked procedural explanations; record receipt and the pending proposals.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50249716051) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/0c49037ff6c532e2e16df0b4ccf4e7a741c30ed3)
 
-## v.1.0.28
+## v.1.6.4
 
 Released: 2026-12-18
 
@@ -84,7 +86,7 @@ Released: 2026-12-18
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50238516623) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/4ab08809b441a3fcbdd8727b580a09efd02a30b3)
 
-## v.1.0.27
+## v.1.6.3
 
 Released: 2026-12-17
 
@@ -92,7 +94,7 @@ Released: 2026-12-17
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50156252477) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/34d0820a81b963d249869caffd0e3a9687a9930d)
 
-## v.1.0.26
+## v.1.6.2
 
 Released: 2026-12-17
 
@@ -100,7 +102,7 @@ Released: 2026-12-17
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50150188086) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/78ce8d5cf158e4949d76b0065f448eeaef6e3df7)
 
-## v.1.0.25
+## v.1.6.1
 
 Released: 2026-12-17
 
@@ -108,15 +110,15 @@ Released: 2026-12-17
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50133672052) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1e089ff77519e06c81fbcd039b0daf8e3c4cc279)
 
-## v.1.0.24
+## v.1.6.0
 
 Released: 2026-12-17
 
-- Add current-board search and connect S. 1353’s original and surveillance texts.
+- Search visible board badges and jump to their exact positions. Add the Memorial filter and connect S. 1353’s original and surveillance texts.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50129037437) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/cb98a3d886e234de397bb49335d4364b159b41e5)
 
-## v.1.0.23
+## v.1.5.2
 
 Released: 2026-12-17
 
@@ -124,7 +126,7 @@ Released: 2026-12-17
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50003435476) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/68875fc7d91387acf0dd32136561438f101c6b7d)
 
-## v.1.0.22
+## v.1.5.1
 
 Released: 2026-12-17
 
@@ -132,15 +134,15 @@ Released: 2026-12-17
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49981964624) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/9a8d1239586253d70e22d585146334267d2636f4)
 
-## v.1.0.21
+## v.1.5.0
 
 Released: 2026-12-16
 
-- Record the Dec. 16 fast-track floor action.
+- Give floor debate its own badge and evidence for recorded speaking turns; record the Dec. 16 fast-track actions.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49915149371) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/27e6aa409481854f8f2bdf109d3e6111d50a91d7)
 
-## v.1.0.20
+## v.1.4.1
 
 Released: 2026-12-16
 
@@ -148,15 +150,15 @@ Released: 2026-12-16
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49757398726) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d2e54d103128a01c7ce46ea6587d29703454204c)
 
-## v.1.0.19
+## v.1.4.0
 
 Released: 2026-12-16
 
-- Update the board for Dec. 16 records.
+- Show verified floor remarks as their own record type, separate from votes and bill movement.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49752995219) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d90714b924fbf2317fe9308ccc6ae93802b67507)
 
-## v.1.0.18
+## v.1.3.2
 
 Released: 2026-12-16
 
@@ -164,7 +166,7 @@ Released: 2026-12-16
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49742094580) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f0f045483ebe70ee138250e67f4189dfcd41aa54)
 
-## v.1.0.17
+## v.1.3.1
 
 Released: 2026-12-16
 
@@ -172,15 +174,15 @@ Released: 2026-12-16
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49728843525) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/c0bd3e938f8324e30538cf08cf86d1a76ff711a6)
 
-## v.1.0.16
+## v.1.3.0
 
 Released: 2026-12-15
 
-- Rearrange phone controls and improve board height and focus.
+- Add a phone-first board and playback layout, exact activity-to-badge jumps, and Home Screen icons.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49720519851) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/695507b84c2cb7c50d53a455af206736c4da5e59)
 
-## v.1.0.15
+## v.1.2.13
 
 Released: 2026-12-15
 
@@ -188,7 +190,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49653526140) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/eae19d50e9b4ee571fcd18a386c3b9d944911bd5)
 
-## v.1.0.14
+## v.1.2.12
 
 Released: 2026-12-15
 
@@ -196,7 +198,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49627214015) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f08d05c6cf8198148c84ba5ece8eb792928fa7f7)
 
-## v.1.0.13
+## v.1.2.11
 
 Released: 2026-12-15
 
@@ -204,7 +206,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49620462000) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/dab4a23cc45ac405f06231fed009306f7ef81eca)
 
-## v.1.0.12
+## v.1.2.10
 
 Released: 2026-12-15
 
@@ -212,7 +214,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49616854694) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/8a1f2f123afb67e4903b3695114e183aa606c678)
 
-## v.1.0.11
+## v.1.2.9
 
 Released: 2026-12-15
 
@@ -220,7 +222,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49613672402) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/798902ab28cb206942d16d9aeaa81a9c45a5a961)
 
-## v.1.0.10
+## v.1.2.8
 
 Released: 2026-12-15
 
@@ -228,7 +230,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49610247457) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1340dacf57b5b3441398c55229dd4990b685d0f9)
 
-## v.1.0.9
+## v.1.2.7
 
 Released: 2026-12-15
 
@@ -236,7 +238,7 @@ Released: 2026-12-15
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49485298773) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/e32bbbd283006eeb4c46bfccdcca94ebed4c1218)
 
-## v.1.0.8
+## v.1.2.6
 
 Released: 2026-12-14
 
@@ -244,7 +246,7 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49461002149) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/33e4079ce3de38dbec1ecba8fc3e66205e444248)
 
-## v.1.0.7
+## v.1.2.5
 
 Released: 2026-12-14
 
@@ -252,7 +254,7 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49418148361) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/b1d9eec0860037fe2ddbdf7ed8eec5fc9580cb11)
 
-## v.1.0.6
+## v.1.2.4
 
 Released: 2026-12-14
 
@@ -260,7 +262,7 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49254719424) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/991b85da7a7d37aa04259abe3d2a575edbcebbe7)
 
-## v.1.0.5
+## v.1.2.3
 
 Released: 2026-12-14
 
@@ -268,7 +270,7 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49248449429) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/336701c2b3adf2cd06290e59430ac03e725a107b)
 
-## v.1.0.4
+## v.1.2.2
 
 Released: 2026-12-14
 
@@ -276,7 +278,7 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49245304229) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/90e9039f2c89a5fb0373a1e56add073015a1cbd9)
 
-## v.1.0.3
+## v.1.2.1
 
 Released: 2026-12-14
 
@@ -284,19 +286,19 @@ Released: 2026-12-14
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49243479337) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/27ec0a85dfdbc5a1e54c1d8a69bd51798978c08f)
 
-## v.1.0.2
+## v.1.2.0
 
 Released: 2026-12-14
 
-- Show text-source links and align the Act key with active filters.
+- Follow verified NDAA text lineage and open exact section comparisons from linked source badges.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49239251576) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f1701da739d2bc711da1b02b8c8c0e613861ab87)
 
-## v.1.0.1
+## v.1.1.0
 
 Released: 2026-12-14
 
-- Show source-backed watch eyes.
+- Add source-backed watch markers to the Custody board, with an explanation for each marked record.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49230557160) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/c2093e52ae9bcc48bb7a0a61a92f2e3ce8618ae5)
 
@@ -304,261 +306,322 @@ Released: 2026-12-14
 
 Released: 2026-12-14
 
-- Open directly on the Custody board without a mode button. Existing replay links still work.
-- Use the Act picker to filter the Custody board. There is no separate Bill Filters menu.
-- Keep an Act color key in the upper-right corner of the board while panning and zooming.
-- Show the official measure name and link the applicable text version in bill-related evidence panels.
-
-- Give the Ukraine Support Act a verified Custody replay from introduction through failed Senate cloture, distinguishing rule, petition, vote and schedule badges.
-
-- Append the same scheduled Rules Committee meeting to the separate H.R. 11244 and H.R. 11245 trains without moving either bill.
-
-- On Custody, New activity lists and navigates only to badges added on the selected day and present at the current stop.
-
-- Show a fit-and-replay prompt for off-screen activity. Use one timeline button for Jump to today and Replay day.
-
-- Add instant first and last timeline stops beside the previous and next action buttons.
-
-- Replay the introduced H.R. 11244 package at House Introduction before its documented same-day committee referral.
-
-- Keep the House and Senate Iran funding cutoff drafts at their respective origins once published, without depicting a formal filing or bill transfer.
-
-- Keep text across the Custody map at least five rendered points, including node descriptions and route labels.
-
-- List the dated House Rules Committee roster and sourced campaign support on NDAA rule records.
-
-- Jump to the last event on a timeline date instantly; play the day only with the Replay control.
-
-- Append the Nov. 10 signed letter to each NDAA train it cites and spell out which provisions the signers asked to leave out.
-
-- Give H.Con.Res. 126 its own train from introduction and Foreign Affairs referral through House passage.
-
-- Keep train badges at least 5 pt at the rendered zoom, scaling icons and padding with their type.
-
-- Lead procedure evidence panes with the debate limits, permitted amendments, attachment instructions, and outcome at that step.
-
-- Highlight the last-opened Custody badge and return to the same spot when its evidence closes.
-
-- Make NDAA and IAA replay evidence fit on the Custody board, show scheduled meetings separately, and tint both Jump to menus with the Act palette.
-
-- Spell out yes and no vote counts across Custody, and mark superseded text editions with dotted borders. Keep the full train visible.
-
-- Add an experimental custody-board view that keeps offices and chambers fixed, distinguishes confirmed handoffs from decisions, and groups procedure and finalization records.
-
-- Add the Dec. 12 H.R. 1520 signing with a through-route and enactment icons, close the Organ and Ukraine funding forecasts, and link the dated House Rules packet.
-
-- Use dated primary sources and direct bill text in evidence panes. Show each explanation once and distinguish the Senate’s effective-date amendments from the separate Iran funding proposal.
-
-- Explain the Organ bill’s title-only correction and link its exact text and both dated chamber records.
-
-- Keep Organ replay badges spaced through forward and reverse travel, append votes in order without moving parked badges, use the standard foreground entrance for the title correction, and clear the legend divider.
-
-- Keep superseded vote schedules off the replay board and align the desktop legend with its controls.
-
-- Keep Organ-only replay on related records and fit the Jump to dropdown to its longest option when space permits.
-
-- Open with the upcoming calendar in view without changing the selected replay or board camera.
-
-- Remove resolved vote schedules from replay navigation while preserving the original schedule in earlier board frames.
-
-- Replay the Senate’s 82–14 acceptance of the House funding rewrite separately from the debate and budget votes.
-
-- Open evidence for standalone surveillance bill badges and stop filtered rows from extending visible flagpoles.
-
-- Open Explorer directly at the homepage, preserve existing Explorer links, and add Project docs below the board.
-
-- Mark H.R. 11244’s published text as Frankenstein and include tall train stacks in Fit to view.
-
-- Put Frankenstein bill first in the board legend.
-
-- Show the July H.R. 8800 §219 omission beside the December House defense draft, without implying a strike vote.
-
-- Give the Foreign Intelligence Accountability Act (H.R. 11245) its own filter and source-backed House timeline.
-
-- Explain that the House stopgap (H.R. 1520) Senate roll call on ending debate is separate from accepting the House text.
-
-- Show the House’s no-objection debate order for H.Con.Res. 126 on its own connector, before floor consideration and the recorded vote.
-
-- Backfill H.Con.Res. 126’s Nov. 10 introduction and House Foreign Affairs referral, and place its recorded House vote at the passage connector.
-
-- Preserve board zoom and pan when changing visibility or Act filters.
-
-- Keep the scheduled H.R. 1520 procedural vote at the end of its existing Senate setup train.
-
-- Move the legend scrollbar below the event labels and show a drag-to-pan hint when the legend overflows.
-
-- Replay the rejected defense and surveillance rule, the separate House Iran withdrawal vote, and the House funding correction. Track the two confirmed upcoming decisions and revise carrier odds.
-
-- Jump from bill filter badges to their board positions without changing the selected date, and keep change-trail timestamps compact. Curve the historical attachment arrow above the badge corners.
-
-- Put confirmed carrier text ahead of forecasts, prioritize government funding, and label potential additions as text that could be stitched in.
-
-- Focus watch eyes on current decisions while preserving older eyes in historical replay.
-
-- Make dates and verified Eastern times prominent in evidence panes, and show verified times between the Act and the event in both date menus.
-
-- Open H.R. 11245 as a separate, source-linked surveillance bill with its sponsor, what it renews, and how it could be attached to H.R. 11244.
-
-- Keep the selected day fixed during quiet-day latest activity playback, and keep procedural badges until their own bill is ready to move.
-
-- Hide graph watch eyes on initial load; keep the 👀 checkbox as an opt-in.
-
-- Replay the House funding rewrite, Senate procedural votes and filings, and the recommended NDAA rule. Mark the possible surveillance attachment as conditional.
-
-- Label H.R. 11244 as the House-published defense draft and show the $2.3B Pentagon addition as already in the posted Organ funding draft.
-
-- Attach proposed and rejected House rules to their own bill at 3H; keep adoption votes at the gate.
-
-- Replay H.R. 1520 from introduction through its committee votes, both chamber passages, and the separate posted House funding proposal.
-
-- Give Organ and Ukraine distinct Act filters, a stitched-bill icon, and source-linked carrier forecasts. Add plain-language tooltips for every icon.
-
-- Record the posted H.R. 11244 defense text and House Rules meeting, the separate H.R. 1520 funding proposal, and the House Iran funding cutoff draft. Keep the H.R. 2913 procedural vote at the Senate gate.
-
-- Add the 2S Senate committee node. Replay documented referrals and reporting, without changing direct Senate receipt or implying that reporting is passage.
-
-- Add click-and-drag panning to the desktop timeline without changing the selected day.
-
-- Keep the June 24 S. 4784 cloture filing visible on its trail when replaying the July 14 vote.
-
-- Keep Jump to selector colors consistent for every Act on desktop and mobile.
-
-- Move H.R. 2913 and H.R. 8800 all the way to 3S on Senate receipt and show first reading separately when verified. Give the Act button a white background and larger square swatches.
-
-- Keep first reading, calendar placement, and cloture filing on the same bill trail at 3S.
-
-- Group Bill filters in Act order and match the Act picker’s close behavior.
-
-- Shorten the Jump to Act labels and keep the Senate setup text within the card.
-
-- Put the Act code immediately after the date in both Jump to menus.
-
-- Keep forecast dates amber on the timeline while retaining Act-colored graph badges.
-
-- Route House bills directly toward Senate floor setup; receipt pauses the same bill badge without adding a badge or review step.
-
-- Keep the Act picker open while using the board, with a close button and larger light-filled checkboxes.
-
-- Keep Senate receipt at 6S and route first reading, calendaring and pending floor-access votes through 3S.
-
-- Color-code Act families across Flock and use dotted forecast borders without switching Act colors.
-
-- Start the dotted forecast rail at Today in every Act view, including gaps without a recorded event.
-
-- Separate the failed Senate debate route and ballot from the optional start-over loop.
-
-- Open Today on its first recorded or scheduled event and skip the duplicate date-only replay stop.
-
-- Keep page controls and records fixed during graph zoom; retire forecasts after their Eastern date without removing recorded or scheduled activity.
-
-- Stack multiple ballots at a shared gate without overlap, and cover scrolled content above the evidence header.
-
-- Add a Senate floor-access node and trace source-backed NDAA and IAA openings, floor rules, and blocked votes.
-
-- Fit the board before navigating with the timeline, replay arrows, or date dropdowns.
-
-- Enrich lawmaker names in both date menus and skip internal staging notices in replay.
-
-- Use one live Ukraine bill badge for the Senate handoff, retaining the dated receipt.
-
-- Pair recorded gate votes with their edge labels across the wire, rather than docking them on node badge rows.
-
-- Keep the debate-rule badge and append its recorded adoption vote; left-align badge text.
-- Make floor handoffs sweep above the junction, with the discharge route distinct from the bill’s direct hop.
-
-- Keep the board position and zoom when changing dates from the timeline or date menus.
-
-- Arc the Ukraine bill into the floor route after the recorded rule vote, without using the committee exit.
-
-- Show a recorded-vote ballot when the House adopts a debate rule rather than adding a check to the proposal badge.
-
-- Replay recorded votes first, then move the badges that vote advanced.
-
-- Start day clicks at the first recorded action rather than skipping to the end.
-
-- Enable mouse-wheel zoom over the graph by default, anchored at the pointer.
-
-- Replay individual actions on the same day and animate the Ukraine bill and debate rule along their own paths.
-
-- Keep short year suffixes on timeline dates more than a year from Today, without adding extra breaks.
-
-- Add inline footnotes for legislative jargon and a standalone glossary linked from evidence panes and the education guide.
-
-- Show the Ukraine bill and proposed debate rule at committee on referral, with a red count of verified referrals on the bill badge.
-
-- Give the discharge petition a node parallel to committee review. Both paths meet at floor procedure before the House takes up the bill.
-
-- Show House committee review as a separate stage, route discharge petitions around it, and remove overlapping labels at the floor junction.
-
-- Give the starting node its own leftmost column and use a flat, native speaking-head silhouette for debate rules.
-
-- Press and drag to pan without switching modes. Show a four-way move cursor while held.
-
-- Double-click the board background for one Zoom In step without changing badge or node clicks.
-
-- Add a separate House floor-access node for debate rules and discharge petitions; reindex the full process without changing evidence links.
-
-- Mark calendar-year changes with a break and add short years to both boundary dates, without changing the spacing formula.
-
-- Show debate rules with a speaking-mouth badge and their own resolution number; mark adopted rules with a check.
-
-- Dock new and traveling badges together, then raise the flagpole.
-
-- Apply Act checkboxes immediately and keep the board, date menus, desktop scrubber, bill filters, and activity counts in sync.
-
-- Add a sourced Ukraine Support Act (H.R. 2913) replay and Act filter. Separate the original bill history, the intended funding route, and unconfirmed provisions.
-
-- Use FY2027 NDAA on both chamber forecasts and explain potential bill numbers in each evidence pane.
-
-- Name the FY2027 NDAA on the draft-watch badge and distinguish the watch window from a release date.
-
-- Lift the fog on the lead-up to forecast badges while keeping unconfirmed steps dotted.
-
-- Replay forecast badge arrivals when moving between dates that share the same events, and name the matching date in the banner.
-
-- Fill in quiet days on the forecast timeline with muted weekdays and date numbers.
-
-- Animate the flagpole upward as badges dock, and move compound letter badges intact.
-
-- Show matching forecast counts on the timeline and in the Forecast menu. Put the bill number after the vote icon or use the Act when a forecast has no confirmed bill number.
-
-- Separate forecast scenarios from recorded activity and make the funding-only scenario unambiguous.
-
-- Keep one main envelope at the negotiation node, retain scoped bill references, and invert the selected date’s green count.
-
-- Replace the same-day events menu with green timeline activity totals and keep earlier steps reachable in New activity.
-
-- Keep the board still when turning Pan on or off, including at Fit to view.
-
-- Add party-grouped, searchable House roll-call rosters and link each voter to their profile.
-
-- Limit New activity to the selected day, explain each entry, and count activities rather than badge copies.
-
-- Show the House passage ballot on the marked connector only at its recorded vote, with the vote still reachable from the history footer.
-
-- Align badge rows above their nodes and connect them with a short matching pole without rerouting the graph.
-
-- Add a dated change trail to evidence panes and clear leftover badge outlines when hiding board badges.
-
-- Keep superseded House drafts and past-step amendment badges on their own replay steps; link adopted changes from the text that still contains them.
-
-- Add a sealed-document legend entry and badge for verified enactment, separate from the recorded-vote icon.
-
-- Turn signed correspondence into an email-style pane with exact bill and section jumps on the selected day, keeping unresolved matches separate.
-
-- Show each Luna amendment separately, with its original House Rules submission number throughout and its report item number in the evidence pane.
-
-- Link the top highlighted provision to its published bill. When several sections are highlighted, show their ranks in numbered bubbles.
-
-- Use one standalone Hide badges / Show badges button to the left of Pan. Pan to center any part of the board without leaving Fit to view.
-
-- Add the July 13 submission of S.Amdt. 6574 and the exact §618 source. Keep it separate from the November letter and distinguish submission from adoption.
-- Combine the book icon with the bill number for the same published version. Preserve distinct earlier versions, section watch flags, and the amendment’s expandable section list.
-- Improve the timeline, badge navigation, responsive graph controls, and source-linked plain-English panes. Document supported device widths.
+- Redesign the background flow diagram around fixed House and Senate stages so readers can see who holds a bill, where it moved, and which actions occurred without moving it.
+- Make Custody the default board and remove the mode switch. Existing replay links still work.
+- Filter with the Act picker alone, with an Act color key that stays put during pan and zoom.
+- Show official measure titles and link the matching text edition from evidence panels.
 
 [Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49228444124) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/4c69169ca898bb83ab9ca273c58250fb111c5ee8)
 
-## Development notes through v.1.0.37
+## v.0.9.2
+
+Released: 2026-12-13
+
+- Replay the House stopgap’s final agreement and signing; mark enactment separately from passage.
+- Clarify the Capitol Switchboard label.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49199813972) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/0aa8a22331667bb900cd7a2c85006dcdb19b1372)
+
+## v.0.9.1
+
+Released: 2026-12-12
+
+- Show the Capitol Switchboard number and simplify the call label.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48952208972) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/b1b97915cfdbcc7974656e0000975a92ab6934a9)
+
+## v.0.9.0
+
+Released: 2026-12-12
+
+- Call the Capitol Switchboard directly from a dedicated board control.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48951494802) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/7f2dcd017da6472b0a1b9d212b4881acabc88428)
+
+## v.0.8.10
+
+Released: 2026-12-12
+
+- Align timeline controls and stop Text Sources from replaying twice.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48950234688) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/6fcf24abdb2d414d40ef3d6d039f7308dbb4f498)
+
+## v.0.8.9
+
+Released: 2026-12-12
+
+- Link explanations to dated sources and keep lawmaker panels usable when contact details are missing.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48949358298) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/251e568e5c4207477a3e7c7d801a2a1f7187f919)
+
+## v.0.8.8
+
+Released: 2026-12-12
+
+- Explain the Organ bill’s title correction and link the official records and text.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48948333447) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/fc2245075a4e818a69ab4c259f3efc00ac2df25b)
+
+## v.0.8.7
+
+Released: 2026-12-12
+
+- Keep Organ bill badges spaced and connected in both playback directions.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48947849095) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/9117b83c6b9af23b3a4924ba75a1b5db0b5a17fa)
+
+## v.0.8.6
+
+Released: 2026-12-12
+
+- Separate overlapping vote badges and keep the legend aligned with the toolbar.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48945411069) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/34a88e67e78609262ee8a8f343672d62f3d75446)
+
+## v.0.8.5
+
+Released: 2026-12-12
+
+- Keep Organ-only replay on its own events and fit longer Jump to labels.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48943391621) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/451a070f6cac71fe8302211a7cbe0661de45b913)
+
+## v.0.8.4
+
+Released: 2026-12-12
+
+- Keep resolved schedules in historical frames without showing them as upcoming.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48941839940) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/b9b25446b1aac6cd2b1d4e4259575277ff5f6219)
+
+## v.0.8.3
+
+Released: 2026-12-11
+
+- Replay the Senate’s 82–14 acceptance of the funding rewrite separately from earlier votes.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48919073492) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/2251f7d704697c7f542b91c6870c9d12837865b9)
+
+## v.0.8.2
+
+Released: 2026-12-11
+
+- Polish Text Sources routes, badges, and replay animation.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48902215425) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/6cae6bac08b0572ee596aa701fc5e1e970b0187c)
+
+## v.0.8.1
+
+Released: 2026-12-11
+
+- Keep Text Sources controls responsive while the board loads evidence.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48841013240) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/61deb41e30405c8b4ae0065e4459cf8cdf92c26b)
+
+## v.0.8.0
+
+Released: 2026-12-11
+
+- Toggle Text Sources to see linked official versions and how provisions moved between bills.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48839466345) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/616319f2fe37835539307dc341b3aa7fe6f8419a)
+
+## v.0.7.1
+
+Released: 2026-12-11
+
+- Open evidence for standalone surveillance badges and keep hidden badges from stretching flagpoles.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48828612341) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/752c8edb622dad4f9e70387718204dfee0f0aa08)
+
+## v.0.7.0
+
+Released: 2026-12-11
+
+- Add a separate Act filter and timeline for the standalone surveillance bill.
+- Distinguish the stopgap debate vote from acceptance of the House text.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48822981780) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/67c03caaed21e7d12bae6c1a44a3140993cc266b)
+
+## v.0.6.0
+
+Released: 2026-12-11
+
+- Make Explorer the homepage, preserve its saved links, and move project docs below the board.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48753621716) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d64df6f12d3e730f489366edcdaf5bdb1405a622)
+
+## v.0.5.0
+
+Released: 2026-12-11
+
+- Open official bill text directly from the carrier badge.
+- Mark the published defense bill as a combined bill and fit taller trains.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48744119953) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/0cc87425d15ef0d4ad0a3a10268d0f152574a65d)
+
+## v.0.4.2
+
+Released: 2026-12-11
+
+- Put the Frankenstein bill symbol first in the legend.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48740633409) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/64307554a8c792603391501c441f8b20724d6439)
+
+## v.0.4.1
+
+Released: 2026-12-10
+
+- Show where the July Section 219 language is absent from the December draft, without implying a vote removed it.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48714076998) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/27d93ebf52e0ae93ff7dd0093d5ea2144156f686)
+
+## v.0.4.0
+
+Released: 2026-12-10
+
+- Show unanimous consent as a distinct path to floor consideration.
+- Preserve earlier versions in the defense bill’s train.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48709810616) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/a6fdf693416dec77612335948fd991c1e2fd5666)
+
+## v.0.3.6
+
+Released: 2026-12-10
+
+- Add the Iran withdrawal resolution’s introduction and referral to its existing replay.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48706193717) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/b21eaff48450d4629b2c36be7638ee475b3833b8)
+
+## v.0.3.5
+
+Released: 2026-12-10
+
+- Keep the board camera fixed during timeline playback.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48704884525) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/a5e184f8583abe7812b70302124679f4b28f5569)
+
+## v.0.3.4
+
+Released: 2026-12-10
+
+- Preserve zoom and position when changing board visibility.
+- Keep the Organ vote schedule on its Senate train and prevent toolbar overlap.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48703206917) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/984e5fda3f1b3aadd53cea62484bcbf92199b2e1)
+
+## v.0.3.3
+
+Released: 2026-12-10
+
+- Refresh the homepage and project documentation.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48483950901) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/942110eea05cc2a65afb0d847c62397b99965ee9)
+
+## v.0.3.2
+
+Released: 2026-12-10
+
+- Put confirmed text before carrier predictions and refresh the watch markers.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48483543957) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/ff4e06603f021d457192b6c8077bb51008e2b48b)
+
+## v.0.3.1
+
+Released: 2026-12-10
+
+- Match activity counts across the replay controls and badges.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48481486227) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/06da420c65012997ba1e05f6693dcb371d9e329d)
+
+## v.0.3.0
+
+Released: 2026-12-10
+
+- Show dated evidence and verified times in the date controls.
+- Open the source-linked surveillance bill from the board.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48480277044) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/a3c43dec93b2caab2384af7ec7f7771238a98162)
+
+## v.0.2.0
+
+Released: 2026-12-09
+
+- Replay Dec. 9 floor activity and show the revised routes for floor decisions.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48470766014) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/414c883d3e864f46652beb69d7fddd651d2913f5)
+
+## v.0.1.7
+
+Released: 2026-12-09
+
+- Distinguish the public defense draft from the posted Pentagon funding record.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48379756199) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/270778a1411f47735a68e9cb1544939edf76ee39)
+
+## v.0.1.6
+
+Released: 2026-12-09
+
+- Explain potential Act carriers and separate the menu close control.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48249949232) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/fc4eaae7929fb7014cb10cbbb80a34c3a84a66c1)
+
+## v.0.1.5
+
+Released: 2026-12-09
+
+- Remove the extra help row above the timeline.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48243357741) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/a928f84fe8e89bbf2d89a027eda820a3b393baef)
+
+## v.0.1.4
+
+Released: 2026-12-09
+
+- Distinguish the Organ bill’s committee report wait from expected carrier activity.
+- Make the logo reload the board and remove the timeline scrollbar.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48241685235) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/36655ff832e9f80287f6d528579ad061175f1475)
+
+## v.0.1.3
+
+Released: 2026-12-09
+
+- Correct the order of House rule and Senate committee replay.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48239759829) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1aef32f6a1b57a796b73c2b0a4074e101760a4ab)
+
+## v.0.1.2
+
+Released: 2026-12-08
+
+- Fix the link to the official Iran funding proposal.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48232204381) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/c17ad0bbc71b0e490c540a2d715d771f182ad479)
+
+## v.0.1.1
+
+Released: 2026-12-08
+
+- Polish Organ bill replay, carrier badges, and watch controls.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48229344128) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/e76652f9e0326083a86ecbd5aa33a255c87fc792)
+
+## v.0.1.0
+
+Released: 2026-12-08
+
+- Track the full Organ Transplant bill history and December floor activity.
+- Show candidate funding vehicles and proposed provisions in the Act menu.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/48217977344) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d33978f9f3886d3853044e21901e73f6523be09b)
+
+## Original pilot notes
+
+[Read the original detailed notes at the v.1.0.0 source commit](https://github.com/angry-citizens-brigade/flock_congress/blob/4c69169ca898bb83ab9ca273c58250fb111c5ee8/CHANGE.log). The source archive preserves earlier implementation details without assigning release dates to notes that cannot be matched to a verified production build.
+
+## Development notes through v.1.9.5
 
 - Record the December 20 S. 1353 concurrence vote without adding a text edition or inventing an enrollment handoff.
 
