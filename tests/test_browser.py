@@ -86,6 +86,14 @@ class BoardBrowserTests(unittest.TestCase):
     def test_custody_shows_same_day_agenda_on_fresh_load(self):
         self.check_custody_fixture("custody-today-agenda.html", fixed_now="2026-12-15T21:00:00Z")
 
+    def test_desktop_startup_uses_the_manual_fit_overview(self):
+        for reduced in (False, True):
+            with self.subTest(reduced_motion=reduced):
+                self.check_custody_fixture(
+                    "custody-desktop-start-fit.html", fixed_now="2026-12-20T23:30:00Z",
+                    reduced_motion=reduced,
+                )
+
     def test_custody_mobile_jump_pans_then_zooms_to_recorded_action(self):
         for reduced in (False, True):
             with self.subTest(reduced_motion=reduced):
