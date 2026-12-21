@@ -169,7 +169,11 @@ frame.onload=async()=>{
     board.scrollLeft=board.scrollWidth;
     const panned=board.scrollLeft;
     jump(last10);
-    assert(!panel.hidden&&win.getComputedStyle(panel).display!=='none'&&
+    // A same-day picker jump visits intervening animated frames before it
+    // evaluates the final off-screen landing.
+    for(let i=0;i<200&&(picker.value!==last10||panel.hidden);i++)
+      await new Promise(resolve=>setTimeout(resolve,25));
+    assert(picker.value===last10&&!panel.hidden&&win.getComputedStyle(panel).display!=='none'&&
       panel.querySelector('#offscreen-activity-title')?.textContent==='Replay happened off-screen'&&Math.abs(board.scrollLeft-panned)<1,
       'manual navigation catches off-screen events without moving the reader’s view');
     const playOrder=[...picker.options].filter(o=>o.dataset.kind==='recorded'&&o.textContent.includes('Dec 10'))
@@ -179,13 +183,14 @@ frame.onload=async()=>{
     listener.observe(root,{childList:true});
     replayDay.click();
     assert(panel.hidden&&fit.getAttribute('aria-pressed')==='true','recovery fits before the replay begins');
-    assert(picker.value===first10&&root.getAnimations({subtree:true}).length,
-      'Replay day animates from the first event on the selected date');
+    assert(picker.value===first10&&!root.getAnimations({subtree:true}).length,
+      'recovery first restores the exact origin before redoing the jump');
     await until(()=>picker.value===last10,'replay did not reach the final event of the selected date');
     await until(()=>seen.at(-1)===last10,'did not observe the final replay frame');
     listener.disconnect();
     assert(JSON.stringify(seen)===JSON.stringify(playOrder),
       'Replay day must play only that date in order: '+seen+' vs '+playOrder);
+    await until(()=>today.textContent==='Jump to today','Pause returns to Jump to today after the final motion');
     zoom.click();
     today.click();
     assert(fit.getAttribute('aria-pressed')==='true'&&!root.getAnimations({subtree:true}).length,

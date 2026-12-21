@@ -1,0 +1,57 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const ok=(condition,message)=>{if(!condition)throw Error(message);};
+const ids=Object.fromEntries(['paul-filed-dec18','paul-text-dec18','paul-lie-on-table-dec18','thune-withdrawals-dec20','concurred-dec20'].map((key,i)=>[['file','text','table','clear','vote'][i],'fia-s1353-senate-'+key]));
+(async()=>{
+  for(const [width,sources] of [[1280,false],[375,true]]){
+    const f=document.createElement('iframe');f.width=width;f.height=850;f.src='index.html';
+    await new Promise(resolve=>{f.onload=resolve;document.body.append(f);});
+    const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+    const relax=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+    const toggle=q('#board-text-sources');
+    if(toggle&&(toggle.getAttribute('aria-pressed')==='true')!==sources)toggle.click();
+    const picker=q(width<600?'#replay-mobile-date':'#forecast-select');
+    const train=()=>q('.custody-train.active[data-bill="s1353"]');
+    const badge=id=>train()?.querySelector('[data-event="'+id+'"]');
+    const options=()=>[...train()?.querySelectorAll('.custody-senate-option .custody-proposal-label')??[]];
+    const style=b=>w.getComputedStyle(b).textDecorationLine;
+    const current=()=>q('.custody-current-title')?.dataset.event;
+    const row=key=>[...picker.options].find(o=>o.textContent.includes(({file:'submits warrant amendment',table:'orders amendment to lie on the table',clear:'Motions withdrawn without objection',vote:'Senate agrees to House text on S. 1353'})[key]));
+    const at=key=>current()===ids[key]&&picker.value===row(key)?.value;
+    const until=async(pred,message)=>{for(let i=0;i<80;i++){if(pred())return;await relax(25);}throw Error(width+': '+message+' current='+current());};
+    async function go(key){
+      ok(row(key),width+': '+key+' missing from the root dropdown');
+      picker.value=row(key).value;picker.dispatchEvent(new w.Event('change'));
+      await until(()=>at(key),'dropdown did not reach '+key);
+    }
+    const prev=q('#replay-prev'),next=q('#replay-next');
+    const move=async (button,key)=>{button.click();await until(()=>at(key),'arrow did not reach '+key);};
+    await go('file');
+    const house=()=>train()?.querySelector('[data-custody-version="fia-s1353-house-text-dec16"][data-current-edition]');
+    ok(house()&&train().closest('[data-custody-holder]').dataset.custodyHolder==='sf','filing does not replace or move the House edition');
+    ok(badge(ids.file)?.querySelector('[data-icon="procedure"]'),'filing badge is procedural');
+    ok(badge(ids.text)?.querySelector('[data-icon="draft"]')&&!badge(ids.table),'proposed text is shown at filing without its later order');
+    ok(style(badge(ids.text).querySelector('.custody-proposal-label'))==='none','proposed text is not struck at filing');
+    await move(next,'table');
+    ok(badge(ids.table)?.querySelector('[data-icon="procedure"]'),'order appears as a procedural action, not a vote');
+    ok(style(badge(ids.text).querySelector('.custody-proposal-label'))==='line-through','order strikes Paul’s text immediately');
+    ok(!badge(ids.file).hasAttribute('data-custody-proposal-disposed'),'historical filing itself is not struck');
+    ok(options().length===2&&options().every(b=>style(b)==='none'),'Paul’s order leaves both Thune groups untouched');
+    await go('file');
+    await until(()=>!badge(ids.table),'dropdown rewind removes later procedural badge');
+    ok(style(badge(ids.text).querySelector('.custody-proposal-label'))==='none','dropdown rewind restores Paul’s text');
+    await go('table');
+    ok(style(badge(ids.text).querySelector('.custody-proposal-label'))==='line-through','dropdown forward reapplies the strike');
+    await go('clear');
+    ok(house()&&!badge(ids.vote)&&options().length===2&&options().every(b=>style(b)==='line-through'&&!b.closest('[data-custody-watch]')),'five Thune proposals fall before the vote and drop the active watch markers');
+    await move(next,'vote');
+    ok(house()&&badge(ids.vote)?.querySelector('[data-icon="vote"]'),'a separate vote accepts unchanged House wording');
+    await move(prev,'clear');ok(!badge(ids.vote),'reverse removes vote first');
+    await go('table');ok(options().every(b=>style(b)==='none'),'reverse restores Thune groups independently of Paul');
+    await relax(1200);
+    ok(!q('.custody-retiring-badge'),'reverse settles without ghost badges');
+    ok(style(badge(ids.text).querySelector('.custody-proposal-label'))==='line-through','Paul remains disposed at his separate order');
+    f.remove();
+  }
+  document.body.dataset.result='pass';
+})().catch(e=>{document.body.dataset.fitMeasurements=JSON.stringify([e.message]);document.body.dataset.result='fail';});
+</script>

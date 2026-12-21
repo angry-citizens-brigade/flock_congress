@@ -61,6 +61,26 @@ async function run(width,interrupt,classic=false){
   }else{
     assert(w.getComputedStyle(q('#replay-reload')).display!=='none','desktop keeps its own heading');
   }
+  if(motion&&!interrupt&&!classic){
+    assert(brand.querySelector('img').currentSrc.startsWith('data:image/webp;base64,'),
+      'a cold or cache-bypassing load does not need a second image request');
+    for(let i=0;i<2;i++){
+      await new Promise(resolve=>{frame.onload=resolve;frame.contentWindow.location.reload();});
+      const fresh=frame.contentDocument,view=frame.contentWindow;
+      const layer=fresh.querySelector('#phone-page-intro'),sticker=fresh.querySelector('.phone-page-intro-brand');
+      for(let turn=0;turn<35&&layer.hidden;turn++)await delay(20);
+      const image=sticker.querySelector('img');
+      assert(!layer.hidden&&image.complete&&image.naturalWidth>0,'logo paints again on refresh '+(i+1));
+      const anim=sticker.getAnimations()[0];
+      anim.pause();anim.currentTime=1450;
+      const bright=+view.getComputedStyle(sticker).opacity;
+      anim.currentTime=2250;
+      assert(+view.getComputedStyle(sticker).opacity<bright,'logo fades instead of snapping on refresh');
+      layer.getAnimations({subtree:true}).forEach(a=>a.finish());
+      for(let turn=0;turn<20&&!layer.hidden;turn++)await delay(15);
+      assert(layer.hidden,'refresh leaves no lingering intro layer');
+    }
+  }
   frame.remove();
 }
 (async()=>{try{

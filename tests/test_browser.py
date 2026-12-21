@@ -40,11 +40,27 @@ class BoardBrowserTests(unittest.TestCase):
     def test_future_date_labels_and_menu_only_schedule_notices(self):
         self.check_custody_fixture("timeline-activity-notices.html", fixed_now="2026-12-18T07:00:00Z")
 
+    def test_release_log_modal_desktop_and_phone(self):
+        self.check_custody_fixture("release-log.html", fixed_now="2026-12-21T05:00:00Z",
+                                   reduced_motion=False, include_changelog=True)
+
+    def test_desktop_legend_scrollbar_clears_the_labels(self):
+        self.check_custody_fixture("legend-scrollbar-clearance.html", fixed_now="2026-12-21T07:20:00Z",
+                                   reduced_motion=False, real_paint=True)
+
     def test_crow_floor_access_votes_and_conditional_s1353_notice(self):
         self.check_custody_fixture("crow-rules-and-s1353-notice.html", fixed_now="2026-12-19T18:00:00Z")
 
+    def test_s1353_proposal_dispositions_match_the_replay_navigation(self):
+        self.check_custody_fixture("custody-s1353-proposal-disposition.html",
+                                   fixed_now="2026-12-21T05:00:00Z", reduced_motion=False,
+                                   real_paint=True)
+
     def test_s1353_concurrence_keeps_house_text_and_does_not_invent_presentment(self):
         self.check_custody_fixture("custody-s1353-concurrence.html", fixed_now="2026-12-20T17:00:00Z")
+
+    def test_conduct_marks_are_red_and_source_linked(self):
+        self.check_custody_fixture("conduct-markers.html", fixed_now="2026-12-21T05:00:00Z")
 
     def test_custody_board_organ_replay_at_desktop_and_phone_widths(self):
         self.check_custody_fixture("custody.html", real_paint=True)
@@ -85,6 +101,14 @@ class BoardBrowserTests(unittest.TestCase):
 
     def test_custody_shows_same_day_agenda_on_fresh_load(self):
         self.check_custody_fixture("custody-today-agenda.html", fixed_now="2026-12-15T21:00:00Z")
+
+    def test_same_day_dropdown_is_a_reversible_trajectory(self):
+        self.check_custody_fixture("custody-menu-trajectory.html", fixed_now="2026-12-20T05:00:00Z",
+                                   reduced_motion=False, real_paint=True)
+
+    def test_custody_rewind_does_not_detach_the_defense_badge_tail(self):
+        self.check_custody_fixture("custody-rewind-tail.html", fixed_now="2026-12-21T05:00:00Z",
+                                   reduced_motion=False, real_paint=True)
 
     def test_desktop_startup_uses_the_manual_fit_overview(self):
         for reduced in (False, True):
@@ -164,7 +188,7 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("custody-latest-action.html", fixed_now="2026-12-14T23:00:00Z",
                                    before_scripts=startup_rect)
 
-    def test_replay_alert_moves_and_only_shows_if_all_targets_are_offscreen(self):
+    def test_replay_alert_tracks_one_overflow_and_recovers_the_exact_root_action(self):
         inject_targets = r"""
           let api;
           Object.defineProperty(window,'FlockCustody',{configurable:true,get(){return api;},set(value){
@@ -180,10 +204,10 @@ class BoardBrowserTests(unittest.TestCase):
                 const right=Math.min(doc.clientWidth,rect.left+view.clientLeft+view.clientWidth);
                 const bottom=Math.min(doc.clientHeight,rect.top+view.clientTop+view.clientHeight);
                 const box=(x,y)=>({left:x,right:x+40,top:y,bottom:y+20,width:40,height:20});
-                const x=left+35,y=top+125;
+                const x=left+35,y=Math.min(top+125,bottom-25);
                 const off=box(x-3000,y),on=box(x,y);
                 const edges={left:box(left-5,y),right:box(right-35,y),top:box(x,top-5),bottom:box(x,bottom-15),fraction:box(left-.4,y)};
-                return [off,mode==='mixed'?on:edges[mode]??off].map(b=>({getBoundingClientRect:()=>b}));
+                return (mode==='mixed'?[on,off]:[mode==='on'?on:edges[mode]??off]).map(b=>({getBoundingClientRect:()=>b}));
               };
               return board;
             };
@@ -196,6 +220,10 @@ class BoardBrowserTests(unittest.TestCase):
 
     def test_phone_fit_ignores_hidden_shapes_and_clears_a_stale_offscreen_alert(self):
         self.check_custody_fixture("custody-mobile-fit-hotfix.html", fixed_now="2026-12-20T18:30:00Z")
+
+    def test_phone_replay_fit_does_not_shrink_desktop(self):
+        self.check_custody_fixture("custody-replay-responsive-fit.html", fixed_now="2026-12-20T20:00:00Z",
+                                   reduced_motion=False)
 
     def test_dense_dec16_replay_never_collapses_the_board(self):
         self.check_custody_fixture("custody-dense-day-replay.html", fixed_now="2026-12-20T05:00:00Z",
@@ -239,7 +267,7 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("custody-s1353.html", fixed_now="2026-12-18T20:30:00Z")
 
     def test_custody_defense_and_intelligence_are_independent(self):
-        self.check_custody_fixture("custody-defense.html")
+        self.check_custody_fixture("custody-defense.html", fixed_now="2026-12-21T07:20:00Z")
 
     def test_custody_source_label_strikes_then_clears_on_the_next_step(self):
         def inject_test_removal(data):
@@ -311,11 +339,13 @@ reportFixture();
                 server.shutdown()
                 thread.join()
 
-    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts="", real_paint=False):
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts="", real_paint=False, include_changelog=False):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
                 copyfile(HERE.parent / name, root / name)
+            if include_changelog:
+                copyfile(HERE.parent / "CHANGE.log", root / "CHANGE.log")
             copytree(HERE.parent / "watch", root / "watch")
             if mutate_data:
                 p = root / "watch" / "data.json"
@@ -380,29 +410,9 @@ reportFixture();
                     thread.join()
 
     def test_organ_text_sources_uses_an_overhead_nonprocedural_route(self):
-        with TemporaryDirectory() as workspace:
-            root = Path(workspace)
-            for name in ("README.md", "AGENTS.md"):
-                copyfile(HERE.parent / name, root / name)
-            copytree(HERE.parent / "watch", root / "watch")
-            build(root)
-            dist = root / "dist"
-            copyfile(HERE / "browser/text-sources-organ.html", dist / "text-sources-organ.html")
-            with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
-                thread = Thread(target=server.serve_forever, daemon=True)
-                thread.start()
-                try:
-                    result = subprocess.run([
-                        CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                        "--force-prefers-reduced-motion", "--virtual-time-budget=10000",
-                        "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
-                        f"http://127.0.0.1:{server.server_port}/text-sources-organ.html",
-                    ], capture_output=True, text=True, timeout=150, check=True)
-                    body = re.search(r"<body[^>]*>", result.stdout)
-                    self.assertIn('data-result="pass"', body.group() if body else result.stdout)
-                finally:
-                    server.shutdown()
-                    thread.join()
+        # Routing yields between real rendering slices; virtual time can
+        # consume the polling budget while Linux Chrome is still computing.
+        self.check_custody_fixture("text-sources-organ.html", real_paint=True)
 
     def test_replay_today_redraws_text_sources_once_after_the_day(self):
         with TemporaryDirectory() as workspace:

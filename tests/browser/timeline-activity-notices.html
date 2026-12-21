@@ -31,7 +31,12 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
     if(width>=900){
       const rail=q('#replay-timeline-scroll'),days=qa('.replay-weekday-key'),dates=qa('.replay-quiet-date:not([hidden])');
       assert(Math.abs(box(q('#replay-today-mark')).left+1-box(q('#forecast-select')).left)<=2,'Today marker docks to menu edge: '+width);
-      assert(days.length===15&&days.every(day=>day.textContent.length>=6),'weekday labels are not abbreviated');
+      const short=/^(Mon|Tue|Wed|Thu|Fri|Sat|Sun)$/,full=/^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday)$/;
+      assert(days.length===15&&days.every(day=>{
+        const visible=day.querySelector('.replay-weekday-visible'),spoken=day.querySelector('.replay-weekday-spoken');
+        return short.test(visible?.textContent)&&visible.getAttribute('aria-hidden')==='true'&&full.test(spoken?.textContent)&&
+          day.title.startsWith(spoken.textContent+', ')&&parseFloat(iframe.contentWindow.getComputedStyle(day).fontSize)>=13;
+      }),'weekday labels use larger three-letter forms while retaining full accessible text');
       assert(dates.every(date=>/^[A-Z][a-z]{2} [0-9]/.test(date.textContent))&&dates.some(date=>date.textContent.includes('2027')),
         'future dates show month and day, and a new year when needed');
       assert(days.every((day,index)=>!index||box(day).left>=box(days[index-1]).right+6),'weekday labels do not collide');

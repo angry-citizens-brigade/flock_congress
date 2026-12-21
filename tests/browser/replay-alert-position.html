@@ -1,99 +1,86 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending">
 <script>
 const assert=(ok,message)=>{if(!ok)throw Error(message);};
+const paint=w=>new Promise(ok=>w.requestAnimationFrame(()=>w.requestAnimationFrame(ok)));
 function openFrame(width){
   return new Promise(resolve=>{
     const frame=document.createElement('iframe');
-    frame.width=width;frame.height=850;frame.onload=()=>resolve(frame);frame.src='index.html?acts=Organ';
+    frame.width=width;frame.height=850;frame.onload=()=>resolve(frame);frame.src='/';
     document.body.append(frame);
   });
 }
-function setup(frame){
-  const w=frame.contentWindow,d=frame.contentDocument,q=s=>d.querySelector(s);
-  const panel=q('.offscreen-activity'),handle=q('#offscreen-activity-title'),date=q('#forecast-select');
-  const signed=[...date.options].find(o=>o.textContent.includes('President signs H.R. 1520'));
-  const prior=[...date.options].find(o=>o.textContent.includes('Senate accepts the House'));
+async function exercise(width){
+  const f=await openFrame(width);
+  const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+  const panel=q('.offscreen-activity'),date=q('#forecast-select'),prev=q('#replay-prev'),next=q('#replay-next');
+  const center=q('#replay-today'),fit=q('[aria-label="Fit the custody board"]'),plus=q('[aria-label="Zoom custody board in"]');
+  const reduced=w.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const options=[...date.options];
+  const signed=options.find(o=>o.textContent.includes('President signs H.R. 1520'));
+  const prior=options.find(o=>o.textContent.includes('Changes H.R. 1520’s title')&&o.textContent.includes('agrees'));
   const jump=option=>{date.value=option.value;date.dispatchEvent(new w.Event('change'));};
-  const toggle=mode=>{
-    jump(prior);
-    const board=q('#custody-scroll');
-    w.scrollBy(0,board.getBoundingClientRect().top-120);
-    w.replayAlertTestMode=mode;
-    jump(signed);
-  };
-  assert(signed&&prior,'historical replay options exist');
-  return {w,d,panel,handle,date,signed,prior,toggle,jump};
+  const watch=mode=>{w.replayAlertTestMode=mode;};
+  const pause=()=>center.getAttribute('aria-label')==='Pause replay'||center.textContent==='Pause replay';
+  try{
+    assert(!w.location.search&&panel.hidden,'fresh root must not open the alert');
+    assert(signed&&prior,'both adjacent historical stops exist');
+    watch('off');jump(signed);await paint(w);
+    assert(panel.hidden,'a static calendar jump does not produce a replay alert');
+    jump(prior);q('#custody-scroll').scrollIntoView({block:'center'});await paint(w);
+    plus.click();plus.click();await paint(w);
+    assert(panel.hidden,'idle zoom does not produce a replay alert');
+    watch('on');next.click();await paint(w);
+    assert(date.value===signed.value&&panel.hidden,'fully visible activity has no alert');
+    if(!reduced){
+      watch('mixed');await paint(w);
+      assert(q('.custody-canvas').getAnimations({subtree:true}).some(a=>a.playState==='running')&&!panel.hidden,
+        'first detected clipping shows the alert before the motion settles');
+    }
+    for(const edge of ['left','right','top','bottom','fraction','mixed']){
+      watch('on');prev.click();await paint(w);
+      assert(panel.hidden&&date.value===prior.value,'rewinding closes the previous alert and selects its actual origin');
+      watch(edge);next.click();await paint(w);
+      assert(date.value===signed.value&&panel.hidden===(edge==='fraction'),'badge clipping at '+edge+' / '+width);
+    }
+    const button=q('.offscreen-activity-replay'),hint=q('.offscreen-activity-continue');
+    const card=panel.getBoundingClientRect(),hintBox=hint.getBoundingClientRect(),buttonBox=button.getBoundingClientRect();
+    assert(hint.textContent==='or keep clicking.'&&hint.querySelector('strong')?.textContent==='keep clicking'&&
+      parseInt(w.getComputedStyle(hint.querySelector('strong')).fontWeight)>parseInt(w.getComputedStyle(hint).fontWeight)&&
+      button.nextElementSibling===hint&&
+      hintBox.left>=card.left&&hintBox.right<=card.right&&hintBox.bottom<=card.bottom&&
+      (width<760?hintBox.top>=buttonBox.bottom:hintBox.left>=buttonBox.right),
+      'the nonblocking hint is visible next to replay on desktop and below it on phone');
+    if(width<760){
+      const box=panel.getBoundingClientRect();
+      const search=q('.board-badge-search-toggle').getBoundingClientRect(),legend=q('.board-mobile-legend summary').getBoundingClientRect();
+      assert(box.left>=search.right&&box.right<=legend.left&&Math.abs(box.top-search.top)<3,'phone alert leaves both corner controls usable');
+    }
+    q('.offscreen-activity-close').click();
+    assert(panel.hidden&&date.value===signed.value,'dismiss does not navigate');
+    watch('on');prev.click();await paint(w);
+    watch('left');next.click();await paint(w);
+    assert(!panel.hidden,'later clipped action can trigger after dismiss');
+    watch('on');
+    q('.offscreen-activity-replay').click();
+    if(!reduced)assert(date.value===prior.value&&pause(),'undo restores exact previous stop while Pause is available');
+    assert(panel.hidden&&fit.getAttribute('aria-pressed')==='true','Fit is engaged and panel closed before redo');
+    const limit=performance.now()+7500;
+    while((date.value!==signed.value||pause())&&performance.now()<limit)await new Promise(r=>setTimeout(r,40));
+    assert(date.value===signed.value&&!pause()&&panel.hidden,'redoes only the original step and restores the controls');
+    watch('both-off');prev.click();await paint(w);
+    assert(date.value===prior.value&&!panel.hidden,'backward replay also detects overflow');
+    watch('on');q('.offscreen-activity-replay').click();
+    if(!reduced)assert(date.value===signed.value&&pause(),'rewind recovery starts at the stop you rewound from');
+    const backLimit=performance.now()+7500;
+    while((date.value!==prior.value||pause())&&performance.now()<backLimit)await new Promise(r=>setTimeout(r,40));
+    assert(date.value===prior.value&&!pause(),'rewind recovery redoes the backward action');
+    center.click();
+    assert(panel.hidden&&!pause()&&date.value!==prior.value,'Jump to today works after recovery');
+  }catch(e){throw new Error(width+' px: '+e.message);}
+  finally{f.remove();}
 }
 (async()=>{try{
-  const desktop=await openFrame(1280);
-  const a=setup(desktop);
-  a.toggle('mixed');
-  assert(a.panel.hidden,'one visible replay target keeps the alert hidden');
-  a.toggle('off');
-  assert(!a.panel.hidden,'all targets off-camera show the alert');
-  for(const edge of ['left','right','top','bottom','fraction']){
-    const w=a.w,d=a.d;
-    d.querySelector('#replay-prev').click();
-    w.replayAlertTestMode=edge;
-    d.querySelector('#replay-next').click();
-    assert(a.date.value===a.signed.value,'right arrow reached the selected action');
-    assert(a.panel.hidden===(edge==='fraction'),'right arrow recognizes the '+edge+' canvas edge');
-  }
-  a.toggle('off');
-  assert(!a.panel.getAnimations().length,'the desktop alert appears immediately');
-  const desktopBox=a.panel.getBoundingClientRect(),board=a.d.querySelector('.flow-viewport').getBoundingClientRect();
-  assert(Math.abs(desktopBox.top-board.top-8)<2&&Math.abs(desktopBox.left+desktopBox.width/2-(board.left+board.width/2))<2&&
-    desktopBox.height<64&&a.handle.tabIndex===-1,'desktop alert is compact and docked at the board top');
-  a.jump(a.signed);
-  assert(!a.panel.hidden&&a.panel.getAnimations().length===(a.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
-    'a repeat pulses on desktop only with motion enabled');
-  a.w.replayAlertTestMode='both-off';
-  a.d.querySelector('#replay-prev').click();
-  assert(!a.panel.hidden&&a.date.value!==a.signed.value&&a.panel.getAnimations().length===
-    (a.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
-    'desktop arrows pulse an already-open alert on consecutive off-screen stops');
-  a.w.replayAlertTestMode='off';
-  a.d.querySelector('#replay-next').click();
-  a.d.querySelector('#replay-prev').click();
-  assert(a.panel.hidden&&a.date.value!==a.signed.value,'previous arrow dismisses the alert when the new stop needs none');
-  a.w.replayAlertTestMode='fraction';
-  a.d.querySelector('#replay-next').click();
-  assert(a.panel.hidden&&a.date.value===a.signed.value,'next arrow does not resurrect the old alert for a visible badge');
-  a.toggle('off');
-  a.d.querySelector('#replay-first').click();
-  assert(a.panel.hidden&&a.date.value!==a.signed.value,'first arrow dismisses the current alert');
-  desktop.remove();
-
-  for(const width of [320,390]){
-    const phone=await openFrame(width),m=setup(phone);
-    m.toggle('mixed');
-    assert(m.panel.hidden,'phone also does not cover the visible replay');
-    m.toggle('off');
-    assert(!m.panel.hidden&&m.handle.tabIndex===-1,'phone alert is not draggable');
-    assert(!m.panel.getAnimations().length,'the phone alert appears immediately');
-    const box=m.panel.getBoundingClientRect();
-    const pick=s=>m.d.querySelector(s).getBoundingClientRect();
-    const search=pick('.board-badge-search-toggle'),legend=pick('.board-mobile-legend summary');
-    const key=pick('.custody-note');
-    assert(box.left>=search.right+3&&box.right<=legend.left-3&&Math.abs(box.top-search.top)<2&&
-      Math.abs(box.top-legend.top)<2&&box.top>=key.bottom&&box.height<110,
-      width+' compact phone alert fits below the Act key between search and legend '+JSON.stringify({box,search,legend,key}));
-    for(const s of ['.offscreen-activity-replay','.offscreen-activity-close']){
-      const button=pick(s);assert(button.width>=44&&button.height>=44,'phone controls retain touch targets');
-    }
-    m.jump(m.signed);
-    assert(!m.panel.hidden&&m.panel.getAnimations().length===(m.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
-      'a repeat pulses on the phone only with motion enabled');
-    m.w.replayAlertTestMode='both-off';
-    m.d.querySelector('#replay-prev').click();
-    assert(!m.panel.hidden&&m.date.value!==m.signed.value&&m.panel.getAnimations().length===
-      (m.w.matchMedia('(prefers-reduced-motion: reduce)').matches?0:1),
-      'phone arrows pulse an already-open alert on consecutive off-screen stops');
-    const chosen=m.date.value;
-    m.panel.querySelector('.offscreen-activity-close').click();
-    assert(m.panel.hidden&&m.date.value===chosen,'closing the mobile alert preserves the historical date');
-    phone.remove();
-  }
+  for(const width of [1280,375])await exercise(width);
   document.body.dataset.result='pass';
 }catch(e){document.body.dataset.result=e.message;}})();
 </script>

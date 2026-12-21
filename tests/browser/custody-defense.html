@@ -27,7 +27,9 @@ const frames=[
       const iframe=document.createElement('iframe');
       iframe.width=width;iframe.height=850;
       const ready=new Promise(resolve=>iframe.onload=resolve);
-      iframe.src='explorer.html?board=custody&acts='+acts+'&replay='+replay;
+      // The explicitly scheduled scenarios exercise a date before the committee acted.
+      const clock=replay==='ndaa-11244-new-rules-meeting'?'&fixtureDate=2026-12-13T23:00:00Z':'';
+      iframe.src='index.html?board=custody&acts='+acts+'&replay='+replay+clock;
       document.body.append(iframe);await ready;
       const doc=iframe.contentDocument,q=s=>doc.querySelector(s);
       const row=k=>q('.custody-train.active[data-bill="'+k+'"]');
@@ -396,7 +398,11 @@ const frames=[
               const r=mark.getBoundingClientRect();
               assert(r.width>0&&r.left>=viewport.left-2&&r.right<=viewport.right+2
                 &&r.top>=note.bottom-2&&r.bottom<=viewport.bottom+2,
-                'record mark fits in the board: '+option.textContent+' / '+mark.textContent+' @ '+width+' '+[r.left,r.top,r.right,r.bottom,viewport.left,note.bottom,viewport.right,viewport.bottom].map(Math.round).join(','));
+                'record mark fits in the board: '+option.textContent+' / '+mark.textContent+' @ '+width+' '+[r.left,r.top,r.right,r.bottom,viewport.left,note.bottom,viewport.right,viewport.bottom].map(Math.round).join(',')+
+                 ' board='+JSON.stringify({zoom:q('.custody-canvas').style.zoom,scrollTop:q('#custody-scroll').scrollTop,
+                   scrollHeight:q('#custody-scroll').scrollHeight,clientHeight:q('#custody-scroll').clientHeight,
+                   fit:q('[aria-label="Fit the custody board"]').getAttribute('aria-pressed'),
+                   duplicates:marks.map(m=>[m.closest('[data-custody-holder]')?.dataset.custodyHolder,m.getBoundingClientRect().top,m.getBoundingClientRect().bottom])}));
             }
           }else if(option.dataset.kind==='scheduled'){
             assert(q('.custody-canvas .custody-scheduled')?.textContent.includes('House Rules Committee')

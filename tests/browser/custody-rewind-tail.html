@@ -1,0 +1,83 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const motion='ndaa-11244-suspension-motion-dec16',debate='ndaa-11244-fast-track-debate-dec16';
+const kaine='ndaa-iran-cutoff-kaine-press',reed='ndaa-reed-floor-remarks-dec15';
+const rule='ndaa-1699-rule-recommended',cutoff='ndaa-11244-crow-rule-vote-439';
+const assert=(condition,message)=>{if(!condition)throw Error(message);};
+async function visit(width,height,sources){
+  const frame=document.createElement('iframe');
+  frame.width=width;frame.height=height;frame.src='/';
+  await new Promise(resolve=>{frame.onload=resolve;document.body.append(frame);});
+  const doc=frame.contentDocument,w=frame.contentWindow,q=s=>doc.querySelector(s);
+  const wait=ms=>new Promise(resolve=>w.setTimeout(resolve,ms));
+  const until=async fn=>{for(let i=0;i<120;i++){if(fn())return;await wait(25);}throw Error('timeline did not settle');};
+  const board=q('.custody-canvas');
+  const badge=id=>board.querySelector('[data-bill="ndaa-compromise"] button[data-event="'+id+'"]');
+  const holder=id=>badge(id)?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+  const prev=q('#replay-prev'),next=q('#replay-next');
+  const current=()=>q('.custody-current-title')?.dataset.event;
+  const picker=q('#forecast-select');
+  const option=[...picker.options].find(o=>o.textContent.includes('House opens fast-track debate on H.R. 11244'));
+  assert(option,'exact Dec. 16 option exists');
+  const toggle=q('#board-text-sources')
+    ??[...doc.querySelectorAll('button')].find(b=>b.textContent.trim()==='Text sources');
+  assert(toggle,'text sources control exists');
+  if((toggle.getAttribute('aria-pressed')==='true')!==sources)toggle.click();
+  picker.value=option.value;
+  picker.dispatchEvent(new w.Event('change'));
+  await until(()=>current()===debate&&badge(debate));
+  const fit=q('.custody-nav button[aria-label="Fit the custody board"]')
+    ??[...q('.custody-nav').querySelectorAll('button')].find(b=>b.textContent.trim()==='Fit');
+  assert(fit,'Fit control exists');
+  fit.click();
+  await wait(250);
+  const camera=()=>{const r=board.getBoundingClientRect();return [r.left,r.top,Number(board.style.zoom)];};
+  const still=(a,b)=>Math.abs(a[0]-b[0])<3&&Math.abs(a[1]-b[1])<3&&Math.abs(a[2]-b[2])<.0001;
+  const lead=()=>board.querySelector('.custody-train.active[data-bill="ndaa-compromise"] > .custody-text-train');
+  const ghost=id=>q('.custody-retiring-badge[data-custody-pop-record="'+id+'"]');
+  const timing=node=>node?.getAnimations()[0]?.effect.getTiming();
+  const checkPhase=(out,back)=>{
+    const route=timing(lead());
+    assert(route,'the text lead moves on the routed handoff');
+    for(const id of [motion,...out]){
+      const departure=timing(ghost(id));
+      assert(departure&&departure.duration<=route.delay,
+        id+' must disappear before the text moves');
+    }
+    for(const id of [motion,...back]){
+      const arrival=badge(id)?.getAnimations()[0]?.effect;
+      const frames=arrival?.getKeyframes();
+      assert(arrival&&arrival.getTiming().duration>=route.delay+route.duration
+        &&frames.every(k=>!k.transform)&&frames[0].visibility==='hidden',
+        id+' must stay hidden until the text docks, without a travel transform');
+    }
+  };
+  const before=camera();
+  assert([kaine,reed,rule,cutoff].every(id=>!badge(id)),'committee votes and context must not ride to the House floor');
+  assert(holder(motion)==='hf','Rogers’s motion belongs to the House floor');
+  prev.click();
+  assert(current()===motion,'back lands on Rogers’s earlier motion');
+  const after=camera();
+  assert(still(before,after),'rewind moved the camera under the departing badge ('+before+' → '+after+')');
+  checkPhase([debate],[kaine,reed,rule,cutoff]);
+  const settled=()=>!q('.custody-retiring-badge')&&!lead()?.getAnimations().length&&!badge(motion)?.getAnimations().length;
+  await until(settled);
+  assert(!badge(debate)&&badge(kaine)&&[reed,rule,cutoff].every(id=>holder(id)==='hc')&&holder(motion)==='hf','rewind restores committee context there, but the floor motion stays on the floor');
+  next.click();
+  assert(current()===debate,'forward returns to the debate');
+  assert(still(after,camera()),'forward unexpectedly refit the camera');
+  checkPhase([kaine,reed,rule,cutoff],[debate]);
+  await until(settled);
+  assert(!badge(kaine)&&!badge(reed)&&holder(debate)==='hf','the finished floor row has no carried committee context');
+  // An interrupted transition must not leave the canceled frame's copies.
+  prev.click();next.click();
+  await until(settled);
+  assert(current()===debate&&!badge(kaine)&&badge(debate),'rapid Back then Next lands cleanly');
+  assert((toggle.getAttribute('aria-pressed')==='true')===sources,'Text sources state remains unchanged');
+  frame.remove();
+}
+(async()=>{
+  for(const [width,height] of [[2048,978],[375,667]])
+    for(const sources of [true,false])await visit(width,height,sources);
+  document.body.dataset.result='pass';
+})().catch(error=>{document.body.dataset.fitMeasurements=JSON.stringify([error.message]);document.body.dataset.result='fail';document.body.append(document.createTextNode(error.stack));});
+</script>

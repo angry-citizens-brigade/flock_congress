@@ -14,8 +14,25 @@ async function check(width,query){
     assert(badge,'debate badge missing: '+d.documentElement.dataset.error+'; '+q('#forecast-select')?.selectedOptions?.[0]?.textContent+'; '+[...d.querySelectorAll('.custody-train.active')].map(x=>x.dataset.bill)+'; '+[...d.querySelectorAll('.custody-speech')].map(x=>x.dataset.event));
     assert(badge.querySelector('[data-icon="floor-debate"]')&&!badge.matches('.decision,.custody-scheduled'),'dedicated debate badge');
     assert(![...d.querySelectorAll('.custody-agenda-forecast')].some(b=>b.textContent.includes('11244')),'superseded forecast still active');
-    assert(q('.custody-canvas button[data-event="'+postponed+'"]'),'postponed vote missing');
-    assert(q('.custody-canvas button[data-event="ndaa-11244-suspension-motion-dec16"]'),'motion is its own separate badge');
+    const delay=q('.custody-canvas button[data-event="'+postponed+'"]');
+    assert(delay?.querySelector('[data-icon="procedure"]')&&!delay.querySelector('[data-icon="vote"]'),
+      'postponing the recorded vote is a procedure gavel, not a ballot');
+    delay.click();
+    assert(q('#inspector').textContent.includes('A recorded vote was ordered, not taken'),
+      'the postponement evidence does not imply the vote already occurred');
+    q('#evidence-dialog [data-close-evidence]').click();
+    const request=q('.custody-canvas button[data-event="ndaa-11244-suspension-motion-dec16"]');
+    assert(request?.querySelector('[data-icon="procedure"]')
+      && !request.matches('.custody-moving-text,.decision,.custody-scheduled'),
+      'the separate motion uses a procedure gavel, not document or vote styling');
+    assert(request.textContent.includes('H.R. 11244 · Fast-track motion · Rep. Mike Rogers (R–AL-03) requests passage under expedited House rules'),
+      'the badge names the bill, the mover and the requested action');
+    assert([...q('#forecast-select').options].some(o=>o.textContent.includes('Rep. Mike Rogers (R–AL-03) moves to pass H.R. 11244')),
+      'the dropdown attributes the same motion');
+    request.click();
+    assert(q('#inspector').querySelector('a[href*="PgH7266-6.htm"]')&&q('#inspector').textContent.includes('no vote'),
+      'the evidence opens the exact motion and distinguishes it from passage');
+    q('#evidence-dialog [data-close-evidence]').click();
     assert(badge.closest('[data-custody-holder]')?.dataset.custodyHolder==='hf','the actual House floor debate is on the House floor');
 
     badge.click();

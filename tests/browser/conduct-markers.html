@@ -1,0 +1,36 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,message)=>{if(!ok)throw Error(message);};
+(async()=>{
+  for(const width of [1280,375]){
+    const f=document.createElement('iframe');
+    f.width=width;f.height=835;
+    f.src='index.html?acts=Memorial&replay=fia-s1353-senate-amendment-7124-dec17';
+    await new Promise(resolve=>{f.onload=resolve;document.body.append(f);});
+    const d=f.contentDocument,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];
+    const legend=q('[data-event="lex-conduct-watch"]');
+    assert(legend?.firstElementChild.matches('.conduct-exclamation'),'legend defines the red ! visually');
+    legend.click();
+    assert(q('#inspector').textContent.includes('not an official finding'),'legend explains the mark');
+    q('[data-close-evidence]').click();
+    const options=qa('.custody-canvas .custody-senate-option');
+    const flagged=options.filter(badge=>badge.firstElementChild.matches('.conduct-exclamation'));
+    assert(flagged.length===2&&options.length===3,'both amendment groups are marked, not the as-is motion');
+    assert(flagged[0].textContent.includes('S.Amdt. 7120, 7121')&&flagged[1].textContent.includes('S.Amdt. 7122, 7123, 7124'),'the badges list each amendment with commas');
+    assert(flagged.every(badge=>badge.querySelector('[data-icon="amendment"]')
+      &&badge.hasAttribute('data-custody-pinned-at-event')),'the markings preserve the amendment icon and pin');
+    flagged.at(-1).click();
+    const panel=q('#inspector');
+    assert(panel.querySelector('[data-metaphor="conduct-watch"]')?.textContent.includes('disrespectful')
+      &&panel.textContent.includes('trivial effective-date edits')&&panel.textContent.includes('requiring a warrant')
+      &&panel.textContent.includes('filling the tree')&&panel.textContent.includes('taxpayer money'),
+      'the selected record explains the concrete privacy consequence');
+    assert(panel.querySelectorAll('.s1353-path-guide .conduct-path-label > .conduct-exclamation').length===5,
+      'all five numbered filings, including the referral instructions, get the red mark');
+    assert(panel.querySelector('a[href*="govinfo.gov/content/pkg/CREC-2026-12-16"]'),'the printed Senate record remains linked');
+    assert(panel.textContent.includes('S.Amdt. 7137')&&panel.textContent.includes('about 74 hours later')
+      &&panel.querySelector('a[href*="CREC-2026-12-18.pdf#page=52"]'),'the timeline and real submitted warrant amendment are linked');
+    f.remove();
+  }
+  document.body.dataset.result='pass';
+})().catch(error=>{document.body.dataset.fitMeasurements=JSON.stringify([error.message]);document.body.dataset.result='fail';});
+</script>

@@ -265,6 +265,16 @@ assert.equal(acceptedTrain.editions.at(-1).stamp.id,'fia-s1353-house-text-dec16'
 assert.equal(acceptedTrain.editions.length,4,'concurrence does not create a text edition');
 assert(acceptedTrain.parked.get('sf').decisions.some(event=>event.id===acceptedId));
 assert(!accepted.routes.get('sf:se').events.some(route=>route.billKey==='s1353'));
-for(const id of senateSteps.slice(2)){
+for(const id of senateSteps.slice(2,4)){
   assert.equal(data.custodyWatchFocus[id].until,acceptedId);
+}
+const withdrawalsId='fia-s1353-senate-thune-withdrawals-dec20';
+const withdrawals=s1353(withdrawalsId).trains.get('s1353');
+assert.equal(withdrawals.editions.at(-1).stamp.id,'fia-s1353-house-text-dec16',
+  'withdrawing the motions leaves the House text intact');
+assert(!withdrawals.parked.get('sf').decisions.some(event=>event.id===acceptedId),
+  'withdrawal precedes the concurrence vote');
+for(const id of senateSteps.slice(4)){
+  assert.equal(data.custodyWatchFocus[id].until,withdrawalsId);
+  assert.equal(byId.get(id).custodyProposalDisposition.record,withdrawalsId);
 }

@@ -11,10 +11,15 @@
 <link rel="preload" as="image" href="comic-burst.png" data-badge-burst>
 <div class="phone-page-intro" id="phone-page-intro" hidden aria-hidden="true">
   <div class="phone-page-intro-brand">
-    <div class="phone-page-intro-sticker"><img src="flock-congress-acb-sticker.png" alt="" width="1658" height="949"></div>
+    <div class="phone-page-intro-sticker"><img src="@@PHONE_INTRO_IMAGE@@" decoding="async" alt="" width="1658" height="949"></div>
     <p>Track our war-mongering Israel-first employees&#39; hot mess</p>
   </div>
 </div>
+<dialog id="release-log-dialog" aria-labelledby="release-log-title">
+  <header><h2 id="release-log-title">Release log</h2><form method="dialog"><button type="submit" aria-label="Close release log" autofocus>×</button></form></header>
+  <div class="release-log-scroll" role="region" aria-label="Release notes" tabindex="0">@@RELEASE_NOTES@@</div>
+  <footer>Check out the <a href="https://github.com/angry-citizens-brigade/flock_congress/blob/main/CHANGE.log" target="_blank" rel="noopener noreferrer">release log on GitHub.com</a></footer>
+</dialog>
 <main id="timeline">
   <section class="process-panel" aria-labelledby="approval-title">
     <section class="replay" id="bill-replay" aria-labelledby="replay-label" hidden>
@@ -38,6 +43,9 @@
           <div class="replay-clock">
             <button id="replay-today" type="button">Jump to today</button>
           </div>
+          <button type="button" id="release-log-open" aria-haspopup="dialog" aria-controls="release-log-dialog" aria-label="Release log, @@RELEASE_VERSION@@"@@RELEASE_TRIGGER_STATE@@>
+            <span class="release-log-new">NEW</span><span class="release-log-label">@@RELEASE_VERSION@@</span>
+          </button>
           <details class="act-filter" id="act-filter">
             <summary aria-describedby="act-selection-status">Filter acts</summary>
             <form>

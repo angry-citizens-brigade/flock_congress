@@ -30,7 +30,6 @@ async function verify(width,replayDate,quiet){
   await pause(600);
   const sources=doc.querySelector('#board-text-sources'),win=frame.contentWindow;
   const baseColor=win.getComputedStyle(sources).backgroundColor;
-  const ribbon=sources.querySelector('.text-sources-new-ribbon');
   const deep=doc.createElement('span');
   deep.style.color='var(--deep)';
   sources.append(deep);
@@ -38,7 +37,7 @@ async function verify(width,replayDate,quiet){
   deep.remove();
   sources.click();
   if(baseColor===activeColor||win.getComputedStyle(sources).backgroundColor!==activeColor||
-     sources.querySelector('.text-sources-new-ribbon')!==ribbon)
+     !sources.querySelector('.text-sources-new-ribbon[aria-hidden=true]'))
     throw Error('Only the active Text sources background should switch to board deep green');
   await until(()=>wire()&&indicator.hidden,'initial Text Sources draw');
   const pin=layer.querySelector('.text-source-pin');

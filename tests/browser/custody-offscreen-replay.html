@@ -48,7 +48,9 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
         plus.click();
         board.scrollTo({left:0,top:0,behavior:'instant'});
         q('#replay-next').click();
+        await delay(90);
       }
+      for(let i=0;i<20&&action.parentElement.hidden;i++)await delay(25);
       assert(!action.parentElement.hidden,
         'the signing stop offers Zoom out and replay while its activity is outside the camera');
       const panel=action.parentElement,close=panel.querySelector('.offscreen-activity-close');
@@ -162,7 +164,7 @@ const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
           clipped:badges.filter(b=>!inside(b)).map(b=>[b.textContent.trim(),b.getBoundingClientRect().toJSON()])}));
       assert([...board.querySelectorAll('.custody-card')].every(card=>card.offsetWidth===244&&card.offsetHeight===96),
         'only the camera changes; world card geometry stays fixed');
-      assert(Number(canvas.style.zoom)<originalZoom&&d.activeElement===board,'overview zooms out and focus lands on the board');
+      assert(Number(canvas.style.zoom)<originalZoom&&d.activeElement===board,'overview zooms out and focus lands on the board: '+JSON.stringify({originalZoom,finalZoom:canvas.style.zoom,focus:d.activeElement?.id}));
       if(width===320&&!query)assert(w.scrollY>outerY,'the page reveals the actual board below its tall header');
       if(query)assert([...board.querySelectorAll('.custody-act-key .bill')].map(e=>e.textContent).join(',')==='Organ,N/A'&&
         !board.querySelector('.custody-train.active[data-bill="ndaa-compromise"]'),'the replay honors selected Acts');
