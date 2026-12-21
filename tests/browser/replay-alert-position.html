@@ -44,7 +44,9 @@ async function exercise(width){
     }
     const button=q('.offscreen-activity-replay'),hint=q('.offscreen-activity-continue');
     const card=panel.getBoundingClientRect(),hintBox=hint.getBoundingClientRect(),buttonBox=button.getBoundingClientRect();
-    assert(hint.textContent==='or keep clicking.'&&button.nextElementSibling===hint&&
+    assert(hint.textContent==='or keep clicking.'&&hint.querySelector('strong')?.textContent==='keep clicking'&&
+      parseInt(w.getComputedStyle(hint.querySelector('strong')).fontWeight)>parseInt(w.getComputedStyle(hint).fontWeight)&&
+      button.nextElementSibling===hint&&
       hintBox.left>=card.left&&hintBox.right<=card.right&&hintBox.bottom<=card.bottom&&
       (width<760?hintBox.top>=buttonBox.bottom:hintBox.left>=buttonBox.right),
       'the nonblocking hint is visible next to replay on desktop and below it on phone');
