@@ -2,118 +2,21 @@
 
 ## Unreleased
 
-- Record the December 20 S. 1353 concurrence vote without adding a text edition or inventing an enrollment handoff.
+## v.1.0.1
 
-- Keep hidden badges out of mobile Fit geometry and dismiss the replay alert when Fit reveals the activity.
+Released: 2026-12-20
 
-- Restore the Debate rules icon in the board legend.
+- Keep the desktop board in view after opening replay, and fix the phone Fit control so hidden badges cannot shrink the board.
+- Restore the Debate rules icon, clarify what cloture and recorded votes decide, and improve the replay alert and mobile controls.
+- Search visible board badges, keep Act filters in sync with the timeline, and clarify links between source texts.
+- Follow the Iran funding cutoff from its public drafts through the House Rules Committee votes and the blocked Senate request.
+- Follow S. 1353 from its memorial text through the House surveillance amendment and the Senate’s vote to agree to the House text.
 
-- Prevent long full-day replays from shrinking the board out of view.
-
-- Close the white notch beside the mobile Act key without expanding the pills.
-
-- Show the compact mobile replay alert beneath the Act key, between Search and Legend, without an entrance animation.
-
-- Remove the hand icon from Pan while keeping the control across screen sizes.
-
-- Show the §19(a) comparison badge only with Text sources enabled; put scissors next to the outgoing wire.
-
-- Name the underlying motion on cloture filings, schedules, and results.
-
-- Check all four replay viewport edges after an arrow step settles; a clipped badge no longer counts as in-frame.
-
-- Dock the replay alert on desktop and mobile, dismiss it on date arrows, and pulse once when retriggered while already visible.
-
-- Keep the two House Rules rounds distinct by rule and date, surface the warrant vote’s consequence, and show Tim Kaine’s party and state.
-
-- Add short names after source bill codes on the board and in its badge views.
-
-- Show the Dec. 9 and 14 Rules votes on allowing House consideration of the Iran war funding cutoff.
-- Add the conditional S. 1353 amendment deadline to Activity without inventing a vote time; archive expired Ukraine carrier odds.
-
-- Center the off-screen replay alert, with a close button and no change to replay behavior.
-- Keep the Act color key compact in the board’s top-right corner.
-- Add Mast’s campaign-support references and verified House misconduct reporting options to the debate panel.
-- Prototype extra gesture zoom-out for overflowing badge trains without changing Fit.
-- Name the Iran war funding cutoff in Kaine and Van Hollen’s floor-remarks headline.
-- Use the procedure gavel for postings and routine steps; retain the debate-rule icon for actual rules.
-- Put a yellow uncertainty notice and the supporting sources first in the Iran cutoff panels that use dotted borders.
-
-- Name the objector on the blocked Iran cutoff gavel badge without crossing out the text.
-
-- Follow the Iran cutoff from the public draft through the blocked request, missing copies, and later remarks. Added an interview icon and a separate sourced House debate badge with ethics reporting links.
-- Explain how the House stopgap changed the Iran cutoff negotiations; add sourced Organ trail flags, the interview, and party vote tables.
-- Give upcoming dates full labels and keep verified adjournment and filing notices in the Activity menu and counters only.
-- Link the two proposed Senate paths from each S. 1353 surveillance badge panel.
-- Keep the flag checkbox setting while navigating and clarify the S. 1353 panels with sourced flags next to named lawmakers.
-- Add editorial flags to the S. 1353 surveillance trail and move its watch eyes to the Senate cloture filing.
-- Put the legend in legislative order and restore Signed bill before Became law.
-- Add a gavel legend entry for procedural steps and distinguish S. 1353 motions from amendments and votes.
-- Use free donor edges, evenly spaced nearby approaches, and dotted outgoing provision badges in Text Sources.
-- Show board flags temporarily with a checkbox that clears on interaction, connect train cars chronologically, and align bonded provisions above their source badges.
-
-- Give the Second Division Memorial bill its own Act filter and link the versions and text comparison for the House surveillance addition.
-- Search visible source badges by name, dock the search tray snugly under the toolbar, and route text-source arrows to the receiving face. Remove the duplicated change trail from evidence panels.
-- Mark verified procedural milestones with U.S. flags that clear nearby badges, and show sourced campaign-support flags in the relevant panels.
-
-- Find badges on the current board with a top-left search, then jump to the exact match without changing Acts or replay dates.
-
-- Keep replay dates and activity labels in sync when Acts are removed or added.
-- Follow S. 1353 from its memorial-only origin to the House surveillance rewrite. Version-specific provision badges link to exact official text; House passage does not imply Senate agreement.
-
-- Explain both possible fast-track votes in plain English, from what the House listed to what would happen next.
-
-- Record the two Dec. 15 votes on H.Res. 1699, archive the prior agenda, and show the Dec. 16 possibility of separate suspension motions for H.R. 11244 and H.R. 11245. Link the enrolled H.R. 1520 text and the Speaker’s earlier signature.
-
-- Add a Public speech megaphone beside the tracked defense bills for Sen. Jack Reed’s Dec. 15 floor remarks. It marks no vote or transfer.
-
-- Make 100% Fit frame the full board with balanced clearance around the badges.
-- Match the phone’s Jump to Today arrow to Replay and add direction to Text sources lines.
-- Remove the Wheel zoom toggle; wheel and pinch gestures still work over the board.
-
-- Briefly show the Flock Congress logo and tagline over the phone board on load, then fade out without delaying the board.
-
-- On phones, start the legend slide at the top-right legend button instead of below it.
-
-- On phones, open zoomed in on today’s first recorded badge, or the latest recorded badge if today is quiet.
-
-- On phones, remove the outer top and side gutters and let the board use the height left after the controls. Remove the redundant Act color guide button, slide the legend down and left inside the board, and move the phone icon to the bottom right.
-
-- Use the Flock logo for Home Screen shortcuts on iPhone and Android.
-
-- Give the phone Act badges a full-width strip with dividers, and move the guide into the board legend.
-
-- On phones, align the latest badge and New activity menu jumps to the left edge and vertical center of the board.
-
-- Remove the phone logo and match the Act and New activity menu markers and backgrounds.
-
-- Toggle board badges on the first tap, match the fog button shape, and add a close button to the phone legend.
-
-- Enlarge the phone logo by 25%, move the unchanged Capitol call icon beside Dated records, and keep the date picker plain text during replay.
-
-- Fill the phone playback row with equal buttons and combine Replay and Jump to Today in its center.
-
-- Put smartphone controls in reading order, with a compact toolbar, corner legend, and separate Today and replay controls.
-
-- Keep the page at the top on a fresh phone load while still centering the latest action inside the Custody board.
-
-- Mobile activity jumps pan to the exact recorded badge, then zoom for readability; reduced-motion users land immediately.
-
-- Show same-day House agenda badges on Today at load, without turning them into recorded votes.
-
-- Center the latest visible recorded action on phone-width Custody instead of an earlier custody step or a text copy of a vote. Do not select forecasts when landing on Today.
-
-- On phone-width default loads, open Custody at the latest recorded event badge. Keep the Today label visible and the zoom buttons full-width. Fit still shows the whole chart.
-
-- Keep Custody stage geometry fixed at narrow widths so the board fits by zooming, without overlapping text.
-
-- Show the December 15 House agenda for H.R. 11244 and H.R. 11245 in the timeline and on their bill trains. Show the House-wide expected voting window without treating either bill’s vote as confirmed.
-
-- Show verified source text links for introduced H.R. 11244 when Text Sources is enabled on Custody.
-- Show editorial watch eyes on consequential Custody events, with an explanation in the evidence panel.
-- Match the Act color key to the selection and dismiss the Act menu on outside clicks.
+Production build: [248b301](https://github.com/angry-citizens-brigade/flock_congress/commit/248b3011c9ef9637ec062094fc89a8886ad5afaa) · [verified deployment](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50703910035).
 
 ## v.1.0.0
+
+Released: 2026-12-14
 
 - Open directly on the Custody board without a mode button. Existing replay links still work.
 - Use the Act picker to filter the Custody board. There is no separate Bill Filters menu.
@@ -366,3 +269,116 @@
 - Add the July 13 submission of S.Amdt. 6574 and the exact §618 source. Keep it separate from the November letter and distinguish submission from adoption.
 - Combine the book icon with the bill number for the same published version. Preserve distinct earlier versions, section watch flags, and the amendment’s expandable section list.
 - Improve the timeline, badge navigation, responsive graph controls, and source-linked plain-English panes. Document supported device widths.
+
+## Development notes through v.1.0.1
+
+- Record the December 20 S. 1353 concurrence vote without adding a text edition or inventing an enrollment handoff.
+
+- Keep hidden badges out of mobile Fit geometry and dismiss the replay alert when Fit reveals the activity.
+
+- Restore the Debate rules icon in the board legend.
+
+- Prevent long full-day replays from shrinking the board out of view.
+
+- Close the white notch beside the mobile Act key without expanding the pills.
+
+- Show the compact mobile replay alert beneath the Act key, between Search and Legend, without an entrance animation.
+
+- Remove the hand icon from Pan while keeping the control across screen sizes.
+
+- Show the §19(a) comparison badge only with Text sources enabled; put scissors next to the outgoing wire.
+
+- Name the underlying motion on cloture filings, schedules, and results.
+
+- Check all four replay viewport edges after an arrow step settles; a clipped badge no longer counts as in-frame.
+
+- Dock the replay alert on desktop and mobile, dismiss it on date arrows, and pulse once when retriggered while already visible.
+
+- Keep the two House Rules rounds distinct by rule and date, surface the warrant vote’s consequence, and show Tim Kaine’s party and state.
+
+- Add short names after source bill codes on the board and in its badge views.
+
+- Show the Dec. 9 and 14 Rules votes on allowing House consideration of the Iran war funding cutoff.
+- Add the conditional S. 1353 amendment deadline to Activity without inventing a vote time; archive expired Ukraine carrier odds.
+
+- Center the off-screen replay alert, with a close button and no change to replay behavior.
+- Keep the Act color key compact in the board’s top-right corner.
+- Add Mast’s campaign-support references and verified House misconduct reporting options to the debate panel.
+- Prototype extra gesture zoom-out for overflowing badge trains without changing Fit.
+- Name the Iran war funding cutoff in Kaine and Van Hollen’s floor-remarks headline.
+- Use the procedure gavel for postings and routine steps; retain the debate-rule icon for actual rules.
+- Put a yellow uncertainty notice and the supporting sources first in the Iran cutoff panels that use dotted borders.
+
+- Name the objector on the blocked Iran cutoff gavel badge without crossing out the text.
+
+- Follow the Iran cutoff from the public draft through the blocked request, missing copies, and later remarks. Added an interview icon and a separate sourced House debate badge with ethics reporting links.
+- Explain how the House stopgap changed the Iran cutoff negotiations; add sourced Organ trail flags, the interview, and party vote tables.
+- Give upcoming dates full labels and keep verified adjournment and filing notices in the Activity menu and counters only.
+- Link the two proposed Senate paths from each S. 1353 surveillance badge panel.
+- Keep the flag checkbox setting while navigating and clarify the S. 1353 panels with sourced flags next to named lawmakers.
+- Add editorial flags to the S. 1353 surveillance trail and move its watch eyes to the Senate cloture filing.
+- Put the legend in legislative order and restore Signed bill before Became law.
+- Add a gavel legend entry for procedural steps and distinguish S. 1353 motions from amendments and votes.
+- Use free donor edges, evenly spaced nearby approaches, and dotted outgoing provision badges in Text Sources.
+- Show board flags temporarily with a checkbox that clears on interaction, connect train cars chronologically, and align bonded provisions above their source badges.
+
+- Give the Second Division Memorial bill its own Act filter and link the versions and text comparison for the House surveillance addition.
+- Search visible source badges by name, dock the search tray snugly under the toolbar, and route text-source arrows to the receiving face. Remove the duplicated change trail from evidence panels.
+- Mark verified procedural milestones with U.S. flags that clear nearby badges, and show sourced campaign-support flags in the relevant panels.
+
+- Find badges on the current board with a top-left search, then jump to the exact match without changing Acts or replay dates.
+
+- Keep replay dates and activity labels in sync when Acts are removed or added.
+- Follow S. 1353 from its memorial-only origin to the House surveillance rewrite. Version-specific provision badges link to exact official text; House passage does not imply Senate agreement.
+
+- Explain both possible fast-track votes in plain English, from what the House listed to what would happen next.
+
+- Record the two Dec. 15 votes on H.Res. 1699, archive the prior agenda, and show the Dec. 16 possibility of separate suspension motions for H.R. 11244 and H.R. 11245. Link the enrolled H.R. 1520 text and the Speaker’s earlier signature.
+
+- Add a Public speech megaphone beside the tracked defense bills for Sen. Jack Reed’s Dec. 15 floor remarks. It marks no vote or transfer.
+
+- Make 100% Fit frame the full board with balanced clearance around the badges.
+- Match the phone’s Jump to Today arrow to Replay and add direction to Text sources lines.
+- Remove the Wheel zoom toggle; wheel and pinch gestures still work over the board.
+
+- Briefly show the Flock Congress logo and tagline over the phone board on load, then fade out without delaying the board.
+
+- On phones, start the legend slide at the top-right legend button instead of below it.
+
+- On phones, open zoomed in on today’s first recorded badge, or the latest recorded badge if today is quiet.
+
+- On phones, remove the outer top and side gutters and let the board use the height left after the controls. Remove the redundant Act color guide button, slide the legend down and left inside the board, and move the phone icon to the bottom right.
+
+- Use the Flock logo for Home Screen shortcuts on iPhone and Android.
+
+- Give the phone Act badges a full-width strip with dividers, and move the guide into the board legend.
+
+- On phones, align the latest badge and New activity menu jumps to the left edge and vertical center of the board.
+
+- Remove the phone logo and match the Act and New activity menu markers and backgrounds.
+
+- Toggle board badges on the first tap, match the fog button shape, and add a close button to the phone legend.
+
+- Enlarge the phone logo by 25%, move the unchanged Capitol call icon beside Dated records, and keep the date picker plain text during replay.
+
+- Fill the phone playback row with equal buttons and combine Replay and Jump to Today in its center.
+
+- Put smartphone controls in reading order, with a compact toolbar, corner legend, and separate Today and replay controls.
+
+- Keep the page at the top on a fresh phone load while still centering the latest action inside the Custody board.
+
+- Mobile activity jumps pan to the exact recorded badge, then zoom for readability; reduced-motion users land immediately.
+
+- Show same-day House agenda badges on Today at load, without turning them into recorded votes.
+
+- Center the latest visible recorded action on phone-width Custody instead of an earlier custody step or a text copy of a vote. Do not select forecasts when landing on Today.
+
+- On phone-width default loads, open Custody at the latest recorded event badge. Keep the Today label visible and the zoom buttons full-width. Fit still shows the whole chart.
+
+- Keep Custody stage geometry fixed at narrow widths so the board fits by zooming, without overlapping text.
+
+- Show the December 15 House agenda for H.R. 11244 and H.R. 11245 in the timeline and on their bill trains. Show the House-wide expected voting window without treating either bill’s vote as confirmed.
+
+- Show verified source text links for introduced H.R. 11244 when Text Sources is enabled on Custody.
+- Show editorial watch eyes on consequential Custody events, with an explanation in the evidence panel.
+- Match the Act color key to the selection and dismiss the Act menu on outside clicks.
