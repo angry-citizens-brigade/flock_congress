@@ -42,6 +42,12 @@ async function exercise(width){
       watch(edge);next.click();await paint(w);
       assert(date.value===signed.value&&panel.hidden===(edge==='fraction'),'badge clipping at '+edge+' / '+width);
     }
+    const button=q('.offscreen-activity-replay'),hint=q('.offscreen-activity-continue');
+    const card=panel.getBoundingClientRect(),hintBox=hint.getBoundingClientRect(),buttonBox=button.getBoundingClientRect();
+    assert(hint.textContent==='or keep clicking.'&&button.nextElementSibling===hint&&
+      hintBox.left>=card.left&&hintBox.right<=card.right&&hintBox.bottom<=card.bottom&&
+      (width<760?hintBox.top>=buttonBox.bottom:hintBox.left>=buttonBox.right),
+      'the nonblocking hint is visible next to replay on desktop and below it on phone');
     if(width<760){
       const box=panel.getBoundingClientRect();
       const search=q('.board-badge-search-toggle').getBoundingClientRect(),legend=q('.board-mobile-legend summary').getBoundingClientRect();

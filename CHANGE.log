@@ -30,7 +30,7 @@ Released: 2026-12-21
 - Add an in-app release log beside the board guide. The Text sources button keeps its own NEW ribbon.
 - The NEW badge points you to new features and fixes so you don’t have to hunt for what changed. After you open the release notes, Flock stores just that version number in this browser and hides the badge until the next release. It doesn’t send that information to a server.
 - Recalculate Fit after leaving a phone-sized replay so desktop zoom uses the desktop scale.
-- Show the replay alert when an active badge crosses the visible edge. Recovery undoes, fits, and redoes the exact navigation action.
+- Show the replay alert when an active badge crosses the visible edge. Replay undoes, fits, and redoes the exact action; readers can also keep clicking.
 
 - Same-day replay dropdowns follow adjacent recorded events in either direction; date jumps stay instant. Surviving text badges slide when a train tightens.
 

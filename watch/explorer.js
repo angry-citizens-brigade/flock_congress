@@ -1494,7 +1494,8 @@
     const activityClose=el('button','×','offscreen-activity-close');
     activityClose.type='button';
     activityClose.setAttribute('aria-label','Dismiss replay alert');
-    activityPanel.append(activityStatus,activityReplay,activityClose);
+    const activityContinue=el('span','or keep clicking.','offscreen-activity-continue');
+    activityPanel.append(activityStatus,activityReplay,activityContinue,activityClose);
     activityPanel.hidden=true;
     flowScroll.closest('.flow-viewport').append(activityPanel);
     const dismissActivity=()=>{
