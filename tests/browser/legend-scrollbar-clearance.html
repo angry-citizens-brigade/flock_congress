@@ -12,6 +12,12 @@ async function test(width,classic) {
  }
  await paint();
  const v=q('.board-legend-viewport'),t=q('.board-legend-track'),h=q('.board-legend-hint');
+ const item=q('.board-key-event'),button=item.querySelector('.board-key-action');
+ const style=w.getComputedStyle(item),icon=button.querySelector('.replay-icon-face');
+ assert(parseFloat(style.lineHeight)/parseFloat(style.fontSize)<=1.32&&
+   item.getBoundingClientRect().height<=Math.max(parseFloat(style.lineHeight),icon.getBoundingClientRect().height)+1,
+   'legend item box only reserves the icon and compact text line at '+width);
+ if(width<1376){f.remove();return;}
  assert(v.scrollWidth>v.clientWidth,'legend must overflow at '+width);
  assert(!h.hidden,'panning hint visible');
  const check=()=>{
@@ -24,5 +30,5 @@ async function test(width,classic) {
  check();v.scrollLeft=1e5;await paint();assert(v.scrollLeft>0,'horizontal scrolling works');check();
  f.remove();
 }
-(async()=>{for(const width of [1380,1450,1650])for(const classic of [false,true]) await test(width,classic);document.body.dataset.result='pass'})().catch(e=>document.body.dataset.result=e.message);
+(async()=>{for(const width of [1180,1380,1450,1650])for(const classic of [false,true]) await test(width,classic);document.body.dataset.result='pass'})().catch(e=>document.body.dataset.result=e.message);
 </script>
