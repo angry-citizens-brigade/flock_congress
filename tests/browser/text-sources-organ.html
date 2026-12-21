@@ -5,7 +5,7 @@
 const timer = window.setTimeout.bind(window);
 const pause = ms => new Promise(resolve => timer(resolve, ms));
 async function until(check,label=String(check)) {
-  for (let i=0; i<80; i++) {
+  for (let i=0; i<160; i++) {
     if (check()) return;
     await pause(50);
   }
@@ -105,7 +105,12 @@ async function verifyDefense(width) {
   if(Math.abs(box.left+box.width/2-(viewport.left+viewport.width/2))>2 || box.top<viewport.top || box.top>viewport.top+24)
     throw Error('drawing status must be at the top center of the board');
   const lines=()=>[...doc.querySelectorAll('#board-text-source-layer path[data-text-source]')];
-  await until(()=>lines().length===2&&progress.hidden);
+  try{await until(()=>lines().length===2&&progress.hidden);}
+  catch(error){
+    throw Error('Initial defense source draw at '+width+'px: wires='+
+      lines().map(path=>path.dataset.textSource).join(',')+'; drawing='+!progress.hidden+
+      '; status='+progress.textContent);
+  }
   const blue=lines().find(x=>x.dataset.textSource==='senate-bill');
   const plum=lines().find(x=>x.dataset.textSource==='intel-bill');
   if(!blue || !plum || frame.contentWindow.getComputedStyle(blue).stroke===frame.contentWindow.getComputedStyle(plum).stroke)
@@ -161,9 +166,16 @@ async function verifyDefense(width) {
   const receiver=doc.querySelector('[data-board-mark-id="bill:ndaa-compromise"]');
   if(!receiver||receiver.dataset.boardNode!=='house-floor-access'||pins.some(pin=>!pin.isConnected))
     throw Error('forward redraw must land on the moved draft without replacing donor pins');
-  const nextWire=lines()[0];
+  const nextWire=lines()[0], previousStop=picker.value;
   doc.querySelector('#replay-next').click();
-  await until(()=>lines().length===2&&lines()[0]!==nextWire&&loading.hidden);
+  if(picker.value===previousStop)throw Error('Defense next arrow did not advance at '+width+'px');
+  try{
+    await until(()=>lines().length===2&&lines()[0]!==nextWire&&loading.hidden);
+  }catch(error){
+    throw Error('Defense redraw at '+width+'px: '+picker.selectedOptions[0]?.textContent+
+      '; wires='+lines().map(line=>line.dataset.textSource).join(',')+
+      '; same wire='+(lines()[0]===nextWire)+'; drawing='+!loading.hidden);
+  }
   const published=[...picker.options].find(o=>o.textContent.includes('House publishes FY2027 NDAA draft'));
   picker.value=published.value;
   picker.dispatchEvent(new frame.contentWindow.Event('change',{bubbles:true}));

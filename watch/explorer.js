@@ -1770,7 +1770,20 @@
       const clear=(x,y,X,Y)=>!obstacles.some(o=>x===X?x>o.l&&x<o.r&&overlap(y,Y,o.t,o.b):
         y>o.t&&y<o.b&&overlap(x,X,o.l,o.r));
       if(inside(a.x,a.y)||inside(b.x,b.y))return null;
-      const states=new Map(),open=[];
+      const states=new Map(),open=[],edgeCosts=new Map();
+      const vertex=(i,j)=>i*rows.length+j;
+      // The same geometry is reached from both incoming bend states.
+      // Cache directed edge checks for this search without changing costs.
+      function edgeCost(i,j,I,J){
+        const key=vertex(i,j)*cols.length*rows.length+vertex(I,J);
+        if(edgeCosts.has(key))return edgeCosts.get(key);
+        const x=cols[i],y=rows[j],X=cols[I],Y=rows[J];
+        const p={x,y},q={x:X,y:Y};
+        const cost=inside(X,Y)||!clear(x,y,X,Y)||!laneClear(p,q)?Infinity:
+          Math.abs(X-x)+Math.abs(Y-y)+crossings(p,q).length*38+corridorCost(p,q);
+        edgeCosts.set(key,cost);
+        return cost;
+      }
       let serial=0;
       const before=(a,b)=>a.priority<b.priority||a.priority===b.priority&&a.serial>b.serial;
       const add=(i,j,dir,cost,from)=>{
@@ -1812,10 +1825,10 @@
         }
         for(const [di,dj,dir] of [[0,1,0],[0,-1,0],[1,0,1],[-1,0,1]]){
           const i=n.i+di,j=n.j+dj,X=cols[i],Y=rows[j];
-          if(X===undefined||Y===undefined||inside(X,Y)||!clear(x,y,X,Y)||
-             !laneClear({x,y},{x:X,y:Y}))continue;
-          add(i,j,dir,n.cost+Math.abs(X-x)+Math.abs(Y-y)+(n.dir<0||n.dir===dir?0:32)+
-            crossings({x,y},{x:X,y:Y}).length*38+corridorCost({x,y},{x:X,y:Y}),n);
+          if(X===undefined||Y===undefined)continue;
+          const step=edgeCost(n.i,n.j,i,j);
+          if(!Number.isFinite(step))continue;
+          add(i,j,dir,n.cost+step+(n.dir<0||n.dir===dir?0:32),n);
         }
       }
       return null;
@@ -1829,7 +1842,9 @@
       // Yield to the browser between short batches instead of blocking paints.
       const checkpoint=()=>{
         if(performance.now()-sliceStart<8)return null;
-        return new Promise(resolve=>setTimeout(resolve,0)).then(()=>{
+        const pause=typeof globalThis.scheduler?.yield==='function'?
+          globalThis.scheduler.yield():new Promise(resolve=>setTimeout(resolve,0));
+        return pause.then(()=>{
           if(request!==sourceRequest)throw redrawSuperseded;
           sliceStart=performance.now();
         });
