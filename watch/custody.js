@@ -1676,13 +1676,6 @@
           const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
             .map(([kind,items])=>[kind,items.filter(e=>{
               if(e.custodyConductWatch)return true;
-              // Keep unadopted proposals in historical replay, not on later bill trains.
-              if(e.custodyContextStops&&!e.custodyContextStops.some(id=>currentIds.has(id)))return false;
-              // A proposal's stable interval must not blink back into an older
-              // position on a different stop. Keep it through the explicit
-              // resolution (inclusive), then retire it from later live rows.
-              if(e.custodyContextThrough&&appearance.has(e.custodyContextThrough)&&
-                 !currentIds.has(e.custodyContextThrough))return false;
               if(here)return appearance.get(e.id)>=train.heldSince;
               return kind!=='procedure'&&relevant.has(e.id);
             })]));
@@ -2155,13 +2148,26 @@
           flyIn(enterEdge.filter(key=>!inferredEdges.includes(key)));
         }else flyIn(enterEdge);
       }
-      flyOut(leaveLocal);
+      // A change of node clears historical context in one beat. Extra
+      // evidence on the same train must not make the trip take longer.
+      const movingBills=new Set(arrivals.map(({bill})=>bill));
+      const historicalContext=(key,badge)=>{
+        const [kind,bill,event]=JSON.parse(key);
+        return kind==='train'&&movingBills.has(bill)&&!currentIds.has(event)&&
+          badge&&!badge.matches('.custody-moving-text,[data-current-edition],[data-custody-pinned-at-event],.custody-section')&&
+          !badge.closest('.custody-text-train,.custody-moving-text');
+      };
+      const departures=leaveLocal.filter(key=>historicalContext(key,oldMarks.get(key)?.copy));
+      flyOut(leaveLocal.filter(key=>!departures.includes(key)));
+      if(departures.length){
+        delay+=badgeBeat;
+        for(const key of departures)retire(key,oldMarks.get(key),delay);
+      }
       // Non-text cars disappear before a node change, not at their new
       // coordinates while the text is still traveling. A pinned conduct
       // badge explains its own event and never participates in this swap.
       const movingStrips=new Set(arrivals.map(({strip})=>strip));
       const carriedContext=new Map();
-      const movingBills=new Set(arrivals.map(({bill})=>bill));
       for(const [key,badge] of newMarks){
         const [kind,bill]=JSON.parse(key);
         // A parked row or context stack can contain the same procedure as
@@ -2261,16 +2267,17 @@
       }
       delay+=travel;
       if(rewind&&leaveEdge.length&&travel)delay+=gateBeat;
-      // Restore the compacted row only after the text docks. Use its
-      // chronological DOM order for both returning and newly added badges.
-      const show=new Set([...enterLocal,...carriedContext.keys()]);
-      for(const [key,badge] of newMarks){
-        if(!show.has(key))continue;
-        if(carriedContext.has(key)){
-          delay+=badgeBeat;
-          switchAt(badge,delay,true,undefined,false);
-        }else flyIn([key]);
+      // Restore the compacted historical row together after the text
+      // docks. Chronological DOM order stays intact; new actions still
+      // get their own beat.
+      const historicalArrivals=[...new Set([...carriedContext.keys(),
+        ...enterLocal.filter(key=>historicalContext(key,newMarks.get(key)))])];
+      if(historicalArrivals.length){
+        delay+=badgeBeat;
+        for(const key of historicalArrivals)
+          switchAt(newMarks.get(key),delay,true,undefined,!carriedContext.has(key));
       }
+      flyIn(enterLocal.filter(key=>!historicalArrivals.includes(key)));
       if(rewind){flyOut(leaveEdge);flyIn(enterEdge);}
       motionUntil=animateStep&&delay?performance.now()+delay:0;
       lastTrains=nextTrains;
@@ -2397,11 +2404,12 @@
       session.input.abort();
       activityReplay=null;
     }
-    function beginActivityReplay(){
+    function beginActivityReplay(priorScale=zoom){
       endActivityReplay();
       replayCameraTaken=false;
       activityLanding=null;
-      const input=new AbortController(),session={input,bounds:null};
+      // A replay offered as Zoom out must not zoom in after undo.
+      const input=new AbortController(),session={input,bounds:null,maxZoom:priorScale*.97};
       activityReplay=session;
       // Match the recovery's immediate Fit, even when the document scroll
       // has to paint before a newly exposed viewport can play the first frame.
@@ -2477,7 +2485,7 @@
         }
         const computed=Math.min(1,Math.max(1,lastWidth-16)/Math.max(1,bounds.right-bounds.left),
           Math.max(1,height-16)/Math.max(1,bounds.bottom-bounds.top));
-        const next=Number.isFinite(computed)?Math.max(floor,computed):Math.max(floor,minimum(false));
+        const next=Math.min(session.maxZoom??Infinity,Number.isFinite(computed)?Math.max(floor,computed):Math.max(floor,minimum(false)));
         const settled=Math.abs(next-zoom)<.0001;
         session.bounds=bounds;
         activityFitFloor=next;
@@ -2887,7 +2895,7 @@
     },setFrame(frames,stop,animate,selectedDate,showTodayAgenda=false){
       if(activityLanding&&(activityLanding.stop!==stop||activityLanding.scope!==activityScope()))activityLanding=null;
       frame={frames,stop,selectedDate,showTodayAgenda};render(animate);
-    },refresh(){render();},refreshTextSources,activityView:()=>board,activityTargets,
+    },refresh(){render();},refreshTextSources,activityView:()=>board,activityScale:()=>zoom,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
   window.FlockCustody={conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};

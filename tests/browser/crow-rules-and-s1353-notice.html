@@ -85,6 +85,14 @@ async function frame(width,params){
     previous.click();await turn();
     assert(current()===mc&&!badge(mct)?.dataset.custodyProposalDisposed,
       'rewinding removes the strike without moving the bill');
+    await jump('moves to pass H.R. 11244 on the fast track','ndaa-11244-suspension-motion-dec16');
+    const atRogers=appearance();
+    assert(atRogers.indexOf(crow)===atKaineCrow&&atRogers.indexOf(mc)>atRogers.indexOf('ndaa-11244-crow-rule-vote-430')&&
+      atRogers.indexOf(mct)>atRogers.indexOf(mc)&&badge(mct)?.dataset.custodyProposalDisposed===prev,
+      'the Dec. 16 Rogers stop retains Crow and both McGovern badges at the same House node');
+    await jump('Kaine says negotiators agreed','ndaa-iran-cutoff-kaine-press');
+    assert(appearance().indexOf(crow)===atKaineCrow&&!badge(mc)&&!badge(mct),
+      'rewinding before Dec. 15 removes just the not-yet-filed McGovern events, never Crow');
     trail.remove();
     const meeting=await frame(width,'acts=NDAA,FIA&replay=ndaa-11244-new-rules-meeting');
     const md=meeting.contentDocument;

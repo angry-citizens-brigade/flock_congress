@@ -5935,7 +5935,7 @@
     },
     {
       "id": "ndaa-11244-crow-amendment-text",
-      "custodyContextThrough": "ndaa-1699-rule-rejected",
+      "custodyOnly": true,
       "lane": "house",
       "date": "2026-12-09",
       "track": "FY2027 NDAA",
@@ -7177,7 +7177,7 @@
     },
     {
       "id": "ndaa-1699-mcgovern-prints-rule-change",
-      "custodyContextStops": ["ndaa-1699-mcgovern-prints-rule-change", "ndaa-1699-previous-question"],
+      "custodyOnly": true,
       "lane": "house",
       "date": "2026-12-15",
       "track": "FY2027 NDAA",
@@ -7248,7 +7248,7 @@
     },
     {
       "id": "ndaa-1699-mcgovern-prints-rule-change-text",
-      "custodyContextStops": ["ndaa-1699-mcgovern-prints-rule-change", "ndaa-1699-previous-question"],
+      "custodyOnly": true,
       "lane": "house",
       "date": "2026-12-15",
       "track": "FY2027 NDAA",

@@ -1585,11 +1585,12 @@
       hideOffscreenActivity();
       mobileReplayRunning=true;
       refreshPlayButton();
+      const overview=flowScroll.hidden;
+      const priorScale=overview?custody.activityScale():null;
       // Undo the exact action that was missed, then fit that earlier scene,
       // then redo only the original stops, in their original direction.
       showTimelineFrame(action.origin??action.from,{animate:false,dayReplay:true,enforceActs:false,keepCalendar:true,preview:action.preview});
-      const overview=flowScroll.hidden;
-      const session=overview?custody.beginActivityReplay():null;
+      const session=overview?custody.beginActivityReplay(priorScale):null;
       if(!overview)fitVisibleBoard();
       const frames=[...action.frames];
       const finish=()=>{
@@ -4011,9 +4012,10 @@
         for(const id of earlier.records){
           recordSteps.set(id,step);
           const event=byId.get(id),meta=data.replayEvidence[id];
-          // The S. 1353 train is drawn by Custody, not the legacy numbered topology.
-          // Its chronological records still participate in the Custody date menus and replay.
-          if(!recordInScope(event)||event.custodySpeech||event.custodyEvidenceState||event.lane==='s1353')continue;
+          // Custody owns this proposal evidence and the S. 1353
+          // train. Neither belongs on the older comparison diagram.
+          if(!recordInScope(event)||event.custodySpeech||event.custodyEvidenceState||
+             event.custodyOnly||event.lane==='s1353')continue;
           const law=enactedPublicLaw(event);
           if(law&&billInScope(law.billKey))publicLaws.set(law.publicLaw,{record:event,law});
           // Carry notes that remain relevant; event-day-only markers stay off the bill train.
