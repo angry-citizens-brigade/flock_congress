@@ -628,7 +628,12 @@
     const weekStrip=document.getElementById('replay-weekdays');
     const shortWeekdays=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
     const weekdaysFull=new Intl.DateTimeFormat('en-US',{weekday:'long',timeZone:'UTC'});
-    const weekdays=Array.from({length:forecastDays+1},()=>el('span',null,'replay-weekday-key'));
+    const weekdays=Array.from({length:forecastDays+1},()=>{
+      const label=el('span',null,'replay-weekday-key'),short=el('span',null,'replay-weekday-visible');
+      short.setAttribute('aria-hidden','true');
+      label.append(short,el('span',null,'replay-weekday-spoken'));
+      return label;
+    });
     weekStrip.append(...weekdays);
     const quietDateLabels=Array.from({length:forecastDays},()=>el('time',null,'replay-quiet-date'));
     tickRow.append(...quietDateLabels);
@@ -1009,13 +1014,15 @@
     function updateScale(){
       for(const [i,label] of weekdays.entries()){
         const date=new Date((start+offsets[todayIndex]+i)*86400000);
-        label.textContent=weekdaysFull.format(date);
-        label.title=dates.format(date)+(i===0?' · Today':'');
+        const fullWeekday=weekdaysFull.format(date);
+        label.firstElementChild.textContent=shortWeekdays[date.getUTCDay()];
+        label.lastElementChild.textContent=fullWeekday;
+        label.title=fullWeekday+', '+dates.format(date)+(i===0?' · Today':'');
         if(i>0){
           const quiet=quietDateLabels[i-1];
           quiet.dateTime=date.toISOString().slice(0,10);
           quiet.textContent=date.getUTCDate();
-          quiet.title=label.textContent+', '+dates.format(date)+' · No event shown';
+          quiet.title=fullWeekday+', '+dates.format(date)+' · No event shown';
         }
       }
       layoutTicks();

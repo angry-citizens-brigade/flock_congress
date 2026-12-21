@@ -902,9 +902,15 @@
         view=board.getBoundingClientRect();note=status.getBoundingClientRect();
       }
       const {left,right,top,bottom}=bounds;
-      const contentTop=left<note.right&&right>note.left?Math.max(view.top,note.bottom):view.top;
+      const contentTop=Math.max(view.top,note.bottom);
       const dx=right>view.right?right-view.right+8:left<view.left?left-view.left-8:0;
       const dy=bottom>view.bottom?bottom-view.bottom+6:top<contentTop?top-contentTop-6:0;
+      if(dy>2){
+        // A denser historical row can put the active badge below the
+        // previous scroll extent. Open just enough room to reveal it.
+        const required=Math.ceil(board.scrollTop+dy+board.clientHeight);
+        if(required>board.scrollHeight)space.style.height=(space.offsetHeight+required-board.scrollHeight)+'px';
+      }
       if(Math.abs(dx)>2||Math.abs(dy)>2)board.scrollBy({left:dx,top:dy,behavior:'instant'});
     }
     root.style.width=W+'px';root.style.height=H+'px';
@@ -2153,7 +2159,7 @@
       const movingBills=new Set(arrivals.map(({bill})=>bill));
       const historicalContext=(key,badge)=>{
         const [kind,bill,event]=JSON.parse(key);
-        return kind==='train'&&movingBills.has(bill)&&!currentIds.has(event)&&
+        return kind==='train'&&bill==='ndaa-compromise'&&movingBills.has(bill)&&!currentIds.has(event)&&
           badge&&!badge.matches('.custody-moving-text,[data-current-edition],[data-custody-pinned-at-event],.custody-section')&&
           !badge.closest('.custody-text-train,.custody-moving-text');
       };
