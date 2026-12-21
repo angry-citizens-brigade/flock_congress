@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+(async()=>{try{
+ const failures=[], results=[];
+ for(const width of [1280,2000,3000]){
+  const f=document.createElement('iframe');
+  f.style.width=width+'px'; f.style.height='850px';
+  const loaded=new Promise(r=>f.onload=r);f.src='index.html';document.body.append(f);await loaded;
+  const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+  await new Promise(r=>w.setTimeout(r,2200));
+  const board=q('#custody-scroll'),canvas=q('.custody-canvas');
+  const snapshot=()=>{
+   const b=board.getBoundingClientRect(), nodes=[...canvas.querySelectorAll('.custody-chamber-title,.custody-card,button[data-event]')].map(el=>el.getBoundingClientRect()).filter(r=>r.width&&r.height);
+   return [Math.round(Math.min(...nodes.map(r=>r.left))-b.left),Math.round(b.right-Math.max(...nodes.map(r=>r.right))),board.scrollLeft,canvas.style.zoom];
+  };
+  const before=snapshot();q('[aria-label="Fit the custody board"]').click();
+  const after=snapshot();results.push(width+':'+before+' -> '+after);
+  if(before[0]<1||before[1]<1||Math.abs(before[0]-after[0])>4||Math.abs(before[1]-after[1])>4)failures.push(width);
+  f.remove();
+ }
+ document.body.dataset.fitMeasurements=JSON.stringify(results);
+ document.body.dataset.result=failures.length?'initial overview differs from Fit at '+failures.join(', '):'pass';
+}catch(e){document.body.dataset.result=String(e)}})();
+</script>

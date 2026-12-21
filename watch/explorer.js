@@ -4728,9 +4728,12 @@
       const events=inScopeHistory(offsets[todayIndex]);
       if(!events.length){
         showTimelineFrame(todayIndex);
+        if(!narrowBoard.matches)fitVisibleBoard();
         return;
       }
-      playRecordedDay(events,{openingSpread:true});
+      // Desktop starts with the same whole-board view as the Fit control,
+      // once the opening sequence has laid out the final train.
+      playRecordedDay(events,{openingSpread:true,fitOnFinish:!narrowBoard.matches});
     }
     function selectTimelineDay(index){
       if(index===undefined)return;
