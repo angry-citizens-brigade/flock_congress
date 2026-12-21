@@ -56,7 +56,19 @@ async function frame(width,params){
     assert(qtrail('#inspector a[href*="H11244_amdt_xml261208205532929.pdf"]')&&qtrail('#inspector').textContent.includes('not a new version'),
       'Crow’s badge opens exact text not represented as adopted');
     qtrail('#evidence-dialog [data-close-evidence]').click();
+    await jump('Kaine says negotiators agreed','ndaa-iran-cutoff-kaine-press');
+    const appearance=()=>{
+      const row=badge(crow)?.closest('.custody-train');
+      return [...(row?.querySelectorAll('button[data-event]')??[])].map(button=>button.dataset.event);
+    };
+    const atKaine=appearance(), atKaineCrow=atKaine.indexOf(crow);
+    assert(atKaineCrow>=0&&atKaineCrow<atKaine.indexOf('ndaa-11244-crow-rule-vote-430'),
+      'the Dec. 9 proposal remains before the Dec. 9 gate when landing on Dec. 14');
     await jump('prints a proposal to allow a cutoff vote',mc);
+    const atMcGovern=appearance(), atMcGovernCrow=atMcGovern.indexOf(crow);
+    assert(atMcGovernCrow===atKaineCrow&&atMcGovern.indexOf(mc)>atMcGovern.indexOf('ndaa-11244-crow-rule-vote-430')&&
+      atMcGovern.indexOf(mct)>atMcGovern.indexOf(mc),
+      'Dec. 15 adds McGovern at the tail without inserting a badge into Dec. 9');
     assert(badge(mc)?.querySelector('[data-icon="procedure"]')&&badge(mct)?.querySelector('[data-icon="amendment"]'),
       'McGovern’s procedure and proposed rule text are separate');
     assert(badge(crow)&&!badge(mct).dataset.custodyProposalDisposed,

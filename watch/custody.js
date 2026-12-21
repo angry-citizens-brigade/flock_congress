@@ -1678,6 +1678,11 @@
               if(e.custodyConductWatch)return true;
               // Keep unadopted proposals in historical replay, not on later bill trains.
               if(e.custodyContextStops&&!e.custodyContextStops.some(id=>currentIds.has(id)))return false;
+              // A proposal's stable interval must not blink back into an older
+              // position on a different stop. Keep it through the explicit
+              // resolution (inclusive), then retire it from later live rows.
+              if(e.custodyContextThrough&&appearance.has(e.custodyContextThrough)&&
+                 !currentIds.has(e.custodyContextThrough))return false;
               if(here)return appearance.get(e.id)>=train.heldSince;
               return kind!=='procedure'&&relevant.has(e.id);
             })]));
