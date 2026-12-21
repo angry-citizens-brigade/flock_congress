@@ -152,3 +152,6 @@ Apply [the Text Sources design and evidence rules](docs/text-sources-rules.md) b
 Treat text badges as append-only, not as slots for the latest version. Follow the [custody badge contract](docs/custody-board.md#append-only-badge-contract) and run its forward-and-rewind regression test before shipping a replay change.
 
 Make no mistake.
+
+
+Do not be imprecise. Make no mistakes.
