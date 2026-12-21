@@ -1123,6 +1123,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .text-source-pin{position:absolute;display:inline-flex;align-items:center;gap:.23rem;pointer-events:auto;white-space:nowrap;background:#fff5fa;color:inherit;border:1px dashed currentColor;border-radius:.3rem;padding:.22rem .42rem;font-family:inherit;font-size:12px;font-weight:700;line-height:1.15}
 /* Corner ribbon is decorative; it cannot intercept the toggle or change its label. */
 #board-text-sources{position:relative;padding-inline:8px 25px}
+#board-text-sources .text-sources-new-ribbon{position:absolute;inset:-1px -1px auto auto;width:34.6667px;height:34.6667px;display:block;pointer-events:none}
 #board-text-sources[aria-pressed="true"]{background:var(--deep);color:#fff}
 @media(max-width:620px){
   #board-text-sources{grid-column:1/-1;grid-row:3;justify-self:start}

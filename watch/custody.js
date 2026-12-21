@@ -2376,10 +2376,14 @@
       }
       const hadReplayFit=activityFitFloor!==null;
       activityFitFloor=null;
-      // Return to the same measured 100% after a gesture. A fresh
-      // measurement starting at a different scale can round differently.
-      // The frame/viewport reference key still invalidates changed layouts.
-      if(fitMode||hadReplayFit)fitReferenceKey='';
+      // Reuse a valid overview so another Fit tap cannot move already
+      // visible badges just because Chromium rounds a second measurement
+      // differently. Recompute a provisional fit if final layout clipped
+      // the board, even when the viewport dimensions did not change.
+      const visible=board.getBoundingClientRect(), canvas=root.getBoundingClientRect();
+      const bounds=fitMode?liveOverviewBounds(zoom):null;
+      if(hadReplayFit||bounds&&(canvas.left+bounds.left*zoom<visible.left+1||
+          canvas.left+bounds.right*zoom>visible.right-1))fitReferenceKey='';
       resizeCamera(true);
     }
     function endActivityReplay(session=activityReplay,keepLanding=false){

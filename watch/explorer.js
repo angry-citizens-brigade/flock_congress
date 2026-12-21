@@ -1032,7 +1032,13 @@
       if(options.watchAction)watchBadgeOverflow(options.watchAction,options.animate!==false);
     }
     function selectFromTimeline(index){
-      if(index!==undefined&&index!==selected)playNavigationPath([index]);
+      if(index===undefined||index===selected)return;
+      if(!flowScroll.hidden){
+        timelineFollowsSelection=true;
+        showTimelineFrame(index);
+        return;
+      }
+      playNavigationPath([index]);
     }
     function revealTimelineDate(index){
       if(!timelineFollowsSelection){showInitialTimelineWindow();return;}

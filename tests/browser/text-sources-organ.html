@@ -25,8 +25,13 @@ async function verify(width) {
   const receiver=doc.querySelector('[data-board-mark-id="bill:organ"]');
   if (!receiver || receiver.dataset.boardNode!=='senate-floor-access') throw Error('missing exact receiving badge at Senate setup');
   if (toggle.getAttribute('aria-pressed')!=='false' || !layer.hidden) throw Error('overlay is on by default');
-  if(toggle.querySelector('.text-sources-new-ribbon'))
-    throw Error('Text sources should not display a standalone NEW ribbon');
+  const ribbon=toggle.querySelector('.text-sources-new-ribbon');
+  if(!ribbon||ribbon.getAttribute('aria-hidden')!=='true'||ribbon.getAttribute('focusable')!=='false')
+    throw Error('Text sources needs an accessible decorative NEW ribbon');
+  const ribbonRect=ribbon.getBoundingClientRect(),toggleRect=toggle.getBoundingClientRect();
+  if(Math.abs(ribbonRect.right-toggleRect.right)>1||Math.abs(ribbonRect.top-toggleRect.top)>1||
+     frame.contentWindow.getComputedStyle(ribbon).pointerEvents!=='none')
+    throw Error('NEW stays in the upper right without intercepting the toggle');
   const indicator=doc.querySelector('.text-source-status');
   indicator.hidden=false;
   const h=indicator.getBoundingClientRect().height;
