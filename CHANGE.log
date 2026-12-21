@@ -1,18 +1,304 @@
 # Flock Congress release log
 
+Versions v.1.0.1–v.1.0.37 were reconstructed from successful production promotions and were not numbered at the time. Dates are the linked production runs’ dates in Eastern time. Staging and verification runs do not count.
+
 ## Unreleased
 
-## v.1.0.1
+## v.1.0.37
 
 Released: 2026-12-20
 
-- Keep the desktop board in view after opening replay, and fix the phone Fit control so hidden badges cannot shrink the board.
-- Restore the Debate rules icon, clarify what cloture and recorded votes decide, and improve the replay alert and mobile controls.
-- Search visible board badges, keep Act filters in sync with the timeline, and clarify links between source texts.
-- Follow the Iran funding cutoff from its public drafts through the House Rules Committee votes and the blocked Senate request.
-- Follow S. 1353 from its memorial text through the House surveillance amendment and the Senate’s vote to agree to the House text.
+- Fit the full desktop board after opening replay.
 
-Production build: [248b301](https://github.com/angry-citizens-brigade/flock_congress/commit/248b3011c9ef9637ec062094fc89a8886ad5afaa) · [verified deployment](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50703910035).
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50703910035) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/248b3011c9ef9637ec062094fc89a8886ad5afaa)
+
+## v.1.0.36
+
+Released: 2026-12-20
+
+- Fix phone Fit and record the 73–25 S. 1353 Senate vote.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50690597342) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/847bafe59861306cae1905916d42da1b45870987)
+
+## v.1.0.35
+
+Released: 2026-12-20
+
+- Stabilize replay, restore the Debate rules icon, and add the House Rules votes and conditional FISA deadline.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50592209090) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1f37a587e797802d4556d399c35a330513ceadda)
+
+## v.1.0.34
+
+Released: 2026-12-19
+
+- Clarify the Mast debate and align the scissors with the outgoing source line.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50465733443) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/845d2ae94983edfff3cfe4b2ac5d515e58f3d223)
+
+## v.1.0.33
+
+Released: 2026-12-18
+
+- Explain the S. 1353 amendment tree and identify procedural actors.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50391989435) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/82f152168ddf6bf68cd6569ebac56f20e57a9a9a)
+
+## v.1.0.32
+
+Released: 2026-12-18
+
+- Trace the Iran cutoff drafts and blocked request, and show missing evidence.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50359192431) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f05d510ac846a1e27530e37320aa1d20678898e6)
+
+## v.1.0.31
+
+Released: 2026-12-18
+
+- Explain the Organ stopgap deal and group votes by party.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50269016963) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/7c175b716748f56891225e0c899f6fd5c6a7790d)
+
+## v.1.0.30
+
+Released: 2026-12-18
+
+- Give upcoming dates room and distinguish chamber notices.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50256054919) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/96291b55b0b06fb6b2d3492afb480f57e3ce2cc1)
+
+## v.1.0.29
+
+Released: 2026-12-18
+
+- Record S. 1353’s Senate handoff and pending proposals.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50249716051) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/0c49037ff6c532e2e16df0b4ccf4e7a741c30ed3)
+
+## v.1.0.28
+
+Released: 2026-12-18
+
+- Polish flag controls and text-source routes.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50238516623) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/4ab08809b441a3fcbdd8727b580a09efd02a30b3)
+
+## v.1.0.27
+
+Released: 2026-12-17
+
+- Fix the project’s MIT License link.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50156252477) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/34d0820a81b963d249869caffd0e3a9687a9930d)
+
+## v.1.0.26
+
+Released: 2026-12-17
+
+- Make the project footer scroll and refine its wording.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50150188086) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/78ce8d5cf158e4949d76b0065f448eeaef6e3df7)
+
+## v.1.0.25
+
+Released: 2026-12-17
+
+- Give the Memorial badges a distinct palette.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50133672052) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1e089ff77519e06c81fbcd039b0daf8e3c4cc279)
+
+## v.1.0.24
+
+Released: 2026-12-17
+
+- Add current-board search and connect S. 1353’s original and surveillance texts.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50129037437) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/cb98a3d886e234de397bb49335d4364b159b41e5)
+
+## v.1.0.23
+
+Released: 2026-12-17
+
+- Keep the timeline in sync with Act filters.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/50003435476) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/68875fc7d91387acf0dd32136561438f101c6b7d)
+
+## v.1.0.22
+
+Released: 2026-12-17
+
+- Add verified floor remarks and flag context.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49981964624) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/9a8d1239586253d70e22d585146334267d2636f4)
+
+## v.1.0.21
+
+Released: 2026-12-16
+
+- Record the Dec. 16 fast-track floor action.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49915149371) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/27e6aa409481854f8f2bdf109d3e6111d50a91d7)
+
+## v.1.0.20
+
+Released: 2026-12-16
+
+- Explain the fast-track procedure in the evidence panel.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49757398726) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d2e54d103128a01c7ce46ea6587d29703454204c)
+
+## v.1.0.19
+
+Released: 2026-12-16
+
+- Update the board for Dec. 16 records.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49752995219) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/d90714b924fbf2317fe9308ccc6ae93802b67507)
+
+## v.1.0.18
+
+Released: 2026-12-16
+
+- Refine the mobile legend and board controls.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49742094580) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f0f045483ebe70ee138250e67f4189dfcd41aa54)
+
+## v.1.0.17
+
+Released: 2026-12-16
+
+- Add the mobile startup logo fade.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49728843525) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/c0bd3e938f8324e30538cf08cf86d1a76ff711a6)
+
+## v.1.0.16
+
+Released: 2026-12-15
+
+- Rearrange phone controls and improve board height and focus.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49720519851) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/695507b84c2cb7c50d53a455af206736c4da5e59)
+
+## v.1.0.15
+
+Released: 2026-12-15
+
+- Show the House agenda separately from recorded votes.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49653526140) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/eae19d50e9b4ee571fcd18a386c3b9d944911bd5)
+
+## v.1.0.14
+
+Released: 2026-12-15
+
+- Enlarge the mobile Fit touch target.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49627214015) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f08d05c6cf8198148c84ba5ece8eb792928fa7f7)
+
+## v.1.0.13
+
+Released: 2026-12-15
+
+- Refine the board title row.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49620462000) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/dab4a23cc45ac405f06231fed009306f7ef81eca)
+
+## v.1.0.12
+
+Released: 2026-12-15
+
+- Improve the phone alert for off-screen replay.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49616854694) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/8a1f2f123afb67e4903b3695114e183aa606c678)
+
+## v.1.0.11
+
+Released: 2026-12-15
+
+- Make the Act picker work across screen widths.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49613672402) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/798902ab28cb206942d16d9aeaa81a9c45a5a961)
+
+## v.1.0.10
+
+Released: 2026-12-15
+
+- Update the FY2027 defense bill timeline.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49610247457) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/1340dacf57b5b3441398c55229dd4990b685d0f9)
+
+## v.1.0.9
+
+Released: 2026-12-15
+
+- Improve phone Fit, replay framing, and latest-action focus.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49485298773) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/e32bbbd283006eeb4c46bfccdcca94ebed4c1218)
+
+## v.1.0.8
+
+Released: 2026-12-14
+
+- Distinguish the Dec. 15 schedule from completed actions.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49461002149) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/33e4079ce3de38dbec1ecba8fc3e66205e444248)
+
+## v.1.0.7
+
+Released: 2026-12-14
+
+- Clarify the FY2027 defense bill’s possible floor timing.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49418148361) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/b1d9eec0860037fe2ddbdf7ed8eec5fc9580cb11)
+
+## v.1.0.6
+
+Released: 2026-12-14
+
+- Keep text-source lines beside their donors.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49254719424) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/991b85da7a7d37aa04259abe3d2a575edbcebbe7)
+
+## v.1.0.5
+
+Released: 2026-12-14
+
+- Keep both Iran funding cutoff drafts flagged.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49248449429) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/336701c2b3adf2cd06290e59430ac03e725a107b)
+
+## v.1.0.4
+
+Released: 2026-12-14
+
+- Align the chamber headings and dividers.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49245304229) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/90e9039f2c89a5fb0373a1e56add073015a1cbd9)
+
+## v.1.0.3
+
+Released: 2026-12-14
+
+- Record the Iran withdrawal resolution’s Senate referral.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49243479337) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/27ec0a85dfdbc5a1e54c1d8a69bd51798978c08f)
+
+## v.1.0.2
+
+Released: 2026-12-14
+
+- Show text-source links and align the Act key with active filters.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49239251576) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/f1701da739d2bc711da1b02b8c8c0e613861ab87)
+
+## v.1.0.1
+
+Released: 2026-12-14
+
+- Show source-backed watch eyes.
+
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49230557160) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/c2093e52ae9bcc48bb7a0a61a92f2e3ce8618ae5)
 
 ## v.1.0.0
 
@@ -270,7 +556,9 @@ Released: 2026-12-14
 - Combine the book icon with the bill number for the same published version. Preserve distinct earlier versions, section watch flags, and the amendment’s expandable section list.
 - Improve the timeline, badge navigation, responsive graph controls, and source-linked plain-English panes. Document supported device widths.
 
-## Development notes through v.1.0.1
+[Production run](https://github.com/angry-citizens-brigade/flock_congress/actions/runs/49228444124) · [Source commit](https://github.com/angry-citizens-brigade/flock_congress/commit/4c69169ca898bb83ab9ca273c58250fb111c5ee8)
+
+## Development notes through v.1.0.37
 
 - Record the December 20 S. 1353 concurrence vote without adding a text edition or inventing an enrollment handoff.
 
