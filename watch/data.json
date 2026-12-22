@@ -88,6 +88,7 @@
     "iran-funding-draft": {},
     "iran-house-cutoff-draft": {},
     "iran-withdrawal-house-passed": {},
+    "iran-withdrawal-mast-floor-debate": {},
     "organ-house-stopgap-approved": {
       "until": "organ-stopgap-signed"
     },
@@ -133,6 +134,9 @@
     "fia-s1353-senate-amendment-7124-dec17": {
       "group": "s1353-senate-refer",
       "until": "fia-s1353-senate-thune-withdrawals-dec20"
+    },
+    "fia-s1353-senate-concurred-dec20": {
+      "group": "surveillance-risk-s1353"
     },
     "fia-s1353-enrolled-dec22": {
       "group": "surveillance-s1353",
@@ -9408,7 +9412,8 @@
       "custodyActColor": "neutral",
       "custodyEvidenceState": "verified",
       "custodyPinnedAtEvent": true,
-      "custodyConductWatch": "Flock flagged Mast’s personal attacks on fellow representatives during the Iran withdrawal debate as disrespectful. The Congressional Record shows the remarks; the House, not Flock, decides whether they violated its debate rules."
+      "custodyConductWatch": "Flock flagged Mast’s personal attacks on fellow representatives during the Iran withdrawal debate as disrespectful. The Congressional Record shows the remarks; the House, not Flock, decides whether they violated its debate rules.",
+      "custodyWatchReason": "Watch for any publicly documented House ethics or conduct review of Rep. Mast’s Dec. 10 floor remarks. No finding of misconduct or investigation is established."
     },
     {
       "id": "organ-iran-cutoff-public-draft-in-train",
@@ -10188,6 +10193,7 @@
         "sourceLabel": "Senate roll-call index · Roll 339"
       },
       "custodyTextRecord": "fia-s1353-house-text-dec16",
+      "custodyWatchReason": "Watch for verified presentment and enactment of the Section 702 extension, and any enacted limits or expansion of U.S. intelligence sharing with Israel. No particular transfer is established.",
       "custodyIsraelPolicy": "Privacy risk if Section 702 surveillance and one-sided U.S.–Israel intelligence-sharing oversight operate together; no transfer established"
     },
     {
@@ -10573,7 +10579,7 @@
       "status": "Official enrolled text · date only",
       "authorship": "Official public record; individual drafting authorship is not established.",
       "fact": "GovInfo identifies the enrolled print as dated Dec. 22. The exact publication and physical handoff times are not established. The final print retains the memorial section and conditional Section 702 extension through June 17, 2027.",
-      "why": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
+      "why": "The final print retains the conditional surveillance extension. The Section 702 privacy risk remains, especially alongside proposed NDAA H.R. 11244 §6612: notice for cuts to intelligence sharing with Israel, but no matching notice or cap on expansion in that provision. No transfer is established; enrollment is not enactment.",
       "means": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
       "terms": [
         "s1353"
@@ -10589,6 +10595,10 @@
         [
           "Git Congress · exact XML and text comparison",
           "https://github.com/angry-citizens-brigade/git_congress/commit/f22b99886c48c971e60bcf08228b448b48416b56"
+        ],
+        [
+          "FY2027 NDAA proposal · §6612",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm#:~:text=SEC.%206612.%20REQUIREMENTS%20RELATING%20TO%20INTELLIGENCE%20SHARING"
         ]
       ],
       "processLink": {
@@ -10609,7 +10619,8 @@
         "billKey": "s1353",
         "label": "S. 1353 · Enrolled bill"
       },
-      "custodyWatchReason": "Watch for verified presentment and presidential action. The enrolled print alone is not enactment."
+      "custodyWatchReason": "Watch for verified presentment and presidential action. The enrolled print alone is not enactment.",
+      "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20"
     }
   ],
   "next": [

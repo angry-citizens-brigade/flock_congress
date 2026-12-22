@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(x,msg)=>{if(!x)throw Error(msg);};
+(async()=>{
+ for(const width of [375,1280]){
+  const f=document.createElement("iframe");f.width=width;f.height=850;
+  f.src="index.html?acts=Memorial&replay=fia-s1353-enrolled-dec22";
+  await new Promise(r=>{f.onload=r;document.body.append(f);});
+  const d=f.contentDocument,w=f.contentWindow,q=s=>d.querySelector(s);
+  const train=()=>q(".custody-train.active[data-bill=s1353]");
+  const holder=()=>train()?.closest("[data-custody-holder]")?.dataset.custodyHolder;
+  const flagged=b=>b?.querySelector(".custody-board-flag-face")?.textContent==="🇮🇱"&&b.getAttribute("aria-label").includes("Privacy risk");
+  const edition=()=>train()?.querySelector("[data-custody-version=fia-s1353-enrolled-dec22]");
+  const law=()=>train()?.querySelector(".custody-enacted");
+  const picker=q(width<760?"#replay-mobile-date":"#forecast-select");
+  const wait=async pred=>{for(let i=0;i<120;i++){if(pred())return;await new Promise(r=>setTimeout(r,25));}throw Error("replay timeout "+width+" holder "+holder());};
+  const go=async (label,target)=>{const o=[...picker.options].find(x=>x.textContent.includes(label));assert(o,"no option "+label);picker.value=o.value;picker.dispatchEvent(new w.Event("change"));await wait(()=>holder()===target);};
+  await wait(()=>holder()==="se");
+  assert(flagged(edition())&&!law(),"enrolled bill has flag but is not law");
+  await go("Test presentment","pr");
+  assert(flagged(edition())&&!law(),"flag moves with enrolled text to President");
+  await go("Test signature","law");
+  assert(flagged(edition())&&flagged(law()),"flag travels to verified law badge");
+  q("#replay-prev").click();await wait(()=>holder()==="pr");
+  assert(flagged(edition())&&!law(),"rewind removes law only");
+  await go("Senate passes the memorial-only","sf");
+  assert(!train().querySelector("[data-custody-version=fia-s1353-enrolled-dec22]")&&!law(),"historical memorial-only text has no invented enrolled or law badge");
+  f.remove();
+ }
+ document.body.dataset.result="pass";
+})().catch(e=>{document.body.dataset.result=e.message;});
+</script>
