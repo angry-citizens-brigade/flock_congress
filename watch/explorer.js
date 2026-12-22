@@ -5988,11 +5988,12 @@
     const analogy=el('p');
     analogy.append('Think of them as ',el('strong','pending suggestions in a shared document'),
       '. Some suggestions edit other suggestions. The printed amendments change when the bill would take effect, not what the surveillance rules say. The floor record does not show that any were adopted.');
-    if(event.id==='fia-s1353-senate-concurred-dec20')
+    const resolved=['fia-s1353-senate-concurred-dec20','fia-s1353-house-notice-dec21','fia-s1353-enrolled-dec22'].includes(event.id);
+    if(resolved)
       panel.append(el('h4','What the Senate chose'),
         el('p','The Senate accepted the House text unchanged. The numbered timing proposals did not change the text the two chambers approved.'));
     panel.append(analogy,
-      el('h4',event.id==='fia-s1353-senate-concurred-dec20'?'How the choices worked':'What happens next'),
+      el('h4',resolved?'How the choices worked':'What happens next'),
       el('p','There is no three-way vote. If the Senate votes to limit debate on the motion to accept the House text, and that vote succeeds, the pending committee-referral motion falls. The two accept-with-a-change proposals can remain pending. Limiting debate is not passage: accepting the House text unchanged avoids another House vote; changing it requires the House to agree again.'),
       link('Senate floor record',guide.source),' · ',link('Printed amendments · p. S6628',guide.textSource),' · ',
       link('Senate Press Gallery · amendment tree','https://www.dailypress.senate.gov/wednesday-december-16-2026/'),' · ',

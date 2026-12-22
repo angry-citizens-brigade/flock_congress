@@ -539,6 +539,9 @@ async function run(frame) {
     !rejectedRule().classList.contains('board-on-selected-date'),
     'the replacement proposal follows the old rejected rule without counting it as new');
   stepExact('ArrowRight');
+  assert(ruleOnDefenseRow(replacementRule())&&mark('bill:house').dataset.boardNode==='house-floor-access',
+    'the intervening Senate take-up motion does not move the House bill');
+  stepExact('ArrowRight');
   assert(!firstRule()&&!rejectedRule()&&!replacementRule(),'rule history never follows the bill to the chamber');
   assert(mark('bill:house').dataset.boardNode==='house'&&mark('piece:sec219').dataset.boardNode==='house' &&
     mark('bill:house').dataset.motion==='route'&&mark('piece:sec219').dataset.motion==='route' &&

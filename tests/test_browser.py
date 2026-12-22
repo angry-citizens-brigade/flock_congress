@@ -56,6 +56,11 @@ class BoardBrowserTests(unittest.TestCase):
                                    fixed_now="2026-12-21T05:00:00Z", reduced_motion=False,
                                    real_paint=True)
 
+    def test_dec22_new_records_across_actual_root_navigation(self):
+        for reduced in (True, False):
+            self.check_custody_fixture("custody-dec22-staging.html", fixed_now="2026-12-22T19:00:00Z",
+                                       reduced_motion=reduced, real_paint=True)
+
     def test_s1353_concurrence_keeps_house_text_and_does_not_invent_presentment(self):
         self.check_custody_fixture("custody-s1353-concurrence.html", fixed_now="2026-12-20T17:00:00Z")
 
