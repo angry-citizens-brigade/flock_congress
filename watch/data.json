@@ -135,6 +135,9 @@
       "group": "s1353-senate-refer",
       "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
+    "fia-s1353-senate-concurred-dec20": {
+      "group": "surveillance-risk-s1353"
+    },
     "fia-s1353-enrolled-dec22": {
       "group": "surveillance-s1353",
       "priority": 2
@@ -10190,6 +10193,7 @@
         "sourceLabel": "Senate roll-call index · Roll 339"
       },
       "custodyTextRecord": "fia-s1353-house-text-dec16",
+      "custodyWatchReason": "Watch for verified presentment and enactment of the Section 702 extension, and any enacted limits or expansion of U.S. intelligence sharing with Israel. No particular transfer is established.",
       "custodyIsraelPolicy": "Privacy risk if Section 702 surveillance and one-sided U.S.–Israel intelligence-sharing oversight operate together; no transfer established"
     },
     {
