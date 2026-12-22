@@ -10129,8 +10129,8 @@
       "status": "Recorded Senate vote · Roll 339",
       "authorship": "Senate roll call 339 and Senate Press Gallery floor log.",
       "fact": "The Senate voted 73–25 to accept the December 16 House text without changes. It approved the memorial provision and conditional Section 702 surveillance extension together.",
-      "why": "Both chambers have now approved identical wording. No additional House vote is needed.",
-      "means": "The House wording stands. The vote did not create another text version, present the bill to the President, or make it law.",
+      "why": "Both chambers have approved identical wording, including a conditional extension of Section 702 of the Foreign Intelligence Surveillance Act (FISA), without adding a blanket warrant requirement for searches of Americans’ communications. This matters alongside the proposed FY2027 National Defense Authorization Act (NDAA): [[hr11244|H.R. 11244]] §6612 would require notice to Congress within 48 hours of a directive to cut intelligence sharing with Israel or certain other partners, but imposes no corresponding notice requirement or cap on an expansion. Section 702 does not permit targeting Americans, but their communications can be collected incidentally and shared with foreign governments under existing rules. That raises the risk that eligible communications of peaceful U.S. protesters critical of Israel could be shared with Israel too. More sharing could expose more private information without the new notice that cuts would trigger. This is an oversight and privacy risk, not evidence of a transfer to Israel; neither bill independently authorizes a new transfer or removes existing legal safeguards. The NDAA provision has not passed Congress.",
+      "means": "The House wording stands: no additional House vote is needed. The Senate vote did not create another text version, present the bill to the President, or make it law. If enacted and the required disclosures and notifications are completed, Section 702’s new cutoff would be June 17, 2027. The Privacy and Civil Liberties Oversight Board has warned of limited U.S. oversight of how foreign governments use shared U.S.-person information. Clear limits on sharing Americans’ communications and advance notice of substantial expansions would address different parts of that risk.",
       "terms": [
         "s1353"
       ],
@@ -10155,6 +10155,18 @@
         [
           "House text accepted by the Senate",
           "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
+        ],
+        [
+          "FY2027 NDAA proposal · H.R. 11244 §6612 (notice of reductions only)",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm#:~:text=SEC.%206612.%20REQUIREMENTS%20RELATING%20TO%20INTELLIGENCE%20SHARING"
+        ],
+        [
+          "FISA §702(f) · U.S.-person querying rules",
+          "https://uscode.house.gov/us/usc/119-124/t50/s1881a/"
+        ],
+        [
+          "Privacy and Civil Liberties Oversight Board · 2023 Section 702 report, p. 197",
+          "https://documents.pclob.gov/prod/Documents/OversightReport/8ca320e5-01d3-4d6a-8106-3384aad6ff31/2023%20PCLOB%20702%20Report%20-%20Nov%2017%202023%20-%201446.pdf#page=203"
         ]
       ],
       "processLink": {
@@ -10175,7 +10187,8 @@
         "source": "https://www.senate.gov/legislative/LIS/roll_call_lists/vote_menu_119_2.htm",
         "sourceLabel": "Senate roll-call index · Roll 339"
       },
-      "custodyTextRecord": "fia-s1353-house-text-dec16"
+      "custodyTextRecord": "fia-s1353-house-text-dec16",
+      "custodyIsraelPolicy": "Privacy risk if Section 702 surveillance and one-sided U.S.–Israel intelligence-sharing oversight operate together; no transfer established"
     },
     {
       "id": "senate-ndaa-reconsider-entered-jul14",

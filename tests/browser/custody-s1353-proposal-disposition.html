@@ -22,10 +22,16 @@ const ids=Object.fromEntries(['paul-filed-dec18','paul-text-dec18','paul-lie-on-
       ok(row(key),width+': '+key+' missing from the root dropdown');
       picker.value=row(key).value;picker.dispatchEvent(new w.Event('change'));
       await until(()=>at(key),'dropdown did not reach '+key);
+      ok(picker.selectedOptions[0].textContent.includes('Memorial + FIA')&&picker.dataset.actColor==='neutral','combined carrier identity and neutral dropdown');
     }
     const prev=q('#replay-prev'),next=q('#replay-next');
     const move=async (button,key)=>{button.click();await until(()=>at(key),'arrow did not reach '+key);};
+    const early=[...picker.options].find(o=>o.textContent.includes('House receives the Senate’s memorial'));
+    ok(early&&early.dataset.actColor==='Memorial'&&!early.textContent.includes('Memorial + FIA'),'historical memorial-only action remains green');
     await go('file');
+    badge(ids.file).click();
+    ok(q('#inspector .pane-act-tags .act-pill')?.textContent==='Memorial + FIA'&&q('#inspector .pane-act-tags .act-pill')?.dataset.actColor==='neutral','combined evidence panel namespace');
+    q('[data-close-evidence]').click();
     const house=()=>train()?.querySelector('[data-custody-version="fia-s1353-house-text-dec16"][data-current-edition]');
     ok(house()&&train().closest('[data-custody-holder]').dataset.custodyHolder==='sf','filing does not replace or move the House edition');
     ok(badge(ids.file)?.querySelector('[data-icon="procedure"]'),'filing badge is procedural');
@@ -45,7 +51,15 @@ const ids=Object.fromEntries(['paul-filed-dec18','paul-text-dec18','paul-lie-on-
     ok(house()&&!badge(ids.vote)&&options().length===2&&options().every(b=>style(b)==='line-through'&&!b.closest('[data-custody-watch]')),'five Thune proposals fall before the vote and drop the active watch markers');
     await move(next,'vote');
     ok(house()&&badge(ids.vote)?.querySelector('[data-icon="vote"]'),'a separate vote accepts unchanged House wording');
+    ok(options().length===0,'disposed Thune amendment groups retire after their disposition stop');
+    ok(badge(ids.vote).querySelector('.custody-board-flag-face')?.textContent==='🇮🇱','concurrence gets the Israel policy-risk flag');
+    badge(ids.vote).click();
+    const risk=q('#inspector');
+    ok(risk.textContent.includes('6612')&&risk.textContent.includes('48 hours')&&risk.textContent.includes('not evidence of a transfer to Israel')&&risk.textContent.includes('blanket warrant requirement'),'panel explains risk, notice asymmetry, and limits of evidence');
+    ok(risk.querySelector('a[href*="documents.pclob.gov"]')&&risk.querySelector('a[href*="BILLS-119hr11244ih" ]'),'risk panel links official source text and oversight report');
+    q('[data-close-evidence]').click();
     await move(prev,'clear');ok(!badge(ids.vote),'reverse removes vote first');
+    ok(options().length===2&&options().every(b=>style(b)==='line-through'),'rewind restores struck amendments at disposal');
     await go('table');ok(options().every(b=>style(b)==='none'),'reverse restores Thune groups independently of Paul');
     await relax(1200);
     ok(!q('.custody-retiring-badge'),'reverse settles without ghost badges');

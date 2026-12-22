@@ -1685,6 +1685,11 @@
           const speeches=[...train.speeches?.get(id)?.values()??[]].filter(event=>here||currentIds.has(event.id));
           const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
             .map(([kind,items])=>[kind,items.filter(e=>{
+              // Show disposed amendment groups at the disposition stop, then retire them.
+              // The source record and rewind history remain intact.
+              if(e.custodyConductWatch&&e.custodyProposalDisposition&&
+                 appearance.has(e.custodyProposalDisposition.record)&&
+                 !currentIds.has(e.custodyProposalDisposition.record))return false;
               if(e.custodyConductWatch)return true;
               if(e.custodyHistoricalOnly&&!currentIds.has(e.id))return false;
               if(here)return appearance.get(e.id)>=train.heldSince;
