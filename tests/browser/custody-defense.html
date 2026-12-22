@@ -286,7 +286,11 @@ const frames=[
       if(scenario==='watch-focus'){
         const flags=()=>[...doc.querySelectorAll('.custody-canvas [data-custody-watch]')];
         const ids=()=>flags().map(b=>b.dataset.event);
-        assert(flags().length===7&&flags().length===new Set(ids()).size,'today has seven distinct watch flags: '+ids().join(','));
+        const expectedWatchIds=['iran-funding-draft','organ-stopgap-signed','iran-withdrawal-mast-floor-debate',
+          'iran-withdrawal-house-passed','ndaa-11244-published','ndaa-11244-rule-rejected',
+          'ndaa-11244-new-rules-meeting','iran-house-cutoff-draft'];
+        assert(flags().length===expectedWatchIds.length&&ids().sort().join(',')===expectedWatchIds.sort().join(','),
+          'today has exactly eight distinct watch flags, including Mast: '+ids().join(','));
         assert(ids().filter(id=>id==='ndaa-11244-new-rules-meeting').length===1&&
           doc.querySelectorAll('.custody-scheduled[data-event="ndaa-11244-new-rules-meeting"]').length===2,
           'one shared Rules meeting flag without removing either bill badge');
