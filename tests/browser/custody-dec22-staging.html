@@ -27,6 +27,7 @@ const assert=(check,why)=>{if(!check)throw Error(why);};
   assert(picker.selectedOptions[0].textContent.includes('Memorial + FIA')&&picker.dataset.actColor==='neutral','combined carrier identity survives receipt');
   q('#replay-next').click();await until(()=>current()===enrolled&&holder('s1353')==='se');
   assert(badge('s1353',enrolled)?.hasAttribute('data-current-edition'),'enrolled text is the current edition');
+  assert(badge('s1353',enrolled)?.querySelector('.custody-board-flag-face')?.textContent==='🇮🇱'&&badge('s1353',enrolled).getAttribute('aria-label').includes('Privacy risk'),'enrolled edition carries sourced risk flag and accessible explanation');
   assert(cleared()&&picker.selectedOptions[0].textContent.includes('Memorial + FIA')&&picker.dataset.actColor==='neutral','enrollment retires Thune amendments and retains combined identity');
   assert(!q('.custody-train.active[data-bill="s1353"] .custody-enacted'),'no law badge');
   q('#replay-prev').click();await until(()=>current()===notice&&holder('s1353')==='sf');

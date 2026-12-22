@@ -296,6 +296,8 @@
           pile.decisions=pile.decisions.filter(x=>x.id!==vote.id);
         train.texts=(r.documents??[]).map(id=>byId.get(id)).filter(e=>e&&recordInScope(e))
           .map(e=>({event:e,icon:e.custodyDocumentKind??'draft',label:e.amendmentCode??e.boardMarker?.code??legalLabel(e)}));
+        // Only an explicit, sourced outcome route can establish enactment.
+        if(r.to==='law'&&r.kind==='outcome')train.enactment=event;
         move(train,r.to,event,[r.from,r.to]);moved.add(train.key);handled.add(event.id);
       }
       const starts=events.flatMap(event=>{
@@ -986,11 +988,13 @@
       }
       if(mark)b.prepend(icon(mark));
       if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
+      const inheritedPolicy=byId.get(event.custodyCarryPolicyFrom)?.custodyIsraelPolicy;
+      const israelPolicy=event.custodyIsraelPolicy??inheritedPolicy;
       const {qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
       const contextKind=event.custodyContextMarkClasses?.some(name=>b.classList.contains(name))??true;
       const context=!qualifying&&contextKind&&event.custodyContextActors?
         actionEvidence({verifiedActors:event.custodyContextActors},data.people,data.campaignSupportSnapshot).qualifying:0;
-      if(qualifying||context||event.custodyIsraelPolicy){
+      if(qualifying||context||israelPolicy){
         if(context)b.dataset.custodyContextFlag='true';
         const flag=el('span',null,'custody-debate-support');
         flag.append(el('span','🇮🇱','custody-board-flag-face'));
@@ -998,12 +1002,12 @@
         if(qualifying>=2)flag.append(el('span',String(qualifying),'custody-debate-support-count'));
         b.prepend(flag);
         const funding=qualifying?' · '+qualifying+' verified action'+(qualifying===1?'':'s')+' by people with sourced pro-Israel campaign support':'';
-        const policy=event.custodyIsraelPolicy?' · '+event.custodyIsraelPolicy:'';
+        const policy=israelPolicy?' · '+israelPolicy:'';
         const contextLabel=context&&event.custodyContextLabel?' · '+event.custodyContextLabel:'';
         if(contextLabel)b.title=event.custodyContextLabel;
         b.setAttribute('aria-label',stripMarkup(label)+funding+policy+contextLabel);
       }
-      if(event.custodyTrailFlag&&!(qualifying||context||event.custodyIsraelPolicy)){
+      if(event.custodyTrailFlag&&!(qualifying||context||israelPolicy)){
         const note='Israel flag: editorial marker for the House surveillance rewrite trail, not a claim of campaign support or motive for this action';
         const flag=el('span',null,'custody-debate-support custody-trail-flag');
         flag.append(el('span','🇮🇱','custody-board-flag-face'));
@@ -1777,7 +1781,7 @@
               const car=record(evidence,v.label,'document custody-moving-text',v.icon);
               car.dataset.edition=v.label;
               car.dataset.custodyVersion=v.stamp.id;
-              car.setAttribute('aria-label',v.label+' ('+(v===activeEdition?'current text':'previous text')+')');
+              car.setAttribute('aria-label',(car.getAttribute('aria-label')??v.label)+' ('+(v===activeEdition?'current text':'previous text')+')');
               if(v===activeEdition)car.dataset.currentEdition='';
               else car.dataset.custodyStale='version';
               if(currentIds.has(v.stamp.id))car.dataset.custodyCurrent='';
@@ -1874,7 +1878,9 @@
             else appendInOrder(consent,rank(train.agreed));
           }
           if(here&&id==='law'&&train.enactment){
-            appendInOrder(record(train.enactment,'Became law','custody-enacted','law'),rank(train.enactment));
+            const policySource=train.editions.at(-1)?.record.custodyCarryPolicyFrom;
+            const enactment=policySource?{...train.enactment,custodyCarryPolicyFrom:policySource}:train.enactment;
+            appendInOrder(record(enactment,'Became law','custody-enacted','law'),rank(train.enactment));
           }
           for(const event of speeches){
             const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;

@@ -149,6 +149,8 @@ Apply [the Text Sources design and evidence rules](docs/text-sources-rules.md) b
 
 ## Custody replay
 
+- A sourced policy-risk flag travels with the verified surveillance-bearing enrolled edition through later custody transfers and onto a confirmed law badge. Use custodyCarryPolicyFrom to reference the original flag explanation; do not flag unrelated historical text or invent presentment, signature, or enactment. If the policy changes in a later edition, reverify before carrying its flag.
+
 - Show disposed amendment options at the recorded disposition stop, then remove them from the active and parked trains at subsequent stops. Rewinding restores the disposition and earlier eligible proposals. Keep their original evidence and links.
 - S. 1353 is Memorial before the House publishes its combined text and Memorial + FIA afterward. Use the neutral combined namespace in the date dropdown, activity, search and evidence headings, independently of the selected Act filter. Do not recolor historical memorial-only or surveillance-only source text, and keep the standalone FIA filter separate.
 
