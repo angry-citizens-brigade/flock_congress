@@ -1,0 +1,38 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(check,why)=>{if(!check)throw Error(why);};
+(async()=>{
+ for(const [width,height] of [[1366,900],[375,667]]){
+  const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.src='/';
+  await new Promise(resolve=>{frame.onload=resolve;document.body.append(frame);});
+  const w=frame.contentWindow,d=frame.contentDocument,q=s=>d.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+  const until=async fn=>{for(let i=0;i<360;i++){if(fn())return;await wait(25);}throw Error(width+' did not settle');};
+  const picker=q(width<760?'#replay-mobile-date':'#forecast-select');
+  const current=()=>q('.custody-current-title')?.dataset.event;
+  const holder=bill=>q('.custody-train.active[data-bill="'+bill+'"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+  const badge=(bill,id)=>q('.custody-train.active[data-bill="'+bill+'"] button[data-event="'+id+'"]');
+  const choose=async(text,id)=>{const option=[...picker.options].find(o=>o.textContent.includes(text));assert(option,'missing '+text);picker.value=option.value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));await until(()=>current()===id);await wait(150);};
+  const failure='senate-ndaa-cloture-failed-dec20',reconsider='senate-ndaa-reconsider-agreed-dec20';
+  await choose('Senate rejects renewed cloture',failure);
+  assert(holder('senate')==='sf'&&badge('senate',failure)?.textContent.includes('56 yes, 42 no'),'renewed failure must keep Senate floor access, with correct tally');
+  assert(!badge('senate','senate-ndaa-proceed-jul20'),'completed July motion is archived at its own stop, not persistently repeated');
+  q('#replay-prev').click();await until(()=>current()===reconsider);
+  assert(holder('senate')==='sf'&&!badge('senate',failure)&&badge('senate',reconsider),'previous restores reconsideration without failure');
+  q('#replay-next').click();await until(()=>current()===failure);
+  assert(holder('senate')==='sf'&&badge('senate',failure),'forward restores failed vote without custody transfer');
+  const notice='fia-s1353-house-notice-dec21',enrolled='fia-s1353-enrolled-dec22';
+  await choose('House receives Senate notice of agreement',notice);
+  assert(holder('s1353')==='sf'&&!badge('s1353',enrolled),'notification is not a bill transfer or enrolled edition');
+  q('#replay-next').click();await until(()=>current()===enrolled&&holder('s1353')==='se');
+  assert(badge('s1353',enrolled)?.hasAttribute('data-current-edition'),'enrolled text is the current edition');
+  assert(!q('.custody-train.active[data-bill="s1353"] .custody-enacted'),'no law badge');
+  q('#replay-prev').click();await until(()=>current()===notice&&holder('s1353')==='sf');
+  assert(!badge('s1353',enrolled),'rewinding removes future edition');
+  q('#replay-next').click();await until(()=>current()===enrolled&&holder('s1353')==='se');
+  const fit=[...d.querySelectorAll('.custody-nav button')].find(b=>b.textContent.trim()==='Fit');assert(fit,'Fit control exists');fit.click();
+  const sources=q('#board-text-sources');assert(sources,'Text sources control exists');sources.click();sources.click();
+  await until(()=>!q('.custody-retiring-badge')&&!q('.custody-train.active[data-bill="s1353"] .custody-text-train')?.getAnimations().length);assert(holder('s1353')==='se','settled replay stays at enrollment');
+  frame.remove();
+ }
+ document.body.dataset.result='pass';
+})().catch(e=>{document.body.dataset.result=e.message;document.body.append(document.createTextNode(e.stack));});
+</script>

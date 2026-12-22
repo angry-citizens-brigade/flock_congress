@@ -176,6 +176,8 @@
       context:'The posted House print retains the memorial and adds surveillance. It is not a vote and does not amend the Senate-approved copy.'},
     'fia-s1353-house-motion-dec16':{bill:'s1353',action:'S. 1353 · Fast-track motion'},
     'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
+    'fia-s1353-enrolled-dec22':{bill:'s1353',seed:true,from:'sf',to:'se',edition:['S. 1353 · Enrolled text','draft'],
+      label:'Enrolled print published · handoff time not recorded',context:'The final print establishes enrollment, not presentment or signature.'},
     'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
       context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
     'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · Fast-track draft','draft'],
@@ -1010,7 +1012,7 @@
         b.prepend(flag);
         b.setAttribute('aria-label',stripMarkup(label)+' · '+note);
       }
-      if(mark==='vote'&&['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id)){
+      if(mark==='vote'&&(event.custodyEditorialMilestone||['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id))){
         const flag=el('span',null,'custody-debate-support custody-editorial-flag');
         flag.append(el('span','🇺🇸','custody-board-flag-face'));
         flag.setAttribute('aria-hidden','true');
@@ -1684,6 +1686,7 @@
           const pile=Object.fromEntries(Object.entries(train.parked.get(id)??{decisions:[],procedure:[],finalization:[],text:[]})
             .map(([kind,items])=>[kind,items.filter(e=>{
               if(e.custodyConductWatch)return true;
+              if(e.custodyHistoricalOnly&&!currentIds.has(e.id))return false;
               if(here)return appearance.get(e.id)>=train.heldSince;
               return kind!=='procedure'&&relevant.has(e.id);
             })]));

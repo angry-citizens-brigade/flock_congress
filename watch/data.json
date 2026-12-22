@@ -13,6 +13,34 @@
       "when": "Conditional · No vote time announced",
       "detail": "Changes to proposed changes are due one hour before the vote to limit debate on the House’s surveillance changes, if the Senate invokes cloture.",
       "source": "https://www.democrats.senate.gov/2026/12/18/schedule-for-saturday-december-19-2026"
+    },
+    {
+      "date": "2026-12-24",
+      "at": "2026-12-24T07:00:00-05:00",
+      "title": "Senate · Pro forma session",
+      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+    },
+    {
+      "date": "2026-12-28",
+      "at": "2026-12-28T13:00:00-05:00",
+      "title": "Senate · Pro forma session",
+      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+    },
+    {
+      "date": "2026-12-31",
+      "at": "2026-12-31T12:00:00-05:00",
+      "title": "Senate · Pro forma session",
+      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+    },
+    {
+      "date": "2027-01-03",
+      "at": "2027-01-03T11:45:00-05:00",
+      "title": "Senate · Pro forma session",
+      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
     }
   ],
   "chamberNotices": [
@@ -31,7 +59,7 @@
       "source": "https://www.dailypress.senate.gov/thursday-december-17-2026/#:~:text=11%3A01%20p.m."
     }
   ],
-  "asOf": "2026-12-20",
+  "asOf": "2026-12-22",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -105,6 +133,10 @@
     "fia-s1353-senate-amendment-7124-dec17": {
       "group": "s1353-senate-refer",
       "until": "fia-s1353-senate-thune-withdrawals-dec20"
+    },
+    "fia-s1353-enrolled-dec22": {
+      "group": "surveillance-s1353",
+      "priority": 2
     }
   },
   "s1353SenatePathGuide": {
@@ -1013,7 +1045,7 @@
     },
     "s1353": {
       "name": "S. 1353 · U.S. Army's 2nd Infantry Division Memorial",
-      "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill.",
+      "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill. The Senate agreed to the House wording Dec. 20 and GovInfo published the enrolled bill dated Dec. 22; a presidential signature has not been verified.",
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
     },
     "interview": {
@@ -6942,7 +6974,7 @@
       "status": "Signed into law · date confirmed",
       "fact": "The Congressional Record reports that the Speaker signed the enrolled [[hr1520]] on Dec. 11. The official bill-status record dates delivery to the President to Dec. 11. The White House confirms the President signed on Dec. 12. No clock time is reported for these steps.",
       "why": "The stopgap keeps most federal agencies funded through March 19, 2027. The Senate's Dec. 11 vote agreed to the wording; the Dec. 12 signature made the bill law.",
-      "means": "A stopgap is a temporary funding measure. This one did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The White House notice verifies enactment on Dec. 12. GovInfo now supplies the enrolled bill and lists Dec. 15 in that edition’s metadata. That catalog date is not a new legislative action, the date of the Speaker’s signature, or the date of enactment. A separate numbered public-law print is not verified here.",
+      "means": "A stopgap is a temporary funding measure. This one did not include the proposed Iran war funding cutoff, defense authorization, or intelligence authorization. The White House notice verifies enactment on Dec. 12. GovInfo now supplies the enrolled bill and lists Dec. 15 in that edition’s metadata. That catalog date is not a new legislative action, the date of the Speaker’s signature, or the date of enactment. The Dec. 21 House Calendar identifies Public Law 119-163; a separate public-law print is not independently verified here.",
       "terms": [
         "hr1520"
       ],
@@ -6966,6 +6998,10 @@
         [
           "Official bill status · presented Dec. 11",
           "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1520.xml"
+        ],
+        [
+          "Dec. 21 House Calendar · Public Law 119-163",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-21/html/CCAL-119hcal-2026-12-21-pt26.htm"
         ]
       ],
       "processLink": {
@@ -10140,6 +10176,427 @@
         "sourceLabel": "Senate roll-call index · Roll 339"
       },
       "custodyTextRecord": "fia-s1353-house-text-dec16"
+    },
+    {
+      "id": "senate-ndaa-reconsider-entered-jul14",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-14",
+      "title": "S. 4784 · Senate Majority Leader Thune (R–SD) enters motion to reconsider failed cloture vote",
+      "actor": "Sen. John Thune (R–SD)",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "Thune entered a motion to reconsider Roll 195, the failed 50–46 cloture vote.",
+      "why": "It preserves a route for the Senate to revisit that vote. It does not reopen debate on the defense bill or grant floor access.",
+      "means": "It preserves a route for the Senate to revisit that vote. It does not reopen debate on the defense bill or grant floor access.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 14",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_14_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Senate Majority Leader Thune (R–SD) enters motion to reconsider failed cloture vote",
+        "explanation": "It preserves a route for the Senate to revisit that vote. It does not reopen debate on the defense bill or grant floor access."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 14 · Sen. Thune (R–SD) enters reconsideration motion",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "authorEntity": "thune",
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-proceed-jul14",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-14",
+      "title": "S. 4784 · Motion to take up bill",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The floor log records a motion to proceed to consideration of S. 4784.",
+      "why": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "means": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 14",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_14_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Motion to take up bill",
+        "explanation": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 14 · Motion to take up bill",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-proceed-jul20",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-20",
+      "title": "S. 4784 · Motion to take up bill",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The floor log records a motion to proceed to consideration of S. 4784.",
+      "why": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "means": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 20",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_20_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Motion to take up bill",
+        "explanation": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 20 · Motion to take up bill",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-proceed-jul23",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-23",
+      "title": "S. 4784 · Motion to take up bill",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The floor log records a motion to proceed to consideration of S. 4784.",
+      "why": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "means": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 23",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_23_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Motion to take up bill",
+        "explanation": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 23 · Motion to take up bill",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-proceed-withdrawn-jul23",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-23",
+      "title": "S. 4784 · Motion to take up bill withdrawn",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The floor record shows the July 23 motion to proceed was withdrawn.",
+      "why": "The Senate did not take up the defense bill by this motion.",
+      "means": "The Senate did not take up the defense bill by this motion.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 23",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_23_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Motion to take up bill withdrawn",
+        "explanation": "The Senate did not take up the defense bill by this motion."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 23 · Take-up motion withdrawn",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-proceed-jul27",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-07-27",
+      "title": "S. 4784 · Motion to take up bill",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The floor log records a motion to proceed to consideration of S. 4784.",
+      "why": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "means": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor record · July 27",
+          "https://www.senate.gov/legislative/LIS/floor_activity/07_27_2026_Senate_Floor.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Motion to take up bill",
+        "explanation": "Making the motion is not agreeing to it. No vote approving the motion or starting consideration of the bill is recorded in this entry."
+      },
+      "stageBadge": {
+        "kind": "procedure",
+        "code": "S. 4784",
+        "label": "Jul. 27 · Motion to take up bill",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "custodyHistoricalOnly": true
+    },
+    {
+      "id": "senate-ndaa-reconsider-agreed-dec20",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-12-20",
+      "title": "S. 4784 · Senate agrees to reconsider earlier failed cloture vote",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The Senate approved Thune’s July 14 motion to reconsider Roll 195 by voice vote. The exact clock time is not recorded; this occurred before the renewed roll call began at 3:17 a.m. Eastern.",
+      "why": "The Senate reopened the procedural decision, not the defense bill itself. A separate recorded cloture vote still had to reach 60 yes votes.",
+      "means": "The Senate reopened the procedural decision, not the defense bill itself. A separate recorded cloture vote still had to reach 60 yes votes.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate floor activity · Dec. 19 legislative day",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_19_2026_Senate_Floor.htm"
+        ],
+        [
+          "Senate Press Gallery · Dec. 20 vote sequence",
+          "https://www.dailypress.senate.gov/saturday-december-19-2026/"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "S. 4784 · Senate agrees to reconsider earlier failed cloture vote",
+        "explanation": "The Senate reopened the procedural decision, not the defense bill itself. A separate recorded cloture vote still had to reach 60 yes votes."
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "S. 4784",
+        "label": "Dec. 20 · Senate agrees to reconsider cloture",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up"
+      },
+      "voteMethod": "voice",
+      "availableAt": "2026-12-20T08:17:00Z"
+    },
+    {
+      "id": "senate-ndaa-cloture-failed-dec20",
+      "lane": "senate",
+      "track": "S. 4784 · Senate defense bill",
+      "date": "2026-12-20",
+      "title": "S. 4784 · Senate rejects renewed cloture, 56–42",
+      "actor": "U.S. Senate",
+      "status": "Recorded action",
+      "authorship": "Official Senate floor record; individual drafting authorship not established.",
+      "fact": "The renewed cloture vote began at 3:17 a.m. Eastern and ended at 3:38 a.m. Eastern: 56 yes, 42 no, two not voting. It required 60 yes votes.",
+      "why": "The vote blocked this attempt to begin Senate consideration of the FY2027 defense authorization bill. It was not a decision on final passage or the Iran war funding cutoff. Another reconsideration of this same affirmed result requires unanimous consent under Senate Rule XIII; other procedural routes remain possible.",
+      "means": "The vote blocked this attempt to begin Senate consideration of the FY2027 defense authorization bill. It was not a decision on final passage or the Iran war funding cutoff. Another reconsideration of this same affirmed result requires unanimous consent under Senate Rule XIII; other procedural routes remain possible.",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Senate roll call 340",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.htm"
+        ],
+        [
+          "Senate Press Gallery · result at 3:38 a.m.",
+          "https://www.dailypress.senate.gov/saturday-december-19-2026/"
+        ],
+        [
+          "Senate floor activity · reconsideration and roll call",
+          "https://www.senate.gov/legislative/LIS/floor_activity/12_19_2026_Senate_Floor.htm"
+        ],
+        [
+          "Senate Rule XIII · reconsideration",
+          "https://www.govinfo.gov/content/pkg/SMAN-118/html/SMAN-118-pg11.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access",
+          "senate-filibuster"
+        ],
+        "caption": "S. 4784 · Senate rejects renewed cloture, 56–42",
+        "explanation": "The vote blocked this attempt to begin Senate consideration of the FY2027 defense authorization bill. It was not a decision on final passage or the Iran war funding cutoff. Another reconsideration of this same affirmed result requires unanimous consent under Senate Rule XIII; other procedural routes remain possible.",
+        "edges": [
+          "3S.2"
+        ]
+      },
+      "stageBadge": {
+        "kind": "vote",
+        "code": "S. 4784",
+        "label": "Dec. 20 · Cloture fails again, 56–42",
+        "dock": "senate-floor-access",
+        "clotureScope": "take-up",
+        "edge": "3S.2"
+      },
+      "timeEastern": "3:38 a.m.",
+      "availableAt": "2026-12-20T08:38:00Z",
+      "recordedVote": {
+        "question": "Cloture on motion to proceed upon reconsideration",
+        "tally": "56 yes, 42 no, 2 not voting; cloture rejected.",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.htm"
+      },
+      "custodyEditorialMilestone": true
+    },
+    {
+      "id": "fia-s1353-house-notice-dec21",
+      "lane": "s1353",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "date": "2026-12-21",
+      "title": "S. 1353 · House receives Senate notice of agreement",
+      "actor": "U.S. House of Representatives",
+      "status": "Recorded message receipt",
+      "authorship": "Official public record; individual drafting authorship is not established.",
+      "fact": "At 10:00:18 a.m. Eastern the House received a Senate message reporting agreement to the House amendment to S. 1353.",
+      "why": "This is a notice of the Senate vote on Dec. 20, not another vote or a transfer of the bill to the House floor. Both chambers already approved the same wording.",
+      "means": "This is a notice of the Senate vote on Dec. 20, not another vote or a transfer of the bill to the House floor. Both chambers already approved the same wording.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "House Clerk · Dec. 21 floor actions",
+          "https://clerk.house.gov/FloorSummary/ViewFloorActions?date=2026-12-21"
+        ],
+        [
+          "Senate roll call 339",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00339.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "match"
+        ],
+        "caption": "S. 1353 · House receives Senate notice of agreement",
+        "explanation": "This is a notice of the Senate vote on Dec. 20, not another vote or a transfer of the bill to the House floor. Both chambers already approved the same wording."
+      },
+      "timeEastern": "10:00 a.m.",
+      "availableAt": "2026-12-21T15:00:18Z",
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · House receives Senate agreement notice"
+      },
+      "custodyKind": "procedure"
+    },
+    {
+      "id": "fia-s1353-enrolled-dec22",
+      "lane": "s1353",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "date": "2026-12-22",
+      "title": "S. 1353 · Congress publishes enrolled bill",
+      "actor": "U.S. Congress",
+      "status": "Official enrolled text · date only",
+      "authorship": "Official public record; individual drafting authorship is not established.",
+      "fact": "GovInfo identifies the enrolled print as dated Dec. 22. The exact publication and physical handoff times are not established. The final print retains the memorial section and conditional Section 702 extension through June 17, 2027.",
+      "why": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
+      "means": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "GovInfo · enrolled text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+        ],
+        [
+          "Git Congress · exact XML and text comparison",
+          "https://github.com/angry-citizens-brigade/git_congress/commit/f22b99886c48c971e60bcf08228b448b48416b56"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "match",
+          "enrolled"
+        ],
+        "caption": "S. 1353 · Congress publishes enrolled bill",
+        "explanation": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
+        "edges": [
+          "9.1"
+        ]
+      },
+      "availableAt": "2026-12-22T17:09:23Z",
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Enrolled bill"
+      },
+      "custodyWatchReason": "Watch for verified presentment and presidential action. The enrolled print alone is not enactment."
     }
   ],
   "next": [
@@ -10290,7 +10747,7 @@
       "terms": [
         "compromise"
       ],
-      "fact": "On Dec. 9, the Senate motion to limit debate on taking up H.R. 2913 fell short, 45–50. That procedural vote concerned a separate bill. The records shown here establish no Senate passage date for H.R. 11244.",
+      "fact": "On Dec. 9, the Senate motion to limit debate on taking up H.R. 2913 fell short, 45–50. That procedural vote concerned a separate bill. The records shown here establish no Senate passage date for H.R. 11244. On Dec. 20 the Senate reconsidered the July 14 cloture failure on its own S. 4784, then rejected cloture again, 56–42; this did not pass or take up the bill. No new floor date is confirmed.",
       "possibleBill": "H.R. 11244 is the House-published defense bill. Keep it separate from the House funding text in H.R. 1520 and the Senate’s procedural vote on H.R. 2913.",
       "why": "Either chamber can vote first. Both must pass the same bill with identical wording. If a chamber changes the wording, the other must approve that version too.",
       "sources": [
@@ -10317,6 +10774,14 @@
         [
           "Dec. 7 reporting: House and Senate funding approaches",
           "https://www.reuters.com/legal/government/shutdown-approaches-us-house-senate-split-over-how-keep-federal-agencies-afloat-2026-12-07/"
+        ],
+        [
+          "Senate roll call 340 · renewed cloture failure",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.htm"
+        ],
+        [
+          "Senate Press Gallery · Dec. 20 and pro forma schedule",
+          "https://www.dailypress.senate.gov/saturday-december-19-2026/"
         ]
       ],
       "forecast": {
@@ -12115,7 +12580,11 @@
       "contactSource": "https://clerk.house.gov/members/C001121",
       "site": "https://crow.house.gov/",
       "bioguide": "C001121",
-      "campaignSupport": {"amountUsd": 261159, "source": "https://www.trackaipac.com/tracker/people/member-jason-crow-co-06-d", "checkedOn": "2026-12-21"}
+      "campaignSupport": {
+        "amountUsd": 261159,
+        "source": "https://www.trackaipac.com/tracker/people/member-jason-crow-co-06-d",
+        "checkedOn": "2026-12-21"
+      }
     },
     "bio-p000620": {
       "name": "Brittany Pettersen",
@@ -19335,6 +19804,98 @@
       "label": "Senate agrees to House text on S. 1353, 73–25",
       "auditNew": true,
       "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-reconsider-entered-jul14"
+      ],
+      "label": "S. 4784 · Senate Majority Leader Thune (R–SD) enters motion to reconsider failed cloture vote",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-proceed-jul14"
+      ],
+      "label": "S. 4784 · Motion to take up bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-proceed-jul20"
+      ],
+      "label": "S. 4784 · Motion to take up bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-proceed-jul23"
+      ],
+      "label": "S. 4784 · Motion to take up bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-proceed-withdrawn-jul23"
+      ],
+      "label": "S. 4784 · Motion to take up bill withdrawn",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-proceed-jul27"
+      ],
+      "label": "S. 4784 · Motion to take up bill",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-reconsider-agreed-dec20"
+      ],
+      "label": "S. 4784 · Senate agrees to reconsider earlier failed cloture vote",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-ndaa-cloture-failed-dec20"
+      ],
+      "label": "S. 4784 · Senate rejects renewed cloture, 56–42",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-house-notice-dec21"
+      ],
+      "label": "S. 1353 · House receives Senate notice of agreement",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "fia-s1353-enrolled-dec22"
+      ],
+      "label": "S. 1353 · Congress publishes enrolled bill",
+      "auditNew": true,
+      "appendProvisionIndex": true,
+      "chipStatus": {
+        "s1353": {
+          "label": "S. 1353",
+          "version": "Enrolled bill",
+          "node": "enrolled",
+          "record": "fia-s1353-enrolled-dec22",
+          "textRecord": "fia-s1353-enrolled-dec22",
+          "via": [
+            "9.1"
+          ]
+        }
+      }
     }
   ],
   "process": {
@@ -20444,8 +21005,8 @@
       "term": "s1353",
       "actGuide": {
         "role": "Memorial bill later used as a surveillance carrier",
-        "carrier": "Only the December 16 House version adds surveillance. The Senate had passed the memorial-only text.",
-        "source": "https://docs.house.gov/billsthisweek/20261214/S1353_SUS_xml.pdf"
+        "carrier": "The December 16 House print added surveillance to the memorial-only bill. The Senate agreed to that text December 20, and the enrolled print retains both sections; enactment has not been verified.",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
       }
     }
   },
@@ -23647,7 +24208,7 @@
     "expiresAfter": "2026-12-11",
     "fundingOutcome": {
       "date": "2026-12-12",
-      "Organ": "The President signed H.R. 1520 on Dec. 12 as the Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027. The original organ transplant protections remain in Division G. Temporary funding runs through March 19, 2027; the defense bill, intelligence authorization, and Iran war funding cutoff were not included.",
+      "Organ": "The President signed H.R. 1520 on Dec. 12 (Public Law 119-163, as listed in the Dec. 21 House Calendar) as the Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027. The original organ transplant protections remain in Division G. Temporary funding runs through March 19, 2027; the defense bill, intelligence authorization, and Iran war funding cutoff were not included.",
       "Ukraine": "The Dec. 11 funding-vehicle forecast ended. H.R. 1520 became law instead. This does not resolve the separate Ukraine bill, H.R. 2913.",
       "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
     },
