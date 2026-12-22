@@ -155,6 +155,16 @@
     element.dataset.actColor=scope.length===1?scope[0]:'neutral';
     return element;
   }
+  const combinedMemorial=record=>record?.lane==="s1353"&&record.id.startsWith("fia-s1353-");
+  // The carrier filter still owns S. 1353; its displayed identity changes with the verified splice.
+  function recordActPills(acts,record){
+    if(!combinedMemorial(record))return actPills(acts);
+    const row=el("span",null,"act-tags");
+    const pill=tagActs(el("span","Memorial + FIA","act-pill"),acts);
+    pill.dataset.actColor="neutral";
+    row.append(pill);
+    return row;
+  }
   function actPills(acts){
     const row=el('span',null,'act-tags');
     for(const act of uniqueActs(acts))row.append(tagActs(el('span',act,'act-pill'),[act]));
@@ -960,8 +970,10 @@
         const same=forecast?inScopeForecasts(offsets[i]):null;
         const scenario=same?.length>1?' (scenario '+(same.indexOf(i)+1)+' of '+same.length+')':'';
         const event=stop.records.length?byId.get(stop.records[0]):null;
+        const combined=!prediction&&stop.records.some(id=>combinedMemorial(byId.get(id)));
         const scope=activeScope(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
-        const namespace=scope.join(' + ')||'No Act';
+        const displayScope=combined?['Memorial','FIA',...scope.filter(act=>!['Memorial','FIA'].includes(act))]:scope;
+        const namespace=displayScope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           prediction?.agenda?prediction.agenda.items
             .filter(item=>selectedActs.has(item.act)||selectedActs.has(item.carrierAct))
@@ -973,6 +985,7 @@
         const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
         const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
+        if(combined)option.dataset.actColor='neutral';
         option.value=String(i);
         option.dataset.kind=stop.today?'today':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
@@ -990,6 +1003,7 @@
         menu.dataset.kind=menu.selectedOptions[0]?.dataset.kind??'recorded';
         const scope=scopeOf(menu.selectedOptions[0]);
         tagActs(menu,scope);
+        if(menu.selectedOptions[0]?.dataset.actColor)menu.dataset.actColor=menu.selectedOptions[0].dataset.actColor;
         menu.title=menu.selectedOptions[0]?.textContent??'';
       }
     }
@@ -2644,9 +2658,10 @@
         line.dataset.activity=activity;
         line.append(badges);
         const rowActs=activeScope(row.flatMap(entry=>entry.act?[entry.act]:custodyView?actsForRecord(entry.record):scopeOf(entry.mark.element)));
-        if(rowActs.length){
+        const combined=row.find(entry=>combinedMemorial(entry.record));
+        if(rowActs.length||combined){
           badges.dataset.floatingAct='';
-          const tags=actPills(rowActs);
+          const tags=recordActPills(rowActs,combined?.record);
           tags.classList.add('board-day-act-float');
           badges.append(tags);
         }
@@ -2998,7 +3013,7 @@
         item.dataset.searchRecord=record?.id??'';
         item.dataset.searchDate=record?.date??'';
         const badges=el('span',null,'board-badge-search-labels');
-        if(acts.length)badges.append(actPills(acts));
+        if(acts.length||combinedMemorial(record))badges.append(recordActPills(acts,record));
         badges.append(badgeSearchFace(element,sourceBadge?title:element.matches('.custody-text-train > .bill,.replay-published-bill')?window.FlockCustody.sourceBillLabel(data,measure):measure));
         const name=el('span',null,'board-badge-search-name');
         const separator=el('span',': : ','board-badge-search-separator');
@@ -6610,7 +6625,7 @@
       scope?actsForPiece(scope):id.startsWith('lex-')?actsForTerm(id.slice(4)):actsForRecord(subject));
     const paneTitle=inspector.querySelector('h2');
     if(paneActs.length&&paneTitle){
-      const chips=actPills(paneActs);chips.classList.add('pane-act-tags');
+      const chips=recordActPills(paneActs,subject);chips.classList.add('pane-act-tags');
       (paneTitle.closest('.record-pane-heading')??paneTitle).after(chips);
     }
     showMeasureTitles(id,subject??byId.get(directProvision?.move.record),scope,

@@ -149,6 +149,9 @@ Apply [the Text Sources design and evidence rules](docs/text-sources-rules.md) b
 
 ## Custody replay
 
+- Show disposed amendment options at the recorded disposition stop, then remove them from the active and parked trains at subsequent stops. Rewinding restores the disposition and earlier eligible proposals. Keep their original evidence and links.
+- S. 1353 is Memorial before the House publishes its combined text and Memorial + FIA afterward. Use the neutral combined namespace in the date dropdown, activity, search and evidence headings, independently of the selected Act filter. Do not recolor historical memorial-only or surveillance-only source text, and keep the standalone FIA filter separate.
+
 Treat text badges as append-only, not as slots for the latest version. Follow the [custody badge contract](docs/custody-board.md#append-only-badge-contract) and run its forward-and-rewind regression test before shipping a replay change.
 
 Make no mistake.

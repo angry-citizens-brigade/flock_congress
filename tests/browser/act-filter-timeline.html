@@ -72,7 +72,7 @@ async function run(width){
   q('#replay-next').click();
   assert(selected().textContent.includes(defense),width+' Next returns to restored defense vote');
   const activityTags=[...doc.querySelectorAll('#replay-day-entity-list .board-day-act-float .act-pill')];
-  assert(activityTags.length&&activityTags.every(tag=>checked().includes(tag.dataset.actColor)),
+  assert(activityTags.length&&activityTags.every(tag=>checked().includes(tag.dataset.actColor)||(tag.dataset.actColor==='neutral'&&tag.textContent==='Memorial + FIA'&&checked().includes('Memorial'))),
     width+' New activity Act labels agree with the selected filters');
   const replayHistoryLength=win.history.length;
   setActs();
@@ -95,6 +95,7 @@ async function run(width){
   };
   for(const act of Object.keys(exclusive)){
     setActs(act);assertScope();
+    if(act==='Memorial'){const combined=match(surveillance);assert(combined.dataset.actScope==='Memorial'&&combined.dataset.actColor==='neutral'&&combined.textContent.includes('Memorial + FIA'),width+' carrier identity is distinct from filter scope');}
     for(const [other,title] of Object.entries(exclusive))
       assert(Boolean(match(title))===(other===act),width+' '+act+' exclusive record '+title);
   }
