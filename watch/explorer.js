@@ -5546,7 +5546,8 @@
     'unanimous-consent':['Unanimous consent','The chamber agrees to do something because no one objects. That is not the same as a recorded yes vote by every member.',senateGlossary],
     'roll-call':['Roll call','A vote that records how each lawmaker voted.',senateGlossary],
     'motion-to-recommit':['Motion to recommit','A proposal to send a measure back to committee. In the House, it can come just before the final vote.',houseProcedure],
-    'previous-question':['Previous question','In the House, ordering the previous question ends debate and moves toward a vote on the matter before it. It does not itself pass the bill.',houseProcedure]
+    'previous-question':['Previous question','In the House, ordering the previous question ends debate and moves toward a vote on the matter before it. It does not itself pass the bill.',houseProcedure],
+    filibuster:['Filibuster','A filibuster prolongs debate to delay or block a vote; cloture is the procedure to limit that debate and force a vote.','https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm']
   };
   const paneTermPattern=/\b(cloture|discharge petitions?|discharge votes?|first reading|calendar no\.(?=\s*\d)|motion to proceed|unanimous consent|roll[ -]calls?|motion to recommit|previous question)(?![\w-])/gi;
   function glossaryKey(label){
@@ -5596,8 +5597,56 @@
     inspector.replaceChildren(el('p','HOW CONGRESS WORKS','eyebrow'),el('h2','Legislative glossary'));
     inspector.append(el('p','Plain-English definitions for the terms used on the board.'));
     const terms=el('dl',null,'legislative-glossary');
-    for(const [term,definition,source] of Object.values(paneGlossary).sort((a,b)=>a[0].localeCompare(b[0]))){
+    const ending=['cloture','filibuster'];
+    const ordered=Object.keys(paneGlossary).filter(key=>!ending.includes(key))
+      .sort((a,b)=>paneGlossary[a][0].localeCompare(paneGlossary[b][0])).concat(ending);
+    for(const key of ordered){
+      const [term,definition,source]=paneGlossary[key];
       const meaning=el('dd',definition+' ');
+      if(key==='filibuster'){
+        const example=el('p');
+        example.append(el('strong','Toy example: '),'Assume 55 senators support a bill and 45 oppose it.');
+        meaning.append(example,el('p','Bill status tells you where the bill stands in the Senate’s legislative process after each step, including whether the Senate has taken it up for debate or passed it.'));
+        const steps=el('ol');
+        const textSteps=[
+          [
+            "The majority leader moves to take up the bill.",
+            "Bill status: waiting to be taken up. The request is before the Senate, not the bill itself."
+          ],
+          [
+            "Opponents filibuster the request. For example, they could deliver lengthy speeches about why the Senate should not take up the bill, refuse to yield the floor, make permissible procedural motions to delay a vote, or object to unanimous consent to end debate. They do not necessarily need to speak continuously to sustain a filibuster.",
+            "From those that support the bill, at least 16 senators sign a cloture petition to try to overcome the filibuster by limiting debate on the request.",
+            "Bill status: still waiting to be taken up."
+          ],
+          [
+            "The Senate votes on cloture (60 YES votes needed).",
+            "• 55 YES: cloture fails; the filibuster remains unbroken.",
+            "• 60 YES: cloture succeeds; up to 30 more hours of consideration of the request remain. This means senators can continue debating whether to take up the bill, but they can no longer prolong consideration indefinitely. The 30 hours include debate and other Senate proceedings on the pending question of whether to take up the bill. If no senator seeks further debate, the Senate can vote sooner.",
+            "Bill status: still waiting to be taken up in either case."
+          ],
+          [
+            "If debate on the request ends, the Senate votes on the original motion to take up the bill (simple majority).",
+            "Bill status: if YES, the bill itself is now before the Senate for substantive debate and amendments."
+          ],
+          [
+            "Opponents can filibuster the bill itself. Supporters may need another cloture petition and another 60-vote cloture vote to overcome that filibuster.",
+            "Bill status: before the Senate, but not yet passed."
+          ],
+          [
+            "Once debate ends, the Senate votes on final passage (normally a simple majority).",
+            "Bill status: Senate-passed if approved."
+          ]
+        ];
+        for(const lines of textSteps){
+          const step=el('li');
+          for(const line of lines){
+            if(step.childNodes.length)step.append(el('br'));
+            step.append(document.createTextNode(line));
+          }
+          steps.append(step);
+        }
+        meaning.append(steps);
+      }
       meaning.append(link('Source',source));
       terms.append(el('dt',term),meaning);
     }

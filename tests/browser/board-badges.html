@@ -427,6 +427,19 @@ async function run(frame) {
   q('#bill-hierarchy summary').click();
   q('#bill-hierarchy button[data-event="glossary"]').click();
   assert(q('#inspector h2').textContent==='Legislative glossary','the education pane links to the same glossary');
+  const glossaryTerms=all('#inspector .legislative-glossary dt');
+  assert(glossaryTerms.slice(-2).map(term=>term.textContent).join('|')==='Cloture|Filibuster',
+    'cloture and filibuster end the education glossary in that order');
+  const filibuster=glossaryTerms.at(-1).nextElementSibling;
+  const exampleSteps=[...filibuster.querySelectorAll('ol > li')];
+  assert(filibuster.textContent.includes('Toy example: Assume 55 senators support a bill and 45 oppose it.')&&
+    filibuster.textContent.includes('Bill status tells you where the bill stands')&&exampleSteps.length===6&&
+    exampleSteps.every(step=>step.textContent.includes('Bill status:')),
+    'the example explains all six bill statuses');
+  assert(exampleSteps[2].textContent.includes('pending question of whether to take up the bill')&&
+    !filibuster.textContent.includes('Dec. 9 Ukraine vehicle')&&
+    filibuster.querySelector('a')?.href==='https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm',
+    'the filibuster example identifies the pending motion and links its official source');
   q('#evidence-dialog [data-close-evidence]').click();
   // The scrubber’s keyboard controls also step through individual actions.
   const stepExact=key=>q('#replay-scrubber').dispatchEvent(new win.KeyboardEvent('keydown',{key,cancelable:true}));
