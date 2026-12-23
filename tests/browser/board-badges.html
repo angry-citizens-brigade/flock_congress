@@ -175,6 +175,8 @@ async function run(frame) {
       'checkbox rows list Act names without duplicating the Color coding guide');
     assert(ndaaContext.querySelector('[data-carrier-label="H.R. 11244"] [data-icon="frankenstein"]'),
       'NDAA Details still links the carrier metaphor to the specific defense bill');
+    const sharing=[...ndaaContext.querySelectorAll('li')].find(li=>li.textContent.includes('§6612'));
+    assert(sharing?.querySelector('.conduct-exclamation')?.textContent==='!'&&win.getComputedStyle(sharing.querySelector('.conduct-exclamation')).color==='rgb(165, 33, 35)'&&sharing.textContent.includes('this provision sets no corresponding notice requirement or cap on expansion')&&sharing.textContent.includes('sharing more U.S. intelligence, or new categories of intelligence')&&sharing.textContent.includes('such as Israel')&&!sharing.textContent.includes('Other legal safeguards still apply')&&sharing.querySelector('a[href$="#page=2577"]'),'NDAA details explicitly flags one-sided expansion oversight and retains its exact source');
     const stamped=all('#act-filter label .act-option-name > [data-icon="frankenstein"]');
     assert(stamped.map(icon=>icon.closest('label').querySelector('input').value).join(',')==='NDAA,Organ,Ukraine,Memorial',
       'only documented carriers retain the icon in the compact checkbox row');
