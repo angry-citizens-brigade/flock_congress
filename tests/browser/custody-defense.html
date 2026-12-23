@@ -93,6 +93,32 @@ const frames=[
       }
       if(scenario==='sources'){
         const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
+        const eyes=q('#board-watch-visible'), win=doc.defaultView;
+        assert(receiver?.hasAttribute('data-custody-policy-caution')&&receiver.hasAttribute('data-custody-inline-watch')&&
+          receiver.firstElementChild.matches('.conduct-exclamation')&&receiver.firstElementChild.textContent==='!'&&
+          receiver.firstElementChild.nextElementSibling.matches('[data-icon="frankenstein"]')&&
+          win.getComputedStyle(receiver.firstElementChild).color==='rgb(165, 33, 35)',
+          'the red policy caution precedes the existing published-text metaphor');
+        const hiddenEyes=win.getComputedStyle(receiver,'::before').content;
+        assert(!eyes.checked&&hiddenEyes==='none','eyes respect the default watch filter');
+        eyes.click();
+        assert(win.getComputedStyle(receiver,'::before').content.includes('👀')&&
+          win.getComputedStyle(receiver,'::before').position==='static'&&
+          win.getComputedStyle(receiver,'::after').content==='none',
+          'watch eyes render inline before the caution and existing icon, without a duplicate overlay');
+        eyes.click();
+        assert(win.getComputedStyle(receiver,'::before').content==='none'&&
+          receiver.firstElementChild.textContent==='!','hiding watch eyes retains the independent policy caution');
+        receiver.click();
+        const caution=q('#inspector [data-metaphor="policy-caution"]');
+        assert(caution?.closest('.pane-metaphor-list')?.querySelector('h3').textContent==='What the badge means'&&
+          caution.querySelector('.conduct-exclamation')?.textContent==='!'&&
+          caution.textContent.includes('no corresponding notice requirement or cap on expansion')&&
+          caution.textContent.includes('sharing more U.S. intelligence, or new categories of intelligence')&&
+          caution.textContent.includes('such as Israel')&&
+          caution.querySelector('a[href$="#page=2577"]'),
+          'badge panel defines the caution in the same format as other scrutiny marks and links the provision');
+        q('[data-close-evidence]').click();
         const scroll=q('#custody-scroll'), coords=()=>[scroll.scrollLeft,scroll.scrollTop,receiver.getBoundingClientRect().left].join(':');
         const before=coords();
         assert(toggle.getAttribute('aria-pressed')==='false'&&!q('.custody-source-layer'),'source overlay starts off');

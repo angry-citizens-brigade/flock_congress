@@ -5138,7 +5138,11 @@
       "companionRecord": "ndaa-11244-omits-hr8800-sec219",
       "timeEastern": "6:49 p.m.",
       "watchReason": "Read the House-published defense draft: it drops the earlier broad military-tech proposal but keeps military cooperation provisions and a 48-hour notice for certain cuts to U.S. intelligence sharing with Israel.",
-      "custodyWatchReason": "Compare the new draft with the July defense bill: the broad military technology proposal is omitted and §219 now covers another topic. §1217–§1219 still address military cooperation, and §6612 would require notice for certain cuts in intelligence sharing, not increases."
+      "custodyPolicyCaution": {
+        "text": "Section 6612 would require notice to Congress for certain cuts to intelligence sharing, but this provision sets no corresponding notice requirement or cap on expansion (sharing more U.S. intelligence, or new categories of intelligence, with covered foreign partners such as Israel).",
+        "source": "https://docs.house.gov/billsthisweek/20261207/NDAA27_HR_xml.pdf#page=2577"
+      },
+      "custodyWatchReason": "Watch whether the published draft advances or this one-sided intelligence-sharing notice provision reappears in another bill. Section 6612 would require notice for certain cuts, not expansion."
     },
     {
       "id": "ndaa-11244-house-referral",

@@ -1026,6 +1026,11 @@
         b.setAttribute('aria-label',(b.getAttribute('aria-label')??stripMarkup(label))+' · U.S. flag: editorial milestone');
       }
       flagConduct(b,event);
+      if(event.custodyPolicyCaution){
+        b.prepend(conductIcon());
+        b.dataset.custodyPolicyCaution='';
+        b.setAttribute('aria-label',(b.getAttribute('aria-label')??stripMarkup(label))+' · Policy caution: '+event.custodyPolicyCaution.text);
+      }
       if(state){
         const note={inferred:'placement inferred',missing:'document not publicly verified',
           blocked:'blocked by objection; no vote',verified:'documented; no change in custody'}[state];
@@ -2050,6 +2055,7 @@
       }
       for(const {badge,reason} of watchPicks.values()){
         badge.dataset.custodyWatch='';
+        if(badge.hasAttribute('data-custody-policy-caution'))badge.dataset.custodyInlineWatch='';
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
       paintLastVisit();
