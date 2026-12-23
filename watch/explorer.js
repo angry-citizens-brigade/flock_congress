@@ -6646,13 +6646,18 @@
     if(subject?.stageBadge?.holdUntil)marks.push('committee-hold');
     if(subject?.custodyConductWatch)marks.push('conduct-watch');
     if(subject?.custodyPolicyCaution)marks.push('policy-caution');
+    if(subject?.custodyEditorialMilestone&&subject.custodyEditorialReason)marks.push('editorial-win');
     if(marks.length){
       const definitions=el('section',null,'pane-metaphor-list');
       definitions.append(el('h3','What the badge means'));
       for(const kind of marks){
         const row=el('p',null,'pane-metaphor');
         row.dataset.metaphor=kind;
-        if(kind==='policy-caution'){
+        if(kind==='editorial-win'){
+          const flag=el('span','🇺🇸','replay-icon-face');
+          flag.setAttribute('aria-label','United States flag');
+          row.append(flag,rich(el('span'),subject.custodyEditorialReason));
+        }else if(kind==='policy-caution'){
           row.append(replayNavigation.icon('conduct-watch'),document.createTextNode('Flagged for scrutiny: '+subject.custodyPolicyCaution.text+' This is Flock’s editorial caution, not a legislative action. '),link('Official §6612 text ↗',subject.custodyPolicyCaution.source));
         }else row.append(replayNavigation.icon(kind),document.createTextNode(kind==='conduct-watch'
           ?'Flagged for scrutiny: '+subject.custodyConductWatch+' This is Flock’s editorial mark, not an official finding.'
