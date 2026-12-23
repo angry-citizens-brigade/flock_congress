@@ -1628,7 +1628,9 @@
         // Do not show the generic report caption as part of that explanation.
         if(route.label&&!rows.some(row=>defenseStops[row.event.id]?.bypassReport||row.event.id==='iran-withdrawal-house-taken-up'))
           labels.append(el('span',route.label,'custody-edge-label baseline'));
-        for(const row of rows){
+        // Hide event badges on connectors as well as on trains; leave the
+        // underlying route, its evidence state and ordinary diagram labels.
+        if(!badgeHidden)for(const row of rows){
           const routeVote=defenseStops[row.event.id]?.routeVote;
           const b=record(row.event,routeVote?voteLabel(row.event,row.label):row.label,'custody-edge-label '+row.kind,routeVote?'vote':(row.event.boardMarker?.icon==='procedure'||row.event.stageBadge?.kind==='procedure')?'procedure':null);
           const act=billOf(data,row.billKey)?.act;
@@ -1650,7 +1652,7 @@
           }else{if(row.kind==='outcome')b.prepend(icon('law'));labels.append(b);}
           edgeKeys.add(row.event.id);if(showVote)edgeKeys.add(row.vote.id);
         }
-        root.append(labels);labelAnchors.push({labels,route,pathElement});
+        if(labels.childElementCount){root.append(labels);labelAnchors.push({labels,route,pathElement});}
       }
       for(const [lane,y] of [['HOUSE',127],['SENATE',734]]){
         const header=locate(el('div',null,'custody-lane'),laneLeft,y);

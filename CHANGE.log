@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.1.10.2
+
+Released: 2026-12-22
+
+- Hide connector event badges along with train badges, keeping underlying route labels and state.
+
 ## v.1.10.1
 
 Released: 2026-12-22
