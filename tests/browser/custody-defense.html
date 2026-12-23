@@ -753,8 +753,21 @@ const frames=[
         assert(mark('ukraine','senate-2913-cloture-failed')?.textContent.includes('45 yes, 50 no')&&
           editions('ukraine').join('|')==='Introduced Ukraine text|House-passed Ukraine text',
           'failed cloture leaves both text versions intact with a separate vote badge');
-        assert(!mark('ukraine','senate-2913-cloture-failed')?.querySelector('.custody-editorial-flag'),
-          'failed cloture on the Ukraine bill is not marked as an Iran funding-cutoff victory');
+        const win=mark('ukraine','senate-2913-cloture-failed');
+        assert(win?.querySelector('.custody-editorial-flag')?.textContent==='🇺🇸',
+          'failed cloture marks the anti-war negotiating leverage milestone');
+        win.click();
+        const winPanel=q('#inspector [data-metaphor="editorial-win"]');
+        assert(winPanel?.textContent.includes('🇺🇸')&&
+          winPanel.textContent.includes('a package containing government funding')&&
+          winPanel.textContent.includes('March 19, 2027')&&
+          winPanel.textContent.includes('pass several overdue bipartisan priorities together and negotiate Iran restrictions afterward')&&
+          winPanel.textContent.includes('preserved negotiating leverage')&&
+          winPanel.textContent.includes('not a vote against Ukraine aid')&&
+          winPanel.textContent.includes('$306,319')&&
+          q('#inspector a[href*="PgS6088-3.htm"]'),
+          'win panel defines why the flag is present and links the official remarks');
+        q('[data-close-evidence]').click();
         for(const entry of history.slice(0,-1).reverse()){
           stepToUkraine('#replay-prev',entry[0]);
           verifyUkraine(entry);

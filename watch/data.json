@@ -6195,6 +6195,8 @@
     },
     {
       "id": "senate-2913-cloture-failed",
+      "custodyEditorialMilestone": true,
+      "custodyEditorialReason": "Editorial win: Senate Majority Leader John Thune (R–SD; Senate Intelligence Committee ex officio; next election 2028; Track AIPAC: $306,319 in tracked pro-Israel campaign support) was using the Ukraine bill as a vehicle for a package containing government funding (the separately released continuing resolution would extend funding through March 19, 2027), the NDAA, military construction and veterans’ appropriations, legislative branch appropriations, the farm bill and healthcare extensions. His stated objective was to keep the government open, pass several overdue bipartisan priorities together and negotiate Iran restrictions afterward. The package lacked agreed restrictions on offensive military spending in Iran. Blocking it preserved negotiating leverage and prevented the defense bill from advancing through that vehicle. The flag marks that anti-war negotiating leverage, not a vote against Ukraine aid, a funding cutoff, or a final legislative outcome.",
       "custodyWatchReason": "The 45 yes to 50 no result blocked this attempt to take up the Ukraine bill. The Senate did not vote on the bill itself or adopt any funding substitute.",
       "lane": "ukraine",
       "date": "2026-12-09",
@@ -6224,6 +6226,22 @@
         [
           "Dec. 9 Senate floor log and motion to reconsider",
           "https://www.dailypress.senate.gov/wednesday-december-9-2026/"
+        ],
+        [
+          "Thune’s Dec. 9 floor remarks on the proposed package and Iran funding restrictions",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6088-3.htm"
+        ],
+        [
+          "Dec. 8 Senate Appropriations Committee funding draft: extension through March 19, 2027",
+          "https://www.appropriations.senate.gov/imo/media/doc/further_continuing_appropriations_act_2027_section_by_section.pdf#page=1"
+        ],
+        [
+          "Thune’s explanation of his changed vote and reconsideration motion",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6090.htm"
+        ],
+        [
+          "Track AIPAC: John Thune’s tracked campaign support",
+          "https://www.trackaipac.com/tracker/people/member-john-thune-sd-sen-r"
         ]
       ],
       "timeEastern": "6:48 p.m.",
