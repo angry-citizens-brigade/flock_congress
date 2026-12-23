@@ -40,6 +40,12 @@ class BoardBrowserTests(unittest.TestCase):
     def test_future_date_labels_and_menu_only_schedule_notices(self):
         self.check_custody_fixture("timeline-activity-notices.html", fixed_now="2026-12-18T07:00:00Z")
 
+    def test_yearend_chamber_notices_and_retired_carriers(self):
+        self.check_custody_fixture("yearend-notices.html", fixed_now="2026-12-23T18:00:00Z")
+
+    def test_rogers_public_statement_attention_markers(self):
+        self.check_custody_fixture("rogers-recall-statement.html", fixed_now="2026-12-23T18:00:00Z")
+
     def test_release_log_modal_desktop_and_phone(self):
         self.check_custody_fixture("release-log.html", fixed_now="2026-12-21T05:00:00Z",
                                    reduced_motion=False, include_changelog=True)

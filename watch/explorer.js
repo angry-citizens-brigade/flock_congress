@@ -2615,7 +2615,7 @@
           when=el('time','Scheduled for '+scheduled+' ET');
           when.dateTime=record.at;
         }else when=el('span',record.when??'Time not announced');
-        const source=el('a','Senate floor schedule','board-day-source');
+        const source=el('a',record.sourceLabel??'Senate floor schedule','board-day-source');
         Object.assign(source,{href:record.source,target:'_blank',rel:'noopener noreferrer'});
         line.append(el('strong',record.title),' · ',when,
           el('div',record.detail),source);
@@ -2635,6 +2635,7 @@
           const source=el('a','Official schedule','board-day-source');
           Object.assign(source,{href:notice.source,target:'_blank',rel:'noopener noreferrer'});
           row.append(el('strong',notice.chamber+' '+notice.status),' · ',until,' · ',source);
+          if(notice.detail)row.append(el('div',notice.detail));
           dayEntityList.append(row);
         }
       }
@@ -2645,9 +2646,11 @@
       const noticeCount=deadlines.length+chambers.length;
       dayActivityCount.textContent=count+noticeCount;
       dayActivityCount.hidden=!(count+noticeCount);
+      const hasAttention=!forecastOnly&&[...groups.values()].some(row=>row.some(entry=>entry.record?.custodyAttention));
+      document.getElementById('replay-day-alert').hidden=!hasAttention;
       const activityLabel=forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
         'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day';
-      dayEntitySummary.setAttribute('aria-label',activityLabel+(noticeCount?'; '+noticeTally(noticeCount):''));
+      dayEntitySummary.setAttribute('aria-label',activityLabel+(noticeCount?'; '+noticeTally(noticeCount):'')+(hasAttention?'; time-sensitive public statement':''));
       if(!count&&!noticeCount)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
       // One headline and count per record. Each newly appearing mark remains independently navigable.
       const rows=[...groups].sort(([,a],[,b])=>(evidenceOrder.get(a[0].record?.id)??Infinity)-
@@ -2676,7 +2679,7 @@
           const locationLabel=(entry.mark.element.dataset.handoffEdge||entry.mark.element.dataset.edgeDock)?' · On a connector':
             entry.mark.element.dataset.trainEvent?' · On the bill trail':'';
           const rankHint=entry.mark.element.dataset.watchRank?' · Section priority '+entry.mark.element.dataset.watchRank:'';
-          badge.setAttribute('aria-label',entry.group+' · '+entry.title+locationLabel+' · '+entry.status+rankHint);
+          badge.setAttribute('aria-label',entry.group+' · '+entry.title+locationLabel+' · '+entry.status+rankHint+(entry.record?.custodyAttention?' · '+entry.record.custodyAttention:''));
           badge.setAttribute('aria-controls',custodyView?'custody-scroll':'flow-scroll');
           badge.title=data.replayPieces[entry.mark.element.dataset.piece]?.watchReason??entry.title;
           // Use the original board badge's children, colors, and classes. The wrapper only jumps.
@@ -6695,6 +6698,7 @@
     if(subject?.stageBadge?.holdUntil)marks.push('committee-hold');
     if(subject?.custodyConductWatch)marks.push('conduct-watch');
     if(subject?.custodyPolicyCaution)marks.push('policy-caution');
+    if(subject?.custodyAttention)marks.push('time-sensitive-statement');
     if(subject?.custodyEditorialMilestone&&subject.custodyEditorialReason)marks.push('editorial-win');
     if(marks.length){
       const definitions=el('section',null,'pane-metaphor-list');
@@ -6706,6 +6710,10 @@
           const flag=el('span','🇺🇸','replay-icon-face');
           flag.setAttribute('aria-label','United States flag');
           row.append(flag,rich(el('span'),subject.custodyEditorialReason));
+        }else if(kind==='time-sensitive-statement'){
+          const alert=el('span','🚨','custody-attention');
+          alert.setAttribute('aria-hidden','true');
+          row.append(alert,document.createTextNode(subject.custodyAttention+' This is an editorial attention marker, not a legislative action.'));
         }else if(kind==='policy-caution'){
           row.append(replayNavigation.icon('conduct-watch'),document.createTextNode('Flagged for scrutiny: '+subject.custodyPolicyCaution.text+' This is Flock’s editorial caution, not a legislative action. '),link('Official §6612 text ↗',subject.custodyPolicyCaution.source));
         }else row.append(replayNavigation.icon(kind),document.createTextNode(kind==='conduct-watch'

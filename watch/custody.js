@@ -961,7 +961,7 @@
       return e;
     }
     const badgeLabel=badge=>[...badge.childNodes]
-      .filter(child=>child.nodeType===3||!child.matches?.('.custody-debate-support,.conduct-exclamation'))
+      .filter(child=>child.nodeType===3||!child.matches?.('.custody-debate-support,.conduct-exclamation,.custody-attention'))
       .map(child=>child.textContent).join('').trim();
     // The proposal's own disposition, never an unrelated later vote, controls
     // the strike. Replay supplies only the appearances at the selected stop.
@@ -987,6 +987,12 @@
         if(state==='blocked')b.title='Blocked by objection; no vote';
       }
       if(mark)b.prepend(icon(mark));
+      if(event.custodyAttention){
+        const alert=el('span','🚨','custody-attention');
+        alert.setAttribute('aria-hidden','true');
+        alert.title=event.custodyAttention;
+        b.prepend(alert);
+      }
       if(event.custodyActColor)b.dataset.actColor=event.custodyActColor;
       const inheritedPolicy=byId.get(event.custodyCarryPolicyFrom)?.custodyIsraelPolicy;
       const israelPolicy=event.custodyIsraelPolicy??inheritedPolicy;
@@ -1898,7 +1904,8 @@
               (event.debateTurns&&turns.length?' · '+turns.length+' speaking turn'+(turns.length===1?'':'s')+(partial?' verified so far':''):'')+
               (qualifying?' · '+qualifying+(event.debateTurns?' qualifying speaking turn':' qualifying action')+(qualifying===1?'':'s')+
                 ' with sourced pro-Israel campaign support':'')+
-              (badge.dataset.custodyContextFlag?' · Opening motion by Rep. Mike Rogers, who has sourced pro-Israel campaign support. No speaking turn counted.':''));
+              (badge.dataset.custodyContextFlag?' · Opening motion by Rep. Mike Rogers, who has sourced pro-Israel campaign support. No speaking turn counted.':'')+
+              (event.custodyAttention?' · '+event.custodyAttention:''));
             if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
             else badge.dataset.custodyStale='';
             appendInOrder(badge,rank(event));

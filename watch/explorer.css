@@ -608,6 +608,9 @@ dialog .breadcrumbs{margin-right:5.2rem}
 .board-day-picker{display:none}
 .board-day-controls{display:flex;gap:.35rem;align-items:stretch;min-width:0}
 .board-day-controls #replay-day-entity{flex:1 1 auto;min-width:0}
+.custody-attention{display:inline-block;flex:none;line-height:1;white-space:nowrap}
+.custody-attention[hidden]{display:none}
+#replay-day-alert{margin-inline-start:.3em}
 .approval-flow.board-badges-hidden :is(.replay-chip,.replay-piece,.replay-icon,.edge-letter-groups,[data-board-mark-id]){
   visibility:hidden;opacity:0;pointer-events:none
 }

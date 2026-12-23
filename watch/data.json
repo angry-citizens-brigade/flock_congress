@@ -22,6 +22,14 @@
       "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
     },
     {
+      "date": "2026-12-24",
+      "at": "2026-12-24T11:00:00-05:00",
+      "title": "House · Scheduled meeting",
+      "detail": "The Speaker designated a district work period through the end of the 119th Congress. No NDAA vote announced.",
+      "source": "https://clerk.house.gov/Home/ViewFloorActions?date=12%2F21%2F2026",
+      "sourceLabel": "House floor schedule"
+    },
+    {
       "date": "2026-12-28",
       "at": "2026-12-28T13:00:00-05:00",
       "title": "Senate · Pro forma session",
@@ -57,6 +65,22 @@
       "start": "2026-12-17T23:01:00-05:00",
       "scheduledReturn": "2026-12-18T10:00:00-05:00",
       "source": "https://www.dailypress.senate.gov/thursday-december-17-2026/#:~:text=11%3A01%20p.m."
+    },
+    {
+      "chamber": "Senate",
+      "status": "adjourned",
+      "start": "2026-12-21T10:01:00-05:00",
+      "scheduledReturn": "2026-12-24T07:00:00-05:00",
+      "source": "https://www.senate.gov/legislative/LIS/floor_activity/12_21_2026_Senate_Floor.htm",
+      "detail": "The Dec. 24 meeting is a pro forma session; no legislative business expected."
+    },
+    {
+      "chamber": "House",
+      "status": "adjourned",
+      "start": "2026-12-21T17:02:41-05:00",
+      "scheduledReturn": "2026-12-24T11:00:00-05:00",
+      "source": "https://clerk.house.gov/Home/ViewFloorActions?date=12%2F21%2F2026",
+      "detail": "District work period through the end of the 119th Congress. No NDAA vote announced."
     }
   ],
   "asOf": "2026-12-22",
@@ -10643,6 +10667,53 @@
       },
       "custodyWatchReason": "Watch for verified presentment and presidential action. The enrolled print alone is not enactment.",
       "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20"
+    },
+    {
+      "id": "ndaa-rogers-recall-request-dec22",
+      "lane": "house",
+      "track": "FY2027 NDAA",
+      "date": "2026-12-22",
+      "title": "Rep. Rogers calls for Congress to return Dec. 28 to pass the NDAA",
+      "actor": "Rep. Mike Rogers (R–AL-03)",
+      "authorEntity": "rogers",
+      "authorship": "Public statement released by the House Armed Services Committee and attributed to Chairman Mike Rogers. No exact publication time is listed.",
+      "status": "Public statement · date only",
+      "fact": "On Dec. 22, House Armed Services Committee Chairman Mike Rogers called on Congress to return the Monday after Christmas (Dec. 28) to pass the FY2027 National Defense Authorization Act (NDAA). He argued Congress could address Iran separately in January and opposed a narrowed defense bill.",
+      "why": "Rogers is pressing Congress to revive defense legislation after the House failed to pass its new text and the Senate again failed to end debate on taking up its defense bill. He wants passage before the 119th Congress ends; opponents have sought limits on offensive military operations in Iran.",
+      "means": "This is a public request, not a motion, a recall order, a scheduled vote, a new text, or a transfer of custody. No new NDAA vote has been announced. The board places it alongside the latest House defense text for context; the statement does not identify a bill number. The publication time and order relative to other Dec. 22 events are unknown.",
+      "terms": [],
+      "sharedActs": [
+        "NDAA"
+      ],
+      "boardMarker": {
+        "icon": "public-speech",
+        "label": "Rep. Rogers (R–AL-03) · Calls for Congress to return Dec. 28"
+      },
+      "custodySpeech": {
+        "alongside": [
+          "ndaa-compromise"
+        ],
+        "datePrecision": "date"
+      },
+      "custodyAttention": "Time-sensitive public statement: the Armed Services chair requests a return to Congress on Dec. 28. No recall or NDAA vote is scheduled.",
+      "sources": [
+        [
+          "House Armed Services Committee · Dec. 22 statement",
+          "https://armedservices.house.gov/news/documentsingle.aspx?DocumentID=6798"
+        ],
+        [
+          "Senate roll call 340 · cloture failed 56–42",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00340.htm"
+        ],
+        [
+          "Senate schedule · no business expected at pro forma sessions",
+          "https://www.dailypress.senate.gov/monday-december-21-2026/"
+        ],
+        [
+          "House Congressional Record · district work period",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf#page=91"
+        ]
+      ]
     }
   ],
   "next": [
@@ -19942,6 +20013,15 @@
           ]
         }
       }
+    },
+    {
+      "records": [
+        "ndaa-rogers-recall-request-dec22"
+      ],
+      "label": "Rep. Rogers calls for Congress to return Dec. 28 to pass the NDAA",
+      "note": "Date only; relative same-day order is unknown. Public statement; no vote or movement.",
+      "auditNew": true,
+      "appendProvisionIndex": true
     }
   ],
   "process": {
