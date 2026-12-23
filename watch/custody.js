@@ -1016,7 +1016,7 @@
         b.prepend(flag);
         b.setAttribute('aria-label',stripMarkup(label)+' · '+note);
       }
-      if(mark==='vote'&&(event.custodyEditorialMilestone||['senate-2913-cloture-failed','senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id))){
+      if(mark==='vote'&&(event.custodyEditorialMilestone||['senate-ndaa-cloture-failed','ndaa-11244-suspension-failed-dec16','ndaa-1699-rule-rejected','ndaa-11244-rule-rejected','house-ndaa-rule-rejected','iran-withdrawal-house-passed'].includes(event.id))){
         const flag=el('span',null,'custody-debate-support custody-editorial-flag');
         flag.append(el('span','🇺🇸','custody-board-flag-face'));
         flag.setAttribute('aria-hidden','true');

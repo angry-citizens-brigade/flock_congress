@@ -727,6 +727,8 @@ const frames=[
         assert(mark('ukraine','senate-2913-cloture-failed')?.textContent.includes('45 yes, 50 no')&&
           editions('ukraine').join('|')==='Introduced Ukraine text|House-passed Ukraine text',
           'failed cloture leaves both text versions intact with a separate vote badge');
+        assert(!mark('ukraine','senate-2913-cloture-failed')?.querySelector('.custody-editorial-flag'),
+          'failed cloture on the Ukraine bill is not marked as an Iran funding-cutoff victory');
         for(const entry of history.slice(0,-1).reverse()){
           stepToUkraine('#replay-prev',entry[0]);
           verifyUkraine(entry);
