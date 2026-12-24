@@ -1,14 +1,92 @@
 {
   "schema": "v2-disclosure-register-review-0.1",
   "status": "review_only_not_release_certified",
-  "ledger": "backbone-reconciled-mixed-review-dec24-method996.review.json",
-  "ledger_sha256": "28f5efadeaa02cecea9d7e007d98e83183f97a4ab009a22e93841775c1e71fee",
-  "checked_at": "2026-12-24T08:07:22Z",
+  "ledger": "backbone-reconciled-mixed-review-dec24-fia-ukraine.review.json",
+  "ledger_sha256": "155c07985bd3be9d5e439f2ab40eb319adeba5726f2e8a01f9a25dd5637a9f04",
+  "checked_at": "2026-12-24T22:44:00Z",
   "scope": "date and custody holds in this reviewed ledger only; not all Congressional activity or source gaps",
   "policy": "Disclose known gaps, render partial observations without invented steps, preserve the original record and append dated backfill with evidence.",
-  "gap_count": 51,
-  "distinct_affected_events": 51,
+  "gap_count": 69,
+  "distinct_affected_events": 69,
   "gaps": [
+    {
+      "gap_id": "gap:119-hr11245-introduced:custody_handoff",
+      "event_id": "119-hr11245-introduced",
+      "targets": [
+        "119:hr:11245"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11245.xml",
+          "locator": "BillStatus bill/actions/item reverse index 5: Introduced in House"
+        }
+      ],
+      "partial_positions": [
+        {
+          "before": null,
+          "after": {
+            "measure": "119:hr:11245",
+            "location": "house_introduction"
+          },
+          "continuity_verified": false,
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11245.xml",
+              "locator": "BillStatus bill/actions/item reverse index 5: Introduced in House"
+            }
+          ]
+        }
+      ],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11245-referral-hlig00:custody_handoff",
+      "event_id": "119-hr11245-referral-hlig00",
+      "targets": [
+        "119:hr:11245"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11245.xml",
+          "locator": "BillStatus bill/actions/item reverse index 3: Referred to the Committee on the Judiciary, and in addition to the Committee on Intelligence (Permanent Select), for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hlig00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11245-referral-hsju00:custody_handoff",
+      "event_id": "119-hr11245-referral-hsju00",
+      "targets": [
+        "119:hr:11245"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11245.xml",
+          "locator": "BillStatus bill/actions/item reverse index 4: Referred to the Committee on the Judiciary, and in addition to the Committee on Intelligence (Permanent Select), for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsju00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
     {
       "gap_id": "gap:119-hr1520-house-take-up:custody_handoff",
       "event_id": "119-hr1520-house-take-up",
@@ -651,6 +729,351 @@
         "status": "open",
         "resolution_event_ids": []
       }
+    },
+    {
+      "gap_id": "gap:119-hr2913-introduced:custody_handoff",
+      "event_id": "119-hr2913-introduced",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 22: Introduced in House"
+        }
+      ],
+      "partial_positions": [
+        {
+          "before": null,
+          "after": {
+            "measure": "119:hr:2913",
+            "location": "house_introduction"
+          },
+          "continuity_verified": false,
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+              "locator": "BillStatus bill/actions/item reverse index 22: Introduced in House"
+            }
+          ]
+        }
+      ],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hlig00:custody_handoff",
+      "event_id": "119-hr2913-referral-hlig00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 19: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hlig00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsas00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsas00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 14: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsas00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsba00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsba00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 15: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsba00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsbu00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsbu00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 13: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsbu00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsfa00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsfa00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 21: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsfa00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsju00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsju00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 16: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsju00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hspw00:custody_handoff",
+      "event_id": "119-hr2913-referral-hspw00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 20: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hspw00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hsru00:custody_handoff",
+      "event_id": "119-hr2913-referral-hsru00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 17: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hsru00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-referral-hswm00:custody_handoff",
+      "event_id": "119-hr2913-referral-hswm00",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 18: Referred to the Committee on Foreign Affairs, and in addition to the Committees on Transportation and Infrastructure, Intelligence (Permanent Select), Ways and Means, Rules, the Judiciary, Financial Services, Armed Services, and the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned.; committee hswm00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-senate-calendar:custody_handoff",
+      "event_id": "119-hr2913-senate-calendar",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 4: Read the second time. Placed on Senate Legislative Calendar under General Orders. Calendar No. 462."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr2913-senate-receipt:custody_handoff",
+      "event_id": "119-hr2913-senate-receipt",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+          "locator": "BillStatus bill/actions/item reverse index 6: Received in the Senate."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hres518-discharge-calendared:custody_handoff",
+      "event_id": "119-hres518-discharge-calendared",
+      "targets": [
+        "119:hres:518"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+          "locator": "BillStatus bill/actions/item reverse index 14: Motion to discharge the Committee on Rules filed by Mr. Meeks. Assigned to the Discharge Calendar, Calendar No. 6.; committee hsru00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hres518-introduced:custody_handoff",
+      "event_id": "119-hres518-introduced",
+      "targets": [
+        "119:hres:518"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+          "locator": "BillStatus bill/actions/item reverse index 17: Submitted in House"
+        }
+      ],
+      "partial_positions": [
+        {
+          "before": null,
+          "after": {
+            "measure": "119:hres:518",
+            "location": "house_introduction"
+          },
+          "continuity_verified": false,
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+              "locator": "BillStatus bill/actions/item reverse index 17: Submitted in House"
+            }
+          ]
+        }
+      ],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hres518-referral-hsru00:custody_handoff",
+      "event_id": "119-hres518-referral-hsru00",
+      "targets": [
+        "119:hres:518"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+          "locator": "BillStatus bill/actions/item reverse index 16: Referred to the House Committee on Rules.; committee hsru00"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
     },
     {
       "gap_id": "gap:119-s1353:enbloc-access-order:custody_handoff",
@@ -9572,63 +9995,5 @@
         "resolution_event_ids": []
       }
     }
-  ],
-  "open_gap_count": 51,
-  "resolved_gap_count": 0,
-  "contextual_audit": {
-    "prior_register_sha256": "0e5177090e65b1900fde7068a9738e5a24e3c3aeacb9ba97c58208a182f4c126",
-    "observed_at": "2026-12-24T07:14:16+00:00",
-    "gap_ids": [
-      "gap:119-s4784-sasc-markup-roll-01:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-02:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-03:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-04:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-05:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-06:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-07:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-08:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-09:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-10:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-11:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-12:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-13:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-14:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-15:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-16:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-17:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-18:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-19:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-20:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-21:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-22:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-23:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-24:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-25:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-26:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-27:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-28:occurrence_date",
-      "gap:119-s4784-sasc-markup-roll-29:occurrence_date"
-    ],
-    "source_event_ids": [
-      "119-s4784:sasc-full-markup-began",
-      "119-s4784-sasc-markup-roll-30"
-    ],
-    "note": "The Daily Digest establishes full committee markup began June 9 and the June 10 Digest confirms it ordered the original measure reported. All 29 preliminary roll calls belong to that markup; exact individual June 9 versus June 10 dates and times remain unknown. No order is assigned from report numbering.",
-    "evidence": [
-      {
-        "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-09/pdf/CREC-2026-06-09-dailydigest.pdf#page=2",
-        "locator": "D606 (PDF p.2), Authorization: Defense, right column; full committee began consideration, would meet June 10."
-      },
-      {
-        "url": "https://www.govinfo.gov/content/pkg/CRPT-119srpt127/html/CRPT-119srpt127.htm",
-        "locator": "Committee Overview confirms June 10 date; Committee Action roll 30 confirms 18–9."
-      }
-    ],
-    "corroboration": {
-      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-10/html/CREC-2026-06-10-pt1-PgD612.htm",
-      "locator": "D612, Committee Meetings, Authorization: Defense — Committee ordered favorably reported original FY2027 NDAA."
-    },
-    "start_date": "2026-06-09",
-    "end_date": "2026-06-10"
-  }
+  ]
 }

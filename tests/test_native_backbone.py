@@ -11,10 +11,10 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1100,1099,51))
-        self.assertEqual(len({g['id'] for g in evidence['gaps']}),51)
-        self.assertNotIn('FIA',evidence['sourceCounts'])
-        self.assertNotIn('Ukraine',evidence['sourceCounts'])
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1147,1141,69))
+        self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
+        self.assertGreater(evidence['sourceCounts']['FIA'],0)
+        self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
         self.assertIn('not yet the entire ledger',evidence['coverageNote'])
     def test_editorial_group_and_static_endpoint(self):
         group=self.events[AMEND_NATIVE]
@@ -44,6 +44,12 @@ class NativeBackboneTest(unittest.TestCase):
             route=self.events[lid]["custodyRoute"]
             self.assertEqual((route["billKey"],route["from"],route["to"]),(kind,before,after))
             self.assertEqual(self.events[lid]["backboneEvidence"][0]["custody"]["effect"],"verified")
+    def test_fia_ukraine_source_groups(self):
+        self.assertEqual(len(self.events['ukraine-introduced']['backboneEvidence']),9)
+        self.assertEqual(len(self.events['fia-house-referred']['backboneEvidence']),2)
+        for lid,tally in [('ukraine-discharge-vote',(218,204)),('ukraine-rule-vote',(216,204)),('ukraine-house-passed',(226,195)),('senate-2913-cloture-failed',(45,50))]:
+            r=self.events[lid]['backboneRoll']
+            self.assertEqual((r['yea'],r['nay']),tally)
     def test_no_duplicate_roll_or_mutation(self):
         self.assertEqual(len(self.data['events']),len(self.base['events'])+3)
         self.assertEqual(len(self.data['replay']),len(self.base['replay'])+3)

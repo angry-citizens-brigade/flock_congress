@@ -33,6 +33,10 @@ ROLL_ALIASES = {
     "fia-s1353-senate-concurred-dec20": "119-s1353:vote339",
     "fia-s1353-house-passed-dec16": "119-s1353:house-roll365",
     "senate-ndaa-cloture-failed-dec20": "119-senate-2-roll340",
+    "ukraine-discharge-vote":"119-hres518-house-roll200",
+    "ukraine-rule-vote":"119-hres518-house-roll206",
+    "ukraine-house-passed":"119-hr2913-house-roll207",
+    "senate-2913-cloture-failed":"119-hr2913-senate-roll300",
 }
 def source_rows(record):
     return [[x["locator"],x["url"]] for x in record["evidence"]]
@@ -59,7 +63,7 @@ def compile_native(base, root):
     # Exact official roll URL + same occurrence date: not a title-only alias.
     for lid,eid in ROLL_ALIASES.items():
         event=byid[lid]; record=history[eid]
-        url=event["recordedVote"]["source"]
+        url=(event.get("recordedVote") or event["rollCall"])["source"]
         urls={x["url"] for x in record["evidence"]}
         rid=record["roll"]["id"]
         # House Clerk's two official renderings carry the same year/roll ID.
@@ -82,11 +86,46 @@ def compile_native(base, root):
         assert event["date"]==record["date"] and bound, (lid,eid)
         # Source data become the native vote's numbers; existing editorial
         # wording / interpretation remains intact. No roster dump on the UI.
-        tally=event["recordedVote"]["tally"]
-        yesno=re.search(r"(\d+) yes, (\d+) no",tally)
-        assert yesno and tuple(map(int,yesno.groups()))==(roll["yea"],roll["nay"]), (lid,tally,roll["id"])
+        if event.get("rollCall"):
+            legacy=event["rollCall"]
+            assert rid=="119:house:2:"+str(legacy["number"])
+            # Compare every historical position by official Bioguide ID, not
+            # just a sum or current member name. Existing UI IDs remain stable.
+            for display,role,field in (("yes","vote_yea","yea"),("no","vote_nay","nay"),
+                    ("notVoting","vote_not_voting","not_voting"),("present","vote_present","present")):
+                old={data["people"][i]["bioguide"] for i in legacy["roster"].get(display,[])}
+                verified={r["actor_id"].split(":")[1] for r in record["actor_refs"] if r["role"]==role}
+                assert old==verified and len(verified)==roll[field],(lid,display)
+                assert sum(p.get(display,0) for p in legacy["byParty"].values())==roll[field]
+        else:
+            tally=event["recordedVote"]["tally"]
+            yesno=re.search(r"(\d+) yes, (\d+) no",tally)
+            assert yesno and tuple(map(int,yesno.groups()))==(roll["yea"],roll["nay"]), (lid,tally,roll["id"])
         event["backboneRoll"]={k:roll[k] for k in ("id","yea","nay","not_voting")}
         event["backboneEvidence"]=[{"event_id":eid,"method_id":record["method_id"],"targets":record["targets"],"roll_id":rid,"source":url}]
+    # Bind existing public history to the independently retrieved exact
+    # measure, date and action. Multiple referrals are one editorial badge,
+    # never nine invented separate board movements.
+    source_groups={
+      "ukraine-bill-introduced":["119-hr2913-introduced"],
+      "ukraine-introduced":[f"119-hr2913-referral-{c}" for c in ("hsfa00","hspw00","hlig00","hswm00","hsru00","hsju00","hsba00","hsas00","hsbu00")],
+      "ukraine-rule-introduced":["119-hres518-introduced","119-hres518-referral-hsru00"],
+      "ukraine-petition":["119-hres518-discharge-petition"],
+      "ukraine-petition-threshold":["119-hres518-discharge-calendared"],
+      "ukraine-senate-received":["119-hr2913-senate-receipt"],
+      "ukraine-senate-first-reading":["119-hr2913-senate-reading-first"],
+      "ukraine-senate-calendar":["119-hr2913-senate-reading-second","119-hr2913-senate-calendar"],
+      "senate-procedure":["119-hr2913-senate-proceed-motion","119-hr2913-senate-cloture-filed"],
+      "fia-house-introduced":["119-hr11245-introduced"],
+      "fia-house-referred":["119-hr11245-referral-hsju00","119-hr11245-referral-hlig00"],
+    }
+    for lid,ids in source_groups.items():
+        old=byid[lid]; records=[history[i] for i in ids]
+        assert all(old["date"]==r["date"] for r in records),(lid,ids)
+        old["backboneEvidence"]=[binding(r) for r in records]
+        for r in records:
+            for source in source_rows(r):
+                if source not in old["sources"]:old["sources"].append(source)
     # The two fully verified engine motions replace the native handoff hints
     # at their existing board records. No duplicate replay events are introduced.
     motions={s["forward"]["event_id"]:s["forward"] for day in result["timeline"] for s in day["stops"] if s["animate"]}
@@ -181,6 +220,6 @@ def compile_native(base, root):
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS]},
-        "coverageNote":"The board highlights consequential actions. The reviewed source ledger is not complete; the FIA and Ukraine tracks still need v2 reconciliation. The public Git Congress archive contains available text history, not yet the entire ledger."}
+        "coverageNote":"The board highlights consequential actions. The Ukraine and standalone FIA bill-status ledgers now include all 50 top-level source rows (including related H.Res. 518); remaining detailed proceedings, source identity, classification and custody gaps are not complete. The public Git Congress archive contains available text history, not yet the entire ledger."}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data

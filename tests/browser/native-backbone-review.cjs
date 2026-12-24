@@ -28,10 +28,12 @@ async function run(width,height){
   await call('Page.navigate',{url:base+'/?qa='+Date.now()});
   await until(()=>ev("!!document.querySelector('.custody-canvas .custody-card')"),'board load');
   assert(await ev("!document.querySelector('#local-review-switch,#review-open-v1,#review-open-v2,#local-v2-root')"),'one native interface');
-  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1100"),'compiled v2 source coverage');
+  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1147"),'compiled v2 source coverage');
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
+  await choose('House passed the Ukraine Support Act');
+  await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"ukraine-house-passed\"]')?.textContent.includes('226 yes, 195 no')"),'Ukraine native canonical passage totals');
   await choose('H.R. 1520 referred to House Energy and Commerce');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=organ]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'verified House referral reaches committee');
   await choose('Senate refers the memorial bill to Energy and Natural Resources');
@@ -71,7 +73,7 @@ async function run(width,height){
   await click('[data-close-evidence]');
   await choose('Congress publishes enrolled bill');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='pr'"),'publication never moves back');
-  assert(await ev("document.querySelector('#backbone-history a').href==='https://github.com/angry-citizens-brigade/git_congress' && document.querySelectorAll('#backbone-history li').length===51"),'full archive link and all gaps accessible');
+  assert(await ev("document.querySelector('#backbone-history a').href==='https://github.com/angry-citizens-brigade/git_congress' && document.querySelectorAll('#backbone-history li').length===69"),'full archive link and all gaps accessible');
   await click('.dated-records-row details.records summary');
   await until(()=>ev("document.querySelector('.dated-records-row details.records').open"),'dated records opens');
   await shot('native-history');
