@@ -22,7 +22,7 @@ const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFram
       'opening the notes remembers their version locally and acknowledges NEW');
     assert(panel.open&&d.activeElement===close&&panel.querySelector(':modal')===null,'modal opens and focuses Close');
     assert(place(panel).left>=0&&place(panel).right<=w.innerWidth&&place(panel).bottom<=w.innerHeight,'contained modal '+width);
-    assert(scroll.scrollHeight>scroll.clientHeight&&scroll.querySelector('time')?.dateTime==='2026-12-23'&&scroll.querySelector('.release-log-version h4')?.textContent==='v.1.10.4','dated notes scroll inside the panel');
+    assert(scroll.scrollHeight>scroll.clientHeight&&scroll.querySelector('time')?.dateTime==='2026-12-24'&&scroll.querySelector('.release-log-version h4')?.textContent==='v.1.10.4','dated notes scroll inside the panel');
     assert(footer.querySelector('a')?.href==='https://github.com/angry-citizens-brigade/flock_congress/blob/main/CHANGE.log','footer points to source log');
     const versions=[...scroll.querySelectorAll('.release-log-version')];
     const names=versions.map(v=>v.querySelector('h4').textContent);
