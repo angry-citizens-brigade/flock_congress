@@ -1,0 +1,43 @@
+import json
+from pathlib import Path
+import unittest
+from scripts.native_backbone import compile_native,PRESENT_NATIVE,AMEND_NATIVE,AMEND_IDS,ROLL_ALIASES
+ROOT=Path(__file__).resolve().parents[1]
+class NativeBackboneTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.base=json.loads((ROOT/'watch/data.json').read_text())
+        cls.data=compile_native(cls.base,ROOT)
+        cls.events={r['id']:r for r in cls.data['events']}
+    def test_complete_source_inventory_not_complete_congress(self):
+        evidence=self.data['backbone']
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1100,1099,51))
+        self.assertEqual(len({g['id'] for g in evidence['gaps']}),51)
+        self.assertNotIn('FIA',evidence['sourceCounts'])
+        self.assertNotIn('Ukraine',evidence['sourceCounts'])
+        self.assertIn('not yet the entire ledger',evidence['coverageNote'])
+    def test_editorial_group_and_static_endpoint(self):
+        group=self.events[AMEND_NATIVE]
+        self.assertEqual([r['event_id'] for r in group['backboneEvidence']],AMEND_IDS)
+        self.assertEqual(group['custodyKind'],'procedure')
+        self.assertNotIn('custodyRoute',group)
+        record=self.events[PRESENT_NATIVE]
+        self.assertEqual(record['date'],'2026-12-21')
+        self.assertFalse(record['backboneObservation']['routeVerified'])
+        self.assertNotIn('custodyRoute',record)
+        self.assertTrue(self.events['fia-s1353-enrolled-dec22']['backbonePublicationOnly'])
+    def test_verified_routes_replace_legacy_hints(self):
+        for lid,kind,before,after in (
+            ("organ-house-referral","organ","hd","hc"),
+            ("memorial-s1353-senate-referred","s1353","sd","sc"),
+        ):
+            route=self.events[lid]["custodyRoute"]
+            self.assertEqual((route["billKey"],route["from"],route["to"]),(kind,before,after))
+            self.assertEqual(self.events[lid]["backboneEvidence"][0]["custody"]["effect"],"verified")
+    def test_no_duplicate_roll_or_mutation(self):
+        self.assertEqual(len(self.data['events']),len(self.base['events'])+2)
+        self.assertEqual(len(self.data['replay']),len(self.base['replay'])+2)
+        self.assertEqual(len(set(r['id'] for r in self.data['events'])),len(self.data['events']))
+        for alias,eid in ROLL_ALIASES.items():
+            self.assertEqual(self.events[alias]['backboneEvidence'][0]['event_id'],eid)
+        self.assertNotIn('backbone',self.base)

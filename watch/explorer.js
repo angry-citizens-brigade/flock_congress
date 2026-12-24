@@ -18,6 +18,25 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  // Native dated records are the editorial view; the archive and disclosed
+  // uncertainty remain one click away, rather than filling the board.
+  if(data.backbone){
+    const box=document.getElementById('backbone-history');
+    if(box){
+      box.hidden=false;
+      const a=document.createElement('a');a.href=data.backbone.archive;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Git Congress · available source history ↗';
+      const d=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent='Coverage and evidence gaps';
+      d.append(summary);
+      const p=document.createElement('p');p.textContent=data.backbone.coverageNote;d.append(p);
+      const g=document.createElement('p');g.textContent=data.backbone.gapCount+' disclosed gaps in '+data.backbone.recordCount+' reviewed records.';d.append(g);
+      const list=document.createElement('ul');for(const row of data.backbone.gaps){
+        const li=document.createElement('li');li.textContent=(row.date??'Date unknown')+' · '+row.label+' · '+row.missing;
+        const src=row.sources[0];if(src){const link=document.createElement('a');link.href=src[1];link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Source ↗';li.append(link)}list.append(li);
+      }d.append(list);box.append(a,d);
+    }
+  }
+
   const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
@@ -6795,6 +6814,11 @@
       if(acts.length)tagActs(term,acts);
     }
     if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
+    if(subject?.backboneEvidence&&data.backbone){
+      const sourceLink=link('Git Congress history ↗',data.backbone.archive);
+      inspector.append(sourceLink);
+    }
+
     const campaignRefs=inspector.querySelector('.campaign-source-references');
     if(campaignRefs)inspector.append(campaignRefs);
     if(!subject?.campaignSupportReferences)refreshNavigation();

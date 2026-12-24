@@ -284,6 +284,15 @@
         }
       }
       const moved=new Set(), handled=new Set();
+      // The v2 producer can prove an endpoint without proving a handoff.
+      // Park at that observed location; do not add a connector or animation.
+      for(const event of events){
+        const p=event.backboneObservation,train=trains.get(p?.billKey);
+        if(!p||!train||p.routeVerified!==false||!nodes[p.node])continue;
+        train.at=p.node;train.via=null;train.heldSince=appearance.get(event.id);
+        train.backboneObserved=true;
+      }
+
       // Reviewed overrides allow additional methods without inventing routes from
       // captions or because a document happens to name the destination.
       for(const event of events){
@@ -333,6 +342,8 @@
           for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
           train.enactment=event;
           move(train,'law',event,[old,clerk,'pr','law']);handled.add(event.id);moved.add(key);
+        }else if(event.backbonePublicationOnly&&train.backboneObserved){
+          train.via=null; // Public print does not return text to a prior holder.
         }else if(reviewed?.from&&target!==old){
           // The record can establish an exact handoff without establishing its time.
           add(reviewed.from,target,event,'routing',null,reviewed.label,key);

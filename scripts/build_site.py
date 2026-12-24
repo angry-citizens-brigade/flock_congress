@@ -169,6 +169,13 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 
     if has_explorer:
         dataset = json.loads((watch / "data.json").read_text(encoding="utf-8"))
+        if (root / "backbone-review" / "snapshot.json").is_file():
+            try:
+                from scripts.native_backbone import compile_native
+            except ModuleNotFoundError as exc:
+                if exc.name != "scripts": raise
+                from native_backbone import compile_native
+            dataset = compile_native(dataset, root)
         evidence = json.dumps(dataset, ensure_ascii=True).replace("<", r"\u003c")
         page = (watch / "explorer.html").read_text(encoding="utf-8")
         for attr, asset in (("href", "explorer.css"), ("href", "comic-burst.png"), ("href", "apple-touch-icon.png"), ("href", "flock.webmanifest"), ("src", "explorer.js"), ("src", "custody.js"), ("src", "flock-congress-acb-sticker.png")):

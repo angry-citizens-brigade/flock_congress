@@ -1,0 +1,127 @@
+"""Compile validated v2 evidence into the existing Flock board, not a second UI.
+
+Editorial selection is explicit; unselected evidence remains in the pinned source
+ledger. Only source-proven positions enter the board, and an incomplete handoff
+must never animate. Historical v1 records without a verified identity crosswalk
+remain visible with their original evidence during migration.
+"""
+from collections import Counter
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import re
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from project_backbone_disclosure_preview import project_disclosures
+
+ARCHIVE = "https://github.com/angry-citizens-brigade/git_congress"
+PRESENT = "119-s1353:presented-dec21"
+PRESENT_NATIVE = "v2-s1353-presented-dec21"
+AMEND_NATIVE = "v2-s1353-additional-amendments-dec18"
+AMEND_IDS = [f"119-s1353:{action}-{n}" for n in (7134,7135,7136,7138,7139) for action in ("file","order-lie")]
+ROLL_ALIASES = {
+    "organ-house-stopgap-approved": "119-house-2-roll343",
+    "organ-senate-stopgap-cloture-passed": "119-hr1520-roll303",
+    "fia-s1353-house-passed-dec16": "119-s1353:house-roll365",
+    "senate-ndaa-cloture-failed-dec20": "119-senate-2-roll340",
+}
+def source_rows(record):
+    return [[x["locator"],x["url"]] for x in record["evidence"]]
+def binding(record):
+    return {k: deepcopy(record[k]) for k in ("event_id","method_id","targets","time_precision","custody","evidence") if k in record}
+def compile_native(base, root):
+    p=root/"backbone-review"
+    snapshot=json.loads((p/"snapshot.json").read_text())
+    ledger=(p/"ledger.json").read_bytes()
+    register=json.loads((p/"disclosures.json").read_text())
+    result=project_disclosures(snapshot,ledger,register,p/"atlas.tsv")
+    history=result["history"]
+    data=deepcopy(base)
+    byid={r["id"]:r for r in data["events"]}
+    target_map={}
+    for item in data["billColors"].values():
+        m=re.fullmatch(r"(H\.R\.|S\.)\s+(\d+)",item["label"])
+        if m:
+            target_map[f"119:{'hr' if m[1]=='H.R.' else 's'}:{m[2]}"]=item["act"]
+    counts=Counter()
+    for record in history.values():
+        for act in {target_map[t] for t in record["targets"] if t in target_map}:
+            counts[act]+=1
+    # Exact official roll URL + same occurrence date: not a title-only alias.
+    for lid,eid in ROLL_ALIASES.items():
+        event=byid[lid]; record=history[eid]
+        url=event["recordedVote"]["source"]
+        urls={x["url"] for x in record["evidence"]}
+        rid=record["roll"]["id"]
+        # House Clerk's two official renderings carry the same year/roll ID.
+        house=re.fullmatch(r"https://clerk.house.gov/Votes/(2026)([0-9]+)",url)
+        bound=url in urls or (house and rid=="119:house:2:"+house[2] and any(
+            u in urls for u in (f"https://clerk.house.gov/evs/{house[1]}/roll{house[2]}",f"https://clerk.house.gov/evs/{house[1]}/roll{house[2]}.xml")))
+        assert event["date"]==record["date"] and bound, (lid,eid)
+        # Retain the canonical roll identity and full ledger pointer, not hundreds of roster rows in the front end.
+        event["backboneEvidence"]=[{"event_id":eid,"method_id":record["method_id"],"targets":record["targets"],"roll_id":rid,"source":url}]
+    # The two fully verified engine motions replace the native handoff hints
+    # at their existing board records. No duplicate replay events are introduced.
+    motions={s["forward"]["event_id"]:s["forward"] for day in result["timeline"] for s in day["stops"] if s["animate"]}
+    route_aliases={"organ-house-referral":("119-hr1520-house-referral","organ","hd","hc","BILLS-119hr1520ih"),
+                   "memorial-s1353-senate-referred":("119-s1353:referred-enr","s1353","sd","sc","BILLS-119s1353is")}
+    for lid,(eid,bill,start,end,package) in route_aliases.items():
+        old=byid[lid];record=history[eid];move=motions[eid]
+        assert old["date"]==record["date"] and move["kind"]=="documented"
+        assert (move["start"],move["end"],move["connectors"])==(start,end,[[start,end]])
+        assert any(package in u for _,u in old["sources"]) and any(package in e["url"] for e in record["evidence"])
+        old["backboneEvidence"]=[binding(record)]
+        old["custodyRoute"]={"billKey":bill,"from":start,"to":end,"kind":"routing","label":old["title"]}
+    # Source-bound editorial grouping: five written submissions and five
+    # dispositions, not another vote or a fictitious ordered action.
+    members=[history[i] for i in AMEND_IDS]
+    assert all(r["date"]=="2026-12-18" and "119:s:1353" in r["targets"] and r["custody"]["effect"]=="none" for r in members)
+    assert [r["method_id"] for r in members]==[308,309]*5
+    group={"id":AMEND_NATIVE,"lane":"s1353","track":"S. 1353 · House surveillance amendment","date":"2026-12-18",
+      "title":"S. 1353 · Five additional written amendments",
+      "actor":"Senators Wyden, Duckworth and Lee","status":"Written submissions · no amendment votes",
+      "authorship":"Each proposal is attributed in the Congressional Record; this badge groups separate source records.",
+      "fact":"Five additional amendments (7134, 7135, 7136, 7138, 7139) were submitted and ordered to lie on the table. Amendment 7137 is recorded separately.",
+      "why":"Shows the other documented attempts to amend the surveillance carrier, without filling the board with routine submission badges.",
+      "means":"These were written proposals, not five votes or adopted amendments. No custody movement is established. Same-day order is not inferred.",
+      "terms":["s1353"],"sharedActs":["Memorial","FIA"],"custodyKind":"procedure",
+      "boardMarker":{"icon":"amendment","code":"S. 1353","billKey":"s1353","label":"S. 1353 · Five additional written amendments"},
+      "sources":list({tuple(s) for r in members for s in source_rows(r)}),
+      "backboneEvidence":[binding(r) for r in members],"backboneEditorialGroup":True}
+    group["sources"]=[list(s) for s in sorted(group["sources"])]
+    # Verified endpoint but unknown sender/route: record position, not movement.
+    record=history[PRESENT]
+    assert record["method_id"]==470 and record["date"]=="2026-12-21" and record["time_precision"]=="day"
+    assert record["custody"]["effect"]=="unknown"
+    position=record["custody"]["positions"][0]
+    assert position["before"] is None and position["after"]=={"measure":"119:s:1353","location":"president"} and not position["continuity_verified"]
+    present={"id":PRESENT_NATIVE,"lane":"s1353","track":"S. 1353 · House surveillance amendment",
+      "date":record["date"],"title":"S. 1353 · Presented to the President","actor":"President of the United States (recipient)",
+      "status":"Presentment documented · date only","authorship":"House Calendar confirms the date; sender and exact delivery time remain unknown.",
+      "fact":record["summary"],"why":"Both chambers agreed to the text. Presidential action is now the next step; the official calendar confirms presentment, not enactment.",
+      "means":"The President received the enrolled measure on Dec. 21. The sender, departure point, exact time and delivery route are unverified. The board shows the observed destination without inventing a transfer animation or the order of other Dec. 21 actions.",
+      "terms":["s1353"],"sharedActs":["Memorial","FIA"],"custodyKind":"procedure",
+      "boardMarker":{"icon":"procedure","billKey":"s1353","code":"S. 1353","label":"S. 1353 · Presented to the President"},
+      "custodyWatchReason":"Watch for verified presidential action; signature and enactment remain unverified.",
+      "sources":source_rows(record),"backboneEvidence":[binding(record)],
+      "backboneObservation":{"billKey":"s1353","node":"pr","routeVerified":False}}
+    data["events"] += [group,present]
+    for event in (group,present):
+        data["replay"].append({"records":[event["id"]],"label":event["title"],"auditNew":True,"appendProvisionIndex":True,"note":event["means"]})
+    # A later public print is not a new receipt or return to the enrolling clerk.
+    enrolled=byid["fia-s1353-enrolled-dec22"]
+    enrolled["backbonePublicationOnly"]=True
+    enrolled["custodyWatchReason"]="Presented Dec. 21 according to the House Calendar. Watch for verified presidential action; publication alone is not enactment."
+    # Keep all gap identities and evidence, but only disclose on demand.
+    gaps=[]
+    for gid,g in sorted(result["disclosure_register"]["gaps"].items()):
+        h=history[g["event_id"]]
+        gaps.append({"id":gid,"date":h["date"],"label":h["summary"],"status":g["status"],"known":g["known"],"missing":g["missing"],"sources":source_rows(h)})
+    data["backbone"]={"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
+        "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
+        "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
+        "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT]},
+        "coverageNote":"The board highlights consequential actions. The reviewed source ledger is not complete; the FIA and Ukraine tracks still need v2 reconciliation. The public Git Congress archive contains available text history, not yet the entire ledger."}
+    assert len({i["id"] for i in data["events"]})==len(data["events"])
+    return data
