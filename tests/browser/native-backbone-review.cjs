@@ -42,6 +42,8 @@ async function run(width,height){
   await click(find('v2-s1353-additional-amendments-dec18'));await until(()=>ev("document.querySelector('#evidence-dialog').open"),'group evidence');
   assert(await ev("document.querySelector('#inspector').textContent.includes('not five votes')"),'submission is not a vote');
   await click('[data-close-evidence]');
+  await choose('Senate agrees to House text on S. 1353');
+  await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"fia-s1353-senate-concurred-dec20\"]')?.textContent.includes('73 yes, 25 no')"),'canonical concurrence totals in native badge');
   await choose('Presented to the President');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='pr'"),'observed president endpoint');
   assert(await ev('!!'+q(find('v2-s1353-presented-dec21'))),'native presentment badge');

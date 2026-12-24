@@ -220,6 +220,7 @@
   }
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
+    if(e.backboneRoll)return [e.backboneRoll.yea,e.backboneRoll.nay];
     if(e.rollCall?.byParty){
       const parties=Object.values(e.rollCall.byParty);
       if(parties.length&&parties.every(p=>Number.isInteger(p.yes)&&Number.isInteger(p.no)))

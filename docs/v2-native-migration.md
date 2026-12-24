@@ -13,7 +13,7 @@ presentation surface. There is no v1/v2 selector, shadow app or ledger dashboard
   New items require explicit editorial selection. A routine record is not automatically a
   visible badge. Grouped entries clearly label a collection of source events, not a vote.
 - The native board currently preserves existing v1 editorial records whose exact source
-  identity is not yet reconciled. Four existing roll calls are linked to the canonical v2
+  identity is not yet reconciled. Eight existing roll calls are linked to the canonical v2
   roll IDs using the official source and date. The two verified referral motions now
   originate from the v2 projection. Other legacy custody animations still require migration.
 - S. 1353's December 21 presentment is a static observed presidential position, not

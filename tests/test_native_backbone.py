@@ -40,4 +40,5 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertEqual(len(set(r['id'] for r in self.data['events'])),len(self.data['events']))
         for alias,eid in ROLL_ALIASES.items():
             self.assertEqual(self.events[alias]['backboneEvidence'][0]['event_id'],eid)
+            self.assertEqual(self.events[alias]["backboneRoll"]["id"],self.events[alias]["backboneEvidence"][0]["roll_id"])
         self.assertNotIn('backbone',self.base)

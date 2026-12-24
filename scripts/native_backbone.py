@@ -23,6 +23,10 @@ AMEND_IDS = [f"119-s1353:{action}-{n}" for n in (7134,7135,7136,7138,7139) for a
 ROLL_ALIASES = {
     "organ-house-stopgap-approved": "119-house-2-roll343",
     "organ-senate-stopgap-cloture-passed": "119-hr1520-roll303",
+    "organ-senate-stopgap-budget-waiver": "119-hr1520-roll304",
+    "organ-senate-stopgap-concurred": "119-hr1520-roll305",
+    "senate-ndaa-cloture-failed": "119-senate-2-roll195",
+    "fia-s1353-senate-concurred-dec20": "119-s1353:vote339",
     "fia-s1353-house-passed-dec16": "119-s1353:house-roll365",
     "senate-ndaa-cloture-failed-dec20": "119-senate-2-roll340",
 }
@@ -58,8 +62,26 @@ def compile_native(base, root):
         house=re.fullmatch(r"https://clerk.house.gov/Votes/(2026)([0-9]+)",url)
         bound=url in urls or (house and rid=="119:house:2:"+house[2] and any(
             u in urls for u in (f"https://clerk.house.gov/evs/{house[1]}/roll{house[2]}",f"https://clerk.house.gov/evs/{house[1]}/roll{house[2]}.xml")))
+        # Legacy Roll 339 cited the official index and named the roll, whereas
+        # the canonical ledger carries the direct roll. Bind by exact number,
+        # measure, question and recorded totals; upgrade to the direct source.
+        roll=record["roll"]
+        if lid=="fia-s1353-senate-concurred-dec20":
+            exact="https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00339.htm"
+            assert rid=="119:senate:2:339" and exact in urls and record["targets"]==["119:s:1353"]
+            assert event["recordedVote"]["sourceLabel"].endswith("Roll 339")
+            assert event["recordedVote"]["question"].casefold()==roll["question"].casefold()
+            event["sources"].append(["Senate roll call 339",exact])
+            event["recordedVote"]["source"]=exact
+            event["recordedVote"]["sourceLabel"]="Senate roll call 339"
+            url=exact;bound=True
         assert event["date"]==record["date"] and bound, (lid,eid)
-        # Retain the canonical roll identity and full ledger pointer, not hundreds of roster rows in the front end.
+        # Source data become the native vote's numbers; existing editorial
+        # wording / interpretation remains intact. No roster dump on the UI.
+        tally=event["recordedVote"]["tally"]
+        yesno=re.search(r"(\d+) yes, (\d+) no",tally)
+        assert yesno and tuple(map(int,yesno.groups()))==(roll["yea"],roll["nay"]), (lid,tally,roll["id"])
+        event["backboneRoll"]={k:roll[k] for k in ("id","yea","nay","not_voting")}
         event["backboneEvidence"]=[{"event_id":eid,"method_id":record["method_id"],"targets":record["targets"],"roll_id":rid,"source":url}]
     # The two fully verified engine motions replace the native handoff hints
     # at their existing board records. No duplicate replay events are introduced.
