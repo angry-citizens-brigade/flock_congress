@@ -21,10 +21,37 @@ for(const [id,label] of Object.entries({
   'organ-iran-cutoff-duckworth-interview':'Sen. Duckworth (D–IL) · CBS interview',
   'ndaa-iran-cutoff-kaine-press':'Sen. Kaine (D–VA) · Press remarks'
 }))assert.equal(byId.get(id).boardMarker.label,label);
-const clotureMarks=data.events.map(e=>e.stageBadge??e.ukraineBadge??e.boardMarker).filter(b=>b?.clotureScope);
-assert.equal(clotureMarks.length,10);
+// Scope markers include both cloture badges and later take-up/reconsideration context.
+const markerOf=e=>e.stageBadge??e.ukraineBadge??e.boardMarker;
+const scopedEvents=data.events.filter(e=>markerOf(e)?.clotureScope);
+const originalClotureIds=[
+  'senate-procedure','senate-2913-cloture','senate-ndaa-cloture-filed',
+  'senate-ndaa-cloture-failed','senate-2913-rescheduled','senate-2913-cloture-failed',
+  'organ-senate-stopgap-cloture-filed','organ-senate-stopgap-cloture-scheduled',
+  'organ-senate-stopgap-cloture-passed','fia-s1353-senate-cloture-filed-dec17'
+];
+const laterTakeUpContext={
+  'senate-ndaa-reconsider-entered-jul14':['Jul. 14 · Sen. Thune (R–SD) enters reconsideration motion','07_14_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul14':['Jul. 14 · Motion to take up bill','07_14_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul20':['Jul. 20 · Motion to take up bill','07_20_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul23':['Jul. 23 · Motion to take up bill','07_23_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-withdrawn-jul23':['Jul. 23 · Take-up motion withdrawn','07_23_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul27':['Jul. 27 · Motion to take up bill','07_27_2026_Senate_Floor.htm'],
+  'senate-ndaa-reconsider-agreed-dec20':['Dec. 20 · Senate agrees to reconsider cloture','12_19_2026_Senate_Floor.htm'],
+  'senate-ndaa-cloture-failed-dec20':['Dec. 20 · Cloture fails again, 56–42','vote_119_2_00340.htm']
+};
+assert.deepEqual(scopedEvents.map(e=>e.id).sort(),[...originalClotureIds,...Object.keys(laterTakeUpContext)].sort(),
+  'every scoped marker is explicitly accounted for, including non-vote procedural context');
+const clotureMarks=originalClotureIds.map(id=>markerOf(byId.get(id)));
 assert(clotureMarks.every(b=>b.label.includes('Cloture')&&
   (b.clotureScope==='take-up'?/Tak(e|ing) up bill for debate/i.test(b.label):/agreeing to House (text|amendment)/.test(b.label))));
+for(const [id,[label,sourceSuffix]] of Object.entries(laterTakeUpContext)){
+  const event=byId.get(id),badge=markerOf(event);
+  assert.equal(badge.clotureScope,'take-up');
+  assert.equal(badge.label,label);
+  assert(event.sources.some(([,url])=>url.startsWith('https://www.senate.gov/legislative/LIS/')&&url.endsWith(sourceSuffix)),
+    id+' retains its precise Senate source');
+}
 assert.equal(byId.get('senate-ndaa-cloture-filed').stageBadge.label,'Cloture filed · Request to take up bill for debate');
 for(const id of ['senate-ndaa-cloture-failed','senate-2913-cloture-failed']){
   const row=byId.get(id);
