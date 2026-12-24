@@ -68,12 +68,16 @@ class ExplorerTests(unittest.TestCase):
                     elif row["id"] != "funding-cliff":
                         self.assertGreater(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
                     self.assertTrue("Scheduled" in row["status"] or "Statutory" in row["status"])
-                elif row.get("custodySpeech"):
+                elif row.get("custodySpeech", {}).get("recordedAt"):
                     instant = datetime.fromisoformat(row["custodySpeech"]["recordedAt"].replace("Z", "+00:00"))
                     eastern = instant.astimezone(ZoneInfo("America/New_York"))
                     self.assertEqual(eastern.date(), date.fromisoformat(row["date"]))
                     self.assertEqual(eastern.strftime("%I:%M %p").lstrip("0").replace("PM", "p.m.").replace("AM", "a.m."), row["timeEastern"])
                 else:
+                    if row.get("custodySpeech"):
+                        self.assertEqual(row["custodySpeech"]["datePrecision"], "date")
+                        self.assertNotIn("timeEastern", row)
+                        self.assertNotIn("availableAt", row)
                     self.assertLessEqual(date.fromisoformat(row["date"]), date.fromisoformat(self.data["asOf"]))
             else:
                 self.assertLess(date.fromisoformat(row["start"]), date.fromisoformat(row["end"]))

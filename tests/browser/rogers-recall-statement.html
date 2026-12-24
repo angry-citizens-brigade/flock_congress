@@ -1,0 +1,44 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const id='ndaa-rogers-recall-request-dec22';
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+(async()=>{try{
+ for(const [width,height] of [[375,667],[1280,900]]){
+  const f=document.createElement('iframe'); f.width=width;f.height=height;
+  const load=new Promise(resolve=>f.onload=resolve);
+  f.src='index.html?board=custody&acts=NDAA&replay='+id;
+  document.body.append(f);await load;
+  const d=f.contentDocument,w=f.contentWindow,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];
+  await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+  const badge=()=>q('.custody-canvas button[data-event="'+id+'"]');
+  const position=()=>q('.custody-train.active[data-bill="ndaa-compromise"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+  const picker=q(width<761?'#replay-mobile-date':'#forecast-select');
+  assert(qa('.custody-canvas button[data-event="'+id+'"]').length===1,'one source event on latest House defense train');
+  assert(badge()?.querySelector('.custody-attention')?.textContent==='🚨'&&badge()?.querySelector('[data-icon="public-speech"]'),'siren before public speech metaphor');
+  assert(!badge().matches('.decision,.custody-scheduled')&&badge().getAttribute('aria-label').includes('No recall or NDAA vote is scheduled'),'public context, not procedural or scheduled');
+  assert(!q('#replay-day-alert').hidden&&q('#replay-day-entity').getAttribute('aria-label').includes('time-sensitive public statement'),'activity dropdown siren and accessible description');
+  q('#replay-day-entity').click();
+  const face=q('#replay-day-entity-list [data-activity="'+id+'"] .custody-attention');
+  assert(face?.textContent==='🚨','activity menu mirrors the badge siren');
+  assert(face.closest('button').getAttribute('aria-label').includes('No recall or NDAA vote is scheduled'),'menu entry accessible meaning');
+  q('#replay-day-entity-close').click();
+  const holder=position(),selected=picker.value;
+  badge().click();
+  assert(q('#inspector [data-metaphor="time-sensitive-statement"]')?.textContent.includes('not a legislative action'),'siren explained in evidence panel');
+  assert(q('#inspector').textContent.includes('publication time and order')&&q('#inspector a[href*="DocumentID=6798"]'),'official statement and date precision');
+  q('[data-close-evidence]').click();
+  q('#replay-prev').click();
+  await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+  assert(!badge()&&position()===holder,'rewind removes speech without moving NDAA text');
+  q('#replay-next').click();
+  await new Promise(resolve=>w.requestAnimationFrame(()=>w.requestAnimationFrame(resolve)));
+  assert(badge()&&position()===holder&&picker.value===selected,'forward restores statement without custody movement');
+  q('#board-badge-visibility').click();assert(!badge(),'hide removes statement');q('#board-badge-visibility').click();assert(badge(),'show restores statement');
+  const filter=q('#act-filter input[value="NDAA"]');
+  filter.checked=false;filter.dispatchEvent(new w.Event('change',{bubbles:true}));
+  assert(!badge()&&q('#replay-day-alert').hidden,'no orphan alert after filtering NDAA');
+  f.remove();
+ }
+ document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>
