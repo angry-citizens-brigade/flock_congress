@@ -138,6 +138,12 @@
       "status": "official_summary_verified_XML_unavailable",
       "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm",
       "unverified": "raw member roster SHA and stable actor crosswalk; official metadata 17:48 is not result time"
+    },
+    "hr11245-rule1700-report-dec24": {
+      "status": "two_committee_votes_and_conditional_report_terms_verified",
+      "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+      "sha256": "eed1d5b4e5dd0a95137333c9c2c00373b3f917e7b5522930605e7c15ab9cf999",
+      "unverified": "Exact vote times; no House adoption evidenced; blank printed positions not interpreted as absence."
     }
   },
   "records": [
@@ -154079,6 +154085,122 @@
         {
           "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
           "locator": "H.Rept.119-933, committee votes 437/438; report 7–4, Scanlon amendment access 5–6, Dec.14; proposed Crawford sunset 2027-09-30."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: Austin Scott motion to report; 7–4, adopted by committee"
+        },
+        {
+          "url": "https://rules.house.gov/bill/119/hr-11245",
+          "locator": "Rule II: committee reported 7–4 on Dec. 14; proposed closed rule; amendment 10 conditional on rule adoption."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: motion by Austin Scott"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Fischbach: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/F000470",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed McGovern: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/M000312",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Norman: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/N000190",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Scanlon: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/S001205",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Roy: unmarked"
+        },
+        {
+          "url": "https://clerk.house.gov/members/R000614",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Neguse: unmarked"
+        },
+        {
+          "url": "https://clerk.house.gov/members/N000191",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Houchin: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/H001093",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Leger Fernandez: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/L000273",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Langworthy: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/L000600",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Austin Scott: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/S001189",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Griffith: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/G000568",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Jack: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/J000311",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Foxx, Chairwoman: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/F000450",
+          "locator": "member identity only; committee position from report"
         }
       ],
       "custody": {
@@ -154091,7 +154213,184 @@
           }
         ]
       },
-      "actor_refs": [],
+      "actor_refs": [
+        {
+          "actor_id": "member:F000470",
+          "role": "vote_yea",
+          "label": "Michelle Fischbach",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Fischbach: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/F000470",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:M000312",
+          "role": "vote_nay",
+          "label": "James P. McGovern",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed McGovern: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/M000312",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:N000190",
+          "role": "vote_nay",
+          "label": "Ralph Norman",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Norman: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/N000190",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:S001205",
+          "role": "vote_nay",
+          "label": "Mary Gay Scanlon",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Scanlon: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/S001205",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:H001093",
+          "role": "vote_yea",
+          "label": "Erin Houchin",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Houchin: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/H001093",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:L000273",
+          "role": "vote_nay",
+          "label": "Teresa Leger Fernández",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Leger Fernandez: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/L000273",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:L000600",
+          "role": "vote_yea",
+          "label": "Nicholas A. Langworthy",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Langworthy: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/L000600",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:S001189",
+          "role": "vote_yea",
+          "label": "Austin Scott",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Austin Scott: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/S001189",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:G000568",
+          "role": "vote_yea",
+          "label": "H. Morgan Griffith",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Griffith: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/G000568",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:J000311",
+          "role": "vote_yea",
+          "label": "Brian Jack",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Jack: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/J000311",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:F000450",
+          "role": "vote_yea",
+          "label": "Virginia Foxx",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: printed Foxx, Chairwoman: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/F000450",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:S001189",
+          "role": "motion_mover",
+          "label": "Austin Scott",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 438: motion by Austin Scott"
+            }
+          ]
+        }
+      ],
       "congressional_custody_effect": "none",
       "source_action_clocks": [
         {
@@ -154099,7 +154398,373 @@
           "action_time": "17:52:46",
           "note": "Source action clock; not independently established as exact occurrence or vote start."
         }
-      ]
+      ],
+      "committee_vote": {
+        "committee": "House Rules",
+        "number": 438,
+        "positions": {
+          "Fischbach": "Yea",
+          "McGovern": "Nay",
+          "Norman": "Nay",
+          "Scanlon": "Nay",
+          "Roy": "unmarked",
+          "Neguse": "unmarked",
+          "Houchin": "Yea",
+          "Leger Fernandez": "Nay",
+          "Langworthy": "Yea",
+          "Austin Scott": "Yea",
+          "Griffith": "Yea",
+          "Jack": "Yea",
+          "Foxx, Chairwoman": "Yea"
+        },
+        "yea": 7,
+        "nay": 4,
+        "unmarked": 2,
+        "disposition": "recommendation adopted in committee, not House adoption"
+      }
+    },
+    {
+      "event_id": "119-hr11245-rule1700-vote437",
+      "date": "2026-12-14",
+      "time_precision": "day",
+      "targets": [
+        "119:hr:11245",
+        "119:hres:1700"
+      ],
+      "event_type": "procedure",
+      "method_id": 41,
+      "args": {
+        "measure": "119:hr:11245",
+        "amendment": "Scanlon submitted amendment 5",
+        "outcome": "floor access motion defeated in Rules 5–6"
+      },
+      "summary": "House Rules Committee defeats McGovern motion to allow a floor vote on Scanlon warrant amendment No. 5, 5–6 (record vote 437).",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: McGovern motion on Scanlon No. 5; 5–6 defeated; not amendment vote"
+        },
+        {
+          "url": "https://rules.house.gov/bill/119/hr-11245",
+          "locator": "Rule II: committee reported 7–4 on Dec. 14; proposed closed rule; amendment 10 conditional on rule adoption."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Fischbach: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/F000470",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed McGovern: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/M000312",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Norman: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/N000190",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Scanlon: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/S001205",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Roy: unmarked"
+        },
+        {
+          "url": "https://clerk.house.gov/members/R000614",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Neguse: unmarked"
+        },
+        {
+          "url": "https://clerk.house.gov/members/N000191",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Houchin: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/H001093",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Leger Fernandez: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/L000273",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Langworthy: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/L000600",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Austin Scott: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/S001189",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Griffith: Yea"
+        },
+        {
+          "url": "https://clerk.house.gov/members/G000568",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Jack: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/J000311",
+          "locator": "member identity only; committee position from report"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+          "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Foxx, Chairwoman: Nay"
+        },
+        {
+          "url": "https://clerk.house.gov/members/F000450",
+          "locator": "member identity only; committee position from report"
+        }
+      ],
+      "custody": {
+        "effect": "none",
+        "positions": [],
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+            "locator": "H.Rept.119-933, Rules Committee record vote 437: McGovern motion on Scanlon No. 5; 5–6 defeated; not amendment vote"
+          }
+        ]
+      },
+      "actor_refs": [
+        {
+          "actor_id": "member:F000470",
+          "role": "vote_nay",
+          "label": "Michelle Fischbach",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Fischbach: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/F000470",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:M000312",
+          "role": "vote_yea",
+          "label": "James P. McGovern",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed McGovern: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/M000312",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:N000190",
+          "role": "vote_yea",
+          "label": "Ralph Norman",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Norman: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/N000190",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:S001205",
+          "role": "vote_yea",
+          "label": "Mary Gay Scanlon",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Scanlon: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/S001205",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:H001093",
+          "role": "vote_nay",
+          "label": "Erin Houchin",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Houchin: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/H001093",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:L000273",
+          "role": "vote_yea",
+          "label": "Teresa Leger Fernández",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Leger Fernandez: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/L000273",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:L000600",
+          "role": "vote_nay",
+          "label": "Nicholas A. Langworthy",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Langworthy: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/L000600",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:S001189",
+          "role": "vote_nay",
+          "label": "Austin Scott",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Austin Scott: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/S001189",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:G000568",
+          "role": "vote_yea",
+          "label": "H. Morgan Griffith",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Griffith: Yea"
+            },
+            {
+              "url": "https://clerk.house.gov/members/G000568",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:J000311",
+          "role": "vote_nay",
+          "label": "Brian Jack",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Jack: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/J000311",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:F000450",
+          "role": "vote_nay",
+          "label": "Virginia Foxx",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: printed Foxx, Chairwoman: Nay"
+            },
+            {
+              "url": "https://clerk.house.gov/members/F000450",
+              "locator": "member identity only; committee position from report"
+            }
+          ]
+        },
+        {
+          "actor_id": "member:M000312",
+          "role": "motion_mover",
+          "label": "James P. McGovern",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+              "locator": "H.Rept.119-933, Rules Committee record vote 437: McGovern motion on Scanlon No. 5; 5–6 defeated; not amendment vote"
+            }
+          ]
+        }
+      ],
+      "congressional_custody_effect": "none",
+      "committee_vote": {
+        "committee": "House Rules",
+        "number": 437,
+        "positions": {
+          "Fischbach": "Nay",
+          "McGovern": "Yea",
+          "Norman": "Yea",
+          "Scanlon": "Yea",
+          "Roy": "unmarked",
+          "Neguse": "unmarked",
+          "Houchin": "Nay",
+          "Leger Fernandez": "Yea",
+          "Langworthy": "Nay",
+          "Austin Scott": "Nay",
+          "Griffith": "Yea",
+          "Jack": "Nay",
+          "Foxx, Chairwoman": "Nay"
+        },
+        "yea": 5,
+        "nay": 6,
+        "unmarked": 2,
+        "disposition": "floor access defeated"
+      }
     }
   ],
   "precedence": [
@@ -167439,6 +168104,49 @@
           "119-hres518-rule-reconsider-tabled"
         ]
       }
+    },
+    "dec24_rule1700_report_crosswalk": {
+      "source": "https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm",
+      "source_sha256": "eed1d5b4e5dd0a95137333c9c2c00373b3f917e7b5522930605e7c15ab9cf999",
+      "rules_sha256": "069bf613b0b8b8b0c4f5f9b74fbe6158036bfdbb7e3133207287080f081896ef",
+      "prior_ledger_sha256": "155c07985bd3be9d5e439f2ab40eb319adeba5726f2e8a01f9a25dd5637a9f04",
+      "committee_votes": {
+        "437": "119-hr11245-rule1700-vote437",
+        "438": "119-hr11245-rule1700-reported"
+      },
+      "positions": {
+        "437": {
+          "Fischbach": "Nay",
+          "McGovern": "Yea",
+          "Norman": "Yea",
+          "Scanlon": "Yea",
+          "Roy": "unmarked",
+          "Neguse": "unmarked",
+          "Houchin": "Nay",
+          "Leger Fernandez": "Yea",
+          "Langworthy": "Nay",
+          "Austin Scott": "Nay",
+          "Griffith": "Yea",
+          "Jack": "Nay",
+          "Foxx, Chairwoman": "Nay"
+        },
+        "438": {
+          "Fischbach": "Yea",
+          "McGovern": "Nay",
+          "Norman": "Nay",
+          "Scanlon": "Nay",
+          "Roy": "unmarked",
+          "Neguse": "unmarked",
+          "Houchin": "Yea",
+          "Leger Fernandez": "Nay",
+          "Langworthy": "Yea",
+          "Austin Scott": "Yea",
+          "Griffith": "Yea",
+          "Jack": "Yea",
+          "Foxx, Chairwoman": "Yea"
+        }
+      },
+      "scope": "22 recorded vote positions, four unmarked cells across two votes; no inference about absence, time or House adoption."
     }
   }
 }

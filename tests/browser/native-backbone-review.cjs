@@ -1,5 +1,5 @@
 const {spawn}=require('node:child_process'),fs=require('node:fs/promises'),{join}=require('node:path'),{tmpdir}=require('node:os'),assert=require('node:assert/strict');
-const base='http://127.0.0.1:8873';
+const base=process.env.FLOCK_NATIVE_REVIEW_URL||'http://127.0.0.1:8873';
 
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function until(fn,label,ms=12000){let end=Date.now()+ms;while(Date.now()<end){try{let a=await fn();if(a)return a}catch{}await sleep(100)}throw Error(label)}
@@ -28,7 +28,7 @@ async function run(width,height){
   await call('Page.navigate',{url:base+'/?qa='+Date.now()});
   await until(()=>ev("!!document.querySelector('.custody-canvas .custody-card')"),'board load');
   assert(await ev("!document.querySelector('#local-review-switch,#review-open-v1,#review-open-v2,#local-v2-root')"),'one native interface');
-  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1147"),'compiled v2 source coverage');
+  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1148"),'compiled v2 source coverage');
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
@@ -47,6 +47,18 @@ async function run(width,height){
   assert(await ev("!Array.from(document.querySelectorAll('.custody-labels')).some(el=>el.textContent.includes('Speaker signed enrolled bill Dec. 11')||el.textContent.includes('Presented Dec. 11 · Time not listed'))"),'no fabricated inferred wire labels');
   await choose('H.R. 1520 · Presented to the President');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=organ]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='pr'"),'rewind before enactment');
+  await choose('Rules again blocks warrant-amendment floor access');
+  await until(()=>ev('!!'+q(find('v2-fia-rule1700-dec14'))),'second Rules committee badge');
+  assert(await ev("document.querySelectorAll('.custody-canvas button[data-event=\"v2-fia-rule1700-dec14\"]').length===1"),'only one editorial badge');
+  await click('#replay-day-entity');
+  await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),'FIA committee activity menu');
+  await click('#replay-day-entity-list [data-activity="v2-fia-rule1700-dec14"] .board-day-badge');
+  await until(()=>ev("document.querySelector('#replay-day-entity-list').hidden"),'FIA committee badge centered');
+  await sleep(650);
+  await click(find('v2-fia-rule1700-dec14'));
+  await until(()=>ev("document.querySelector('#evidence-dialog').open"),'FIA committee evidence');
+  assert(await ev("document.querySelector('#inspector').textContent.includes('5–6') && document.querySelector('#inspector').textContent.includes('7–4') && document.querySelector('#inspector').textContent.includes('not House adoption') && !!document.querySelector('#inspector a[href*=CRPT-119hrpt933]')"),'both committee votes and conditional outcome have source link');
+  await click('[data-close-evidence]');
   await choose('Five additional written amendments');
   await until(()=>ev('!!'+q(find('v2-s1353-additional-amendments-dec18'))),'grouped amendment badge');
   assert(await ev("document.querySelectorAll('.custody-canvas button[data-event=\"v2-s1353-additional-amendments-dec18\"]').length===1"),'one editorial group, no repeated badges');

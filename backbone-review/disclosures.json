@@ -1,9 +1,9 @@
 {
   "schema": "v2-disclosure-register-review-0.1",
   "status": "review_only_not_release_certified",
-  "ledger": "backbone-reconciled-mixed-review-dec24-fia-ukraine.review.json",
-  "ledger_sha256": "155c07985bd3be9d5e439f2ab40eb319adeba5726f2e8a01f9a25dd5637a9f04",
-  "checked_at": "2026-12-24T22:44:00Z",
+  "ledger": "backbone-reconciled-mixed-review-dec24-fia-rule1700.review.json",
+  "ledger_sha256": "db8a11e4b11792c6a5009691c868fb5e00bcec12eb6b52ec99c38fe15e7a3099",
+  "checked_at": "2026-12-24T23:50:00Z",
   "scope": "date and custody holds in this reviewed ledger only; not all Congressional activity or source gaps",
   "policy": "Disclose known gaps, render partial observations without invented steps, preserve the original record and append dated backfill with evidence.",
   "gap_count": 69,

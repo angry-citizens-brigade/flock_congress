@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 import unittest
-from scripts.native_backbone import compile_native,PRESENT_NATIVE,AMEND_NATIVE,AMEND_IDS,ROLL_ALIASES,HR_PRESENT_NATIVE,HR_PRESENT,HR_SIGNED,HR_OFFICERS
+from scripts.native_backbone import compile_native,PRESENT_NATIVE,AMEND_NATIVE,AMEND_IDS,ROLL_ALIASES,HR_PRESENT_NATIVE,HR_PRESENT,HR_SIGNED,HR_OFFICERS,FIA_RULE_NATIVE,FIA_RULE_IDS
 ROOT=Path(__file__).resolve().parents[1]
 class NativeBackboneTest(unittest.TestCase):
     @classmethod
@@ -11,7 +11,7 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1147,1141,69))
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1148,1142,69))
         self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
@@ -50,9 +50,20 @@ class NativeBackboneTest(unittest.TestCase):
         for lid,tally in [('ukraine-discharge-vote',(218,204)),('ukraine-rule-vote',(216,204)),('ukraine-house-passed',(226,195)),('senate-2913-cloture-failed',(45,50))]:
             r=self.events[lid]['backboneRoll']
             self.assertEqual((r['yea'],r['nay']),tally)
+    def test_rule1700_second_meeting_without_fictional_house_vote(self):
+        event=self.events[FIA_RULE_NATIVE]
+        self.assertEqual([x['event_id'] for x in event['backboneEvidence']],FIA_RULE_IDS)
+        self.assertEqual(event['date'],'2026-12-14')
+        self.assertIn('5–6',event['fact']); self.assertIn('7–4',event['fact'])
+        self.assertIn('not House adoption',event['means'])
+        self.assertNotIn('custodyRoute',event)
+        self.assertNotIn('recordedVote',event)
+        self.assertEqual(self.events['fia-warrant-rule-vote']['date'],'2026-12-09')
+        self.assertIn('6–6',self.events['fia-warrant-rule-vote']['title'])
+        self.assertEqual(len(event['sources']),2)
     def test_no_duplicate_roll_or_mutation(self):
-        self.assertEqual(len(self.data['events']),len(self.base['events'])+3)
-        self.assertEqual(len(self.data['replay']),len(self.base['replay'])+3)
+        self.assertEqual(len(self.data['events']),len(self.base['events'])+4)
+        self.assertEqual(len(self.data['replay']),len(self.base['replay'])+4)
         self.assertEqual(len(set(r['id'] for r in self.data['events'])),len(self.data['events']))
         for alias,eid in ROLL_ALIASES.items():
             self.assertEqual(self.events[alias]['backboneEvidence'][0]['event_id'],eid)

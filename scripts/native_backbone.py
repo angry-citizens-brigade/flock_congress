@@ -22,6 +22,8 @@ HR_PRESENT_NATIVE = "v2-hr1520-presented-dec11"
 HR_PRESENT = "119-hr1520-present"
 HR_SIGNED = "119-hr1520-signed"
 HR_OFFICERS = ["119-hr1520-speaker-sign","119-hr1520-senate-officer-sign"]
+FIA_RULE_NATIVE = "v2-fia-rule1700-dec14"
+FIA_RULE_IDS = ["119-hr11245-rule1700-vote437","119-hr11245-rule1700-reported"]
 AMEND_NATIVE = "v2-s1353-additional-amendments-dec18"
 AMEND_IDS = [f"119-s1353:{action}-{n}" for n in (7134,7135,7136,7138,7139) for action in ("file","order-lie")]
 ROLL_ALIASES = {
@@ -204,8 +206,30 @@ def compile_native(base, root):
     for stop in data["replay"]:
         if old["id"] in stop["records"]:
             stop["chipStatus"]["organ"]["via"]=[]
-    data["events"] += [group,present,hr_present]
-    for event in (group,present,hr_present):
+    # Editorial second Rules meeting: one badge for the consequential access
+    # decision and separate report recommendation. Not a House amendment vote.
+    access,report=[history[i] for i in FIA_RULE_IDS]
+    assert [r["method_id"] for r in (access,report)]==[41,42]
+    assert all(r["date"]=="2026-12-14" and r["custody"]["effect"]=="none" for r in (access,report))
+    assert [Counter(a["role"] for a in r["actor_refs"]) for r in (access,report)]==[
+      Counter(vote_yea=5,vote_nay=6,motion_mover=1),Counter(vote_yea=7,vote_nay=4,motion_mover=1)]
+    report_url="https://www.govinfo.gov/content/pkg/CRPT-119hrpt933/html/CRPT-119hrpt933.htm"
+    rules_url="https://rules.house.gov/bill/119/hr-11245"
+    assert all({report_url,rules_url}<={e["url"] for e in r["evidence"]} for r in (access,report))
+    fia_rule={"id":FIA_RULE_NATIVE,"lane":"fia","track":"H.R. 11245 · Second Rules Committee meeting",
+      "date":"2026-12-14","title":"Rules again blocks warrant-amendment floor access, 5–6",
+      "actor":"House Committee on Rules","status":"Two committee votes · no House adoption documented",
+      "authorship":"House Report 119-933 records the motions and member votes; exact vote times are unverified.",
+      "fact":"Rep. McGovern moved to allow the House to consider Rep. Scanlon’s warrant amendment No. 5; Rules rejected the motion, 5–6 (vote 437). Separately, Rules recommended H.Res. 1700 by 7–4 (vote 438).",
+      "why":"A second attempt to allow a warrant requirement for certain searches of U.S.-person communications collected under FISA Section 702 was blocked in committee.",
+      "means":"The proposed closed rule would shorten the extension’s sunset from Dec. 31, 2029 to Sept. 30, 2027 via Crawford’s conditional amendment. The report is not House adoption, passage of H.R. 11245, or enactment. The 5–6 vote was about eligibility for a floor vote, not the amendment itself. The earlier Dec. 9 tie remains separate.",
+      "terms":["hr11245"],"custodyKind":"procedure","backboneEditorialGroup":True,
+      "boardMarker":{"icon":"vote","code":"H.R. 11245","billKey":"fia","label":"Dec. 14 · Rules again blocks warrant-amendment floor access, 5–6"},
+      "processLink":{"nodes":["house-floor-access"],"caption":"Rules again denied amendment access","explanation":"Committee decisions only; no demonstrated House adoption or custody movement."},
+      "sources":[["House Report 119-933 · Votes 437 and 438",report_url],["Rules Committee · H.R. 11245, Rule II",rules_url]],
+      "backboneEvidence":[binding(access),binding(report)]}
+    data["events"] += [group,present,hr_present,fia_rule]
+    for event in (group,present,hr_present,fia_rule):
         data["replay"].append({"records":[event["id"]],"label":event["title"],"auditNew":True,"appendProvisionIndex":True,"note":event["means"]})
     # A later public print is not a new receipt or return to the enrolling clerk.
     enrolled=byid["fia-s1353-enrolled-dec22"]
@@ -219,7 +243,7 @@ def compile_native(base, root):
     data["backbone"]={"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
-        "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS]},
+        "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
         "coverageNote":"The board highlights consequential actions. The Ukraine and standalone FIA bill-status ledgers now include all 50 top-level source rows (including related H.Res. 518); remaining detailed proceedings, source identity, classification and custody gaps are not complete. The public Git Congress archive contains available text history, not yet the entire ledger."}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data
