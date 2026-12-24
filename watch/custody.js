@@ -292,6 +292,11 @@
         if(!p||!train||p.routeVerified!==false||!nodes[p.node])continue;
         train.at=p.node;train.via=null;train.heldSince=appearance.get(event.id);
         train.backboneObserved=true;
+        if(p.enactment===true&&p.node==='law'){
+          train.enactment=event;
+          for(const [id,companion] of trains)if(companion.actKey===p.billKey)trains.delete(id);
+          handled.add(event.id);
+        }
       }
 
       // Reviewed overrides allow additional methods without inventing routes from

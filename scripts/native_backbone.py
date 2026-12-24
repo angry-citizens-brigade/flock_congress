@@ -18,6 +18,10 @@ from project_backbone_disclosure_preview import project_disclosures
 ARCHIVE = "https://github.com/angry-citizens-brigade/git_congress"
 PRESENT = "119-s1353:presented-dec21"
 PRESENT_NATIVE = "v2-s1353-presented-dec21"
+HR_PRESENT_NATIVE = "v2-hr1520-presented-dec11"
+HR_PRESENT = "119-hr1520-present"
+HR_SIGNED = "119-hr1520-signed"
+HR_OFFICERS = ["119-hr1520-speaker-sign","119-hr1520-senate-officer-sign"]
 AMEND_NATIVE = "v2-s1353-additional-amendments-dec18"
 AMEND_IDS = [f"119-s1353:{action}-{n}" for n in (7134,7135,7136,7138,7139) for action in ("file","order-lie")]
 ROLL_ALIASES = {
@@ -128,8 +132,41 @@ def compile_native(base, root):
       "custodyWatchReason":"Watch for verified presidential action; signature and enactment remain unverified.",
       "sources":source_rows(record),"backboneEvidence":[binding(record)],
       "backboneObservation":{"billKey":"s1353","node":"pr","routeVerified":False}}
-    data["events"] += [group,present]
-    for event in (group,present):
+    # Enrollment signatures and presentment have independent dates, but no
+    # verified transfer path or exact signature/delivery times.
+    hr=history[HR_PRESENT]; signed=history[HR_SIGNED]
+    officers=[history[i] for i in HR_OFFICERS]
+    for r,date,method,location in ((hr,"2026-12-11",470,"president"),(signed,"2026-12-12",471,"law")):
+        assert r["date"]==date and r["method_id"]==method and r["time_precision"]=="day"
+        assert r["targets"]==["119:hr:1520"] and r["custody"]["effect"]=="unknown"
+        pos=r["custody"]["positions"][0]
+        assert pos["before"] is None and pos["after"]=={"measure":"119:hr:1520","location":location} and not pos["continuity_verified"]
+    assert [r["method_id"] for r in officers]==[464,465]
+    assert all(r["date"]==hr["date"] and r["targets"]==hr["targets"] and r["custody"]["effect"]=="none" for r in officers)
+    hr_present={"id":HR_PRESENT_NATIVE,"lane":"organ","track":"Presidential presentment","date":hr["date"],
+      "title":"H.R. 1520 · Presented to the President","actor":"President of the United States (recipient)",
+      "status":"Presentment documented · date only",
+      "authorship":"The Clerk confirms presentment; the Congressional Record confirms the enrollment signatures.",
+      "fact":"The Speaker and acting president pro tempore Jerry Moran signed the enrolled bill on Dec. 11. The Clerk confirms the bill was presented to the President that day.",
+      "why":"Both chambers agreed to the stopgap. Presentment is a distinct documented step before presidential signing.",
+      "means":"The sender, departure point, exact delivery route and signing times remain unverified. The board records the observed destination, not an inferred transfer. The House message time is not a signature timestamp.",
+      "terms":["hr1520"],"custodyKind":"procedure","custodyOnly":True,
+      "boardMarker":{"icon":"procedure","billKey":"organ","code":"H.R. 1520","label":"H.R. 1520 · Presented to the President"},
+      "sources":[list(x) for x in sorted({tuple(s) for r in [hr,*officers] for s in source_rows(r)})],
+      "backboneEvidence":[binding(r) for r in [hr,*officers]],
+      "backboneObservation":{"billKey":"organ","node":"pr","routeVerified":False}}
+    old=byid["organ-stopgap-signed"]
+    assert old["date"]==signed["date"] and any(url in {e["url"] for e in signed["evidence"]} for _,url in old["sources"])
+    old["backboneEvidence"]=[binding(signed)]
+    old["backboneObservation"]={"billKey":"organ","node":"law","routeVerified":False,"enactment":True}
+    old["means"]+=" The exact signature time and continuity of the delivered text are unverified; the legal outcome is documented, not a physical transfer."
+    old["boardMarker"].pop("connector",None)
+    old["processLink"]["edges"]=[]
+    for stop in data["replay"]:
+        if old["id"] in stop["records"]:
+            stop["chipStatus"]["organ"]["via"]=[]
+    data["events"] += [group,present,hr_present]
+    for event in (group,present,hr_present):
         data["replay"].append({"records":[event["id"]],"label":event["title"],"auditNew":True,"appendProvisionIndex":True,"note":event["means"]})
     # A later public print is not a new receipt or return to the enrolling clerk.
     enrolled=byid["fia-s1353-enrolled-dec22"]
@@ -143,7 +180,7 @@ def compile_native(base, root):
     data["backbone"]={"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
-        "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT]},
+        "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS]},
         "coverageNote":"The board highlights consequential actions. The reviewed source ledger is not complete; the FIA and Ukraine tracks still need v2 reconciliation. The public Git Congress archive contains available text history, not yet the entire ledger."}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data
