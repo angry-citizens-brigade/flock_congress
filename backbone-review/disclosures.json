@@ -1,9 +1,9 @@
 {
   "schema": "v2-disclosure-register-review-0.1",
   "status": "review_only_not_release_certified",
-  "ledger": "backbone-reconciled-mixed-review-dec24-roll300.review.json",
-  "ledger_sha256": "bde1b388da66fea9f655e5f85e4108cea8ec1fcfb819531e153e242bd36678ce",
-  "checked_at": "2026-12-25T01:15:00Z",
+  "ledger": "backbone-reconciled-mixed-review-dec24-deemed-pq.review.json",
+  "ledger_sha256": "b1c01a5952986f18b661c680a0f3aab2b3e274bbd99ca28128b2ca8dd20b1c9f",
+  "checked_at": "2026-12-25T01:20:00Z",
   "scope": "date and custody holds in this reviewed ledger only; not all Congressional activity or source gaps",
   "policy": "Disclose known gaps, render partial observations without invented steps, preserve the original record and append dated backfill with evidence.",
   "gap_count": 69,

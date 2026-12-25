@@ -30,6 +30,7 @@ async function run(width,height){
   assert(await ev("!document.querySelector('#local-review-switch,#review-open-v1,#review-open-v2,#local-v2-root')"),'one native interface');
   assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1148"),'compiled v2 source coverage');
   assert(await ev("(()=>{const r=JSON.parse(document.querySelector('#evidence').textContent).events.find(e=>e.id==='senate-2913-cloture-failed');return r.backboneRoll.verifiedPositionCount===100 && r.recordedVote.sourceLabel.includes('100 positions') && r.sources.some(x=>x[1].includes('PgS6089-2'))})()"),'canonical full roll 300 identity coverage and direct evidence links');
+  assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent);const e=d.events.find(e=>e.id==='ukraine-house-passed');return d.backbone.classifiedCount===1143 && e.backboneEvidence.some(r=>r.method_id===55 && r.custody.effect==='none') && e.means.includes('without a separate vote') && e.sources.some(x=>x[1].includes('PgH3879'))})()"),'automatic previous question grouped with existing passage, not new vote');
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';

@@ -11,7 +11,7 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1148,1142,69))
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1148,1143,69))
         self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
@@ -50,6 +50,15 @@ class NativeBackboneTest(unittest.TestCase):
         for lid,tally in [('ukraine-discharge-vote',(218,204)),('ukraine-rule-vote',(216,204)),('ukraine-house-passed',(226,195)),('senate-2913-cloture-failed',(45,50))]:
             r=self.events[lid]['backboneRoll']
             self.assertEqual((r['yea'],r['nay']),tally)
+    def test_deemed_previous_question_is_not_another_vote(self):
+        event=self.events["ukraine-house-passed"]
+        self.assertEqual(event["backboneRoll"]["id"],"119:house:2:207")
+        pq=event["backboneEvidence"][1]
+        self.assertEqual((pq["event_id"],pq["method_id"]),("119-hr2913-previous-question",55))
+        self.assertEqual(pq["custody"]["effect"],"none")
+        self.assertIn("without a separate vote",event["means"])
+        self.assertTrue(any("PgH3879" in u for _,u in event["sources"]))
+        self.assertFalse(any(e["id"]=="119-hr2913-previous-question" for e in self.data["events"]))
     def test_senate300_dated_roster_provenance(self):
         e=self.events["senate-2913-cloture-failed"]
         self.assertEqual(e["backboneRoll"]["verifiedPositionCount"],100)

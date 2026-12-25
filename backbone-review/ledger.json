@@ -149,6 +149,11 @@
       "status": "100_positions_verified_against_two_official_vote_renderings_and_dated_roster",
       "url": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00300.htm",
       "unverified": "Source-native Senate XML identifiers / exact raw Senate HTML bytes (HTTP 403); printed roster transcribed from official web rendering; independent GovInfo raw sources preserved."
+    },
+    "hr2913-previous-question-june4": {
+      "status": "exact_adopted_rule_and_floor_implementation_verified",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-04/html/CREC-2026-06-04-pt1-PgH3879.htm",
+      "sha256": "89e55c38f9dc3ba644535fdbc19baf8400780d564d6601cbf545380483658af7"
     }
   },
   "records": [
@@ -133292,13 +133297,24 @@
         "119:hr:2913"
       ],
       "event_type": "procedure",
-      "method_id": null,
-      "args": {},
+      "method_id": 55,
+      "args": {
+        "rule": "119:hres:518",
+        "provision": "The adopted rule deems the previous question ordered on H.R.2913 to final passage, subject to specified exceptions."
+      },
       "summary": "Previous question ordered pursuant to adopted rule; no separate vote documented.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
           "locator": "BillStatus bill/actions/item reverse index 10: The previous question was ordered pursuant to the rule."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/BILLS-119hres518eh/xhtml/BILLS-119hres518eh.html",
+          "locator": "Engrossed H.Res.518, resolving clause: previous question considered ordered on bill and amendments to final passage; named debate and recommittal exceptions."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-04/html/CREC-2026-06-04-pt1-PgH3879.htm",
+          "locator": "House debate ended; Speaker pro tempore explicitly ordered previous question pursuant to H.Res.518 before engrossment and third reading."
         }
       ],
       "custody": {
@@ -133313,8 +133329,8 @@
       },
       "actor_refs": [],
       "congressional_custody_effect": "none",
-      "classification": "pending",
-      "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+      "classification": "reviewed",
+      "scope_note": "Existing method 55 applies the automatic action deemed by adopted H.Res.518. The Chair announced it after debate; not a distinct motion or vote. No custody movement.",
       "source_action_clocks": [
         {
           "index": 10,
@@ -173507,6 +173523,52 @@
       },
       "event_id": "119-hr2913-senate-roll300",
       "prior_ledger_sha256": "db8a11e4b11792c6a5009691c868fb5e00bcec12eb6b52ec99c38fe15e7a3099"
+    },
+    "dec24_hr2913_deemed_previous_question": {
+      "original": {
+        "event_id": "119-hr2913-previous-question",
+        "date": "2026-06-04",
+        "time_precision": "day",
+        "targets": [
+          "119:hr:2913"
+        ],
+        "event_type": "procedure",
+        "method_id": null,
+        "args": {},
+        "summary": "Previous question ordered pursuant to adopted rule; no separate vote documented.",
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+            "locator": "BillStatus bill/actions/item reverse index 10: The previous question was ordered pursuant to the rule."
+          }
+        ],
+        "custody": {
+          "effect": "none",
+          "positions": [],
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+              "locator": "BillStatus bill/actions/item reverse index 10: The previous question was ordered pursuant to the rule."
+            }
+          ]
+        },
+        "actor_refs": [],
+        "congressional_custody_effect": "none",
+        "classification": "pending",
+        "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+        "source_action_clocks": [
+          {
+            "index": 10,
+            "action_time": "19:26:02",
+            "note": "Source action clock; not independently established as exact occurrence or vote start."
+          }
+        ]
+      },
+      "assigned_existing_method": 55,
+      "rule_sha256": "08cc151af881baacd72ef5c3fdd463801559d74098d5fe6662f2d27159174b8a",
+      "record_sha256": "89e55c38f9dc3ba644535fdbc19baf8400780d564d6601cbf545380483658af7",
+      "prior_ledger_sha256": "bde1b388da66fea9f655e5f85e4108cea8ec1fcfb819531e153e242bd36678ce",
+      "reason": "Method 55 is broader than rule-vote method 47 and exactly describes an automatic action explicitly deemed by adopted rule; no distinct vote or motion inferred."
     }
   }
 }

@@ -114,6 +114,17 @@ def compile_native(base, root):
             proof=["Congressional Record · independently matched roll 300", "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm"]
             assert proof[1] in urls
             if proof not in event["sources"]:event["sources"].append(proof)
+    # The adopted June 4 rule deemed the previous question ordered.
+    # Attach the actual procedural record to the existing passage inspector:
+    # never invent an additional motion, vote, or transport.
+    pq=history["119-hr2913-previous-question"]
+    passed=byid["ukraine-house-passed"]
+    assert pq["date"]==passed["date"] and pq["method_id"]==55
+    assert pq["targets"]==["119:hr:2913"] and pq["custody"]["effect"]=="none"
+    passed["backboneEvidence"].append(binding(pq))
+    for source in source_rows(pq):
+        if source not in passed["sources"]:passed["sources"].append(source)
+    passed["means"]+=" Before final passage, the adopted rule deemed debate closed (the previous question ordered); the Chair announced this without a separate vote."
     # Bind existing public history to the independently retrieved exact
     # measure, date and action. Multiple referrals are one editorial badge,
     # never nine invented separate board movements.
