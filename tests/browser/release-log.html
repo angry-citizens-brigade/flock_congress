@@ -18,16 +18,16 @@ const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFram
     assert(b.width>=44&&b.height>=44&&b.right<=g.left&&g.right<=a.left&&Math.abs(b.y-g.y)<7,'left of Guide; all controls fit '+width);
     const prior=locked();
     trigger.click();await paint(w);
-    assert(trigger.children[0].hidden&&localStorage.getItem('flock:last-opened-release')==='v.1.10.6',
+    assert(trigger.children[0].hidden&&localStorage.getItem('flock:last-opened-release')==='v.1.10.7',
       'opening the notes remembers their version locally and acknowledges NEW');
     assert(panel.open&&d.activeElement===close&&panel.querySelector(':modal')===null,'modal opens and focuses Close');
     assert(place(panel).left>=0&&place(panel).right<=w.innerWidth&&place(panel).bottom<=w.innerHeight,'contained modal '+width);
-    assert(scroll.scrollHeight>scroll.clientHeight&&scroll.querySelector('time')?.dateTime==='2026-12-25'&&scroll.querySelector('.release-log-version h4')?.textContent==='v.1.10.6','dated notes scroll inside the panel');
+    assert(scroll.scrollHeight>scroll.clientHeight&&scroll.querySelector('time')?.dateTime==='2026-12-25'&&scroll.querySelector('.release-log-version h4')?.textContent==='v.1.10.7','dated notes scroll inside the panel');
     assert(footer.querySelector('a')?.href==='https://github.com/angry-citizens-brigade/flock_congress/blob/main/CHANGE.log','footer points to source log');
     const versions=[...scroll.querySelectorAll('.release-log-version')];
     const names=versions.map(v=>v.querySelector('h4').textContent);
     const history=versions.find(v=>v.querySelector('h4').textContent==='v.1.0.0');
-    assert(names.length===82&&new Set(names).size===82&&names.filter(n=>n.startsWith('v.0.')).length===37,
+    assert(names.length===83&&new Set(names).size===83&&names.filter(n=>n.startsWith('v.0.')).length===37,
       'all verified production builds have separate version headings');
     assert(names.at(-1)==='v.0.1.0'&&names[names.indexOf('v.1.0.0')+1]==='v.0.9.2',
       'pilot releases lead chronologically up to the redesigned v.1.0.0 board');
