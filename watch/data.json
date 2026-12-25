@@ -164,6 +164,10 @@
     },
     "fia-s1353-enrolled-dec22": {
       "group": "surveillance-s1353",
+      "priority": 1
+    },
+    "fia-s1353-presented-dec21": {
+      "group": "surveillance-s1353",
       "priority": 2
     }
   },
@@ -7244,7 +7248,10 @@
         "billKey": "ndaa-compromise"
       },
       "sources": [
-        ["Dec. 14 meeting announcement (archived)", "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"],
+        [
+          "Dec. 14 meeting announcement (archived)",
+          "https://rules.house.gov/media/announcement/meeting-announcement-december-14-2026"
+        ],
         [
           "House Rules · Record vote 441 and named voters",
           "https://www.govinfo.gov/content/pkg/CRPT-119hrpt932/html/CRPT-119hrpt932.htm#:~:text=Rules%20Committee%20Record%20Vote%20No.%20441"
@@ -7407,7 +7414,19 @@
       "authorship": "Official public roll call. Individual drafting authorship is not established.",
       "fact": "The House voted 213–210 to close debate on H.Res. 1699 and proceed toward a vote on the resolution.",
       "why": "The House moved to a vote on the rule without changing it. That kept McGovern from offering his change to allow a separate vote on Crow’s Iran funding cutoff.",
-      "evidenceTrail": {"sections": [], "related": [["McGovern’s change to allow a cutoff vote", "ndaa-1699-mcgovern-prints-rule-change"], ["Crow’s separate amendment text", "ndaa-11244-crow-amendment-text"]]},
+      "evidenceTrail": {
+        "sections": [],
+        "related": [
+          [
+            "McGovern’s change to allow a cutoff vote",
+            "ndaa-1699-mcgovern-prints-rule-change"
+          ],
+          [
+            "Crow’s separate amendment text",
+            "ndaa-11244-crow-amendment-text"
+          ]
+        ]
+      },
       "means": "No text was adopted or transferred. The proposed rule would have set terms for H.R. 11244 and addressed the Senate amendment to H.R. 2306 only if adopted.",
       "terms": [],
       "sources": [
@@ -9004,7 +9023,10 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7120-dec17",
-      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-thune-withdrawals-dec20",
+        "label": "Fell before the vote"
+      },
       "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
@@ -9063,7 +9085,10 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7121-dec17",
-      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-thune-withdrawals-dec20",
+        "label": "Fell before the vote"
+      },
       "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
@@ -9122,7 +9147,10 @@
     },
     {
       "id": "fia-s1353-senate-referral-motion-7122-dec17",
-      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-thune-withdrawals-dec20",
+        "label": "Fell before the vote"
+      },
       "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
@@ -9181,7 +9209,10 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7123-dec17",
-      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-thune-withdrawals-dec20",
+        "label": "Fell before the vote"
+      },
       "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
@@ -9240,7 +9271,10 @@
     },
     {
       "id": "fia-s1353-senate-amendment-7124-dec17",
-      "custodyProposalDisposition": {"record": "fia-s1353-senate-thune-withdrawals-dec20", "label": "Fell before the vote"},
+      "custodyProposalDisposition": {
+        "record": "fia-s1353-senate-thune-withdrawals-dec20",
+        "label": "Fell before the vote"
+      },
       "custodyConductWatch": "Flock considers this disrespectful to people counting on the Senate to protect their privacy. Thune used five trivial effective-date edits to occupy amendment slots, a tactic known as “filling the tree.” It made it harder for other senators to offer substantive privacy protections, such as requiring a warrant to search Americans’ communications. The printed edits changed timing, not privacy safeguards. Using Senate floor time this way can waste time and taxpayer money.",
       "custodyTrailFlag": true,
       "lane": "s1353",
@@ -10616,6 +10650,55 @@
       "custodyKind": "procedure"
     },
     {
+      "id": "fia-s1353-presented-dec21",
+      "lane": "s1353",
+      "custodyActColor": "FIA",
+      "track": "S. 1353 · House surveillance amendment",
+      "date": "2026-12-21",
+      "title": "S. 1353 · Congress presents the bill to the President",
+      "actor": "U.S. Congress",
+      "status": "Official presentment · date only",
+      "authorship": "Official House Calendar and GovInfo action record. No individual messenger, time or exact route verified.",
+      "fact": "The House Calendar records Dec. 21 presentment of S. 1353. GovInfo BillStatus corroborates the date. The subsequent enrolled print is dated Dec. 22; publication date does not establish the physical handoff.",
+      "why": "The bill is awaiting a presidential decision, not enacted. The ten-day constitutional decision window excludes Sundays and reaches January 1, 2027; the effect of inaction depends on whether Congress can receive a veto.",
+      "means": "Presentment is documented; no precise route, messenger or time is known. The board places the bill at the President without animating or inventing intermediate handoffs.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "House Calendar · Dec. 24, page 12–15",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-24/pdf/CCAL-119hcal-2026-12-24.pdf#page=177"
+        ],
+        [
+          "GovInfo BillStatus · Dec. 21 presentment",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s1353.xml"
+        ],
+        [
+          "Constitution · Article I, section 7",
+          "https://www.archives.gov/founding-docs/constitution-transcript"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "president"
+        ],
+        "caption": "Presented to President · date only",
+        "explanation": "Verified presentment, route and time unknown."
+      },
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S. 1353",
+        "billKey": "s1353",
+        "label": "S. 1353 · Presented to President"
+      },
+      "custodyKind": "finalization",
+      "custodyWatchReason": "Await verified presidential decision. No signature or veto confirmed."
+    },
+    {
       "id": "fia-s1353-enrolled-dec22",
       "lane": "s1353",
       "custodyActColor": "FIA",
@@ -10625,9 +10708,9 @@
       "actor": "U.S. Congress",
       "status": "Official enrolled text · date only",
       "authorship": "Official public record; individual drafting authorship is not established.",
-      "fact": "GovInfo identifies the enrolled print as dated Dec. 22. The exact publication and physical handoff times are not established. The final print retains the memorial section and conditional Section 702 extension through June 17, 2027.",
+      "fact": "GovInfo identifies the enrolled print as dated Dec. 22. The exact publication and physical handoff times are not established. The final print retains the memorial section and conditional Section 702 extension through June 17, 2027. The House Calendar separately records presentment on Dec. 21; the Dec. 22 official print date does not establish physical transport or a second delivery.",
       "why": "The final print retains the conditional surveillance extension. The Section 702 privacy risk remains, especially alongside proposed NDAA H.R. 11244 §6612: notice for cuts to intelligence sharing with Israel, but no matching notice or cap on expansion in that provision. No transfer is established; enrollment is not enactment.",
-      "means": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
+      "means": "Enrollment prepares the official text. The print does not establish a delivery time or route. The separate Dec. 21 presentment record establishes delivery to the President, not signature or satisfaction of the disclosure requirements.",
       "terms": [
         "s1353"
       ],
@@ -10646,18 +10729,19 @@
         [
           "FY2027 NDAA proposal · §6612",
           "https://www.govinfo.gov/content/pkg/BILLS-119hr11244ih/html/BILLS-119hr11244ih.htm#:~:text=SEC.%206612.%20REQUIREMENTS%20RELATING%20TO%20INTELLIGENCE%20SHARING"
+        ],
+        [
+          "House Calendar · Dec. 24, page 12–15",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-24/pdf/CCAL-119hcal-2026-12-24.pdf#page=177"
         ]
       ],
       "processLink": {
         "nodes": [
-          "match",
-          "enrolled"
+          "president"
         ],
         "caption": "S. 1353 · Congress publishes enrolled bill",
-        "explanation": "Enrollment prepares the final official copy. The print shows both chambers’ identical text; it does not establish delivery to the President, signature, or that the extension’s disclosure requirements have been met.",
-        "edges": [
-          "9.1"
-        ]
+        "explanation": "This Dec. 22 public print identifies the enrolled wording. It is not a second physical handoff after Dec. 21 presentment.",
+        "edges": []
       },
       "availableAt": "2026-12-22T17:09:23Z",
       "boardMarker": {
@@ -10666,7 +10750,7 @@
         "billKey": "s1353",
         "label": "S. 1353 · Enrolled bill"
       },
-      "custodyWatchReason": "Watch for verified presentment and presidential action. The enrolled print alone is not enactment.",
+      "custodyWatchReason": "Watch the pending presidential decision; presentment occurred Dec. 21, signature not verified.",
       "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20"
     },
     {
@@ -10680,7 +10764,7 @@
       "authorEntity": "rogers",
       "authorship": "Public statement released by the House Armed Services Committee and attributed to Chairman Mike Rogers. No exact publication time is listed.",
       "status": "Public statement · date only",
-      "fact": "On Dec. 22, House Armed Services Committee Chairman Mike Rogers called on Congress to return the Monday after Christmas (Dec. 28) to pass the FY2027 National Defense Authorization Act (NDAA). He argued Congress could address Iran separately in January and opposed a narrowed defense bill.",
+      "fact": "On Dec. 22, House Armed Services Committee Chairman Mike Rogers called on Congress to return the Monday after Christmas (Dec. 28) to pass the FY2027 National Defense Authorization Act (NDAA). He argued Congress could address Iran separately in January and opposed a narrowed defense bill. On Dec. 22, Rep. Don Bacon (R–NE-02) and Rep. Ronny Jackson (R–TX-13) separately called for Congress to return; Bacon expressly named H.R. 11244. These were independent public requests, not a recall order.",
       "why": "Rogers is pressing Congress to revive defense legislation after the House failed to pass its new text and the Senate again failed to end debate on taking up its defense bill. He wants passage before the 119th Congress ends; opponents have sought limits on offensive military operations in Iran.",
       "means": "This is a public request, not a motion, a recall order, a scheduled vote, a new text, or a transfer of custody. No new NDAA vote has been announced. The board places it alongside the latest House defense text for context; the statement does not identify a bill number. The publication time and order relative to other Dec. 22 events are unknown.",
       "terms": [],
@@ -10714,6 +10798,14 @@
         [
           "House Congressional Record · district work period",
           "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf#page=91"
+        ],
+        [
+          "Rep. Don Bacon · Dec. 22 statement",
+          "https://bacon.house.gov/news/documentsingle.aspx?DocumentID=2922"
+        ],
+        [
+          "Rep. Ronny Jackson · Dec. 22 statement",
+          "https://jackson.house.gov/news/documentsingle.aspx?DocumentID=2649"
         ]
       ]
     }
@@ -19998,6 +20090,13 @@
     },
     {
       "records": [
+        "fia-s1353-presented-dec21"
+      ],
+      "label": "S. 1353 · Congress presents the bill to the President",
+      "note": "Presentment established; full transfer route unknown."
+    },
+    {
+      "records": [
         "fia-s1353-enrolled-dec22"
       ],
       "label": "S. 1353 · Congress publishes enrolled bill",
@@ -20007,12 +20106,9 @@
         "s1353": {
           "label": "S. 1353",
           "version": "Enrolled bill",
-          "node": "enrolled",
+          "node": "president",
           "record": "fia-s1353-enrolled-dec22",
-          "textRecord": "fia-s1353-enrolled-dec22",
-          "via": [
-            "9.1"
-          ]
+          "textRecord": "fia-s1353-enrolled-dec22"
         }
       }
     },
@@ -24341,27 +24437,14 @@
       "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
     },
     "NDAA": {
-      "lead": "What could still be added to H.R. 11244:",
+      "lead": "No additional text or vote date confirmed for H.R. 11244.",
       "components": [
-        {
-          "label": "Extending government funding",
-          "percent": 5,
-          "why": "Funding already has a separate House-approved route under H.R. 1520. No funding extension is filed under this defense bill.",
-          "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
-          "showReason": false
-        },
         {
           "label": "Cutoff for offensive U.S. military funding against Iran",
           "percent": 5,
           "why": "The first closed rule was rejected. The submitted amendments have not received a floor vote; no cutoff is in the House-published draft.",
           "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
           "showReason": true
-        },
-        {
-          "label": "Farm Bill compromise provisions",
-          "percent": 5,
-          "why": "The House is putting the Farm Bill on a separate track under H.R. 11270.",
-          "source": "https://rules.house.gov/bill/119/hr-11270"
         }
       ],
       "resolved": [
@@ -24371,7 +24454,27 @@
           "source": "https://clerk.house.gov/Votes/2026351?Page=1",
           "previousPercent": 65
         }
-      ]
+      ],
+      "retiredEstimates": {
+        "windowEnded": "2026-12-23",
+        "reason": "Government funding and Farm Bill became law separately; no new attachment verified.",
+        "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
+        "components": [
+          {
+            "label": "Extending government funding",
+            "percent": 5,
+            "why": "Funding already has a separate House-approved route under H.R. 1520. No funding extension is filed under this defense bill.",
+            "source": "https://www.dailypress.senate.gov/?gsid=53f7396f-374e-4256-9009-31af5ff719d2",
+            "showReason": false
+          },
+          {
+            "label": "Farm Bill compromise provisions",
+            "percent": 5,
+            "why": "The House is putting the Farm Bill on a separate track under H.R. 11270.",
+            "source": "https://rules.house.gov/bill/119/hr-11270"
+          }
+        ]
+      }
     }
   },
   "custodyFloorAgenda": {
