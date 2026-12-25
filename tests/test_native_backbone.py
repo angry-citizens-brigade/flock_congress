@@ -27,8 +27,8 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertEqual(self.data["backbone"]["methodBadgeCoverage"]["bound"],sum(bool(e.get("v2MethodStories")) for e in self.data["events"]))
     def test_reviewed_action_badges_keep_exact_scope_and_outcomes(self):
         from scripts.native_backbone import REVIEWED_ACTION_BADGES
-        self.assertEqual(len(REVIEWED_ACTION_BADGES), 34)
-        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":99,"nativeRecords":162})
+        self.assertEqual(len(REVIEWED_ACTION_BADGES), 35)
+        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":107,"nativeRecords":162})
         original={x["id"]:x for x in self.base["events"]}
         for native,eid,measure,mid,proof,body,*extra in REVIEWED_ACTION_BADGES:
             event=self.events[native]
@@ -51,6 +51,20 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertNotIn("v2MethodStories",self.events["memorial-s1353-reported"])
         self.assertIn("17 signers",self.events["organ-senate-stopgap-cloture-filed"]["v2MethodStories"][0]["text"])
         self.assertIn("taking up the bill",self.events["senate-ndaa-cloture-filed"]["v2MethodStories"][0]["text"])
+    def test_reviewed_observations_preserve_source_and_suppress_unverified_routes(self):
+        from scripts.native_backbone import REVIEWED_OBSERVATION_BADGES
+        self.assertEqual(len(REVIEWED_OBSERVATION_BADGES),7)
+        for native,ids,bill,node,loc,explanation,mid,body,proof in REVIEWED_OBSERVATION_BADGES:
+            e=self.events[native]
+            self.assertEqual([b["event_id"] for b in e["backboneEvidence"]],ids)
+            self.assertEqual(e["backboneObservation"],{"billKey":bill,"node":node,"routeVerified":False,"observedLocation":loc})
+            self.assertNotIn("custodyRoute",e)
+            self.assertNotIn("edges",e["processLink"])
+            self.assertNotIn("handoff",e["processLink"])
+            self.assertIn(body,e["v2MethodStories"][0]["text"])
+            self.assertEqual(e["v2MethodStories"][0]["source"],proof)
+            for frame in self.data["replay"]:
+                if native in frame.get("records",[]):self.assertNotIn("via",frame.get("chipStatus",{}).get(bill,{}))
     def test_editorial_group_and_static_endpoint(self):
         group=self.events[AMEND_NATIVE]
         self.assertEqual([r['event_id'] for r in group['backboneEvidence']],AMEND_IDS)

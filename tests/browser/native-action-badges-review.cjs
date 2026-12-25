@@ -37,8 +37,9 @@ async function run(width,height){
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
-  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.methodBadgeCoverage.bound===99"),'99 exact stories, same 162 records');
+  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.methodBadgeCoverage.bound===107"),'107 exact stories, same 162 records');
   const cases=[
+    ["Rep. Lee moves to fast-track S. 1353","fia-s1353-house-motion-dec16","Fast-track passage requested:","PgH7500"],
     ["submit S.Amdt. 6574", "senate-6574", "S.Amdt. 6574 · Written amendment submitted:", "BILLSTATUS-119s4784.xml"],
     ["submits S.Amdt. 6691", "senate-6691", "S.Amdt. 6691 · Written amendment submitted:", "BILLSTATUS-119s4784.xml"],
     ["Barrasso blocks Duckworth", "organ-iran-cutoff-consent-blocked", "Iran funding cutoff request; no vote", "PgS6350-4"],

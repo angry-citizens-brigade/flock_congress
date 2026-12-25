@@ -50,6 +50,7 @@ ROLL_ALIASES = {
 # Source-bound concise action sentences. Existing document-only comparison
 # records are not procedural actions; exact amendment IDs remain distinct.
 REVIEWED_ACTION_BADGES = [
+    ["fia-s1353-house-motion-dec16", "119-s1353:house-suspend-motion", "119:s:1353", 61, "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm", "Rep. Lee (R–FL) moved to fast-track the memorial and surveillance text.", None, "Memorial + FIA"],
     ["senate-6574", "119-samdt6574:submit", "119:s:4784", 308, "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml", "Sen. Cotton (R–AR) submitted proposed §618 intelligence-sharing language.", "S.Amdt. 6574"],
     ["senate-6691", "119-samdt6691:submit", "119:s:4784", 308, "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml", "Sen. Wicker (R–MS) submitted proposed §618 intelligence-sharing language.", "S.Amdt. 6691"],
     ["organ-iran-cutoff-consent-blocked", "119-hr1520-duckworth-consent-blocked", "119:hr:1520", 293, "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm", "Sen. Barrasso (R–WY) objected to Sen. Duckworth’s Iran funding cutoff request; no vote."],
@@ -90,6 +91,17 @@ def source_rows(record):
     return [[x["locator"],x["url"]] for x in record["evidence"]]
 def binding(record):
     return {k: deepcopy(record[k]) for k in ("event_id","method_id","targets","time_precision","custody","evidence") if k in record}
+# Existing canonical observations; no inferred continuous custody.
+REVIEWED_OBSERVATION_BADGES = [
+    ["intel-bill", ["119-s4615-original-measure-reported", "119-s4615-calendar-420"], "intel", "sf", "senate_calendar", "The original committee bill was reported and placed on Calendar No. 420; no earlier referral of the numbered bill or continuous transfer route is established.", 988, "Sen. Cotton (R–AR) reported the original intelligence bill; calendar 420.", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4615.xml"],
+    ["senate-bill", ["119-s4784-original-measure-reported", "119-s4784-written-report", "119-s4784-read-twice", "119-s4784-calendar-436"], "senate", "sf", "senate_calendar", "The Senate original bill was reported with S.Rept. 119-127, read twice and placed on Calendar No. 436. Exact intermediate custody and delivery route are unverified.", 988, "Sen. Wicker (R–MS) reported the original defense bill; calendar 436.", "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml"],
+    ["organ-introduced", ["119-hr1520-introduce"], "organ", "hd", "house_introduction", "The introduced edition confirms the sponsor and date, not the exact submission route or intermediate custody.", 2, "Rep. Cammack (R–FL-03) introduced the organ-transplant bill.", "https://www.govinfo.gov/content/pkg/BILLS-119hr1520ih/html/BILLS-119hr1520ih.htm"],
+    ["organ-house-take-up", ["119-hr1520-house-take-up", "119-hr1520-suspension-motion"], "organ", "hf", "house_floor", "The House considered the motion to suspend the rules and pass the transplant bill. No separate debate-rule vote or continuous edition route is verified.", 85, "The House took up the transplant bill under suspension of the rules.", "https://www.govinfo.gov/content/pkg/CREC-2025-06-23/html/CREC-2025-06-23-pt1-PgH2858.htm"],
+    ["organ-senate-take-up", ["119-hr1520-senate-take-up", "119-hr1520-help-discharge"], "organ", "sf", "senate_floor", "One unanimous-consent order discharged HELP and opened immediate Senate consideration. No continuous edition-transfer route or separate committee approval is established.", 710, "The Senate discharged HELP and took up the bill without objection.", "https://www.govinfo.gov/content/pkg/CREC-2026-11-19/html/CREC-2026-11-19-pt1-PgS5788.htm"],
+    ["memorial-s1353-introduced", ["119-s1353:introduced"], "s1353", "sd", "senate_introduction", "The introduced edition records the sponsor and date. The original bill addressed the memorial only; the delivery route is not established.", 246, "Sen. Murkowski (R–AK) introduced the Second Division Memorial bill.", "https://www.govinfo.gov/content/pkg/BILLS-119s1353is/html/BILLS-119s1353is.htm"],
+    ["fia-s1353-senate-taken-up-dec17", ["119-s1353:lay-message", "119-s1353:lay-message-request"], "s1353", "sf", "senate_floor", "The presiding officer laid the House message before the Senate without objection. This establishes floor consideration, not agreement with the amendment or continuous delivery.", 413, "The Senate placed the House amendment before the chamber without objection.", "https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67"],
+]
+
 def method_story(record, event, atlas, target_map, people, lane_act=None):
     """Use the approved display cell; add only dated, proven actor metadata."""
     mid=record["method_id"]
@@ -309,6 +321,12 @@ def compile_native(base, root):
             if native in frame.get("records",[]):
                 chip=frame.get("chipStatus",{}).get(bill,{})
                 chip.pop("via",None)
+    for native,ids,bill,node,loc,explanation,mid,body,proof in REVIEWED_OBSERVATION_BADGES:
+        record=history[ids[0]]
+        assert record["method_id"]==mid and any(v["url"]==proof for v in record["custody"]["evidence"]), native
+        bind_observation(native,ids,bill,node,loc,explanation)
+        measure=record["targets"][0].split(":")
+        byid[native]["boardMarker"].setdefault("code",{"hr":"H.R.","s":"S."}[measure[1]]+" "+measure[2])
     bind_observation("organ-senate-referral",["119-hr1520-senate-receipt","119-hr1520-senate-read-twice","119-hr1520-senate-referral"],
                      "organ","sc","senate_committee","The referred Senate edition establishes HELP Committee as the observed destination. Exact intermediate custody and delivery route are unverified.")
     bind_observation("organ-house-funding-received-senate",["119-hr1520-senate-receive-dec","119-hr1520-senate-lay-message"],
@@ -605,6 +623,15 @@ def compile_native(base, root):
             story=method_story(record,event,atlas,target_map,people,data["billColors"].get(event.get("lane"),{}).get("act"))
             if story:stories.append(story)
         if stories and not event.get("keepSpecificLegacyLabel"):event["v2MethodStories"]=stories
+    # Preserve the exact atlas explanation and secondary action stories.
+    for native,ids,bill,node,loc,explanation,mid,body,proof in REVIEWED_OBSERVATION_BADGES:
+        story=byid[native]["v2MethodStories"][0]
+        assert story["event_id"]==ids[0] and story["method_id"]==mid
+        story["atlasExplanation"]=atlas[mid][5]
+        stamp,act,code,_=story["text"].split(" · ",3)
+        if native=="fia-s1353-senate-taken-up-dec17":act="Memorial + FIA"
+        story["text"]=" · ".join((stamp,act,code,story["heading"]+": "+body))
+        story["source"]=proof
     # Editorially compress verified non-custody actions by exact record ID,
     # primary-source locator, measure, date and atlas method. Preserve actions
     # and their amendment IDs, rather than generic prose that obscures outcomes.

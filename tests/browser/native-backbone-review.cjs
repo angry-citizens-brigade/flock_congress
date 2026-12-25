@@ -37,6 +37,45 @@ async function run(width,height){
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
+  const observations=[
+    ["Senate committee reports a separate intelligence bill","intel-bill","intel","sf","calendar 420"],
+    ["House committee reports defense bill","senate-bill","senate","sf","calendar 436"],
+    ["H.R. 1520 introduced in the House","organ-introduced","organ","hd","Rep. Cammack"],
+    ["House takes up H.R. 1520 under suspension","organ-house-take-up","organ","hf","under suspension of the rules"],
+    ["Senate discharges HELP and takes up H.R. 1520","organ-senate-take-up","organ","sf","took up the bill without objection"],
+    ["Sen. Murkowski introduces the Second Division Memorial bill","memorial-s1353-introduced","s1353","sd","Sen. Murkowski"],
+    ["Senate takes up the House-amended S. 1353 without objection","fia-s1353-senate-taken-up-dec17","s1353","sf","House amendment before the chamber"]
+  ];
+  for(const [label,id,bill,holder,phrase] of observations){
+    await choose(label);
+    const train='.custody-train.active[data-bill="'+bill+'"]';
+    await until(()=>ev(q(train)+'?.closest("[data-custody-holder]")?.dataset.custodyHolder==='+JSON.stringify(holder)),"observed endpoint "+id);
+    assert(await ev("!document.querySelector("+JSON.stringify('[data-custody-labels] [data-event="'+id+'"]')+")"),"no invented connector "+id);
+    if(id==="organ-introduced"||id==="memorial-s1353-introduced"){
+      // The introductory edition is the immutable bill identity marker, not
+      // a ticker action badge. Its full method story stays in its inspector.
+      const badge=find(id)+".bill";
+      await until(()=>ev("!!"+q(badge)),"original edition badge "+id);
+      assert(await ev("!"+q(badge)+".hasAttribute(\"data-v2-story\")"),"bill identity preserved "+id);
+      await click("#replay-day-entity");
+      await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),"activity menu "+id);
+      await click('#replay-day-entity-list [data-activity="'+id+'"] .board-day-badge');
+      await sleep(650);
+      if(width<500){
+        const point=await ev('(()=>{const b='+q(badge)+';b.scrollIntoView({block:"center",inline:"nearest"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
+        await call("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
+        await call("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      }else await click(badge);
+      await until(()=>ev("document.querySelector('#evidence-dialog').open"),"intro evidence "+id);
+      assert(await ev("document.querySelector('#inspector .v2-method-full-text')?.textContent.includes("+JSON.stringify(phrase)+")"),"precise introduction story in inspector "+id);
+      await click("[data-close-evidence]");
+    }else{
+      const badge=find(id)+"[data-v2-story]";
+      await until(()=>ev("!!"+q(badge)),"visible atlas badge "+id);
+      assert(await ev(q(badge)+".textContent.includes("+JSON.stringify(phrase)+")"),"specific atlas sentence "+id);
+    }
+    console.log("Observed "+width+" "+id+" at "+holder);
+  }
   await choose('House committee reports defense bill');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=house]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hf'"),'H.R.8800 reported and calendared observation');
   await choose('House passes H.R. 8800');

@@ -6111,6 +6111,9 @@
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
     if(e.v2MethodStories?.length){
       const story=el('section',null,'v2-method-panel process-context');
+      // Preserve the source-verified actor and party/state once. Generic
+      // narrative person linking can otherwise rewrite or duplicate these.
+      story.setAttribute('data-no-enrichment','');
       story.append(el('p',e.v2MethodStories[0].text,'v2-method-full-text'));
       if(e.v2MethodStories.length>1){
         const detail=el('details'),list=el('ul');
