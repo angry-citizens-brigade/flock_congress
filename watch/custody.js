@@ -176,8 +176,9 @@
       context:'The posted House print retains the memorial and adds surveillance. It is not a vote and does not amend the Senate-approved copy.'},
     'fia-s1353-house-motion-dec16':{bill:'s1353',action:'S. 1353 · Fast-track motion'},
     'fia-s1353-house-debate-dec16':{bill:'s1353',action:'S. 1353 · House debate',icon:'floor-debate'},
-    'fia-s1353-enrolled-dec22':{bill:'s1353',seed:true,from:'sf',to:'se',edition:['S. 1353 · Enrolled text','draft'],
-      label:'Enrolled print published · handoff time not recorded',context:'The final print establishes enrollment, not presentment or signature.'},
+    'fia-s1353-presented-dec21':{bill:'s1353',seed:true,to:'pr',observe:true,action:'S. 1353 · Presented to President',context:'Presentment is documented; exact route and time are unknown.'},
+    'fia-s1353-enrolled-dec22':{bill:'s1353',seed:true,stay:true,editionOnly:true,edition:['S. 1353 · Enrolled text','draft'],
+      context:'The public print records the final wording, not another transfer after presentment.'},
     'fia-s1353-house-passed-dec16':{bill:'s1353',action:'S. 1353 · House passes the amended bill',
       context:'The House vote does not move the train to the Senate. A Senate receipt or agreement needs its own official record.'},
     'fia-11245-house-print-dec16':{bill:'fia',seed:true,stay:true,edition:['H.R. 11245 · Fast-track draft','draft'],
@@ -319,12 +320,13 @@
         const old=train.at, bound=byId.get(receiptVotes[event.id]);
         if(reviewed?.edition){
           const [label,icon]=reviewed.edition;
-          train.editions.push({stamp:event,record:event,label,icon});
+          if(!train.editions.some(v=>v.stamp.id===event.id))train.editions.push({stamp:event,record:event,label,icon});
         }else if(key==='organ'&&editions[event.id]){
           const [label,icon]=editions[event.id];
           train.editions.push({stamp:event,record:byId.get(version.textRecord)??event,label,icon});
           if(event.id==='organ-house-stopgap-approved')train.proposed=null;
         }
+        if(reviewed?.editionOnly){handled.add(event.id);train.via=null;continue;}
         if(event.id==='organ-stopgap-signed'){
           const clerk=isHouse(bill.label)?'he':'se';
           add(old,clerk,event,'inferred',null,'Speaker signed enrolled bill Dec. 11 · Time not listed',key);
@@ -333,6 +335,10 @@
           for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
           train.enactment=event;
           move(train,'law',event,[old,clerk,'pr','law']);handled.add(event.id);moved.add(key);
+        }else if(reviewed?.observe&&target!==old){
+          // A source establishes the holder, but not the physical route.
+          // Place statically so the timeline never invents a connector traversal.
+          move(train,target,event,null);moved.add(key);
         }else if(reviewed?.from&&target!==old){
           // The record can establish an exact handoff without establishing its time.
           add(reviewed.from,target,event,'routing',null,reviewed.label,key);
