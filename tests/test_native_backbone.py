@@ -16,6 +16,15 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
         self.assertIn('not yet the entire ledger',evidence['coverageNote'])
+    def test_badge_contract_comes_from_atlas_and_verified_actor(self):
+        story=self.events["ukraine-bill-introduced"]["v2MethodStories"][0]
+        self.assertEqual(story["method_id"],2)
+        self.assertIn("Apr. 14 · Ukraine · H.R. 2913 · Public bill introduced: Rep. Meeks (D–NY-05) submitted",story["text"])
+        self.assertIn("Ukraine · H.Res. 518",self.events["ukraine-rule-introduced"]["v2MethodStories"][0]["text"])
+        self.assertIn("N/A · H.Con.Res. 126",self.events["iran-withdrawal-house-introduced"]["v2MethodStories"][0]["text"])
+        self.assertNotIn("TrackAIPAC:",self.events["fia-house-introduced"]["v2MethodStories"][0]["text"])
+        self.assertEqual(self.data["backbone"]["previewVersion"],"v2.0.0-dev")
+        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"]["bound"],sum(bool(e.get("v2MethodStories")) for e in self.data["events"]))
     def test_editorial_group_and_static_endpoint(self):
         group=self.events[AMEND_NATIVE]
         self.assertEqual([r['event_id'] for r in group['backboneEvidence']],AMEND_IDS)

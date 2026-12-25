@@ -29,6 +29,9 @@
       summary.textContent='Coverage and evidence gaps';
       d.append(summary);
       const p=document.createElement('p');p.textContent=data.backbone.coverageNote;d.append(p);
+      if(data.backbone.methodBadgeCoverage){const b=document.createElement('p');const c=data.backbone.methodBadgeCoverage;
+        b.textContent=c.bound+'/'+c.nativeRecords+' native recorded entries have an atlas-linked method story; unmatched entries retain their existing sourced labels pending review. Amounts without a verified coverage period are omitted from v2 badge actor labels.';d.append(b);}
+
       const g=document.createElement('p');g.textContent=data.backbone.gapCount+' disclosed gaps in '+data.backbone.recordCount+' reviewed records.';d.append(g);
       const list=document.createElement('ul');for(const row of data.backbone.gaps){
         const li=document.createElement('li');li.textContent=(row.date??'Date unknown')+' · '+row.label+' · '+row.missing;
@@ -1266,6 +1269,7 @@
     try{seenRelease=localStorage.getItem(seenReleaseKey)??'';}catch{}
     const versionParts=value=>/^v\.\d+\.\d+\.\d+$/.test(value)?value.slice(2).split('.').map(Number):[];
     const releaseAlreadySeen=()=>{
+      if(data.backbone?.previewVersion)return false;
       const seen=versionParts(seenRelease),current=versionParts(releaseVersion);
       if(!seen.length||!current.length)return false;
       for(let i=0;i<current.length;i++)if(seen[i]!==current[i])return seen[i]>current[i];
@@ -1274,7 +1278,7 @@
     function updateReleaseBadge(){
       releaseNewBadge.hidden=releaseAlreadySeen();
       releaseLogButton.setAttribute('aria-label',
-        'Release log, '+releaseVersion+(releaseNewBadge.hidden?'':', new release'));
+        data.backbone?.previewVersion?'Local v2 development preview, open build information':'Release log, '+releaseVersion+(releaseNewBadge.hidden?'':', new release'));
     }
     updateReleaseBadge();
     window.addEventListener('storage',event=>{
@@ -6101,6 +6105,19 @@
       actions.append(location);heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
+    if(e.v2MethodStories?.length){
+      const story=el('section',null,'v2-method-panel process-context');
+      story.append(el('p',e.v2MethodStories[0].text,'v2-method-full-text'));
+      if(e.v2MethodStories.length>1){
+        const detail=el('details'),list=el('ul');
+        detail.append(el('summary','Other documented actions at this stop'));
+        for(const item of e.v2MethodStories.slice(1)){
+          const li=el('li',item.text);li.append(' ',link('Source ↗',item.source));list.append(li);
+        }
+        detail.append(list);story.append(detail);
+      }
+      inspector.append(story);
+    }
     const links=el('ul',null,'sources');
     for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     if(e.evidenceDisclosure){

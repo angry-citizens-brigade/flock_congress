@@ -6,6 +6,8 @@ must never animate. Historical v1 records without a verified identity crosswalk
 remain visible with their original evidence during migration.
 """
 from collections import Counter
+import csv
+from datetime import date
 from copy import deepcopy
 import hashlib
 import json
@@ -45,6 +47,55 @@ def source_rows(record):
     return [[x["locator"],x["url"]] for x in record["evidence"]]
 def binding(record):
     return {k: deepcopy(record[k]) for k in ("event_id","method_id","targets","time_precision","custody","evidence") if k in record}
+def method_story(record, event, atlas, target_map, people, lane_act=None):
+    """Use the approved display cell; add only dated, proven actor metadata."""
+    mid=record["method_id"]
+    if mid is None or mid not in atlas:return None
+    heading,sep,body=atlas[mid][5].partition(": ")
+    if not sep:return None
+    # The identity must come from the action record, not a roster of voters,
+    # a committee's chair or a modern roster. A generic role is valid fallback.
+    refs=[a for a in record.get("actor_refs",[]) if a.get("role") in ("sponsor","motion_mover","requester","speaker") and a.get("actor_id","").startswith("member:") and a.get("evidence")]
+    if mid in (2,3,4,5,6):refs=[a for a in refs if a["role"]=="sponsor"]
+    else:refs=[a for a in refs if a["role"]!="sponsor"]
+    actor_name=None
+    if len(refs)==1:
+        ref=refs[0]; label=ref["label"]
+        person=people.get(ref["actor_id"].split(":")[1],{})
+        match=re.search(r"[\[(]([RDI])[-–]([A-Z]{2})(?:[-–](\d{1,2}))?[\])]",label)
+        source_family=re.match(r"(?:Rep\. |Sen\. )?([^,]+),",label)
+        family=source_family.group(1) if source_family else person.get("familyName")
+        event_meta=re.search(r"[\[(]([RDI])[-–]([A-Z]{2})(?:[-–](\d{1,2}))?[\])]",event.get("actor",""))
+        # An existing event's explicit metadata can supply the district only
+        # when the dated official actor and party/state already match.
+        if match and not match.group(3) and event_meta and family and family in event.get("actor","") and match.groups()[:2]==event_meta.groups()[:2]:
+            match=event_meta
+        house=atlas[mid][1].startswith("House")
+        if family and match and (not house or match.group(3)):
+            party,state,district=match.groups(); meta=party+"–"+state+("-"+district.zfill(2) if house and district else "")
+            actor_name=("Rep. " if house else "Sen. ")+family+" ("+meta+")"
+            subject=re.match(r"^(A House member|A member|A senator|A petition signer|An eligible member|A representative)\b",body)
+            if subject:body=actor_name+body[subject.end():]
+            else:actor_name=None
+    labels={"hr":"H.R.","s":"S.","hres":"H.Res.","sres":"S.Res.","hconres":"H.Con.Res.","sconres":"S.Con.Res.","hjres":"H.J.Res.","sjres":"S.J.Res.","hamdt":"H.Amdt.","samdt":"S.Amdt."}
+    targets=record.get("targets",[])
+    codes=[]
+    for t in targets:
+        fields=t.split(":")
+        if len(fields)>=3 and fields[1] in labels:codes.append(labels[fields[1]]+" "+fields[2])
+    if not codes:return None
+    acts=list(dict.fromkeys(([lane_act] if lane_act else [])+[target_map[t] for t in targets if t in target_map and target_map[t]!="Iran withdrawal"]))
+    stamp=date.fromisoformat(record["date"]).strftime("%b. %d").replace(" 0"," ") if record.get("date") else "Date unknown"
+    # Motion subject comes from the first explicit target; additional measures
+    # are collected in the inspector, not guessed from a nearby train.
+    code=codes[0]
+    text=" · ".join((stamp," + ".join(acts) or "N/A",code,heading+": "+body))
+    if record.get("roll"):
+        roll=record["roll"]
+        text+=f" · {roll['yea']} yes, {roll['nay']} no"
+        if roll.get("disposition"):text+=" · "+roll["disposition"]
+    return {"event_id":record["event_id"],"method_id":mid,"text":text,"heading":heading,"actor":actor_name,"source":record["evidence"][0]["url"],"summary":record.get("summary",record.get("label",""))}
+
 def compile_native(base, root):
     p=root/"backbone-review"
     snapshot=json.loads((p/"snapshot.json").read_text())
@@ -391,5 +442,18 @@ def compile_native(base, root):
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
         "coverageNote":"The board highlights consequential actions. All 1,165 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
+    with (p/"atlas.tsv").open(encoding="utf-8-sig",newline="") as f:
+        atlas={int(r[0]):r for r in list(csv.reader(f,delimiter="\t"))[1:]}
+    people={v["bioguide"]:v for v in data["people"].values() if v.get("bioguide")}
+    for event in data["events"]:
+        stories=[]
+        for bound in event.get("backboneEvidence",[]):
+            record=history.get(bound["event_id"])
+            if not record:continue
+            story=method_story(record,event,atlas,target_map,people,data["billColors"].get(event.get("lane"),{}).get("act"))
+            if story:stories.append(story)
+        if stories:event["v2MethodStories"]=stories
+    data["backbone"]["previewVersion"]="v2.0.0-dev"
+    data["backbone"]["methodBadgeCoverage"]={"bound":sum(bool(e.get("v2MethodStories")) for e in data["events"]),"nativeRecords":len(data["events"])}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data

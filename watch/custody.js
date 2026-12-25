@@ -2084,6 +2084,56 @@
         if(badge.hasAttribute('data-custody-policy-caution'))badge.dataset.custodyInlineWatch='';
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
+      // Bind the glossary/atlas story to action badges, not the immutable
+      // train ID, provisions, forecasts or unmatched legacy editorial cards.
+      // Controls are siblings, never nested buttons. Their widths stay fixed.
+      if(data.backbone?.previewVersion)for(const badge of root.querySelectorAll('button[data-event]')){
+        const event=byId.get(badge.dataset.event),story=event?.v2MethodStories?.[0];
+        if(!story||badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]'))continue;
+        if(!badge.closest('.custody-train,.custody-parked,.custody-context'))continue;
+        const label=[...badge.childNodes].find(n=>(n.nodeType===3&&n.textContent.trim())||n.matches?.('.custody-proposal-label'));
+        if(!label)continue;
+        const previous=badgeLabel(badge);
+        const viewport=el('span',null,'v2-ticker-viewport');
+        const line=el('span',story.text,'v2-ticker-text');
+        viewport.append(line);label.replaceWith(viewport);
+        badge.dataset.v2Story=story.method_id;
+        badge.setAttribute('aria-label',story.text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
+        // Always available in the evidence panel; avoid any motion for reduced motion.
+        const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+        const touch=matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
+        const clipped=()=>line.scrollWidth>viewport.clientWidth+1;
+        if(!clipped())continue;
+        const ellipsis=el('span','…','v2-ticker-ellipsis');ellipsis.setAttribute('aria-hidden','true');viewport.after(ellipsis);
+        const play=el('button','▶','v2-ticker-control');play.type='button';
+        play.setAttribute('aria-label','Play full badge text');play.setAttribute('aria-pressed','false');
+        badge.after(play);
+        let animation=null;
+        const finish=()=>{
+          if(animation){const a=animation;animation=null;a.onfinish=null;a.cancel();}
+          badge.removeAttribute('data-v2-ticker-running');
+          play.textContent='▶';play.setAttribute('aria-label','Play full badge text');play.setAttribute('aria-pressed','false');
+        };
+        const start=()=>{
+          if(animation||!clipped()||reduced.matches)return;
+          const distance=line.scrollWidth-viewport.clientWidth;
+          badge.dataset.v2TickerRunning='';play.textContent='■';
+          play.setAttribute('aria-pressed','true');play.setAttribute('aria-label','Stop badge ticker');
+          animation=line.animate([{transform:'translateX(0)'},{transform:'translateX(-'+distance+'px)'}],
+            {duration:Math.max(1600,distance/42*1000),easing:'linear',delay:500,endDelay:850,fill:'both'});
+          animation.onfinish=finish;
+        };
+        badge.addEventListener('pointerenter',e=>{if(!touch.matches&&e.pointerType==='mouse')start();});
+        badge.addEventListener('pointerleave',()=>{if(!touch.matches)finish();});
+        badge.addEventListener('focus',()=>{if(!touch.matches)start();});
+        badge.addEventListener('blur',()=>{if(!touch.matches)finish();});
+        badge.addEventListener('keydown',e=>{if(e.key==='Escape')finish();});
+        badge.addEventListener('click',finish);
+        play.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
+          if(reduced.matches){badge.click();return;}
+          if(animation)finish();else start();
+        });
+      }
       paintLastVisit();
       reflowDiagram=()=>{
         // Stage slots do not widen, wrap differently, or move with the camera.

@@ -49,6 +49,46 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'FIA introduced edition observed');
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
+  assert(await ev("document.querySelector('.release-log-label').textContent==='v2.0.0-dev' && document.querySelector('.release-log-new').textContent==='DEV'"),'unambiguous local v2 identifier');
+  const ticker='button[data-event="fia-house-referred"][data-v2-story]';
+  await until(()=>ev('!!'+q(ticker)),'source-bound FIA badge');
+  await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
+  const measured=()=>ev('(()=>{const b='+q(ticker)+';const v=b.querySelector(".v2-ticker-viewport");return [b.offsetWidth,v.clientWidth,v.scrollWidth,!!b.querySelector(".v2-ticker-ellipsis"),b.nextElementSibling?.className]})()');
+  await sleep(650);
+  const before=await measured();
+  assert(before[1]<=420&&before[2]>before[1]&&before[3]&&before[4]==='v2-ticker-control','variable capped text, ellipsis and separate controller');
+  const touch=await ev("matchMedia('(hover:none), (pointer:coarse), (max-width:760px)').matches");
+  const play=ticker+' + .v2-ticker-control';
+  if(touch){
+    assert(await ev('getComputedStyle('+q(play)+').display!=="none"'),'phone Play is visible');
+    await click(play);await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'phone Play starts');
+    assert.equal((await measured())[0],before[0],'playing never reflows badge');
+    await click(play);await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'phone Stop resets');
+  }else{
+    assert(await ev('getComputedStyle('+q(play)+').display==="none"'),'desktop Play hidden');
+    const pt=await ev('(()=>{const b='+q(ticker)+';b.scrollIntoView({block:"center",inline:"nearest"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',...pt});
+    await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'desktop hover starts');
+    assert.equal((await measured())[0],before[0],'hover never reflows badge');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+    await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'hover exit stops');
+    await ev(q(ticker)+'.focus()');
+    await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'keyboard focus starts ticker');
+    await ev(q(ticker)+'.blur()');
+  }
+  if(touch){
+    await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
+    await click(play);
+    await until(()=>ev("document.querySelector('#evidence-dialog').open"),'reduced motion Play reveals static full text');
+    assert(await ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'reduced motion never scrolls');
+    await click('[data-close-evidence]');
+    await call('Emulation.setEmulatedMedia',{features:[]});
+  }
+  await shot('v2-badge-contract');
+  await click(ticker);await until(()=>ev("document.querySelector('#evidence-dialog').open"),'badge still opens evidence panel');
+  assert(await ev("document.querySelector('#inspector .v2-method-full-text').textContent.includes('Dec. 8 · FIA · H.R. 11245 · Measure sent to main committee:')"),'panel reveals exact full method text');
+  await click('[data-close-evidence]');
+
   assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hd:hc\"].current') && document.querySelector('.custody-status-announcement').textContent.includes('delivery routes and times are unverified')"),'no guessed FIA route');
   await choose('H.R. 11245 introduced in the House');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'rewind FIA to introduction');

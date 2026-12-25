@@ -1728,3 +1728,14 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
   #release-log-open:not([hidden])+#bill-hierarchy{grid-column:2}
   #release-log-open:not([hidden])~.act-filter{grid-column:3}
 }
+
+/* Source-bound v2 action stories: natural width up to a fixed text cap.
+   Movement is inside the clipping viewport; the board does not reflow. */
+.v2-ticker-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
+.v2-ticker-text{display:inline-block;white-space:nowrap;will-change:transform}
+.v2-ticker-ellipsis{flex:none;user-select:none;margin-inline-start:-.15em}
+[data-v2-ticker-running] .v2-ticker-ellipsis{visibility:hidden}
+.v2-ticker-control{display:none;flex:none;align-items:center;justify-content:center;background:var(--bill-paper,#eff3f0);color:var(--bill-ink,#264f40);border:1px solid currentColor;border-radius:5px;min-inline-size:44px;min-block-size:44px;font:700 16px/1 system-ui;cursor:pointer;touch-action:manipulation}
+@media (max-width:760px),(hover:none),(pointer:coarse){.v2-ticker-viewport{max-inline-size:260px}.v2-ticker-control{display:inline-flex}}
+@media (prefers-reduced-motion:reduce){.v2-ticker-text{will-change:auto}}
+.v2-method-full-text{font-weight:700;overflow-wrap:anywhere}

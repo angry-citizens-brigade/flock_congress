@@ -191,6 +191,10 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             stamp = sha256((watch / "flock-congress-acb-sticker.png").read_bytes()).hexdigest()[:12]
             page = page.replace("@@PHONE_INTRO_IMAGE@@", f"flock-congress-acb-sticker.png?v={stamp}")
         version, notes = released_notes(changelog.read_text(encoding="utf-8")) if changelog.is_file() else ("", "")
+        if dataset.get("backbone",{}).get("previewVersion"):
+            version=dataset["backbone"]["previewVersion"]
+            notes='<section class="release-log-version"><h4>Local v2 development preview</h4><p>This build uses the reviewed v2 evidence engine and is not a released production version. The published v1 release history follows.</p></section>'+notes
+            page=page.replace('<span class="release-log-new">NEW</span>','<span class="release-log-new">DEV</span>')
         page = (page.replace("@@DATA@@", evidence)
                 .replace("@@RELEASE_VERSION@@", version)
                 .replace("@@RELEASE_TRIGGER_STATE@@", "" if version else " hidden")
