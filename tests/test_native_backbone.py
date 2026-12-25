@@ -11,7 +11,7 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1148,1143,69))
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1152,1147,69))
         self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
@@ -50,6 +50,18 @@ class NativeBackboneTest(unittest.TestCase):
         for lid,tally in [('ukraine-discharge-vote',(218,204)),('ukraine-rule-vote',(216,204)),('ukraine-house-passed',(226,195)),('senate-2913-cloture-failed',(45,50))]:
             r=self.events[lid]['backboneRoll']
             self.assertEqual((r['yea'],r['nay']),tally)
+    def test_ukraine_floor_detail_without_extra_final_votes(self):
+        senate=self.events["senate-2913-cloture-failed"]
+        self.assertEqual([r["method_id"] for r in senate["backboneEvidence"]],[347,345,294,369])
+        self.assertEqual(senate["backboneRoll"]["nay"],50)
+        self.assertIn("changed his vote to no",senate["means"])
+        self.assertTrue(any("PgS6090.htm" in u for _,u in senate["sources"]))
+        house=self.events["ukraine-discharge-vote"]
+        self.assertEqual([r["method_id"] for r in house["backboneEvidence"]],[69,136,139])
+        self.assertEqual(house["backboneRoll"]["yea"],218)
+        self.assertIn("superseded that preliminary opinion",house["means"])
+        self.assertIn("17 signers",self.events["senate-procedure"]["means"])
+        self.assertTrue(any("PgS5932-2" in u for _,u in self.events["senate-procedure"]["sources"]))
     def test_deemed_previous_question_is_not_another_vote(self):
         event=self.events["ukraine-house-passed"]
         self.assertEqual(event["backboneRoll"]["id"],"119:house:2:207")

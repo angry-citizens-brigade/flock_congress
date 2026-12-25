@@ -154,6 +154,31 @@
       "status": "exact_adopted_rule_and_floor_implementation_verified",
       "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-04/html/CREC-2026-06-04-pt1-PgH3879.htm",
       "sha256": "89e55c38f9dc3ba644535fdbc19baf8400780d564d6601cbf545380483658af7"
+    },
+    "ukraine-floor-detail-dec3": {
+      "status": "verified_exact_record",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5932-2.htm",
+      "sha256": "02951525b57d401e741653371bd58757d59296809a344b3f92b60d1cfcbb4571"
+    },
+    "ukraine-floor-detail-dec9": {
+      "status": "verified_exact_record",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+      "sha256": "70589b307aa0f502e0cc850069dfdd03d792913c1d6da0fd34e724cfb176c22a"
+    },
+    "ukraine-floor-detail-reconsider": {
+      "status": "verified_exact_record",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6090.htm",
+      "sha256": "2c36bd691864c6f99ee6b91c95ec43e0d4470e9f8bdceb05a53cce092cbfab8b"
+    },
+    "ukraine-floor-detail-digest": {
+      "status": "verified_exact_record",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgD1114.htm",
+      "sha256": "26ae51481bb9ada7bc2aeff94d9d3c8a9da17b4e3e276cf9da400e67964d65cd"
+    },
+    "ukraine-floor-detail-june3": {
+      "status": "verified_exact_record",
+      "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+      "sha256": "f236321a128594c0e8c099c25344d3f22a47d1f401e6f55d8d8b01a5d7152ede"
     }
   },
   "records": [
@@ -140041,6 +140066,10 @@
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
           "locator": "BillStatus bill/actions/item reverse index 3: Motion to proceed to consideration of measure made in Senate. (CR S5932)"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5932-2.htm",
+          "locator": "S5932: Thune moves to proceed to Calendar No. 462, and clerk reports bill title."
         }
       ],
       "custody": {
@@ -140067,13 +140096,39 @@
       "method_id": 344,
       "args": {
         "exact_pending_question": "motion to proceed to H.R.2913",
-        "sixteen_signers": null
+        "sixteen_signers": [
+          "John Thune",
+          "Katie Boyd Britt",
+          "Tim Sheehy",
+          "Jim Banks",
+          "Tom Cotton",
+          "Shelley Moore Capito",
+          "Pete Ricketts",
+          "John Barrasso",
+          "Roger Marshall",
+          "Tommy Tuberville",
+          "Steve Daines",
+          "Bernie Moreno",
+          "John Hoeven",
+          "John R. Curtis",
+          "Chuck Grassley",
+          "Thom Tillis",
+          "Cindy Hyde-Smith"
+        ]
       },
-      "summary": "Cloture motion presented; signer list not verified in this source packet.",
+      "summary": "Thune presented the cloture motion on the motion to proceed; 17 signers confirmed in both printed proceedings.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
           "locator": "BillStatus bill/actions/item reverse index 2: Cloture motion on the motion to proceed to the measure presented in Senate. (CR S5932)"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-03/html/CREC-2026-12-03-pt1-PgS5932-2.htm",
+          "locator": "S5932: Thune files cloture and clerk reads petition with 17 named signers."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "S6089: pending motion read with identical 17 signers."
         }
       ],
       "custody": {
@@ -140087,7 +140142,8 @@
         ]
       },
       "actor_refs": [],
-      "congressional_custody_effect": "none"
+      "congressional_custody_effect": "none",
+      "scope_note": "Rule XXII minimum is 16; 17 signatories are explicitly printed. Signing a petition is not a recorded cloture vote."
     },
     {
       "event_id": "119-hr2913-senate-roll300",
@@ -144794,11 +144850,19 @@
         "question": "failed cloture vote 300 on motion to proceed",
         "eligible_senator": "John Thune"
       },
-      "summary": "Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)",
+      "summary": "After cloture failed, Thune explained why he voted no and entered a motion to reconsider. No disposition on reconsideration documented here.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
           "locator": "BillStatus bill/actions/item reverse index 0: Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6090.htm",
+          "locator": "S6090: Thune said he changed his vote to no to preserve his ability to move to reconsider; Chair entered motion."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgD1114.htm",
+          "locator": "D1114: subsequent entered reconsideration confirmed."
         }
       ],
       "custody": {
@@ -144824,7 +144888,8 @@
           ]
         }
       ],
-      "congressional_custody_effect": "none"
+      "congressional_custody_effect": "none",
+      "scope_note": "Thune stated his purpose was to allow expedited reconsideration; this is his explanation, not proof of another vote or reversal."
     },
     {
       "event_id": "119-hres518-introduced",
@@ -159427,6 +159492,144 @@
         "unmarked": 2,
         "disposition": "floor access defeated"
       }
+    },
+    {
+      "event_id": "119-hr2913-senate-lay-cloture-dec9",
+      "date": "2026-12-09",
+      "time_precision": "day",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "event_type": "procedure",
+      "method_id": 345,
+      "args": {
+        "motion": "119-hr2913-senate-cloture-filed",
+        "sitting": "December 9, 2026"
+      },
+      "summary": "Chair laid the pending cloture motion before the Senate and the clerk read it.",
+      "scope_note": "Same petition filed Dec. 3; not a second petition.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "S6089: Rule XXII pending cloture motion laid before Senate."
+        }
+      ],
+      "custody": {
+        "effect": "none",
+        "positions": [],
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+            "locator": "S6089: Rule XXII pending cloture motion laid before Senate."
+          }
+        ]
+      },
+      "actor_refs": [],
+      "congressional_custody_effect": "none",
+      "classification": "reviewed"
+    },
+    {
+      "event_id": "119-hr2913-senate-quorum-waiver-dec9",
+      "date": "2026-12-09",
+      "time_precision": "day",
+      "targets": [
+        "119:hr:2913"
+      ],
+      "event_type": "procedure",
+      "method_id": 294,
+      "args": {
+        "agreed_terms": "Waive mandatory precloture quorum call"
+      },
+      "summary": "By unanimous consent the mandatory quorum call was waived before the cloture vote.",
+      "scope_note": "Waiver of a mandatory call; not an in-progress roll call terminated, not a quorum finding, and not a merits vote.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "S6089: Chair announces unanimous-consent waiver before putting cloture question."
+        }
+      ],
+      "custody": {
+        "effect": "none",
+        "positions": [],
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+            "locator": "S6089: Chair announces unanimous-consent waiver before putting cloture question."
+          }
+        ]
+      },
+      "actor_refs": [],
+      "congressional_custody_effect": "none",
+      "classification": "reviewed"
+    },
+    {
+      "event_id": "119-hres518-discharge-voice-opinion",
+      "date": "2026-06-03",
+      "time_precision": "day",
+      "targets": [
+        "119:hres:518"
+      ],
+      "event_type": "procedure",
+      "method_id": 136,
+      "args": {
+        "question": "Motion to discharge Committee on Rules from further consideration of H.Res.518"
+      },
+      "summary": "Chair initially indicated the noes appeared to prevail on the discharge motion.",
+      "scope_note": "Preliminary voice opinion superseded by recorded yeas and nays; do not count as final rejection.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: after discharge debate, initial voice opinion that noes appeared to prevail."
+        }
+      ],
+      "custody": {
+        "effect": "none",
+        "positions": [],
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+            "locator": "H3813: after discharge debate, initial voice opinion that noes appeared to prevail."
+          }
+        ]
+      },
+      "actor_refs": [],
+      "congressional_custody_effect": "none",
+      "classification": "reviewed"
+    },
+    {
+      "event_id": "119-hres518-discharge-demand-yeas",
+      "date": "2026-06-03",
+      "time_precision": "day",
+      "targets": [
+        "119:hres:518"
+      ],
+      "event_type": "procedure",
+      "method_id": 139,
+      "args": {
+        "question": "Motion to discharge Committee on Rules from further consideration of H.Res.518",
+        "support": "Meeks demanded yeas and nays; Chair ordered them; supporter count not stated"
+      },
+      "summary": "Meeks demanded and the Chair ordered the yeas and nays on the discharge motion.",
+      "scope_note": "Distinct from the later voice opinion and recorded-vote demand on adoption of H.Res.518 itself; no second final outcome.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: Meeks demands yeas and nays; before roll 200."
+        }
+      ],
+      "custody": {
+        "effect": "none",
+        "positions": [],
+        "evidence": [
+          {
+            "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+            "locator": "H3813: Meeks demands yeas and nays; before roll 200."
+          }
+        ]
+      },
+      "actor_refs": [],
+      "congressional_custody_effect": "none",
+      "classification": "reviewed"
     }
   ],
   "precedence": [
@@ -161091,6 +161294,66 @@
         {
           "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-09/pdf/CREC-2026-06-09-dailydigest.pdf#page=2",
           "locator": "D606 (PDF p.2), right column; committee recessed subject to the call."
+        }
+      ]
+    },
+    {
+      "before": "119-hr2913-senate-cloture-filed",
+      "after": "119-hr2913-senate-lay-cloture-dec9",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
+        }
+      ]
+    },
+    {
+      "before": "119-hr2913-senate-lay-cloture-dec9",
+      "after": "119-hr2913-senate-quorum-waiver-dec9",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
+        }
+      ]
+    },
+    {
+      "before": "119-hr2913-senate-quorum-waiver-dec9",
+      "after": "119-hr2913-senate-roll300",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
+        }
+      ]
+    },
+    {
+      "before": "119-hr2913-senate-roll300",
+      "after": "119-hr2913-senate-reconsideration",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6090.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
+        }
+      ]
+    },
+    {
+      "before": "119-hres518-discharge-voice-opinion",
+      "after": "119-hres518-discharge-demand-yeas",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
+        }
+      ]
+    },
+    {
+      "before": "119-hres518-discharge-demand-yeas",
+      "after": "119-hres518-house-roll200",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "Explicit printed floor sequence; relative order only."
         }
       ]
     }
@@ -173569,6 +173832,135 @@
       "record_sha256": "89e55c38f9dc3ba644535fdbc19baf8400780d564d6601cbf545380483658af7",
       "prior_ledger_sha256": "bde1b388da66fea9f655e5f85e4108cea8ec1fcfb819531e153e242bd36678ce",
       "reason": "Method 55 is broader than rule-vote method 47 and exactly describes an automatic action explicitly deemed by adopted rule; no distinct vote or motion inferred."
+    },
+    "dec24_ukraine_floor_detail": {
+      "prior_ledger_sha256": "b1c01a5952986f18b661c680a0f3aab2b3e274bbd99ca28128b2ca8dd20b1c9f",
+      "original_enriched_records": {
+        "119-hr2913-senate-cloture-filed": {
+          "event_id": "119-hr2913-senate-cloture-filed",
+          "date": "2026-12-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hr:2913"
+          ],
+          "event_type": "procedure",
+          "method_id": 344,
+          "args": {
+            "exact_pending_question": "motion to proceed to H.R.2913",
+            "sixteen_signers": null
+          },
+          "summary": "Cloture motion presented; signer list not verified in this source packet.",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+              "locator": "BillStatus bill/actions/item reverse index 2: Cloture motion on the motion to proceed to the measure presented in Senate. (CR S5932)"
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+                "locator": "BillStatus bill/actions/item reverse index 2: Cloture motion on the motion to proceed to the measure presented in Senate. (CR S5932)"
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none"
+        },
+        "119-hr2913-senate-proceed-motion": {
+          "event_id": "119-hr2913-senate-proceed-motion",
+          "date": "2026-12-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hr:2913"
+          ],
+          "event_type": "procedure",
+          "method_id": 290,
+          "args": {
+            "measure": "119:hr:2913"
+          },
+          "summary": "Motion to proceed to consideration of measure made in Senate. (CR S5932)",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+              "locator": "BillStatus bill/actions/item reverse index 3: Motion to proceed to consideration of measure made in Senate. (CR S5932)"
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+                "locator": "BillStatus bill/actions/item reverse index 3: Motion to proceed to consideration of measure made in Senate. (CR S5932)"
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none"
+        },
+        "119-hr2913-senate-reconsideration": {
+          "event_id": "119-hr2913-senate-reconsideration",
+          "date": "2026-12-09",
+          "time_precision": "day",
+          "targets": [
+            "119:hr:2913"
+          ],
+          "event_type": "procedure",
+          "method_id": 369,
+          "args": {
+            "question": "failed cloture vote 300 on motion to proceed",
+            "eligible_senator": "John Thune"
+          },
+          "summary": "Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+              "locator": "BillStatus bill/actions/item reverse index 0: Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)"
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+                "locator": "BillStatus bill/actions/item reverse index 0: Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)"
+              }
+            ]
+          },
+          "actor_refs": [
+            {
+              "actor_id": "member:T000250",
+              "role": "motion_mover",
+              "label": "John Thune (R–SD)",
+              "evidence": [
+                {
+                  "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
+                  "locator": "BillStatus bill/actions/item reverse index 0: Motion by Senator Thune to reconsider the vote by which cloture on the motion to proceed to the measure was not invoked (Record Vote No. 300) entered in Senate. (CR S6089-6090)"
+                }
+              ]
+            }
+          ],
+          "congressional_custody_effect": "none"
+        }
+      },
+      "added_event_ids": [
+        "119-hr2913-senate-lay-cloture-dec9",
+        "119-hr2913-senate-quorum-waiver-dec9",
+        "119-hres518-discharge-voice-opinion",
+        "119-hres518-discharge-demand-yeas"
+      ],
+      "source_sha256": {
+        "dec3": "02951525b57d401e741653371bd58757d59296809a344b3f92b60d1cfcbb4571",
+        "dec9": "70589b307aa0f502e0cc850069dfdd03d792913c1d6da0fd34e724cfb176c22a",
+        "reconsider": "2c36bd691864c6f99ee6b91c95ec43e0d4470e9f8bdceb05a53cce092cbfab8b",
+        "digest": "26ae51481bb9ada7bc2aeff94d9d3c8a9da17b4e3e276cf9da400e67964d65cd",
+        "june3": "f236321a128594c0e8c099c25344d3f22a47d1f401e6f55d8d8b01a5d7152ede"
+      },
+      "remaining_pending_unchanged": true
     }
   }
 }

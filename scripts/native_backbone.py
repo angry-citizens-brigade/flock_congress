@@ -148,6 +148,25 @@ def compile_native(base, root):
         for r in records:
             for source in source_rows(r):
                 if source not in old["sources"]:old["sources"].append(source)
+    # The source files establish the actual sequence, not extra final votes.
+    # Keep the three existing editorial badges; enrich the inspector.
+    filed=history["119-hr2913-senate-cloture-filed"]
+    assert len(filed["args"]["sixteen_signers"])==17
+    byid["senate-procedure"]["means"]+=" The Congressional Record lists 17 signers on the cloture petition (16 required). Signing it was not a vote."
+    for native, ids, note in (
+        ("senate-2913-cloture-failed",["119-hr2913-senate-lay-cloture-dec9","119-hr2913-senate-quorum-waiver-dec9","119-hr2913-senate-reconsideration"],
+         " The Senate waived the mandatory quorum call by unanimous consent. Thune said he changed his vote to no so he could move to reconsider; the Chair entered his motion, but no reversal is established."),
+        ("ukraine-discharge-vote",["119-hres518-discharge-voice-opinion","119-hres518-discharge-demand-yeas"],
+         " The Chair initially thought the noes prevailed by voice; Meeks demanded a recorded vote, which superseded that preliminary opinion.")
+    ):
+        old=byid[native]
+        for eid in ids:
+            record=history[eid]
+            assert old["date"]==record["date"] and record["custody"]["effect"]=="none"
+            old["backboneEvidence"].append(binding(record))
+            for source in source_rows(record):
+                if source not in old["sources"]:old["sources"].append(source)
+        old["means"]+=note
     # The two fully verified engine motions replace the native handoff hints
     # at their existing board records. No duplicate replay events are introduced.
     motions={s["forward"]["event_id"]:s["forward"] for day in result["timeline"] for s in day["stops"] if s["animate"]}
