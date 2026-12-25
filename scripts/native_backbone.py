@@ -50,6 +50,11 @@ ROLL_ALIASES = {
 # Source-bound concise action sentences. Existing document-only comparison
 # records are not procedural actions; exact amendment IDs remain distinct.
 REVIEWED_ACTION_BADGES = [
+    ["senate-6574", "119-samdt6574:submit", "119:s:4784", 308, "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml", "Sen. Cotton (R–AR) submitted proposed §618 intelligence-sharing language.", "S.Amdt. 6574"],
+    ["senate-6691", "119-samdt6691:submit", "119:s:4784", 308, "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s4784.xml", "Sen. Wicker (R–MS) submitted proposed §618 intelligence-sharing language.", "S.Amdt. 6691"],
+    ["organ-iran-cutoff-consent-blocked", "119-hr1520-duckworth-consent-blocked", "119:hr:1520", 293, "https://www.govinfo.gov/content/pkg/CREC-2026-12-11/html/CREC-2026-12-11-pt1-PgS6350-4.htm", "Sen. Barrasso (R–WY) objected to Sen. Duckworth’s Iran funding cutoff request; no vote."],
+    ["organ-correction-senate-agreed", "119-hconres128-enrollment-correction-adopted", "119:hconres:128", 466, "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hconres/BILLSTATUS-119hconres128.xml", "The Senate agreed without objection to change H.R. 1520’s title.", None, "Organ"],
+    ["fia-s1353-house-notice-dec21", "119-s1353:house-concurrence-notice-received", "119:s:1353", 412, "https://www.govinfo.gov/content/pkg/CREC-2026-12-21/pdf/CREC-2026-12-21.pdf#page=4", "The House received notice that the Senate had agreed to its amendment.", None, "Memorial + FIA"],
     ["organ-house-markup","119-hr1520-order-report","119:hr:1520",33,"https://docs.house.gov/meetings/IF/IF00/20250429/118178/CRPT-119-IF00-Vote016-20250429.pdf","House Energy and Commerce Committee voted 46–1 to report the bill favorably."],
     ["organ-house-report","119-hr1520-report","119:hr:1520",35,"https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1520.xml","House Energy and Commerce Committee filed H.Rept. 119-159."],
     ["organ-house-passed","119-hr1520-house-pass","119:hr:1520",63,"https://www.govinfo.gov/content/pkg/CREC-2025-06-23/html/CREC-2025-06-23-pt1-PgH2858.htm","The House passed the transplant bill by voice vote under suspension."],
@@ -622,7 +627,7 @@ def compile_native(base, root):
             number=code.split()[-1]
             assert code.startswith("S.Amdt. ") and (("119:samdt:"+number) in str(record["args"]) or ("S.Amdt."+number) in str(record["args"])), native
         else:
-            code=({"hr":"H.R.","s":"S."}[target.split(":")[1]])+" "+target.split(":")[2]
+            code=({"hr":"H.R.","s":"S.","hconres":"H.Con.Res."}[target.split(":")[1]])+" "+target.split(":")[2]
         story["atlasExplanation"]=atlas[mid][5]
         story["text"]=" · ".join((stamp,act or target_map.get(target,"N/A"),code,story["heading"]+": "+body))
         story["source"]=proof

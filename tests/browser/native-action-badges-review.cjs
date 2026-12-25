@@ -37,8 +37,13 @@ async function run(width,height){
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
-  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.methodBadgeCoverage.bound===94"),'94 exact stories, same 162 records');
+  assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.methodBadgeCoverage.bound===99"),'99 exact stories, same 162 records');
   const cases=[
+    ["submit S.Amdt. 6574", "senate-6574", "S.Amdt. 6574 · Written amendment submitted:", "BILLSTATUS-119s4784.xml"],
+    ["submits S.Amdt. 6691", "senate-6691", "S.Amdt. 6691 · Written amendment submitted:", "BILLSTATUS-119s4784.xml"],
+    ["Barrasso blocks Duckworth", "organ-iran-cutoff-consent-blocked", "Iran funding cutoff request; no vote", "PgS6350-4"],
+    ["Senate agrees to H.Con.Res. 128", "organ-correction-senate-agreed", "H.Con.Res. 128 · Correction to final official copy directed:", "BILLSTATUS-119hconres128.xml"],
+    ["House receives Senate notice of agreement", "fia-s1353-house-notice-dec21", "The House received notice that the Senate had agreed to its amendment.", "CREC-2026-12-21.pdf"],
     ['House committee votes 46–1','organ-house-markup','Committee report authorized:', 'CRPT-119-IF00-Vote016'],
     ['Senate Intelligence Committee votes 14–3','intel-bill-committee-vote','Committee ordered measure reported:', 'CRPT-119srpt133'],
     ['filed to limit debate on taking up S. 4784','senate-ndaa-cloture-filed','taking up the bill; 17 signers','PgS3192-5'],
