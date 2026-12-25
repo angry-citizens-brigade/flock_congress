@@ -11,7 +11,7 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1152,1147,69))
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1151,1151,69))
         self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
@@ -26,6 +26,8 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertFalse(record['backboneObservation']['routeVerified'])
         self.assertNotIn('custodyRoute',record)
         self.assertTrue(self.events['fia-s1353-enrolled-dec22']['backbonePublicationOnly'])
+        self.assertEqual(self.events['fia-s1353-enrolled-dec22']['backboneEvidence'][0]['method_id'],1000)
+        self.assertEqual(self.events['fia-s1353-enrolled-dec22']['backboneEvidence'][0]['custody']['effect'],'none')
     def test_hr1520_presentment_and_enactment_are_observations(self):
         p=self.events[HR_PRESENT_NATIVE]
         s=self.events['organ-stopgap-signed']
@@ -71,8 +73,14 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertIn("changed his vote to no",senate["means"])
         self.assertTrue(any("PgS6090.htm" in u for _,u in senate["sources"]))
         house=self.events["ukraine-discharge-vote"]
-        self.assertEqual([r["method_id"] for r in house["backboneEvidence"]],[69,136,139])
+        self.assertEqual([r["method_id"] for r in house["backboneEvidence"]],[69,997,998,999,136,139])
         self.assertEqual(house["backboneRoll"]["yea"],218)
+        ledger=json.loads((ROOT/'backbone-review/ledger.json').read_text())
+        audit=ledger['audit']['dec24_method1000']
+        self.assertEqual(audit['alias_to_canonical'],{'119-hres518-discharge-moved':'119-hres518-discharge-called'})
+        called=next(r for r in ledger['records'] if r['event_id']=='119-hres518-discharge-called')
+        self.assertEqual(len(called['source_action_clocks']),2)
+        self.assertFalse(any(r['event_id']=='119-hres518-discharge-moved' for r in ledger['records']))
         self.assertIn("superseded that preliminary opinion",house["means"])
         self.assertIn("17 signers",self.events["senate-procedure"]["means"])
         self.assertTrue(any("PgS5932-2" in u for _,u in self.events["senate-procedure"]["sources"]))

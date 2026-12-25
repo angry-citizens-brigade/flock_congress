@@ -40,3 +40,9 @@ The browser test interacts with the actual native timeline/board, at desktop and
 phone widths, with no overlay. Preserve source IDs, date uncertainty, and no-animation
 for partial handoffs when extending editorial coverage. Test the actual deployed
 entry point before release; desktop/phone emulation is not a physical-device check.
+
+### December 24: four approved atlas methods
+
+Sheet 4 methods 997–1000 are mirrored exactly in the append-only atlas. All 1,151 canonical ledger events are method-classified, from 1,152 source rows: BillStatus's called and moved descriptions of the June 3 discharge motion are aliases of one action, with both original rows and source clocks preserved in the audit. The notice, offer, debate, preliminary voice opinion and demand are bound to the existing final-vote inspector, not separate final votes. The December 22 GPO enrolled publication is documentation only, not additional custody or enactment. All 69 date/custody holds remain intact, and two older method arguments remain unverified (discharge signature count; support for the later rule vote demand). This is complete classification of the reviewed inventory, not comprehensive Congressional coverage. No remote release.
+
+QA: 64 producer tests, 11 focused native tests, and actual-root desktop 1440×900 and emulated phone 375×667 passed. Full regression: 121/122 initially passed; the legacy badge fixture intermittently read an unpopulated picker at 390/320 widths. The exact isolated rerun passed (13.015 seconds); this is not an uninterrupted 122/122 result. Register checked_at records the 03:35:35 UTC owner approval; actual synchronization/QA was completed about 04:18 UTC. No custody gap was closed on this basis.

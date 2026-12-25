@@ -19469,9 +19469,13 @@
       "targets": [
         "119:s:1353"
       ],
-      "event_type": "context",
-      "method_id": null,
-      "args": {},
+      "event_type": "procedure",
+      "method_id": 1000,
+      "args": {
+        "measure": "119:s:1353",
+        "edition": "ENR",
+        "issue_date": "2026-12-22"
+      },
       "label": "Enrolled print observed (not presentment or law)",
       "evidence": [
         {
@@ -19488,9 +19492,9 @@
         }
       ],
       "congressional_custody_effect": "none",
-      "classification": "pending",
+      "classification": "reviewed",
       "relevance": "Official enrolled publication of the agreed text; documentation, not an additional vote, signature, or custody transfer",
-      "scope_note": "GovInfo MODS metadata identifies edition as enrolled and issue date Dec.22; exact preparation and presentment not recorded by this artifact. New atlas method or validated extension needed for official enrolled artifact publication: existing 956 is a reference copy, not an official edition.",
+      "scope_note": "MODS dateIssued records official edition date, not preparation, signing, presentment or enactment.",
       "actor_refs": [
         {
           "actor_id": "office:government-publishing-office",
@@ -19514,7 +19518,8 @@
           }
         ]
       },
-      "actor_custody_review_note": "Official print observed; cannot infer signing, presentment or law."
+      "actor_custody_review_note": "Official print observed; cannot infer signing, presentment or law.",
+      "summary": "Government Publishing Office published the official enrolled S. 1353 edition dated Dec. 22."
     },
     {
       "event_id": "119-s1353:fall-7120",
@@ -145067,13 +145072,20 @@
         "119:hres:518"
       ],
       "event_type": "procedure",
-      "method_id": null,
-      "args": {},
-      "summary": "Meeks gave notice of intent to offer discharge motion; exact approved method to review.",
+      "method_id": 997,
+      "args": {
+        "motion": "Discharge motion No. 6 on H.Res. 518",
+        "committee": "House Committee on Rules"
+      },
+      "summary": "Meeks notified the House of intent to offer the discharge motion.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
           "locator": "BillStatus bill/actions/item reverse index 13: NOTIFICATION OF INTENT TO OFFER MOTION TO DISCHARGE - Mr. Meeks notified the House of his intent to offer a motion to discharge the Committee on Rules from further consideration of H. Res. 518 pursuant to clause 2(c) of rule XV."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: Meeks gives notice; Chair confirms petition signature."
         }
       ],
       "custody": {
@@ -145088,8 +145100,8 @@
       },
       "actor_refs": [],
       "congressional_custody_effect": "none",
-      "classification": "pending",
-      "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+      "classification": "reviewed",
+      "scope_note": "Notice alone does not discharge the committee.",
       "source_action_clocks": [
         {
           "index": 13,
@@ -145106,13 +145118,25 @@
         "119:hres:518"
       ],
       "event_type": "procedure",
-      "method_id": null,
-      "args": {},
-      "summary": "Meeks called up discharge motion No. 6; exact method to review.",
+      "method_id": 998,
+      "args": {
+        "motion": "Discharge motion No. 6 on H.Res. 518",
+        "committee": "House Committee on Rules",
+        "signer": "Rep. Gregory Meeks"
+      },
+      "summary": "Meeks offered discharge motion No. 6 after being recognized.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
           "locator": "BillStatus bill/actions/item reverse index 12: MOTION TO DISCHARGE COMMITTEE - Pursuant to clause 2 of rule XV, Mr. Meeks called up motion No. 6, to discharge the Committee on Rules from further consideration of H. Res. 518. (consideration: CR H3813)"
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: Chair recognizes Meeks, who offers motion; Clerk reads title."
+        },
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+          "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
         }
       ],
       "custody": {
@@ -145122,17 +145146,26 @@
           {
             "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
             "locator": "BillStatus bill/actions/item reverse index 12: MOTION TO DISCHARGE COMMITTEE - Pursuant to clause 2 of rule XV, Mr. Meeks called up motion No. 6, to discharge the Committee on Rules from further consideration of H. Res. 518. (consideration: CR H3813)"
+          },
+          {
+            "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+            "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
           }
         ]
       },
       "actor_refs": [],
       "congressional_custody_effect": "none",
-      "classification": "pending",
-      "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+      "classification": "reviewed",
+      "scope_note": "Calling up and moving this motion describe one action; no adoption or transfer implied.",
       "source_action_clocks": [
         {
           "index": 12,
           "action_time": "17:19:40",
+          "note": "Source action clock; not independently established as exact occurrence or vote start."
+        },
+        {
+          "index": 10,
+          "action_time": "17:20:49",
           "note": "Source action clock; not independently established as exact occurrence or vote start."
         }
       ]
@@ -145145,13 +145178,24 @@
         "119:hres:518"
       ],
       "event_type": "procedure",
-      "method_id": null,
-      "args": {},
-      "summary": "House debated discharge motion 20 minutes; exact method to review.",
+      "method_id": 999,
+      "args": {
+        "motion": "Discharge motion No. 6 on H.Res. 518",
+        "time": "20 minutes allocated (10 each)",
+        "controllers": [
+          "Rep. Gregory Meeks",
+          "Rep. Brian Mast"
+        ]
+      },
+      "summary": "House allocated 20 minutes of debate to Meeks and Mast.",
       "evidence": [
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
           "locator": "BillStatus bill/actions/item reverse index 11: DEBATE - Pursuant to the rule, the House proceeded with 20 minutes of debate on the Meeks motion to discharge."
+        },
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: Chair allocates 10 minutes each; both yield back remaining time."
         }
       ],
       "custody": {
@@ -145166,51 +145210,12 @@
       },
       "actor_refs": [],
       "congressional_custody_effect": "none",
-      "classification": "pending",
-      "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+      "classification": "reviewed",
+      "scope_note": "Both yielded remaining time; actual time used is not established.",
       "source_action_clocks": [
         {
           "index": 11,
           "action_time": "17:19:41",
-          "note": "Source action clock; not independently established as exact occurrence or vote start."
-        }
-      ]
-    },
-    {
-      "event_id": "119-hres518-discharge-moved",
-      "date": "2026-06-03",
-      "time_precision": "day",
-      "targets": [
-        "119:hres:518"
-      ],
-      "event_type": "procedure",
-      "method_id": null,
-      "args": {},
-      "summary": "Meeks moved to discharge; distinct from recorded vote.",
-      "evidence": [
-        {
-          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
-          "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
-        }
-      ],
-      "custody": {
-        "effect": "none",
-        "positions": [],
-        "evidence": [
-          {
-            "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
-            "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
-          }
-        ]
-      },
-      "actor_refs": [],
-      "congressional_custody_effect": "none",
-      "classification": "pending",
-      "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
-      "source_action_clocks": [
-        {
-          "index": 10,
-          "action_time": "17:20:49",
           "note": "Source action clock; not independently established as exact occurrence or vote start."
         }
       ]
@@ -161356,6 +161361,36 @@
           "locator": "Explicit printed floor sequence; relative order only."
         }
       ]
+    },
+    {
+      "before": "119-hres518-discharge-notice",
+      "after": "119-hres518-discharge-called",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: explicit chronological printed sequence; day precision only."
+        }
+      ]
+    },
+    {
+      "before": "119-hres518-discharge-called",
+      "after": "119-hres518-discharge-debate",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: explicit chronological printed sequence; day precision only."
+        }
+      ]
+    },
+    {
+      "before": "119-hres518-discharge-debate",
+      "after": "119-hres518-discharge-voice-opinion",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/content/pkg/CREC-2026-06-03/html/CREC-2026-06-03-pt1-PgH3813.htm",
+          "locator": "H3813: explicit chronological printed sequence; day precision only."
+        }
+      ]
     }
   ],
   "audit": {
@@ -173961,6 +173996,229 @@
         "june3": "f236321a128594c0e8c099c25344d3f22a47d1f401e6f55d8d8b01a5d7152ede"
       },
       "remaining_pending_unchanged": true
+    },
+    "dec24_method1000": {
+      "owner_approval": "2026-12-25T03:35:35Z",
+      "prior_ledger_sha256": "3c082bb867a87cb1b0878c5c060958487f1f41366dbb8b8c961d147ae69595d8",
+      "source_record_count": 1152,
+      "canonical_record_count": 1151,
+      "raw_pending_records": [
+        {
+          "event_id": "119-s1353:enrolled-print-observed",
+          "date": "2026-12-22",
+          "time_precision": "day",
+          "occurred_at": null,
+          "targets": [
+            "119:s:1353"
+          ],
+          "event_type": "context",
+          "method_id": null,
+          "args": {},
+          "label": "Enrolled print observed (not presentment or law)",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/pdf/BILLS-119s1353enr.pdf",
+              "locator": "Enrolled bill edition BILLS-119s1353enr"
+            },
+            {
+              "url": "https://www.govinfo.gov/metadata/pkg/BILLS-119s1353enr/mods.xml",
+              "locator": "dateIssued 2026-12-22; Congressional Bills, S.1353 (ENR)"
+            },
+            {
+              "url": "https://www.govinfo.gov/app/details/BILLS-119s1353enr",
+              "locator": "GovInfo S.1353 enrolled edition, issue date December22"
+            }
+          ],
+          "congressional_custody_effect": "none",
+          "classification": "pending",
+          "relevance": "Official enrolled publication of the agreed text; documentation, not an additional vote, signature, or custody transfer",
+          "scope_note": "GovInfo MODS metadata identifies edition as enrolled and issue date Dec.22; exact preparation and presentment not recorded by this artifact. New atlas method or validated extension needed for official enrolled artifact publication: existing 956 is a reference copy, not an official edition.",
+          "actor_refs": [
+            {
+              "actor_id": "office:government-publishing-office",
+              "role": "official_publication_service",
+              "label": "Government Publishing Office",
+              "evidence": [
+                {
+                  "url": "https://www.govinfo.gov/app/details/BILLS-119s1353enr",
+                  "locator": "GovInfo S.1353 enrolled edition, issue date December22"
+                }
+              ]
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/app/details/BILLS-119s1353enr",
+                "locator": "GovInfo S.1353 enrolled edition, issue date December22"
+              }
+            ]
+          },
+          "actor_custody_review_note": "Official print observed; cannot infer signing, presentment or law."
+        },
+        {
+          "event_id": "119-hres518-discharge-notice",
+          "date": "2026-06-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hres:518"
+          ],
+          "event_type": "procedure",
+          "method_id": null,
+          "args": {},
+          "summary": "Meeks gave notice of intent to offer discharge motion; exact approved method to review.",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+              "locator": "BillStatus bill/actions/item reverse index 13: NOTIFICATION OF INTENT TO OFFER MOTION TO DISCHARGE - Mr. Meeks notified the House of his intent to offer a motion to discharge the Committee on Rules from further consideration of H. Res. 518 pursuant to clause 2(c) of rule XV."
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+                "locator": "BillStatus bill/actions/item reverse index 13: NOTIFICATION OF INTENT TO OFFER MOTION TO DISCHARGE - Mr. Meeks notified the House of his intent to offer a motion to discharge the Committee on Rules from further consideration of H. Res. 518 pursuant to clause 2(c) of rule XV."
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none",
+          "classification": "pending",
+          "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+          "source_action_clocks": [
+            {
+              "index": 13,
+              "action_time": "17:19:01",
+              "note": "Source action clock; not independently established as exact occurrence or vote start."
+            }
+          ]
+        },
+        {
+          "event_id": "119-hres518-discharge-called",
+          "date": "2026-06-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hres:518"
+          ],
+          "event_type": "procedure",
+          "method_id": null,
+          "args": {},
+          "summary": "Meeks called up discharge motion No. 6; exact method to review.",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+              "locator": "BillStatus bill/actions/item reverse index 12: MOTION TO DISCHARGE COMMITTEE - Pursuant to clause 2 of rule XV, Mr. Meeks called up motion No. 6, to discharge the Committee on Rules from further consideration of H. Res. 518. (consideration: CR H3813)"
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+                "locator": "BillStatus bill/actions/item reverse index 12: MOTION TO DISCHARGE COMMITTEE - Pursuant to clause 2 of rule XV, Mr. Meeks called up motion No. 6, to discharge the Committee on Rules from further consideration of H. Res. 518. (consideration: CR H3813)"
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none",
+          "classification": "pending",
+          "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+          "source_action_clocks": [
+            {
+              "index": 12,
+              "action_time": "17:19:40",
+              "note": "Source action clock; not independently established as exact occurrence or vote start."
+            }
+          ]
+        },
+        {
+          "event_id": "119-hres518-discharge-debate",
+          "date": "2026-06-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hres:518"
+          ],
+          "event_type": "procedure",
+          "method_id": null,
+          "args": {},
+          "summary": "House debated discharge motion 20 minutes; exact method to review.",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+              "locator": "BillStatus bill/actions/item reverse index 11: DEBATE - Pursuant to the rule, the House proceeded with 20 minutes of debate on the Meeks motion to discharge."
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+                "locator": "BillStatus bill/actions/item reverse index 11: DEBATE - Pursuant to the rule, the House proceeded with 20 minutes of debate on the Meeks motion to discharge."
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none",
+          "classification": "pending",
+          "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+          "source_action_clocks": [
+            {
+              "index": 11,
+              "action_time": "17:19:41",
+              "note": "Source action clock; not independently established as exact occurrence or vote start."
+            }
+          ]
+        },
+        {
+          "event_id": "119-hres518-discharge-moved",
+          "date": "2026-06-03",
+          "time_precision": "day",
+          "targets": [
+            "119:hres:518"
+          ],
+          "event_type": "procedure",
+          "method_id": null,
+          "args": {},
+          "summary": "Meeks moved to discharge; distinct from recorded vote.",
+          "evidence": [
+            {
+              "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+              "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
+            }
+          ],
+          "custody": {
+            "effect": "none",
+            "positions": [],
+            "evidence": [
+              {
+                "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hres/BILLSTATUS-119hres518.xml",
+                "locator": "BillStatus bill/actions/item reverse index 10: Mr. Meeks moved to discharge."
+              }
+            ]
+          },
+          "actor_refs": [],
+          "congressional_custody_effect": "none",
+          "classification": "pending",
+          "scope_note": "Exact action is documented; a precise approved method must be reviewed before assignment.",
+          "source_action_clocks": [
+            {
+              "index": 10,
+              "action_time": "17:20:49",
+              "note": "Source action clock; not independently established as exact occurrence or vote start."
+            }
+          ]
+        }
+      ],
+      "alias_to_canonical": {
+        "119-hres518-discharge-moved": "119-hres518-discharge-called"
+      },
+      "source_sha256": "f236321a128594c0e8c099c25344d3f22a47d1f401e6f55d8d8b01a5d7152ede"
     }
   }
 }

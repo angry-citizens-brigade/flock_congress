@@ -156,8 +156,8 @@ def compile_native(base, root):
     for native, ids, note in (
         ("senate-2913-cloture-failed",["119-hr2913-senate-lay-cloture-dec9","119-hr2913-senate-quorum-waiver-dec9","119-hr2913-senate-reconsideration"],
          " The Senate waived the mandatory quorum call by unanimous consent. Thune said he changed his vote to no so he could move to reconsider; the Chair entered his motion, but no reversal is established."),
-        ("ukraine-discharge-vote",["119-hres518-discharge-voice-opinion","119-hres518-discharge-demand-yeas"],
-         " The Chair initially thought the noes prevailed by voice; Meeks demanded a recorded vote, which superseded that preliminary opinion.")
+        ("ukraine-discharge-vote",["119-hres518-discharge-notice","119-hres518-discharge-called","119-hres518-discharge-debate","119-hres518-discharge-voice-opinion","119-hres518-discharge-demand-yeas"],
+         " Meeks gave notice, offered the motion, and the Chair allocated 10 minutes each to Meeks and Mast; both yielded back remaining time. The Chair initially thought the noes prevailed by voice; Meeks demanded a recorded vote, which superseded that preliminary opinion.")
     ):
         old=byid[native]
         for eid in ids:
@@ -341,6 +341,11 @@ def compile_native(base, root):
     # A later public print is not a new receipt or return to the enrolling clerk.
     enrolled=byid["fia-s1353-enrolled-dec22"]
     enrolled["backbonePublicationOnly"]=True
+    enrolled_record=history["119-s1353:enrolled-print-observed"]
+    assert enrolled_record["method_id"]==1000 and enrolled_record["date"]==enrolled["date"] and enrolled_record["custody"]["effect"]=="none"
+    enrolled["backboneEvidence"]=[binding(enrolled_record)]
+    for source in source_rows(enrolled_record):
+        if source not in enrolled["sources"]:enrolled["sources"].append(source)
     enrolled["custodyWatchReason"]="Presented Dec. 21 according to the House Calendar. Watch for verified presidential action; publication alone is not enactment."
     # Keep all gap identities and evidence, but only disclose on demand.
     gaps=[]
@@ -351,6 +356,6 @@ def compile_native(base, root):
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
-        "coverageNote":"The board highlights consequential actions. The Ukraine and standalone FIA bill-status ledgers now include all 50 top-level source rows (including related H.Res. 518); remaining detailed proceedings, source identity, classification and custody gaps are not complete. The public Git Congress archive contains available text history, not yet the entire ledger."}
+        "coverageNote":"The board highlights consequential actions. All 1,151 canonical events in this reviewed inventory are method-classified; 1,152 source rows include two descriptions of a single discharge motion. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data
