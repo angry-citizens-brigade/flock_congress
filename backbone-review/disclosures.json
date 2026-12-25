@@ -1,13 +1,13 @@
 {
   "schema": "v2-disclosure-register-review-0.1",
   "status": "review_only_not_release_certified",
-  "ledger": "backbone-reconciled-mixed-review-dec25-hr11244-rev2.review.json",
-  "ledger_sha256": "38628dd2c84fea00a9709cfeee7d2f331c3948f2e210fd082d19e6684a0e1840",
-  "checked_at": "2026-12-25T07:51:00+00:00",
+  "ledger": "backbone-reconciled-mixed-review-dec25-hr8800.review.json",
+  "ledger_sha256": "17af81a85817061ef64daba51874bfecd564e9b398b952c46f56755a5bddbac4",
+  "checked_at": "2026-12-25T09:41:30+00:00",
   "scope": "date and custody holds in this reviewed ledger only; not all Congressional activity or source gaps",
   "policy": "Disclose known gaps, render partial observations without invented steps, preserve the original record and append dated backfill with evidence.",
-  "gap_count": 78,
-  "distinct_affected_events": 78,
+  "gap_count": 84,
+  "distinct_affected_events": 84,
   "gaps": [
     {
       "gap_id": "gap:119-hconres126-house-referral:custody_handoff",
@@ -1193,6 +1193,132 @@
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr2913.xml",
           "locator": "BillStatus bill/actions/item reverse index 6: Received in the Senate."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-file-report:custody_handoff",
+      "event_id": "119-hr8800-file-report",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 78: Reported (Amended) by the Committee on Armed Services. H. Rept. 119-698."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-introduced:custody_handoff",
+      "event_id": "119-hr8800-introduced",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 83: Introduced in House"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-passage-roll278:custody_handoff",
+      "event_id": "119-hr8800-passage-roll278",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 3: Passed/agreed to in House: On passage Passed by the Yeas and Nays: 216 - 212 (Roll no. 278)."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-primary-referral:custody_handoff",
+      "event_id": "119-hr8800-primary-referral",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 81: Referred to the House Committee on Armed Services."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-rise-and-report:custody_handoff",
+      "event_id": "119-hr8800-rise-and-report",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 9: The House rose from the Committee of the Whole House on the state of the Union to report H.R. 8800."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr8800-senate-receipt:custody_handoff",
+      "event_id": "119-hr8800-senate-receipt",
+      "targets": [
+        "119:hr:8800"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml",
+          "locator": "BillStatus hr8800 bill/actions/item reverse index 0: Received in the Senate."
         }
       ],
       "partial_positions": [],

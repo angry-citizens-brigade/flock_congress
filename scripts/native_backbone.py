@@ -42,6 +42,9 @@ ROLL_ALIASES = {
     "ukraine-rule-vote":"119-hres518-house-roll206",
     "ukraine-house-passed":"119-hr2913-house-roll207",
     "senate-2913-cloture-failed":"119-hr2913-senate-roll300",
+    "house-passed":"119-hr8800-passage-roll278",
+    "house-ndaa-rule-rejected":"119-hr8800-rule1398-decision-roll",
+    "house-ndaa-rule-adopted":"119-hr8800-rule1438-decision-roll",
 }
 def source_rows(record):
     return [[x["locator"],x["url"]] for x in record["evidence"]]
@@ -295,6 +298,57 @@ def compile_native(base, root):
     iran_vote["means"]+=" The prior order automatically closed debate; the initial voice opinion of noes was superseded by Massie's demand and the recorded 213–208 vote. Reconsideration was laid on the table, not a separate merits vote."
     bind_observation("iran-withdrawal-senate-referred",["119-hconres126-senate-receipt","119-hconres126-senate-referral"],
                      "iran-withdrawal","sc","senate_committee","The referred Senate edition documents Dec. 11 receipt and referral to Foreign Relations, but not an exact intermediate location or delivery route. There was no Senate approval at that stop.")
+    # H.R.8800: enrich only existing editorial stops, preserve vote identity.
+    oldprefix="119-hr8800-"
+    intro=byid["house-ndaa-introduced"];intro["backboneEvidence"]=[binding(history[oldprefix+"introduced"])]
+    bind_observation("house-ndaa-referral",[oldprefix+"primary-referral"],"house","hc","house_committee","The introduced edition verifies referral to Armed Services; exact delivery and intermediate custody remain unverified.")
+    bind_observation("house-draft",[oldprefix+"file-report",oldprefix+"union-calendar"],
+                     "house","hf","house_calendar","The June 15 committee-reported edition and Union Calendar 606 establish eligibility for floor consideration, not the start of debate. Actual intermediate delivery remains unverified.")
+    bind_observation("senate-received-house",[oldprefix+"senate-receipt"],
+                     "house","sf","senate_receipt","The House reading clerk Mrs. Cole delivered the message at 3:03 p.m. Eastern Sept. 14. This is receipt, not floor debate; the physical text-delivery route remains unverified.")
+    def old_ndaa_group(native,keys,note):
+        event=byid[native]
+        for key in keys:
+            record=history[oldprefix+key]
+            assert event["date"]==record["date"]
+            if record.get("roll"):
+                rr=record["roll"]; url="https://clerk.house.gov/evs/2026/roll"+rr["id"].split(":")[-1]+".xml"
+                positions=len({a["actor_id"] for a in record["actor_refs"] if a["role"].startswith("vote_")})
+                assert positions==431
+                event.setdefault("backboneRelatedRolls",[]).append({**{k:rr[k] for k in ("id","yea","nay","not_voting")},"source":url,"verifiedPositionCount":positions})
+                bound={"event_id":record["event_id"],"method_id":record["method_id"],"targets":record["targets"],"roll_id":rr["id"],"source":url}
+                sources=[["Official Clerk roll "+rr["id"].split(":")[-1]+" · all 431 recorded positions",url]]
+            else:bound=binding(record);sources=source_rows(record)
+            event.setdefault("backboneEvidence",[]).append(bound)
+            for source in sources:
+                if source not in event["sources"]:event["sources"].append(source)
+        event["means"]+=" "+note
+    old_ndaa_group("house-ndaa-rule-first",["rule1398-committee-order-report","rule1398-committee-rule-change-374","rule1398-committee-access-380"],
+      "Rules voted 8–4 on June 29 to report the proposal. Formal filing and House Calendar placement were June 30. Committee denied floor access to Ryan's Iran military-funding restriction, 4–7; no House merits vote on that restriction.")
+    # Distinguish the committee recommendation date from next-day filing.
+    first=byid["house-ndaa-rule-first"]
+    first["title"]="Rules Committee votes to report H.Res. 1398 for H.R. 8800"
+    first["processLink"]["caption"]=first["title"]
+    first["fact"]+=" The committee vote was June 29; H.Rept.119-718 was formally filed June 30."
+    first["processLink"].pop("edges",None)
+    old_ndaa_group("house-ndaa-rule-second",["rule1438-reported","rule1438-committee-order-report","rule1438-committee-access-397","rule1438-committee-rule-change-404"],
+      "The committee voted 8–4 to report on July 20 and separately denied floor access to the Barrett 1957 AUMF repeal amendment, 4–8. These were committee procedure votes.")
+    old_ndaa_group("house-ndaa-rule-rejected",["rule1398-pq-roll","rule1398-callup","rule1398-debate","rule1398-pq-motion","rule1398-pq-voice","rule1398-pq-demand","rule1398-rule-voice","rule1398-rule-demand","rule1398-reconsider-motion","rule1398-reconsider-voice","rule1398-reconsider-demand","rule1398-reconsider-postpone"],
+      "House first ordered the previous question, 215–210 (roll 230), then rejected the rule 198–224 (roll 231). Reconsideration was postponed; the July 13 record-vote order was vacated and the motion tabled.")
+    old_ndaa_group("house-ndaa-rule-adopted",["rule1438-pq-roll","rule1438-callup","rule1438-debate","rule1438-pq-motion","rule1438-pq-voice","rule1438-pq-demand","rule1438-pq-postpone","rule1438-pq-resume","rule1438-rule-voice","rule1438-rule-demand","rule1438-reconsider-tabled"],
+      "House ordered the previous question 213–209 (roll 253), then adopted the rule 214–211 (roll 254). Neither was a vote on H.R. 8800 itself.")
+    for lid in ("house-ndaa-rule-rejected","house-ndaa-rule-adopted"):
+        byid[lid]["backboneRoll"]["verifiedPositionCount"]=431
+    old_ndaa_group("house-passed",["rise-and-report","pq-rule","concur-amendments","engrossment-third-reading-ordered","third-reading","recommit-motion","recommit-voice","recommit-demand","recommit-roll277","passage-voice","passage-demand","passage-reconsider-tabled"],
+        "Roll 277 rejected the separate recommittal motion, 213–216; roll 278 passed the bill, 216–212, with three not voting. The Committee of the Whole recommended amendments, and the House agreed to them en gros before final passage. Both complete 431-position rolls are retained. The recorded votes superseded preliminary voice opinions.")
+    passed=byid["house-passed"];passed["backboneRoll"]["verifiedPositionCount"]=431
+    passed["sources"].append(["Official Clerk roll 278 · all 431 recorded positions","https://clerk.house.gov/evs/2026/roll278.xml"])
+    for native in ("luna-edits","luna-floor-319","luna-floor-320"):
+        old_ndaa_group(native,["row-17-voice-result","concur-amendments"],
+          "Part A items 319 and 320 were in Rogers en bloc amendment No. 5, agreed to by the Committee of the Whole; the House then adopted the reported amendments en gros. No separate named vote on either individual item is documented.")
+        # Preserve distinct sourced item labels until a specific item-level
+        # method story can be rendered; generic group headings would hide them.
+        byid[native]["keepSpecificLegacyLabel"]=True
     # H.R. 11244 and its two failed rule routes: use existing editorial badges.
     # Keep all five Clerk rosters in the reviewed ledger; surface only concise
     # results and direct official source links on the board. No additional train.
@@ -493,11 +547,13 @@ def compile_native(base, root):
     for gid,g in sorted(result["disclosure_register"]["gaps"].items()):
         h=history[g["event_id"]]
         gaps.append({"id":gid,"date":h["date"],"label":h["summary"],"status":g["status"],"known":g["known"],"missing":g["missing"],"sources":source_rows(h)})
-    data["backbone"]={"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
+    audit=json.loads(ledger)["audit"]["dec25_hr8800_review"]
+    pending_source_rows=[{"id":k,"date":v["raw"]["date"],"label":v["raw"]["description"],"missing":v["reason"],"source":"https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml"} for k,v in audit["unclassified_source_rows"].items()]
+    data["backbone"]={"pendingSourceRows":pending_source_rows,"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
-        "coverageNote":"The board highlights consequential actions. All 1,207 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. H.R. 11244 and H.Res. 1691/1699 account for 39 top-level source rows, including five complete House roll rosters (2,160 positions). Two shared rule IDs are retained, seven committee vote tables preserved, and four new custody gaps disclosed. Exact suspension text-as-moved and counts supporting recorded-vote demands remain unverified. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
+        "coverageNote":"The board highlights consequential actions. All 1,396 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. H.R. 11244 and H.Res. 1691/1699 account for 39 top-level source rows, including five complete House roll rosters (2,160 positions). Two shared rule IDs are retained, seven committee vote tables preserved, and four new custody gaps disclosed. Exact suspension text-as-moved and counts supporting recorded-vote demands remain unverified. H.R. 8800 and H.Res. 1398/1438 have 104 of 108 official action rows mapped, with four exact source rows awaiting method review. All 25 roll calls, 10,875 recorded positions and 13 relevant Rules Committee vote tables are preserved, including Committee of the Whole delegates; six additional custody gaps are disclosed. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
     with (p/"atlas.tsv").open(encoding="utf-8-sig",newline="") as f:
         atlas={int(r[0]):r for r in list(csv.reader(f,delimiter="\t"))[1:]}
     people={v["bioguide"]:v for v in data["people"].values() if v.get("bioguide")}
@@ -508,7 +564,7 @@ def compile_native(base, root):
             if not record:continue
             story=method_story(record,event,atlas,target_map,people,data["billColors"].get(event.get("lane"),{}).get("act"))
             if story:stories.append(story)
-        if stories:event["v2MethodStories"]=stories
+        if stories and not event.get("keepSpecificLegacyLabel"):event["v2MethodStories"]=stories
     data["backbone"]["previewVersion"]="v2.0.0-dev"
     data["backbone"]["methodBadgeCoverage"]={"bound":sum(bool(e.get("v2MethodStories")) for e in data["events"]),"nativeRecords":len(data["events"])}
     assert len({i["id"] for i in data["events"]})==len(data["events"])

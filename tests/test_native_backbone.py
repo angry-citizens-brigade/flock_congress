@@ -11,8 +11,8 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1207,1207,78))
-        self.assertEqual(len({g['id'] for g in evidence['gaps']}),78)
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1396,1396,84))
+        self.assertEqual(len({g['id'] for g in evidence['gaps']}),84)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
         self.assertIn('not yet the entire ledger',evidence['coverageNote'])
@@ -169,6 +169,28 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertFalse(self.events['ndaa-11244-house-referral']['backboneObservation']['routeVerified'])
         self.assertIn('Book II',self.events['ndaa-11244-suspension-motion-dec16']['means'])
         self.assertIn('Omar',self.events['ndaa-11244-suspension-failed-dec16']['means'])
+    def test_hr8800_exact_rosters_and_separate_method_holds(self):
+        d=json.loads((ROOT/'backbone-review/ledger.json').read_text())
+        a=d['audit']['dec25_hr8800_review']
+        self.assertEqual(len(a['source_action_crosswalk']),108);self.assertEqual(len(a['committee_record_tables_raw']),13)
+        self.assertEqual(sum(bool(x) for x in a['source_action_crosswalk'].values()),104)
+        self.assertEqual(len(self.data['backbone']['pendingSourceRows']),4)
+        rolls=[r for r in d['records'] if r['event_id'].startswith('119-hr8800-') and 'roll' in r]
+        self.assertEqual(len(rolls),25);self.assertEqual(sum(len(r['actor_refs']) for r in rolls),10875)
+        for n in (260,265):
+            rr=next(r['roll'] for r in rolls if r['roll']['id'].endswith(':'+str(n)))
+            self.assertEqual(len(rr['delegate_rows']),6);self.assertFalse(rr['delegate_votes_decisive'])
+        e=self.events['house-passed'];self.assertEqual(e['backboneRoll']['verifiedPositionCount'],431)
+        self.assertEqual((e['backboneRoll']['yea'],e['backboneRoll']['nay']),(216,212))
+        self.assertEqual(e['backboneRelatedRolls'][0]['id'],'119:house:2:277')
+        self.assertFalse(self.events['senate-received-house']['backboneObservation']['routeVerified'])
+        self.assertEqual(self.events['house-ndaa-rule-first']['backboneEvidence'][0]['method_id'],33)
+        self.assertEqual(self.events['house-ndaa-rule-rejected']['backboneRoll']['id'],'119:house:2:231')
+        self.assertEqual(self.events['house-ndaa-rule-adopted']['backboneRoll']['id'],'119:house:2:254')
+        self.assertFalse(self.events['house-draft']['backboneObservation']['routeVerified'])
+        for lid in ('luna-floor-319','luna-floor-320'):
+            self.assertIn('No separate named vote',self.events[lid]['means'])
+            self.assertNotIn('v2MethodStories',self.events[lid])
     def test_no_duplicate_roll_or_mutation(self):
         self.assertEqual(len(self.data['events']),len(self.base['events'])+5)
         self.assertEqual(len(self.data['replay']),len(self.base['replay'])+5)

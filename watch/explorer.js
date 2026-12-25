@@ -36,7 +36,11 @@
       const list=document.createElement('ul');for(const row of data.backbone.gaps){
         const li=document.createElement('li');li.textContent=(row.date??'Date unknown')+' · '+row.label+' · '+row.missing;
         const src=row.sources[0];if(src){const link=document.createElement('a');link.href=src[1];link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Source ↗';li.append(link)}list.append(li);
-      }d.append(list);box.append(a,d);
+      }d.append(list);
+      if(data.backbone.pendingSourceRows?.length){
+        const pending=document.createElement('details'),h=document.createElement('summary');h.textContent=data.backbone.pendingSourceRows.length+' source actions awaiting method review';pending.append(h);
+        const rows=document.createElement('ul');for(const r of data.backbone.pendingSourceRows){const li=document.createElement('li');li.textContent=r.date+' · '+r.label+' · '+r.missing;const link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Source ↗';li.append(link);rows.append(li)}pending.append(rows);d.append(pending);
+      }box.append(a,d);
     }
   }
 
