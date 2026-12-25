@@ -25,6 +25,32 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertNotIn("TrackAIPAC:",self.events["fia-house-introduced"]["v2MethodStories"][0]["text"])
         self.assertEqual(self.data["backbone"]["previewVersion"],"v2.0.0-dev")
         self.assertEqual(self.data["backbone"]["methodBadgeCoverage"]["bound"],sum(bool(e.get("v2MethodStories")) for e in self.data["events"]))
+    def test_reviewed_action_badges_keep_exact_scope_and_outcomes(self):
+        from scripts.native_backbone import REVIEWED_ACTION_BADGES
+        self.assertEqual(len(REVIEWED_ACTION_BADGES), 29)
+        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":94,"nativeRecords":162})
+        original={x["id"]:x for x in self.base["events"]}
+        for native,eid,measure,mid,proof,body,*extra in REVIEWED_ACTION_BADGES:
+            event=self.events[native]
+            story=event["v2MethodStories"][0]
+            self.assertEqual((story["event_id"], story["method_id"], story["source"]),(eid,mid,proof))
+            self.assertIn(body,story["text"])
+            self.assertEqual(event["backboneEvidence"][0]["custody"]["effect"],"none")
+            self.assertIn(measure,event["backboneEvidence"][0]["targets"])
+            self.assertTrue(any(u==proof for _,u in event["sources"]))
+            self.assertEqual(event["processLink"],original[native]["processLink"])
+            self.assertEqual(event.get("custodyRoute"), original[native].get("custodyRoute"))
+            self.assertEqual(event["title"],original[native]["title"])
+            self.assertEqual(event.get("recordedVote"),original[native].get("recordedVote"))
+            if extra and extra[0]: self.assertIn(" · "+extra[0]+" · ",story["text"])
+        filed=self.events["fia-s1353-senate-paul-filed-dec18"]["v2MethodStories"][0]
+        tabled=self.events["fia-s1353-senate-paul-lie-on-table-dec18"]["v2MethodStories"][0]
+        self.assertEqual((filed["method_id"],tabled["method_id"]),(308,309))
+        self.assertIn("no vote",tabled["text"])
+        self.assertNotIn("v2MethodStories",self.events["fia-s1353-senate-paul-text-dec18"])
+        self.assertNotIn("v2MethodStories",self.events["memorial-s1353-reported"])
+        self.assertIn("17 signers",self.events["organ-senate-stopgap-cloture-filed"]["v2MethodStories"][0]["text"])
+        self.assertIn("taking up the bill",self.events["senate-ndaa-cloture-filed"]["v2MethodStories"][0]["text"])
     def test_editorial_group_and_static_endpoint(self):
         group=self.events[AMEND_NATIVE]
         self.assertEqual([r['event_id'] for r in group['backboneEvidence']],AMEND_IDS)

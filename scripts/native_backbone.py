@@ -46,6 +46,41 @@ ROLL_ALIASES = {
     "house-ndaa-rule-rejected":"119-hr8800-rule1398-decision-roll",
     "house-ndaa-rule-adopted":"119-hr8800-rule1438-decision-roll",
 }
+
+# Source-bound concise action sentences. Existing document-only comparison
+# records are not procedural actions; exact amendment IDs remain distinct.
+REVIEWED_ACTION_BADGES = [
+    ["organ-house-markup","119-hr1520-order-report","119:hr:1520",33,"https://docs.house.gov/meetings/IF/IF00/20250429/118178/CRPT-119-IF00-Vote016-20250429.pdf","House Energy and Commerce Committee voted 46–1 to report the bill favorably."],
+    ["organ-house-report","119-hr1520-report","119:hr:1520",35,"https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr1520.xml","House Energy and Commerce Committee filed H.Rept. 119-159."],
+    ["organ-house-passed","119-hr1520-house-pass","119:hr:1520",63,"https://www.govinfo.gov/content/pkg/CREC-2025-06-23/html/CREC-2025-06-23-pt1-PgH2858.htm","The House passed the transplant bill by voice vote under suspension."],
+    ["organ-senate-amendment","119-hr1520-substitute-adopted","119:hr:1520",324,"https://www.govinfo.gov/content/pkg/CREC-2026-11-19/html/CREC-2026-11-19-pt1-PgS5788.htm","The Senate adopted the substitute from Sen. Moody (R–FL) by unanimous consent.","S.Amdt. 7028"],
+    ["organ-senate-passed","119-hr1520-senate-pass","119:hr:1520",367,"https://www.govinfo.gov/content/pkg/CREC-2026-11-19/html/CREC-2026-11-19-pt1-PgS5788.htm","The Senate passed the amended transplant bill by unanimous consent."],
+    ["organ-senate-stopgap-cloture-filed","119-hr1520-file-cloture","119:hr:1520",344,"https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6092.htm","Sen. Thune (R–SD) filed to end debate on accepting the House funding text; 17 signers."],
+    ["intel-bill-committee-vote","119-s4615-order-report","119:s:4615",282,"https://www.govinfo.gov/content/pkg/CRPT-119srpt133/html/CRPT-119srpt133.htm","Senate Intelligence Committee voted 14–3 to report its original bill."],
+    ["senate-ndaa-cloture-filed","119-s4784-cloture-jun24","119:s:4784",344,"https://www.govinfo.gov/content/pkg/CREC-2026-06-24/html/CREC-2026-06-24-pt1-PgS3192-5.htm","Sen. Thune (R–SD) filed to end debate on taking up the bill; 17 signers."],
+    ["senate-ndaa-reconsider-entered-jul14","119-s4784-reconsider-roll195","119:s:4784",369,"https://www.govinfo.gov/content/pkg/CREC-2026-07-14/html/CREC-2026-07-14-pt1-PgS3918-6.htm","Sen. Thune (R–SD) entered reconsideration of the failed cloture vote."],
+    ["senate-ndaa-proceed-jul14","119-s4784-motion-to-proceed-jul14","119:s:4784",290,"https://www.govinfo.gov/content/pkg/CREC-2026-07-14/html/CREC-2026-07-14-pt1-PgS3919.htm","Sen. Thune (R–SD) moved to take up the defense bill."],
+    ["senate-ndaa-proceed-jul20","119-s4784-motion-to-proceed-jul20","119:s:4784",290,"https://www.govinfo.gov/content/pkg/CREC-2026-07-20/html/CREC-2026-07-20-pt1-PgS4145-8.htm","Sen. Thune (R–SD) moved to take up the defense bill."],
+    ["senate-ndaa-proceed-jul23","119-s4784-motion-to-proceed-jul23","119:s:4784",290,"https://www.govinfo.gov/content/pkg/CREC-2026-07-23/html/CREC-2026-07-23-pt1-PgS4241-8.htm","Sen. Thune (R–SD) moved to take up the defense bill."],
+    ["senate-ndaa-proceed-jul27","119-s4784-motion-to-proceed-jul27","119:s:4784",290,"https://www.govinfo.gov/content/pkg/CREC-2026-07-27/html/CREC-2026-07-27-pt1-PgS4276.htm","Sen. Thune (R–SD) moved to take up the defense bill."],
+    ["senate-ndaa-proceed-withdrawn-jul23","119-s4784-withdraw-motion-jul23","119:s:4784",382,"https://www.govinfo.gov/content/pkg/CREC-2026-07-23/pdf/CREC-2026-07-23-pt1-PgS4251.pdf#page=3","Sen. Thune (R–SD) withdrew his motion to take up the bill."],
+    ["senate-ndaa-reconsider-agreed-dec20","119-s4784-dec20-reconsideration-agreed","119:s:4784",370,"https://www.govinfo.gov/content/pkg/CREC-2026-12-19/pdf/CREC-2026-12-19.pdf#page=50","The Senate agreed to reconsider the earlier cloture vote; cloture was not yet invoked."],
+    ["memorial-s1353-hearing","119-s1353:national-parks-hearing","119:s:1353",275,"https://www.energy.senate.gov/hearings/hearings-national-park-subcommittee-to-receive-testimony-on-pending-legislation/","The Senate National Parks Subcommittee heard testimony on the memorial bill."],
+    ["memorial-s1353-ordered-reported","119-s1353:ordered-reported","119:s:1353",282,"https://www.govinfo.gov/bulkdata/BILLSTATUS/119/s/BILLSTATUS-119s1353.xml","Senate Energy and Natural Resources Committee ordered the bill reported with an amendment."],
+    ["memorial-s1353-committee-amendment","119-s1353:committee-amendment-adopted","119:s:1353",324,"https://www.govinfo.gov/content/pkg/CREC-2026-11-12/html/CREC-2026-11-12-pt1-PgS5666-8.htm","The Senate adopted the memorial committee amendment by unanimous consent en bloc."],
+    ["memorial-s1353-senate-passed","119-s1353:senate-passage","119:s:1353",367,"https://www.govinfo.gov/content/pkg/CREC-2026-11-12/html/CREC-2026-11-12-pt1-PgS5666-8.htm","The Senate passed the amended memorial bill by unanimous consent en bloc."],
+    ["fia-s1353-house-debate-dec16","119-s1353:house-debate","119:s:1353",62,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/html/CREC-2026-12-16-pt1-PgH7500.htm","The House debated the fast-track motion for 40 minutes.",None,"Memorial + FIA"],
+    ["fia-s1353-senate-concurrence-motion-dec17","119-s1353:motion-plain-concur","119:s:1353",984,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) moved to accept the House surveillance amendment.",None,"Memorial + FIA"],
+    ["fia-s1353-senate-cloture-filed-dec17","119-s1353:cloture-filed","119:s:1353",344,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) filed to end debate on accepting the House amendment.",None,"Memorial + FIA"],
+    ["fia-s1353-senate-amendment-7120-dec17","119-s1353:motion-concur-further-7120","119:s:1353",984,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) moved to concur with a further amendment.","S.Amdt. 7120","Memorial + FIA"],
+    ["fia-s1353-senate-amendment-7121-dec17","119-s1353:offer-7121","119:s:1353",316,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) proposed changing S.Amdt. 7120.","S.Amdt. 7121","Memorial + FIA"],
+    ["fia-s1353-senate-referral-motion-7122-dec17","119-s1353:referral-motion-7122","119:s:1353",331,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) moved to send the House amendment to committee with instructions.","S.Amdt. 7122","Memorial + FIA"],
+    ["fia-s1353-senate-amendment-7123-dec17","119-s1353:offer-7123","119:s:1353",316,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) proposed changing the referral instructions.","S.Amdt. 7123","Memorial + FIA"],
+    ["fia-s1353-senate-amendment-7124-dec17","119-s1353:offer-7124","119:s:1353",310,"https://www.govinfo.gov/content/pkg/CREC-2026-12-16/pdf/CREC-2026-12-16-senate.pdf#page=67","Sen. Thune (R–SD) proposed changing S.Amdt. 7123.","S.Amdt. 7124","Memorial + FIA"],
+    ["fia-s1353-senate-paul-filed-dec18","119-s1353:file-7137","119:s:1353",308,"https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18.pdf#page=49","Sen. Paul (R–KY) submitted the warrant amendment in writing.","S.Amdt. 7137","Memorial + FIA"],
+    ["fia-s1353-senate-paul-lie-on-table-dec18","119-s1353:order-lie-7137","119:s:1353",309,"https://www.govinfo.gov/content/pkg/CREC-2026-12-18/pdf/CREC-2026-12-18.pdf#page=49","The Senate ordered the written amendment to lie on the table; no vote.","S.Amdt. 7137","Memorial + FIA"],
+]
+
 def source_rows(record):
     return [[x["locator"],x["url"]] for x in record["evidence"]]
 def binding(record):
@@ -565,6 +600,33 @@ def compile_native(base, root):
             story=method_story(record,event,atlas,target_map,people,data["billColors"].get(event.get("lane"),{}).get("act"))
             if story:stories.append(story)
         if stories and not event.get("keepSpecificLegacyLabel"):event["v2MethodStories"]=stories
+    # Editorially compress verified non-custody actions by exact record ID,
+    # primary-source locator, measure, date and atlas method. Preserve actions
+    # and their amendment IDs, rather than generic prose that obscures outcomes.
+    for native,eid,target,mid,proof,body,*extra in REVIEWED_ACTION_BADGES:
+        event=byid[native]; record=history[eid]
+        assert not event.get("backboneEvidence"), native
+        assert event["date"]==record["date"] and target in record["targets"] and record["method_id"]==mid, native
+        assert record["custody"]["effect"]=="none" and not record.get("roll"), native
+        specific=[v for v in record["custody"]["evidence"] if v["url"]==proof]
+        assert specific and any(v["url"]==proof for v in record["evidence"]), native
+        for v in specific:
+            source=[v["locator"],v["url"]]
+            if source not in event["sources"]:event["sources"].append(source)
+        event["backboneEvidence"]=[binding(record)]
+        story=method_story(record,event,atlas,target_map,people,data["billColors"].get(event.get("lane"),{}).get("act"))
+        assert story is not None, native
+        stamp=story["text"].split(" · ",1)[0]
+        code,act=(extra+[None,None])[:2]
+        if code:
+            number=code.split()[-1]
+            assert code.startswith("S.Amdt. ") and (("119:samdt:"+number) in str(record["args"]) or ("S.Amdt."+number) in str(record["args"])), native
+        else:
+            code=({"hr":"H.R.","s":"S."}[target.split(":")[1]])+" "+target.split(":")[2]
+        story["atlasExplanation"]=atlas[mid][5]
+        story["text"]=" · ".join((stamp,act or target_map.get(target,"N/A"),code,story["heading"]+": "+body))
+        story["source"]=proof
+        event["v2MethodStories"]=[story]
     data["backbone"]["previewVersion"]="v2.0.0-dev"
     data["backbone"]["methodBadgeCoverage"]={"bound":sum(bool(e.get("v2MethodStories")) for e in data["events"]),"nativeRecords":len(data["events"])}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
