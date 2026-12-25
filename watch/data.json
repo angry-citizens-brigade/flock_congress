@@ -5077,6 +5077,7 @@
     },
     {
       "id": "ndaa-11244-published",
+      "custodyIsraelPolicy": "Israel policy context: H.R. 11244 §6612 addresses congressional notice for certain reductions in U.S. intelligence sharing with covered partners including Israel; it does not set a corresponding notice for expansion.",
       "lane": "house",
       "track": "New NDAA",
       "date": "2026-12-08",
@@ -10670,6 +10671,7 @@
     },
     {
       "id": "ndaa-rogers-recall-request-dec22",
+      "custodyIsraelPolicy": "Israel policy context: this statement appears alongside the pending defense package with §6612 intelligence-sharing provisions. The statement requests a return of Congress, does not identify a specific bill or policy, and does not establish the speaker’s nationality, allegiance, or motive.",
       "lane": "house",
       "track": "FY2027 NDAA",
       "date": "2026-12-22",

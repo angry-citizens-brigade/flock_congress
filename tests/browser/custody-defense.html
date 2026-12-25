@@ -94,20 +94,22 @@ const frames=[
       if(scenario==='sources'){
         const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
         const eyes=q('#board-watch-visible'), win=doc.defaultView;
-        assert(receiver?.hasAttribute('data-custody-policy-caution')&&receiver.hasAttribute('data-custody-inline-watch')&&
+        assert(receiver?.hasAttribute('data-custody-policy-caution')&&!receiver.hasAttribute('data-custody-inline-watch')&&
           receiver.firstElementChild.matches('.conduct-exclamation')&&receiver.firstElementChild.textContent==='!'&&
-          receiver.firstElementChild.nextElementSibling.matches('[data-icon="frankenstein"]')&&
+          receiver.querySelector('.custody-debate-support .custody-board-flag-face')?.textContent==='🇮🇱'&&receiver.querySelector('[data-icon="frankenstein"]')&&
           win.getComputedStyle(receiver.firstElementChild).color==='rgb(165, 33, 35)',
           'the red policy caution precedes the existing published-text metaphor');
-        const hiddenEyes=win.getComputedStyle(receiver,'::before').content;
+        const hiddenEyes=win.getComputedStyle(receiver,'::after').content;
+        const beforeEye=receiver.getBoundingClientRect().width;
         assert(!eyes.checked&&hiddenEyes==='none','eyes respect the default watch filter');
         eyes.click();
-        assert(win.getComputedStyle(receiver,'::before').content.includes('👀')&&
-          win.getComputedStyle(receiver,'::before').position==='static'&&
-          win.getComputedStyle(receiver,'::after').content==='none',
-          'watch eyes render inline before the caution and existing icon, without a duplicate overlay');
+        const eye=win.getComputedStyle(receiver,'::after');
+        assert(eye.content.includes('👀')&&eye.position==='absolute'&&eye.left==='0px'&&
+          new win.DOMMatrix(eye.transform).e<0&&win.getComputedStyle(receiver,'::before').content==='none'&&
+          receiver.getBoundingClientRect().width===beforeEye,
+          'watch eyes render outside the left badge outline without changing badge width');
         eyes.click();
-        assert(win.getComputedStyle(receiver,'::before').content==='none'&&
+        assert(win.getComputedStyle(receiver,'::after').content==='none'&&
           receiver.firstElementChild.textContent==='!','hiding watch eyes retains the independent policy caution');
         receiver.click();
         const caution=q('#inspector [data-metaphor="policy-caution"]');
@@ -118,6 +120,7 @@ const frames=[
           caution.textContent.includes('such as Israel')&&
           caution.querySelector('a[href$="#page=2577"]'),
           'badge panel defines the caution in the same format as other scrutiny marks and links the provision');
+        assert(q('#inspector [data-metaphor="israel-policy-context"]')?.textContent.includes('§6612'),'Israeli flag denotes policy context');
         q('[data-close-evidence]').click();
         const scroll=q('#custody-scroll'), coords=()=>[scroll.scrollLeft,scroll.scrollTop,receiver.getBoundingClientRect().left].join(':');
         const before=coords();
