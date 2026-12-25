@@ -11,8 +11,8 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1165,1165,74))
-        self.assertEqual(len({g['id'] for g in evidence['gaps']}),74)
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1207,1207,78))
+        self.assertEqual(len({g['id'] for g in evidence['gaps']}),78)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
         self.assertIn('not yet the entire ledger',evidence['coverageNote'])
@@ -151,6 +151,24 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertEqual(self.events['fia-warrant-rule-vote']['date'],'2026-12-09')
         self.assertIn('6–6',self.events['fia-warrant-rule-vote']['title'])
         self.assertEqual(len(event['sources']),2)
+    def test_ndaa_source_rows_and_rosters_are_bound_without_duplicate_stops(self):
+        ledger=json.loads((ROOT/'backbone-review/ledger.json').read_text())
+        audit=ledger['audit']['dec24_hr11244_rule1691_1699']
+        self.assertEqual(len(audit['source_action_crosswalk']),39)
+        self.assertEqual(len(audit['prior_shared_records']),2)
+        self.assertEqual(sum(audit['roll_roster_counts'].values()),2160)
+        self.assertEqual(len(audit['committee_record_tables_raw']),7)
+        for lid,roll,yes,no,nv in [('ndaa-11244-rule-rejected',351,197,224,11),('ndaa-1699-previous-question',358,213,210,9),('ndaa-1699-rule-rejected',359,212,216,4),('ndaa-11244-suspension-failed-dec16',366,205,216,11)]:
+            e=self.events[lid]
+            r=e['backboneRoll']
+            self.assertEqual((r['id'],r['yea'],r['nay'],r['not_voting'],r['verifiedPositionCount']),(f'119:house:2:{roll}',yes,no,nv,432))
+            self.assertNotIn('custodyRoute',e)
+            self.assertIn('H.Res.' if roll!=366 else 'H.R. 11244',e['v2MethodStories'][0]['text'])
+        rolls=self.events['ndaa-11244-rule-rejected']['backboneRelatedRolls']
+        self.assertEqual([r['id'] for r in rolls],['119:house:2:351','119:house:2:350'])
+        self.assertFalse(self.events['ndaa-11244-house-referral']['backboneObservation']['routeVerified'])
+        self.assertIn('Book II',self.events['ndaa-11244-suspension-motion-dec16']['means'])
+        self.assertIn('Omar',self.events['ndaa-11244-suspension-failed-dec16']['means'])
     def test_no_duplicate_roll_or_mutation(self):
         self.assertEqual(len(self.data['events']),len(self.base['events'])+5)
         self.assertEqual(len(self.data['replay']),len(self.base['replay'])+5)

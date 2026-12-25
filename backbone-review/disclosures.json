@@ -1,13 +1,13 @@
 {
   "schema": "v2-disclosure-register-review-0.1",
   "status": "review_only_not_release_certified",
-  "ledger": "backbone-reconciled-mixed-review-dec24-hconres126.review.json",
-  "ledger_sha256": "8568010be3c0b64bb1a4ece1d52af6aa30f5e27725fd903a85c37125b2857f07",
-  "checked_at": "2026-12-25T05:09:06.065295+00:00",
+  "ledger": "backbone-reconciled-mixed-review-dec25-hr11244-rev2.review.json",
+  "ledger_sha256": "38628dd2c84fea00a9709cfeee7d2f331c3948f2e210fd082d19e6684a0e1840",
+  "checked_at": "2026-12-25T07:51:00+00:00",
   "scope": "date and custody holds in this reviewed ledger only; not all Congressional activity or source gaps",
   "policy": "Disclose known gaps, render partial observations without invented steps, preserve the original record and append dated backfill with evidence.",
-  "gap_count": 74,
-  "distinct_affected_events": 74,
+  "gap_count": 78,
+  "distinct_affected_events": 78,
   "gaps": [
     {
       "gap_id": "gap:119-hconres126-house-referral:custody_handoff",
@@ -121,6 +121,90 @@
         {
           "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hconres/BILLSTATUS-119hconres126.xml",
           "locator": "BillStatus bill/actions/item reverse index 7: Considered pursuant to a previous order of the House. (consideration: CR H6842-6849)"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11244-additional-referral-budget:custody_handoff",
+      "event_id": "119-hr11244-additional-referral-budget",
+      "targets": [
+        "119:hr:11244"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11244.xml",
+          "locator": "BillStatus hr11244 bill/actions/item reverse index 11: Referred to the Committee on Armed Services, and in addition to the Committee on the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11244-introduced:custody_handoff",
+      "event_id": "119-hr11244-introduced",
+      "targets": [
+        "119:hr:11244"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11244.xml",
+          "locator": "BillStatus hr11244 bill/actions/item reverse index 13: Introduced in House"
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11244-primary-referral-armed-services:custody_handoff",
+      "event_id": "119-hr11244-primary-referral-armed-services",
+      "targets": [
+        "119:hr:11244"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11244.xml",
+          "locator": "BillStatus hr11244 bill/actions/item reverse index 12: Referred to the Committee on Armed Services, and in addition to the Committee on the Budget, for a period to be subsequently determined by the Speaker, in each case for consideration of such provisions as fall within the jurisdiction of the committee concerned."
+        }
+      ],
+      "partial_positions": [],
+      "display": "static_observation_no_animation",
+      "backfill_check": "Reconcile the exact earlier and later text edition, location, transfer evidence and route; do not infer intermediate stops.",
+      "status": "open",
+      "resolution_event_ids": []
+    },
+    {
+      "gap_id": "gap:119-hr11244-suspension-motion:custody_handoff",
+      "event_id": "119-hr11244-suspension-motion",
+      "targets": [
+        "119:hr:11244"
+      ],
+      "type": "custody_handoff_unverified",
+      "known": "The official record establishes the documented procedural action or partial location evidence.",
+      "missing": "A complete source-backed custody handoff or exact edition continuity is not established; the observed action is not itself proof of movement.",
+      "evidence": [
+        {
+          "url": "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr11244.xml",
+          "locator": "BillStatus hr11244 bill/actions/item reverse index 6: Considered under suspension of the rules. (consideration: CR H7266-7271)"
         }
       ],
       "partial_positions": [],

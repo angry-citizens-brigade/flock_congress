@@ -295,6 +295,62 @@ def compile_native(base, root):
     iran_vote["means"]+=" The prior order automatically closed debate; the initial voice opinion of noes was superseded by Massie's demand and the recorded 213–208 vote. Reconsideration was laid on the table, not a separate merits vote."
     bind_observation("iran-withdrawal-senate-referred",["119-hconres126-senate-receipt","119-hconres126-senate-referral"],
                      "iran-withdrawal","sc","senate_committee","The referred Senate edition documents Dec. 11 receipt and referral to Foreign Relations, but not an exact intermediate location or delivery route. There was no Senate approval at that stop.")
+    # H.R. 11244 and its two failed rule routes: use existing editorial badges.
+    # Keep all five Clerk rosters in the reviewed ledger; surface only concise
+    # results and direct official source links on the board. No additional train.
+    ndaa_prefix="119-hr11244-"
+    def ndaa_group(native,keys,note=""):
+        event=byid[native]
+        for key in keys:
+            eid=key if key.startswith("119-") else ndaa_prefix+key
+            record=history[eid]
+            assert event["date"]==record["date"],(native,eid)
+            if record.get("roll"):
+                rr=record["roll"]
+                assert len({a["actor_id"] for a in record["actor_refs"] if a["role"].startswith("vote_")})==432
+                url="https://clerk.house.gov/evs/2026/roll"+rr["id"].split(":")[-1]+".xml"
+                assert any(v["url"]==url for v in record["evidence"])
+                # One full-roster link, not 432 near-identical inspector links.
+                bound={"event_id":eid,"method_id":record["method_id"],"targets":record["targets"],"roll_id":rr["id"],"source":url}
+                if not event.get("backboneRoll"):
+                    event["backboneRoll"]={k:rr[k] for k in ("id","yea","nay","not_voting")}
+                    event["backboneRoll"]["verifiedPositionCount"]=432
+                event.setdefault("backboneRelatedRolls",[]).append({"id":rr["id"],"yea":rr["yea"],"nay":rr["nay"],"not_voting":rr["not_voting"],"source":url,"verifiedPositionCount":432})
+                sources=[["Official Clerk roll "+rr["id"].split(":")[-1]+" · all 432 recorded positions",url]]
+            else:
+                bound=binding(record);sources=source_rows(record)
+            event.setdefault("backboneEvidence",[]).append(bound)
+            for source in sources:
+                if source not in event["sources"]:event["sources"].append(source)
+        if note:event["means"]+=" "+note
+    ndaa_group("ndaa-11244-published",["introduced"],"The introduced edition and BillStatus separately establish introduction on Dec. 8. Publication alone does not establish a custody transfer.")
+    byid["ndaa-11244-published"]["processLink"].pop("edges",None)
+    byid["ndaa-11244-published"]["custodyKind"]="procedure"
+    bind_observation("ndaa-11244-house-referral",[ndaa_prefix+"primary-referral-armed-services",ndaa_prefix+"additional-referral-budget"],
+                     "ndaa-compromise","hc","house_committee","Both referrals are verified on Dec. 8; the exact intermediate custody and delivery routes are not. Neither committee approved the bill at this stop.")
+    ndaa_group("ndaa-11244-crow-rule-vote-430",["rule1691-committee-access-430"])
+    ndaa_group("fia-warrant-rule-vote",["rule1691-committee-access-432"])
+    ndaa_group("ndaa-11244-rule-recommended",["119-hr11245-rule1691-reported","rule1691-committee-order-report","rule1691-calendar","rule1691-committee-access-431"],
+      "Rules also denied floor access to the Turner pension amendment, 5–6. A conditional direction to combine the two bills never took effect.")
+    ndaa_group("ndaa-11244-rule-rejected",["119-hr11245-rule1691-rejected","rule1691-previous-question-roll350","rule1691-callup","rule1691-debate","rule1691-pq-motion","rule1691-voice-opinion","rule1691-demand","rule1691-postponed","rule1691-postponed-resumed","rule1691-reconsider-tabled"],
+      "Before rejecting the rule, the House voted 212–210 to order the previous question (roll 350; 10 not voting). A preliminary voice opinion and postponed vote preceded that result. The two recorded votes were procedural, not merits votes.")
+    ndaa_group("ndaa-11244-crow-rule-vote-439",["rule1699-committee-access-439"])
+    ndaa_group("ndaa-1699-rule-recommended",["rule1699-reported","rule1699-committee-order-report","rule1699-calendar","rule1699-committee-access-440"],
+      "Rules also denied floor access to Huffman’s land-transfer amendment, 3–7. The conditional H.R. 2306 route never took effect.")
+    ndaa_group("ndaa-1699-previous-question",["rule1699-previous-question-roll358","rule1699-callup","rule1699-debate","rule1699-pq-motion","rule1699-voice-opinion","rule1699-demand","rule1699-postponed","rule1699-postponed-resumed"],
+      "The earlier voice opinion was superseded by roll 358. Ordering the previous question was distinct from adopting the rule.")
+    ndaa_group("ndaa-1699-rule-rejected",["rule1699-rejected","rule1699-reconsider-tabled"])
+    ndaa_group("ndaa-11244-suspension-motion-dec16",["suspension-motion"],
+      "The floor record points to Book II for the text as moved. Exact edition continuity with the introduced text remains unverified.")
+    ndaa_group("ndaa-11244-fast-track-debate-dec16",["suspension-debate-start","suspension-general-leave","suspension-debate-resumed"],
+      "Rogers and Smith each controlled 20 minutes; resuming debate was not a second allocation. General leave was granted without objection.")
+    ndaa_group("ndaa-11244-vote-postponed-dec16",["suspension-postposed","suspension-voice-opinion","suspension-demand"],
+      "The Chair provisionally believed two-thirds favored passage; Smith demanded yeas and nays, which superseded that opinion.")
+    ndaa_group("ndaa-11244-suspension-failed-dec16",["suspension-roll366","suspension-resumed","suspension-reconsider-tabled"],
+      "Roll 366 confirms 205 yes, 216 no and 11 not voting. Veasey's change is in the final tally; Omar’s stated intended no was not counted. The exact text as moved remains unverified; no House passage or Senate transfer occurred.")
+    failed=byid["ndaa-11244-suspension-failed-dec16"]
+    failed["recordedVote"]={"tally":"205 yes, 216 no, 11 not voting; two-thirds threshold not met.","source":"https://clerk.house.gov/evs/2026/roll366.xml","sourceLabel":"Official Clerk roll 366 · all 432 recorded positions"}
+    # Source clocks are not independent exact event clocks; no new replay stops.
     # Nov 16 is the Clerk's notice of passage, not the Nov 17 receipt and desk hold.
     notice=byid["memorial-s1353-house-received"]
     notice_ids=["119-s1353:senate-message-transmit","119-s1353:house-senate-notice-nov16"]
@@ -441,7 +497,7 @@ def compile_native(base, root):
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
-        "coverageNote":"The board highlights consequential actions. All 1,165 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
+        "coverageNote":"The board highlights consequential actions. All 1,207 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. H.R. 11244 and H.Res. 1691/1699 account for 39 top-level source rows, including five complete House roll rosters (2,160 positions). Two shared rule IDs are retained, seven committee vote tables preserved, and four new custody gaps disclosed. Exact suspension text-as-moved and counts supporting recorded-vote demands remain unverified. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
     with (p/"atlas.tsv").open(encoding="utf-8-sig",newline="") as f:
         atlas={int(r[0]):r for r in list(csv.reader(f,delimiter="\t"))[1:]}
     people={v["bioguide"]:v for v in data["people"].values() if v.get("bioguide")}
