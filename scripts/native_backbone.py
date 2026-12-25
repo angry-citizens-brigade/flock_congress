@@ -105,6 +105,15 @@ def compile_native(base, root):
             assert yesno and tuple(map(int,yesno.groups()))==(roll["yea"],roll["nay"]), (lid,tally,roll["id"])
         event["backboneRoll"]={k:roll[k] for k in ("id","yea","nay","not_voting")}
         event["backboneEvidence"]=[{"event_id":eid,"method_id":record["method_id"],"targets":record["targets"],"roll_id":rid,"source":url}]
+        if lid=="senate-2913-cloture-failed":
+            vote_counts=Counter(a["role"] for a in record["actor_refs"])
+            assert vote_counts=={"vote_yea":45,"vote_nay":50,"vote_not_voting":5}
+            assert len({a["actor_id"] for a in record["actor_refs"]})==100
+            event["backboneRoll"]["verifiedPositionCount"]=100
+            event["recordedVote"]["sourceLabel"]="Official roll call · all 100 positions"
+            proof=["Congressional Record · independently matched roll 300", "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm"]
+            assert proof[1] in urls
+            if proof not in event["sources"]:event["sources"].append(proof)
     # Bind existing public history to the independently retrieved exact
     # measure, date and action. Multiple referrals are one editorial badge,
     # never nine invented separate board movements.

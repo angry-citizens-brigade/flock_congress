@@ -50,6 +50,20 @@ class NativeBackboneTest(unittest.TestCase):
         for lid,tally in [('ukraine-discharge-vote',(218,204)),('ukraine-rule-vote',(216,204)),('ukraine-house-passed',(226,195)),('senate-2913-cloture-failed',(45,50))]:
             r=self.events[lid]['backboneRoll']
             self.assertEqual((r['yea'],r['nay']),tally)
+    def test_senate300_dated_roster_provenance(self):
+        e=self.events["senate-2913-cloture-failed"]
+        self.assertEqual(e["backboneRoll"]["verifiedPositionCount"],100)
+        self.assertIn("100 positions",e["recordedVote"]["sourceLabel"])
+        self.assertTrue(any("PgS6089-2" in u for _,u in e["sources"]))
+        ledger=json.loads((ROOT/"backbone-review/ledger.json").read_text())
+        r=next(x for x in ledger["records"] if x["event_id"]=="119-hr2913-senate-roll300")
+        by_label={a["label"]:a["actor_id"] for a in r["actor_refs"]}
+        self.assertEqual(len(by_label),100)
+        self.assertEqual(by_label["Husted (R-OH)"],"member:H001104")
+        self.assertEqual(by_label["Graham (R-SC)"],"member:G000608")
+        self.assertNotIn("Brown (D-OH)",by_label)
+        self.assertEqual(r["vote_identity_review"]["later_identity_crosswalk_date"],"2026-12-11")
+        self.assertTrue(all(x["source_native_lis_id"] is None for x in r["vote_identity_review"]["identity_positions"].values()))
     def test_rule1700_second_meeting_without_fictional_house_vote(self):
         event=self.events[FIA_RULE_NATIVE]
         self.assertEqual([x['event_id'] for x in event['backboneEvidence']],FIA_RULE_IDS)
