@@ -11,8 +11,8 @@ class NativeBackboneTest(unittest.TestCase):
         cls.events={r['id']:r for r in cls.data['events']}
     def test_complete_source_inventory_not_complete_congress(self):
         evidence=self.data['backbone']
-        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1151,1151,69))
-        self.assertEqual(len({g['id'] for g in evidence['gaps']}),69)
+        self.assertEqual((evidence['recordCount'],evidence['classifiedCount'],evidence['gapCount']),(1165,1165,74))
+        self.assertEqual(len({g['id'] for g in evidence['gaps']}),74)
         self.assertGreater(evidence['sourceCounts']['FIA'],0)
         self.assertGreater(evidence['sourceCounts']['Ukraine'],0)
         self.assertIn('not yet the entire ledger',evidence['coverageNote'])
@@ -77,6 +77,19 @@ class NativeBackboneTest(unittest.TestCase):
             self.assertFalse(event.get("processLink",{}).get("edges"))
         self.assertEqual(self.events["fia-house-introduced"]["backboneEvidence"][0]["method_id"],2)
         self.assertEqual(self.events["ukraine-senate-first-reading"]["backboneEvidence"][0]["method_id"],253)
+    def test_iran_resolution_source_inventory_without_duplicate_vote_or_handoff(self):
+        self.assertEqual(self.data['backbone']['sourceCounts']['Iran withdrawal'],14)
+        for lid,node,ids in (("iran-withdrawal-house-referred","hc",[11]),("iran-withdrawal-house-taken-up","hf",[85,94,59,94]),("iran-withdrawal-senate-referred","sc",[251,257])):
+            event=self.events[lid]
+            self.assertFalse(event["backboneObservation"]["routeVerified"])
+            self.assertEqual(event["backboneObservation"]["node"],node)
+            self.assertEqual([r["method_id"] for r in event["backboneEvidence"]],ids)
+        vote=self.events["iran-withdrawal-house-passed"]
+        self.assertEqual([r["method_id"] for r in vote["backboneEvidence"]],[130,55,136,139,134])
+        self.assertEqual(vote["backboneRoll"]["verifiedPositionCount"],432)
+        self.assertEqual((vote["backboneRoll"]["yea"],vote["backboneRoll"]["nay"],vote["backboneRoll"]["not_voting"]),(213,208,11))
+        self.assertIn("superseded",vote["means"])
+        self.assertNotIn("edges",self.events["iran-withdrawal-house-debate-consent"]["processLink"])
     def test_ukraine_floor_detail_without_extra_final_votes(self):
         senate=self.events["senate-2913-cloture-failed"]
         self.assertEqual([r["method_id"] for r in senate["backboneEvidence"]],[347,345,294,369])

@@ -35,6 +35,7 @@ ROLL_ALIASES = {
     "fia-s1353-senate-concurred-dec20": "119-s1353:vote339",
     "fia-s1353-house-passed-dec16": "119-s1353:house-roll365",
     "senate-ndaa-cloture-failed-dec20": "119-senate-2-roll340",
+    "iran-withdrawal-house-passed":"119-hconres126-house-roll354",
     "ukraine-discharge-vote":"119-hres518-house-roll200",
     "ukraine-rule-vote":"119-hres518-house-roll206",
     "ukraine-house-passed":"119-hr2913-house-roll207",
@@ -58,6 +59,7 @@ def compile_native(base, root):
         m=re.fullmatch(r"(H\.R\.|S\.)\s+(\d+)",item["label"])
         if m:
             target_map[f"119:{'hr' if m[1]=='H.R.' else 's'}:{m[2]}"]=item["act"]
+    target_map["119:hconres:126"]="Iran withdrawal"
     counts=Counter()
     for record in history.values():
         for act in {target_map[t] for t in record["targets"] if t in target_map}:
@@ -114,6 +116,11 @@ def compile_native(base, root):
             proof=["Congressional Record · independently matched roll 300", "https://www.govinfo.gov/content/pkg/CREC-2026-12-09/html/CREC-2026-12-09-pt1-PgS6089-2.htm"]
             assert proof[1] in urls
             if proof not in event["sources"]:event["sources"].append(proof)
+        if lid=="iran-withdrawal-house-passed":
+            assert Counter(a["role"] for a in record["actor_refs"])=={"vote_yea":213,"vote_nay":208,"vote_not_voting":11}
+            assert len({a["actor_id"] for a in record["actor_refs"]})==432
+            event["backboneRoll"]["verifiedPositionCount"]=432
+            event["recordedVote"]["sourceLabel"]="Official roll call · all 432 recorded positions"
     # The adopted June 4 rule deemed the previous question ordered.
     # Attach the actual procedural record to the existing passage inspector:
     # never invent an additional motion, vote, or transport.
@@ -138,6 +145,8 @@ def compile_native(base, root):
       "ukraine-senate-first-reading":["119-hr2913-senate-reading-first"],
       "ukraine-senate-calendar":["119-hr2913-senate-reading-second","119-hr2913-senate-calendar"],
       "senate-procedure":["119-hr2913-senate-proceed-motion","119-hr2913-senate-cloture-filed"],
+      "iran-withdrawal-house-introduced":["119-hconres126-introduced"],
+      "iran-withdrawal-house-debate-consent":["119-hconres126-debate-order"],
       "fia-house-introduced":["119-hr11245-introduced"],
       "fia-house-referred":["119-hr11245-referral-hsju00","119-hr11245-referral-hlig00"],
     }
@@ -193,7 +202,9 @@ def compile_native(base, root):
         event["means"]+=" "+explanation
         event["backboneCustodyContext"]=explanation
         event["custodyKind"]="procedure"
-        event.setdefault("boardMarker",{"icon":"procedure","billKey":bill,"label":event["title"]})
+        marker={"icon":"procedure","label":event["title"]}
+        if bill in data["billColors"]:marker["billKey"]=bill
+        event.setdefault("boardMarker",marker)
         if "processLink" in event:
             link=event["processLink"];link.pop("handoff",None);link.pop("edges",None)
             link["explanation"]=explanation
@@ -216,6 +227,23 @@ def compile_native(base, root):
                      "ukraine","sf","senate_calendar","The July 20 second reading and Calendar No. 462 are documented; no committee referral or Senate debate is documented at this stop.")
     bind_observation("fia-house-referred",["119-hr11245-referral-hsju00","119-hr11245-referral-hlig00"],
                      "fia","hc","house_committee","The introduced text records both referrals on Dec. 8, but their exact delivery routes and times are unverified. This single committee position represents both referrals, not passage or a committee report.")
+    bind_observation("iran-withdrawal-house-referred",["119-hconres126-house-referral"],
+                     "iran-withdrawal","hc","house_committee","The introduced resolution names House Foreign Affairs; the exact delivery route is unverified. This is not a committee report or approval.")
+    consent=byid["iran-withdrawal-house-debate-consent"]
+    consent["processLink"].pop("edges",None)
+    consent["custodyKind"]="procedure"
+    bind_observation("iran-withdrawal-house-taken-up",["119-hconres126-taken-up","119-hconres126-debate-start","119-hconres126-remarks-extension","119-hconres126-debate-resumed"],
+                     "iran-withdrawal","hf","house_floor","The House took up the separate resolution under a unanimous-consent order; one hour of debate was allocated among Mast, Meeks and Massie, with five legislative days to revise remarks. Resuming debate was not a second hour. No exact text-delivery route is established.")
+    iran_vote=byid["iran-withdrawal-house-passed"]
+    for eid in ("119-hconres126-previous-question","119-hconres126-voice-opinion","119-hconres126-demand-yeas","119-hconres126-reconsider-tabled"):
+        record=history[eid]
+        assert record["date"]==iran_vote["date"] and record["custody"]["effect"]=="none"
+        iran_vote["backboneEvidence"].append(binding(record))
+        for source in source_rows(record):
+            if source not in iran_vote["sources"]:iran_vote["sources"].append(source)
+    iran_vote["means"]+=" The prior order automatically closed debate; the initial voice opinion of noes was superseded by Massie's demand and the recorded 213–208 vote. Reconsideration was laid on the table, not a separate merits vote."
+    bind_observation("iran-withdrawal-senate-referred",["119-hconres126-senate-receipt","119-hconres126-senate-referral"],
+                     "iran-withdrawal","sc","senate_committee","The referred Senate edition documents Dec. 11 receipt and referral to Foreign Relations, but not an exact intermediate location or delivery route. There was no Senate approval at that stop.")
     # Nov 16 is the Clerk's notice of passage, not the Nov 17 receipt and desk hold.
     notice=byid["memorial-s1353-house-received"]
     notice_ids=["119-s1353:senate-message-transmit","119-s1353:house-senate-notice-nov16"]
@@ -362,6 +390,6 @@ def compile_native(base, root):
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
-        "coverageNote":"The board highlights consequential actions. All 1,151 canonical events in this reviewed inventory are method-classified; 1,152 source rows include two descriptions of a single discharge motion. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
+        "coverageNote":"The board highlights consequential actions. All 1,165 canonical events in this reviewed inventory are method-classified. The H.Res. 518 discharge action alias remains preserved. H.Con.Res. 126 accounts for all 13 top-level BillStatus rows plus independently verified floor detail, including all 432 positions on roll 354. This is not exhaustive Congressional coverage. The Ukraine and standalone FIA bill-status ledgers account for all 50 top-level source rows (including related H.Res. 518), but the exact discharge signature count and support for the rule recorded-vote demand are unverified; further detail, identity and custody gaps remain. The public Git Congress archive contains available text history, not yet the entire ledger."}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data
