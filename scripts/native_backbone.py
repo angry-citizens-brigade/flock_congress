@@ -179,6 +179,74 @@ def compile_native(base, root):
         assert any(package in u for _,u in old["sources"]) and any(package in e["url"] for e in record["evidence"])
         old["backboneEvidence"]=[binding(record)]
         old["custodyRoute"]={"billKey":bill,"from":start,"to":end,"kind":"routing","label":old["title"]}
+    # Published messages and official destination observations are not
+    # continuous edition handoffs. Keep established native node positions,
+    # but suppress legacy route animation on expressly unknown custody.
+    def bind_observation(native,ids,bill,node,location,explanation):
+        event=byid[native]
+        records=[history[i] for i in ids]
+        assert all(r["date"]==event["date"] for r in records)
+        assert any(r["custody"]["effect"]=="unknown" for r in records)
+        event["backboneEvidence"]=[binding(r) for r in records]
+        event["backboneObservation"]={"billKey":bill,"node":node,"routeVerified":False,"observedLocation":location}
+        event.pop("custodyRoute",None)
+        event["means"]+=" "+explanation
+        event["backboneCustodyContext"]=explanation
+        event["custodyKind"]="procedure"
+        event.setdefault("boardMarker",{"icon":"procedure","billKey":bill,"label":event["title"]})
+        if "processLink" in event:
+            link=event["processLink"];link.pop("handoff",None);link.pop("edges",None)
+            link["explanation"]=explanation
+        for r in records:
+            for source in source_rows(r):
+                if source not in event["sources"]:event["sources"].append(source)
+        for frame in data["replay"]:
+            if native in frame.get("records",[]):
+                chip=frame.get("chipStatus",{}).get(bill,{})
+                chip.pop("via",None)
+    bind_observation("organ-senate-referral",["119-hr1520-senate-receipt","119-hr1520-senate-read-twice","119-hr1520-senate-referral"],
+                     "organ","sc","senate_committee","The referred Senate edition establishes HELP Committee as the observed destination. Exact intermediate custody and delivery route are unverified.")
+    bind_observation("organ-house-funding-received-senate",["119-hr1520-senate-receive-dec","119-hr1520-senate-lay-message"],
+                     "organ","sf","senate_desk_then_floor","The reading clerk delivered the House message at 1:59 p.m. Eastern; the message was later laid before the Senate. This verifies Senate receipt and floor consideration, not continuous text delivery.")
+    bind_observation("fia-s1353-senate-received-dec17",["119-s1353:senate-receive-house-amendment","119-s1353:senate-hold-house-amendment"],
+                     "s1353","sf","senate_desk","House reading clerk Mrs. Alli delivered the message at 12:35 a.m. Eastern. Held at the Senate desk; the floor-access card represents the receiving chamber, not floor debate or a verified text-delivery route.")
+    # Nov 16 is the Clerk's notice of passage, not the Nov 17 receipt and desk hold.
+    notice=byid["memorial-s1353-house-received"]
+    notice_ids=["119-s1353:senate-message-transmit","119-s1353:house-senate-notice-nov16"]
+    nr=[history[i] for i in notice_ids]
+    assert all(r["date"]==notice["date"] and r["custody"]["effect"]=="none" for r in nr)
+    notice["backboneEvidence"]=[binding(r) for r in nr]
+    notice["backboneMessageOnly"]=True
+    notice["custodyKind"]="procedure"
+    notice["boardMarker"]={"icon":"procedure","billKey":"s1353","label":"Nov. 16 · House Clerk receives Senate passage notice"}
+    notice["means"]="The Nov. 16 notice confirms Senate passage, not physical transfer of the bill. The House formally received and held it at the desk on Nov. 17."
+    notice["backboneCustodyContext"]=notice["means"]
+    notice["processLink"].pop("handoff",None);notice["processLink"].pop("edges",None)
+    notice["processLink"]["caption"]="House Clerk receives Senate passage notice"
+    notice["processLink"]["explanation"]=notice["means"]
+    for r in nr:
+        for source in source_rows(r):
+            if source not in notice["sources"]:notice["sources"].append(source)
+    for frame in data["replay"]:
+        if notice["id"] in frame.get("records",[]):
+            frame["label"]="House Clerk receives Senate passage notice"
+            frame["note"]=notice["means"]
+    receipt_ids=["119-s1353:house-receipt","119-s1353:house-desk-hold"]
+    rr=[history[i] for i in receipt_ids]
+    assert all(r["date"]=="2026-11-17" and r["custody"]["effect"]=="unknown" for r in rr)
+    assert rr[1]["custody"]["positions"][0]["after"]["location"]=="house_desk"
+    house_desk={"id":"v2-s1353-house-desk-nov17","lane":"s1353","track":"S. 1353 · Memorial bill",
+      "date":"2026-11-17","title":"S. 1353 · House receives bill and holds it at the desk",
+      "actor":"House of Representatives","status":"Receipt and desk hold · date only",
+      "fact":"The House received S. 1353 and held it at the desk on Nov. 17. The Clerk had received notice of Senate passage the day before.",
+      "backboneCustodyContext":"House desk observed; exact delivery route unverified. No floor debate at receipt.",
+      "means":"House floor-access represents the observed House desk location; no floor debate, referral, or verified physical transfer route is established.",
+      "why":"Separates the passage notification from receipt of the measure, before the later surveillance rewrite.",
+      "terms":["s1353"],"sharedActs":["Memorial","FIA"],"custodyKind":"procedure",
+      "boardMarker":{"icon":"procedure","billKey":"s1353","code":"S. 1353","label":"House receives S. 1353 · held at desk"},
+      "sources":[list(s) for s in sorted({tuple(s) for r in rr for s in source_rows(r)})],
+      "backboneEvidence":[binding(r) for r in rr],
+      "backboneObservation":{"billKey":"s1353","node":"hf","routeVerified":False,"observedLocation":"house_desk"}}
     # Source-bound editorial grouping: five written submissions and five
     # dispositions, not another vote or a fictitious ordered action.
     members=[history[i] for i in AMEND_IDS]
@@ -267,8 +335,8 @@ def compile_native(base, root):
       "processLink":{"nodes":["house-floor-access"],"caption":"Rules again denied amendment access","explanation":"Committee decisions only; no demonstrated House adoption or custody movement."},
       "sources":[["House Report 119-933 · Votes 437 and 438",report_url],["Rules Committee · H.R. 11245, Rule II",rules_url]],
       "backboneEvidence":[binding(access),binding(report)]}
-    data["events"] += [group,present,hr_present,fia_rule]
-    for event in (group,present,hr_present,fia_rule):
+    data["events"] += [group,present,hr_present,fia_rule,house_desk]
+    for event in (group,present,hr_present,fia_rule,house_desk):
         data["replay"].append({"records":[event["id"]],"label":event["title"],"auditNew":True,"appendProvisionIndex":True,"note":event["means"]})
     # A later public print is not a new receipt or return to the enrolling clerk.
     enrolled=byid["fia-s1353-enrolled-dec22"]

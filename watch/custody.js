@@ -317,12 +317,13 @@
       }
       const starts=events.flatMap(event=>{
         const meta=defenseStops[event.id];
+        if(event.backboneMessageOnly)return [];
         return meta?.seed?[[meta.bill,{record:event.id}]]:[];
       });
       for(const [key,version] of [...Object.entries(frame.chipStatus??{}),...starts]){
         if(!active(key))continue;
         const bill=billOf(data,key), event=byId.get(version.record)??events[0];
-        if(!event||!recordInScope(event)||handled.has(event.id))continue;
+        if(!event||!recordInScope(event)||handled.has(event.id)||event.backboneMessageOnly)continue;
         let train=trains.get(key);
         const reviewed=defenseStops[event.id];
         const target=reviewed?.to??locationFor(version.node,bill.label);
@@ -1547,10 +1548,11 @@
       for(const [,holder] of publishedDrafts)reached.add(holder);
       if(focusNode)reached.add(focusNode);
       root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden');
-      const [headline,context]=organHeadline[event?.id]??[
+      const [headline,legacyContext]=organHeadline[event?.id]??[
         review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
         draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
       ];
+      const context=event?.backboneCustodyContext??legacyContext;
       if(stop.prediction?.agenda)announcement.replaceChildren(el('strong','Possible House floor consideration'));
       else if(stop.prediction)announcement.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
         el('span',stop.prediction.scheduled?'Listed on the official schedule. No result or bill movement is recorded.':'Only verified custody is shown.'));

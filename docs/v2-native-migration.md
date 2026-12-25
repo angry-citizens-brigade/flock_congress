@@ -13,16 +13,21 @@ presentation surface. There is no v1/v2 selector, shadow app or ledger dashboard
   New items require explicit editorial selection. A routine record is not automatically a
   visible badge. Grouped entries clearly label a collection of source events, not a vote.
 - The native board currently preserves existing v1 editorial records whose exact source
-  identity is not yet reconciled. Eight existing roll calls are linked to the canonical v2
+  identity is not yet reconciled. Twelve existing roll calls are linked to the canonical v2
   roll IDs using the official source and date. The two verified referral motions now
   originate from the v2 projection. Other legacy custody animations still require migration.
+  H.R. 1520’s Senate referral and later funding-message receipt, and S. 1353’s House
+  and Senate desk observations, preserve source-confirmed positions without a guessed route.
+  S. 1353’s Nov. 16 passage notice is separate from Nov. 17 receipt and desk hold.
 - S. 1353's December 21 presentment is a static observed presidential position, not
   a guessed delivery route. Its December 22 enrolled print is publication, not a return
   to the enrolling clerk. Five other written proposals and their five dispositions on
   December 18 are editorially grouped in one native entry, not ten separate board badges.
 - The existing Dated records section links the public Git Congress archive and keeps all
-  51 disclosed gaps available. The archive and v2 corpus do not yet cover the whole story;
-  FIA and Ukraine specifically remain outside the reconciled v2 ledger.
+  69 disclosed date/custody gaps available. All 50 top-level BillStatus source rows
+  for H.R. 2913, H.Res. 518 and H.R. 11245 have been indexed. The ledger contains
+  1,152 records, 1,147 classified; five source rows await four method additions.
+  This is review coverage, not feature completeness or a full congressional history.
 - This branch is not staged or certified for release. Version log records the last
   public release until an actual production release is approved.
 

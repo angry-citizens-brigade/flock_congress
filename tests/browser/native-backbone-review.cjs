@@ -39,6 +39,12 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"ukraine-house-passed\"]')?.textContent.includes('226 yes, 195 no')"),'Ukraine native canonical passage totals');
   await choose('H.R. 1520 referred to House Energy and Commerce');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=organ]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'verified House referral reaches committee');
+  await choose('Senate receives H.R. 1520 and sends it to HELP Committee');
+  await until(()=>ev("document.querySelector('.custody-train.active[data-bill=organ]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sc'"),'observed Senate committee referral');
+  assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hf:sc\"].current') && document.querySelector('.custody-status-announcement').textContent.includes('route are unverified')"),'observed referral without guessed wire');
+  await choose('Senate receives the House funding rewrite');
+  await until(()=>ev("document.querySelector('.custody-train.active[data-bill=organ]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sf'"),'Senate message and floor position observed');
+  assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hf:sf\"].current') && document.querySelector('.custody-status-announcement').textContent.includes('not continuous text delivery')"),'observed funding receipt without guessed wire');
   await choose('Senate refers the memorial bill to Energy and Natural Resources');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sc'"),'verified Senate referral reaches committee');
   await choose('H.R. 1520 · Presented to the President');
@@ -75,6 +81,15 @@ async function run(width,height){
   await click('[data-close-evidence]');
   await choose('Senate agrees to House text on S. 1353');
   await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"fia-s1353-senate-concurred-dec20\"]')?.textContent.includes('73 yes, 25 no')"),'canonical concurrence totals in native badge');
+  await choose('House Clerk receives Senate passage notice');
+  await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sf'"),'notice does not move S.1353 to House');
+  assert(await ev("document.querySelector('.custody-status-announcement').textContent.includes('not physical transfer')"),'notice announcement distinguishes message from receipt');
+  await choose('S. 1353 · House receives bill and holds it at the desk');
+  await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hf'"),'next-day House desk observation');
+  assert(await ev("!!document.querySelector('.custody-canvas button[data-event=\"v2-s1353-house-desk-nov17\"]') && !document.querySelector('polyline[data-custody-edge=\"sf:hf\"].current')"),'desk receipt uses existing surface with no fabricated current wire');
+  await choose('Senate receives the House-amended S. 1353');
+  await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sf'"),'Senate desk receipt observed');
+  assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hf:sf\"].current')"),'no inferred current wire to Senate');
   await choose('S. 1353 · Presented to the President');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='pr'"),'observed president endpoint');
   assert(await ev('!!'+q(find('v2-s1353-presented-dec21'))),'native presentment badge');
