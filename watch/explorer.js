@@ -234,8 +234,15 @@
         const id=scopedNames[m[0]]??personAliases.get(m[2]?m[1]+' ('+m[2]+'–'+m[3]+')':'')??
           personAliases.get((m[0].startsWith('Rep')?'Representative ':m[0].startsWith('Sen')?'Senator ':'')+m[1])??personAliases.get(m[1]);
         if(!id)continue;
+        // Mike Rogers (AL-03), not Harold Rogers (KY-05) or an act named in his honor.
+        if(id==='rogers'&&((m[3]&&m[3]!=='AL')||/Harold\s+$/.test(n.data.slice(0,m.index))||
+          /Michael D\.\s+$/.test(n.data.slice(0,m.index))))continue;
         frag.append(n.data.slice(offset,m.index),id===self?document.createTextNode(personLabel(id)):btn(personLabel(id),'person',id,'term'));
         offset=m.index+m[0].length;
+        if(id==='rogers'){
+          const district=n.data.slice(offset).match(/^ \(R[-–]AL[-–]0?3\)/);
+          if(district)offset+=district[0].length;
+        }
       }
       if(offset){frag.append(n.data.slice(offset));n.replaceWith(frag);}
     }
@@ -6125,7 +6132,11 @@
         const shown=new Set();
         for(const [index,turn] of evidence.turns.entries()){
           const item=el('li');
-          if((e.custodyNegotiation||e.campaignSupportReferences)&&data.people[turn.personId]){
+          const isRogers=turn.personId==='rogers'&&turn.speaker===data.people.rogers?.name;
+          if(isRogers){
+            item.append(btn(personLabel('rogers'),'person','rogers','term'));
+            if(turn.source)item.append(' ',link('Source ↗',turn.source));
+          }else if((e.custodyNegotiation||e.campaignSupportReferences)&&data.people[turn.personId]){
             const p=data.people[turn.personId];
             const district=p.district?'–'+p.district:'';
             item.append(btn(turn.speaker+' ('+p.party+'–'+p.state+district+')','personFlag',turn.personId,'term'));
@@ -6133,13 +6144,13 @@
           }else item.append(turn.source?link(turn.speaker,turn.source):document.createTextNode(turn.speaker));
           if(turn.action)item.append(document.createTextNode(' · '+turn.action));
           const support=evidence.bySpeaker.get(turn.personId);
-          if(support&&!e.campaignSupportReferences){
+          if(support&&!e.campaignSupportReferences&&!isRogers){
             const flag=btn('🇮🇱','personFlag',turn.personId,'term custody-debate-support');
             flag.dataset.debateTurnFlag=String(index);
             flag.setAttribute('aria-label','Open '+turn.speaker+' profile: sourced pro-Israel campaign support reported');
             item.append(document.createTextNode(' '),flag);
           }
-          if(support&&!e.campaignSupportReferences&&!shown.has(turn.personId)){
+          if(support&&!e.campaignSupportReferences&&!isRogers&&!shown.has(turn.personId)){
             shown.add(turn.personId);
             item.append(document.createTextNode(' · '),link('Track AIPAC: '+formatSupport(support.amount)+' ('+support.period+')',support.source));
             if(support.methodology)item.append(document.createTextNode(' · '+support.methodology));
@@ -6406,6 +6417,45 @@
     parent.append(el('h3','Campaign finance'),line,
       el('p','Track AIPAC profile snapshot · checked '+pretty(checkedOn)+', '+checkedOn.slice(0,4),'card-meta'),
       caveat);
+  }
+  // Inline, source-linked metadata is keyed to the verified member ID, not a surname,
+  // the policy flag, ethnicity, religion, or any inferred motive.
+  function addRogersCampaignMetadata(root){
+    const person=data.people.rogers,support=person?.campaignSupport,snapshot=data.campaignSupportSnapshot;
+    if(!support||!snapshot||person.bioguide!=='R000575'||!support.amountUsd||!support.checkedOn||
+      !/^https:\/\//.test(support.source??''))return;
+    const names=[...root.querySelectorAll('button[data-person="rogers"],button[data-person-flag="rogers"]:not(.custody-debate-support)')];
+    const needs=names.filter(name=>!name.nextElementSibling?.classList.contains('campaign-inline-attribution'));
+    if(!needs.length)return;
+    let section=root.querySelector('.campaign-source-references');
+    if(!section){
+      section=el('section',null,'campaign-source-references');section.dataset.noEnrichment='';
+      section.append(el('h3','References'),el('ol'));root.append(section);
+    }
+    const list=section.querySelector('ol');
+    let entry=list.querySelector('[data-campaign-reference-entry="rogers"]');
+    if(!entry){
+      entry=el('li');entry.tabIndex=-1;entry.dataset.campaignReferenceEntry='rogers';
+      entry.append(document.createTextNode('Rep. Mike Rogers (R–AL-03): '),
+        link('Track AIPAC: '+formatSupport(support.amountUsd),support.source),
+        document.createTextNode(' (federal career aggregate; checked '+pretty(support.checkedOn)+', '+support.checkedOn.slice(0,4)+'). The advocacy tracker combines reported campaign contributions and '),
+        link('independent expenditures',snapshot.independentSpending),
+        document.createTextNode('; it does not show the split on this profile. This is not a direct AIPAC donation total, an independently reconciled FEC total, or evidence of motive, nationality or allegiance. '),
+        link('Tracker methodology',snapshot.methodology),document.createTextNode(' · '),
+        link('Official House Clerk profile',person.contactSource));
+      list.append(entry);
+    }
+    const number=[...list.children].indexOf(entry)+1;
+    const superscript=String(number).replace(/[0-9]/g,n=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(n)]);
+    for(const name of needs){
+      name.textContent='Rep. Mike Rogers';
+      const citation=el('span',null,'campaign-inline-attribution');citation.dataset.rogersCampaignMeta='';
+      const ref=btn(superscript,'campaignReference','rogers','pane-note-ref campaign-note-ref');
+      ref.setAttribute('aria-label','Reference '+number+': Mike Rogers campaign support');
+      ref.addEventListener('click',()=>{entry.scrollIntoView({block:'nearest'});entry.focus({preventScroll:true});});
+      citation.append(' (R–AL-03; ',link('Track AIPAC: '+formatSupport(support.amountUsd),support.source),ref,')');
+      name.after(citation);
+    }
   }
   function showPerson(id){
     const p=data.people[id];if(!p)return;
@@ -6794,6 +6844,7 @@
         inspector.append(section);
       }
     }
+    addRogersCampaignMetadata(inspector);
     for(const term of inspector.querySelectorAll('button[data-entity],button[data-event^="lex-"]')){
       const acts=actsForTerm(term.dataset.entity??term.dataset.event.slice(4));
       if(acts.length)tagActs(term,acts);

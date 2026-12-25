@@ -11709,7 +11709,9 @@
       "site": "https://mikerogers.house.gov/",
       "campaignSupport": {
         "amountUsd": 1095573,
-        "source": "https://www.trackaipac.com/tracker/people/member-mike-rogers-al-03-r"
+        "source": "https://www.trackaipac.com/tracker/people/member-mike-rogers-al-03-r",
+        "checkedOn": "2026-12-25",
+        "period": "federal career"
       },
       "bioguide": "R000575"
     },
