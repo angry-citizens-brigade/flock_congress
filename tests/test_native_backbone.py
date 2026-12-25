@@ -66,6 +66,17 @@ class NativeBackboneTest(unittest.TestCase):
             self.assertFalse(event["backboneObservation"]["routeVerified"])
             self.assertNotIn("custodyRoute",event)
             self.assertFalse(event.get("processLink",{}).get("handoff"))
+    def test_ukraine_and_fia_observations_preserve_source_bound_endpoints(self):
+        for lid,node,methods in (("ukraine-senate-received","sf",[251]),("ukraine-senate-calendar","sf",[254,264]),("fia-house-referred","hc",[11,12])):
+            event=self.events[lid]
+            self.assertEqual(event["backboneObservation"]["node"],node)
+            self.assertFalse(event["backboneObservation"]["routeVerified"])
+            self.assertEqual([r["method_id"] for r in event["backboneEvidence"]],methods)
+            self.assertNotIn("custodyRoute",event)
+            self.assertFalse(event.get("processLink",{}).get("handoff"))
+            self.assertFalse(event.get("processLink",{}).get("edges"))
+        self.assertEqual(self.events["fia-house-introduced"]["backboneEvidence"][0]["method_id"],2)
+        self.assertEqual(self.events["ukraine-senate-first-reading"]["backboneEvidence"][0]["method_id"],253)
     def test_ukraine_floor_detail_without_extra_final_votes(self):
         senate=self.events["senate-2913-cloture-failed"]
         self.assertEqual([r["method_id"] for r in senate["backboneEvidence"]],[347,345,294,369])

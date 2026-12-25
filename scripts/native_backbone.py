@@ -210,6 +210,12 @@ def compile_native(base, root):
                      "organ","sf","senate_desk_then_floor","The reading clerk delivered the House message at 1:59 p.m. Eastern; the message was later laid before the Senate. This verifies Senate receipt and floor consideration, not continuous text delivery.")
     bind_observation("fia-s1353-senate-received-dec17",["119-s1353:senate-receive-house-amendment","119-s1353:senate-hold-house-amendment"],
                      "s1353","sf","senate_desk","House reading clerk Mrs. Alli delivered the message at 12:35 a.m. Eastern. Held at the Senate desk; the floor-access card represents the receiving chamber, not floor debate or a verified text-delivery route.")
+    bind_observation("ukraine-senate-received",["119-hr2913-senate-receipt"],
+                     "ukraine","sf","senate_receipt","The Senate calendar print records June 8 receipt. This is the observed receiving chamber, not a verified continuous delivery route or Senate debate.")
+    bind_observation("ukraine-senate-calendar",["119-hr2913-senate-reading-second","119-hr2913-senate-calendar"],
+                     "ukraine","sf","senate_calendar","The July 20 second reading and Calendar No. 462 are documented; no committee referral or Senate debate is documented at this stop.")
+    bind_observation("fia-house-referred",["119-hr11245-referral-hsju00","119-hr11245-referral-hlig00"],
+                     "fia","hc","house_committee","The introduced text records both referrals on Dec. 8, but their exact delivery routes and times are unverified. This single committee position represents both referrals, not passage or a committee report.")
     # Nov 16 is the Clerk's notice of passage, not the Nov 17 receipt and desk hold.
     notice=byid["memorial-s1353-house-received"]
     notice_ids=["119-s1353:senate-message-transmit","119-s1353:house-senate-notice-nov16"]
