@@ -1236,6 +1236,10 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch]:not([data-custody-inline-watch])::after{
   content:'👀';position:absolute;z-index:1;right:0;top:0;transform:translate(35%,-68%);
   font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
+/* Place scrutiny eyes outside the upper-left corner without shifting routing geometry. */
+.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch][data-custody-policy-caution]::after{
+  right:auto;left:0;top:0;transform:translate(-110%,-68%);
+}
 .custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-inline-watch]::before{
   content:'👀';display:inline-flex;flex:none;font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
 .pane-watch-reason{padding:.35rem .65rem;background:#f1f6ed;border-inline-start:3px solid #7a977f}

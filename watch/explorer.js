@@ -6699,6 +6699,7 @@
     if(subject?.custodyConductWatch)marks.push('conduct-watch');
     if(subject?.custodyPolicyCaution)marks.push('policy-caution');
     if(subject?.custodyAttention)marks.push('time-sensitive-statement');
+    if(subject?.custodyIsraelPolicy&&['ndaa-11244-published','ndaa-rogers-recall-request-dec22'].includes(subject.id))marks.push('israel-policy-context');
     if(subject?.custodyEditorialMilestone&&subject.custodyEditorialReason)marks.push('editorial-win');
     if(marks.length){
       const definitions=el('section',null,'pane-metaphor-list');
@@ -6710,6 +6711,9 @@
           const flag=el('span','🇺🇸','replay-icon-face');
           flag.setAttribute('aria-label','United States flag');
           row.append(flag,rich(el('span'),subject.custodyEditorialReason));
+        }else if(kind==='israel-policy-context'){
+          const flag=el('span','🇮🇱','replay-icon-face');flag.setAttribute('aria-hidden','true');
+          row.append(flag,document.createTextNode(subject.custodyIsraelPolicy));
         }else if(kind==='time-sensitive-statement'){
           const alert=el('span','🚨','custody-attention');
           alert.setAttribute('aria-hidden','true');

@@ -1905,6 +1905,7 @@
               (qualifying?' · '+qualifying+(event.debateTurns?' qualifying speaking turn':' qualifying action')+(qualifying===1?'':'s')+
                 ' with sourced pro-Israel campaign support':'')+
               (badge.dataset.custodyContextFlag?' · Opening motion by Rep. Mike Rogers, who has sourced pro-Israel campaign support. No speaking turn counted.':'')+
+              (event.custodyIsraelPolicy?' · '+event.custodyIsraelPolicy:'')+
               (event.custodyAttention?' · '+event.custodyAttention:''));
             if(currentIds.has(event.id))badge.dataset.custodyCurrent='';
             else badge.dataset.custodyStale='';
@@ -2062,7 +2063,7 @@
       }
       for(const {badge,reason} of watchPicks.values()){
         badge.dataset.custodyWatch='';
-        if(badge.hasAttribute('data-custody-policy-caution'))badge.dataset.custodyInlineWatch='';
+        // Policy-caution eyes are outside the badge, like other watch markers.
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
       paintLastVisit();
