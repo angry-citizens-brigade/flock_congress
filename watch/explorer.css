@@ -1403,6 +1403,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 /* Smartphone toolbar: put interactions in reading order without changing the board world. */
 @media(max-width:760px){
   #timeline .board-key-strip{row-gap:4px}
+  /* Keep the open education guide above the floating board search and legend. */
+  #timeline .board-key-strip:has(>#bill-hierarchy[open]){z-index:15}
   #timeline .replay .board-tools .board-zoom{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:3px}
   #timeline .replay .board-tools .board-zoom :is(button,#board-scale){min-height:44px}
   #timeline .replay .board-tools .board-zoom button{min-width:44px;padding-inline:3px}

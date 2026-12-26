@@ -25,6 +25,19 @@ const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFram
     const edu=q('.board-hierarchy-pane'),eduClose=q('#bill-guide-close');
     assert(q('#bill-hierarchy').open&&q('#bill-guide-building-blocks').textContent==='The Building Blocks: Act, Bill, & Law','updated guide opens '+width);
     assert(edu.scrollHeight>edu.clientHeight&&place(edu).left>=0&&place(edu).right<=w.innerWidth,'education panel scrolls within board '+width);
+    // Where the floating board controls overlap the guide, all hit targets must be in the guide.
+    if(width<=760){
+      await Promise.all(edu.getAnimations().map(a=>a.finished.catch(()=>{})));
+      await paint(w);
+      for(const selector of ['.board-badge-search-toggle','.board-mobile-legend summary']){
+        const button=q(selector);
+        assert(button,'floating control exists '+selector);
+        const b=place(button),p=place(edu),left=Math.max(b.left,p.left,0),right=Math.min(b.right,p.right,w.innerWidth),top=Math.max(b.top,p.top,0),bottom=Math.min(b.bottom,p.bottom,w.innerHeight);
+        if(right>left&&bottom>top){
+          assert(edu.contains(d.elementFromPoint((left+right)/2,(top+bottom)/2)),'education guide above '+selector+' '+width);
+        }
+      }
+    }
     const closeTop=place(eduClose).top;
     edu.scrollTop=edu.scrollHeight;await paint(w);
     assert(edu.scrollTop>0&&Math.abs(place(eduClose).top-closeTop)<2,'close stays available while reading '+width);
