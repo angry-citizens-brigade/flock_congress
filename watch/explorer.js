@@ -2727,10 +2727,9 @@
             const style=getComputedStyle(source);
             for(const property of ['background-color','color','border-color','border-style','border-width','border-radius'])
               face.style.setProperty(property,style.getPropertyValue(property));
-            // The map compensates dotted strokes for zoom. In this unscaled
-            // menu the compensation would produce oversized dots.
-            if(style.borderTopStyle==='dotted')
-              face.style.borderWidth=Math.min(2,parseFloat(style.borderTopWidth))+'px';
+            // The map compensates all strokes for zoom. The menu is unscaled:
+            // preserve the stroke style and color, not the zoom-inflated width.
+            face.style.borderWidth=Math.min(2,parseFloat(style.borderTopWidth))+'px';
           }
           if((source.classList.contains('replay-amendment-section')||source.dataset.clotureScope)&&source.style.width)
             face.style.width=source.style.width;

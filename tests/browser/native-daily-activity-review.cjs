@@ -48,9 +48,12 @@ async function run(width,height){
   assert.equal(results.count,'2','count actual daily events');
   assert.equal(results.tick,'2','rail agrees with menu');
   assert.deepEqual(results.rows.map(r=>r.id),['fia-s1353-enrolled-dec22','ndaa-rogers-recall-request-dec22']);
-  assert(results.rows[0].faces.length>1,'multiple navigable marks remain');
-  assert(results.rows[0].faces.some(f=>f.style==='dotted'),'earlier edition remains dotted');
-  assert(results.rows.flatMap(r=>r.faces).every(f=>f.style!=='dotted'||f.width<=2),'no map-scale dotted border in menu');
+  // Dec. 21 presentment is independently verified; publication on Dec. 22
+  // has one mark, not three copies of an inferred custody movement.
+  assert.equal(results.rows[0].faces.length,1,'one verified publication mark');
+  assert.equal(results.rows[1].faces.length,1,'one recall-request mark');
+  assert(results.rows.flatMap(r=>r.faces).every(f=>f.width<=2),'no map-scale border in unscaled menu');
+  assert(await ev("[...document.querySelectorAll('#replay-day-entity-list [data-activity] .board-day-badge')].every(b=>b.tagName==='BUTTON'&&b.dataset.entity&&b.getAttribute('aria-controls')==='custody-scroll')"),'both event badges remain individually navigable');
   await shot('daily-menu');
   await click('#replay-day-entity-close');
   await click('#replay-today');
