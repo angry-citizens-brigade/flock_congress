@@ -152,7 +152,7 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'FIA introduced edition observed');
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
-  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.1' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
+  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.2' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
   const expandable='button[data-event="fia-house-referred"][data-v2-story]';
   await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
   await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
