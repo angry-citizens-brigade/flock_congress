@@ -1729,13 +1729,21 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
   #release-log-open:not([hidden])~.act-filter{grid-column:3}
 }
 
-/* Source-bound v2 action stories: natural width up to a fixed text cap.
-   Movement is inside the clipping viewport; the board does not reflow. */
-.v2-ticker-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
-.v2-ticker-text{display:inline-block;white-space:nowrap;will-change:transform}
-.v2-ticker-ellipsis{flex:none;user-select:none;margin-inline-start:-.15em}
-[data-v2-ticker-running] .v2-ticker-ellipsis{visibility:hidden}
-.v2-ticker-control{display:none;flex:none;align-items:center;justify-content:center;background:var(--bill-paper,#eff3f0);color:var(--bill-ink,#264f40);border:1px solid currentColor;border-radius:5px;min-inline-size:44px;min-block-size:44px;font:700 16px/1 system-ui;cursor:pointer;touch-action:manipulation}
-@media (max-width:760px),(hover:none),(pointer:coarse){.v2-ticker-viewport{max-inline-size:260px}.v2-ticker-control{display:inline-flex}}
-@media (prefers-reduced-motion:reduce){.v2-ticker-text{will-change:auto}}
+/* Compact badge faces and instant, viewport-relative expanded copies.
+   The original train and camera geometry never change on reveal. */
+.v2-badge-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
+.v2-badge-text{display:inline-block;white-space:nowrap}
+.v2-badge-ellipsis{flex:none;user-select:none;margin-inline-start:-.15em}
+.v2-expand-control{display:none;flex:none;align-items:center;justify-content:center;background:var(--bill-paper,#eff3f0);color:var(--bill-ink,#264f40);border:1px solid currentColor;border-radius:5px;min-inline-size:44px;min-block-size:44px;cursor:pointer;touch-action:manipulation;margin-inline-start:calc(2px - var(--custody-car-gap,4px))}
+.v2-expand-control svg{width:25px;height:25px;flex:none;transform:scale(var(--expand-x,1),var(--expand-y,1))}
+.v2-expand-control[data-expand-x="right"]{--expand-x:-1}
+.v2-expand-control[data-expand-y="down"]{--expand-y:-1}
+.custody-canvas :is(.custody-train,.custody-parked,.custody-text-train)>.v2-expand-control::before{content:none}
+.v2-expand-control[aria-expanded="true"]{outline:2px solid currentColor;outline-offset:1px}
+@media (max-width:760px),(hover:none),(pointer:coarse){.v2-badge-viewport{max-inline-size:260px}.v2-expand-control{display:inline-flex}}
+.v2-expanded-badge{position:fixed;z-index:40;box-sizing:border-box;width:max-content;display:flex;align-items:flex-start;gap:8px;padding:10px 13px;border-width:2px;border-style:solid;border-radius:8px;background:#eff3f0;color:#264f40;box-shadow:0 5px 18px #18203438;font:750 17px/1.35 system-ui;text-align:left;white-space:normal;overflow-wrap:anywhere;overflow:auto;pointer-events:none}
+.v2-expanded-badge[data-touch]{pointer-events:auto;overscroll-behavior:contain}
+.v2-expanded-badge .replay-icon-face{width:1.25em;height:1.25em;flex:none;display:inline-block;vertical-align:middle;margin-top:.15em}
+.v2-expanded-badge .custody-attention,.v2-expanded-badge .conduct-exclamation{position:static;flex:none;margin:0;transform:none}
+.v2-expanded-copy{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 .v2-method-full-text{font-weight:700;overflow-wrap:anywhere}

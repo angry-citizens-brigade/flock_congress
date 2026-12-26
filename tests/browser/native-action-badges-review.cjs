@@ -50,7 +50,7 @@ async function run(width,height){
         const date=parts?months[Number(parts[1])-1]+' '+Number(parts[2]):'Date unknown';
         const children=[...badge.childNodes];
         const face=children.find(n=>(n.nodeType===3&&n.textContent.trim())||
-          n.matches?.('.custody-proposal-label,.v2-ticker-viewport'));
+          n.matches?.('.custody-proposal-label,.v2-badge-viewport'));
         const text=face?.textContent.trim()??'';
         const metaphor=children.find(n=>n.matches?.('.replay-icon-face'));
         if(!(text===date||text.startsWith(date+' · '))||
@@ -116,10 +116,10 @@ async function run(width,height){
     await until(()=>ev("document.querySelector('#replay-day-entity-list').hidden"),"centered "+id);
     await sleep(650);
     if(width<500){
-      const point=await ev('(()=>{const b='+q(badge)+';const e=b.querySelector(".v2-ticker-viewport")||b;e.scrollIntoView({block:"center",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
+      const point=await ev('(()=>{const b='+q(badge)+';const e=b.querySelector(".v2-badge-viewport")||b;e.scrollIntoView({block:"center",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
       await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
       await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    }else await click(badge+(group?' .custody-proposal-label':' .v2-ticker-viewport'));
+    }else await click(badge+(group?' .custody-proposal-label':' .v2-badge-viewport'));
     await until(()=>ev("document.querySelector('#evidence-dialog').open"),'inspector '+id);
     try {await until(()=>ev("(()=>{const n=document.querySelector('#inspector .v2-method-full-text')?.cloneNode(true);if(!n)return false;n.querySelectorAll('sup').forEach(x=>x.remove());return n.textContent.includes("+JSON.stringify(phrase)+")})()"),'exact inspector sentence '+id,3000)} catch(e){console.log("Inspector observed",await ev("document.querySelector('#inspector').textContent.slice(0,1000)"));throw e;}
     assert(await ev("Array.from(document.querySelectorAll('#inspector a')).some(e=>e.href.includes("+JSON.stringify(source)+"))"),'primary source link '+id);

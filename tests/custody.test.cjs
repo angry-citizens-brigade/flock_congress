@@ -5,6 +5,19 @@ global.window={};
 require('../watch/custody.js');
 const {model,routeLayout,routePoints,motionFrames,textSourceStates,crossingGaps}=window.FlockCustody;
 const {sourceBillLabel}=window.FlockCustody;
+const {badgeExpansionPlacement}=window.FlockCustody;
+for(const view of [{left:0,top:0,right:375,bottom:667},{left:0,top:0,right:1440,bottom:900},{left:80,top:120,right:400,bottom:640}]){
+  for(const [x,y] of [[view.left+1,view.top+1],[view.right-75,view.top+1],[view.left+1,view.bottom-24],[view.right-75,view.bottom-24]]){
+    const rect={left:x,right:x+70,top:y,bottom:y+22};
+    for(const size of [{width:225,height:95},{width:880,height:1000}]){
+      const p=badgeExpansionPlacement(rect,view,size);
+      assert(p.x>=view.left+8&&p.y>=view.top+8&&p.x+p.width<=view.right-8&&p.y+p.height<=view.bottom-8);
+      assert.equal(p.yDirection,y<view.top+50?'down':'up');
+      assert.equal(p.xDirection,x<view.left+50?'right':'left');
+    }
+  }
+}
+
 assert.equal(sourceBillLabel(data,'H.R. 2913','ukraine'),'H.R. 2913 · Ukraine Support');
 assert.equal(sourceBillLabel(data,'S. 4615'),'S. 4615 · FY2027 IAA');
 for(const code of ['H.R. 8800','S. 4784','H.R. 11244']){

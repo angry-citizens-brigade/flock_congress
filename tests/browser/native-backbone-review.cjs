@@ -84,10 +84,10 @@ async function run(width,height){
   await until(()=>ev('!'+q(hp)+'.hasAttribute("data-custody-pop")'),'House passage badge arrival settles');
   await sleep(650);
   if(width<500){
-    const point=await ev('(()=>{const b='+q(hp)+';const e=b.querySelector(".v2-ticker-viewport");e.scrollIntoView({block:"center",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
+    const point=await ev('(()=>{const b='+q(hp)+';const e=b.querySelector(".v2-badge-viewport");e.scrollIntoView({block:"center",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
     await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
     await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-  }else await click(hp+' .v2-ticker-viewport');
+  }else await click(hp+' .v2-badge-viewport');
   await until(()=>ev("document.querySelector('#evidence-dialog').open"),'H.R.8800 passage evidence');
   assert(await ev("document.querySelector('#inspector').textContent.includes('213–216') && !!document.querySelector('#inspector a[href*=roll277]')"),'separate recommit result in passage inspector');
   await click('[data-close-evidence]');
@@ -121,45 +121,49 @@ async function run(width,height){
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
   assert(await ev("document.querySelector('.release-log-label').textContent==='v2.0.0-dev' && document.querySelector('.release-log-new').textContent==='DEV'"),'unambiguous local v2 identifier');
-  const ticker='button[data-event="fia-house-referred"][data-v2-story]';
-  await until(()=>ev('!!'+q(ticker)),'source-bound FIA badge');
-  await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
-  const measured=()=>ev('(()=>{const b='+q(ticker)+';const v=b.querySelector(".v2-ticker-viewport");return [b.offsetWidth,v.clientWidth,v.scrollWidth,!!b.querySelector(".v2-ticker-ellipsis"),b.nextElementSibling?.className]})()');
+  const expandable='button[data-event="fia-house-referred"][data-v2-story]';
+  await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
+  await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
+  const measured=()=>ev('(()=>{const b='+q(expandable)+';const v=b.querySelector(".v2-badge-viewport");const train=b.closest(".custody-train");return [b.offsetWidth,v.clientWidth,v.scrollWidth,!!b.querySelector(".v2-badge-ellipsis"),b.nextElementSibling?.className,train?.offsetWidth,train?.offsetHeight,b.offsetLeft]})()');
   await sleep(650);
   const before=await measured();
-  assert(before[1]<=420&&before[2]>before[1]&&before[3]&&before[4]==='v2-ticker-control','variable capped text, ellipsis and separate controller');
+  assert(before[1]<=420&&before[2]>before[1]&&before[3]&&before[4]==='v2-expand-control','variable capped text, ellipsis and separate controller');
   const touch=await ev("matchMedia('(hover:none), (pointer:coarse), (max-width:760px)').matches");
-  const play=ticker+' + .v2-ticker-control';
+  const control=expandable+' + .v2-expand-control';
+  const expanded='.v2-expanded-badge[data-expanded-event="fia-house-referred"]';
+  const verifyExpanded=async()=>{
+    await until(()=>ev('!!'+q(expanded)),'expanded face exists');
+    assert(await ev('(()=>{const o='+q(expanded)+',b='+q(expandable)+',r=o.getBoundingClientRect(),v=visualViewport;return r.left>=v.offsetLeft+7&&r.top>=v.offsetTop+7&&r.right<=v.offsetLeft+v.width-7&&r.bottom<=v.offsetTop+v.height-7&&o.querySelector(".v2-expanded-copy").textContent===b.querySelector(".v2-badge-text").textContent&&!o.getAnimations().length&&getComputedStyle(o).fontSize==="17px"})()'),'full static text fits the visible viewport');
+    assert.deepEqual(await measured(),before,'expansion never changes the badge or its train geometry');
+  };
   if(touch){
-    assert(await ev('getComputedStyle('+q(play)+').display!=="none"'),'phone Play is visible');
-    await click(play);await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'phone Play starts');
-    assert.equal((await measured())[0],before[0],'playing never reflows badge');
-    await click(play);await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'phone Stop resets');
-  }else{
-    assert(await ev('getComputedStyle('+q(play)+').display==="none"'),'desktop Play hidden');
-    const pt=await ev('(()=>{const b='+q(ticker)+';b.scrollIntoView({block:"center",inline:"nearest"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
-    await call('Input.dispatchMouseEvent',{type:'mouseMoved',...pt});
-    await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'desktop hover starts');
-    assert.equal((await measured())[0],before[0],'hover never reflows badge');
-    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
-    await until(()=>ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'hover exit stops');
-    await ev(q(ticker)+'.focus()');
-    await until(()=>ev(''+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'keyboard focus starts ticker');
-    await ev(q(ticker)+'.blur()');
-  }
-  if(touch){
+    assert(await ev('getComputedStyle('+q(control)+').display!=="none"'),'phone expand icon is visible');
+    assert(await ev('(()=>{const c='+q(control)+',b='+q(expandable)+';return !!c.querySelector("svg")&&getComputedStyle(c,"::before").content==="none"&&c.getBoundingClientRect().left-b.getBoundingClientRect().right<=4})()'),'phone icon immediately follows badge without train arrow');
+    const inspectControl=()=>ev('(()=>{const c='+q(control)+',b='+q(expandable)+',r=c.getBoundingClientRect(),p=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {control:[r.x,r.y,r.width,r.height],badge:[p.x,p.y,p.width,p.height],hit:e?.outerHTML.slice(0,160),expanded:c.getAttribute("aria-expanded"),overlay:!!document.querySelector(".v2-expanded-badge")}})()');
+    try{await click(control);await verifyExpanded();}catch(e){console.log('Phone control diagnostic',await inspectControl());await shot('phone-expand-debug');throw e;}
+    assert(await ev('(()=>{const c='+q(control)+',o='+q(expanded)+';return c.getAttribute("aria-expanded")==="true"&&c.dataset.expandY===o.dataset.expandY&&c.dataset.expandX===o.dataset.expandX})()'),'mobile arrow reflects actual expansion direction');
+    await shot('v2-phone-expanded');
+    await click(control);await until(()=>ev('!'+q(expanded)),'phone collapse');
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
-    await click(play);
-    await until(()=>ev("document.querySelector('#evidence-dialog').open"),'reduced motion Play reveals static full text');
-    assert(await ev('!'+q(ticker)+'.hasAttribute("data-v2-ticker-running")'),'reduced motion never scrolls');
-    await click('[data-close-evidence]');
+    await click(control);await verifyExpanded();
+    await click(control);await until(()=>ev('!'+q(expanded)),'reduced motion collapse');
     await call('Emulation.setEmulatedMedia',{features:[]});
+  }else{
+    assert(await ev('getComputedStyle('+q(control)+').display==="none"'),'desktop control hidden');
+    const pt=await ev('(()=>{const b='+q(expandable)+';b.scrollIntoView({block:"center",inline:"nearest"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',...pt});
+    await verifyExpanded();
+    await shot('v2-desktop-expanded');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+    await until(()=>ev('!'+q(expanded)),'hover exit collapses');
+    await ev(q(expandable)+'.focus()');await verifyExpanded();
+    await ev(q(expandable)+'.blur()');
+    await until(()=>ev('!'+q(expanded)),'keyboard blur collapses');
   }
   await shot('v2-badge-contract');
-  await click(ticker);await until(()=>ev("document.querySelector('#evidence-dialog').open"),'badge still opens evidence panel');
+  await click(expandable);await until(()=>ev("document.querySelector('#evidence-dialog').open"),'badge still opens evidence panel');
   assert(await ev("document.querySelector('#inspector .v2-method-full-text').textContent.includes('Dec. 8 · FIA · H.R. 11245 · Measure sent to main committee:')"),'panel reveals exact full method text');
   await click('[data-close-evidence]');
-
   assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hd:hc\"].current') && document.querySelector('.custody-status-announcement').textContent.includes('delivery routes and times are unverified')"),'no guessed FIA route');
   await choose('H.R. 11245 introduced in the House');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'rewind FIA to introduction');
@@ -249,4 +253,4 @@ async function run(width,height){
   console.log('PASS '+width+'x'+height+' '+base)
  }finally{if(ws)ws.close();browser.kill();await sleep(250);await fs.rm(path,{recursive:true,force:true}).catch(()=>{})}
 }
-(async()=>{await run(1440,900);await run(375,667);})().catch(e=>{console.error(e.stack);process.exitCode=1});
+(async()=>{if(process.env.FLOCK_REVIEW_PHONE_ONLY!=='1')await run(1440,900);await run(Number(process.env.FLOCK_REVIEW_PHONE_WIDTH||375),Number(process.env.FLOCK_REVIEW_PHONE_HEIGHT||667));})().catch(e=>{console.error(e.stack);process.exitCode=1});

@@ -681,6 +681,19 @@
     badge.prepend(conductIcon());
     badge.dataset.custodyPinnedAtEvent='';
   }
+  // Work in actual screen CSS pixels, independent of the board's camera zoom.
+  // Clamp in both dimensions, choosing the more spacious side of the anchor.
+  function badgeExpansionPlacement(rect,view,size={width:0,height:0}){
+    const inset=8,gap=4;
+    const left=view.left+inset,right=view.right-inset,top=view.top+inset,bottom=view.bottom-inset;
+    const width=Math.min(size.width,Math.max(1,right-left)),height=Math.min(size.height,Math.max(1,bottom-top));
+    const xDirection=right-rect.left>=rect.right-left?'right':'left';
+    const yDirection=bottom-rect.bottom>=rect.top-top?'down':'up';
+    const clamp=(value,lo,hi)=>Math.max(lo,Math.min(value,Math.max(lo,hi)));
+    const x=clamp(xDirection==='right'?rect.left:rect.right-width,left,right-width);
+    const y=clamp(yDirection==='down'?rect.bottom+gap:rect.top-gap-height,top,bottom-height);
+    return {x,y,width,height,xDirection,yDirection,maxWidth:Math.max(1,right-left),maxHeight:Math.max(1,bottom-top)};
+  }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
     if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
@@ -735,6 +748,110 @@
     let lastVisit=null,paneReturn=null;
     const space=el('div',null,'custody-space'),anchor=el('div',null,'custody-anchor');
     const root=el('section',null,'custody-canvas');
+    // The enlarged face lives outside the scaled/clipped chart. The
+    // original button and its neighboring cars never resize or move.
+    let expandedBadge=null,expansionFrame=0;
+    const touchExpansion=matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
+    const expansionView=()=>{
+      const v=window.visualViewport,left=v?.offsetLeft??0,top=v?.offsetTop??0;
+      return {left,top,right:left+(v?.width??innerWidth),bottom:top+(v?.height??innerHeight)};
+    };
+    const onScreen=(rect,view)=>rect.right>view.left&&rect.left<view.right&&rect.bottom>view.top&&rect.top<view.bottom;
+    const expansionAnchor=(badge,control,view)=>{
+      const rect=badge.getBoundingClientRect();
+      // At the left/right edge the compact face can be wholly off-screen
+      // while its adjacent mobile control remains tappable. Anchor to the
+      // visible control rather than rejecting the user's tap.
+      const alternate=control?.getBoundingClientRect();
+      const chosen=onScreen(rect,view)?rect:alternate&&onScreen(alternate,view)?alternate:null;
+      return chosen?{left:Math.max(chosen.left,view.left),right:Math.min(chosen.right,view.right),
+        top:Math.max(chosen.top,view.top),bottom:Math.min(chosen.bottom,view.bottom)}:null;
+    };
+    const setExpansionDirection=(control,placement)=>{
+      if(!control)return;
+      control.dataset.expandX=placement.xDirection;
+      control.dataset.expandY=placement.yDirection;
+    };
+    function closeBadgeExpansion(){
+      const active=expandedBadge;
+      if(!active)return;
+      expandedBadge=null;
+      active.badge.removeAttribute('data-v2-expanded');
+      active.control?.setAttribute('aria-expanded','false');
+      active.control?.setAttribute('aria-label','Expand full badge text');
+      active.face.remove();
+    }
+    function placeBadgeExpansion(){
+      if(!expandedBadge)return;
+      const {badge,control,face}=expandedBadge,view=expansionView(),rect=expansionAnchor(badge,control,view);
+      if(!root.contains(badge)||!rect){closeBadgeExpansion();return;}
+      const available=badgeExpansionPlacement(rect,view);
+      face.style.maxWidth=Math.min(760,available.maxWidth)+'px';
+      face.style.maxHeight=available.maxHeight+'px';
+      const measured=face.getBoundingClientRect();
+      const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height});
+      face.style.left=placement.x+'px';face.style.top=placement.y+'px';
+      face.dataset.expandX=placement.xDirection;face.dataset.expandY=placement.yDirection;
+      setExpansionDirection(control,placement);
+      face.style.visibility='visible';
+    }
+    function queueExpansionLayout(){
+      if(expansionFrame||!data.backbone?.previewVersion)return;
+      expansionFrame=requestAnimationFrame(()=>{
+        expansionFrame=0;
+        if(touchExpansion.matches){
+          const view=expansionView();
+          for(const control of root.querySelectorAll('.v2-expand-control')){
+            const badge=control.previousElementSibling;
+            const rect=badge&&expansionAnchor(badge,control,view);
+            if(rect)setExpansionDirection(control,badgeExpansionPlacement(rect,view));
+          }
+        }
+        placeBadgeExpansion();
+      });
+    }
+    function showBadgeExpansion(badge,control,text){
+      if(expandedBadge?.badge===badge)return;
+      closeBadgeExpansion();
+      const face=el('div',null,'v2-expanded-badge');
+      face.dataset.expandedEvent=badge.dataset.event;
+      face.setAttribute('aria-hidden','true');
+      face.style.visibility='hidden';
+      const style=getComputedStyle(badge);
+      for(const prop of ['color','background-color','border-color','border-style','border-radius','font-weight']){
+        face.style.setProperty(prop,style.getPropertyValue(prop));
+      }
+      // Copy only decorative metaphors, not nested buttons, flagpoles,
+      // or the data attributes used by the original evidence navigation.
+      for(const mark of [...badge.children].filter(n=>n.matches('.replay-icon-face,.custody-attention,.conduct-exclamation'))){
+        const copy=mark.cloneNode(true);
+        copy.removeAttribute('id');
+        face.append(copy);
+      }
+      const copy=el('span',text,'v2-expanded-copy');
+      if(badge.hasAttribute('data-custody-proposal-disposed'))copy.style.textDecoration='line-through';
+      face.append(copy);
+      if(touchExpansion.matches)face.dataset.touch='';
+      document.body.append(face);
+      expandedBadge={badge,control,face};
+      badge.dataset.v2Expanded='';
+      control?.setAttribute('aria-expanded','true');
+      control?.setAttribute('aria-label','Collapse full badge text');
+      placeBadgeExpansion();
+    }
+    if(data.backbone?.previewVersion){
+      document.addEventListener('scroll',e=>{if(e.target!==expandedBadge?.face)queueExpansionLayout();},true);
+      addEventListener('resize',queueExpansionLayout);
+      window.visualViewport?.addEventListener('resize',queueExpansionLayout);
+      window.visualViewport?.addEventListener('scroll',queueExpansionLayout);
+      touchExpansion.addEventListener('change',()=>{closeBadgeExpansion();queueExpansionLayout();});
+      document.addEventListener('pointerdown',e=>{
+        const active=expandedBadge;
+        if(active&&!active.badge.contains(e.target)&&!active.control?.contains(e.target)&&!active.face.contains(e.target))closeBadgeExpansion();
+      },true);
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBadgeExpansion();});
+    }
+
     // Reserve ports from the full board history. Filtering Acts or rewinding
     // must not slide an already-drawn arrow to a different entry point.
     const dateOf=f=>f.date??byId.get(f.records?.[0])?.date??'';
@@ -1503,6 +1620,7 @@
     }
     function render(animate=false){
       if(!frame||!open)return;
+      closeBadgeExpansion();
       const {frames,stop,selectedDate}=frame;
       const frameChanged=displayedStop!==stop;
       const rewind=frames.length<displayedFrameCount;
@@ -2095,56 +2213,57 @@
         if(badge.hasAttribute('data-custody-policy-caution'))badge.dataset.custodyInlineWatch='';
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
-      // Bind the glossary/atlas story to action badges, not the immutable
-      // train ID, provisions, forecasts or unmatched legacy editorial cards.
-      // Controls are siblings, never nested buttons. Their widths stay fixed.
-      if(data.backbone?.previewVersion)for(const badge of root.querySelectorAll('button[data-event]')){
+      // Preserve the atlas action text and compact existing labels. Only
+      // overflowing train faces get the mobile expand control; every record
+      // face can be enlarged on desktop hover or keyboard focus.
+      if(data.backbone?.previewVersion)for(const badge of root.querySelectorAll(badgeSelector)){
         const event=byId.get(badge.dataset.event),story=event?.v2MethodStories?.[0];
-        if(!story||badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]'))continue;
-        if(!badge.closest('.custody-train,.custody-parked,.custody-context'))continue;
+        const isTrainFace=!!badge.closest('.custody-train,.custody-parked,.custody-context');
+        const useStory=story&&isTrainFace&&!badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]');
         const label=[...badge.childNodes].find(n=>(n.nodeType===3&&n.textContent.trim())||n.matches?.('.custody-proposal-label'));
         if(!label)continue;
-        const previous=badgeLabel(badge);
-        const viewport=el('span',null,'v2-ticker-viewport');
-        const line=el('span',story.text,'v2-ticker-text');
-        viewport.append(line);label.replaceWith(viewport);
-        badge.dataset.v2Story=story.method_id;
-        badge.setAttribute('aria-label',story.text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
-        // Always available in the evidence panel; avoid any motion for reduced motion.
-        const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-        const touch=matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
-        const clipped=()=>line.scrollWidth>viewport.clientWidth+1;
-        if(!clipped())continue;
-        const ellipsis=el('span','…','v2-ticker-ellipsis');ellipsis.setAttribute('aria-hidden','true');viewport.after(ellipsis);
-        const play=el('button','▶','v2-ticker-control');play.type='button';
-        play.setAttribute('aria-label','Play full badge text');play.setAttribute('aria-pressed','false');
-        badge.after(play);
-        let animation=null;
-        const finish=()=>{
-          if(animation){const a=animation;animation=null;a.onfinish=null;a.cancel();}
-          badge.removeAttribute('data-v2-ticker-running');
-          play.textContent='▶';play.setAttribute('aria-label','Play full badge text');play.setAttribute('aria-pressed','false');
-        };
-        const start=()=>{
-          if(animation||!clipped()||reduced.matches)return;
-          const distance=line.scrollWidth-viewport.clientWidth;
-          badge.dataset.v2TickerRunning='';play.textContent='■';
-          play.setAttribute('aria-pressed','true');play.setAttribute('aria-label','Stop badge ticker');
-          animation=line.animate([{transform:'translateX(0)'},{transform:'translateX(-'+distance+'px)'}],
-            {duration:Math.max(1600,distance/42*1000),easing:'linear',delay:500,endDelay:850,fill:'both'});
-          animation.onfinish=finish;
-        };
-        badge.addEventListener('pointerenter',e=>{if(!touch.matches&&e.pointerType==='mouse')start();});
-        badge.addEventListener('pointerleave',()=>{if(!touch.matches)finish();});
-        badge.addEventListener('focus',()=>{if(!touch.matches)start();});
-        badge.addEventListener('blur',()=>{if(!touch.matches)finish();});
-        badge.addEventListener('keydown',e=>{if(e.key==='Escape')finish();});
-        badge.addEventListener('click',finish);
-        play.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();
-          if(reduced.matches){badge.click();return;}
-          if(animation)finish();else start();
-        });
+        const text=useStory?story.text:label.textContent.trim();
+        if(!text)continue;
+        let control=null;
+        if(isTrainFace&&!badge.matches('.custody-section')){
+          const previous=badgeLabel(badge);
+          const viewport=el('span',null,'v2-badge-viewport');
+          const line=el('span',null,'v2-badge-text');
+          viewport.append(line);
+          label.replaceWith(viewport);
+          if(useStory){
+            line.textContent=text;
+            if(label.matches?.('.custody-proposal-label'))line.classList.add('custody-proposal-label');
+            badge.dataset.v2Story=story.method_id;
+            badge.setAttribute('aria-label',story.text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
+          }else line.append(label);
+          if(line.scrollWidth>viewport.clientWidth+1){
+            const ellipsis=el('span','…','v2-badge-ellipsis');
+            ellipsis.setAttribute('aria-hidden','true');viewport.after(ellipsis);
+            control=el('button',null,'v2-expand-control');control.type='button';
+            control.setAttribute('aria-label','Expand full badge text');control.setAttribute('aria-expanded','false');
+            // Outlined window and inset corner, matching the supplied expand
+            // metaphor. Reflect the arrow toward the available screen space.
+            const graphic=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'});
+            graphic.append(svg('path',{d:'M20.5 10V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5'}),svg('rect',{x:'11',y:'12',width:'11',height:'10',rx:'1.5'}),svg('path',{d:'M9.5 9.5 5 5m0 0h4m-4 0v4'}));
+            control.append(graphic);badge.after(control);
+            setExpansionDirection(control,badgeExpansionPlacement(badge.getBoundingClientRect(),expansionView()));
+            control.addEventListener('click',e=>{
+              e.preventDefault();e.stopPropagation();
+              if(expandedBadge?.badge===badge)closeBadgeExpansion();
+              else showBadgeExpansion(badge,control,text);
+            });
+          }
+        }
+        const reveal=()=>showBadgeExpansion(badge,control,text);
+        const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
+        badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse')reveal();});
+        badge.addEventListener('pointerleave',()=>{if(!touchExpansion.matches)dismiss();});
+        badge.addEventListener('focus',()=>{if(!touchExpansion.matches)reveal();});
+        badge.addEventListener('blur',()=>{if(!touchExpansion.matches)dismiss();});
+        badge.addEventListener('click',dismiss);
       }
+      queueExpansionLayout();
       paintLastVisit();
       reflowDiagram=()=>{
         // Stage slots do not widen, wrap differently, or move with the camera.
@@ -2724,6 +2843,7 @@
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
       zoomLevel.textContent=Math.round(zoom/fitReference*100)+'%';
+      queueExpansionLayout();
       controls[0].disabled=zoom<=fitReference+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
       // At the end of button zoom-out, center the whole board. Gestures
@@ -3019,5 +3139,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityScale:()=>zoom,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={badgeExpansionPlacement,conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
