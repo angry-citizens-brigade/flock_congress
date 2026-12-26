@@ -2224,6 +2224,15 @@
         if(!label)continue;
         const text=useStory?story.text:label.textContent.trim();
         if(!text)continue;
+        // The enlarged face is the hover disclosure. Suppress native browser
+        // title tooltips on this button and its metaphors, even when an
+        // ancestor has a title. Keep the original context accessible and in
+        // the evidence inspector; this never changes the underlying record.
+        const tooltipContext=[badge.getAttribute('aria-description'),badge.getAttribute('title'),
+          ...[...badge.querySelectorAll('[title]')].map(node=>node.getAttribute('title'))].filter(Boolean);
+        if(tooltipContext.length)badge.setAttribute('aria-description',[...new Set(tooltipContext)].join(' · '));
+        badge.setAttribute('title','');
+        for(const node of badge.querySelectorAll('[title]'))node.removeAttribute('title');
         let control=null;
         if(isTrainFace&&!badge.matches('.custody-section')){
           const previous=badgeLabel(badge);

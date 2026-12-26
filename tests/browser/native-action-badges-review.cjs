@@ -53,6 +53,12 @@ async function run(width,height){
           n.matches?.('.custody-proposal-label,.v2-badge-viewport'));
         const text=face?.textContent.trim()??'';
         const metaphor=children.find(n=>n.matches?.('.replay-icon-face'));
+        if(badge.getAttribute('title')!==''||badge.querySelector('[title]:not([title=""])'))
+          errors.push(badge.dataset.event+': native tooltip can cover expansion');
+        const reason=event.custodyWatchReason??event.watchReason;
+        if(reason&&badge.hasAttribute('data-custody-watch')&&!badge.classList.contains('custody-scheduled')&&
+           !badge.getAttribute('aria-description')?.includes(reason))
+          errors.push(badge.dataset.event+': missing watch context');
         if(!(text===date||text.startsWith(date+' · '))||
           (metaphor&&children.indexOf(metaphor)>children.indexOf(face))||
           text.startsWith(date+' · '+date+' · '))errors.push(badge.dataset.event+': '+text);
