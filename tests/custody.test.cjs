@@ -5,6 +5,36 @@ global.window={};
 require('../watch/custody.js');
 const {model,routeLayout,routePoints,motionFrames,textSourceStates,crossingGaps}=window.FlockCustody;
 const {sourceBillLabel}=window.FlockCustody;
+const {compactBadgeDate,withBadgeDate}=window.FlockCustody;
+assert.equal(compactBadgeDate('2025-04-08','2026-12-25').display,"Apr. 8 '25");
+assert.equal(compactBadgeDate('2026-04-08','2026-12-25').display,"Apr. 8");
+assert.equal(compactBadgeDate('2027-01-03','2026-12-25').display,"Jan. 3 '27");
+assert.equal(withBadgeDate('Apr. 8 · Memorial · S. 1353','2025-04-08','2026-12-25'),"Apr. 8 '25 · Memorial · S. 1353");
+const {badgeExpansionPlacement}=window.FlockCustody;
+for(const view of [{left:0,top:0,right:375,bottom:667},{left:0,top:0,right:1440,bottom:900},{left:80,top:120,right:400,bottom:640}]){
+  for(const [x,y] of [[view.left+1,view.top+1],[view.right-75,view.top+1],[view.left+1,view.bottom-24],[view.right-75,view.bottom-24]]){
+    const rect={left:x,right:x+70,top:y,bottom:y+22};
+    for(const size of [{width:225,height:95},{width:880,height:1000}]){
+      for(const center of [false,true]){
+        const p=badgeExpansionPlacement(rect,view,size,center);
+        if(center)assert(p.x>=view.left+8&&p.y>=view.top+8&&p.x+p.width<=view.right-8&&p.y+p.height<=view.bottom-8);
+        else {assert.equal(p.x,rect.left);assert.equal(p.y+p.height,rect.top);}
+        assert.equal(p.yDirection,y<view.top+50?'down':'up');
+        assert.equal(p.xDirection,x<view.left+50?'right':'left');
+        if(center){
+          assert.equal(p.x+p.width/2,(view.left+view.right)/2);
+          assert.equal(p.y+p.height/2,(view.top+view.bottom)/2);
+        }
+      }
+    }
+  }
+}
+
+const anchored=badgeExpansionPlacement({left:210,top:270,right:410,bottom:300},{left:0,top:0,right:1440,bottom:900},{width:600,height:160});
+assert.equal(anchored.x,210);assert.equal(anchored.y+anchored.height,270);
+const wrapped=badgeExpansionPlacement({left:1030,top:270,right:1350,bottom:300},{left:0,top:0,right:1440,bottom:900},{width:600,height:160});
+assert.equal(wrapped.x,1030);assert.equal(wrapped.width,600);assert(wrapped.x+wrapped.width>1440);
+
 assert.equal(sourceBillLabel(data,'H.R. 2913','ukraine'),'H.R. 2913 · Ukraine Support');
 assert.equal(sourceBillLabel(data,'S. 4615'),'S. 4615 · FY2027 IAA');
 for(const code of ['H.R. 8800','S. 4784','H.R. 11244']){
@@ -21,10 +51,37 @@ for(const [id,label] of Object.entries({
   'organ-iran-cutoff-duckworth-interview':'Sen. Duckworth (D–IL) · CBS interview',
   'ndaa-iran-cutoff-kaine-press':'Sen. Kaine (D–VA) · Press remarks'
 }))assert.equal(byId.get(id).boardMarker.label,label);
-const clotureMarks=data.events.map(e=>e.stageBadge??e.ukraineBadge??e.boardMarker).filter(b=>b?.clotureScope);
-assert.equal(clotureMarks.length,10);
+// Scope markers include both cloture badges and later take-up/reconsideration context.
+const markerOf=e=>e.stageBadge??e.ukraineBadge??e.boardMarker;
+const scopedEvents=data.events.filter(e=>markerOf(e)?.clotureScope);
+const originalClotureIds=[
+  'senate-procedure','senate-2913-cloture','senate-ndaa-cloture-filed',
+  'senate-ndaa-cloture-failed','senate-2913-rescheduled','senate-2913-cloture-failed',
+  'organ-senate-stopgap-cloture-filed','organ-senate-stopgap-cloture-scheduled',
+  'organ-senate-stopgap-cloture-passed','fia-s1353-senate-cloture-filed-dec17'
+];
+const laterTakeUpContext={
+  'senate-ndaa-reconsider-entered-jul14':['Jul. 14 · Sen. Thune (R–SD) enters reconsideration motion','07_14_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul14':['Jul. 14 · Motion to take up bill','07_14_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul20':['Jul. 20 · Motion to take up bill','07_20_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul23':['Jul. 23 · Motion to take up bill','07_23_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-withdrawn-jul23':['Jul. 23 · Take-up motion withdrawn','07_23_2026_Senate_Floor.htm'],
+  'senate-ndaa-proceed-jul27':['Jul. 27 · Motion to take up bill','07_27_2026_Senate_Floor.htm'],
+  'senate-ndaa-reconsider-agreed-dec20':['Dec. 20 · Senate agrees to reconsider cloture','12_19_2026_Senate_Floor.htm'],
+  'senate-ndaa-cloture-failed-dec20':['Dec. 20 · Cloture fails again, 56–42','vote_119_2_00340.htm']
+};
+assert.deepEqual(scopedEvents.map(e=>e.id).sort(),[...originalClotureIds,...Object.keys(laterTakeUpContext)].sort(),
+  'every scoped marker is explicitly accounted for, including non-vote procedural context');
+const clotureMarks=originalClotureIds.map(id=>markerOf(byId.get(id)));
 assert(clotureMarks.every(b=>b.label.includes('Cloture')&&
   (b.clotureScope==='take-up'?/Tak(e|ing) up bill for debate/i.test(b.label):/agreeing to House (text|amendment)/.test(b.label))));
+for(const [id,[label,sourceSuffix]] of Object.entries(laterTakeUpContext)){
+  const event=byId.get(id),badge=markerOf(event);
+  assert.equal(badge.clotureScope,'take-up');
+  assert.equal(badge.label,label);
+  assert(event.sources.some(([,url])=>url.startsWith('https://www.senate.gov/legislative/LIS/')&&url.endsWith(sourceSuffix)),
+    id+' retains its precise Senate source');
+}
 assert.equal(byId.get('senate-ndaa-cloture-filed').stageBadge.label,'Cloture filed · Request to take up bill for debate');
 for(const id of ['senate-ndaa-cloture-failed','senate-2913-cloture-failed']){
   const row=byId.get(id);

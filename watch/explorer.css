@@ -1190,7 +1190,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 #custody-scroll[hidden],#flow-scroll[hidden]{display:none}
 .custody-tools #board-minus,
 .custody-tools #board-plus,.custody-tools #board-fit,.custody-tools #board-scale{display:none}
-.custody-scroll{cursor:auto;max-height:100vh}
+.custody-scroll{position:relative;cursor:auto;max-height:100vh}
 .custody-space{position:relative;overflow:clip}
 .custody-anchor{position:absolute}
 .custody-scroll.board-panning .custody-space{cursor:grab;user-select:none}
@@ -1233,15 +1233,9 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-train>*{flex:none}
 .custody-mark,.custody-edge-vote,.custody-parked-id{background:#f8f4e8;border:1px solid #c1ae87;border-radius:7px;color:#392c16;padding:3px 7px;font:750 .7rem/1.25 system-ui;display:inline-flex;align-items:center;gap:4px}
 .custody-canvas [data-custody-watch]{position:relative}
-.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch]:not([data-custody-inline-watch])::after{
+.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch]::after{
   content:'👀';position:absolute;z-index:1;right:0;top:0;transform:translate(35%,-68%);
   font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
-/* Place scrutiny eyes outside the upper-left corner without shifting routing geometry. */
-.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch][data-custody-policy-caution]::after{
-  right:auto;left:0;top:0;transform:translate(-110%,-68%);
-}
-.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-inline-watch]::before{
-  content:'👀';display:inline-flex;flex:none;font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
 .pane-watch-reason{padding:.35rem .65rem;background:#f1f6ed;border-inline-start:3px solid #7a977f}
 .pane-watch-reason h3,.pane-watch-reason p{margin:.2rem 0}
 .custody-mark .replay-icon-face,.custody-edge-label .replay-icon-face,.custody-edge-vote .replay-icon-face{width:14px;height:14px;display:inline-block;flex:none;vertical-align:middle}
@@ -1732,3 +1726,31 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
   #release-log-open:not([hidden])+#bill-hierarchy{grid-column:2}
   #release-log-open:not([hidden])~.act-filter{grid-column:3}
 }
+
+/* Compact badge faces and instant, viewport-relative expanded copies.
+   The original train and camera geometry never change on reveal. */
+.v2-badge-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
+.v2-badge-text{display:inline;white-space:nowrap}
+.v2-expand-control{display:none;flex:none;align-items:center;justify-content:center;background:#edf3e9;color:var(--deep);border:1px solid #9fb4a3;border-radius:5px;min-inline-size:44px;min-block-size:44px;cursor:pointer;touch-action:manipulation;margin-inline-start:calc(2px - var(--custody-car-gap,4px))}
+.v2-expand-control svg{width:25px;height:25px;flex:none;transform:scale(var(--expand-x,1),var(--expand-y,1))}
+.v2-expand-control[data-expand-x="right"]{--expand-x:-1}
+.v2-expand-control[data-expand-y="down"]{--expand-y:-1}
+.custody-canvas :is(.custody-train,.custody-parked,.custody-text-train)>.v2-expand-control::before{content:none}
+.v2-expand-control[aria-expanded="true"]{outline:2px solid currentColor;outline-offset:1px}
+@media (max-width:760px),(hover:none),(pointer:coarse){.v2-badge-viewport{max-inline-size:260px}.v2-expand-control{display:inline-flex}}
+.v2-expanded-badge{position:fixed;z-index:40;box-sizing:border-box;width:max-content;display:flex;align-items:flex-start;gap:8px;padding:10px 13px;border-width:2px;border-style:solid;border-radius:8px;background:#eff3f0;color:#264f40;box-shadow:0 5px 18px #18203438;font:750 17px/1.35 system-ui;text-align:left;white-space:normal;overflow-wrap:anywhere;overflow:auto;pointer-events:auto;cursor:pointer}
+.v2-expanded-open{min-inline-size:0;flex:1 1 auto;display:flex;align-items:flex-start;gap:8px;max-width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
+.v2-expanded-open:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Give an overflowing desktop preview a little scroll runway beyond its
+   border, so native overlay scrollbars never cover the final characters. */
+.v2-expanded-badge:not([data-touch]){overflow:visible}
+.v2-expanded-badge:not([data-touch])::after{content:'';position:absolute;left:100%;top:0;width:18px;height:1px;pointer-events:none}
+.v2-expanded-badge[data-touch]{pointer-events:auto;overscroll-behavior:contain}
+.v2-expanded-close{position:sticky;top:-10px;align-self:flex-start;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -13px 0 0;padding:0;background:transparent;color:inherit;border:0;border-radius:6px;font:600 23px/1 system-ui;cursor:pointer;touch-action:manipulation}
+.v2-expanded-close-glyph{position:absolute;top:1px;right:2px;width:22px;height:22px;display:grid;place-items:center;pointer-events:none;text-align:center}
+.v2-expanded-close:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
+.v2-expanded-badge .replay-icon-face{width:2em;height:2em;flex:none;display:inline-block;vertical-align:middle;margin-top:0}
+.v2-expanded-badge .replay-icon-face[data-icon="frankenstein"]{width:2.5em;height:2.5em}
+.v2-expanded-badge .custody-attention,.v2-expanded-badge .conduct-exclamation{position:static;flex:none;margin:0;transform:none}
+.v2-expanded-copy{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
+.v2-method-full-text{font-weight:700;overflow-wrap:anywhere}

@@ -18,6 +18,32 @@
   const data=JSON.parse(document.getElementById('evidence').textContent);
   const all=[...data.events,...data.next];
   const byId=new Map(all.map(e=>[e.id,e]));
+  // Native dated records are the editorial view; the archive and disclosed
+  // uncertainty remain one click away, rather than filling the board.
+  if(data.backbone){
+    const box=document.getElementById('backbone-history');
+    if(box){
+      box.hidden=false;
+      const a=document.createElement('a');a.href=data.backbone.archive;a.target='_blank';a.rel='noopener noreferrer';a.textContent='Git Congress · available source history ↗';
+      const d=document.createElement('details'),summary=document.createElement('summary');
+      summary.textContent='Coverage and evidence gaps';
+      d.append(summary);
+      const p=document.createElement('p');p.textContent=data.backbone.coverageNote;d.append(p);
+      if(data.backbone.methodBadgeCoverage){const b=document.createElement('p');const c=data.backbone.methodBadgeCoverage;
+        b.textContent=c.bound+'/'+c.nativeRecords+' native recorded entries have an atlas-linked method story; unmatched entries retain their existing sourced labels pending review. Amounts without a verified coverage period are omitted from v2 badge actor labels.';d.append(b);}
+
+      const g=document.createElement('p');g.textContent=data.backbone.gapCount+' disclosed gaps in '+data.backbone.recordCount+' reviewed records.';d.append(g);
+      const list=document.createElement('ul');for(const row of data.backbone.gaps){
+        const li=document.createElement('li');li.textContent=(row.date??'Date unknown')+' · '+row.label+' · '+row.missing;
+        const src=row.sources[0];if(src){const link=document.createElement('a');link.href=src[1];link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Source ↗';li.append(link)}list.append(li);
+      }d.append(list);
+      if(data.backbone.pendingSourceRows?.length){
+        const pending=document.createElement('details'),h=document.createElement('summary');h.textContent=data.backbone.pendingSourceRows.length+' source actions awaiting method review';pending.append(h);
+        const rows=document.createElement('ul');for(const r of data.backbone.pendingSourceRows){const li=document.createElement('li');li.textContent=r.date+' · '+r.label+' · '+r.missing;const link=document.createElement('a');link.href=r.source;link.target='_blank';link.rel='noopener noreferrer';link.textContent=' Source ↗';li.append(link);rows.append(li)}pending.append(rows);d.append(pending);
+      }box.append(a,d);
+    }
+  }
+
   const amendmentBadgeCode=record=>(byId.get(record?.supersedesBadge)?.amendmentCode??record?.amendmentCode)
     ?.replace(/^(?:[SH]\.Amdt\.|Nos?\.)\s+/,'');
   const packageForecast=data.packageForecast;
@@ -155,12 +181,14 @@
     element.dataset.actColor=scope.length===1?scope[0]:'neutral';
     return element;
   }
-  const combinedMemorial=record=>record?.lane==="s1353"&&record.id.startsWith("fia-s1353-");
+  const combinedMemorial=record=>data.backbone?.nativeVersion?
+    record?.v2ActNamespace==='FIA + Memorial':record?.lane==="s1353"&&record.id.startsWith("fia-s1353-");
+  const combinedMemorialActs=data.backbone?.nativeVersion?['FIA','Memorial']:['Memorial','FIA'];
   // The carrier filter still owns S. 1353; its displayed identity changes with the verified splice.
   function recordActPills(acts,record){
     if(!combinedMemorial(record))return actPills(acts);
     const row=el("span",null,"act-tags");
-    const pill=tagActs(el("span","Memorial + FIA","act-pill"),acts);
+    const pill=tagActs(el("span",combinedMemorialActs.join(" + "),"act-pill"),acts);
     pill.dataset.actColor="neutral";
     row.append(pill);
     return row;
@@ -979,7 +1007,7 @@
         const event=stop.records.length?byId.get(stop.records[0]):null;
         const combined=!prediction&&stop.records.some(id=>combinedMemorial(byId.get(id)));
         const scope=activeScope(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
-        const displayScope=combined?['Memorial','FIA',...scope.filter(act=>!['Memorial','FIA'].includes(act))]:scope;
+        const displayScope=combined?[...combinedMemorialActs,...scope.filter(act=>!combinedMemorialActs.includes(act))]:scope;
         const namespace=displayScope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           prediction?.agenda?prediction.agenda.items
@@ -2646,7 +2674,8 @@
           dayEntityList.append(row);
         }
       }
-      const count=custodyView?[...groups.values()].reduce((n,row)=>n+row.length,0):groups.size;
+      // Each record is one activity even when the map shows several related badges.
+      const count=groups.size;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
       tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
@@ -2656,7 +2685,7 @@
       const hasAttention=!forecastOnly&&[...groups.values()].some(row=>row.some(entry=>entry.record?.custodyAttention));
       document.getElementById('replay-day-alert').hidden=!hasAttention;
       const activityLabel=forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
-        'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day';
+        'New activity: '+count+(count===1?' event':' events')+' on the selected day';
       dayEntitySummary.setAttribute('aria-label',activityLabel+(noticeCount?'; '+noticeTally(noticeCount):'')+(hasAttention?'; time-sensitive public statement':''));
       if(!count&&!noticeCount)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
       // One headline and count per record. Each newly appearing mark remains independently navigable.
@@ -2698,6 +2727,10 @@
             const style=getComputedStyle(source);
             for(const property of ['background-color','color','border-color','border-style','border-width','border-radius'])
               face.style.setProperty(property,style.getPropertyValue(property));
+            // The map compensates dotted strokes for zoom. In this unscaled
+            // menu the compensation would produce oversized dots.
+            if(style.borderTopStyle==='dotted')
+              face.style.borderWidth=Math.min(2,parseFloat(style.borderTopWidth))+'px';
           }
           if((source.classList.contains('replay-amendment-section')||source.dataset.clotureScope)&&source.style.width)
             face.style.width=source.style.width;
@@ -4862,6 +4895,8 @@
     }
     function playableDay(){
       const today=offsets[todayIndex];
+      if(data.backbone?.nativeVersion)
+        return activitiesOnDay(today).size?inScopeHistory(today):[];
       const date=[...historyByDay.keys()].reverse().find(day=>day<=today&&inScopeHistory(day).length);
       return date===undefined?[]:inScopeHistory(date);
     }
@@ -4869,10 +4904,11 @@
       const isToday=offsets[selected]===offsets[todayIndex];
       const events=playableDay();
       const latest=events.length?offsets[events[0]]:null;
+      const quietToday=!!data.backbone?.nativeVersion&&isToday&&!events.length;
       if(matchMedia('(max-width:760px)').matches){
         const direction=offsets[selected]<offsets[todayIndex]?'future':'past';
         const state=mobileReplayRunning?'pause':isToday?'replay':direction;
-        const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
+        const label=state==='pause'?'Pause replay':state==='replay'?(quietToday?'No recorded activity today':'Replay day'):'Jump to today';
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
         const todayTurn='M-4 15v-4a8 8 0 0 1 16 0v4m-3-3 3 3 3-3';
@@ -4901,9 +4937,9 @@
           todayButton.disabled=false;
           return;
         }
-        todayButton.textContent=isToday?'Replay day':'Jump to today';
+        todayButton.textContent=isToday?(quietToday?'No activity today':'Replay day'):'Jump to today';
         todayButton.disabled=isToday&&latest===null;
-        todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
+        todayButton.title=!isToday?'Jump to today, Eastern time':quietToday?'No recorded activity to replay today.':latest===null?
           'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
           'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
       }
@@ -6089,6 +6125,22 @@
       actions.append(location);heading.append(actions);
     }
     inspector.replaceChildren(el('p',(bill?'BILL VERSION / ':'')+e.status,'eyebrow'),heading);
+    if(e.v2MethodStories?.length){
+      const story=el('section',null,'v2-method-panel process-context');
+      // Preserve the source-verified actor and party/state once. Generic
+      // narrative person linking can otherwise rewrite or duplicate these.
+      story.setAttribute('data-no-enrichment','');
+      story.append(el('p',e.v2MethodStories[0].text,'v2-method-full-text'));
+      if(e.v2MethodStories.length>1){
+        const detail=el('details'),list=el('ul');
+        detail.append(el('summary','Other documented actions at this stop'));
+        for(const item of e.v2MethodStories.slice(1)){
+          const li=el('li',item.text);li.append(' ',link('Source ↗',item.source));list.append(li);
+        }
+        detail.append(list);story.append(detail);
+      }
+      inspector.append(story);
+    }
     const links=el('ul',null,'sources');
     for(const [name,url] of e.sources){const li=el('li');li.append(link(name,url));links.append(li);}
     if(e.evidenceDisclosure){
@@ -6850,6 +6902,11 @@
       if(acts.length)tagActs(term,acts);
     }
     if(id!==glossaryRoute&&id!==actColorRoute)addPaneNotes(inspector);
+    if(subject?.backboneEvidence&&data.backbone){
+      const sourceLink=link('Git Congress history ↗',data.backbone.archive);
+      inspector.append(sourceLink);
+    }
+
     const campaignRefs=inspector.querySelector('.campaign-source-references');
     if(campaignRefs)inspector.append(campaignRefs);
     if(!subject?.campaignSupportReferences)refreshNavigation();

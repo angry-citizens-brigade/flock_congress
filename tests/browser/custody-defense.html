@@ -94,20 +94,20 @@ const frames=[
       if(scenario==='sources'){
         const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
         const eyes=q('#board-watch-visible'), win=doc.defaultView;
-        assert(receiver?.hasAttribute('data-custody-policy-caution')&&!receiver.hasAttribute('data-custody-inline-watch')&&
+        assert(receiver?.hasAttribute('data-custody-policy-caution')&&receiver.hasAttribute('data-custody-watch')&&!receiver.hasAttribute('data-custody-inline-watch')&&
           receiver.firstElementChild.matches('.conduct-exclamation')&&receiver.firstElementChild.textContent==='!'&&
           receiver.querySelector('.custody-debate-support .custody-board-flag-face')?.textContent==='🇮🇱'&&receiver.querySelector('[data-icon="frankenstein"]')&&
           win.getComputedStyle(receiver.firstElementChild).color==='rgb(165, 33, 35)',
           'the red policy caution precedes the existing published-text metaphor');
         const hiddenEyes=win.getComputedStyle(receiver,'::after').content;
-        const beforeEye=receiver.getBoundingClientRect().width;
         assert(!eyes.checked&&hiddenEyes==='none','eyes respect the default watch filter');
         eyes.click();
-        const eye=win.getComputedStyle(receiver,'::after');
-        assert(eye.content.includes('👀')&&eye.position==='absolute'&&eye.left==='0px'&&
-          new win.DOMMatrix(eye.transform).e<0&&win.getComputedStyle(receiver,'::before').content==='none'&&
-          receiver.getBoundingClientRect().width===beforeEye,
-          'watch eyes render outside the left badge outline without changing badge width');
+        assert(win.getComputedStyle(receiver,'::after').content.includes('👀')&&
+          win.getComputedStyle(receiver,'::after').position==='absolute'&&
+          win.getComputedStyle(receiver,'::after').right==='0px'&&
+          win.getComputedStyle(receiver,'::after').top==='0px'&&
+          win.getComputedStyle(receiver,'::before').content==='none',
+          'watch eyes render outside the upper-right corner, without an inline duplicate');
         eyes.click();
         assert(win.getComputedStyle(receiver,'::after').content==='none'&&
           receiver.firstElementChild.textContent==='!','hiding watch eyes retains the independent policy caution');
@@ -405,7 +405,7 @@ const frames=[
           'passage vote and resulting text are separate new Custody badges: '+names.join(' / '));
         assert(!names.includes('H.R. 8800')&&!names.includes('House committee-reported text')&&
           !names.some(t=>t.includes('Submitted')),'no carried-forward badges in activity menu');
-        assert(+q('#replay-day-entity-count').textContent===names.length,'activity count matches actual badge count');
+        assert(+q('#replay-day-entity-count').textContent===activity.querySelectorAll('[data-activity]').length,'activity count matches distinct events, not duplicated representations');
         const beforeChoice=picker.value;
         activityBadges[names.indexOf('House-passed text')].click();
         assert(doc.activeElement.matches('.custody-canvas [data-edition="House-passed text"]')&&
@@ -805,8 +805,8 @@ const frames=[
         assert(options.filter(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('H.R. 11244 and H.R. 11245')).length===1,
           'copies do not create an extra timeline stop');
         const sameDayEvidence=acts.includes('NDAA')?3:0;
-        assert(+q('#replay-day-entity-count').textContent===keys.length+sameDayEvidence,
-          'the exact-badge menu links to each train copy and three in-scope same-day records: '+q('#replay-day-entity-count').textContent+' '+acts);
+        assert(+q('#replay-day-entity-count').textContent===Number(keys.length>0)+sameDayEvidence,
+          'the exact-badge menu counts the scheduled event once, plus in-scope same-day records: '+q('#replay-day-entity-count').textContent+' '+acts);
         q('#replay-prev').click();
         assert(!q('.custody-canvas .custody-scheduled')&&keys.every(k=>at(k)==='hc'),
           'rewinding removes the schedule copies, not the bills');

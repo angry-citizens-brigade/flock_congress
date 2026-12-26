@@ -221,6 +221,7 @@
   }
   const defenseBills=new Set(['house','senate','intel','ndaa-compromise']);
   function voteCounts(e){
+    if(e.backboneRoll)return [e.backboneRoll.yea,e.backboneRoll.nay];
     if(e.rollCall?.byParty){
       const parties=Object.values(e.rollCall.byParty);
       if(parties.length&&parties.every(p=>Number.isInteger(p.yes)&&Number.isInteger(p.no)))
@@ -285,6 +286,20 @@
         }
       }
       const moved=new Set(), handled=new Set();
+      // The v2 producer can prove an endpoint without proving a handoff.
+      // Park at that observed location; do not add a connector or animation.
+      for(const event of events){
+        const p=event.backboneObservation,train=trains.get(p?.billKey);
+        if(!p||!train||p.routeVerified!==false||!nodes[p.node])continue;
+        train.at=p.node;train.via=null;train.heldSince=appearance.get(event.id);
+        train.backboneObserved=true;
+        if(p.enactment===true&&p.node==='law'){
+          train.enactment=event;
+          for(const [id,companion] of trains)if(companion.actKey===p.billKey)trains.delete(id);
+          handled.add(event.id);
+        }
+      }
+
       // Reviewed overrides allow additional methods without inventing routes from
       // captions or because a document happens to name the destination.
       for(const event of events){
@@ -303,12 +318,13 @@
       }
       const starts=events.flatMap(event=>{
         const meta=defenseStops[event.id];
+        if(event.backboneMessageOnly)return [];
         return meta?.seed?[[meta.bill,{record:event.id}]]:[];
       });
       for(const [key,version] of [...Object.entries(frame.chipStatus??{}),...starts]){
         if(!active(key))continue;
         const bill=billOf(data,key), event=byId.get(version.record)??events[0];
-        if(!event||!recordInScope(event)||handled.has(event.id))continue;
+        if(!event||!recordInScope(event)||handled.has(event.id)||event.backboneMessageOnly)continue;
         let train=trains.get(key);
         const reviewed=defenseStops[event.id];
         const target=reviewed?.to??locationFor(version.node,bill.label);
@@ -335,6 +351,8 @@
           for(const [id,companion] of trains)if(companion.actKey===key)trains.delete(id);
           train.enactment=event;
           move(train,'law',event,[old,clerk,'pr','law']);handled.add(event.id);moved.add(key);
+        }else if(event.backbonePublicationOnly&&train.backboneObserved){
+          train.via=null; // Public print does not return text to a prior holder.
         }else if(reviewed?.observe&&target!==old){
           // A source establishes the holder, but not the physical route.
           // Place statically so the timeline never invents a connector traversal.
@@ -669,6 +687,37 @@
     badge.prepend(conductIcon());
     badge.dataset.custodyPinnedAtEvent='';
   }
+  // Desktop uses a board-scrolling overlay extending up/right from
+  // the compact badge; phones use the center of the visible board.
+  function badgeExpansionPlacement(rect,view,size={width:0,height:0},center=false){
+    const inset=8;
+    const left=view.left+inset,right=view.right-inset,top=view.top+inset,bottom=view.bottom-inset;
+    const roomWidth=Math.max(1,right-left),roomHeight=Math.max(1,bottom-top);
+    const cx=(left+right)/2,cy=(top+bottom)/2;
+    const xDirection=cx>=((rect.left+rect.right)/2)?'right':'left';
+    const yDirection=cy>=((rect.top+rect.bottom)/2)?'down':'up';
+    const maxWidth=center?roomWidth:760,maxHeight=center?roomHeight:Infinity;
+    const width=Math.min(size.width,maxWidth),height=Math.min(size.height,maxHeight);
+    const x=center?cx-width/2:rect.left;
+    const y=center?cy-height/2:rect.top-height;
+    return {x,y,width,height,xDirection,yDirection,maxWidth,maxHeight};
+  }
+  function compactBadgeDate(date,today){
+    const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
+    const match=/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(date??'');
+    if(!match)return {plain:'Date unknown',display:'Date unknown'};
+    const [,year,month,day]=match;
+    // Preserve the existing punctuation in the atlas's short month label.
+    const plain=months[Number(month)-1]+' '+Number(day);
+    return {plain,display:today?.slice(0,4)&&year!==today.slice(0,4)?plain+" '"+year.slice(-2):plain};
+  }
+  function withBadgeDate(text,date,today){
+    const {plain,display}=compactBadgeDate(date,today);
+    if(text===display||text.startsWith(display+' · '))return text;
+    if(text===plain)return display;
+    if(text.startsWith(plain+' · '))return display+text.slice(plain.length);
+    return [display,text].filter(Boolean).join(' · ');
+  }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
     if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
@@ -723,6 +772,170 @@
     let lastVisit=null,paneReturn=null;
     const space=el('div',null,'custody-space'),anchor=el('div',null,'custody-anchor');
     const root=el('section',null,'custody-canvas');
+    // The enlarged face lives outside the scaled/clipped chart. The
+    // original button and its neighboring cars never resize or move.
+    let expandedBadge=null,expansionFrame=0,expansionDismissTimer=0;
+    const touchExpansion=matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
+    const expansionView=()=>{
+      const v=window.visualViewport,left=v?.offsetLeft??0,top=v?.offsetTop??0;
+      return {left,top,right:left+(v?.width??innerWidth),bottom:top+(v?.height??innerHeight)};
+    };
+    const visibleBoardView=()=>{
+      const view=expansionView(),r=board.getBoundingClientRect();
+      const visible={left:Math.max(view.left,r.left),top:Math.max(view.top,r.top),
+        right:Math.min(view.right,r.right),bottom:Math.min(view.bottom,r.bottom)};
+      // When the board is only a sliver in the page, preserve a readable
+      // close target by using the viewport instead.
+      return visible.bottom-visible.top>=100&&visible.right-visible.left>=100?visible:view;
+    };
+    const onScreen=(rect,view)=>rect.right>view.left&&rect.left<view.right&&rect.bottom>view.top&&rect.top<view.bottom;
+    const expansionAnchor=(badge,control,view)=>{
+      const rect=badge.getBoundingClientRect();
+      // At the left/right edge the compact face can be wholly off-screen
+      // while its adjacent mobile control remains tappable. Anchor to the
+      // visible control rather than rejecting the user's tap.
+      const alternate=control?.getBoundingClientRect();
+      const chosen=touchExpansion.matches&&alternate&&onScreen(alternate,view)?alternate:
+        onScreen(rect,view)?rect:alternate&&onScreen(alternate,view)?alternate:null;
+      return chosen?{left:Math.max(chosen.left,view.left),right:Math.min(chosen.right,view.right),
+        top:Math.max(chosen.top,view.top),bottom:Math.min(chosen.bottom,view.bottom)}:null;
+    };
+    const setExpansionDirection=(control,placement)=>{
+      if(!control)return;
+      control.dataset.expandX=placement.xDirection;
+      control.dataset.expandY=placement.yDirection;
+    };
+    function cancelExpansionDismiss(){
+      clearTimeout(expansionDismissTimer);expansionDismissTimer=0;
+    }
+    function dismissExpansionSoon(badge){
+      cancelExpansionDismiss();
+      // Allow a mouse to cross the small gap into the enlarged badge.
+      expansionDismissTimer=setTimeout(()=>{
+        if(expandedBadge?.badge===badge)closeBadgeExpansion();
+      },350);
+    }
+    function closeBadgeExpansion(){
+      cancelExpansionDismiss();
+      const active=expandedBadge;
+      if(!active)return;
+      expandedBadge=null;
+      active.badge.removeAttribute('data-v2-expanded');
+      active.control?.setAttribute('aria-expanded','false');
+      active.control?.setAttribute('aria-label','Expand full badge text');
+      active.face.remove();
+    }
+    function placeBadgeExpansion(){
+      if(!expandedBadge)return;
+      const {badge,control,face}=expandedBadge,center=touchExpansion.matches;
+      const view=center?visibleBoardView():expansionView();
+      // Keep the real source anchor alive as the board scrolls. Its compact
+      // badge may be partially or entirely outside the exposed board area.
+      const rect=center?expansionAnchor(badge,control,view):badge.getBoundingClientRect();
+      if(!root.contains(badge)||!rect){closeBadgeExpansion();return;}
+      const available=badgeExpansionPlacement(rect,view,undefined,center);
+      face.style.position=center?'fixed':'absolute';
+      face.style.maxWidth=Math.min(760,available.maxWidth)+'px';
+      face.style.width=center?Math.min(760,available.maxWidth)+'px':'max-content';
+      face.style.maxHeight=center?available.maxHeight+'px':'none';
+      const measured=face.getBoundingClientRect();
+      const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height},center);
+      // Desktop belongs to an unscaled, absolutely positioned layer inside
+      // the scrolling board. It contributes only to scrollable overflow and
+      // is clipped by both board boundaries, never by the compact train.
+      const boardRect=board.getBoundingClientRect();
+      face.style.left=(center?placement.x:placement.x-boardRect.left-board.clientLeft+board.scrollLeft)+'px';
+      face.style.top=(center?placement.y:Math.max(0,placement.y-boardRect.top-board.clientTop+board.scrollTop))+'px';
+      face.dataset.expandX=placement.xDirection;face.dataset.expandY=placement.yDirection;
+      setExpansionDirection(control,placement);
+      face.style.visibility='visible';
+    }
+    function queueExpansionLayout(){
+      if(expansionFrame||!data.backbone?.nativeVersion)return;
+      expansionFrame=requestAnimationFrame(()=>{
+        expansionFrame=0;
+        if(touchExpansion.matches){
+          const view=visibleBoardView();
+          for(const control of root.querySelectorAll('.v2-expand-control')){
+            const badge=control.previousElementSibling;
+            const rect=badge&&expansionAnchor(badge,control,view);
+            if(rect)setExpansionDirection(control,badgeExpansionPlacement(rect,view,undefined,true));
+          }
+        }
+        placeBadgeExpansion();
+      });
+    }
+    function showBadgeExpansion(badge,control,text){
+      if(expandedBadge?.badge===badge){cancelExpansionDismiss();return;}
+      closeBadgeExpansion();
+      const face=el('div',null,'v2-expanded-badge');
+      face.dataset.expandedEvent=badge.dataset.event;
+      face.setAttribute('role','region');
+      face.setAttribute('aria-label','Expanded badge');
+      face.style.visibility='hidden';
+      const openEvidence=el('button',null,'v2-expanded-open');
+      openEvidence.type='button';
+      openEvidence.setAttribute('aria-label','Open evidence: '+text);
+      // Desktop keyboard users already have the original badge as their
+      // single focus stop; mobile users may select either action.
+      if(!touchExpansion.matches)openEvidence.tabIndex=-1;
+      face.append(openEvidence);
+      const style=getComputedStyle(badge);
+      for(const prop of ['color','background-color','border-color','border-style','border-radius','font-weight']){
+        face.style.setProperty(prop,style.getPropertyValue(prop));
+      }
+      // Copy only decorative metaphors, not nested buttons, flagpoles,
+      // or the data attributes used by the original evidence navigation.
+      for(const mark of [...badge.children].filter(n=>n.matches('.replay-icon-face,.custody-attention,.conduct-exclamation'))){
+        const copy=mark.cloneNode(true);
+        copy.removeAttribute('id');
+        openEvidence.append(copy);
+      }
+      const copy=el('span',text,'v2-expanded-copy');
+      if(badge.hasAttribute('data-custody-proposal-disposed'))copy.style.textDecoration='line-through';
+      openEvidence.append(copy);
+      if(touchExpansion.matches)face.dataset.touch='';
+      const close=el('button',null,'v2-expanded-close');
+      close.type='button';close.setAttribute('aria-label','Close expanded badge');
+      const closeGlyph=el('span','×','v2-expanded-close-glyph');
+      closeGlyph.setAttribute('aria-hidden','true');close.append(closeGlyph);
+      if(!touchExpansion.matches)close.tabIndex=-1;
+      close.addEventListener('click',e=>{
+        e.preventDefault();e.stopPropagation();
+        closeBadgeExpansion();
+        if(touchExpansion.matches)control?.focus({preventScroll:true});
+      });
+      face.append(close);
+      face.addEventListener('pointerenter',()=>{if(!touchExpansion.matches)cancelExpansionDismiss();});
+      face.addEventListener('pointerleave',e=>{
+        if(!touchExpansion.matches&&!badge.contains(e.relatedTarget))dismissExpansionSoon(badge);
+      });
+      face.addEventListener('click',e=>{
+        if(e.target.closest('.v2-expanded-close'))return;
+        e.preventDefault();e.stopPropagation();
+        closeBadgeExpansion();
+        if(root.contains(badge))badge.click();
+      });
+      (touchExpansion.matches?document.body:board).append(face);
+      expandedBadge={badge,control,face};
+      badge.dataset.v2Expanded='';
+      control?.setAttribute('aria-expanded','true');
+      control?.setAttribute('aria-label','Collapse full badge text');
+      placeBadgeExpansion();
+    }
+    if(data.backbone?.nativeVersion){
+      document.addEventListener('scroll',e=>{if(e.target!==expandedBadge?.face)queueExpansionLayout();},true);
+      addEventListener('resize',queueExpansionLayout);
+      window.visualViewport?.addEventListener('resize',queueExpansionLayout);
+      window.visualViewport?.addEventListener('scroll',queueExpansionLayout);
+      touchExpansion.addEventListener('change',()=>{closeBadgeExpansion();queueExpansionLayout();});
+      document.addEventListener('pointerdown',e=>{
+        const active=expandedBadge;
+        if(active&&!active.badge.contains(e.target)&&!active.control?.contains(e.target)&&!active.face.contains(e.target))closeBadgeExpansion();
+      },true);
+      document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBadgeExpansion();});
+    }
+
     // Reserve ports from the full board history. Filtering Acts or rewinding
     // must not slide an already-drawn arrow to a different entry point.
     const dateOf=f=>f.date??byId.get(f.records?.[0])?.date??'';
@@ -986,6 +1199,21 @@
       badge.title=disposition.label;
     };
     const record=(event,label,kind,mark)=>{
+      // All v2 record faces use their own evidence date, not the selected
+      // replay day. The record metaphor remains first. Forecast/scheduled
+      // records keep their existing disposition and date; never invent one.
+      if(data.backbone?.nativeVersion){
+        const {plain,display:prefix}=compactBadgeDate(event.date,realToday());
+        const text=stripMarkup(label);
+        let body=text===prefix||text===plain?'':text.startsWith(prefix+' · ')?text.slice(prefix.length+3):text.startsWith(plain+' · ')?text.slice(plain.length+3):text;
+        // The original S.1353 edition predates the surveillance splice;
+        // retain its Memorial-only namespace between bill ID and title.
+        if(event.id==='memorial-s1353-introduced'&&kind==='bill'&&body.startsWith('S. 1353 · ')&&!body.startsWith('S. 1353 · Memorial · '))
+          body=body.replace('S. 1353 · ','S. 1353 · Memorial · ');
+        const namespace=event.v2ActNamespace;
+        label=[prefix,namespace&&!(body===namespace||body.startsWith(namespace+' · '))?namespace:null,body]
+          .filter(Boolean).join(' · ');
+      }
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       const state=event.custodyEvidenceState;
       if(state){
@@ -1480,6 +1708,7 @@
     }
     function render(animate=false){
       if(!frame||!open)return;
+      closeBadgeExpansion();
       const {frames,stop,selectedDate}=frame;
       const frameChanged=displayedStop!==stop;
       const rewind=frames.length<displayedFrameCount;
@@ -1536,10 +1765,11 @@
       for(const [,holder] of publishedDrafts)reached.add(holder);
       if(focusNode)reached.add(focusNode);
       root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden');
-      const [headline,context]=organHeadline[event?.id]??[
+      const [headline,legacyContext]=organHeadline[event?.id]??[
         review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
         draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
       ];
+      const context=event?.backboneCustodyContext??legacyContext;
       if(stop.prediction?.agenda)announcement.replaceChildren(el('strong','Possible House floor consideration'));
       else if(stop.prediction)announcement.replaceChildren(el('strong',stop.prediction.scheduled?'Scheduled activity':'Forecast selected'),
         el('span',stop.prediction.scheduled?'Listed on the official schedule. No result or bill movement is recorded.':'Only verified custody is shown.'));
@@ -2069,9 +2299,72 @@
       }
       for(const {badge,reason} of watchPicks.values()){
         badge.dataset.custodyWatch='';
-        // Policy-caution eyes are outside the badge, like other watch markers.
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
+      // Preserve the atlas action text and compact existing labels. Only
+      // overflowing train faces get the mobile expand control; every record
+      // face can be enlarged on desktop hover or keyboard focus.
+      if(data.backbone?.nativeVersion)for(const badge of root.querySelectorAll(badgeSelector)){
+        const event=byId.get(badge.dataset.event),story=event?.v2MethodStories?.[0];
+        const isTrainFace=!!badge.closest('.custody-train,.custody-parked,.custody-context');
+        const useStory=story&&isTrainFace&&!badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]');
+        const label=[...badge.childNodes].find(n=>(n.nodeType===3&&n.textContent.trim())||n.matches?.('.custody-proposal-label'));
+        if(!label)continue;
+        const text=useStory?withBadgeDate(story.text,event.date,realToday()):label.textContent.trim();
+        if(!text)continue;
+        // The enlarged face is the hover disclosure. Suppress native browser
+        // title tooltips on this button and its metaphors, even when an
+        // ancestor has a title. Keep the original context accessible and in
+        // the evidence inspector; this never changes the underlying record.
+        const tooltipContext=[badge.getAttribute('aria-description'),badge.getAttribute('title'),
+          ...[...badge.querySelectorAll('[title]')].map(node=>node.getAttribute('title'))].filter(Boolean);
+        if(tooltipContext.length)badge.setAttribute('aria-description',[...new Set(tooltipContext)].join(' · '));
+        badge.setAttribute('title','');
+        for(const node of badge.querySelectorAll('[title]'))node.removeAttribute('title');
+        let control=null;
+        if(isTrainFace&&!badge.matches('.custody-section')){
+          const previous=badgeLabel(badge);
+          const viewport=el('span',null,'v2-badge-viewport');
+          const line=el('span',null,'v2-badge-text');
+          viewport.append(line);
+          label.replaceWith(viewport);
+          if(useStory){
+            line.textContent=text;
+            if(label.matches?.('.custody-proposal-label'))line.classList.add('custody-proposal-label');
+            badge.dataset.v2Story=story.method_id;
+            badge.setAttribute('aria-label',text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
+          }else line.append(label);
+          if(viewport.scrollWidth>viewport.clientWidth+1){
+            badge.dataset.v2Truncated='';
+            control=el('button',null,'v2-expand-control');control.type='button';
+            control.setAttribute('aria-label','Expand full badge text');control.setAttribute('aria-expanded','false');
+            // Outlined window and inset corner, matching the supplied expand
+            // metaphor. Reflect the arrow toward the available screen space.
+            const graphic=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'});
+            graphic.append(svg('path',{d:'M20.5 10V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5'}),svg('rect',{x:'11',y:'12',width:'11',height:'10',rx:'1.5'}),svg('path',{d:'M9.5 9.5 5 5m0 0h4m-4 0v4'}));
+            control.append(graphic);badge.after(control);
+            setExpansionDirection(control,badgeExpansionPlacement(control.getBoundingClientRect(),visibleBoardView(),undefined,true));
+            control.addEventListener('click',e=>{
+              e.preventDefault();e.stopPropagation();
+              if(expandedBadge?.badge===badge)closeBadgeExpansion();
+              else showBadgeExpansion(badge,control,text);
+            });
+          }
+        }
+        const reveal=()=>showBadgeExpansion(badge,control,text);
+        const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
+        badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse'&&!e.buttons)reveal();});
+        badge.addEventListener('pointerleave',e=>{
+          if(!touchExpansion.matches&&expandedBadge?.badge===badge&&!expandedBadge.face.contains(e.relatedTarget))dismissExpansionSoon(badge);
+        });
+        badge.addEventListener('focus',()=>{if(!touchExpansion.matches&&badge.matches(':focus-visible'))reveal();});
+        badge.addEventListener('blur',e=>{
+          if(!touchExpansion.matches&&expandedBadge?.badge===badge&&
+             !expandedBadge.face.contains(e.relatedTarget)&&!expandedBadge.face.matches(':hover'))dismiss();
+        });
+        badge.addEventListener('click',dismiss);
+      }
+      queueExpansionLayout();
       paintLastVisit();
       reflowDiagram=()=>{
         // Stage slots do not widen, wrap differently, or move with the camera.
@@ -2651,6 +2944,7 @@
       refreshTextSources();
       anchor.style.left=panX+'px';anchor.style.top=panY+'px';
       zoomLevel.textContent=Math.round(zoom/fitReference*100)+'%';
+      queueExpansionLayout();
       controls[0].disabled=zoom<=fitReference+1e-6;controls[1].disabled=zoom>=1.6;
       controls[2].setAttribute('aria-pressed',String(fitMode));
       // At the end of button zoom-out, center the whole board. Gestures
@@ -2946,5 +3240,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityScale:()=>zoom,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={compactBadgeDate,withBadgeDate,badgeExpansionPlacement,conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
