@@ -181,12 +181,14 @@
     element.dataset.actColor=scope.length===1?scope[0]:'neutral';
     return element;
   }
-  const combinedMemorial=record=>record?.lane==="s1353"&&record.id.startsWith("fia-s1353-");
+  const combinedMemorial=record=>data.backbone?.previewVersion?
+    record?.v2ActNamespace==='FIA + Memorial':record?.lane==="s1353"&&record.id.startsWith("fia-s1353-");
+  const combinedMemorialActs=data.backbone?.previewVersion?['FIA','Memorial']:['Memorial','FIA'];
   // The carrier filter still owns S. 1353; its displayed identity changes with the verified splice.
   function recordActPills(acts,record){
     if(!combinedMemorial(record))return actPills(acts);
     const row=el("span",null,"act-tags");
-    const pill=tagActs(el("span","Memorial + FIA","act-pill"),acts);
+    const pill=tagActs(el("span",combinedMemorialActs.join(" + "),"act-pill"),acts);
     pill.dataset.actColor="neutral";
     row.append(pill);
     return row;
@@ -998,7 +1000,7 @@
         const event=stop.records.length?byId.get(stop.records[0]):null;
         const combined=!prediction&&stop.records.some(id=>combinedMemorial(byId.get(id)));
         const scope=activeScope(prediction?predictionActs(prediction):stop.records.flatMap(id=>actsForRecord(byId.get(id))));
-        const displayScope=combined?['Memorial','FIA',...scope.filter(act=>!['Memorial','FIA'].includes(act))]:scope;
+        const displayScope=combined?[...combinedMemorialActs,...scope.filter(act=>!combinedMemorialActs.includes(act))]:scope;
         const namespace=displayScope.join(' + ')||'No Act';
         const description=stop.today?'':prediction?.scheduled?'Scheduled: '+scheduledLabel:
           prediction?.agenda?prediction.agenda.items

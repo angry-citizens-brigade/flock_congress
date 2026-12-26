@@ -25,6 +25,22 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertNotIn("TrackAIPAC:",self.events["fia-house-introduced"]["v2MethodStories"][0]["text"])
         self.assertEqual(self.data["backbone"]["previewVersion"],"v2.0.0-dev")
         self.assertEqual(self.data["backbone"]["methodBadgeCoverage"]["bound"],sum(bool(e.get("v2MethodStories")) for e in self.data["events"]))
+    def test_combined_memorial_namespace_preserves_version_boundary(self):
+        post=[e for e in self.events.values() if e.get("lane")=="s1353" and e.get("date","")>="2026-12-16"]
+        self.assertGreater(len(post),15)
+        for event in post:
+            self.assertEqual(event["v2ActNamespace"],"FIA + Memorial",event["id"])
+            for story in event.get("v2MethodStories",[]):
+                self.assertEqual(story["text"].split(" · ")[1],"FIA + Memorial",event["id"])
+        for event in self.events.values():
+            if event not in post:
+                self.assertNotIn("v2ActNamespace",event,event["id"])
+                if event.get("lane")=="s1353":
+                    for story in event.get("v2MethodStories",[]):
+                        self.assertEqual(story["text"].split(" · ")[1],"Memorial",event["id"])
+        self.assertEqual(self.data["billColors"]["s1353"]["act"],"Memorial")
+        self.assertEqual(self.data["billColors"]["fia"]["act"],"FIA")
+
     def test_reviewed_action_badges_keep_exact_scope_and_outcomes(self):
         from scripts.native_backbone import REVIEWED_ACTION_BADGES
         self.assertEqual(len(REVIEWED_ACTION_BADGES), 35)

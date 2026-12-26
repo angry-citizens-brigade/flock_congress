@@ -1123,8 +1123,10 @@
         const date=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(event.date??'');
         const prefix=date?months[Number(date[1])-1]+' '+Number(date[2]):'Date unknown';
         const text=stripMarkup(label);
-        label=text===prefix||text.startsWith(prefix+' · ')?text:
-          [prefix,text].filter(Boolean).join(' · ');
+        const body=text===prefix?'':text.startsWith(prefix+' · ')?text.slice(prefix.length+3):text;
+        const namespace=event.v2ActNamespace;
+        label=[prefix,namespace&&!(body===namespace||body.startsWith(namespace+' · '))?namespace:null,body]
+          .filter(Boolean).join(' · ');
       }
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       const state=event.custodyEvidenceState;

@@ -59,6 +59,11 @@ async function run(width,height){
         if(reason&&badge.hasAttribute('data-custody-watch')&&!badge.classList.contains('custody-scheduled')&&
            !badge.getAttribute('aria-description')?.includes(reason))
           errors.push(badge.dataset.event+': missing watch context');
+        if(event.lane==='s1353'){
+          const combined=event.date>='2026-12-16';
+          if(combined&&!text.startsWith(date+' · FIA + Memorial · '))errors.push(event.id+': combined namespace missing');
+          if(!combined&&text.includes('FIA + Memorial'))errors.push(event.id+': early memorial mislabeled');
+        }
         if(!(text===date||text.startsWith(date+' · '))||
           (metaphor&&children.indexOf(metaphor)>children.indexOf(face))||
           text.startsWith(date+' · '+date+' · '))errors.push(badge.dataset.event+': '+text);
@@ -90,6 +95,8 @@ async function run(width,height){
   ];
   for(const [name,id,phrase,source] of cases){
     await choose(name);
+    const combined=id.startsWith('fia-s1353-');
+    if(combined)assert(await ev(q(picker)+'.selectedOptions[0].textContent.includes("FIA + Memorial") && '+q(picker)+'.selectedOptions[0].dataset.actColor==="neutral"'),'combined dropdown '+id);
     const group=id==='fia-s1353-senate-amendment-7121-dec17';
     // Preserve the board's OR summary of alternative motions. Each member's
     // exact action story is available at its own dated inspector, not a
@@ -125,8 +132,9 @@ async function run(width,height){
       const point=await ev('(()=>{const b='+q(badge)+';const e=b.querySelector(".v2-badge-viewport")||b;e.scrollIntoView({block:"center",inline:"nearest"});const r=e.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()');
       await call('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
       await call('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-    }else await click(badge+(group?' .custody-proposal-label':' .v2-badge-viewport'));
+    }else await click(badge+' .v2-badge-viewport'); // click the visible clipping window, not the potentially wider child
     await until(()=>ev("document.querySelector('#evidence-dialog').open"),'inspector '+id);
+    if(combined)assert(await ev("document.querySelector('#inspector .pane-act-tags .act-pill').textContent==='FIA + Memorial' && document.querySelector('#inspector .pane-act-tags .act-pill').dataset.actColor==='neutral'"),'combined evidence panel '+id);
     try {await until(()=>ev("(()=>{const n=document.querySelector('#inspector .v2-method-full-text')?.cloneNode(true);if(!n)return false;n.querySelectorAll('sup').forEach(x=>x.remove());return n.textContent.includes("+JSON.stringify(phrase)+")})()"),'exact inspector sentence '+id,3000)} catch(e){console.log("Inspector observed",await ev("document.querySelector('#inspector').textContent.slice(0,1000)"));throw e;}
     assert(await ev("Array.from(document.querySelectorAll('#inspector a')).some(e=>e.href.includes("+JSON.stringify(source)+"))"),'primary source link '+id);
     await click('[data-close-evidence]');

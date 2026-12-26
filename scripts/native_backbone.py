@@ -659,6 +659,18 @@ def compile_native(base, root):
         story["text"]=" · ".join((stamp,act or target_map.get(target,"N/A"),code,story["heading"]+": "+body))
         story["source"]=proof
         event["v2MethodStories"]=[story]
+    # The published House combination is a version boundary, not a change
+    # to S.1353's filter ownership or to the earlier memorial-only editions.
+    # Apply the same visible namespace to atlas-bound and legacy record faces,
+    # including the grouped submission, presentment and enrollment records.
+    splice=byid["fia-s1353-house-text-dec16"]["date"]
+    assert splice=="2026-12-16"
+    for event in data["events"]:
+        if event.get("lane")=="s1353" and event.get("date","")>=splice:
+            event["v2ActNamespace"]="FIA + Memorial"
+            for story in event.get("v2MethodStories",[]):
+                stamp,_,code,description=story["text"].split(" · ",3)
+                story["text"]=" · ".join((stamp,event["v2ActNamespace"],code,description))
     data["backbone"]["previewVersion"]="v2.0.0-dev"
     data["backbone"]["methodBadgeCoverage"]={"bound":sum(bool(e.get("v2MethodStories")) for e in data["events"]),"nativeRecords":len(data["events"])}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
