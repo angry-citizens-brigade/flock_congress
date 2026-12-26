@@ -405,7 +405,7 @@ const frames=[
           'passage vote and resulting text are separate new Custody badges: '+names.join(' / '));
         assert(!names.includes('H.R. 8800')&&!names.includes('House committee-reported text')&&
           !names.some(t=>t.includes('Submitted')),'no carried-forward badges in activity menu');
-        assert(+q('#replay-day-entity-count').textContent===names.length,'activity count matches actual badge count');
+        assert(+q('#replay-day-entity-count').textContent===activity.querySelectorAll('[data-activity]').length,'activity count matches distinct events, not duplicated representations');
         const beforeChoice=picker.value;
         activityBadges[names.indexOf('House-passed text')].click();
         assert(doc.activeElement.matches('.custody-canvas [data-edition="House-passed text"]')&&
@@ -805,8 +805,8 @@ const frames=[
         assert(options.filter(o=>o.dataset.kind==='scheduled'&&o.textContent.includes('H.R. 11244 and H.R. 11245')).length===1,
           'copies do not create an extra timeline stop');
         const sameDayEvidence=acts.includes('NDAA')?3:0;
-        assert(+q('#replay-day-entity-count').textContent===keys.length+sameDayEvidence,
-          'the exact-badge menu links to each train copy and three in-scope same-day records: '+q('#replay-day-entity-count').textContent+' '+acts);
+        assert(+q('#replay-day-entity-count').textContent===Number(keys.length>0)+sameDayEvidence,
+          'the exact-badge menu counts the scheduled event once, plus in-scope same-day records: '+q('#replay-day-entity-count').textContent+' '+acts);
         q('#replay-prev').click();
         assert(!q('.custody-canvas .custody-scheduled')&&keys.every(k=>at(k)==='hc'),
           'rewinding removes the schedule copies, not the bills');

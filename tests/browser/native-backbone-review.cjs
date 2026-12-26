@@ -171,6 +171,7 @@ async function run(width,height){
   };
   if(touch){
     assert(await ev('getComputedStyle('+q(control)+').display!=="none"'),'phone expand icon is visible');
+    assert(await ev(`[...document.querySelectorAll('.v2-expand-control')].every(c=>getComputedStyle(c).backgroundColor==='rgb(237, 243, 233)'&&getComputedStyle(c).color===getComputedStyle(document.querySelector('#board-fit')).color)`),'all mobile expand controls use the same sage-green palette');
     assert(await ev('(()=>{const c='+q(control)+',b='+q(expandable)+';return !!c.querySelector("svg")&&getComputedStyle(c,"::before").content==="none"&&c.getBoundingClientRect().left-b.getBoundingClientRect().right<=4})()'),'phone icon immediately follows badge without train arrow');
     const inspectControl=()=>ev('(()=>{const c='+q(control)+',b='+q(expandable)+',r=c.getBoundingClientRect(),p=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {control:[r.x,r.y,r.width,r.height],badge:[p.x,p.y,p.width,p.height],hit:e?.outerHTML.slice(0,160),expanded:c.getAttribute("aria-expanded"),overlay:!!document.querySelector(".v2-expanded-badge")}})()');
     try{await click(control);await verifyExpanded();}catch(e){console.log('Phone control diagnostic',await inspectControl());await shot('phone-expand-debug');throw e;}
