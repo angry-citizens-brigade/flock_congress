@@ -1190,7 +1190,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 #custody-scroll[hidden],#flow-scroll[hidden]{display:none}
 .custody-tools #board-minus,
 .custody-tools #board-plus,.custody-tools #board-fit,.custody-tools #board-scale{display:none}
-.custody-scroll{cursor:auto;max-height:100vh}
+.custody-scroll{position:relative;cursor:auto;max-height:100vh}
 .custody-space{position:relative;overflow:clip}
 .custody-anchor{position:absolute}
 .custody-scroll.board-panning .custody-space{cursor:grab;user-select:none}

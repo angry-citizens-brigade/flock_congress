@@ -681,7 +681,7 @@
     badge.prepend(conductIcon());
     badge.dataset.custodyPinnedAtEvent='';
   }
-  // Desktop uses a document-scrolling overlay extending up/right from
+  // Desktop uses a board-scrolling overlay extending up/right from
   // the compact badge; phones use the center of the visible board.
   function badgeExpansionPlacement(rect,view,size={width:0,height:0},center=false){
     const inset=8;
@@ -823,8 +823,8 @@
       if(!expandedBadge)return;
       const {badge,control,face}=expandedBadge,center=touchExpansion.matches;
       const view=center?visibleBoardView():expansionView();
-      // When a desktop reader scrolls the document to see the overflow, the
-      // source badge may leave the viewport. Keep the document anchor alive.
+      // Keep the real source anchor alive as the board scrolls. Its compact
+      // badge may be partially or entirely outside the exposed board area.
       const rect=center?expansionAnchor(badge,control,view):badge.getBoundingClientRect();
       if(!root.contains(badge)||!rect){closeBadgeExpansion();return;}
       const available=badgeExpansionPlacement(rect,view,undefined,center);
@@ -834,10 +834,12 @@
       face.style.maxHeight=center?available.maxHeight+'px':'none';
       const measured=face.getBoundingClientRect();
       const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height},center);
-      // The absolute portal contributes to document scrollable overflow,
-      // but does not change the board, compact badges, or train layout.
-      face.style.left=(placement.x+(center?0:window.scrollX))+'px';
-      face.style.top=(center?placement.y:Math.max(0,placement.y+window.scrollY))+'px';
+      // Desktop belongs to an unscaled, absolutely positioned layer inside
+      // the scrolling board. It contributes only to scrollable overflow and
+      // is clipped by both board boundaries, never by the compact train.
+      const boardRect=board.getBoundingClientRect();
+      face.style.left=(center?placement.x:placement.x-boardRect.left-board.clientLeft+board.scrollLeft)+'px';
+      face.style.top=(center?placement.y:Math.max(0,placement.y-boardRect.top-board.clientTop+board.scrollTop))+'px';
       face.dataset.expandX=placement.xDirection;face.dataset.expandY=placement.yDirection;
       setExpansionDirection(control,placement);
       face.style.visibility='visible';
@@ -906,7 +908,7 @@
         closeBadgeExpansion();
         if(root.contains(badge))badge.click();
       });
-      document.body.append(face);
+      (touchExpansion.matches?document.body:board).append(face);
       expandedBadge={badge,control,face};
       badge.dataset.v2Expanded='';
       control?.setAttribute('aria-expanded','true');
