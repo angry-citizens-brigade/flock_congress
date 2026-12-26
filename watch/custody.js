@@ -750,7 +750,7 @@
     const root=el('section',null,'custody-canvas');
     // The enlarged face lives outside the scaled/clipped chart. The
     // original button and its neighboring cars never resize or move.
-    let expandedBadge=null,expansionFrame=0;
+    let expandedBadge=null,expansionFrame=0,expansionDismissTimer=0;
     const touchExpansion=matchMedia('(hover: none), (pointer: coarse), (max-width: 760px)');
     const expansionView=()=>{
       const v=window.visualViewport,left=v?.offsetLeft??0,top=v?.offsetTop??0;
@@ -772,7 +772,18 @@
       control.dataset.expandX=placement.xDirection;
       control.dataset.expandY=placement.yDirection;
     };
+    function cancelExpansionDismiss(){
+      clearTimeout(expansionDismissTimer);expansionDismissTimer=0;
+    }
+    function dismissExpansionSoon(badge){
+      cancelExpansionDismiss();
+      // Allow a mouse to cross the small gap into the enlarged badge.
+      expansionDismissTimer=setTimeout(()=>{
+        if(expandedBadge?.badge===badge)closeBadgeExpansion();
+      },350);
+    }
     function closeBadgeExpansion(){
+      cancelExpansionDismiss();
       const active=expandedBadge;
       if(!active)return;
       expandedBadge=null;
@@ -811,12 +822,19 @@
       });
     }
     function showBadgeExpansion(badge,control,text){
-      if(expandedBadge?.badge===badge)return;
+      if(expandedBadge?.badge===badge){cancelExpansionDismiss();return;}
       closeBadgeExpansion();
       const face=el('div',null,'v2-expanded-badge');
       face.dataset.expandedEvent=badge.dataset.event;
       face.setAttribute('aria-hidden','true');
       face.style.visibility='hidden';
+      const openEvidence=el('button',null,'v2-expanded-open');
+      openEvidence.type='button';
+      openEvidence.setAttribute('aria-label','Open evidence: '+text);
+      // Desktop keyboard users already have the original badge as their
+      // single focus stop; mobile users may select either action.
+      if(!touchExpansion.matches)openEvidence.tabIndex=-1;
+      face.append(openEvidence);
       const style=getComputedStyle(badge);
       for(const prop of ['color','background-color','border-color','border-style','border-radius','font-weight']){
         face.style.setProperty(prop,style.getPropertyValue(prop));
@@ -826,12 +844,35 @@
       for(const mark of [...badge.children].filter(n=>n.matches('.replay-icon-face,.custody-attention,.conduct-exclamation'))){
         const copy=mark.cloneNode(true);
         copy.removeAttribute('id');
-        face.append(copy);
+        openEvidence.append(copy);
       }
       const copy=el('span',text,'v2-expanded-copy');
       if(badge.hasAttribute('data-custody-proposal-disposed'))copy.style.textDecoration='line-through';
-      face.append(copy);
-      if(touchExpansion.matches)face.dataset.touch='';
+      openEvidence.append(copy);
+      if(touchExpansion.matches){
+        face.dataset.touch='';
+        face.removeAttribute('aria-hidden');
+        face.setAttribute('role','region');
+        face.setAttribute('aria-label','Expanded badge');
+        const close=el('button','×','v2-expanded-close');
+        close.type='button';close.setAttribute('aria-label','Close expanded badge');
+        close.addEventListener('click',e=>{
+          e.preventDefault();e.stopPropagation();
+          closeBadgeExpansion();
+          control?.focus({preventScroll:true});
+        });
+        face.append(close);
+      }
+      face.addEventListener('pointerenter',()=>{if(!touchExpansion.matches)cancelExpansionDismiss();});
+      face.addEventListener('pointerleave',e=>{
+        if(!touchExpansion.matches&&!badge.contains(e.relatedTarget))dismissExpansionSoon(badge);
+      });
+      face.addEventListener('click',e=>{
+        if(e.target.closest('.v2-expanded-close'))return;
+        e.preventDefault();e.stopPropagation();
+        closeBadgeExpansion();
+        if(root.contains(badge))badge.click();
+      });
       document.body.append(face);
       expandedBadge={badge,control,face};
       badge.dataset.v2Expanded='';
@@ -2269,9 +2310,14 @@
         const reveal=()=>showBadgeExpansion(badge,control,text);
         const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
         badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse')reveal();});
-        badge.addEventListener('pointerleave',()=>{if(!touchExpansion.matches)dismiss();});
-        badge.addEventListener('focus',()=>{if(!touchExpansion.matches)reveal();});
-        badge.addEventListener('blur',()=>{if(!touchExpansion.matches)dismiss();});
+        badge.addEventListener('pointerleave',e=>{
+          if(!touchExpansion.matches&&expandedBadge?.badge===badge&&!expandedBadge.face.contains(e.relatedTarget))dismissExpansionSoon(badge);
+        });
+        badge.addEventListener('focus',()=>{if(!touchExpansion.matches&&badge.matches(':focus-visible'))reveal();});
+        badge.addEventListener('blur',e=>{
+          if(!touchExpansion.matches&&expandedBadge?.badge===badge&&
+             !expandedBadge.face.contains(e.relatedTarget)&&!expandedBadge.face.matches(':hover'))dismiss();
+        });
         badge.addEventListener('click',dismiss);
       }
       queueExpansionLayout();

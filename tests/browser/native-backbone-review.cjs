@@ -34,6 +34,22 @@ async function run(width,height){
   assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent);const e=d.events.find(e=>e.id==='ukraine-house-passed');return d.backbone.classifiedCount===1396 && e.backboneEvidence.some(r=>r.method_id===55 && r.custody.effect==='none') && e.means.includes('without a separate vote') && e.sources.some(x=>x[1].includes('PgH3879'))})()"),'automatic previous question grouped with existing passage, not new vote');
   assert(await ev("(()=>{const e=JSON.parse(document.querySelector('#evidence').textContent).events;const s=e.find(x=>x.id==='senate-2913-cloture-failed'),h=e.find(x=>x.id==='ukraine-discharge-vote'),f=e.find(x=>x.id==='senate-procedure');return s.means.includes('changed his vote to no') && s.backboneEvidence.some(r=>r.method_id===294) && s.sources.some(x=>x[1].includes('PgS6090.htm')) && h.means.includes('superseded that preliminary opinion') && [997,998,999].every(id=>h.backboneEvidence.some(r=>r.method_id===id)) && e.find(x=>x.id==='fia-s1353-enrolled-dec22').backboneEvidence[0].method_id===1000 && f.means.includes('17 signers')})()"),'Ukraine source-backed floor detail on same native badges');
   assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent),e=d.events;const n=e.find(x=>x.id==='ndaa-11244-suspension-failed-dec16'),r=e.find(x=>x.id==='ndaa-11244-rule-rejected'),f=e.find(x=>x.id==='ndaa-11244-house-referral');return d.backbone.gapCount===84 && n.backboneRoll.verifiedPositionCount===432 && n.backboneRoll.yea===205 && r.backboneRelatedRolls.length===2 && r.backboneRelatedRolls[1].id==='119:house:2:350' && !f.backboneObservation.routeVerified && n.v2MethodStories[0].text.includes('H.R. 11244')})()"),'NDAA five floor rosters grouped in canonical native badges; static referrals');
+  // The expanded metaphor is prominent while the board car stays compact.
+  if(width>=500){
+    const frank='.custody-canvas button[data-event="ndaa-11244-published"]:has(.replay-icon-face[data-icon="frankenstein"])';
+    await until(()=>ev('!!'+q(frank)),'Frank badge on current board');
+    await sleep(650);
+    const compact=await ev(q(frank)+'.offsetWidth');
+    const point=await ev('(()=>{const b='+q(frank)+';b.scrollIntoView({block:"center",inline:"nearest"});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',...point});
+    await until(()=>ev('!!document.querySelector(".v2-expanded-badge .replay-icon-face[data-icon=frankenstein]")'),'expanded Frank metaphor');
+    assert(await ev('(()=>{const i=document.querySelector(".v2-expanded-badge .replay-icon-face[data-icon=frankenstein]");const r=i.getBoundingClientRect();return r.width>=42&&r.height>=42})()'),'Frank has the prominent 2.5em icon');
+    assert.equal(await ev(q(frank)+'.offsetWidth'),compact,'Frank enlargement leaves compact car unchanged');
+    await sleep(250);
+    assert(await ev(`!!document.querySelector(".v2-expanded-badge .replay-icon-face[data-icon=frankenstein]")`),'Frank stays expanded while pointer rests');
+    await shot('v2-frank-expanded');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
+  }
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
@@ -134,6 +150,7 @@ async function run(width,height){
   const verifyExpanded=async()=>{
     await until(()=>ev('!!'+q(expanded)),'expanded face exists');
     assert(await ev('(()=>{const o='+q(expanded)+',b='+q(expandable)+',r=o.getBoundingClientRect(),v=visualViewport;return r.left>=v.offsetLeft+7&&r.top>=v.offsetTop+7&&r.right<=v.offsetLeft+v.width-7&&r.bottom<=v.offsetTop+v.height-7&&o.querySelector(".v2-expanded-copy").textContent===b.querySelector(".v2-badge-text").textContent&&!o.getAnimations().length&&getComputedStyle(o).fontSize==="17px"})()'),'full static text fits the visible viewport');
+    assert(await ev('(()=>{const i='+q(expanded)+'.querySelector(".replay-icon-face");return i.getBoundingClientRect().width>=34&&i.getBoundingClientRect().height>=34})()'),'enlarged 2em metaphor');
     assert.deepEqual(await measured(),before,'expansion never changes the badge or its train geometry');
   };
   if(touch){
@@ -142,8 +159,16 @@ async function run(width,height){
     const inspectControl=()=>ev('(()=>{const c='+q(control)+',b='+q(expandable)+',r=c.getBoundingClientRect(),p=b.getBoundingClientRect(),e=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {control:[r.x,r.y,r.width,r.height],badge:[p.x,p.y,p.width,p.height],hit:e?.outerHTML.slice(0,160),expanded:c.getAttribute("aria-expanded"),overlay:!!document.querySelector(".v2-expanded-badge")}})()');
     try{await click(control);await verifyExpanded();}catch(e){console.log('Phone control diagnostic',await inspectControl());await shot('phone-expand-debug');throw e;}
     assert(await ev('(()=>{const c='+q(control)+',o='+q(expanded)+';return c.getAttribute("aria-expanded")==="true"&&c.dataset.expandY===o.dataset.expandY&&c.dataset.expandX===o.dataset.expandX})()'),'mobile arrow reflects actual expansion direction');
+    const close=expanded+' .v2-expanded-close';
+    assert(await ev('(()=>{const f='+q(expanded)+',c='+q(close)+',b=f.getBoundingClientRect(),r=c.getBoundingClientRect();return f.getAttribute("aria-hidden")!=="true"&&c.getAttribute("aria-label")==="Close expanded badge"&&r.width>=44&&r.height>=44&&r.right<=b.right&&r.right>b.right-16&&r.top>=b.top&&r.top<b.top+16})()'),'mobile close is accessible at the upper right, with a large tap target');
     await shot('v2-phone-expanded');
-    await click(control);await until(()=>ev('!'+q(expanded)),'phone collapse');
+    await click(close);await until(()=>ev('!'+q(expanded)),'phone X closes expanded badge');
+    assert(await ev('!document.querySelector("#evidence-dialog").open'),'X does not open evidence');
+    await click(control);await verifyExpanded();
+    await click(expanded+' .v2-expanded-open');
+    await until(()=>ev("document.querySelector('#evidence-dialog').open"),'tap enlarged badge opens original inspector');
+    assert(await ev("document.querySelector('#inspector .v2-method-full-text').textContent.includes('Dec. 8 · FIA · H.R. 11245')"),'expanded tap routes to exact original record');
+    await click('[data-close-evidence]');
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await click(control);await verifyExpanded();
     await click(control);await until(()=>ev('!'+q(expanded)),'reduced motion collapse');
@@ -154,8 +179,19 @@ async function run(width,height){
     await call('Input.dispatchMouseEvent',{type:'mouseMoved',...pt});
     await verifyExpanded();
     await shot('v2-desktop-expanded');
+    const expandedPoint=await ev('(()=>{const o='+q(expanded)+',r=o.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()');
+    await call('Input.dispatchMouseEvent',{type:'mouseMoved',...expandedPoint});
+    await sleep(450);
+    await verifyExpanded();
+    await click(expanded+' .v2-expanded-open');
+    await until(()=>ev("document.querySelector('#evidence-dialog').open"),'click enlarged badge opens original inspector');
+    assert(await ev("document.querySelector('#inspector .v2-method-full-text').textContent.includes('Dec. 8 · FIA · H.R. 11245')"),'expanded click routes to exact original record');
+    await click('[data-close-evidence]');
     await call('Input.dispatchMouseEvent',{type:'mouseMoved',x:0,y:0});
     await until(()=>ev('!'+q(expanded)),'hover exit collapses');
+    await ev(q(expandable)+'.blur()');
+    await call('Input.dispatchKeyEvent',{type:'keyDown',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
+    await call('Input.dispatchKeyEvent',{type:'keyUp',key:'Tab',code:'Tab',windowsVirtualKeyCode:9});
     await ev(q(expandable)+'.focus()');await verifyExpanded();
     await ev(q(expandable)+'.blur()');
     await until(()=>ev('!'+q(expanded)),'keyboard blur collapses');
