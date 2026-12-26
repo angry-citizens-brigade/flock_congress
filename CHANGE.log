@@ -8,12 +8,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## v.2.0.0
 
-Released: 2026-12-25
+Released: 2026-12-26
 
 - Integrate the canonical evidence engine into the existing Flock board, with a source-linked methods atlas, dated action stories, validated roll-call records, and explicitly disclosed source and custody gaps. The reviewed inventory contains 1,396 classified events; four source rows await method review and 84 custody/date gaps remain. This is not exhaustive Congressional coverage.
 - Preserve v1 evidence and campaign-finance references while distinguishing legislative actions from documented text custody, publication and enactment.
 - Make badges variable-width with a native ellipsis and full static expanded text. Desktop hover and keyboard focus expand above the original train, clipped by the scrollable board; touch uses a green expand button and a centered preview. Both include a close control and open the corresponding evidence panel. Keep historical year labels, outside watch eyes, and date-specific counts.
-- Count distinct daily events rather than duplicate board representations; on quiet days, Replay is unavailable instead of replaying a previous day. The archive and detailed evidence remain available on demand.
+- Count distinct daily events rather than duplicate board representations; on quiet days, Replay is unavailable instead of replaying a previous day. Keep activity-menu badge borders independent of map zoom. The archive and detailed evidence remain available on demand.
 - The version acknowledgment remains stored locally in the browser; this feature does not send the acknowledgment to a server. No civic-action panel is included.
 
 ## v.1.10.7
