@@ -2668,7 +2668,8 @@
           dayEntityList.append(row);
         }
       }
-      const count=custodyView?[...groups.values()].reduce((n,row)=>n+row.length,0):groups.size;
+      // Each record is one activity even when the map shows several related badges.
+      const count=groups.size;
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
       tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
@@ -2678,7 +2679,7 @@
       const hasAttention=!forecastOnly&&[...groups.values()].some(row=>row.some(entry=>entry.record?.custodyAttention));
       document.getElementById('replay-day-alert').hidden=!hasAttention;
       const activityLabel=forecastOnly?activityTally(count,'forecast')+' on the selected day; not recorded activity':
-        'New activity: '+count+(custodyView?count===1?' badge':' badges':count===1?' item':' items')+' on the selected day';
+        'New activity: '+count+(count===1?' event':' events')+' on the selected day';
       dayEntitySummary.setAttribute('aria-label',activityLabel+(noticeCount?'; '+noticeTally(noticeCount):'')+(hasAttention?'; time-sensitive public statement':''));
       if(!count&&!noticeCount)dayEntityList.append(el('small',custodyView?'No new badges at this replay stop.':'No new activity on this date.'));
       // One headline and count per record. Each newly appearing mark remains independently navigable.
@@ -2720,6 +2721,10 @@
             const style=getComputedStyle(source);
             for(const property of ['background-color','color','border-color','border-style','border-width','border-radius'])
               face.style.setProperty(property,style.getPropertyValue(property));
+            // The map compensates dotted strokes for zoom. In this unscaled
+            // menu the compensation would produce oversized dots.
+            if(style.borderTopStyle==='dotted')
+              face.style.borderWidth=Math.min(2,parseFloat(style.borderTopWidth))+'px';
           }
           if((source.classList.contains('replay-amendment-section')||source.dataset.clotureScope)&&source.style.width)
             face.style.width=source.style.width;
@@ -4884,6 +4889,8 @@
     }
     function playableDay(){
       const today=offsets[todayIndex];
+      if(data.backbone?.previewVersion)
+        return activitiesOnDay(today).size?inScopeHistory(today):[];
       const date=[...historyByDay.keys()].reverse().find(day=>day<=today&&inScopeHistory(day).length);
       return date===undefined?[]:inScopeHistory(date);
     }
@@ -4891,10 +4898,11 @@
       const isToday=offsets[selected]===offsets[todayIndex];
       const events=playableDay();
       const latest=events.length?offsets[events[0]]:null;
+      const quietToday=!!data.backbone?.previewVersion&&isToday&&!events.length;
       if(matchMedia('(max-width:760px)').matches){
         const direction=offsets[selected]<offsets[todayIndex]?'future':'past';
         const state=mobileReplayRunning?'pause':isToday?'replay':direction;
-        const label=state==='pause'?'Pause replay':state==='replay'?'Replay day':'Jump to today';
+        const label=state==='pause'?'Pause replay':state==='replay'?(quietToday?'No recorded activity today':'Replay day'):'Jump to today';
         todayButton.setAttribute('aria-label',label);
         todayButton.dataset.mobileAction=state;
         const todayTurn='M-4 15v-4a8 8 0 0 1 16 0v4m-3-3 3 3 3-3';
@@ -4923,9 +4931,9 @@
           todayButton.disabled=false;
           return;
         }
-        todayButton.textContent=isToday?'Replay day':'Jump to today';
+        todayButton.textContent=isToday?(quietToday?'No activity today':'Replay day'):'Jump to today';
         todayButton.disabled=isToday&&latest===null;
-        todayButton.title=!isToday?'Jump to today, Eastern time':latest===null?
+        todayButton.title=!isToday?'Jump to today, Eastern time':quietToday?'No recorded activity to replay today.':latest===null?
           'No recorded activity matches these Act filters.':latest===offsets[todayIndex]?
           'Replay today’s recorded activity': 'No recorded activity today. Replay the latest recorded day, '+pretty(eventDate(stops[events[0]]))+'.';
       }
