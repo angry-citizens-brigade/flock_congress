@@ -1741,6 +1741,10 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .v2-expanded-badge{position:fixed;z-index:40;box-sizing:border-box;width:max-content;display:flex;align-items:flex-start;gap:8px;padding:10px 13px;border-width:2px;border-style:solid;border-radius:8px;background:#eff3f0;color:#264f40;box-shadow:0 5px 18px #18203438;font:750 17px/1.35 system-ui;text-align:left;white-space:normal;overflow-wrap:anywhere;overflow:auto;pointer-events:auto;cursor:pointer}
 .v2-expanded-open{min-inline-size:0;flex:1 1 auto;display:flex;align-items:flex-start;gap:8px;max-width:100%;margin:0;padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;white-space:normal;overflow-wrap:anywhere;cursor:pointer}
 .v2-expanded-open:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+/* Give an overflowing desktop preview a little scroll runway beyond its
+   border, so native overlay scrollbars never cover the final characters. */
+.v2-expanded-badge:not([data-touch]){overflow:visible}
+.v2-expanded-badge:not([data-touch])::after{content:'';position:absolute;left:100%;top:0;width:18px;height:1px;pointer-events:none}
 .v2-expanded-badge[data-touch]{pointer-events:auto;overscroll-behavior:contain}
 .v2-expanded-close{position:sticky;top:0;align-self:flex-start;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-7px -8px 0 0;padding:0;background:transparent;color:inherit;border:0;border-radius:6px;font:600 23px/1 system-ui;cursor:pointer;touch-action:manipulation}
 .v2-expanded-close:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
