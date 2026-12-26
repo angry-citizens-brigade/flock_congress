@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.1
+
+Released: 2026-12-26
+
+- Show the two-digit year at the start of each historical badge train and again when a train’s year or Act color changes; keep subsequent badges compact.
+
 ## v.2.0.0
 
 Released: 2026-12-26

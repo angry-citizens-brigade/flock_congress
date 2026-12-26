@@ -91,6 +91,17 @@ async function run(width,height){
       await until(()=>ev("!!"+q(badge)),"visible atlas badge "+id);
       assert(await ev(q(badge)+".textContent.includes("+JSON.stringify(phrase)+")"),"specific atlas sentence "+id);
     }
+    if(id==='fia-s1353-senate-taken-up-dec17'){
+      const cars=await ev(`(()=>{const row=document.querySelector('.custody-train.active[data-bill="s1353"]');return [...row.querySelectorAll('button[data-event]:not(.custody-section,[data-custody-insertions],[data-custody-section-count])')].map(b=>({id:b.dataset.event,text:b.querySelector('.v2-badge-text')?.textContent||b.textContent,act:b.closest('[data-act-color]')?.dataset.actColor}));})()`);
+      const first=cars.find(c=>c.id==='memorial-s1353-introduced');
+      const year=cars.find(c=>c.id==='memorial-s1353-senate-passed');
+      const color=cars.find(c=>c.id==='fia-s1353-house-text-dec16');
+      const later=cars.find(c=>c.id==='fia-s1353-senate-taken-up-dec17');
+      assert(first?.text.includes("Apr. 8 '25"),JSON.stringify(cars));
+      assert(year?.text.includes("Nov. 12 '26"),'year transition '+JSON.stringify(cars));
+      assert(color?.text.includes("Dec. 16 '26"),'Act color transition '+JSON.stringify(cars));
+      assert(later?.text.includes("Dec. 17 ·")&&!later.text.includes("Dec. 17 '26"),'same year and color remain compact '+JSON.stringify(cars));
+    }
     console.log("Observed "+width+" "+id+" at "+holder);
   }
   await choose('House committee reports defense bill');
@@ -141,7 +152,7 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'FIA introduced edition observed');
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
-  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.0' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
+  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.1' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
   const expandable='button[data-event="fia-house-referred"][data-v2-story]';
   await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
   await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');

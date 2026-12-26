@@ -702,20 +702,24 @@
     const y=center?cy-height/2:rect.top-height;
     return {x,y,width,height,xDirection,yDirection,maxWidth,maxHeight};
   }
-  function compactBadgeDate(date,today){
+  function compactBadgeDate(date,today,showYear){
     const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
     const match=/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(date??'');
     if(!match)return {plain:'Date unknown',display:'Date unknown'};
     const [,year,month,day]=match;
     // Preserve the existing punctuation in the atlas's short month label.
     const plain=months[Number(month)-1]+' '+Number(day);
-    return {plain,display:today?.slice(0,4)&&year!==today.slice(0,4)?plain+" '"+year.slice(-2):plain};
+    const full=plain+" '"+year.slice(-2);
+    return {plain,full,display:(showYear??(today?.slice(0,4)&&year!==today.slice(0,4)))?full:plain};
   }
-  function withBadgeDate(text,date,today){
-    const {plain,display}=compactBadgeDate(date,today);
-    if(text===display||text.startsWith(display+' · '))return text;
-    if(text===plain)return display;
-    if(text.startsWith(plain+' · '))return display+text.slice(plain.length);
+  function withBadgeDate(text,date,today,showYear){
+    const {plain,full,display}=compactBadgeDate(date,today,showYear);
+    // Accept either existing form so a contextual train label can add or
+    // remove the suffix without duplicating the date.
+    for(const prefix of [full,plain].filter(Boolean)){
+      if(text===prefix)return display;
+      if(text.startsWith(prefix+' · '))return display+text.slice(prefix.length);
+    }
     return [display,text].filter(Boolean).join(' · ');
   }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
@@ -2304,14 +2308,34 @@
       // Preserve the atlas action text and compact existing labels. Only
       // overflowing train faces get the mobile expand control; every record
       // face can be enlarged on desktop hover or keyboard focus.
+      // A train is read left to right. A year or Act-color transition
+      // starts a new labeled run; subsequent cars need only month/day.
+      // Standalone and raised provision badges retain their own date rules.
+      const trainYears=new WeakMap();
+      const today=realToday();
+      if(data.backbone?.nativeVersion)for(const row of root.querySelectorAll('.custody-stack > :is(.custody-train,.custody-parked)')){
+        let previous=null;
+        for(const badge of row.querySelectorAll(badgeSelector)){
+          if(badge.matches('.custody-section')||badge.closest('.custody-section-pole,.custody-memorial-top'))continue;
+          const date=byId.get(badge.dataset.event)?.date;
+          if(!/^\d{4}-\d{2}-\d{2}$/.test(date??''))continue;
+          const year=date.slice(0,4),act=badge.closest('[data-act-color]')?.dataset.actColor??'neutral';
+          const show=previous?year!==previous.year||act!==previous.act:year!==today.slice(0,4);
+          trainYears.set(badge,show);
+          previous={year,act};
+        }
+      }
       if(data.backbone?.nativeVersion)for(const badge of root.querySelectorAll(badgeSelector)){
         const event=byId.get(badge.dataset.event),story=event?.v2MethodStories?.[0];
         const isTrainFace=!!badge.closest('.custody-train,.custody-parked,.custody-context');
         const useStory=story&&isTrainFace&&!badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]');
         const label=[...badge.childNodes].find(n=>(n.nodeType===3&&n.textContent.trim())||n.matches?.('.custody-proposal-label'));
         if(!label)continue;
-        const text=useStory?withBadgeDate(story.text,event.date,realToday()):label.textContent.trim();
+        const contextualYear=trainYears.get(badge);
+        const text=useStory?withBadgeDate(story.text,event.date,today,contextualYear):
+          contextualYear===undefined?label.textContent.trim():withBadgeDate(label.textContent.trim(),event.date,today,contextualYear);
         if(!text)continue;
+        if(!useStory&&contextualYear!==undefined)label.textContent=text;
         // The enlarged face is the hover disclosure. Suppress native browser
         // title tooltips on this button and its metaphors, even when an
         // ancestor has a title. Keep the original context accessible and in
