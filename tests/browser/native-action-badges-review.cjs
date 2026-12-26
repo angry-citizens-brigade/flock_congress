@@ -47,7 +47,8 @@ async function run(width,height){
         const event=records.get(badge.dataset.event);
         if(!event){errors.push('Missing record '+badge.dataset.event);continue;}
         const parts=event.date?.split('-');
-        const date=parts?months[Number(parts[1])-1]+' '+Number(parts[2]):'Date unknown';
+        const year=new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',year:'numeric'}).format(new Date());
+        const date=parts?months[Number(parts[1])-1]+' '+Number(parts[2])+(parts[0]===year?'':" '"+parts[0].slice(-2)):'Date unknown';
         const children=[...badge.childNodes];
         const face=children.find(n=>(n.nodeType===3&&n.textContent.trim())||
           n.matches?.('.custody-proposal-label,.v2-badge-viewport'));

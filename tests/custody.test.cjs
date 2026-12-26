@@ -5,6 +5,11 @@ global.window={};
 require('../watch/custody.js');
 const {model,routeLayout,routePoints,motionFrames,textSourceStates,crossingGaps}=window.FlockCustody;
 const {sourceBillLabel}=window.FlockCustody;
+const {compactBadgeDate,withBadgeDate}=window.FlockCustody;
+assert.equal(compactBadgeDate('2025-04-08','2026-12-25').display,"Apr. 8 '25");
+assert.equal(compactBadgeDate('2026-04-08','2026-12-25').display,"Apr. 8");
+assert.equal(compactBadgeDate('2027-01-03','2026-12-25').display,"Jan. 3 '27");
+assert.equal(withBadgeDate('Apr. 8 · Memorial · S. 1353','2025-04-08','2026-12-25'),"Apr. 8 '25 · Memorial · S. 1353");
 const {badgeExpansionPlacement}=window.FlockCustody;
 for(const view of [{left:0,top:0,right:375,bottom:667},{left:0,top:0,right:1440,bottom:900},{left:80,top:120,right:400,bottom:640}]){
   for(const [x,y] of [[view.left+1,view.top+1],[view.right-75,view.top+1],[view.left+1,view.bottom-24],[view.right-75,view.bottom-24]]){

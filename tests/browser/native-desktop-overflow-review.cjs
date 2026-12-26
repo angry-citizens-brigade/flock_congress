@@ -51,6 +51,11 @@ async function run(width,height){
   assert(Math.abs(after.x-after.overlayX)<1&&Math.abs(after.y-after.overlayBottom)<1,'anchor follows page scrolling');
   assert.equal(after.carWidth,initial.carWidth);assert.equal(after.carLeft,initial.carLeft);
   await shot('desktop-scrollable-overflow');
+  const close=overlay+' .v2-expanded-close';
+  assert(await ev(`(()=>{const c=document.querySelector('${close}'),o=document.querySelector('${overlay}'),a=c.getBoundingClientRect(),b=o.getBoundingClientRect();return a.width>=44&&a.height>=44&&a.right<=b.right&&a.right>b.right-4&&a.top>=b.top&&a.top<b.top+4})()`),'desktop close X is in the upper-right corner');
+  await click(close);await until(()=>ev('!'+q(overlay)),'desktop X dismisses');
+  assert(await ev("!document.querySelector('#evidence-dialog').open"),'desktop X never opens inspector');
+
   console.log('PASS desktop scrollable overflow');
  }finally{if(ws)ws.close();browser.kill();await sleep(250);await fs.rm(path,{recursive:true,force:true}).catch(()=>{})}
 }

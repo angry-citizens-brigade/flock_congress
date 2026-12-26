@@ -72,6 +72,7 @@ async function run(width,height){
       // a ticker action badge. Its full method story stays in its inspector.
       const badge=find(id)+".bill";
       await until(()=>ev("!!"+q(badge)),"original edition badge "+id);
+      if(id==='memorial-s1353-introduced')assert(await ev(q(badge)+'.textContent.includes('+JSON.stringify("Apr. 8 '25 · S. 1353 · Memorial · U.S. Army's 2nd Infantry Division Memorial")+')'),'original S.1353 badge displays explicit Memorial namespace and historical year');
       assert(await ev("!"+q(badge)+".hasAttribute(\"data-v2-story\")"),"bill identity preserved "+id);
       await click("#replay-day-entity");
       await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),"activity menu "+id);
@@ -175,7 +176,7 @@ async function run(width,height){
     try{await click(control);await verifyExpanded();}catch(e){console.log('Phone control diagnostic',await inspectControl());await shot('phone-expand-debug');throw e;}
     assert(await ev('(()=>{const c='+q(control)+',o='+q(expanded)+';return c.getAttribute("aria-expanded")==="true"&&c.dataset.expandY===o.dataset.expandY&&c.dataset.expandX===o.dataset.expandX})()'),'mobile arrow reflects actual expansion direction');
     const close=expanded+' .v2-expanded-close';
-    assert(await ev('(()=>{const f='+q(expanded)+',c='+q(close)+',b=f.getBoundingClientRect(),r=c.getBoundingClientRect();return f.getAttribute("aria-hidden")!=="true"&&c.getAttribute("aria-label")==="Close expanded badge"&&r.width>=44&&r.height>=44&&r.right<=b.right&&r.right>b.right-16&&r.top>=b.top&&r.top<b.top+16})()'),'mobile close is accessible at the upper right, with a large tap target');
+    assert(await ev('(()=>{const f='+q(expanded)+',c='+q(close)+',b=f.getBoundingClientRect(),r=c.getBoundingClientRect();return f.getAttribute("aria-hidden")!=="true"&&c.getAttribute("aria-label")==="Close expanded badge"&&r.width>=44&&r.height>=44&&r.right<=b.right&&r.right>b.right-4&&r.top>=b.top&&r.top<b.top+4})()'),'mobile close is accessible at the upper right, with a large tap target');
     await shot('v2-phone-expanded');
     await click(close);await until(()=>ev('!'+q(expanded)),'phone X closes expanded badge');
     assert(await ev('!document.querySelector("#evidence-dialog").open'),'X does not open evidence');

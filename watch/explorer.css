@@ -1746,7 +1746,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .v2-expanded-badge:not([data-touch]){overflow:visible}
 .v2-expanded-badge:not([data-touch])::after{content:'';position:absolute;left:100%;top:0;width:18px;height:1px;pointer-events:none}
 .v2-expanded-badge[data-touch]{pointer-events:auto;overscroll-behavior:contain}
-.v2-expanded-close{position:sticky;top:0;align-self:flex-start;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-7px -8px 0 0;padding:0;background:transparent;color:inherit;border:0;border-radius:6px;font:600 23px/1 system-ui;cursor:pointer;touch-action:manipulation}
+.v2-expanded-close{position:sticky;top:-10px;align-self:flex-start;flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-10px -13px 0 0;padding:0;background:transparent;color:inherit;border:0;border-radius:6px;font:600 23px/1 system-ui;cursor:pointer;touch-action:manipulation}
 .v2-expanded-close:focus-visible{outline:2px solid currentColor;outline-offset:-2px}
 .v2-expanded-badge .replay-icon-face{width:2em;height:2em;flex:none;display:inline-block;vertical-align:middle;margin-top:0}
 .v2-expanded-badge .replay-icon-face[data-icon="frankenstein"]{width:2.5em;height:2.5em}

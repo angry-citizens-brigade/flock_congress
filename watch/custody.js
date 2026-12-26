@@ -696,6 +696,22 @@
     const y=center?cy-height/2:rect.top-height;
     return {x,y,width,height,xDirection,yDirection,maxWidth,maxHeight};
   }
+  function compactBadgeDate(date,today){
+    const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
+    const match=/^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(date??'');
+    if(!match)return {plain:'Date unknown',display:'Date unknown'};
+    const [,year,month,day]=match;
+    // Preserve the existing punctuation in the atlas's short month label.
+    const plain=months[Number(month)-1]+' '+Number(day);
+    return {plain,display:today?.slice(0,4)&&year!==today.slice(0,4)?plain+" '"+year.slice(-2):plain};
+  }
+  function withBadgeDate(text,date,today){
+    const {plain,display}=compactBadgeDate(date,today);
+    if(text===display||text.startsWith(display+' · '))return text;
+    if(text===plain)return display;
+    if(text.startsWith(plain+' · '))return display+text.slice(plain.length);
+    return [display,text].filter(Boolean).join(' · ');
+  }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
     if(badge.closest('.custody-context'))return JSON.stringify(['context',badge.dataset.event,'record']);
@@ -846,7 +862,8 @@
       closeBadgeExpansion();
       const face=el('div',null,'v2-expanded-badge');
       face.dataset.expandedEvent=badge.dataset.event;
-      face.setAttribute('aria-hidden','true');
+      face.setAttribute('role','region');
+      face.setAttribute('aria-label','Expanded badge');
       face.style.visibility='hidden';
       const openEvidence=el('button',null,'v2-expanded-open');
       openEvidence.type='button';
@@ -869,20 +886,16 @@
       const copy=el('span',text,'v2-expanded-copy');
       if(badge.hasAttribute('data-custody-proposal-disposed'))copy.style.textDecoration='line-through';
       openEvidence.append(copy);
-      if(touchExpansion.matches){
-        face.dataset.touch='';
-        face.removeAttribute('aria-hidden');
-        face.setAttribute('role','region');
-        face.setAttribute('aria-label','Expanded badge');
-        const close=el('button','×','v2-expanded-close');
-        close.type='button';close.setAttribute('aria-label','Close expanded badge');
-        close.addEventListener('click',e=>{
-          e.preventDefault();e.stopPropagation();
-          closeBadgeExpansion();
-          control?.focus({preventScroll:true});
-        });
-        face.append(close);
-      }
+      if(touchExpansion.matches)face.dataset.touch='';
+      const close=el('button','×','v2-expanded-close');
+      close.type='button';close.setAttribute('aria-label','Close expanded badge');
+      if(!touchExpansion.matches)close.tabIndex=-1;
+      close.addEventListener('click',e=>{
+        e.preventDefault();e.stopPropagation();
+        closeBadgeExpansion();
+        if(touchExpansion.matches)control?.focus({preventScroll:true});
+      });
+      face.append(close);
       face.addEventListener('pointerenter',()=>{if(!touchExpansion.matches)cancelExpansionDismiss();});
       face.addEventListener('pointerleave',e=>{
         if(!touchExpansion.matches&&!badge.contains(e.relatedTarget))dismissExpansionSoon(badge);
@@ -1180,11 +1193,13 @@
       // replay day. The record metaphor remains first. Forecast/scheduled
       // records keep their existing disposition and date; never invent one.
       if(data.backbone?.previewVersion){
-        const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
-        const date=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(event.date??'');
-        const prefix=date?months[Number(date[1])-1]+' '+Number(date[2]):'Date unknown';
+        const {plain,display:prefix}=compactBadgeDate(event.date,realToday());
         const text=stripMarkup(label);
-        const body=text===prefix?'':text.startsWith(prefix+' · ')?text.slice(prefix.length+3):text;
+        let body=text===prefix||text===plain?'':text.startsWith(prefix+' · ')?text.slice(prefix.length+3):text.startsWith(plain+' · ')?text.slice(plain.length+3):text;
+        // The original S.1353 edition predates the surveillance splice;
+        // retain its Memorial-only namespace between bill ID and title.
+        if(event.id==='memorial-s1353-introduced'&&kind==='bill'&&body.startsWith('S. 1353 · ')&&!body.startsWith('S. 1353 · Memorial · '))
+          body=body.replace('S. 1353 · ','S. 1353 · Memorial · ');
         const namespace=event.v2ActNamespace;
         label=[prefix,namespace&&!(body===namespace||body.startsWith(namespace+' · '))?namespace:null,body]
           .filter(Boolean).join(' · ');
@@ -2284,7 +2299,7 @@
         const useStory=story&&isTrainFace&&!badge.matches('.bill,.custody-section,.custody-letter,.custody-scheduled,[data-custody-option-members]');
         const label=[...badge.childNodes].find(n=>(n.nodeType===3&&n.textContent.trim())||n.matches?.('.custody-proposal-label'));
         if(!label)continue;
-        const text=useStory?story.text:label.textContent.trim();
+        const text=useStory?withBadgeDate(story.text,event.date,realToday()):label.textContent.trim();
         if(!text)continue;
         // The enlarged face is the hover disclosure. Suppress native browser
         // title tooltips on this button and its metaphors, even when an
@@ -2306,7 +2321,7 @@
             line.textContent=text;
             if(label.matches?.('.custody-proposal-label'))line.classList.add('custody-proposal-label');
             badge.dataset.v2Story=story.method_id;
-            badge.setAttribute('aria-label',story.text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
+            badge.setAttribute('aria-label',text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
           }else line.append(label);
           if(viewport.scrollWidth>viewport.clientWidth+1){
             badge.dataset.v2Truncated='';
@@ -3214,5 +3229,5 @@
     },refresh(){render();},refreshTextSources,activityView:()=>board,activityScale:()=>zoom,activityTargets,
       fit:fitBoard,beginActivityReplay,endActivityReplay,activityReplayIsCurrent:session=>session===activityReplay,staleBadgeInfo,focusCurrentBadge,focusBadge,focusInitialRecorded,focusRecordedFromMenu,badgesOnDay,searchableBadges,rememberVisit,restoreVisit,remainingMotion:()=>Math.max(0,motionUntil-performance.now())};
   }
-  window.FlockCustody={badgeExpansionPlacement,conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
+  window.FlockCustody={compactBadgeDate,withBadgeDate,badgeExpansionPlacement,conductIcon,flagConduct,sourceBillLabel,actionEvidence,debateEvidence:actionEvidence,mount,model,routeLayout,routePoints,motionFrames,bindBoardGestures,textSourceStates,crossingGaps};
 })();
