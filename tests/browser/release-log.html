@@ -23,7 +23,7 @@ const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFram
     assert(rr.width===24&&rr.height===24&&Math.abs(rr.right-g.right)<=2&&Math.abs(rr.top-g.top)<=2,'ribbon fits corner '+width);
     guide.click();await paint(w);
     const edu=q('.board-hierarchy-pane'),eduClose=q('#bill-guide-close');
-    assert(q('#bill-hierarchy').open&&q('#bill-guide-building-blocks').textContent==='The Building Blocks: Act, Bill & Law','updated guide opens '+width);
+    assert(q('#bill-hierarchy').open&&q('#bill-guide-building-blocks').textContent==='The Building Blocks: Act, Bill, & Law','updated guide opens '+width);
     assert(edu.scrollHeight>edu.clientHeight&&place(edu).left>=0&&place(edu).right<=w.innerWidth,'education panel scrolls within board '+width);
     const closeTop=place(eduClose).top;
     edu.scrollTop=edu.scrollHeight;await paint(w);
