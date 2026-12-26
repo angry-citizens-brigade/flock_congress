@@ -889,8 +889,10 @@
       if(badge.hasAttribute('data-custody-proposal-disposed'))copy.style.textDecoration='line-through';
       openEvidence.append(copy);
       if(touchExpansion.matches)face.dataset.touch='';
-      const close=el('button','×','v2-expanded-close');
+      const close=el('button',null,'v2-expanded-close');
       close.type='button';close.setAttribute('aria-label','Close expanded badge');
+      const closeGlyph=el('span','×','v2-expanded-close-glyph');
+      closeGlyph.setAttribute('aria-hidden','true');close.append(closeGlyph);
       if(!touchExpansion.matches)close.tabIndex=-1;
       close.addEventListener('click',e=>{
         e.preventDefault();e.stopPropagation();

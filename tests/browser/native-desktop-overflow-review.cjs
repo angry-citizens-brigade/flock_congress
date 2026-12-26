@@ -55,6 +55,7 @@ async function run(width,height){
   await shot('desktop-scrollable-overflow');
   const close=overlay+' .v2-expanded-close';
   assert(await ev(`(()=>{const c=document.querySelector('${close}'),o=document.querySelector('${overlay}'),a=c.getBoundingClientRect(),b=o.getBoundingClientRect();return a.width>=44&&a.height>=44&&a.right<=b.right&&a.right>b.right-4&&a.top>=b.top&&a.top<b.top+4})()`),'desktop close X is in the upper-right corner');
+  assert(await ev(`(()=>{const c=document.querySelector('${close}'),g=c.querySelector('.v2-expanded-close-glyph').getBoundingClientRect(),b=document.querySelector('${overlay}').getBoundingClientRect();return b.right-(g.left+g.right)/2<17&&(g.top+g.bottom)/2-b.top<17&&c.getBoundingClientRect().width>=44})()`),'desktop close glyph sits tight to the right/top edges with a 44px target');
   await click(close);await until(()=>ev('!'+q(overlay)),'desktop X dismisses');
   assert(await ev("!document.querySelector('#evidence-dialog').open"),'desktop X never opens inspector');
 

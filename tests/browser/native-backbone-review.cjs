@@ -177,6 +177,7 @@ async function run(width,height){
     assert(await ev('(()=>{const c='+q(control)+',o='+q(expanded)+';return c.getAttribute("aria-expanded")==="true"&&c.dataset.expandY===o.dataset.expandY&&c.dataset.expandX===o.dataset.expandX})()'),'mobile arrow reflects actual expansion direction');
     const close=expanded+' .v2-expanded-close';
     assert(await ev('(()=>{const f='+q(expanded)+',c='+q(close)+',b=f.getBoundingClientRect(),r=c.getBoundingClientRect();return f.getAttribute("aria-hidden")!=="true"&&c.getAttribute("aria-label")==="Close expanded badge"&&r.width>=44&&r.height>=44&&r.right<=b.right&&r.right>b.right-4&&r.top>=b.top&&r.top<b.top+4})()'),'mobile close is accessible at the upper right, with a large tap target');
+    assert(await ev(`(()=>{const c=document.querySelector('${close}'),g=c.querySelector('.v2-expanded-close-glyph').getBoundingClientRect(),b=document.querySelector('${expanded}').getBoundingClientRect();return b.right-(g.left+g.right)/2<17&&(g.top+g.bottom)/2-b.top<17&&c.getBoundingClientRect().width>=44})()`),'mobile glyph matches the desktop corner inset');
     await shot('v2-phone-expanded');
     await click(close);await until(()=>ev('!'+q(expanded)),'phone X closes expanded badge');
     assert(await ev('!document.querySelector("#evidence-dialog").open'),'X does not open evidence');
