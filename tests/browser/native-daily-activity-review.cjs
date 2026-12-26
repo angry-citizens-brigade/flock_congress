@@ -31,6 +31,15 @@ async function run(width,height){
   await call('Page.navigate',{url:base+'/?replay=ndaa-rogers-recall-request-dec22'});
   await until(()=>ev("!!document.querySelector('.custody-canvas .custody-card')"),'board load');
   await sleep(500);
+  const watched='[data-custody-watch][data-custody-policy-caution]';
+  await until(()=>ev('!!'+q(watched)),'policy caution watch on map');
+  const positions=()=>ev(`[...document.querySelectorAll('.custody-canvas [data-custody-watch]')].map(b=>({id:b.dataset.event,x:b.offsetLeft,y:b.offsetTop,w:b.offsetWidth,h:b.offsetHeight}))`);
+  const before=await positions();
+  await ev("document.querySelector('#board-watch-visible').click()");
+  assert(await ev(`[...document.querySelectorAll('.custody-canvas [data-custody-watch]')].every(b=>{const a=getComputedStyle(b,'::after');return a.content.includes('👀')&&a.position==='absolute'&&a.right==='0px'&&a.top==='0px'&&!getComputedStyle(b,'::before').content.includes('👀')})`),'all eyes use the upper-right exterior, with no inline duplicate');
+  assert.deepEqual(await positions(),before,'watch toggling never shifts badges or trains');
+  await ev("document.querySelector('#board-watch-visible').click()");
+  assert(await ev(`[...document.querySelectorAll('.custody-canvas [data-custody-watch]')].every(b=>getComputedStyle(b,'::after').content==='none')`),'watch filter hides all eyes');
   const menu='#replay-day-entity-list';
   await click('#replay-day-entity');
   await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),'activity open');

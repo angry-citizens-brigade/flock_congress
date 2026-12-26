@@ -1233,11 +1233,9 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-train>*{flex:none}
 .custody-mark,.custody-edge-vote,.custody-parked-id{background:#f8f4e8;border:1px solid #c1ae87;border-radius:7px;color:#392c16;padding:3px 7px;font:750 .7rem/1.25 system-ui;display:inline-flex;align-items:center;gap:4px}
 .custody-canvas [data-custody-watch]{position:relative}
-.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch]:not([data-custody-inline-watch])::after{
+.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-watch]::after{
   content:'👀';position:absolute;z-index:1;right:0;top:0;transform:translate(35%,-68%);
   font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
-.custody-scroll:not(.board-watch-hidden) .custody-canvas [data-custody-inline-watch]::before{
-  content:'👀';display:inline-flex;flex:none;font:var(--custody-eye-size,13px)/1 system-ui;pointer-events:none}
 .pane-watch-reason{padding:.35rem .65rem;background:#f1f6ed;border-inline-start:3px solid #7a977f}
 .pane-watch-reason h3,.pane-watch-reason p{margin:.2rem 0}
 .custody-mark .replay-icon-face,.custody-edge-label .replay-icon-face,.custody-edge-vote .replay-icon-face{width:14px;height:14px;display:inline-block;flex:none;vertical-align:middle}

@@ -94,20 +94,22 @@ const frames=[
       if(scenario==='sources'){
         const toggle=q('#board-text-sources'), receiver=q('[data-custody-version="ndaa-11244-published"]');
         const eyes=q('#board-watch-visible'), win=doc.defaultView;
-        assert(receiver?.hasAttribute('data-custody-policy-caution')&&receiver.hasAttribute('data-custody-inline-watch')&&
+        assert(receiver?.hasAttribute('data-custody-policy-caution')&&receiver.hasAttribute('data-custody-watch')&&!receiver.hasAttribute('data-custody-inline-watch')&&
           receiver.firstElementChild.matches('.conduct-exclamation')&&receiver.firstElementChild.textContent==='!'&&
           receiver.firstElementChild.nextElementSibling.matches('[data-icon="frankenstein"]')&&
           win.getComputedStyle(receiver.firstElementChild).color==='rgb(165, 33, 35)',
           'the red policy caution precedes the existing published-text metaphor');
-        const hiddenEyes=win.getComputedStyle(receiver,'::before').content;
+        const hiddenEyes=win.getComputedStyle(receiver,'::after').content;
         assert(!eyes.checked&&hiddenEyes==='none','eyes respect the default watch filter');
         eyes.click();
-        assert(win.getComputedStyle(receiver,'::before').content.includes('👀')&&
-          win.getComputedStyle(receiver,'::before').position==='static'&&
-          win.getComputedStyle(receiver,'::after').content==='none',
-          'watch eyes render inline before the caution and existing icon, without a duplicate overlay');
+        assert(win.getComputedStyle(receiver,'::after').content.includes('👀')&&
+          win.getComputedStyle(receiver,'::after').position==='absolute'&&
+          win.getComputedStyle(receiver,'::after').right==='0px'&&
+          win.getComputedStyle(receiver,'::after').top==='0px'&&
+          win.getComputedStyle(receiver,'::before').content==='none',
+          'watch eyes render outside the upper-right corner, without an inline duplicate');
         eyes.click();
-        assert(win.getComputedStyle(receiver,'::before').content==='none'&&
+        assert(win.getComputedStyle(receiver,'::after').content==='none'&&
           receiver.firstElementChild.textContent==='!','hiding watch eyes retains the independent policy caution');
         receiver.click();
         const caution=q('#inspector [data-metaphor="policy-caution"]');

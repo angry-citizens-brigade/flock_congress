@@ -2253,7 +2253,6 @@
       }
       for(const {badge,reason} of watchPicks.values()){
         badge.dataset.custodyWatch='';
-        if(badge.hasAttribute('data-custody-policy-caution'))badge.dataset.custodyInlineWatch='';
         if(!badge.classList.contains('custody-scheduled'))badge.title=stripMarkup(reason);
       }
       // Preserve the atlas action text and compact existing labels. Only
