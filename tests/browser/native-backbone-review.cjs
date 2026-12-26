@@ -144,7 +144,7 @@ async function run(width,height){
   const expandable='button[data-event="fia-house-referred"][data-v2-story]';
   await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
   await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
-  const measured=()=>ev('(()=>{const b='+q(expandable)+';const v=b.querySelector(".v2-badge-viewport");const train=b.closest(".custody-train");return [b.offsetWidth,v.clientWidth,v.scrollWidth,!!b.querySelector(".v2-badge-ellipsis"),b.nextElementSibling?.className,train?.offsetWidth,train?.offsetHeight,b.offsetLeft]})()');
+  const measured=()=>ev('(()=>{const b='+q(expandable)+';const v=b.querySelector(".v2-badge-viewport");const train=b.closest(".custody-train");return [b.offsetWidth,v.clientWidth,v.scrollWidth,(b.hasAttribute("data-v2-truncated")&&getComputedStyle(v).textOverflow==="ellipsis"&&!b.querySelector(".v2-badge-ellipsis")),b.nextElementSibling?.className,train?.offsetWidth,train?.offsetHeight,b.offsetLeft]})()');
   await sleep(650);
   const before=await measured();
   assert(before[1]<=420&&before[2]>before[1]&&before[3]&&before[4]==='v2-expand-control','variable capped text, ellipsis and separate controller');
@@ -153,7 +153,7 @@ async function run(width,height){
   const expanded='.v2-expanded-badge[data-expanded-event="fia-house-referred"]';
   const verifyExpanded=async()=>{
     await until(()=>ev('!!'+q(expanded)),'expanded face exists');
-    assert(await ev('(()=>{const o='+q(expanded)+',b='+q(expandable)+',r=o.getBoundingClientRect(),v=visualViewport;return r.left>=v.offsetLeft+7&&r.top>=v.offsetTop+7&&r.right<=v.offsetLeft+v.width-7&&r.bottom<=v.offsetTop+v.height-7&&o.querySelector(".v2-expanded-copy").textContent===b.querySelector(".v2-badge-text").textContent&&!o.getAnimations().length&&getComputedStyle(o).fontSize==="17px"})()'),'full static text fits the visible viewport');
+    assert(await ev('(()=>{const o='+q(expanded)+',b='+q(expandable)+',r=o.getBoundingClientRect(),v=visualViewport;return (!o.hasAttribute("data-touch")||r.left>=v.offsetLeft+7&&r.top>=v.offsetTop+7&&r.right<=v.offsetLeft+v.width-7&&r.bottom<=v.offsetTop+v.height-7)&&o.querySelector(".v2-expanded-copy").textContent===b.querySelector(".v2-badge-text").textContent&&!o.getAnimations().length&&getComputedStyle(o).fontSize==="17px"})()'),'full static text fits the visible viewport');
     assert(await ev('(()=>{const i='+q(expanded)+'.querySelector(".replay-icon-face");return i.getBoundingClientRect().width>=34&&i.getBoundingClientRect().height>=34})()'),'enlarged 2em metaphor');
     assert.deepEqual(await measured(),before,'expansion never changes the badge or its train geometry');
     const placement=await ev(`(()=>{const o=document.querySelector('${expanded}'),b=document.querySelector('${expandable}'),r=o.getBoundingClientRect(),a=b.getBoundingClientRect(),v=visualViewport,board=document.querySelector('#custody-scroll').getBoundingClientRect(),c=document.querySelector('${control}').getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,anchorLeft:a.left,anchorTop:a.top,viewLeft:v.offsetLeft,viewRight:v.offsetLeft+v.width,viewTop:v.offsetTop,viewBottom:v.offsetTop+v.height,boardLeft:Math.max(v.offsetLeft,board.left),boardRight:Math.min(v.offsetLeft+v.width,board.right),boardTop:Math.max(v.offsetTop,board.top),boardBottom:Math.min(v.offsetTop+v.height,board.bottom),controlX:(c.left+c.right)/2,controlY:(c.top+c.bottom)/2,axisX:o.dataset.expandX,axisY:o.dataset.expandY}})()`);
@@ -165,9 +165,7 @@ async function run(width,height){
       assert.equal(placement.axisX,cx>=placement.controlX?'right':'left','arrow horizontal direction points to center');
       assert.equal(placement.axisY,cy>=placement.controlY?'down':'up','arrow vertical direction points to center');
     }else{
-      const left=Math.max(placement.viewLeft+8,Math.min(placement.anchorLeft,placement.viewRight-8-240));
-      const top=Math.max(placement.viewTop+8,Math.min(placement.anchorTop,placement.viewBottom-8-100));
-      assert(Math.abs(placement.left-left)<1&&Math.abs(placement.top-top)<1,'desktop expansion anchors to top left '+JSON.stringify(placement));
+      assert(Math.abs(placement.left-placement.anchorLeft)<1&&Math.abs(placement.bottom-placement.anchorTop)<1,'desktop bottom-left anchors to compact top-left '+JSON.stringify(placement));
     }
   };
   if(touch){

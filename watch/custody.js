@@ -681,27 +681,19 @@
     badge.prepend(conductIcon());
     badge.dataset.custodyPinnedAtEvent='';
   }
-  // Work in actual screen CSS pixels, independent of the board camera.
-  // Desktop grows from the compact badge's top-left; touch fills the
-  // visible board horizontally and centers there. Clamp only for clipping.
+  // Desktop uses a document-scrolling overlay extending up/right from
+  // the compact badge; phones use the center of the visible board.
   function badgeExpansionPlacement(rect,view,size={width:0,height:0},center=false){
     const inset=8;
     const left=view.left+inset,right=view.right-inset,top=view.top+inset,bottom=view.bottom-inset;
     const roomWidth=Math.max(1,right-left),roomHeight=Math.max(1,bottom-top);
-    const clamp=(value,lo,hi)=>Math.max(lo,Math.min(value,Math.max(lo,hi)));
     const cx=(left+right)/2,cy=(top+bottom)/2;
     const xDirection=cx>=((rect.left+rect.right)/2)?'right':'left';
     const yDirection=cy>=((rect.top+rect.bottom)/2)?'down':'up';
-    // Prefer an exactly flush edge even at the right/bottom side. When
-    // the remaining room would make reading impossible, shift only enough
-    // to provide a usable minimum. No diagram geometry is affected.
-    const originX=clamp(rect.left,left,right-Math.min(240,roomWidth));
-    const originY=clamp(rect.top,top,bottom-Math.min(100,roomHeight));
-    const maxWidth=center?roomWidth:Math.max(1,right-originX);
-    const maxHeight=center?roomHeight:Math.max(1,bottom-originY);
+    const maxWidth=center?roomWidth:760,maxHeight=center?roomHeight:Infinity;
     const width=Math.min(size.width,maxWidth),height=Math.min(size.height,maxHeight);
-    const x=center?cx-width/2:originX;
-    const y=center?cy-height/2:originY;
+    const x=center?cx-width/2:rect.left;
+    const y=center?cy-height/2:rect.top-height;
     return {x,y,width,height,xDirection,yDirection,maxWidth,maxHeight};
   }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
@@ -814,15 +806,22 @@
     function placeBadgeExpansion(){
       if(!expandedBadge)return;
       const {badge,control,face}=expandedBadge,center=touchExpansion.matches;
-      const view=center?visibleBoardView():expansionView(),rect=expansionAnchor(badge,control,view);
+      const view=center?visibleBoardView():expansionView();
+      // When a desktop reader scrolls the document to see the overflow, the
+      // source badge may leave the viewport. Keep the document anchor alive.
+      const rect=center?expansionAnchor(badge,control,view):badge.getBoundingClientRect();
       if(!root.contains(badge)||!rect){closeBadgeExpansion();return;}
       const available=badgeExpansionPlacement(rect,view,undefined,center);
+      face.style.position=center?'fixed':'absolute';
       face.style.maxWidth=Math.min(760,available.maxWidth)+'px';
       face.style.width=center?Math.min(760,available.maxWidth)+'px':'max-content';
-      face.style.maxHeight=available.maxHeight+'px';
+      face.style.maxHeight=center?available.maxHeight+'px':'none';
       const measured=face.getBoundingClientRect();
       const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height},center);
-      face.style.left=placement.x+'px';face.style.top=placement.y+'px';
+      // The absolute portal contributes to document scrollable overflow,
+      // but does not change the board, compact badges, or train layout.
+      face.style.left=(placement.x+(center?0:window.scrollX))+'px';
+      face.style.top=(center?placement.y:Math.max(0,placement.y+window.scrollY))+'px';
       face.dataset.expandX=placement.xDirection;face.dataset.expandY=placement.yDirection;
       setExpansionDirection(control,placement);
       face.style.visibility='visible';
@@ -2309,9 +2308,8 @@
             badge.dataset.v2Story=story.method_id;
             badge.setAttribute('aria-label',story.text+' · '+previous+' · '+(badge.getAttribute('aria-label')??''));
           }else line.append(label);
-          if(line.scrollWidth>viewport.clientWidth+1){
-            const ellipsis=el('span','…','v2-badge-ellipsis');
-            ellipsis.setAttribute('aria-hidden','true');viewport.after(ellipsis);
+          if(viewport.scrollWidth>viewport.clientWidth+1){
+            badge.dataset.v2Truncated='';
             control=el('button',null,'v2-expand-control');control.type='button';
             control.setAttribute('aria-label','Expand full badge text');control.setAttribute('aria-expanded','false');
             // Outlined window and inset corner, matching the supplied expand

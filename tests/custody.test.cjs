@@ -12,7 +12,8 @@ for(const view of [{left:0,top:0,right:375,bottom:667},{left:0,top:0,right:1440,
     for(const size of [{width:225,height:95},{width:880,height:1000}]){
       for(const center of [false,true]){
         const p=badgeExpansionPlacement(rect,view,size,center);
-        assert(p.x>=view.left+8&&p.y>=view.top+8&&p.x+p.width<=view.right-8&&p.y+p.height<=view.bottom-8);
+        if(center)assert(p.x>=view.left+8&&p.y>=view.top+8&&p.x+p.width<=view.right-8&&p.y+p.height<=view.bottom-8);
+        else {assert.equal(p.x,rect.left);assert.equal(p.y+p.height,rect.top);}
         assert.equal(p.yDirection,y<view.top+50?'down':'up');
         assert.equal(p.xDirection,x<view.left+50?'right':'left');
         if(center){
@@ -25,9 +26,9 @@ for(const view of [{left:0,top:0,right:375,bottom:667},{left:0,top:0,right:1440,
 }
 
 const anchored=badgeExpansionPlacement({left:210,top:270,right:410,bottom:300},{left:0,top:0,right:1440,bottom:900},{width:600,height:160});
-assert.equal(anchored.x,210);assert.equal(anchored.y,270);
+assert.equal(anchored.x,210);assert.equal(anchored.y+anchored.height,270);
 const wrapped=badgeExpansionPlacement({left:1030,top:270,right:1350,bottom:300},{left:0,top:0,right:1440,bottom:900},{width:600,height:160});
-assert.equal(wrapped.x,1030);assert.equal(wrapped.width,402);
+assert.equal(wrapped.x,1030);assert.equal(wrapped.width,600);assert(wrapped.x+wrapped.width>1440);
 
 assert.equal(sourceBillLabel(data,'H.R. 2913','ukraine'),'H.R. 2913 · Ukraine Support');
 assert.equal(sourceBillLabel(data,'S. 4615'),'S. 4615 · FY2027 IAA');

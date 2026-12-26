@@ -1729,9 +1729,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 
 /* Compact badge faces and instant, viewport-relative expanded copies.
    The original train and camera geometry never change on reveal. */
-.v2-badge-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
-.v2-badge-text{display:inline-block;white-space:nowrap}
-.v2-badge-ellipsis{flex:none;user-select:none;margin-inline-start:-.15em}
+.v2-badge-viewport{display:inline-block;max-inline-size:420px;min-inline-size:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle;flex:0 1 auto;text-align:left}
+.v2-badge-text{display:inline;white-space:nowrap}
 .v2-expand-control{display:none;flex:none;align-items:center;justify-content:center;background:var(--bill-paper,#eff3f0);color:var(--bill-ink,#264f40);border:1px solid currentColor;border-radius:5px;min-inline-size:44px;min-block-size:44px;cursor:pointer;touch-action:manipulation;margin-inline-start:calc(2px - var(--custody-car-gap,4px))}
 .v2-expand-control svg{width:25px;height:25px;flex:none;transform:scale(var(--expand-x,1),var(--expand-y,1))}
 .v2-expand-control[data-expand-x="right"]{--expand-x:-1}
