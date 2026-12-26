@@ -681,18 +681,28 @@
     badge.prepend(conductIcon());
     badge.dataset.custodyPinnedAtEvent='';
   }
-  // Work in actual screen CSS pixels, independent of the board's camera zoom.
-  // Clamp in both dimensions, choosing the more spacious side of the anchor.
-  function badgeExpansionPlacement(rect,view,size={width:0,height:0}){
-    const inset=8,gap=4;
+  // Work in actual screen CSS pixels, independent of the board camera.
+  // Desktop grows from the compact badge's top-left; touch fills the
+  // visible board horizontally and centers there. Clamp only for clipping.
+  function badgeExpansionPlacement(rect,view,size={width:0,height:0},center=false){
+    const inset=8;
     const left=view.left+inset,right=view.right-inset,top=view.top+inset,bottom=view.bottom-inset;
-    const width=Math.min(size.width,Math.max(1,right-left)),height=Math.min(size.height,Math.max(1,bottom-top));
-    const xDirection=right-rect.left>=rect.right-left?'right':'left';
-    const yDirection=bottom-rect.bottom>=rect.top-top?'down':'up';
+    const roomWidth=Math.max(1,right-left),roomHeight=Math.max(1,bottom-top);
     const clamp=(value,lo,hi)=>Math.max(lo,Math.min(value,Math.max(lo,hi)));
-    const x=clamp(xDirection==='right'?rect.left:rect.right-width,left,right-width);
-    const y=clamp(yDirection==='down'?rect.bottom+gap:rect.top-gap-height,top,bottom-height);
-    return {x,y,width,height,xDirection,yDirection,maxWidth:Math.max(1,right-left),maxHeight:Math.max(1,bottom-top)};
+    const cx=(left+right)/2,cy=(top+bottom)/2;
+    const xDirection=cx>=((rect.left+rect.right)/2)?'right':'left';
+    const yDirection=cy>=((rect.top+rect.bottom)/2)?'down':'up';
+    // Prefer an exactly flush edge even at the right/bottom side. When
+    // the remaining room would make reading impossible, shift only enough
+    // to provide a usable minimum. No diagram geometry is affected.
+    const originX=clamp(rect.left,left,right-Math.min(240,roomWidth));
+    const originY=clamp(rect.top,top,bottom-Math.min(100,roomHeight));
+    const maxWidth=center?roomWidth:Math.max(1,right-originX);
+    const maxHeight=center?roomHeight:Math.max(1,bottom-originY);
+    const width=Math.min(size.width,maxWidth),height=Math.min(size.height,maxHeight);
+    const x=center?cx-width/2:originX;
+    const y=center?cy-height/2:originY;
+    return {x,y,width,height,xDirection,yDirection,maxWidth,maxHeight};
   }
   const badgeSelector='button[data-event]:not([data-custody-insertions],[data-custody-section-count])';
   function stageKey(badge){
@@ -756,6 +766,14 @@
       const v=window.visualViewport,left=v?.offsetLeft??0,top=v?.offsetTop??0;
       return {left,top,right:left+(v?.width??innerWidth),bottom:top+(v?.height??innerHeight)};
     };
+    const visibleBoardView=()=>{
+      const view=expansionView(),r=board.getBoundingClientRect();
+      const visible={left:Math.max(view.left,r.left),top:Math.max(view.top,r.top),
+        right:Math.min(view.right,r.right),bottom:Math.min(view.bottom,r.bottom)};
+      // When the board is only a sliver in the page, preserve a readable
+      // close target by using the viewport instead.
+      return visible.bottom-visible.top>=100&&visible.right-visible.left>=100?visible:view;
+    };
     const onScreen=(rect,view)=>rect.right>view.left&&rect.left<view.right&&rect.bottom>view.top&&rect.top<view.bottom;
     const expansionAnchor=(badge,control,view)=>{
       const rect=badge.getBoundingClientRect();
@@ -763,7 +781,8 @@
       // while its adjacent mobile control remains tappable. Anchor to the
       // visible control rather than rejecting the user's tap.
       const alternate=control?.getBoundingClientRect();
-      const chosen=onScreen(rect,view)?rect:alternate&&onScreen(alternate,view)?alternate:null;
+      const chosen=touchExpansion.matches&&alternate&&onScreen(alternate,view)?alternate:
+        onScreen(rect,view)?rect:alternate&&onScreen(alternate,view)?alternate:null;
       return chosen?{left:Math.max(chosen.left,view.left),right:Math.min(chosen.right,view.right),
         top:Math.max(chosen.top,view.top),bottom:Math.min(chosen.bottom,view.bottom)}:null;
     };
@@ -794,13 +813,15 @@
     }
     function placeBadgeExpansion(){
       if(!expandedBadge)return;
-      const {badge,control,face}=expandedBadge,view=expansionView(),rect=expansionAnchor(badge,control,view);
+      const {badge,control,face}=expandedBadge,center=touchExpansion.matches;
+      const view=center?visibleBoardView():expansionView(),rect=expansionAnchor(badge,control,view);
       if(!root.contains(badge)||!rect){closeBadgeExpansion();return;}
-      const available=badgeExpansionPlacement(rect,view);
+      const available=badgeExpansionPlacement(rect,view,undefined,center);
       face.style.maxWidth=Math.min(760,available.maxWidth)+'px';
+      face.style.width=center?Math.min(760,available.maxWidth)+'px':'max-content';
       face.style.maxHeight=available.maxHeight+'px';
       const measured=face.getBoundingClientRect();
-      const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height});
+      const placement=badgeExpansionPlacement(rect,view,{width:measured.width,height:measured.height},center);
       face.style.left=placement.x+'px';face.style.top=placement.y+'px';
       face.dataset.expandX=placement.xDirection;face.dataset.expandY=placement.yDirection;
       setExpansionDirection(control,placement);
@@ -811,11 +832,11 @@
       expansionFrame=requestAnimationFrame(()=>{
         expansionFrame=0;
         if(touchExpansion.matches){
-          const view=expansionView();
+          const view=visibleBoardView();
           for(const control of root.querySelectorAll('.v2-expand-control')){
             const badge=control.previousElementSibling;
             const rect=badge&&expansionAnchor(badge,control,view);
-            if(rect)setExpansionDirection(control,badgeExpansionPlacement(rect,view));
+            if(rect)setExpansionDirection(control,badgeExpansionPlacement(rect,view,undefined,true));
           }
         }
         placeBadgeExpansion();
@@ -2298,7 +2319,7 @@
             const graphic=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'1.8','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true',focusable:'false'});
             graphic.append(svg('path',{d:'M20.5 10V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h5'}),svg('rect',{x:'11',y:'12',width:'11',height:'10',rx:'1.5'}),svg('path',{d:'M9.5 9.5 5 5m0 0h4m-4 0v4'}));
             control.append(graphic);badge.after(control);
-            setExpansionDirection(control,badgeExpansionPlacement(badge.getBoundingClientRect(),expansionView()));
+            setExpansionDirection(control,badgeExpansionPlacement(control.getBoundingClientRect(),visibleBoardView(),undefined,true));
             control.addEventListener('click',e=>{
               e.preventDefault();e.stopPropagation();
               if(expandedBadge?.badge===badge)closeBadgeExpansion();
@@ -2308,7 +2329,7 @@
         }
         const reveal=()=>showBadgeExpansion(badge,control,text);
         const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
-        badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse')reveal();});
+        badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse'&&!e.buttons)reveal();});
         badge.addEventListener('pointerleave',e=>{
           if(!touchExpansion.matches&&expandedBadge?.badge===badge&&!expandedBadge.face.contains(e.relatedTarget))dismissExpansionSoon(badge);
         });

@@ -112,13 +112,17 @@ async function run(width,height){
   assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hf:sf\"].current') && document.querySelector('.custody-status-announcement').textContent.includes('physical text-delivery route remains unverified')"),'H.R.8800 receipt has no inferred route');
   await choose('House rejects H.Res. 1691');
   await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"ndaa-11244-rule-rejected\"]')?.textContent.includes('197 yes, 224 no')"),'H.Res.1691 canonical failed rule badge');
-  await click(find('ndaa-11244-rule-rejected'));
+  await until(()=>ev('!'+q(find('ndaa-11244-rule-rejected'))+'.hasAttribute("data-custody-pop")'),'badge settles before evidence click');
+  await sleep(650);
+  await click(find('ndaa-11244-rule-rejected')+' .v2-badge-viewport');
   await until(()=>ev("document.querySelector('#inspector').textContent.includes('roll 350')"),'previous question included on rejected rule inspector');
   assert(await ev("!!document.querySelector('#inspector a[href*=roll351]') && !!document.querySelector('#inspector a[href*=roll350]')"),'both official rule rolls linked');
   await click('[data-close-evidence]');
   await choose('House fast-track vote on H.R. 11244 fails');
   await until(()=>ev("document.querySelector('.custody-canvas button[data-event=\"ndaa-11244-suspension-failed-dec16\"]')?.textContent.includes('205 yes, 216 no')"),'canonical suspension result badge');
-  await click(find('ndaa-11244-suspension-failed-dec16'));
+  await until(()=>ev('!'+q(find('ndaa-11244-suspension-failed-dec16'))+'.hasAttribute("data-custody-pop")'),'badge settles before evidence click');
+  await sleep(650);
+  await click(find('ndaa-11244-suspension-failed-dec16')+' .v2-badge-viewport');
   await until(()=>ev("document.querySelector('#inspector').textContent.includes('11 not voting')"),'suspension full tally accessible');
   assert(await ev("!!document.querySelector('#inspector a[href*=roll366]') && document.querySelector('#inspector').textContent.includes('no House passage')"),'official failed suspension proof, no invented passage');
   await click('[data-close-evidence]');
@@ -152,6 +156,19 @@ async function run(width,height){
     assert(await ev('(()=>{const o='+q(expanded)+',b='+q(expandable)+',r=o.getBoundingClientRect(),v=visualViewport;return r.left>=v.offsetLeft+7&&r.top>=v.offsetTop+7&&r.right<=v.offsetLeft+v.width-7&&r.bottom<=v.offsetTop+v.height-7&&o.querySelector(".v2-expanded-copy").textContent===b.querySelector(".v2-badge-text").textContent&&!o.getAnimations().length&&getComputedStyle(o).fontSize==="17px"})()'),'full static text fits the visible viewport');
     assert(await ev('(()=>{const i='+q(expanded)+'.querySelector(".replay-icon-face");return i.getBoundingClientRect().width>=34&&i.getBoundingClientRect().height>=34})()'),'enlarged 2em metaphor');
     assert.deepEqual(await measured(),before,'expansion never changes the badge or its train geometry');
+    const placement=await ev(`(()=>{const o=document.querySelector('${expanded}'),b=document.querySelector('${expandable}'),r=o.getBoundingClientRect(),a=b.getBoundingClientRect(),v=visualViewport,board=document.querySelector('#custody-scroll').getBoundingClientRect(),c=document.querySelector('${control}').getBoundingClientRect();return {left:r.left,top:r.top,right:r.right,bottom:r.bottom,anchorLeft:a.left,anchorTop:a.top,viewLeft:v.offsetLeft,viewRight:v.offsetLeft+v.width,viewTop:v.offsetTop,viewBottom:v.offsetTop+v.height,boardLeft:Math.max(v.offsetLeft,board.left),boardRight:Math.min(v.offsetLeft+v.width,board.right),boardTop:Math.max(v.offsetTop,board.top),boardBottom:Math.min(v.offsetTop+v.height,board.bottom),controlX:(c.left+c.right)/2,controlY:(c.top+c.bottom)/2,axisX:o.dataset.expandX,axisY:o.dataset.expandY}})()`);
+    if(touch){
+      const usable=placement.boardBottom-placement.boardTop>=100&&placement.boardRight-placement.boardLeft>=100;
+      const cx=usable?(placement.boardLeft+placement.boardRight)/2:(placement.viewLeft+placement.viewRight)/2;
+      const cy=usable?(placement.boardTop+placement.boardBottom)/2:(placement.viewTop+placement.viewBottom)/2;
+      assert(Math.abs((placement.left+placement.right)/2-cx)<1&&Math.abs((placement.top+placement.bottom)/2-cy)<1,'touch expansion is centered on visible board '+JSON.stringify(placement));
+      assert.equal(placement.axisX,cx>=placement.controlX?'right':'left','arrow horizontal direction points to center');
+      assert.equal(placement.axisY,cy>=placement.controlY?'down':'up','arrow vertical direction points to center');
+    }else{
+      const left=Math.max(placement.viewLeft+8,Math.min(placement.anchorLeft,placement.viewRight-8-240));
+      const top=Math.max(placement.viewTop+8,Math.min(placement.anchorTop,placement.viewBottom-8-100));
+      assert(Math.abs(placement.left-left)<1&&Math.abs(placement.top-top)<1,'desktop expansion anchors to top left '+JSON.stringify(placement));
+    }
   };
   if(touch){
     assert(await ev('getComputedStyle('+q(control)+').display!=="none"'),'phone expand icon is visible');
@@ -171,7 +188,7 @@ async function run(width,height){
     await click('[data-close-evidence]');
     await call('Emulation.setEmulatedMedia',{features:[{name:'prefers-reduced-motion',value:'reduce'}]});
     await click(control);await verifyExpanded();
-    await click(control);await until(()=>ev('!'+q(expanded)),'reduced motion collapse');
+    await click(close);await until(()=>ev('!'+q(expanded)),'reduced motion collapse');
     await call('Emulation.setEmulatedMedia',{features:[]});
   }else{
     assert(await ev('getComputedStyle('+q(control)+').display==="none"'),'desktop control hidden');
