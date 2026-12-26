@@ -34,6 +34,35 @@ async function run(width,height){
   assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent);const e=d.events.find(e=>e.id==='ukraine-house-passed');return d.backbone.classifiedCount===1396 && e.backboneEvidence.some(r=>r.method_id===55 && r.custody.effect==='none') && e.means.includes('without a separate vote') && e.sources.some(x=>x[1].includes('PgH3879'))})()"),'automatic previous question grouped with existing passage, not new vote');
   assert(await ev("(()=>{const e=JSON.parse(document.querySelector('#evidence').textContent).events;const s=e.find(x=>x.id==='senate-2913-cloture-failed'),h=e.find(x=>x.id==='ukraine-discharge-vote'),f=e.find(x=>x.id==='senate-procedure');return s.means.includes('changed his vote to no') && s.backboneEvidence.some(r=>r.method_id===294) && s.sources.some(x=>x[1].includes('PgS6090.htm')) && h.means.includes('superseded that preliminary opinion') && [997,998,999].every(id=>h.backboneEvidence.some(r=>r.method_id===id)) && e.find(x=>x.id==='fia-s1353-enrolled-dec22').backboneEvidence[0].method_id===1000 && f.means.includes('17 signers')})()"),'Ukraine source-backed floor detail on same native badges');
   assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent),e=d.events;const n=e.find(x=>x.id==='ndaa-11244-suspension-failed-dec16'),r=e.find(x=>x.id==='ndaa-11244-rule-rejected'),f=e.find(x=>x.id==='ndaa-11244-house-referral');return d.backbone.gapCount===84 && n.backboneRoll.verifiedPositionCount===432 && n.backboneRoll.yea===205 && r.backboneRelatedRolls.length===2 && r.backboneRelatedRolls[1].id==='119:house:2:350' && !f.backboneObservation.routeVerified && n.v2MethodStories[0].text.includes('H.R. 11244')})()"),'NDAA five floor rosters grouped in canonical native badges; static referrals');
+  // Check every visible record face, not just the new atlas story badges.
+  // Numeric insert-count controls are not event labels.
+  async function assertBadgeDates(context){
+    const result=await ev(`(()=>{
+      const data=JSON.parse(document.querySelector('#evidence').textContent);
+      const records=new Map([...data.events,...data.next].map(e=>[e.id,e]));
+      const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
+      const badges=[...document.querySelectorAll('.custody-canvas button.custody-mark[data-event],.custody-canvas button.custody-edge-label[data-event],.custody-canvas button.custody-edge-vote[data-event]')];
+      const errors=[];
+      for(const badge of badges){
+        const event=records.get(badge.dataset.event);
+        if(!event){errors.push('Missing record '+badge.dataset.event);continue;}
+        const parts=event.date?.split('-');
+        const date=parts?months[Number(parts[1])-1]+' '+Number(parts[2]):'Date unknown';
+        const children=[...badge.childNodes];
+        const face=children.find(n=>(n.nodeType===3&&n.textContent.trim())||
+          n.matches?.('.custody-proposal-label,.v2-ticker-viewport'));
+        const text=face?.textContent.trim()??'';
+        const metaphor=children.find(n=>n.matches?.('.replay-icon-face'));
+        if(!(text===date||text.startsWith(date+' · '))||
+          (metaphor&&children.indexOf(metaphor)>children.indexOf(face))||
+          text.startsWith(date+' · '+date+' · '))errors.push(badge.dataset.event+': '+text);
+      }
+      return {count:badges.length,errors};
+    })()`);
+    assert(result.count>0,'visible event badges '+context);
+    assert.deepEqual(result.errors,[],'event date after metaphor '+context);
+  }
+  await assertBadgeDates('initial board');
   const picker=width<500?'#replay-mobile-date':'#forecast-select';
   const choose=async text=>{assert(await ev('(()=>{const p='+q(picker)+';const o=[...p.options].find(o=>o.textContent.includes('+JSON.stringify(text)+'));if(!o)return false;p.value=o.value;p.dispatchEvent(new Event("change",{bubbles:true}));return true})()'),'choose '+text)};
   const find=id=>'.custody-canvas button[data-event="'+id+'"]';
@@ -71,6 +100,7 @@ async function run(width,height){
       if(was!==enabled)await click(toggle);
       await until(()=>ev(q(toggle)+'.getAttribute("aria-pressed")===String('+enabled+')'),'source toggle '+id);
       assert(await ev('!!'+q(badge)),'procedure persists across source toggle '+id);
+      await assertBadgeDates(id+' sources '+enabled);
     }
     const current=await ev(q(picker)+'.value');
     await click('#replay-prev');
@@ -78,6 +108,7 @@ async function run(width,height){
     await click('#replay-next');
     await until(()=>ev(q(picker)+'.value==='+JSON.stringify(current)),'forward to '+id);
     await until(()=>ev('!!'+q(badge)+'&&!'+q(badge)+'.hasAttribute("data-custody-pop")'),'settled return '+id);
+    await assertBadgeDates(id+' after rewind and return');
     await click("#replay-day-entity");
     await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),"activity menu "+id);
     const activity='#replay-day-entity-list [data-activity="'+id+'"] .board-day-badge';

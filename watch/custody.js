@@ -998,6 +998,17 @@
       badge.title=disposition.label;
     };
     const record=(event,label,kind,mark)=>{
+      // All v2 record faces use their own evidence date, not the selected
+      // replay day. The record metaphor remains first. Forecast/scheduled
+      // records keep their existing disposition and date; never invent one.
+      if(data.backbone?.previewVersion){
+        const months=['Jan.','Feb.','Mar.','Apr.','May.','Jun.','Jul.','Aug.','Sep.','Oct.','Nov.','Dec.'];
+        const date=/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(event.date??'');
+        const prefix=date?months[Number(date[1])-1]+' '+Number(date[2]):'Date unknown';
+        const text=stripMarkup(label);
+        label=text===prefix||text.startsWith(prefix+' · ')?text:
+          [prefix,text].filter(Boolean).join(' · ');
+      }
       const b=btn(stripMarkup(label),'event',event.id,'custody-mark '+kind);
       const state=event.custodyEvidenceState;
       if(state){
