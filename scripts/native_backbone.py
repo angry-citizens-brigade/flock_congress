@@ -19,7 +19,7 @@ from project_backbone_disclosure_preview import project_disclosures
 
 ARCHIVE = "https://github.com/angry-citizens-brigade/git_congress"
 PRESENT = "119-s1353:presented-dec21"
-PRESENT_NATIVE = "v2-s1353-presented-dec21"
+PRESENT_NATIVE = "fia-s1353-presented-dec21"
 HR_PRESENT_NATIVE = "v2-hr1520-presented-dec11"
 HR_PRESENT = "119-hr1520-present"
 HR_SIGNED = "119-hr1520-signed"
@@ -588,8 +588,22 @@ def compile_native(base, root):
       "processLink":{"nodes":["house-floor-access"],"caption":"Rules again denied amendment access","explanation":"Committee decisions only; no demonstrated House adoption or custody movement."},
       "sources":[["House Report 119-933 · Votes 437 and 438",report_url],["Rules Committee · H.R. 11245, Rule II",rules_url]],
       "backboneEvidence":[binding(access),binding(report)]}
-    data["events"] += [group,present,hr_present,fia_rule,house_desk]
-    for event in (group,present,hr_present,fia_rule,house_desk):
+    # The released v1 record and the local v2 record document one event.
+    # Keep the published deep-link ID, v1 sources/decision context, and the
+    # canonical evidence binding; never add a second timeline stop.
+    additions=[group,hr_present,fia_rule,house_desk]
+    if PRESENT_NATIVE in byid:
+        previous=byid[PRESENT_NATIVE]
+        why, sources, title=previous["why"],previous["sources"],previous["title"]
+        previous.update(present)
+        previous["title"]=title
+        previous["why"]=why
+        previous["sources"]=[list(x) for x in sorted({tuple(x) for x in sources+present["sources"]})]
+        previous["companionRecord"]="v2-s1353-presented-dec21"
+    else:
+        additions.append(present)
+    data["events"] += additions
+    for event in additions:
         data["replay"].append({"records":[event["id"]],"label":event["title"],"auditNew":True,"appendProvisionIndex":True,"note":event["means"]})
     # A later public print is not a new receipt or return to the enrolling clerk.
     enrolled=byid["fia-s1353-enrolled-dec22"]
@@ -607,7 +621,7 @@ def compile_native(base, root):
         gaps.append({"id":gid,"date":h["date"],"label":h["summary"],"status":g["status"],"known":g["known"],"missing":g["missing"],"sources":source_rows(h)})
     audit=json.loads(ledger)["audit"]["dec25_hr8800_review"]
     pending_source_rows=[{"id":k,"date":v["raw"]["date"],"label":v["raw"]["description"],"missing":v["reason"],"source":"https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hr/BILLSTATUS-119hr8800.xml"} for k,v in audit["unclassified_source_rows"].items()]
-    data["backbone"]={"pendingSourceRows":pending_source_rows,"status":"migration_review_not_certified","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
+    data["backbone"]={"pendingSourceRows":pending_source_rows,"status":"reviewed_inventory_partial","archive":ARCHIVE,"ledger_sha256":hashlib.sha256(ledger).hexdigest(),
         "recordCount":len(history),"classifiedCount":sum(r["method_id"] is not None for r in history.values()),"gapCount":len(gaps),
         "sourceCounts":dict(sorted(counts.items())),"gaps":gaps,"aliases":ROLL_ALIASES,
         "editorialGroups":{AMEND_NATIVE:AMEND_IDS,PRESENT_NATIVE:[PRESENT],HR_PRESENT_NATIVE:[HR_PRESENT,*HR_OFFICERS],FIA_RULE_NATIVE:FIA_RULE_IDS},
@@ -671,7 +685,7 @@ def compile_native(base, root):
             for story in event.get("v2MethodStories",[]):
                 stamp,_,code,description=story["text"].split(" · ",3)
                 story["text"]=" · ".join((stamp,event["v2ActNamespace"],code,description))
-    data["backbone"]["previewVersion"]="v2.0.0-dev"
+    data["backbone"]["nativeVersion"]="v.2.0.0"
     data["backbone"]["methodBadgeCoverage"]={"bound":sum(bool(e.get("v2MethodStories")) for e in data["events"]),"nativeRecords":len(data["events"])}
     assert len({i["id"] for i in data["events"]})==len(data["events"])
     return data

@@ -141,7 +141,7 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'FIA introduced edition observed');
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
-  assert(await ev("document.querySelector('.release-log-label').textContent==='v2.0.0-dev' && document.querySelector('.release-log-new').textContent==='DEV'"),'unambiguous local v2 identifier');
+  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.0' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
   const expandable='button[data-event="fia-house-referred"][data-v2-story]';
   await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
   await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');
@@ -286,15 +286,15 @@ async function run(width,height){
   await choose('Senate receives the House-amended S. 1353');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='sf'"),'Senate desk receipt observed');
   assert(await ev("!document.querySelector('polyline[data-custody-edge=\"hf:sf\"].current')"),'no inferred current wire to Senate');
-  await choose('S. 1353 · Presented to the President');
+  await choose('Congress presents the bill to the President');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=s1353]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='pr'"),'observed president endpoint');
-  assert(await ev('!!'+q(find('v2-s1353-presented-dec21'))),'native presentment badge');
+  assert(await ev('!!'+q(find('fia-s1353-presented-dec21'))),'native presentment badge');
   await click('#replay-day-entity');
   await until(()=>ev("!document.querySelector('#replay-day-entity-list').hidden"),'native day activity menu');
-  await click('#replay-day-entity-list [data-activity="v2-s1353-presented-dec21"] .board-day-badge');
+  await click('#replay-day-entity-list [data-activity="fia-s1353-presented-dec21"] .board-day-badge');
   await until(()=>ev("document.querySelector('#replay-day-entity-list').hidden"),'presentment centered from native activity');
   await sleep(600); await shot('native-presentment');
-  await click(find('v2-s1353-presented-dec21'));await until(()=>ev("document.querySelector('#evidence-dialog').open"),'presentment evidence');
+  await click(find('fia-s1353-presented-dec21'));await until(()=>ev("document.querySelector('#evidence-dialog').open"),'presentment evidence');
   assert(await ev("document.querySelector('#inspector').textContent.includes('delivery route') && !!document.querySelector('#inspector a[href*=CCAL-119hcal-2026-12-24]')"),'route unknown disclosed, primary source');
   await click('[data-close-evidence]');
   await choose('Congress publishes enrolled bill');

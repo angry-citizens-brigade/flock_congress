@@ -23,7 +23,7 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertIn("Ukraine · H.Res. 518",self.events["ukraine-rule-introduced"]["v2MethodStories"][0]["text"])
         self.assertIn("N/A · H.Con.Res. 126",self.events["iran-withdrawal-house-introduced"]["v2MethodStories"][0]["text"])
         self.assertNotIn("TrackAIPAC:",self.events["fia-house-introduced"]["v2MethodStories"][0]["text"])
-        self.assertEqual(self.data["backbone"]["previewVersion"],"v2.0.0-dev")
+        self.assertEqual(self.data["backbone"]["nativeVersion"],"v.2.0.0")
         self.assertEqual(self.data["backbone"]["methodBadgeCoverage"]["bound"],sum(bool(e.get("v2MethodStories")) for e in self.data["events"]))
     def test_combined_memorial_namespace_preserves_version_boundary(self):
         post=[e for e in self.events.values() if e.get("lane")=="s1353" and e.get("date","")>="2026-12-16"]
@@ -248,9 +248,10 @@ class NativeBackboneTest(unittest.TestCase):
             self.assertIn('No separate named vote',self.events[lid]['means'])
             self.assertNotIn('v2MethodStories',self.events[lid])
     def test_no_duplicate_roll_or_mutation(self):
-        self.assertEqual(len(self.data['events']),len(self.base['events'])+5)
-        self.assertEqual(len(self.data['replay']),len(self.base['replay'])+5)
+        self.assertEqual(len(self.data['events']),len(self.base['events'])+4)
+        self.assertEqual(len(self.data['replay']),len(self.base['replay'])+4)
         self.assertEqual(len(set(r['id'] for r in self.data['events'])),len(self.data['events']))
+        self.assertEqual(sum(PRESENT_NATIVE in frame['records'] for frame in self.data['replay']),1)
         for alias,eid in ROLL_ALIASES.items():
             self.assertEqual(self.events[alias]['backboneEvidence'][0]['event_id'],eid)
             self.assertEqual(self.events[alias]["backboneRoll"]["id"],self.events[alias]["backboneEvidence"][0]["roll_id"])

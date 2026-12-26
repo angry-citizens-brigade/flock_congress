@@ -74,7 +74,6 @@ class BoardBrowserTests(unittest.TestCase):
         def synthetic_handoffs(data):
             # Test-only evidence. No fictional action is added to the public board.
             for key, date, before, after, kind, title in [
-                ("presented", "2026-12-23", "se", "pr", "routing", "Test presentment"),
                 ("signed", "2026-12-24", "pr", "law", "outcome", "Test signature"),
             ]:
                 eid = "fia-s1353-fixture-" + key

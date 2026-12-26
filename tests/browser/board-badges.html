@@ -1190,6 +1190,10 @@ async function run(frame) {
   assert(q('#inspector h2').textContent === 'Voted yes (216)', 'Yes opens named voter pane');
   for (const [party,n] of [['R',209],['D',6],['I',1]])
     assert(all('#inspector [data-vote-party="'+party+'"] [data-person]').length === n, 'Yes roster matches party totals');
+  const mikeRogers=q('#inspector [data-person="rogers"]'),haroldRogers=q('#inspector [data-person="bio-r000395"]');
+  assert(mikeRogers?.nextElementSibling?.hasAttribute('data-rogers-campaign-meta')&&mikeRogers.nextElementSibling.textContent.includes('R–AL-03; Track AIPAC: $1,095,573'),'inline Mike Rogers metadata in full roll call');
+  assert(haroldRogers&&!haroldRogers.nextElementSibling?.hasAttribute('data-rogers-campaign-meta'),'do not misattribute Kentucky Rogers');
+  assert(all('#inspector [data-campaign-reference-entry="rogers"]').length===1,'one qualified Rogers reference per panel');
   q('#inspector [data-event="vote-roster--house-passed--no"]').click();
   assert(q('#inspector h2').textContent === 'Voted no (212)', 'No opens named voter pane');
   assert(all('#inspector [data-vote-party="D"] [data-person]').length === 205 &&
