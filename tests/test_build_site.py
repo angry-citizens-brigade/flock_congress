@@ -54,6 +54,22 @@ Released: 2026-12-14
         debate = ElementTree.parse(assets / "icon-floor-debate.svg")
         self.assertIsNone(debate.find("s:circle", ns))
 
+    def assert_explicit_document_structure(self, page):
+        tags = ("<head>", "</head>", "<body>", "</body>", "</html>")
+        for tag in tags:
+            self.assertEqual(page.count(tag), 1, tag)
+        self.assertEqual([page.index(tag) for tag in tags],
+                         sorted(page.index(tag) for tag in tags))
+        self.assertTrue(page.rstrip().endswith("</body>\n</html>"))
+
+    def test_explorer_and_profile_explicit_document_structure(self):
+        watch = Path(__file__).resolve().parent.parent / "watch"
+        for name in ("explorer.html", "luna.html"):
+            with self.subTest(page=name):
+                page = (watch / name).read_text()
+                self.assert_explicit_document_structure(page)
+                self.assertLess(page.rindex("</script>"), page.index("</body>"))
+
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -62,6 +78,8 @@ Released: 2026-12-14
             build(root)
             self.assertIn("<h1>Watch Desk</h1>", (root / "dist/index.html").read_text())
             self.assertIn("<h1>Provenance</h1>", (root / "dist/methodology.html").read_text())
+            for name in ("index.html", "methodology.html"):
+                self.assert_explicit_document_structure((root / "dist" / name).read_text())
 
 if __name__ == "__main__":
     unittest.main()

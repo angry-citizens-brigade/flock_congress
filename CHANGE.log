@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.4
+
+Released: 2026-12-27
+
+- Make the HTML document structure compatible with privacy-first Cloudflare Web Analytics for aggregate referrer reporting, without adding analytics cookies or browser storage.
+
 ## v.2.0.3
 
 Released: 2026-12-26
