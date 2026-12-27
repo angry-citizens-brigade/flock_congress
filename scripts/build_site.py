@@ -141,7 +141,9 @@ def build(root=ROOT):
                 )
                 body = body.replace("</h1>", '</h1><p><a href="/"><strong>Open the interactive legislative trail →</strong></a></p>', 1)
         html = f"""<!doctype html>
-<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 {project_meta}
 <style>
@@ -152,8 +154,11 @@ main img{{max-width:100%;height:auto}}
 li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:auto}}
 .table{{overflow:auto}}table{{border-collapse:collapse;width:100%}}td,th{{text-align:left;vertical-align:top;padding:.6rem;border:1px solid #aab4c6}}
 </style>
+</head>
+<body>
 <nav aria-label="Site">{site_nav}</nav>
 <main>{body}</main>
+</body>
 </html>
 """
         output = dest / target
