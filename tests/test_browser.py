@@ -19,6 +19,15 @@ CHROME = (os.getenv("FLOCK_CHROME") or which("chromium") or which("google-chrome
           or (MAC_CHROME if Path(MAC_CHROME).is_file() else None))
 
 
+def build_board_fixture(root, *, include_alert=False):
+    build(root)
+    if not include_alert:
+        for entry in ("index.html", "explorer.html"):
+            html = root / "dist" / entry
+            page = re.sub(r'<script src="acb-red-alert\.js(?:\?v=[a-f0-9]+)?" defer></script>\n?', "", html.read_text())
+            html.write_text(page)
+
+
 class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -26,6 +35,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_red_alert_on_actual_board_desktop_and_phone(self):
+        self.check_custody_fixture("red-alert.html", real_paint=True, include_changelog=True)
+
     def test_footer_cue_tracks_hidden_text_at_phone_and_desktop_widths(self):
         self.check_custody_fixture("footer-scroll-cue.html", fixed_now="2026-12-17T19:50:00Z")
 
@@ -384,7 +396,7 @@ reportFixture();
                 data = json.loads(p.read_text())
                 mutate_data(data)
                 p.write_text(json.dumps(data))
-            build(root)
+            build_board_fixture(root, include_alert=fixture == "red-alert.html")
             dist = root / "dist"
             if fixed_now:
                 html = dist / "index.html"
@@ -422,7 +434,7 @@ reportFixture();
             for name in ("README.md", "AGENTS.md"):
                 copyfile(HERE.parent / name, root / name)
             copytree(HERE.parent / "watch", root / "watch")
-            build(root)
+            build_board_fixture(root)
             dist = root / "dist"
             copyfile(HERE / "browser/custody-motion.html", dist / "test-custody-motion.html")
             with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=dist)) as server:
@@ -461,7 +473,7 @@ reportFixture();
                 frame for frame in fixture_records["replay"] if interview not in frame["records"]
             ]
             fixture_data.write_text(json.dumps(fixture_records))
-            build(root)
+            build_board_fixture(root)
             dist = root / "dist"
             copyfile(HERE / "browser/text-sources-replay-today.html", dist / "text-sources-replay-today.html")
             fixture = (dist / "explorer.html").read_text()
@@ -505,7 +517,7 @@ reportFixture();
                 frame for frame in fixture_records["replay"] if interview not in frame["records"]
             ]
             fixture_data.write_text(json.dumps(fixture_records))
-            build(root)
+            build_board_fixture(root)
             dist = root / "dist"
             (dist / "current-explorer.html").write_bytes((dist / "explorer.html").read_bytes())
             data_path = root / "watch/data.json"
@@ -528,7 +540,7 @@ reportFixture();
                         row.update(forecast.pop("priorSummary", {}))
                         forecast.pop("active", None)
                 data_path.write_text(json.dumps(data))
-                build(root)
+                build_board_fixture(root)
             (dist / "forecast-current.html").write_text("""<!doctype html><meta charset="utf-8"><body data-result="pending">
             <iframe src="current-explorer.html?board=legacy&acts=Ukraine&replay=senate-2913-cloture" width="1200" height="900"></iframe>
             <script>
