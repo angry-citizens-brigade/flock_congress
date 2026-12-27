@@ -27,6 +27,10 @@ async function run(width,height){
   const shot=async label=>{let r=await call('Page.captureScreenshot',{format:'png'});await fs.writeFile('/tmp/flock-v2-native-review'+'-'+width+'-'+label+'.png',Buffer.from(r.data,'base64'))};
   await call('Page.navigate',{url:base+'/?qa='+Date.now()});
   await until(()=>ev("!!document.querySelector('.custody-canvas .custody-card')"),'board load');
+  await until(()=>ev("!!document.querySelector('#acb-red-alert-tray:not([hidden])')"),'red alert load');
+  await until(()=>ev("document.querySelector('#acb-red-alert-tray').getBoundingClientRect().top>=-1"),'alert settled');
+  await click('.acb-red-alert-close');
+  assert(await ev("document.querySelector('#acb-red-alert-tray').hidden"),'alert dismissed before board checks');
   assert(await ev("(()=>{const d=JSON.parse(document.querySelector('#evidence').textContent),e=d.events;const p=e.find(x=>x.id==='house-passed'),l=e.find(x=>x.id==='luna-floor-319'),r=e.find(x=>x.id==='senate-received-house');return d.backbone.pendingSourceRows.length===4&&p.backboneRoll.verifiedPositionCount===431&&p.backboneRelatedRolls[0].id==='119:house:2:277'&&!r.backboneObservation.routeVerified&&l.means.includes('No separate named vote')})()"),'H.R.8800 source inventory and static receipt');
   assert(await ev("!document.querySelector('#local-review-switch,#review-open-v1,#review-open-v2,#local-v2-root')"),'one native interface');
   assert(await ev("JSON.parse(document.querySelector('#evidence').textContent).backbone.recordCount===1396"),'compiled v2 source coverage');
@@ -152,7 +156,7 @@ async function run(width,height){
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hd'"),'FIA introduced edition observed');
   await choose('H.R. 11245 referred to House Judiciary and Intelligence');
   await until(()=>ev("document.querySelector('.custody-train.active[data-bill=fia]')?.closest('[data-custody-holder]')?.dataset.custodyHolder==='hc'"),'both FIA referrals observed');
-  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.2' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
+  assert(await ev("document.querySelector('.release-log-label').textContent==='v.2.0.3' && document.querySelector('.release-log-new').textContent==='NEW'"),'unambiguous public v2 identifier');
   const expandable='button[data-event="fia-house-referred"][data-v2-story]';
   await until(()=>ev('!!'+q(expandable)),'source-bound FIA badge');
   await until(()=>ev('!'+q(expandable)+'.hasAttribute("data-custody-pop")'),'badge arrival settles');

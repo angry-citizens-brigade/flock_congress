@@ -1,0 +1,35 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending">
+<script>
+const original='https://bsky.app/profile/angry-citizens-br.bsky.social/post/3n5mkim5eis2h';
+const profile=original;
+const destinations=[profile,'https://www.youtube.com/watch?v=c4Fboc67iGA',profile,'tel:+12022243121','https://indivisible.org/resource/how-have-successful-district-office-visit/','https://www.codepink.org/peacemaker','https://50501.co/connect/chapters/'];
+const assert=(ok,message)=>{if(!ok)throw Error(message)};
+const until=async (fn,label)=>{for(let n=0;n<500;n++){if(fn())return;await new Promise(r=>setTimeout(r,20))}throw Error('Alert did not load: '+label)};
+(async()=>{
+ for(const [width,height,classic] of [[1440,900,true],[375,667,false],[320,874,true]]){
+  const frame=document.createElement('iframe');frame.width=width;frame.height=height;frame.style.border='0';
+  await new Promise((r,j)=>{frame.onload=r;frame.onerror=j;frame.src='index.html?red-alert-test='+width;document.body.append(frame)});
+  const d=frame.contentDocument,w=frame.contentWindow,q=s=>d.querySelector(s);
+  try{await until(()=>q('#acb-red-alert-tray')&&!q('#acb-red-alert-tray').hidden&&q('.acb-red-alert-thread img').naturalWidth===1098,width+'px');}catch(e){throw Error(e.message+' '+JSON.stringify({url:w.location.href,ready:d.readyState,tray:!!q('#acb-red-alert-tray'),hidden:q('#acb-red-alert-tray')?.hidden,img:q('.acb-red-alert-thread img')?.naturalWidth,sheet:!!q('link[href*=acb-red-alert]')?.sheet,script:q('script[src*=acb-red-alert]')?.src}));}
+  if(classic){const style=d.createElement('style');style.textContent='html{overflow-y:scroll}html::-webkit-scrollbar{width:16px}';d.head.append(style);await new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));}
+  const tray=q('#acb-red-alert-tray'),img=q('.acb-red-alert-thread img'),r=tray.getBoundingClientRect();
+  const viewportWidth=d.documentElement.clientWidth,viewportHeight=d.documentElement.clientHeight;
+  assert(Math.abs(r.left+r.width/2-viewportWidth/2)<1&&r.left>=-1&&r.right<=viewportWidth+1&&r.top>=-1&&r.bottom<=viewportHeight+1,'Centered, contained tray '+width+' '+JSON.stringify({left:r.left,right:r.right,top:r.top,bottom:r.bottom,viewportWidth,viewportHeight,innerWidth:w.innerWidth,innerHeight:w.innerHeight}));
+  assert(img.naturalHeight===1686,'Exact screenshot aspect ratio');
+  assert(q('.acb-red-alert-destination').textContent==='Open original post on Bluesky ↗','Visible destination disclosure');
+  assert(q('.acb-red-alert-title').href===original&&q('.acb-red-alert-thread').href===original,'Original post destination');
+  const links=[...tray.querySelectorAll('.acb-red-alert-hotspot')];
+  assert(JSON.stringify(links.map(a=>a.href))===JSON.stringify(destinations),'Every visible link has its destination');
+  for(const a of links){
+   a.scrollIntoView({block:'nearest'});const b=a.getBoundingClientRect();assert(d.elementFromPoint(b.x+b.width/2,b.y+b.height/2)===a,'Responsive link hit target: '+a.href);
+  }
+  const pic=img.getBoundingClientRect();assert(d.elementFromPoint(pic.x+pic.width*.5,pic.y+pic.height*.45)?.closest('a')?.href===original,'Artwork opens post');
+  const icons=img.getBoundingClientRect();assert(d.elementFromPoint(icons.x+icons.width*.5,icons.y+icons.height*.786)?.closest('a')?.href===original,'Social icons open post');
+  assert(w.getComputedStyle(tray).animationName==='none','Reduced motion respected');
+  q('.acb-red-alert-close').click();assert(tray.hidden,'Close dismisses the tray');
+  assert(q('#forecast-select'),'Board remains available');
+  frame.remove();
+ }
+ document.body.dataset.result='pass';
+})().catch(e=>{document.body.dataset.result='fail: '+e.message});
+</script>

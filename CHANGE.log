@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.3
+
+Released: 2026-12-26
+
+- Add a dismissible Red Alert tray on page load with the original Bluesky thread, clearly labeled external destinations, and direct source and action links.
+
 ## v.2.0.2
 
 Released: 2026-12-26
