@@ -361,6 +361,7 @@ reportFixture();
             thread.start()
             try:
                 command = [CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                            *(["--force-prefers-reduced-motion"] if reduced_motion else []),
                            "--user-data-dir=" + str(root / "chrome"),
                            f"http://127.0.0.1:{server.server_port}/{fixture}"
@@ -418,6 +419,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                         "--force-prefers-reduced-motion", "--virtual-time-budget=15000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/{fixture}",
@@ -443,6 +445,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                         "--virtual-time-budget=15000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/test-custody-motion.html",
@@ -492,6 +495,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                         "--force-prefers-reduced-motion", "--virtual-time-budget=24000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/text-sources-replay-today.html",
@@ -1531,6 +1535,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                         "--force-prefers-reduced-motion", "--virtual-time-budget=8000",
                         "--user-data-dir=" + str(root / "chrome-current"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/forecast-current.html",
@@ -1539,6 +1544,7 @@ reportFixture();
                     self.assertIn('data-result="pass"', current_body.group() if current_body else result.stdout)
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                         "--virtual-time-budget=90000",
                         "--user-data-dir=" + str(root / "chrome-latest"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/latest-board.html",
@@ -1549,6 +1555,7 @@ reportFixture();
                         with self.subTest(motion=bool(query)):
                             result = subprocess.run([
                                 CHROME, "--headless", "--disable-gpu", "--no-first-run",
+                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
                                 *motion_flags, "--virtual-time-budget=8000",
                                 "--user-data-dir=" + str(Path(workspace) / ("chrome-motion" if query else "chrome-reduced")), "--dump-dom",
                                 f"http://127.0.0.1:{server.server_port}/board-badges.html{query}",

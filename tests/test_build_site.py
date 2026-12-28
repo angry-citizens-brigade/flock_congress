@@ -1,8 +1,9 @@
 import tempfile
+import shutil
 import unittest
 from xml.etree import ElementTree
 from pathlib import Path
-from scripts.build_site import build, inline, released_notes, render
+from scripts.build_site import build, inline, released_notes, render, with_web_analytics, WEB_ANALYTICS_SNIPPET
 
 class SiteTests(unittest.TestCase):
     def test_source_links_and_html_escaping(self):
@@ -69,6 +70,27 @@ Released: 2026-12-14
                 page = (watch / name).read_text()
                 self.assert_explicit_document_structure(page)
                 self.assertLess(page.rindex("</script>"), page.index("</body>"))
+
+    def test_web_analytics_beacon_is_exactly_once_in_all_built_public_html(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = Path(__file__).resolve().parent.parent
+            for name in ("README.md", "AGENTS.md", "CHANGE.log"):
+                shutil.copyfile(source / name, root / name)
+            shutil.copytree(source / "watch", root / "watch")
+            build(root)
+            html = sorted((root / "dist").rglob("*.html"))
+            self.assertEqual({p.relative_to(root / "dist").as_posix() for p in html},
+                             {"index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"})
+            for entry in html:
+                with self.subTest(page=entry.name):
+                    content = entry.read_text()
+                    self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
+                    self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
+                    self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
+                    with self.assertRaises(ValueError):
+                        with_web_analytics(content)
+            self.assertEqual((root / "dist/index.html").read_bytes(), (root / "dist/explorer.html").read_bytes())
 
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -39,11 +39,3 @@
 #acb-red-alert-tray .acb-red-alert-image-wrap { position: relative; width: 100%; }
 #acb-red-alert-tray .acb-red-alert-hotspot { position: absolute; display: block; cursor: pointer; background: transparent !important; padding: 0; margin: 0; border: 0; }
 #acb-red-alert-tray .acb-red-alert-hotspot:focus-visible { outline: 3px solid #1269dc; outline-offset: -3px; background: #ffffff44 !important; }
-/* The posted phone number is already a genuine tel: link. Tint exactly its
-   glyph region to match the other blue hyperlinks while preserving the screenshot. */
-#acb-red-alert-tray .acb-red-alert-image-wrap { isolation: isolate; }
-#acb-red-alert-tray .acb-red-alert-image-wrap::after {
-  content: ""; position: absolute; pointer-events: none;
-  left: 29.326%; top: 82.681%; width: 16.667%; height: 1.602%;
-  background: #006aff; mix-blend-mode: screen;
-}
