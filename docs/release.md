@@ -22,6 +22,10 @@ GitHub Desktop accounts are assigned [per repository](https://docs.github.com/en
 4. Before a forward production release, compare the deployed version with the candidate's `CHANGE.log`. The candidate must have a higher `v.a.b.c` and a `Released: YYYY-MM-DD` date in Eastern time. Verify the staged release-log button, panel, and public GitHub log agree and include only shipping changes. A staging-only run doesn't require a bump. If the prepared date changes, restage the corrected source before production.
 5. When the source is publicly reachable and promotion is approved, select **production** explicitly. The production job downloads the same artifact, verifies staging again, and compares the published files after promotion. Report the public source commit and verified live URL. If either check fails, stop and report it. Roll back only to a previously verified, source-backed release; never upload a local worktree.
 
+## Web Analytics markup and exact release identity
+
+The public Flock pages contain the official Cloudflare Web Analytics beacon in the built artifact itself. Cloudflare must not also inject a beacon: configure the existing Flock Pages/Web Analytics site for manual JS snippet installation (not automatic injection), retaining the same site identifier. The public site identifier in the snippet is not a secret API key. See [Cloudflare's Web Analytics setup](https://developers.cloudflare.com/web-analytics/get-started/). If staged HTML has a duplicate or any other byte difference, stop; do not strip the snippet or normalize the response in the release verifier.
+
 ## One-time owner setup
 
 - In GitHub, configure a main-branch rule to require pull requests and **Test and build**, and create `staging` and `production` environments restricted to `main`. Set a required production reviewer. Limit approvals and Cloudflare write access to maintainers.

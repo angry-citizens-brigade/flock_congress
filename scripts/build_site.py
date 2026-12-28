@@ -18,6 +18,16 @@ SCREENSHOT = re.compile(IMAGE)
 VIDEO_THUMB = re.compile(r"\[" + IMAGE + r"\]\(" + VIDEO + r"\)")
 VIDEO_LINK = re.compile(r"\[([^\]\n]+)\]\(" + VIDEO + r"\)")
 
+# Public Flock Web Analytics site identifier, copied from the official Pages
+# beacon. This is intentionally in the tested artifact, not injected by the edge.
+WEB_ANALYTICS_SNIPPET = '<!-- Cloudflare Pages Analytics --><script defer src=\'https://static.cloudflareinsights.com/beacon.min.js\' data-cf-beacon=\'{"token": "742352a859374d1da7cfcbf9b65755e7"}\'></script><!-- Cloudflare Pages Analytics -->'
+
+def with_web_analytics(html):
+    if html.count("</body>") != 1 or "https://static.cloudflareinsights.com/beacon.min.js" in html:
+        raise ValueError("Expected a single explicit body and no existing Web Analytics beacon")
+    return html.replace("</body>", WEB_ANALYTICS_SNIPPET + "</body>", 1)
+
+
 def image(alt, path):
     return f'<img src="{escape(path, quote=True)}" alt="{escape(alt, quote=True)}" loading="lazy">'
 
@@ -205,6 +215,12 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             (dest / entry).write_text(page, encoding="utf-8")
         for asset in ("apple-touch-icon.png", "flock.webmanifest", "home-icon-192.png", "home-icon-512.png", "home-icon-maskable.png", "explorer.css", "explorer.js", "custody.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-signing.svg", "icon-debate-rules.svg", "icon-floor-debate.svg", "icon-hearing.svg", "icon-procedure.svg", "icon-board-flag.svg", "icon-public-speech.svg", "icon-interview.svg", "icon-consent.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png", "UnifrakturMaguntia-Book.ttf", "UnifrakturMaguntia-OFL.txt", "acb-red-alert.js", "acb-red-alert.css", "thread.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
+
+        # Explicitly enumerate the public HTML entry points, never depend on
+        # mutable Cloudflare injection or add analytics to test-only fixtures.
+        for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):
+            target = dest / entry
+            target.write_text(with_web_analytics(target.read_text(encoding="utf-8")), encoding="utf-8")
 
 if __name__ == "__main__":
     build()

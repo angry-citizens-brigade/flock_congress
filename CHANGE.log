@@ -8,9 +8,10 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## v.2.0.4
 
-Released: 2026-12-27
+Released: 2026-12-28
 
-- Make the HTML document structure compatible with privacy-first Cloudflare Web Analytics for aggregate referrer reporting, without adding analytics cookies or browser storage.
+- Make the HTML document structure compatible with privacy-first Cloudflare Web Analytics for aggregate referrer reporting, embedding the official cookieless beacon directly in the exact tested artifact.
+- Update the dismissible Red Alert tray to display the latest Bluesky post and route the CODEPINK link and article preview directly to their original destination.
 
 ## v.2.0.3
 
