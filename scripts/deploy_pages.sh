@@ -36,7 +36,12 @@ else
   branch="$production_branch"
   origin=https://flock-congress.pages.dev
 fi
+# Pages applies its own Web Analytics snippet during upload. Keep the exact
+# canonical dist/manifest for both hosted checks; only derive the upload input.
+upload_root="$(mktemp -d)"
+trap 'rm -rf -- "$upload_root"' EXIT
+python3 scripts/prepare_pages_upload.py dist "$upload_root/site" "$sha"
 bash scripts/check_current_main.sh
 unset FLOCK_GITHUB_TOKEN GH_TOKEN GITHUB_TOKEN
-npx --yes wrangler@4.59.1 pages deploy dist --project-name "$project" --branch "$branch" --commit-hash "$sha" --commit-dirty=false
+npx --yes wrangler@4.59.1 pages deploy "$upload_root/site" --project-name "$project" --branch "$branch" --commit-hash "$sha" --commit-dirty=false
 python3 scripts/release_site.py verify dist "$sha" --origin "$origin"

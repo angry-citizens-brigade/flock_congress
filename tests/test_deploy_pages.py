@@ -10,7 +10,7 @@ SHA = "a" * 40
 MOVED = "b" * 40
 
 class PrivateDeployTest(unittest.TestCase):
-    def run_deploy(self, target="staging", first=SHA, second=SHA, token=True, promote=False):
+    def run_deploy(self, target="staging", first=SHA, second=SHA, token=True, promote=False, transform=True):
         with tempfile.TemporaryDirectory() as temp:
             p = Path(temp)
             mocks = {
@@ -20,8 +20,14 @@ class PrivateDeployTest(unittest.TestCase):
 if [ -f "$TEST_ROOT/checked" ]; then result=$SECOND; else result=$FIRST; touch "$TEST_ROOT/checked"; fi
 [ "$result" != fail ] || exit 94
 printf '%s\\n' "$result"''',
-                "python3": '''if [ "$1" = -c ]; then printf '%s\\n' main; fi''',
+                "python3": '''if [ "$1" = -c ]; then printf '%s\\n' main; fi
+if [ "$1" = scripts/prepare_pages_upload.py ]; then
+  [ "$TRANSFORM" = true ] || exit 96
+  [ "$2" = dist ] && [ "$4" = "$GITHUB_SHA" ] || exit 97
+  mkdir -p "$3"
+fi''',
                 "npx": '''[ -z "${FLOCK_GITHUB_TOKEN+x}${GH_TOKEN+x}${GITHUB_TOKEN+x}" ] || exit 95
+[ "$4" = deploy ] && [ -d "$5" ] && [ "$5" != dist ] || exit 98
 printf '%s\\n' "$*" > "$TEST_ROOT/uploaded"''',
             }
             for k, body in mocks.items():
@@ -31,7 +37,7 @@ printf '%s\\n' "$*" > "$TEST_ROOT/uploaded"''',
             env = {**os.environ, "PATH":str(p)+":"+os.environ["PATH"],"TEST_ROOT":str(p),
                    "GITHUB_SHA":SHA,"GITHUB_REPOSITORY":"angry-citizens-brigade/flock_congress",
                    "GITHUB_REF":"refs/heads/main","GITHUB_EVENT_NAME":"workflow_dispatch",
-                   "CLOUDFLARE_ACCOUNT_ID":"0"*32,"CLOUDFLARE_API_TOKEN":"fixture-pages-token",
+                   "CLOUDFLARE_ACCOUNT_ID":"0"*32,"CLOUDFLARE_API_TOKEN":"fixture-pages-token","TRANSFORM":"true" if transform else "false",
                    "FLOCK_ALLOW_PRODUCTION":"true" if promote else "false","FIRST":first,"SECOND":second}
             env.pop("FLOCK_GITHUB_TOKEN", None)
             if token:
@@ -60,6 +66,11 @@ printf '%s\\n' "$*" > "$TEST_ROOT/uploaded"''',
 
     def test_missing_token_blocks_upload(self):
         r, upload=self.run_deploy(token=False)
+        self.assertNotEqual(r.returncode,0)
+        self.assertIsNone(upload)
+
+    def test_failed_upload_transform_blocks_deployment(self):
+        r, upload=self.run_deploy(transform=False)
         self.assertNotEqual(r.returncode,0)
         self.assertIsNone(upload)
 
