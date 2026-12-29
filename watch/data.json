@@ -601,6 +601,12 @@
       "S. 1353 · U.S. Army's 2nd Infantry Division Memorial",
       "Memorial bill, later House surveillance carrier",
       1164
+    ],
+    [
+      "oversight",
+      "State Department oversight",
+      "FY 2027 budget hearings · no bill custody",
+      1224
     ]
   ],
   "terms": {
@@ -10808,6 +10814,291 @@
           "https://jackson.house.gov/news/documentsingle.aspx?DocumentID=2649"
         ]
       ]
+    },
+    {
+      "id": "senate-state-fy27-oversight-jun2",
+      "date": "2026-06-02",
+      "lane": "oversight",
+      "track": "State Department FY 2027 budget oversight",
+      "title": "Senate Foreign Relations hears Secretary Rubio on FY 2027 State Department budget",
+      "actor": "Senate Foreign Relations Committee",
+      "status": "Oversight hearing · no vote or bill handoff",
+      "authorship": "Official committee hearing and witness record; secondary timestamped transcript index identifies speaking turns.",
+      "fact": "2026-06-02, 10:00 a.m. ET, SD-419 Dirksen. Secretary of State Marco Rubio testified about the State Department’s FY 2027 budget request and foreign policy.",
+      "why": "Congressional oversight examines executive spending and policy. Testimony is not appropriations approval, war authorization, a vote, or a transfer of legislative text.",
+      "means": "Rubio testified and answered questions. No vote, enacted policy, or formal custody transfer is recorded at this stop.",
+      "oversightHighlights": [
+        [
+          "Sen. Jeanne Shaheen (ranking member)",
+          "Pressed for overdue briefings and criticized proposed global-health reductions and lack of consultation.",
+          "https://www.firstbranch.ai/hearing/338480"
+        ],
+        [
+          "Sen. Chris Van Hollen",
+          "At 1:36:28 challenged legality of Iran hostilities; at 1:39:48 asked what new evidence justified Cuba’s terrorism designation; these were his questions and criticisms, not findings by the hearing.",
+          "https://www.youtube.com/watch?v=txo6sVwE0yE"
+        ],
+        [
+          "Sen. James Risch (chair)",
+          "Called the hearing to order, defended the administration’s approach to Iran and asked about China.",
+          "https://www.firstbranch.ai/hearing/338480"
+        ]
+      ],
+      "oversightNext": "As of Dec. 28: H.R. 8595, a separate foreign-operations appropriations bill reported April 30, passed House July 15 (217–209) and was received by Senate July 29; the Dec. 28 calendar lists no subsequent action. House allocation $47.32B and proposed Senate base discretionary funding $50.11B differ in scope from the President’s $35.6B discretionary request for State and other international programs ($33.6B State alone). These were not enacted by the hearings. The 119th Congress ends Jan. 3: watch for successor appropriations and official text/actions, plus the Mar. 19, 2027 funding deadline under separate H.R. 1520 continuing resolution.",
+      "oversightRelated": [
+        "iran-withdrawal-house-introduced",
+        "organ-stopgap-signed"
+      ],
+      "people": [
+        {
+          "label": "Chair and ranking member (timestamped testimony)",
+          "ids": [
+            "bio-r000584",
+            "bio-s001181"
+          ]
+        },
+        {
+          "label": "Witness",
+          "ids": [
+            "rubio-witness"
+          ]
+        },
+        {
+          "label": "Other senators with identified speaking turns (not a complete attendance roster)",
+          "ids": [
+            "bio-b001261",
+            "bio-b001288",
+            "bio-c001088",
+            "bio-c001056",
+            "bio-c001098",
+            "bio-c001114",
+            "bio-d000618",
+            "duckworth",
+            "bio-h000601",
+            "kaine",
+            "bio-k000383",
+            "bio-l000577",
+            "merkley",
+            "bio-m001169",
+            "bio-p000603",
+            "bio-r000618",
+            "bio-r000608",
+            "schatz",
+            "bio-s001217",
+            "vanhollen"
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "Official Senate hearing and Rubio testimony",
+          "https://www.foreign.senate.gov/hearings/review-of-the-fy27-state-department-budget-request"
+        ],
+        [
+          "Timestamped Senate transcript (secondary)",
+          "https://www.firstbranch.ai/hearing/338480"
+        ],
+        [
+          "Van Hollen exchange with Rubio",
+          "https://www.youtube.com/watch?v=txo6sVwE0yE"
+        ],
+        [
+          "President’s FY27 budget request p.51",
+          "https://www.whitehouse.gov/wp-content/uploads/2026/04/budget_fy2027.pdf#page=51"
+        ],
+        [
+          "House H.R.8595 July 15 roll call 247",
+          "https://clerk.house.gov/Votes/2026247"
+        ],
+        [
+          "Senate Appropriations proposed SFOPS summary",
+          "https://www.appropriations.senate.gov/imo/media/doc/sfops_fy27-_bill_summary.pdf"
+        ],
+        [
+          "Dec. 28 House calendar (H.R.8595)",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-28/html/CCAL-119hcal-2026-12-28-pt9.htm"
+        ],
+        [
+          "Separate H.R.1520 continuing resolution signing",
+          "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+        ]
+      ],
+      "terms": [],
+      "custodyActColor": "neutral",
+      "custodyOversight": {
+        "holder": "sc"
+      },
+      "boardMarker": {
+        "icon": "hearing",
+        "label": "Senate Foreign Relations · FY 2027 State budget oversight"
+      },
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "Senate oversight hearing (no custody transfer)",
+        "explanation": "The committee heard executive testimony and questions; no text, motion, vote, or authorization transferred."
+      }
+    },
+    {
+      "id": "house-state-fy27-oversight-jun3",
+      "date": "2026-06-03",
+      "lane": "oversight",
+      "track": "State Department FY 2027 budget oversight",
+      "title": "House Foreign Affairs hears Secretary Rubio on FY 2027 State Department budget",
+      "actor": "House Foreign Affairs Committee",
+      "status": "Oversight hearing · no vote or bill handoff",
+      "authorship": "Official committee hearing and witness record; secondary timestamped transcript index identifies speaking turns.",
+      "fact": "2026-06-03, 10:00 a.m. ET, 2172 Rayburn. Secretary of State Marco Rubio testified about the State Department’s FY 2027 budget request and foreign policy. Official attendance shows 44 of 49 committee members present; the public speaker index reports 44 speakers, but two individual speaking turns are not independently confirmed here.",
+      "why": "Congressional oversight examines executive spending and policy. Testimony is not appropriations approval, war authorization, a vote, or a transfer of legislative text.",
+      "means": "Rubio testified and answered questions; Chairman Mast said members had five days to submit additional statements, questions and material for the record. No committee vote or enacted policy is recorded.",
+      "oversightHighlights": [
+        [
+          "Rep. Brian Mast (chair)",
+          "Defended the administration’s foreign-policy approach and praised its Iran response.",
+          "https://foreignaffairs.house.gov/news/press-releases/chairman-mast-delivers-opening-remarks-at-hearing-on-department-of-state-fy-2027-budget-request"
+        ],
+        [
+          "Rep. Gregory Meeks (ranking member)",
+          "Criticized diplomatic retrenchment, foreign-aid cuts and Iran-war consequences in his opening statement.",
+          "https://www.firstbranch.ai/hearing/119336"
+        ],
+        [
+          "Rep. Sara Jacobs",
+          "At 1:12:12 in the timestamped index, Jacobs questioned Rubio’s claim that the Iran war had ended and pressed him on what victory meant, noting continued risks to deployed service members.",
+          "https://hearinghighlights.com/hearings/119/house/house-foreign-affairs/2026-06-03/department-of-state-fy-2027-budget-request-a-commitment-to-america-first-foreign-policy"
+        ]
+      ],
+      "oversightNext": "As of Dec. 28: H.R. 8595, a separate foreign-operations appropriations bill reported April 30, passed House July 15 (217–209) and was received by Senate July 29; the Dec. 28 calendar lists no subsequent action. House allocation $47.32B and proposed Senate base discretionary funding $50.11B differ in scope from the President’s $35.6B discretionary request for State and other international programs ($33.6B State alone). These were not enacted by the hearings. The 119th Congress ends Jan. 3: watch for successor appropriations and official text/actions, plus the Mar. 19, 2027 funding deadline under separate H.R. 1520 continuing resolution.",
+      "oversightRelated": [
+        "iran-withdrawal-house-introduced",
+        "organ-stopgap-signed"
+      ],
+      "people": [
+        {
+          "label": "Chair and ranking member (official attendance and transcript)",
+          "ids": [
+            "bio-m001199",
+            "bio-m001137"
+          ]
+        },
+        {
+          "label": "Witness",
+          "ids": [
+            "rubio-witness"
+          ]
+        },
+        {
+          "label": "Other members identified in speaker index and officially present",
+          "ids": [
+            "bio-m001157",
+            "bio-s000522",
+            "bio-w000795",
+            "bio-p000605",
+            "bio-i000056",
+            "bio-b001309",
+            "bio-b001282",
+            "bio-j000304",
+            "bio-k000397",
+            "bio-s000168",
+            "bio-h001058",
+            "bio-d000626",
+            "bio-b001307",
+            "bio-l000599",
+            "bio-s001224",
+            "bio-z000018",
+            "bio-m001219",
+            "luna",
+            "bio-b001325",
+            "bio-m001230",
+            "bio-f000484",
+            "bio-m001222",
+            "bio-k000375",
+            "bio-b001287",
+            "bio-c001091",
+            "bio-t000468",
+            "bio-l000582",
+            "bio-j000305",
+            "bio-s001211",
+            "bio-m001217",
+            "bio-j000309",
+            "bio-k000400",
+            "bio-c001059",
+            "bio-a000380",
+            "bio-m000687",
+            "bio-o000176",
+            "bio-j000310",
+            "bio-m001238",
+            "bio-s001190",
+            "bio-d000631"
+          ]
+        },
+        {
+          "label": "Other members officially present; speaking turn not individually confirmed",
+          "ids": [
+            "bio-b001322",
+            "bio-l000606"
+          ]
+        }
+      ],
+      "sources": [
+        [
+          "Official House hearing and testimony",
+          "https://docs.house.gov/Committee/Calendar/ByEvent.aspx?EventID=119336"
+        ],
+        [
+          "Official attendance (44 of 49 present)",
+          "https://docs.house.gov/meetings/FA/FA00/20260603/119336/HHRG-119-FA00-20260603-MbrRoster.pdf"
+        ],
+        [
+          "Hearing speaker index (secondary)",
+          "https://hearinghighlights.com/hearings/119/house/house-foreign-affairs/2026-06-03/department-of-state-fy-2027-budget-request-a-commitment-to-america-first-foreign-policy"
+        ],
+        [
+          "Timestamped transcript (secondary)",
+          "https://www.firstbranch.ai/hearing/119336"
+        ],
+        [
+          "Official House Democrats hearing video",
+          "https://www.youtube.com/watch?v=2dXpdBwHeQ0"
+        ],
+        [
+          "President’s FY27 budget request p.51",
+          "https://www.whitehouse.gov/wp-content/uploads/2026/04/budget_fy2027.pdf#page=51"
+        ],
+        [
+          "House H.R.8595 July 15 roll call 247",
+          "https://clerk.house.gov/Votes/2026247"
+        ],
+        [
+          "Senate Appropriations proposed SFOPS summary",
+          "https://www.appropriations.senate.gov/imo/media/doc/sfops_fy27-_bill_summary.pdf"
+        ],
+        [
+          "Dec. 28 House calendar (H.R.8595)",
+          "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-28/html/CCAL-119hcal-2026-12-28-pt9.htm"
+        ],
+        [
+          "Separate H.R.1520 continuing resolution signing",
+          "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
+        ]
+      ],
+      "terms": [],
+      "custodyActColor": "neutral",
+      "custodyOversight": {
+        "holder": "hc"
+      },
+      "boardMarker": {
+        "icon": "hearing",
+        "label": "House Foreign Affairs · FY 2027 State budget oversight"
+      },
+      "processLink": {
+        "nodes": [
+          "house-committee"
+        ],
+        "caption": "House oversight hearing (no custody transfer)",
+        "explanation": "The committee heard executive testimony and questions; no text, motion, vote, or authorization transferred."
+      }
     }
   ],
   "next": [
@@ -18556,6 +18847,14 @@
         "source": "https://www.trackaipac.com/tracker/people/member-brian-mast-fl-21-r",
         "checkedOn": "2026-12-16"
       }
+    },
+    "rubio-witness": {
+      "name": "Marco Rubio",
+      "familyName": "Rubio",
+      "officeRole": "Secretary of State",
+      "title": "Secretary",
+      "site": "https://www.state.gov/biographies/marco-rubio/",
+      "hearingWitness": true
     }
   },
   "actionPlan": {
@@ -20123,6 +20422,25 @@
       "note": "Date only; relative same-day order is unknown. Public statement; no vote or movement.",
       "auditNew": true,
       "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-state-fy27-oversight-jun2"
+      ],
+      "label": "Senate Foreign Relations hears Secretary Rubio on FY 2027 State Department budget",
+      "auditNew": true,
+      "appendProvisionIndex": true,
+      "note": "Rubio testified and answered questions. No vote, enacted policy, or formal custody transfer is recorded at this stop."
+    },
+    {
+      "records": [
+        "house-state-fy27-oversight-jun3"
+      ],
+      "label": "House Foreign Affairs hears Secretary Rubio on FY 2027 State Department budget",
+      "auditNew": true,
+      "displayBefore": "ukraine-discharge-vote",
+      "appendProvisionIndex": true,
+      "note": "Rubio testified and answered questions; Chairman Mast said members had five days to submit additional statements, questions and material for the record. No committee vote or enacted policy is recorded."
     }
   ],
   "process": {
@@ -24620,5 +24938,47 @@
         ]
       ]
     ]
+  },
+  "actorInfractions": {
+    "M001199": {
+      "label": "Editorial red card",
+      "reason": "Flock flags Mast’s documented Dec. 10 personal attacks on fellow representatives in the Iran withdrawal debate, and his voting record below, for public scrutiny. No formal ethics violation or disciplinary finding is asserted.",
+      "sources": [
+        [
+          "Dec. 10 Congressional Record, p. H6847 (remarks)",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-12-10/pdf/CREC-2026-12-10.pdf#page=31"
+        ],
+        [
+          "Dec. 9: YEA on motion to table H.Res.1690 (not final impeachment vote)",
+          "https://clerk.house.gov/Votes/2026344"
+        ],
+        [
+          "Dec. 10: NAY on H.Con.Res.126 Iran withdrawal",
+          "https://clerk.house.gov/Votes/2026354"
+        ],
+        [
+          "Dec. 16: YEA on motion to suspend rules and pass H.R.11244 FY27 NDAA",
+          "https://clerk.house.gov/Votes/2026366"
+        ],
+        [
+          "Dec. 16: YEA on motion to suspend rules and pass S.1353 as amended",
+          "https://clerk.house.gov/Votes/2026365"
+        ]
+      ]
+    },
+    "L000575": {
+      "label": "Editorial red card",
+      "reason": "Flock flags the publicly reported Christmas office decoration controversy for scrutiny. Senator Lankford (R–OK), the 119th Congress Senate Ethics Committee chair, described the decorated object as scrap metal. No actual explosive or formal ethics violation is asserted.",
+      "sources": [
+        [
+          "Angry Citizens Brigade published commentary and attributed response",
+          "https://bsky.app/profile/angry-citizens-br.bsky.social/post/3n5jls2jtb22q"
+        ],
+        [
+          "Official Senate Ethics Committee",
+          "https://www.ethics.senate.gov/public/"
+        ]
+      ]
+    }
   }
 }

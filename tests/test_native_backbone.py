@@ -44,7 +44,7 @@ class NativeBackboneTest(unittest.TestCase):
     def test_reviewed_action_badges_keep_exact_scope_and_outcomes(self):
         from scripts.native_backbone import REVIEWED_ACTION_BADGES
         self.assertEqual(len(REVIEWED_ACTION_BADGES), 35)
-        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":107,"nativeRecords":162})
+        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":107,"nativeRecords":164})
         original={x["id"]:x for x in self.base["events"]}
         for native,eid,measure,mid,proof,body,*extra in REVIEWED_ACTION_BADGES:
             event=self.events[native]

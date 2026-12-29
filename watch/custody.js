@@ -1757,7 +1757,7 @@
       const focusedTrain=trains.get(event?.custodyCompanion?.key??custodyBill(event));
       const review=defenseStops[event?.id];
       const draftOrigin=draftOrigins[event?.id];
-      const focusNode=draftOrigin||(focusedTrain&&(review?.focus??review?.local??focusedTrain.at));
+      const focusNode=event?.custodyOversight?.holder||draftOrigin||(focusedTrain&&(review?.focus??review?.local??focusedTrain.at));
       // A later frame may add an independent draft, but cannot erase an
       // earlier publication. Rewind still stops before unpublished drafts.
       const placedDrafts=new Set([...trains.values()].flatMap(train=>
@@ -1935,6 +1935,12 @@
         row.insertBefore(badge,later??null);
       }
       const arrivals=[];
+      // Independent oversight appears at the committee, but does not create
+      // a train, transfer, bill badge, or authorization.
+      if(!badgeHidden)for(const e of current.filter(e=>e.custodyOversight)){
+        const badge=record(e,e.boardMarker.label,'custody-oversight','hearing');
+        badge.dataset.custodyCurrent='';badge.dataset.oversight='';stack(e.custodyOversight.holder).append(badge);
+      }
       if(!badgeHidden)for(const train of trains.values()){
         for(const id of new Set([...train.parked.keys(),...(train.evidence?.keys()??[]),...(train.speeches?.keys()??[]),train.at])){
           const here=id===train.at;

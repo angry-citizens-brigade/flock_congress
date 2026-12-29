@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(v,m)=>{if(!v)throw Error(m)},pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(check,label){for(let i=0;i<200;i++){if(check())return;await pause(20)}throw Error(label)}
+(async()=>{try{
+for (const width of [320,1440]) for(const [id,holder,count] of [['senate-state-fy27-oversight-jun2','sc',23],['house-state-fy27-oversight-jun3','hc',45]]){
+  const f=document.createElement('iframe');f.width=width;f.height=850;await new Promise(r=>{f.onload=r;f.src='/index.html?replay='+id;document.body.append(f)});
+  const d=f.contentDocument,q=s=>d.querySelector(s);
+  await until(()=>q('.custody-oversight[data-event="'+id+'"]'),width+' oversight marker visible '+id);
+  const badge=q('.custody-oversight[data-event="'+id+'"]');
+  assert(badge.closest('[data-custody-holder]').dataset.custodyHolder===holder&&!badge.closest('.custody-train'),'separate committee marker, not a train');
+  badge.click();await until(()=>q('#evidence-dialog').open,'evidence opened');
+  const pane=q('#inspector');assert(pane.textContent.includes('What came out of the hearing')&&pane.textContent.includes('H.R. 8595')&&pane.textContent.includes('Mar. 19, 2027')&&pane.textContent.includes('Highlights from the hearing'),'purpose outcomes and watch');
+  assert(pane.querySelectorAll('.person-card').length===count,'participant cards '+id+' '+pane.querySelectorAll('.person-card').length);
+  assert(pane.textContent.includes('Secretary of State Marco Rubio'),'witness with hearing-time office');
+  if(holder==='hc'){
+    // Official hearing began 10 a.m. ET; Clerk roll call 200 was 5:25 p.m. ET.
+    // https://clerk.house.gov/Votes/2026200
+    const order=[...q('#forecast-select').options].map(o=>o.textContent);
+    const hearing=order.findIndex(t=>t.includes('House Foreign Affairs hears Secretary Rubio'));
+    const discharge=order.findIndex(t=>t.includes('House discharged the Ukraine bill rule'));
+    const adoption=order.findIndex(t=>t.includes('House adopted the Ukraine bill rule'));
+    assert(adoption>=0&&adoption+1===discharge&&discharge+1===hearing,'June 3 hearing correctly precedes afternoon discharge and June 4 adoption in descending replay menu');
+    const mast=pane.querySelector('[data-person="bio-m001199"]');assert(mast.hasAttribute('data-actor-infraction'),'global Mast red card');
+    mast.click();await until(()=>pane.querySelector('.actor-infraction-detail'),'Mast details');assert(pane.textContent.includes('No formal ethics violation')&&pane.querySelectorAll('.actor-infraction-detail a').length===5,'Mast red card evidence');
+  }
+  f.remove();
+}
+for(const id of ['mast','bio-m001199','bio-l000575']){
+  const f=document.createElement('iframe');f.width=390;f.height=850;await new Promise(r=>{f.onload=r;f.src='/index.html#person-'+id;document.body.append(f)});
+  const d=f.contentDocument;await until(()=>d.querySelector('#inspector .actor-infraction-detail'),'direct actor alias '+id);
+  assert(d.querySelector('#inspector h2').hasAttribute('data-actor-infraction'),'profile heading marked');
+  if(id==='bio-l000575')assert(d.querySelector('#inspector .actor-infraction-detail a[href*="3n5jls2jtb22q"]'),'Lankford public post linked');
+  f.remove();
+}
+document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>

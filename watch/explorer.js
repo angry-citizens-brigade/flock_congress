@@ -81,6 +81,8 @@
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
   function recordInScope(e){
     if(!selectedActs.size||e.availableAt&&Date.now()<Date.parse(e.availableAt))return false;
+    // Oversight is a neutral standalone committee record, not a bill/Act.
+    if(e.custodyOversight)return selectedActs.size===supportedActs.length;
     // Unassigned public drafts are visible context, not attributed to any Act.
     if(e.custodyNeutralDraft)return true;
     // The Organ-only trail excludes unrelated standalone resolutions.
@@ -213,7 +215,16 @@
   const pretty=s=>new Date(s+'T00:00:00Z').toLocaleDateString('en-US',{month:'short',day:'numeric',timeZone:'UTC'});
   const el=(tag,text,cls)=>{const a=document.createElement(tag);if(text)a.textContent=text;if(cls)a.className=cls;return a;};
   let custodyNavigation;
-  const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;return b;};
+  function actorInfraction(id){const p=data.people[id];return data.actorInfractions?.[p?.bioguide??id.replace(/^bio-/,'').toUpperCase()]??null;}
+  function decorateActor(button,id){if(actorInfraction(id)){button.dataset.actorInfraction='';button.setAttribute('aria-label',button.textContent+' · Editorial red card');}return button;}
+  function appendActorInfraction(parent,id){
+    const flag=actorInfraction(id);if(!flag)return;
+    const box=el('section',null,'actor-infraction-detail');
+    box.append(el('h3',flag.label),el('p',flag.reason));
+    const list=el('ul');for(const [label,url] of flag.sources){const li=el('li');li.append(link(label+' ↗',url));list.append(li);}
+    box.append(list);parent.append(box);
+  }
+  const btn=(label,key,id,cls)=>{const b=el('button',label,cls);b.type='button';b.dataset[key]=id;if(key==='person'||key==='personFlag')decorateActor(b,id);return b;};
   const link=(label,href)=>{
     const a=el('a',label);a.href=href;
     if(/^https?:$/.test(a.protocol)&&a.origin!==location.origin){
@@ -222,7 +233,7 @@
     return a;
   };
   const familyName=p=>p.familyName??(p.name==='Chris Van Hollen'?'Van Hollen':p.name.split(' ').at(-1));
-  const personLabel=id=>{const p=data.people[id];return (p.officeRole??(p.district?'Representative':'Senator'))+' '+familyName(p)+' ('+p.party+'–'+p.state+')';};
+  const personLabel=id=>{const p=data.people[id];return p.hearingWitness?p.officeRole+' '+p.name:(p.officeRole??(p.district?'Representative':'Senator'))+' '+familyName(p)+' ('+p.party+'–'+p.state+')';};
   const personAliases=new Map();
   const ambiguousSurnames=new Set();
   for(const [id,p] of Object.entries(data.people)){
@@ -232,7 +243,7 @@
     if(personAliases.has(last))ambiguousSurnames.add(last);
     personAliases.set(last,id);
     personAliases.set(p.name,id);
-    personAliases.set((p.district?'Representative ':'Senator ')+last,id);
+    personAliases.set((p.officeRole??(p.district?'Representative':'Senator'))+' '+last,id);
     personAliases.set(last+' ('+p.party+'–'+p.state+')',id);
   }
   for(const last of ambiguousSurnames)personAliases.delete(last);
@@ -246,7 +257,7 @@
     for(const button of root.querySelectorAll('button[data-entity]')){
       const id=data.terms[button.dataset.entity]?.person;
       if(!id||!data.people[id])continue;
-      delete button.dataset.entity;button.dataset.person=id;button.textContent=personLabel(id);
+      delete button.dataset.entity;button.dataset.person=id;button.textContent=personLabel(id);decorateActor(button,id);
     }
     const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
     while(walker.nextNode()){
@@ -6382,6 +6393,12 @@
     const rulesSource=data.groupRosters?.houseRules?.eventSources?.[e.id];
     if(rulesSource)addGroupRoster(inspector,'houseRules',{asOf:e.date,source:rulesSource});
     if(e.firstShownOnBoard)inspector.append(el('p','Published '+pretty(e.date)+' · Added to the staging board '+pretty(e.firstShownOnBoard),'card-meta'));
+    if(e.oversightHighlights?.length){
+      inspector.append(el('h3','Highlights from the hearing'));
+      const notes=el('ul');for(const [name,summary,source] of e.oversightHighlights){const row=el('li');row.append(el('strong',name+': '),document.createTextNode(summary+' '),link('Source ↗',source));notes.append(row);}inspector.append(notes);
+      inspector.append(el('h3','What came out of the hearing'),el('p',e.means),el('h3','What to watch · verified through Dec. 28'),el('p',e.oversightNext));
+      const related=el('ul');for(const id of e.oversightRelated??[]){const row=el('li');row.append(btn(byId.get(id).title,'event',id,'plain'));related.append(row);}inspector.append(el('h3','Related Flock records · not hearing handoffs'),related);
+    }
     for(const group of (data.letterRequests?.[e.id]?[]:e.people??[])){
       const list=el('ul',null,'person-list');
       for(const id of group.ids){
@@ -6528,10 +6545,13 @@
   function showPerson(id){
     const p=data.people[id];if(!p)return;
     const party={D:'Democratic',R:'Republican',I:'Independent'}[p.party];
+    const heading=personLabel(id);
     const district=p.district?(p.district==='At large'?' · At large':' · District '+p.district):'';
-    inspector.replaceChildren(el('p','PUBLIC OFFICE PROFILE','eyebrow'),el('h2',personLabel(id)));
+    inspector.replaceChildren(el('p','PUBLIC OFFICE PROFILE','eyebrow'),el('h2',heading));
+    if(actorInfraction(id))inspector.querySelector('h2').dataset.actorInfraction='';
     paneWhy(inspector,p.leftOffice?'This profile preserves '+p.name+'’s record as a representative. They left office on '+pretty(p.leftOffice)+', '+p.leftOffice.slice(0,4)+'.':id.startsWith('bio-')?'This official roster profile identifies '+p.name+' and their public office. Any recorded votes tracked here are listed below.':'This profile connects '+p.name+' to documented actions in this tracker and gives you sources to check their record.');
-    paneBrief(inspector,el('p',party+' · '+p.state+district));
+    paneBrief(inspector,el('p',p.hearingWitness?'Executive branch witness at the June 2026 hearings':party+' · '+p.state+district));
+    appendActorInfraction(inspector,id);
     if(p.leftOffice)inspector.append(link('Official House Clerk profile ↗',p.contactSource));
     else{inspector.append(el('h3','Official office contacts'));addContact(inspector,p);}
     addCampaignSupport(inspector,p);
@@ -6543,7 +6563,7 @@
     }
     if(p.profile)inspector.append(link('Open full profile →',p.profile+'?from='+encodeURIComponent(path.at(-2)??timeline)));
     const list=el('ul');
-    for(const e of all)for(const participation of e.people??[])if(participation.ids.includes(id)){
+    for(const e of all)for(const participation of e.people??[])if(participation.ids.some(other=>other===id||p.bioguide&&data.people[other]?.bioguide===p.bioguide)){
       const li=el('li');li.append(btn(e.title,'event',e.id,'plain'),document.createTextNode(' · '+participation.label));
       list.append(li);
     }
@@ -6980,6 +7000,8 @@
     paneWhy(popup,d.definition);
     const href = d.page ? d.page+'?from='+encodeURIComponent(path[path.length-1]) : d.url;
     if(d.person&&data.people[d.person]){
+      if(actorInfraction(d.person))h.dataset.actorInfraction='';
+      appendActorInfraction(popup,d.person);
       addContact(popup,data.people[d.person]);
       addCampaignSupport(popup,data.people[d.person]);
     }
