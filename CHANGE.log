@@ -6,6 +6,13 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.6
+
+Released: 2026-12-29
+
+- Provide canonical page addresses, page-specific search descriptions and social preview images, plus a sitemap and crawler instructions.
+- Return a genuine not-found response for missing addresses while preserving existing legislative replay and evidence links.
+
 ## v.2.0.5
 
 Released: 2026-12-29

@@ -18,7 +18,7 @@ class PagesUploadTests(unittest.TestCase):
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(b"<html><body>verified" + SNIPPET + ANCHOR + b"</html>")
-        for name in ("explorer.js", "explorer.css", "thread.png"):
+        for name in ("explorer.js", "explorer.css", "thread.png", "robots.txt", "sitemap.xml"):
             (self.root / name).write_bytes(b"unchanged\x00bytes")
         self.stamp()
 
@@ -70,10 +70,10 @@ class PagesUploadTests(unittest.TestCase):
     def test_rejects_extra_or_missing_html_route(self):
         (self.root / "luna.html").unlink()
         self.stamp()
-        with self.assertRaisesRegex(ValueError, "five verified"):
+        with self.assertRaisesRegex(ValueError, "six verified"):
             prepare(self.root, self.destination, self.commit)
         (self.root / "luna.html").write_bytes(b"<body>" + SNIPPET + ANCHOR)
         (self.root / "extra.html").write_bytes(b"<body>" + SNIPPET + ANCHOR)
         self.stamp()
-        with self.assertRaisesRegex(ValueError, "five verified"):
+        with self.assertRaisesRegex(ValueError, "six verified"):
             prepare(self.root, self.destination, self.commit)

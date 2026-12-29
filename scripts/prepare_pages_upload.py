@@ -20,7 +20,7 @@ except ModuleNotFoundError as exc:
     from build_site import WEB_ANALYTICS_SNIPPET
     from release_site import MANIFEST, digest, verify
 
-HTML_ROUTES = {"index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"}
+HTML_ROUTES = {"index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html", "404.html"}
 SNIPPET = WEB_ANALYTICS_SNIPPET.encode("utf-8")
 BEACON = b"https://static.cloudflareinsights.com/beacon.min.js"
 ANCHOR = b"</body>"
@@ -34,7 +34,7 @@ def prepare(source, destination, commit):
     manifest = (source / MANIFEST).read_bytes()
     files = json.loads(manifest)["files"]
     if {name for name in files if name.endswith(".html")} != HTML_ROUTES:
-        raise ValueError("Expected the five verified Flock HTML routes")
+        raise ValueError("Expected the six verified Flock HTML routes")
 
     replacements = {}
     for name in sorted(HTML_ROUTES):
