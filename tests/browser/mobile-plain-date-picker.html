@@ -31,24 +31,25 @@ async function run(width,acts){
   if(phone)mobile.dispatchEvent(new win.PointerEvent('pointerdown',{bubbles:true}));
   const call=q('#capitol-switchboard'),icon=call.querySelector('.capitol-switchboard-icon');
   const records=q('.records'),logo=q('#approval-title');
-  assert(icon.offsetWidth===48&&icon.offsetHeight===44&&call.getAttribute('href')==='tel:+12022243121',
-    'the same call link and 48 × 44 phone icon');
+  assert(call.getAttribute('href')==='tel:+12022243121','desktop direct switchboard retains exact phone number');
   if(phone){
-    const board=q('#custody-scroll'),legend=q('.board-mobile-legend summary');
-    const callBox=call.getBoundingClientRect(),boardBox=board.getBoundingClientRect(),legendBox=legend.getBoundingClientRect();
-    assert(call.parentElement===board.parentElement&&Math.abs(boardBox.right-callBox.right-8)<1&&
-      Math.abs(boardBox.bottom-callBox.bottom-8)<1,'phone link occupies the bottom right of the board');
-    assert(Math.abs(boardBox.right-legendBox.right-8)<1&&legendBox.bottom<callBox.top,
-      'legend occupies the top right clear of the phone link');
-    assert(!call.querySelector('.capitol-switchboard-number').offsetWidth,'no visible phone number on mobile');
+    const board=q('#custody-scroll'),legend=q('.board-mobile-legend summary'),toolbar=q('#board-civic-actions');
+    const buttons=[...toolbar.querySelectorAll('button')],barBox=toolbar.getBoundingClientRect(),boardBox=board.getBoundingClientRect(),legendBox=legend.getBoundingClientRect();
+    assert(toolbar.parentElement===board.parentElement&&Math.abs(boardBox.right-barBox.right-8)<1&&
+      Math.abs(boardBox.bottom-barBox.bottom-8)<1,'four-icon toolbar occupies bottom right of the board');
+    assert(buttons.map(b=>b.dataset.acbCivicAction||'share').join(',')==='call,write,assemble,share'&&
+      buttons.every(b=>b.offsetWidth===48&&b.offsetHeight===44),'same ordered civic actions have 48 × 44 touch targets');
+    assert(Math.abs(boardBox.right-legendBox.right-8)<1&&legendBox.bottom<barBox.top,
+      'legend occupies top right clear of board actions');
+    assert(!call.getClientRects().length,'no duplicate phone link or number on mobile');
     assert(!q('#replay-reload').getClientRects().length && logo.parentElement.offsetHeight===0,
       'phone has no logo, focusable refresh button, or masthead gap');
     assert(logo.querySelector('.mobile-board-title').getClientRects().length,
       'phone retains the accessible Flock Congress page heading');
     records.open=true;
-    assert(call.getBoundingClientRect().bottom===callBox.bottom,'opening records does not move the call link');
-  }else assert(call.parentElement===logo.parentElement&&call.querySelector('.capitol-switchboard-number').offsetWidth,
-    'desktop retains the header call link and phone number');
+    assert(toolbar.getBoundingClientRect().bottom===barBox.bottom,'opening records does not move board actions');
+  }else assert(call.parentElement===logo.parentElement&&icon.offsetWidth===48&&icon.offsetHeight===44&&call.querySelector('.capitol-switchboard-number').offsetWidth&&q('#board-civic-actions').hidden,
+    'desktop retains the header call link and phone number without a floating duplicate');
   picker.focus();
   picker.dispatchEvent(new win.KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true}));
   for(const option of day.slice(0,2)){

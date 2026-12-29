@@ -3144,6 +3144,7 @@
       active.focus();
     });
     const switchboard=document.getElementById('capitol-switchboard');
+    const civicToolbar=document.getElementById('board-civic-actions');
     const switchboardHome=document.createComment('desktop Capitol switchboard');
     switchboard.before(switchboardHome);
     let arrangedNarrow;
@@ -3164,9 +3165,13 @@
         zoomTools.append(panButton,textSourcesToggle);
         mobileEvents.append(eventLegend);
         accessoryControls.append(badgeVisibility,fogButton);
-        viewport.append(mobileLegend,switchboard);
+        viewport.append(mobileLegend,civicToolbar);
+        switchboard.hidden=true;
+        civicToolbar.hidden=false;
       }else{
         switchboardHome.after(switchboard);
+        switchboard.hidden=false;
+        civicToolbar.hidden=true;
         actHome.append(releaseLogButton,hierarchyGuide,actControl);
         calendarHome.after(mobilePicker,calendar);
         choice.append(replayClock,dateArrows);

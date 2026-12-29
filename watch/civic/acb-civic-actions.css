@@ -1,0 +1,41 @@
+/* Shared ACB header actions. Scope to the explicit group, not page controls. */
+#acb-property-nav.acb-field-nav:has(.acb-civic-actions){height:calc(var(--acb-field-header-height) + 20px);overflow:visible}
+#acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-brand{min-width:0}
+#acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-action{position:absolute;right:clamp(15px,3vw,52px);top:calc((100% - 3px)/2);transform:translateY(-50%);min-width:0;width:auto;z-index:1}
+#acb-property-nav .acb-civic-actions{display:flex;align-items:center;justify-content:flex-end;gap:9px;max-width:100%}
+#acb-property-nav .acb-civic-button{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:108px;min-width:0;min-height:68px;padding:4px 5px;border:1px solid #c9d3c4;border-radius:9px;background:#fffefa;color:#17374c;box-shadow:0 2px 6px #20312d13;font:700 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center;cursor:pointer;transition:background .15s,border-color .15s}
+#acb-property-nav .acb-civic-button:hover{background:#edf3e9;border-color:#9fb4a3}
+#acb-property-nav .acb-civic-button:focus-visible{outline:3px solid #dba937;outline-offset:3px}
+#acb-property-nav .acb-civic-button img{display:block;flex:none;width:32px;height:32px;object-fit:contain;margin:0;pointer-events:none}
+#acb-property-nav .acb-civic-button img.acb-civic-assemble-icon{width:40px;height:32px;object-fit:contain}
+#acb-property-nav .acb-civic-button .acb-civic-label-short{display:none}
+#acb-property-nav .acb-civic-button .acb-civic-label-full{display:block;max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal}
+/* Separate row at small widths: preserve logo, four controls, NEW arrow clearance and full nav. */
+@media(max-width:900px){
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions){height:233px;grid-template-columns:minmax(0,1fr);grid-template-rows:85px 65px 36px 44px;gap:0;padding:0 12px}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-brand{grid-area:1/1/2/2;width:100%;justify-content:flex-start;padding:3px 0;align-items:center}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .stomping-eagle{max-width:158px;max-height:79px;width:auto;aspect-ratio:1610/880}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-action{position:relative;inset:auto;transform:none;grid-area:2/1/3/2;width:100%;height:65px;align-items:center;justify-content:stretch}
+ #acb-property-nav .acb-civic-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr);gap:5px;width:100%;justify-content:stretch}
+ #acb-property-nav .acb-civic-button{width:100%;min-height:60px;height:60px;font-size:12px;white-space:normal;padding:3px 2px}
+ #acb-property-nav .acb-civic-button img{width:31px;height:31px}
+ #acb-property-nav .acb-civic-button img.acb-civic-assemble-icon{width:38px;height:31px}
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:60px;min-height:60px;max-width:100%;padding:4px 3px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center;overflow-wrap:normal;word-break:normal}
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button) svg{width:24px;height:24px}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .acb-nav-list{grid-area:4/1/5/2;width:100%;align-self:end}
+}
+@media(max-width:500px){#acb-property-nav .acb-civic-button .acb-civic-label-full{display:none}#acb-property-nav .acb-civic-button .acb-civic-label-short{display:block}}
+@media(prefers-reduced-motion:reduce){#acb-property-nav .acb-civic-button{transition:none}}
+/* Accessible, isolated civic modal; all outward actions require a deliberate link activation. */
+#acb-civic-dialog{box-sizing:border-box;width:calc(100% - 28px);max-width:610px;max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:clamp(16px,4vw,24px);border:1px solid #c9d3c4;border-radius:13px;background:#fffefa;color:#20312d;font:16px/1.5 system-ui,-apple-system,sans-serif;box-shadow:0 18px 60px #20312d45}
+#acb-civic-dialog::backdrop{background:#14282280}
+#acb-civic-dialog .acb-civic-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+#acb-civic-dialog h2{margin:0;color:#20312d;font:800 clamp(22px,4vw,28px)/1.15 system-ui,-apple-system,sans-serif;letter-spacing:-.025em}
+#acb-civic-dialog p{margin:16px 0;color:#20312d;font:400 16px/1.5 system-ui,-apple-system,sans-serif}
+#acb-civic-dialog .acb-civic-close{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 12px;border:1px solid #c9d3c4;border-radius:7px;background:#f4f7ee;color:#234739;font:700 14px system-ui,-apple-system,sans-serif;cursor:pointer}
+#acb-civic-dialog .acb-civic-primary,#acb-civic-dialog .acb-civic-links a{display:inline-flex;align-items:center;justify-content:flex-start;min-height:44px;padding:10px 14px;border:1px solid #9fb3d8;border-radius:8px;background:#fff;color:#004ed5;font:750 16px/1.25 system-ui,-apple-system,sans-serif;text-decoration:none;overflow-wrap:anywhere}
+#acb-civic-dialog .acb-civic-primary{background:#004ed5;border-color:#004ed5;color:#fff}
+#acb-civic-dialog a:hover{background:#eaf1ff;text-decoration:underline}#acb-civic-dialog .acb-civic-primary:hover{background:#003da8;color:white}
+#acb-civic-dialog .acb-civic-links{display:grid;gap:10px}
+#acb-civic-dialog a:focus-visible,#acb-civic-dialog button:focus-visible{outline:3px solid #dba937;outline-offset:3px}
+#acb-civic-dialog [hidden]{display:none!important}

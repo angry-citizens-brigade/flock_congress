@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.8
+
+Released: 2026-12-29
+
+- Add shared Call, Write, Assemble and Share controls to every public property page. The phone board keeps its full first viewport and offers the same four icon-only controls without duplicating the old floating phone.
+
 ## v.2.0.7
 
 Released: 2026-12-29

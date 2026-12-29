@@ -7,6 +7,8 @@ from html import escape
 from pathlib import Path
 import json
 import re
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 INLINE = re.compile(r"\[([^\]\n]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60")
@@ -336,6 +338,26 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 </script>"""
                 html = target.read_text(encoding="utf-8")
                 target.write_text(html.replace("</body>", mobile_nav + "</body>", 1), encoding="utf-8")
+
+        # Integrate the exact shared ACB civic controls from checked-in
+        # source assets. Keep the site's existing Share handler and SEO.
+        subprocess.run([sys.executable, str(watch / "civic" / "integrate.py"),
+                        str(dest), *SEO_PAGES, "404.html"], check=True)
+        flock_civic_style = (watch / "acb-flock-civic.css").read_bytes()
+        civic_style_hash = sha256(flock_civic_style).hexdigest()[:12]
+        (dest / "acb-flock-civic.css").write_bytes(flock_civic_style)
+        for entry in (*SEO_PAGES, "404.html"):
+            target = dest / entry
+            html = target.read_text(encoding="utf-8")
+            html = html.replace("</head>", f'<link rel="stylesheet" href="/acb-flock-civic.css?v={civic_style_hash}">\n</head>', 1)
+            if entry in ("index.html", "explorer.html"):
+                # Clone the approved button markup exactly; labels stay in
+                # the DOM for accessibility but are visually hidden on board.
+                controls = (watch / "civic" / "controls.html").read_text(encoding="utf-8").strip()
+                proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share Flock Congress" aria-label="Share Flock Congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
+                toolbar = '<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>' + controls + proxy + '</div>'
+                html = html.replace("@@BOARD_CIVIC_ACTIONS@@", toolbar, 1)
+            target.write_text(html, encoding="utf-8")
 
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.

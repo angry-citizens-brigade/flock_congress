@@ -1,0 +1,18 @@
+/* Flock-only layout and compact board controls; shared civic assets unchanged. */
+#timeline .capitol-switchboard[hidden],#board-civic-actions[hidden]{display:none!important}
+#board-civic-actions{display:none}
+@media(max-width:760px){
+ #timeline .flow-viewport>#board-civic-actions:not([hidden]){position:absolute;inset-block-end:8px;inset-inline-end:8px;z-index:12;display:flex;align-items:center;gap:4px;pointer-events:none}
+ #board-civic-actions button{display:grid;place-items:center;width:48px;height:44px;min-width:48px;min-height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#b4322d;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-sizing:border-box}
+ #board-civic-actions button:hover{background:#e2ede2}
+ #board-civic-actions button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+ #board-civic-actions button img,#board-civic-actions button .property-share-icon svg{display:block;width:1.85rem;height:1.85rem;object-fit:contain;pointer-events:none}
+ #board-civic-actions button .acb-civic-assemble-icon{width:36px;height:32px}
+ #board-civic-actions button span:not(.property-share-icon){display:none}
+ #board-civic-actions .property-share-icon{color:#17374c}
+}
+/* Flock's compact centered nav break is 1350px: put the action group entirely
+   above that nav row, instead of straddling it. Desktop logo/nav stay intact. */
+@media(min-width:901px) and (max-width:1350px){
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-action{top:52px;transform:translateY(-50%)}
+}
