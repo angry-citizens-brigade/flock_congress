@@ -216,6 +216,40 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         for asset in ("apple-touch-icon.png", "flock.webmanifest", "home-icon-192.png", "home-icon-512.png", "home-icon-maskable.png", "explorer.css", "explorer.js", "custody.js", "luna.html", "icon-letter.png", "icon-amendment.png", "icon-vote.png", "icon-draft.png", "icon-public-law.svg", "icon-signing.svg", "icon-debate-rules.svg", "icon-floor-debate.svg", "icon-hearing.svg", "icon-procedure.svg", "icon-board-flag.svg", "icon-public-speech.svg", "icon-interview.svg", "icon-consent.svg", "icon-frankenstein.svg", "icon-committee-hold.svg", "comic-burst.png", "flock-congress-acb-sticker.png", "UnifrakturMaguntia-Book.ttf", "UnifrakturMaguntia-OFL.txt", "acb-red-alert.js", "acb-red-alert.css", "thread.png"):
             (dest / asset).write_bytes((watch / asset).read_bytes())
 
+        # Reuse the checked-in Brigade header across the public property routes.
+        # Build from source inputs, retaining the existing origin analytics contract.
+        try:
+            from scripts.property_nav import CSS, install
+        except ModuleNotFoundError as exc:
+            if exc.name != "scripts": raise
+            from property_nav import CSS, install
+        game_url = "https://congressional-hunt.pages.dev/"
+        (dest / "acb-property-nav.css").write_text(CSS, encoding="utf-8")
+        (dest / "media").mkdir(exist_ok=True)
+        for name in ("acb-stomping-eagle.png", "finger-paint.ttf", "finger-paint-OFL.txt"):
+            (dest / "media" / name).write_bytes((watch / "media" / name).read_bytes())
+        for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):
+            target = dest / entry
+            install(target, "flock", game_url=game_url)
+            if entry in ("index.html", "explorer.html"):
+                # The board's phone layout reserves one complete viewport for
+                # its chart and 44px controls. Keep the property navigation
+                # immediately after that board on phones, before other records.
+                # Move the real element (not a duplicate) before deferred board
+                # initialization, and on viewport changes.
+                mobile_nav = """<script>
+(() => {
+  const header = document.querySelector(".acb-field-header");
+  const board = document.querySelector("#timeline > .process-panel");
+  const phone = matchMedia("(max-width:760px)");
+  const place = () => phone.matches ? board.after(header) : document.body.prepend(header);
+  place();
+  phone.addEventListener("change", place);
+})();
+</script>"""
+                html = target.read_text(encoding="utf-8")
+                target.write_text(html.replace("</body>", mobile_nav + "</body>", 1), encoding="utf-8")
+
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.
         for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):

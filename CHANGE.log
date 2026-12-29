@@ -6,6 +6,14 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.5
+
+Released: 2026-12-29
+
+- Add the shared Angry Citizens Brigade navigation, including the four properties, larger logo, responsive layout, and announcement of Congressional Hunt.
+- Keep Red Alert above the shared navigation without changing the existing cookieless analytics beacon.
+- Keep the complete phone board and its controls in the first viewport, with the shared site navigation directly below. Explicit Replay Day reveals a clipped desktop board without moving an already-visible board.
+
 ## v.2.0.4
 
 Released: 2026-12-28

@@ -35,7 +35,7 @@
   const dismiss = () => { tray.hidden = true; };
   tray.querySelector('button').addEventListener('click', dismiss);
   window.addEventListener('keydown', e => { if (e.key === 'Escape' && !tray.hidden) dismiss(); });
-  document.body.append(tray);
+  document.body.prepend(tray);
   const show = () => { tray.hidden = false; };
   if (style.sheet) show(); else { style.addEventListener('load', show, { once:true }); style.addEventListener('error', () => { tray.remove(); }, { once:true }); }
 })();

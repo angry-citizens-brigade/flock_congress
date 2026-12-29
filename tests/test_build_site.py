@@ -85,6 +85,14 @@ Released: 2026-12-14
             for entry in html:
                 with self.subTest(page=entry.name):
                     content = entry.read_text()
+                    self.assertEqual(content.count('id="acb-property-nav"'), 1)
+                    self.assertEqual(content.count('data-acb-nav-style'), 1)
+                    self.assertIn('data-acb-property="flock" href="https://flock-congress.pages.dev/" aria-current="page"', content)
+                    for name in ("field", "flock", "advent", "hunt"):
+                        self.assertEqual(content.count(f'data-acb-property="{name}"'), 1)
+                    self.assertIn('/media/acb-stomping-eagle.png', content)
+                    self.assertIn('data-acb-property="hunt" href="https://congressional-hunt.pages.dev/"', content)
+                    self.assertNotIn('127.0.0.1:', content.split('<!-- acb-property-nav:start -->')[1].split('<!-- acb-property-nav:end -->')[0])
                     self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
                     self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
                     self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)

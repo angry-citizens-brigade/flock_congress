@@ -5017,6 +5017,18 @@
       if(!isToday){selectTimelineDay(todayIndex);return;}
       const events=playableDay();
       if(!events.length)return;
+      // The site-wide header can place a desktop board partly below the
+      // viewport. Reveal only a materially clipped, otherwise fitting board
+      // on an explicit Replay day command. This is page clipping, not a
+      // hidden train within the camera; preserve that off-screen recovery.
+      const view=flowScroll.hidden?custody.activityView():flowScroll;
+      const rect=view.getBoundingClientRect(),visual=window.visualViewport;
+      const top=visual?.offsetTop??0;
+      const bottom=top+(visual?.height??document.documentElement.clientHeight);
+      if(rect.height<=bottom-top){
+        const delta=rect.bottom>bottom+1?rect.bottom-bottom:rect.top<top-1?rect.top-top:0;
+        if(Math.abs(delta)>1)window.scrollBy({top:delta<0?Math.floor(delta):Math.ceil(delta),behavior:'instant'});
+      }
       hideOffscreenActivity();
       playRecordedDay(events,{preview:offsets[events[0]]!==offsets[todayIndex],replaySources:true,fitOnFinish:true,userReplay:true});
     });
