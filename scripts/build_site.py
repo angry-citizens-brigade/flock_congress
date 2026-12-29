@@ -339,7 +339,10 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.
-        for entry in (*SEO_PAGES, "404.html"):
+        # Cloudflare Pages intentionally omits automatic Web Analytics on
+        # HTTP 404 responses. The tested 404 is therefore beacon-free, unlike
+        # the five public content pages, and is verified byte-for-byte too.
+        for entry in SEO_PAGES:
             target = dest / entry
             target.write_text(with_web_analytics(target.read_text(encoding="utf-8")), encoding="utf-8")
 

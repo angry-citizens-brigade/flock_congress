@@ -114,11 +114,15 @@ Released: 2026-12-14
                     else:
                         self.assertIn('name="robots" content="noindex, follow"', content)
                         self.assertNotIn('rel="canonical"', content)
-                    self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
-                    self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
-                    self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
-                    with self.assertRaises(ValueError):
-                        with_web_analytics(content)
+                    if relative in SEO_PAGES:
+                        self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
+                        self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
+                        self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
+                        with self.assertRaises(ValueError):
+                            with_web_analytics(content)
+                    else:
+                        self.assertNotIn(WEB_ANALYTICS_SNIPPET, content)
+                        self.assertNotIn("https://static.cloudflareinsights.com/beacon.min.js", content)
             self.assertEqual((root / "dist/index.html").read_bytes(), (root / "dist/explorer.html").read_bytes())
             sitemap = ElementTree.parse(root / "dist/sitemap.xml")
             urls = {x.text for x in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
