@@ -9,7 +9,7 @@ import time
 from urllib.parse import quote
 
 MANIFEST = "release.json"
-PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css", "project/index.html"}
+PUBLIC_FILES = {"index.html", "explorer.html", "explorer.js", "explorer.css", "project/index.html", "404.html", "robots.txt", "sitemap.xml"}
 REPO = "angry-citizens-brigade/flock_congress"
 
 
@@ -59,7 +59,12 @@ def verify(root, commit, fetch=None):
 
 def live_fetch(origin, commit):
     def fetch(name):
-        if name == "index.html" or name.endswith("/index.html"):
+        not_found = name == "404.html"
+        if not_found:
+            # Verify the platform actually serves this exact artifact with
+            # HTTP 404 for a missing route, rather than a 200 homepage fallback.
+            name = "__flock_release_route_that_does_not_exist__"
+        elif name == "index.html" or name.endswith("/index.html"):
             name = name[:-len("index.html")]
         elif name.endswith(".html"):
             name = name[:-5]  # Cloudflare Pages clean URLs
@@ -67,7 +72,8 @@ def live_fetch(origin, commit):
         # Pages serves these public URLs to the standard curl client used by CI.
         # Preserve all manifest and byte comparisons; a denied request still fails closed.
         request = [
-            "curl", "--fail", "--silent", "--show-error", "--location",
+            "curl", "--silent", "--show-error", "--location",
+            *(["--write-out", "\n%{http_code}"] if not_found else ["--fail"]),
             "--proto", "=https", "--proto-redir", "=https", "--max-redirs", "3",
             "--max-time", "15", "--header", "Cache-Control: no-cache",
             "--header", "Accept-Encoding: identity", url,
@@ -76,6 +82,11 @@ def live_fetch(origin, commit):
         if result.returncode:
             error = result.stderr.decode(errors="replace").strip()
             raise OSError(f"Could not verify public file {name or 'index.html'}: {error}")
+        if not_found:
+            body, sep, status = result.stdout.rpartition(b"\n")
+            if not sep or status != b"404":
+                raise ValueError("Unknown route must serve the verified 404 page with HTTP 404")
+            return body
         return result.stdout
     return fetch
 

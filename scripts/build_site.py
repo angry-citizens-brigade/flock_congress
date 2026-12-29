@@ -22,6 +22,73 @@ VIDEO_LINK = re.compile(r"\[([^\]\n]+)\]\(" + VIDEO + r"\)")
 # beacon. This is intentionally in the tested artifact, not injected by the edge.
 WEB_ANALYTICS_SNIPPET = '<!-- Cloudflare Pages Analytics --><script defer src=\'https://static.cloudflareinsights.com/beacon.min.js\' data-cf-beacon=\'{"token": "742352a859374d1da7cfcbf9b65755e7"}\'></script><!-- Cloudflare Pages Analytics -->'
 
+SITE_ORIGIN = "https://flock-congress.pages.dev"
+SOCIAL_COVER = ("/docs/promo/bill-replay-cover.jpg", 1440, 810, "Flock Congress legislative replay board")
+SEO_PAGES = {
+    "index.html": ("/", "Flock Congress | Legislative Watch", "Follow bills, votes, and changes to legislative text in the U.S. Congress, with links to the official records.", SOCIAL_COVER),
+    "explorer.html": ("/", "Flock Congress | Legislative Watch", "Follow bills, votes, and changes to legislative text in the U.S. Congress, with links to the official records.", SOCIAL_COVER),
+    "project/index.html": ("/project/", "Flock Congress · Project Docs", "Learn how Flock Congress tracks bills, votes, and changes to legislative text.", SOCIAL_COVER),
+    "methodology.html": ("/methodology", "Flock Congress · Methodology", "Read the evidence, verification, legislative tracking, and release methods behind Flock Congress.", SOCIAL_COVER),
+    "luna.html": ("/luna", "Representative Luna (R–FL) | Flock Congress", "Explore Representative Anna Paulina Luna’s recorded legislative activity and amendments, with links to original congressional records.", ("/docs/promo/luna-amendment-panel.png", 2048, 1150, "Flock Congress evidence panel for Representative Luna’s amendment")),
+}
+
+
+def with_seo(html, entry):
+    path, title, description, (cover, width, height, alt) = SEO_PAGES[entry]
+    url = SITE_ORIGIN + path
+    image_url = SITE_ORIGIN + cover
+    # Replace the existing canonical and description where already present;
+    # leave every other byte of the source head untouched.
+    html = re.sub(r'<link rel="canonical" href="[^"]*">\s*', '', html)
+    html = re.sub(r'<meta name="description" content="[^"]*">\s*', '', html)
+    attrs = [
+        ("name", "description", description),
+        ("property", "og:type", "website"),
+        ("property", "og:site_name", "Flock Congress"),
+        ("property", "og:title", title),
+        ("property", "og:description", description),
+        ("property", "og:url", url),
+        ("property", "og:image", image_url),
+        ("property", "og:image:width", str(width)),
+        ("property", "og:image:height", str(height)),
+        ("property", "og:image:alt", alt),
+        ("name", "twitter:card", "summary_large_image"),
+        ("name", "twitter:title", title),
+        ("name", "twitter:description", description),
+        ("name", "twitter:image", image_url),
+        ("name", "twitter:image:alt", alt),
+    ]
+    head = f'<link rel="canonical" href="{escape(url, quote=True)}">\n' + "\n".join(
+        f'<meta {kind}="{key}" content="{escape(value, quote=True)}">' for kind, key, value in attrs
+    ) + "\n"
+    if html.count("</head>") != 1:
+        raise ValueError("Expected one explicit head")
+    return html.replace("</head>", head + "</head>", 1)
+
+
+def write_crawl_files(dest):
+    paths = sorted({path for path, *_ in SEO_PAGES.values()})
+    (dest / "robots.txt").write_text(
+        "User-agent: *\nAllow: /\nSitemap: " + SITE_ORIGIN + "/sitemap.xml\n", encoding="utf-8")
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sitemap += "".join(f"  <url><loc>{SITE_ORIGIN}{path}</loc></url>\n" for path in paths)
+    (dest / "sitemap.xml").write_text(sitemap + "</urlset>\n", encoding="utf-8")
+    (dest / "404.html").write_text("""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow">
+<title>Page not found | Flock Congress</title>
+<style>body{font:1rem/1.6 system-ui,sans-serif;margin:0;background:#f4f6f9;color:#182034}main{max-width:55rem;margin:auto;padding:2rem 1.2rem}a{color:#164f99}</style>
+</head>
+<body>
+<main><h1>Page not found</h1><p>This address does not match a Flock Congress page.</p><p><a href="/">Open the legislative board</a> · <a href="/project/">Project docs</a> · <a href="/methodology">Methodology</a></p></main>
+</body>
+</html>
+""", encoding="utf-8")
+
+
 def with_web_analytics(html):
     if html.count("</body>") != 1 or "https://static.cloudflareinsights.com/beacon.min.js" in html:
         raise ValueError("Expected a single explicit body and no existing Web Analytics beacon")
@@ -142,7 +209,7 @@ def build(root=ROOT):
         site_nav = '<a href="index.html">Watch Desk</a><a href="methodology.html">Methodology and handoff</a>'
         project_meta = ""
         if has_explorer:
-            site_nav = '<a href="/">Explorer</a><a href="/project/">Project docs</a><a href="/methodology.html">Methodology and handoff</a>'
+            site_nav = '<a href="/">Explorer</a><a href="/project/">Project docs</a><a href="/methodology">Methodology and handoff</a>'
             if target == project:
                 project_meta = (
                     '<base href="/">\n'
@@ -228,8 +295,11 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         (dest / "media").mkdir(exist_ok=True)
         for name in ("acb-stomping-eagle.png", "finger-paint.ttf", "finger-paint-OFL.txt"):
             (dest / "media" / name).write_bytes((watch / "media" / name).read_bytes())
-        for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):
+        write_crawl_files(dest)
+        for entry in (*SEO_PAGES, "404.html"):
             target = dest / entry
+            if entry in SEO_PAGES:
+                target.write_text(with_seo(target.read_text(encoding="utf-8"), entry), encoding="utf-8")
             install(target, "flock", game_url=game_url)
             if entry in ("index.html", "explorer.html"):
                 # The board's phone layout reserves one complete viewport for
@@ -252,7 +322,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.
-        for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):
+        for entry in (*SEO_PAGES, "404.html"):
             target = dest / entry
             target.write_text(with_web_analytics(target.read_text(encoding="utf-8")), encoding="utf-8")
 

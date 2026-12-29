@@ -3,7 +3,7 @@ import shutil
 import unittest
 from xml.etree import ElementTree
 from pathlib import Path
-from scripts.build_site import build, inline, released_notes, render, with_web_analytics, WEB_ANALYTICS_SNIPPET
+from scripts.build_site import build, inline, released_notes, render, with_web_analytics, WEB_ANALYTICS_SNIPPET, SEO_PAGES, SITE_ORIGIN
 
 class SiteTests(unittest.TestCase):
     def test_source_links_and_html_escaping(self):
@@ -78,10 +78,11 @@ Released: 2026-12-14
             for name in ("README.md", "AGENTS.md", "CHANGE.log"):
                 shutil.copyfile(source / name, root / name)
             shutil.copytree(source / "watch", root / "watch")
+            shutil.copytree(source / "docs" / "promo", root / "docs" / "promo")
             build(root)
             html = sorted((root / "dist").rglob("*.html"))
             self.assertEqual({p.relative_to(root / "dist").as_posix() for p in html},
-                             {"index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"})
+                             {*SEO_PAGES, "404.html"})
             for entry in html:
                 with self.subTest(page=entry.name):
                     content = entry.read_text()
@@ -93,12 +94,31 @@ Released: 2026-12-14
                     self.assertIn('/media/acb-stomping-eagle.png', content)
                     self.assertIn('data-acb-property="hunt" href="https://congressional-hunt.pages.dev/"', content)
                     self.assertNotIn('127.0.0.1:', content.split('<!-- acb-property-nav:start -->')[1].split('<!-- acb-property-nav:end -->')[0])
+                    relative = entry.relative_to(root / "dist").as_posix()
+                    if relative in SEO_PAGES:
+                        path, title, description, (cover, width, height, alt) = SEO_PAGES[relative]
+                        canonical = SITE_ORIGIN + path
+                        self.assertEqual(content.count('rel="canonical"'), 1)
+                        self.assertIn(f'rel="canonical" href="{canonical}"', content)
+                        self.assertIn(f'property="og:url" content="{canonical}"', content)
+                        self.assertIn(f'property="og:image" content="{SITE_ORIGIN}{cover}"', content)
+                        self.assertIn(f'name="twitter:image" content="{SITE_ORIGIN}{cover}"', content)
+                        self.assertTrue((root / "dist" / cover.lstrip("/")).is_file())
+                        self.assertEqual(content.count('name="description"'), 1)
+                    else:
+                        self.assertIn('name="robots" content="noindex, follow"', content)
+                        self.assertNotIn('rel="canonical"', content)
                     self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
                     self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
                     self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
                     with self.assertRaises(ValueError):
                         with_web_analytics(content)
             self.assertEqual((root / "dist/index.html").read_bytes(), (root / "dist/explorer.html").read_bytes())
+            sitemap = ElementTree.parse(root / "dist/sitemap.xml")
+            urls = {x.text for x in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
+            self.assertEqual(urls, {SITE_ORIGIN + path for path, *_ in SEO_PAGES.values()})
+            self.assertIn("Sitemap: " + SITE_ORIGIN + "/sitemap.xml", (root / "dist/robots.txt").read_text())
+
 
     def test_build_from_only_checked_in_inputs(self):
         with tempfile.TemporaryDirectory() as tmp:

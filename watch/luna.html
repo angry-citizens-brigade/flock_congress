@@ -6,9 +6,9 @@
 <link rel="stylesheet" href="explorer.css">
 </head>
 <body>
-<header class="mast"><nav aria-label="Site"><a href="explorer.html">← Legislative Watch</a> <a href="methodology.html">Methodology</a></nav><p class="eyebrow">PEOPLE ON THE RECORD</p><h1>Representative Luna (R–FL)</h1><p class="intro">Republican · Florida’s 13th congressional district (R–FL)</p></header>
-<main><div class="inspect-nav"><a class="back-button" id="profile-back" href="explorer.html#luna-edits">← Back</a>
-<nav class="breadcrumbs" aria-label="Profile breadcrumb"><ol><li><a href="explorer.html">Timeline</a></li><li><a href="explorer.html#luna-edits">Representative Luna (R–FL)’s amendments</a></li><li><span aria-current="page">Representative Luna (R–FL)</span></li></ol></nav></div><article class="profile">
+<header class="mast"><nav aria-label="Site"><a href="/">← Legislative Watch</a> <a href="/methodology">Methodology</a></nav><p class="eyebrow">PEOPLE ON THE RECORD</p><h1>Representative Luna (R–FL)</h1><p class="intro">Republican · Florida’s 13th congressional district (R–FL)</p></header>
+<main><div class="inspect-nav"><a class="back-button" id="profile-back" href="/#luna-edits">← Back</a>
+<nav class="breadcrumbs" aria-label="Profile breadcrumb"><ol><li><a href="/">Timeline</a></li><li><a href="/#luna-edits">Representative Luna (R–FL)’s amendments</a></li><li><span aria-current="page">Representative Luna (R–FL)</span></li></ol></nav></div><article class="profile">
 <p class="eyebrow">DOCUMENTED ACTIONS IN THIS TRACKER</p>
 <h2>Why it matters</h2>
 <p>Representative Luna (R–FL)’s changes affect how long Congress would get updates on defense technology work with Israel. They do not end the program.</p>
@@ -19,7 +19,7 @@
 <li><strong>Amendment 320:</strong> Took out some wording about adding defense technology to U.S. military systems. The version the House passed still calls for looking at which technologies the U.S. could use.</li>
 </ul>
 <p><strong>What we can attribute:</strong> The Rules Committee names Representative Luna (R–FL) as sponsor of the two amendments. That does not establish who wrote individual lines or that she wrote the original provision.</p>
-<p><a href="explorer.html#luna-edits">Inspect July 22 on the graph</a> · <a href="https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)" target="_blank" rel="noopener noreferrer">Read the original amendments</a></p>
+<p><a href="/#luna-edits">Inspect July 22 on the graph</a> · <a href="https://www.govinfo.gov/content/pkg/CRPT-119hrpt755/html/CRPT-119hrpt755.htm#:~:text=319.%20Luna%20(FL)" target="_blank" rel="noopener noreferrer">Read the original amendments</a></p>
 <h2>Official office contact</h2>
 <address>Washington, DC office: <a href="tel:+12022255961">(202) 225-5961</a></address>
 <p><a href="https://luna.house.gov/contact/" target="_blank" rel="noopener noreferrer">Official contact form</a> · <a href="https://luna.house.gov/office-locations" target="_blank" rel="noopener noreferrer">Official office directory</a></p>
@@ -28,7 +28,7 @@
 <script>
 (() => {
   const a=document.getElementById('profile-back'), from=new URLSearchParams(location.search).get('from');
-  if(from && /^[a-z0-9-]+$/.test(from)) a.href='explorer.html'+(from==='timeline'?'':'#'+from);
+  if(from && /^[a-z0-9-]+$/.test(from)) a.href='/'+(from==='timeline'?'':'#'+from);
   a.addEventListener('click', ev=>{
     if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey||!document.referrer)return;
     const ref=new URL(document.referrer);

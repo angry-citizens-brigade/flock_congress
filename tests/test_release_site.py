@@ -3,7 +3,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from scripts.release_site import MANIFEST, expected, verify
+from scripts.release_site import MANIFEST, PUBLIC_FILES, expected, live_fetch, verify
+from unittest.mock import patch
+from subprocess import CompletedProcess
 
 
 class ReleaseSiteTests(unittest.TestCase):
@@ -12,11 +14,23 @@ class ReleaseSiteTests(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.commit = "a" * 40
-        for name in ("index.html", "explorer.html", "explorer.js", "explorer.css", "project/index.html"):
+        for name in PUBLIC_FILES:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text("explorer.html" if name == "index.html" else name)
         (self.root / MANIFEST).write_bytes(expected(self.root, self.commit))
+
+    def test_live_missing_route_requires_http_404_and_exact_body(self):
+        fetch = live_fetch("https://flock-congress.pages.dev", self.commit)
+        body = b"<html><body>not found</body></html>\n"
+        with patch("scripts.release_site.subprocess.run", return_value=CompletedProcess([], 0, body + b"\n404", b"")) as curl:
+            self.assertEqual(fetch("404.html"), body)
+            request = curl.call_args.args[0]
+            self.assertNotIn("--fail", request)
+            self.assertIn("https://flock-congress.pages.dev/__flock_release_route_that_does_not_exist__?release=" + self.commit, request)
+        with patch("scripts.release_site.subprocess.run", return_value=CompletedProcess([], 0, body + b"\n200", b"")):
+            with self.assertRaisesRegex(ValueError, "HTTP 404"):
+                fetch("404.html")
 
     def test_accepts_exact_copy(self):
         verify(self.root, self.commit, lambda name: (self.root / name).read_bytes())
