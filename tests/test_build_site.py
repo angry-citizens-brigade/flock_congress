@@ -93,6 +93,15 @@ Released: 2026-12-14
                     self.assertIn('data-share-title="Flock Congress" data-share-url="https://flock-congress.pages.dev/"', content)
                     self.assertIn('/acb-property-share.js?v=', content)
                     self.assertIn('/acb-property-share.css?v=', content)
+                    self.assertEqual(content.count('id="acb-civic-dialog"'), 1)
+                    self.assertEqual(content.count('class="acb-civic-actions"'), 1)
+                    for action in ("call", "write", "assemble"):
+                        self.assertIn(f'data-acb-civic-action="{action}"', content)
+                    self.assertIn('/acb-civic-actions.css?v=', content)
+                    self.assertIn('/acb-civic-actions.js?v=', content)
+                    self.assertNotIn('@@BOARD_CIVIC_ACTIONS@@', content)
+                    self.assertEqual(content.count('id="board-civic-actions"'), int(entry.name in ("index.html", "explorer.html") and entry.parent == root / "dist"))
+
 
                     self.assertIn('data-acb-property="flock" href="https://flock-congress.pages.dev/" aria-current="page"', content)
                     for name in ("field", "flock", "advent", "hunt"):

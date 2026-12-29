@@ -1,0 +1,54 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(v,m)=>{if(!v)throw Error(m)};
+const paint=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+const pause=ms=>new Promise(r=>setTimeout(r,ms));
+async function until(check,message){for(let i=0;i<150;i++){if(check())return;await pause(20);}throw Error(message);}
+(async()=>{try{
+ for(const [width,height] of [[320,568],[375,667],[390,720],[420,800],[1440,900]]){
+   const f=document.createElement('iframe');f.width=width;f.height=height;
+   await new Promise(r=>{f.onload=r;f.src='/index.html?acts=Organ';document.body.append(f);});
+   const w=f.contentWindow,d=w.document,q=s=>d.querySelector(s),box=e=>e.getBoundingClientRect();
+   const board=q('#custody-scroll'),toolbar=q('#board-civic-actions'),header=q('.acb-field-header'),modal=q('#acb-civic-dialog');
+   await until(()=>board?.offsetWidth&&typeof q('#propertyShare')?.onclick==='function',width+' board/share initialized');
+   const expected=['call','write','assemble','share'];
+   const headerButtons=[...header.querySelectorAll('.acb-civic-actions button')];
+   assert(headerButtons.map(b=>b.dataset.acbCivicAction||'share').join()===expected.join(),width+' header action order');
+   const exercise=async(button,action)=>{
+     const labels={call:'Call your employees',write:'Write your representative',assemble:'Assemble to visit your congressional employee'};
+     button.focus();assert(d.activeElement===button,width+' focus '+action);
+     button.click();await paint(w);
+     const panel=modal.querySelector('[data-acb-civic-panel="'+action+'"]');
+     assert(modal.open&&q('#acb-civic-title').textContent===labels[action]&&!panel.hidden&&modal.contains(d.activeElement),width+' shared '+action+' dialog opens and takes focus');
+     assert([...modal.querySelectorAll('[data-acb-civic-panel]')].filter(p=>!p.hidden).length===1,width+' only requested panel visible');
+     if(action==='call')assert(panel.querySelector('a').getAttribute('href')==='tel:+12022243121',width+' explicit dial link, no auto dial');
+     if(action==='write')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.senate.gov/senators/senators-contact.htm|https://www.house.gov/representatives/find-your-representative',width+' official constituent contact links');
+     if(action==='assemble')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.codepink.org/peacemaker|https://50501.co/connect/chapters/|https://indivisible.org/resource/how-have-successful-district-office-visit/',width+' approved peaceful visit links');
+     assert(panel.lastElementChild.classList.contains('acb-civic-study')&&panel.lastElementChild.href.endsWith('cmf-citizen-centric-advocacy.pdf#page=13'),width+' final evidence link');
+     q('.acb-civic-close').click();await paint(w);
+     assert(!modal.open&&d.activeElement===button,width+' civic close returns focus');
+   };
+   header.scrollIntoView({block:'start'});await paint(w);
+   for(const [i,action] of expected.slice(0,3).entries())await exercise(headerButtons[i],action);
+   if(width<=760){
+     w.scrollTo(0,0);await paint(w);
+     const buttons=[...toolbar.querySelectorAll('button')],bar=box(toolbar),chart=box(board);
+     assert(!toolbar.hidden&&toolbar.parentElement===board.parentElement&&buttons.map(b=>b.dataset.acbCivicAction||'share').join()===expected.join(),width+' phone board action order');
+     assert(bar.left>=chart.left&&Math.abs(chart.right-bar.right-8)<1&&Math.abs(chart.bottom-bar.bottom-8)<1,width+' board action row anchored to existing right/bottom inset');
+     assert(buttons.every(b=>box(b).width===48&&box(b).height===44&&b.tabIndex===0&&b.getAttribute('aria-label')),width+' accessible 48x44 icon-only buttons');
+     assert(buttons.every(b=>[...b.querySelectorAll('span:not(.property-share-icon)')].every(s=>!s.getClientRects().length)),width+' board control labels visually hidden');
+     assert(!q('#capitol-switchboard').getClientRects().length,width+' no duplicate floating phone');
+     const inside=d.elementFromPoint(chart.left+chart.width/2,chart.top+Math.min(60,chart.height/3));
+     assert(board.contains(inside),width+' board outside toolbar remains pointer-accessible');
+     const state=()=>[board.scrollLeft,board.scrollTop,q('.custody-nav output').textContent,q('#forecast-select').value].join('|'),before=state();
+     for(const [i,action] of expected.slice(0,3).entries())await exercise(buttons[i],action);
+     buttons[3].focus();buttons[3].click();await paint(w);
+     assert(q('#propertyShareDialog').open,width+' floating Share opens existing property dialog');
+     q('#closePropertyShare').click();await paint(w);
+     assert(!q('#propertyShareDialog').open&&d.activeElement===buttons[3],width+' sharing returns focus to board button');
+     assert(state()===before,width+' action modals preserve board pan, zoom and replay selection');
+   }else assert(toolbar.hidden&&!toolbar.getClientRects().length,width+' no floating toolbar on desktop');
+   f.remove();
+ }
+ document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>

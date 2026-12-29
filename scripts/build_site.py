@@ -7,6 +7,8 @@ from html import escape
 from pathlib import Path
 import json
 import re
+import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 INLINE = re.compile(r"\[([^\]\n]+)\]\((https://(?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*\n]+)\*\*|\x60([^\x60\n]+)\x60")
@@ -307,12 +309,12 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             install(target, "flock", game_url=game_url)
             share_dialog = f"""<dialog id="propertyShareDialog" class="property-share-dialog" aria-labelledby="propertyShareTitle">
 <div class="property-share-modal-top"><h2 id="propertyShareTitle">Share Flock Congress</h2><button type="button" id="closePropertyShare" autofocus>Close</button></div>
-<p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
+<svg class="acb-panel-share-lead" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5m-2 3h5v11H4V10h5"/></svg><p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
 <div class="property-share-actions"><button type="button" id="nativePropertyShare"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button><button type="button" id="copyPropertyLink">Copy link</button></div>
 <div class="property-share-networks" aria-label="Share options"></div>
 <p id="propertyShareStatus" role="status" aria-live="polite"></p>
 <input id="propertyShareUrl" type="url" aria-label="Public Flock Congress link" readonly value="{SITE_ORIGIN}/" hidden>
-</dialog>
+<a class="acb-civic-study" href="https://static1.squarespace.com/static/67ead1d67cfe8944d45170dd/t/68d303702e3b2b315776617b/1771948878481/cmf-citizen-centric-advocacy.pdf#page=13" target="_blank" rel="noopener noreferrer">Letting them know what you think works ↗</a></dialog>
 <script src="/acb-property-share.js?v={share_script}" defer></script>
 """
             html = target.read_text(encoding="utf-8")
@@ -336,6 +338,26 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
 </script>"""
                 html = target.read_text(encoding="utf-8")
                 target.write_text(html.replace("</body>", mobile_nav + "</body>", 1), encoding="utf-8")
+
+        # Integrate the exact shared ACB civic controls from checked-in
+        # source assets. Keep the site's existing Share handler and SEO.
+        subprocess.run([sys.executable, str(watch / "civic" / "integrate.py"),
+                        str(dest), *SEO_PAGES, "404.html"], check=True)
+        flock_civic_style = (watch / "acb-flock-civic.css").read_bytes()
+        civic_style_hash = sha256(flock_civic_style).hexdigest()[:12]
+        (dest / "acb-flock-civic.css").write_bytes(flock_civic_style)
+        for entry in (*SEO_PAGES, "404.html"):
+            target = dest / entry
+            html = target.read_text(encoding="utf-8")
+            html = html.replace("</head>", f'<link rel="stylesheet" href="/acb-flock-civic.css?v={civic_style_hash}">\n</head>', 1)
+            if entry in ("index.html", "explorer.html"):
+                # Clone the approved button markup exactly; labels stay in
+                # the DOM for accessibility but are visually hidden on board.
+                controls = (watch / "civic" / "controls.html").read_text(encoding="utf-8").strip()
+                proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share Flock Congress" aria-label="Share Flock Congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
+                toolbar = '<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>' + controls + proxy + '</div>'
+                html = html.replace("@@BOARD_CIVIC_ACTIONS@@", toolbar, 1)
+            target.write_text(html, encoding="utf-8")
 
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.

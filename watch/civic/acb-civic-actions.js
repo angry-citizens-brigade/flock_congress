@@ -1,0 +1,6 @@
+(()=>{'use strict';const dialog=document.getElementById('acb-civic-dialog');if(!dialog)return;const titles={call:'Call your employees',write:'Write your representative',assemble:'Assemble to visit your congressional employee'},heading=dialog.querySelector('#acb-civic-title'),close=dialog.querySelector('.acb-civic-close');let opener=null;
+function open(action,trigger){if(!Object.prototype.hasOwnProperty.call(titles,action))return;opener=trigger;heading.textContent=titles[action];for(const panel of dialog.querySelectorAll('[data-acb-civic-panel]'))panel.hidden=panel.dataset.acbCivicPanel!==action;if(!dialog.open)dialog.showModal();close.focus({preventScroll:true});}
+document.addEventListener('click',event=>{const trigger=event.target.closest?.('button[data-acb-civic-action]');if(!trigger)return;event.preventDefault();open(trigger.dataset.acbCivicAction,trigger);});
+close.addEventListener('click',()=>dialog.close());dialog.addEventListener('cancel',()=>{});dialog.addEventListener('close',()=>{if(opener?.isConnected)opener.focus({preventScroll:true});opener=null;});
+dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const r=dialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)dialog.close();});
+})();
