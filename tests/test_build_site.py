@@ -88,6 +88,12 @@ Released: 2026-12-14
                     content = entry.read_text()
                     self.assertEqual(content.count('id="acb-property-nav"'), 1)
                     self.assertEqual(content.count('data-acb-nav-style'), 1)
+                    self.assertEqual(content.count('id="propertyShare"'), 1)
+                    self.assertEqual(content.count('id="propertyShareDialog"'), 1)
+                    self.assertIn('data-share-title="Flock Congress" data-share-url="https://flock-congress.pages.dev/"', content)
+                    self.assertIn('/acb-property-share.js?v=', content)
+                    self.assertIn('/acb-property-share.css?v=', content)
+
                     self.assertIn('data-acb-property="flock" href="https://flock-congress.pages.dev/" aria-current="page"', content)
                     for name in ("field", "flock", "advent", "hunt"):
                         self.assertEqual(content.count(f'data-acb-property="{name}"'), 1)

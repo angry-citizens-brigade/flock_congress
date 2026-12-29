@@ -60,7 +60,10 @@ def markup(current,local=False,game_url=None,field_parts=None):
     if current!='field':
         home=escape(urls[current] if local else '/',quote=True)
         label=escape(dict(LABELS)[current],quote=True)
-        field_parts=(f'<a class="stomping-eagle" href="{home}" aria-label="{label} home"><img src="/media/acb-stomping-eagle.png" loading="lazy" decoding="async" width="1610" height="977" alt="Angry Citizens Brigade stomping eagle"></a>','')
+        share = ''
+        if current == 'flock':
+            share = f'<button id="propertyShare" class="property-share-button" type="button" aria-label="Share {label}" data-share-title="{label}" data-share-url="{escape(PROD[current],quote=True)}"><span class="property-share-icon" aria-hidden="true"></span><span>Share {label}</span></button>'
+        field_parts=(f'<a class="stomping-eagle" href="{home}" aria-label="{label} home"><img src="/media/acb-stomping-eagle.png" loading="lazy" decoding="async" width="1610" height="977" alt="Angry Citizens Brigade stomping eagle"></a>',share)
     if field_parts:
         logo,action=field_parts
         return '<!-- acb-property-nav:start -->\n<header class="acb-field-header'+(' acb-fullbleed' if current=='advent' else '')+'"><nav id="acb-property-nav" class="acb-field-nav" aria-label="Angry Citizens Brigade properties"><div class="field-brand">'+logo+'</div><ul class="acb-nav-list">'+links+'</ul><div class="field-action">'+action+'</div></nav></header>\n<!-- acb-property-nav:end -->'

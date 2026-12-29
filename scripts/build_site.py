@@ -296,11 +296,28 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         for name in ("acb-stomping-eagle.png", "finger-paint.ttf", "finger-paint-OFL.txt"):
             (dest / "media" / name).write_bytes((watch / "media" / name).read_bytes())
         write_crawl_files(dest)
+        for asset in ("acb-property-share.css", "acb-property-share.js"):
+            (dest / asset).write_bytes((watch / asset).read_bytes())
+        share_style = sha256((watch / "acb-property-share.css").read_bytes()).hexdigest()[:12]
+        share_script = sha256((watch / "acb-property-share.js").read_bytes()).hexdigest()[:12]
         for entry in (*SEO_PAGES, "404.html"):
             target = dest / entry
             if entry in SEO_PAGES:
                 target.write_text(with_seo(target.read_text(encoding="utf-8"), entry), encoding="utf-8")
             install(target, "flock", game_url=game_url)
+            share_dialog = f"""<dialog id="propertyShareDialog" class="property-share-dialog" aria-labelledby="propertyShareTitle">
+<div class="property-share-modal-top"><h2 id="propertyShareTitle">Share Flock Congress</h2><button type="button" id="closePropertyShare" autofocus>Close</button></div>
+<p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
+<div class="property-share-actions"><button type="button" id="nativePropertyShare"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button><button type="button" id="copyPropertyLink">Copy link</button></div>
+<div class="property-share-networks" aria-label="Share options"></div>
+<p id="propertyShareStatus" role="status" aria-live="polite"></p>
+<input id="propertyShareUrl" type="url" aria-label="Public Flock Congress link" readonly value="{SITE_ORIGIN}/" hidden>
+</dialog>
+<script src="/acb-property-share.js?v={share_script}" defer></script>
+"""
+            html = target.read_text(encoding="utf-8")
+            html = html.replace("</head>", f'<link rel="stylesheet" href="/acb-property-share.css?v={share_style}">\n</head>', 1)
+            target.write_text(html.replace("</body>", share_dialog + "</body>", 1), encoding="utf-8")
             if entry in ("index.html", "explorer.html"):
                 # The board's phone layout reserves one complete viewport for
                 # its chart and 44px controls. Keep the property navigation
