@@ -749,6 +749,11 @@ class ExplorerTests(unittest.TestCase):
             for group in row.get("people", []):
                 for id_ in group["ids"]:
                     person = self.data["people"][id_]
+                    if person.get("hearingWitness"):
+                        self.assertTrue(row.get("custodyOversight"))
+                        self.assertEqual(person["officeRole"], "Secretary of State")
+                        self.assertRegex(person["site"], r"^https://www\.state\.gov/")
+                        continue
                     self.assertRegex(person["party"], "^[DIR]$")
                     self.assertRegex(person["state"], "^[A-Z]{2}$")
                     self.assertRegex(person["phone"], r"^202-22[45]-[0-9]{4}$")

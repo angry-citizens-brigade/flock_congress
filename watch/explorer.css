@@ -1760,3 +1760,10 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .v2-expanded-badge .custody-attention,.v2-expanded-badge .conduct-exclamation{position:static;flex:none;margin:0;transform:none}
 .v2-expanded-copy{min-inline-size:0;white-space:normal;overflow-wrap:anywhere}
 .v2-method-full-text{font-weight:700;overflow-wrap:anywhere}
+
+/* Editorial actor-level red card: distinct from any formal ethics finding. */
+[data-actor-infraction]::before{content:"";display:inline-block;width:.58em;height:.84em;margin-inline-end:.42em;border-radius:.11em;background:#b4322d;box-shadow:inset 0 0 0 1px #84241f;vertical-align:-.05em}
+.person-card:has([data-actor-infraction]){border-inline-start:3px solid #b4322d;padding-inline-start:.45rem}
+.actor-infraction-detail{border-inline-start:4px solid #b4322d;padding:.65rem .85rem;background:#fae9e6;border-radius:.45rem;margin:.8rem 0}
+.actor-infraction-detail h3{color:#a12827;margin-top:0}
+.custody-mark.custody-oversight{background:#f8f5e9;border:1px solid #a79e78;color:#324a3e}
