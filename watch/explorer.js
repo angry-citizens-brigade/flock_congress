@@ -6494,7 +6494,7 @@
     const money=x=>x.amountUsd===null?'Not verified':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(x.amountUsd);
     const value=(label,x)=>link(label+': '+money(x),x.source);
     line.append(' (',value('Track AIPAC',a));
-    if(a.prior)line.append('; ',link('prior '+money(a.prior)+' · '+a.prior.checkedOn,a.prior.source));
+    if(a.prior)line.append('; ',link('prior '+money(a.prior)+' · '+a.prior.checkedOn,a.prior.source),'; current tracker says rejects AIPAC, no numeric total displayed');
     if(a.note)line.title=a.note;
     line.append(' · ',value('Bribery Is Legal / defense',b),')');return line;
   }
