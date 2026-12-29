@@ -40,6 +40,7 @@ const settle=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFra
 
    trigger.focus();assert(d.activeElement===trigger,width+' button receives keyboard focus');trigger.click();await settle(w);
    assert(modal.open&&q('#propertyShareTitle').textContent==='Share Flock Congress'&&modal.contains(d.activeElement),width+' accessible modal opens: '+JSON.stringify([modal.open,q('#propertyShareTitle').textContent,d.activeElement?.id,d.activeElement?.tagName,typeof trigger.onclick]));
+   assert(!modal.querySelector('.acb-civic-study')&&modal.querySelector('.acb-share-heading .acb-panel-share-lead'),width+' share title icon, no civic study link');
    const links=[...modal.querySelectorAll('.property-share-networks a')];
    assert(links.length===9&&links.every(a=>decodeURIComponent(a.href).includes(expected)&&!decodeURIComponent(a.href).includes('replay=')&&!decodeURIComponent(a.href).includes('acts=')),width+' public canonical social links only');
    let shared=null,copied=null;

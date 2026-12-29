@@ -61,3 +61,37 @@
 #acb-civic-dialog .acb-panel-lead{display:block;width:46px;height:46px;object-fit:contain;margin:16px 0 0}
 #acb-civic-dialog .acb-panel-lead+p{margin-top:8px}
 :is(#gameShareDialog,#propertyShareDialog,#board-share-dialog) .acb-panel-share-lead{display:block;width:46px;height:46px;color:#004ed5;margin:12px 0 4px}
+
+/* Put the original illustrations in line with their own panel titles. */
+#acb-civic-dialog .acb-civic-dialog-head{align-items:center}
+#acb-civic-dialog .acb-civic-heading{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+#acb-civic-dialog .acb-civic-heading h2{min-width:0}
+#acb-civic-dialog .acb-civic-heading img[data-acb-title-icon]{display:none;flex:0 0 auto;margin:0}
+#acb-civic-dialog:has([data-acb-civic-panel="call"]:not([hidden])) [data-acb-title-icon="call"],
+#acb-civic-dialog:has([data-acb-civic-panel="write"]:not([hidden])) [data-acb-title-icon="write"],
+#acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) [data-acb-title-icon="assemble"]{display:block}
+#acb-civic-dialog .acb-civic-heading .acb-civic-panel-assemble{width:132px;height:auto;max-width:132px}
+@media(max-width:520px){
+ #acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) .acb-civic-dialog-head{display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+ #acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) .acb-civic-close{grid-row:1;justify-self:end}
+ #acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) .acb-civic-heading{grid-row:2;gap:5px}
+}
+:is(#gameShareDialog,#propertyShareDialog,#board-share-dialog) .acb-share-heading{display:flex;align-items:center;gap:10px;min-width:0}
+:is(#gameShareDialog,#propertyShareDialog,#board-share-dialog) .acb-share-heading h2{min-width:0;margin:0}
+:is(#gameShareDialog,#propertyShareDialog,#board-share-dialog) .acb-share-heading .acb-panel-share-lead{flex:0 0 46px;margin:0}
+
+/* Long headings must still fit beside the full-size art on the narrowest phones. */
+#acb-civic-dialog .acb-civic-heading h2{overflow-wrap:anywhere}
+@media(max-width:520px){
+ #acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) .acb-civic-heading h2{font-size:clamp(16px,5vw,22px)}
+}
+
+/* Visit uses the same action-button wording family; preserve the detailed icon. */
+@media(min-width:901px){
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"]{width:124px}
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{white-space:nowrap}
+}
+@media(max-width:900px){
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{display:none}
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-short{display:block}
+}
