@@ -23,6 +23,8 @@ async function until(check,message){for(let i=0;i<150;i++){if(check())return;awa
      if(action==='call')assert(panel.querySelector('a').getAttribute('href')==='tel:+12022243121',width+' explicit dial link, no auto dial');
      if(action==='write')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.senate.gov/senators/senators-contact.htm|https://www.house.gov/representatives/find-your-representative',width+' official constituent contact links');
      if(action==='assemble')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.codepink.org/peacemaker|https://50501.co/connect/chapters/|https://indivisible.org/resource/how-have-successful-district-office-visit/',width+' approved peaceful visit links');
+     const titleIcon=q('.acb-civic-heading [data-acb-title-icon='+action+']'),titleBox=box(q('#acb-civic-title')),iconBox=box(titleIcon);
+     assert(iconBox.width>0&&Math.abs((iconBox.top+iconBox.bottom-titleBox.top-titleBox.bottom)/2)<2,width+' title icon aligned');
      assert(panel.lastElementChild.classList.contains('acb-civic-study')&&panel.lastElementChild.href.endsWith('cmf-citizen-centric-advocacy.pdf#page=13'),width+' final evidence link');
      q('.acb-civic-close').click();await paint(w);
      assert(!modal.open&&d.activeElement===button,width+' civic close returns focus');
