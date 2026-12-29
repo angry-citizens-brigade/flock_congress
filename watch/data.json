@@ -24980,5 +24980,825 @@
         ]
       ]
     }
+  },
+  "hearingCampaignSupport": {
+    "A000380": {
+      "aipac": {
+        "amountUsd": 112518,
+        "source": "https://www.trackaipac.com/tracker/people/member-gabe-amo-ri-01-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 147650.0,
+        "source": "https://www.briberyislegal.org/members/gabe-amo",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001261": {
+      "aipac": {
+        "amountUsd": 703209,
+        "source": "https://www.trackaipac.com/tracker/people/member-john-barrasso-wy-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 729166.0,
+        "source": "https://www.briberyislegal.org/members/john-barrasso",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001282": {
+      "aipac": {
+        "amountUsd": 340563,
+        "source": "https://www.trackaipac.com/tracker/people/member-andy-barr-ky-06-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 254995.0,
+        "source": "https://www.briberyislegal.org/members/garland-barr",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001287": {
+      "aipac": {
+        "amountUsd": 271482,
+        "source": "https://www.trackaipac.com/tracker/people/member-ami-bera-ca-06-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 463061.0,
+        "source": "https://www.briberyislegal.org/members/ami-bera",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001288": {
+      "aipac": {
+        "amountUsd": 843721,
+        "source": "https://www.trackaipac.com/tracker/people/member-cory-booker-nj-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 250190.0,
+        "source": "https://www.briberyislegal.org/members/cory-booker",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001307": {
+      "aipac": {
+        "amountUsd": 30892,
+        "source": "https://www.trackaipac.com/tracker/people/member-jim-baird-in-04-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 62250.0,
+        "source": "https://www.briberyislegal.org/members/james-baird",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001309": {
+      "aipac": {
+        "amountUsd": 55612,
+        "source": "https://www.trackaipac.com/tracker/people/member-tim-burchett-tn-02-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 40830.0,
+        "source": "https://www.briberyislegal.org/members/tim-burchett",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001322": {
+      "aipac": {
+        "amountUsd": 91199,
+        "source": "https://www.trackaipac.com/tracker/people/member-michael-baumgartner-wa-05-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 30560.0,
+        "source": "https://www.briberyislegal.org/members/michael-baumgartner",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "B001325": {
+      "aipac": {
+        "amountUsd": 30255,
+        "source": "https://www.trackaipac.com/tracker/people/member-sheri-biggs-sc-03-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 34750.0,
+        "source": "https://www.briberyislegal.org/members/sheri-biggs",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001056": {
+      "aipac": {
+        "amountUsd": 1238302,
+        "source": "https://www.trackaipac.com/tracker/people/member-john-cornyn-tx-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 1499199.0,
+        "source": "https://www.briberyislegal.org/members/john-cornyn",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001059": {
+      "aipac": {
+        "amountUsd": 370491,
+        "source": "https://www.trackaipac.com/tracker/people/member-jim-costa-ca-21-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 233657.0,
+        "source": "https://www.briberyislegal.org/members/jim-costa",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001088": {
+      "aipac": {
+        "amountUsd": 661093,
+        "source": "https://www.trackaipac.com/tracker/people/member-chris-coons-de-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 801300.0,
+        "source": "https://www.briberyislegal.org/members/christopher-coons",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001091": {
+      "aipac": {
+        "amountUsd": 32406,
+        "source": "https://www.trackaipac.com/tracker/people/member-joaquin-castro-tx-20-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 208150.0,
+        "source": "https://www.briberyislegal.org/members/joaquin-castro",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001098": {
+      "aipac": {
+        "amountUsd": 1611495,
+        "source": "https://www.trackaipac.com/tracker/people/member-ted-cruz-tx-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 1014479.0,
+        "source": "https://www.briberyislegal.org/members/ted-cruz",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "C001114": {
+      "aipac": {
+        "amountUsd": 67900,
+        "source": "https://www.trackaipac.com/tracker/people/member-john-curtis-ut-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 186400.0,
+        "source": "https://www.briberyislegal.org/members/john-curtis",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "D000618": {
+      "aipac": {
+        "amountUsd": 717245,
+        "source": "https://www.trackaipac.com/tracker/people/member-steve-daines-mt-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 558284.0,
+        "source": "https://www.briberyislegal.org/members/steve-daines",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "D000626": {
+      "aipac": {
+        "amountUsd": 3300,
+        "source": "https://www.trackaipac.com/tracker/people/member-warren-davidson-oh-08-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 64234.0,
+        "source": "https://www.briberyislegal.org/members/warren-davidson",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "D000631": {
+      "aipac": {
+        "amountUsd": 72825,
+        "source": "https://www.trackaipac.com/tracker/people/member-madeleine-dean-pa-04-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 120350.0,
+        "source": "https://www.briberyislegal.org/members/madeleine-dean",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "F000484": {
+      "aipac": {
+        "amountUsd": 723275,
+        "source": "https://www.trackaipac.com/tracker/people/member-randy-fine-fl-06-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 30346.0,
+        "source": "https://www.briberyislegal.org/members/randall-fine",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "H000601": {
+      "aipac": {
+        "amountUsd": 195573,
+        "source": "https://www.trackaipac.com/tracker/people/member-bill-hagerty-tn-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 431666.0,
+        "source": "https://www.briberyislegal.org/members/bill-hagerty",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "H001058": {
+      "aipac": {
+        "amountUsd": 80689,
+        "source": "https://www.trackaipac.com/tracker/people/member-bill-huizenga-mi-04-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 199204.0,
+        "source": "https://www.briberyislegal.org/members/bill-huizenga",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "I000056": {
+      "aipac": {
+        "amountUsd": 91526,
+        "source": "https://www.trackaipac.com/tracker/people/member-darrell-issa-ca-48-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 551944.0,
+        "source": "https://www.briberyislegal.org/members/darrell-issa",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "J000304": {
+      "aipac": {
+        "amountUsd": 104284,
+        "source": "https://www.trackaipac.com/tracker/people/member-ronny-jackson-tx-13-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 273895.0,
+        "source": "https://www.briberyislegal.org/members/ronny-jackson",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "J000305": {
+      "aipac": {
+        "amountUsd": 79581,
+        "source": "https://www.trackaipac.com/tracker/people/member-sara-jacobs-ca-51-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 20400.0,
+        "source": "https://www.briberyislegal.org/members/sara-jacobs",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "J000309": {
+      "aipac": {
+        "amountUsd": 20500,
+        "source": "https://www.trackaipac.com/tracker/people/member-jonathan-jackson-il-01-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 7500.0,
+        "source": "https://www.briberyislegal.org/members/jonathan-jackson",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "J000310": {
+      "aipac": {
+        "amountUsd": 103485,
+        "source": "https://www.trackaipac.com/tracker/people/member-julie-johnson-tx-32-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 8350.0,
+        "source": "https://www.briberyislegal.org/members/julie-johnson",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "K000375": {
+      "aipac": {
+        "amountUsd": 111325,
+        "source": "https://www.trackaipac.com/tracker/people/member-bill-keating-ma-09-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 407400.0,
+        "source": "https://www.briberyislegal.org/members/william-keating",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "K000383": {
+      "aipac": {
+        "amountUsd": 206554,
+        "source": "https://www.trackaipac.com/tracker/people/member-angus-king-me-sen-i",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 773516.0,
+        "source": "https://www.briberyislegal.org/members/angus-king",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "K000397": {
+      "aipac": {
+        "amountUsd": 563039,
+        "source": "https://www.trackaipac.com/tracker/people/member-young-kim-ca-40-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 292122.0,
+        "source": "https://www.briberyislegal.org/members/young-kim",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "K000400": {
+      "aipac": {
+        "amountUsd": 154736,
+        "source": "https://www.trackaipac.com/tracker/people/member-sydney-kamlager-dove-ca-37-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 38100.0,
+        "source": "https://www.briberyislegal.org/members/sydney-kamlager-dove",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "L000577": {
+      "aipac": {
+        "amountUsd": 289624,
+        "source": "https://www.trackaipac.com/tracker/people/member-mike-lee-ut-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 220693.0,
+        "source": "https://www.briberyislegal.org/members/mike-lee",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "L000582": {
+      "aipac": {
+        "amountUsd": 997362,
+        "source": "https://www.trackaipac.com/tracker/people/member-ted-lieu-ca-36-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 401955.0,
+        "source": "https://www.briberyislegal.org/members/ted-lieu",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "L000599": {
+      "aipac": {
+        "amountUsd": 1349743,
+        "source": "https://www.trackaipac.com/tracker/people/member-mike-lawler-ny-17-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 79000.0,
+        "source": "https://www.briberyislegal.org/members/michael-lawler",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "L000606": {
+      "aipac": {
+        "amountUsd": 19195523,
+        "source": "https://www.trackaipac.com/tracker/people/member-george-latimer-ny-16-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 23850.0,
+        "source": "https://www.briberyislegal.org/members/george-latimer",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M000687": {
+      "aipac": {
+        "amountUsd": 202738,
+        "source": "https://www.trackaipac.com/tracker/people/member-kweisi-mfume-md-07-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 75150.0,
+        "source": "https://www.briberyislegal.org/members/kweisi-mfume",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001137": {
+      "aipac": {
+        "amountUsd": 1188861,
+        "source": "https://www.trackaipac.com/tracker/people/member-gregory-meeks-ny-05-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 500050.0,
+        "source": "https://www.briberyislegal.org/members/gregory-meeks",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001157": {
+      "aipac": {
+        "amountUsd": 890607,
+        "source": "https://www.trackaipac.com/tracker/people/member-michael-mccaul-tx-10-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 1071950.0,
+        "source": "https://www.briberyislegal.org/members/michael-mccaul",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001169": {
+      "aipac": {
+        "amountUsd": 133604,
+        "source": "https://www.trackaipac.com/tracker/people/member-chris-murphy-ct-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 620766.0,
+        "source": "https://www.briberyislegal.org/members/christopher-murphy",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001199": {
+      "aipac": {
+        "amountUsd": 962147,
+        "source": "https://www.trackaipac.com/tracker/people/member-brian-mast-fl-21-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 257235.0,
+        "source": "https://www.briberyislegal.org/members/brian-mast",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001217": {
+      "aipac": {
+        "amountUsd": 1755640,
+        "source": "https://www.trackaipac.com/tracker/people/member-jared-moskowitz-fl-23-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 45567.0,
+        "source": "https://www.briberyislegal.org/members/jared-moskowitz",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001219": {
+      "aipac": {
+        "amountUsd": null,
+        "source": "https://www.trackaipac.com/tracker?role=everyone",
+        "checkedOn": "2026-12-29",
+        "note": "No matching current member profile or verified total located."
+      },
+      "defense": {
+        "amountUsd": 5000.0,
+        "source": "https://www.briberyislegal.org/members/james-jim-moylan",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001222": {
+      "aipac": {
+        "amountUsd": 442600,
+        "source": "https://www.trackaipac.com/tracker/people/member-max-miller-oh-07-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 43250.0,
+        "source": "https://www.briberyislegal.org/members/max-miller",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001230": {
+      "aipac": {
+        "amountUsd": 130664,
+        "source": "https://www.trackaipac.com/tracker/people/member-ryan-mackenzie-pa-07-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 32266.0,
+        "source": "https://www.briberyislegal.org/members/ryan-mackenzie",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001238": {
+      "aipac": {
+        "amountUsd": 76617,
+        "source": "https://www.trackaipac.com/tracker/people/member-sarah-mcbride-de-at-large-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 25110.0,
+        "source": "https://www.briberyislegal.org/members/sarah-mcbride",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "O000176": {
+      "aipac": {
+        "amountUsd": 92750,
+        "source": "https://www.trackaipac.com/tracker/people/member-john-olszewski-md-02-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 72900.0,
+        "source": "https://www.briberyislegal.org/members/johnny-olszewski",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "P000603": {
+      "aipac": {
+        "amountUsd": 2000,
+        "source": "https://www.trackaipac.com/tracker/people/member-rand-paul-ky-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 142179.0,
+        "source": "https://www.briberyislegal.org/members/rand-paul",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "P000605": {
+      "aipac": {
+        "amountUsd": 171009,
+        "source": "https://www.trackaipac.com/tracker/people/member-scott-perry-pa-10-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 129772.0,
+        "source": "https://www.briberyislegal.org/members/scott-perry",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "R000584": {
+      "aipac": {
+        "amountUsd": 894273,
+        "source": "https://www.trackaipac.com/tracker/people/member-jim-risch-id-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 489777.0,
+        "source": "https://www.briberyislegal.org/members/james-risch",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "R000608": {
+      "aipac": {
+        "amountUsd": 2253138,
+        "source": "https://www.trackaipac.com/tracker/people/member-jacky-rosen-nv-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 659416.0,
+        "source": "https://www.briberyislegal.org/members/jacky-rosen",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "R000618": {
+      "aipac": {
+        "amountUsd": 471062,
+        "source": "https://www.trackaipac.com/tracker/people/member-pete-ricketts-ne-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 100375.0,
+        "source": "https://www.briberyislegal.org/members/pete-ricketts",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S000168": {
+      "aipac": {
+        "amountUsd": 201222,
+        "source": "https://www.trackaipac.com/tracker/people/member-maria-salazar-fl-27-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 61350.0,
+        "source": "https://www.briberyislegal.org/members/maria-salazar",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S000522": {
+      "aipac": {
+        "amountUsd": 245380,
+        "source": "https://www.trackaipac.com/tracker/people/member-chris-smith-nj-04-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 67150.0,
+        "source": "https://www.briberyislegal.org/members/christopher-smith",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001181": {
+      "aipac": {
+        "amountUsd": 548539,
+        "source": "https://www.trackaipac.com/tracker/people/member-jeanne-shaheen-nh-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 1257230.0,
+        "source": "https://www.briberyislegal.org/members/jeanne-shaheen",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001190": {
+      "aipac": {
+        "amountUsd": 1260982,
+        "source": "https://www.trackaipac.com/tracker/people/member-brad-schneider-il-10-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 281431.0,
+        "source": "https://www.briberyislegal.org/members/bradley-schneider",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001211": {
+      "aipac": {
+        "amountUsd": 328934,
+        "source": "https://www.trackaipac.com/tracker/people/member-greg-stanton-az-04-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 234140.0,
+        "source": "https://www.briberyislegal.org/members/greg-stanton",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001217": {
+      "aipac": {
+        "amountUsd": 573767,
+        "source": "https://www.trackaipac.com/tracker/people/member-rick-scott-fl-sen-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 241694.0,
+        "source": "https://www.briberyislegal.org/members/rick-scott",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001224": {
+      "aipac": {
+        "amountUsd": 81550,
+        "source": "https://www.trackaipac.com/tracker/people/member-keith-self-tx-03-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 51450.0,
+        "source": "https://www.briberyislegal.org/members/keith-self",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "T000468": {
+      "aipac": {
+        "amountUsd": 323393,
+        "source": "https://www.trackaipac.com/tracker/people/member-dina-titus-nv-01-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 165488.0,
+        "source": "https://www.briberyislegal.org/members/dina-titus",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "W000795": {
+      "aipac": {
+        "amountUsd": 407862,
+        "source": "https://www.trackaipac.com/tracker/people/member-joe-wilson-sc-02-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 1165450.0,
+        "source": "https://www.briberyislegal.org/members/joe-wilson",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "Z000018": {
+      "aipac": {
+        "amountUsd": 52326,
+        "source": "https://www.trackaipac.com/tracker/people/member-ryan-zinke-mt-01-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 204395.0,
+        "source": "https://www.briberyislegal.org/members/ryan-zinke",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "D000622": {
+      "aipac": {
+        "amountUsd": 562709,
+        "source": "https://www.trackaipac.com/tracker/people/member-tammy-duckworth-il-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 807408.0,
+        "source": "https://www.briberyislegal.org/members/tammy-duckworth",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "K000384": {
+      "aipac": {
+        "amountUsd": 443870,
+        "source": "https://www.trackaipac.com/tracker/people/member-tim-kaine-va-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 2040564.0,
+        "source": "https://www.briberyislegal.org/members/timothy-kaine",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "L000596": {
+      "aipac": {
+        "amountUsd": 41709,
+        "source": "https://www.trackaipac.com/tracker/people/member-anna-paulina-luna-fl-13-r",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 48670.0,
+        "source": "https://www.briberyislegal.org/members/anna-luna",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "M001176": {
+      "aipac": {
+        "amountUsd": null,
+        "source": "https://www.trackaipac.com/tracker/people/member-jeff-merkley-or-sen-d",
+        "checkedOn": "2026-12-29",
+        "note": "Tracker currently describes member as rejecting AIPAC; no numeric total displayed.",
+        "prior": {
+          "amountUsd": 255124,
+          "source": "https://www.trackaipac.com/tracker/people/member-jeff-merkley-or-sen-d",
+          "checkedOn": "2026-12-04"
+        }
+      },
+      "defense": {
+        "amountUsd": 182002.0,
+        "source": "https://www.briberyislegal.org/members/jeff-merkley",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "rubio-witness": {
+      "aipac": {
+        "amountUsd": null,
+        "source": "https://www.trackaipac.com/tracker?role=everyone",
+        "checkedOn": "2026-12-29",
+        "note": "No matching current member profile or verified total located."
+      },
+      "defense": {
+        "amountUsd": null,
+        "source": "https://www.briberyislegal.org/api/members.json",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "S001194": {
+      "aipac": {
+        "amountUsd": 213132,
+        "source": "https://www.trackaipac.com/tracker/people/member-brian-schatz-hi-sen-d",
+        "checkedOn": "2026-12-29"
+      },
+      "defense": {
+        "amountUsd": 767928.0,
+        "source": "https://www.briberyislegal.org/members/brian-schatz",
+        "checkedOn": "2026-12-29"
+      }
+    },
+    "V000128": {
+      "aipac": {
+        "amountUsd": null,
+        "source": "https://www.trackaipac.com/tracker/people/member-chris-van-hollen-md-sen-d",
+        "checkedOn": "2026-12-29",
+        "note": "Tracker currently describes member as rejecting AIPAC; no numeric total displayed.",
+        "prior": {
+          "amountUsd": 230366,
+          "source": "https://www.trackaipac.com/tracker/people/member-chris-van-hollen-md-sen-d",
+          "checkedOn": "2026-12-04"
+        }
+      },
+      "defense": {
+        "amountUsd": 638746.0,
+        "source": "https://www.briberyislegal.org/members/chris-van-hollen",
+        "checkedOn": "2026-12-29"
+      }
+    }
   }
 }

@@ -12,15 +12,15 @@
 #acb-property-nav .acb-civic-button .acb-civic-label-full{display:block;max-width:100%;white-space:normal;overflow-wrap:normal;word-break:normal}
 /* Separate row at small widths: preserve logo, four controls, NEW arrow clearance and full nav. */
 @media(max-width:900px){
- #acb-property-nav.acb-field-nav:has(.acb-civic-actions){height:233px;grid-template-columns:minmax(0,1fr);grid-template-rows:85px 65px 36px 44px;gap:0;padding:0 12px}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions){height:237px;grid-template-columns:minmax(0,1fr);grid-template-rows:85px 69px 36px 44px;gap:0;padding:0 12px}
  #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-brand{grid-area:1/1/2/2;width:100%;justify-content:flex-start;padding:3px 0;align-items:center}
  #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .stomping-eagle{max-width:158px;max-height:79px;width:auto;aspect-ratio:1610/880}
- #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-action{position:relative;inset:auto;transform:none;grid-area:2/1/3/2;width:100%;height:65px;align-items:center;justify-content:stretch}
- #acb-property-nav .acb-civic-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.45fr);gap:5px;width:100%;justify-content:stretch}
- #acb-property-nav .acb-civic-button{width:100%;min-height:60px;height:60px;font-size:12px;white-space:normal;padding:3px 2px}
+ #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .field-action{position:relative;inset:auto;transform:none;grid-area:2/1/3/2;width:100%;height:69px;align-items:center;justify-content:stretch}
+ #acb-property-nav .acb-civic-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;width:100%;justify-content:stretch}
+ #acb-property-nav .acb-civic-button{width:100%;min-height:68px;height:68px;font-size:12px;white-space:normal;padding:3px 2px}
  #acb-property-nav .acb-civic-button img{width:31px;height:31px}
  #acb-property-nav .acb-civic-button img.acb-civic-assemble-icon{width:38px;height:31px}
- #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:100%;height:60px;min-height:60px;max-width:100%;padding:4px 3px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center;overflow-wrap:normal;word-break:normal}
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;height:68px;min-height:68px;max-width:100%;padding:2px 1px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center;overflow-wrap:normal;word-break:normal}
  #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button) svg{width:24px;height:24px}
  #acb-property-nav.acb-field-nav:has(.acb-civic-actions) .acb-nav-list{grid-area:4/1/5/2;width:100%;align-self:end}
 }
@@ -56,7 +56,7 @@
 
 /* Share follows the same icon-above-label hierarchy on desktop; mobile was already stacked. */
 @media(min-width:901px){
- #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:124px;height:68px;min-height:68px;max-width:100%;padding:4px 5px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center}
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:108px;height:84px;min-height:84px;flex:0 0 108px;max-width:100%;padding:4px 5px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center}
 }
 #acb-civic-dialog .acb-panel-lead{display:block;width:46px;height:46px;object-fit:contain;margin:16px 0 0}
 #acb-civic-dialog .acb-panel-lead+p{margin-top:8px}
@@ -88,10 +88,15 @@
 
 /* Visit uses the same action-button wording family; preserve the detailed icon. */
 @media(min-width:901px){
- #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"]{width:124px}
- #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{white-space:nowrap}
+ #acb-property-nav .acb-civic-button{width:108px;height:84px;min-height:84px;flex:0 0 108px}
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{white-space:normal}
 }
 @media(max-width:900px){
  #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{display:none}
  #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-short{display:block}
+}
+
+/* Equal-width share control: fit the full property name on narrow phones. */
+@media(max-width:600px){
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){font-size:clamp(9px,2.1vw,10px);line-height:1.05;letter-spacing:-.1px}
 }

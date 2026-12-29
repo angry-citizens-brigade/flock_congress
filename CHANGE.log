@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.10
+
+Released: 2026-12-29
+
+- Match Senate and House hearing badges to established board type and icon sizes. Add source-linked hearing-actor campaign support annotations outside actor cards, with historical and unavailable figures distinguished. Match civic action widths and sentence-case Share label.
+
 ## v.2.0.9
 
 Released: 2026-12-29

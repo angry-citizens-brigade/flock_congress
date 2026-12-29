@@ -6397,6 +6397,7 @@
       inspector.append(el('h3','Highlights from the hearing'));
       const notes=el('ul');for(const [name,summary,source] of e.oversightHighlights){const row=el('li');row.append(el('strong',name+': '),document.createTextNode(summary+' '),link('Source ↗',source));notes.append(row);}inspector.append(notes);
       inspector.append(el('h3','What came out of the hearing'),el('p',e.means),el('h3','What to watch · verified through Dec. 28'),el('p',e.oversightNext));
+      const fundingBlock=el('section');fundingBlock.dataset.hearingFundingList='';fundingBlock.append(el('h3','Campaign support · source snapshot Dec. 29, 2026'),el('p','Track AIPAC reports career pro-Israel PAC and large-donor support, including independent expenditures. Bribery Is Legal reports career defense-associated campaign support; amounts may overlap, are not personal income, and do not establish motive. Not verified is not zero. A prior total is labelled with its older check date.'));const methods=el('p');methods.append(link('Track AIPAC methodology ↗',data.campaignSupportSnapshot.methodology),' · ',link('Bribery Is Legal career data ↗','https://www.briberyislegal.org/api/members.json'));fundingBlock.append(methods);inspector.append(fundingBlock);
       const related=el('ul');for(const id of e.oversightRelated??[]){const row=el('li');row.append(btn(byId.get(id).title,'event',id,'plain'));related.append(row);}inspector.append(el('h3','Related Flock records · not hearing handoffs'),related);
     }
     for(const group of (data.letterRequests?.[e.id]?[]:e.people??[])){
@@ -6484,9 +6485,47 @@
     }
   }
   const formatSupport=value=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(value);
+  const hearingFinance=id=>data.hearingCampaignSupport?.[data.people[id]?.bioguide??id];
+  const positiveHearingSupport=id=>{const a=hearingFinance(id)?.aipac;return !!((a?.amountUsd>0&&a.source&&a.checkedOn)||(a?.prior?.amountUsd>0&&a.prior.source&&a.prior.checkedOn));};
+  function hearingFundingValues(id){
+    const finance=hearingFinance(id),line=el('span',null,'hearing-funding-inline');line.dataset.hearingFunding=id;
+    if(!finance)return line;
+    const a=finance.aipac,b=finance.defense;
+    const money=x=>x.amountUsd===null?'Not verified':new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2}).format(x.amountUsd);
+    const value=(label,x)=>link(label+': '+money(x),x.source);
+    line.append(' (',value('Track AIPAC',a));
+    if(a.prior)line.append('; ',link('prior '+money(a.prior)+' · '+a.prior.checkedOn,a.prior.source));
+    if(a.note)line.title=a.note;
+    line.append(' · ',value('Bribery Is Legal / defense',b),')');return line;
+  }
+  function markHearingActor(name,id){
+    if(!positiveHearingSupport(id))return;
+    const adjacent=name.nextElementSibling;
+    if(adjacent?.classList.contains('custody-debate-support')||adjacent?.nextElementSibling?.classList.contains('custody-debate-support'))return;
+    const flag=btn('🇮🇱','personFlag',id,'term custody-debate-support');flag.dataset.hearingSupportFlag='';
+    flag.setAttribute('aria-label','Open '+data.people[id].name+' profile: sourced pro-Israel campaign support reported');
+    name.after(document.createTextNode(' '),flag);
+  }
+  function addHearingFundingReferences(root,subject){
+    const block=root.querySelector('[data-hearing-funding-list]');if(!block)return;
+    const ids=[...new Set(subject.people.flatMap(g=>g.ids))];
+    const key=id=>data.people[id]?.bioguide??id,eligible=new Set(ids.map(key)),seen=new Set();
+    for(const name of root.querySelectorAll('button[data-person]:not(.custody-debate-support)')){
+      const id=name.dataset.person;if(!eligible.has(key(id)))continue;markHearingActor(name,id);
+      if(name.closest('.person-card,h1,h2,h3,[data-hearing-funding-list]')||seen.has(key(id)))continue;
+      seen.add(key(id));const anchor=name.nextElementSibling?.classList.contains('custody-debate-support')?name.nextElementSibling:name;
+      anchor.after(hearingFundingValues(id));
+    }
+    const remaining=ids.filter(id=>!seen.has(key(id))),list=el('ul');
+    for(const id of remaining){const row=el('li'),name=btn(personLabel(id),'person',id,'term');row.append(name,hearingFundingValues(id));markHearingActor(name,id);list.append(row);}
+    const details=el('details',null,'hearing-funding-list');details.append(el('summary','Other hearing participants · campaign support ('+remaining.length+')'),list);
+    block.append(details);
+  }
   function addCampaignSupport(parent,p){
     const support=p.campaignSupport;
     const snapshot=data.campaignSupportSnapshot;
+    const financeId=p.bioguide??(p.hearingWitness?'rubio-witness':null);
+    if(financeId&&data.hearingCampaignSupport?.[financeId]){const id=Object.keys(data.people).find(id=>data.people[id]===p);if(id){const note=el('p','Hearing campaign-support snapshot · Dec. 29, 2026');note.append(hearingFundingValues(id));parent.append(note);}}
     if(!support||!snapshot)return;
     const amount=formatSupport(support.amountUsd),checkedOn=support.checkedOn??snapshot.checkedOn;
     const caveat=el('p','Track AIPAC’s total can include campaign contributions and ');
@@ -6549,6 +6588,7 @@
     const district=p.district?(p.district==='At large'?' · At large':' · District '+p.district):'';
     inspector.replaceChildren(el('p','PUBLIC OFFICE PROFILE','eyebrow'),el('h2',heading));
     if(actorInfraction(id))inspector.querySelector('h2').dataset.actorInfraction='';
+    if(positiveHearingSupport(id)){const flag=el('span',' 🇮🇱','profile-campaign-flag');flag.setAttribute('role','img');flag.setAttribute('aria-label','Sourced pro-Israel campaign support reported');inspector.querySelector('h2').append(flag);}
     paneWhy(inspector,p.leftOffice?'This profile preserves '+p.name+'’s record as a representative. They left office on '+pretty(p.leftOffice)+', '+p.leftOffice.slice(0,4)+'.':id.startsWith('bio-')?'This official roster profile identifies '+p.name+' and their public office. Any recorded votes tracked here are listed below.':'This profile connects '+p.name+' to documented actions in this tracker and gives you sources to check their record.');
     paneBrief(inspector,el('p',p.hearingWitness?'Executive branch witness at the June 2026 hearings':party+' · '+p.state+district));
     appendActorInfraction(inspector,id);
@@ -6879,6 +6919,7 @@
     }
     if(id!==letterInfo)addLegislativeLinks(inspector,id,scope);
     addPersonLinks(inspector,id.startsWith('person-')?id.slice(7):null,subject?.panelPersonAliases);
+    if(subject?.custodyOversight)addHearingFundingReferences(inspector,subject);
     if(subject?.campaignSupportReferences)refreshNavigation();
     const campaignCrumbs=subject?.campaignSupportReferences?document.getElementById('inspect-crumbs'):null;
     if(campaignCrumbs)addPersonLinks(campaignCrumbs,null,subject.panelPersonAliases);
@@ -6933,6 +6974,7 @@
       }
     }
     addRogersCampaignMetadata(inspector);
+    for(const name of inspector.querySelectorAll('button[data-person]:not(.custody-debate-support)'))markHearingActor(name,name.dataset.person);
     for(const term of inspector.querySelectorAll('button[data-entity],button[data-event^="lex-"]')){
       const acts=actsForTerm(term.dataset.entity??term.dataset.event.slice(4));
       if(acts.length)tagActs(term,acts);

@@ -1324,7 +1324,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-parked{display:flex;align-items:center;gap:4px;width:max-content;flex-wrap:nowrap;white-space:nowrap}
 .custody-parked .custody-mark{font-weight:650}
 .custody-train .bill{box-shadow:0 0 0 1px var(--bill-ink,#465b77)}
-.custody-canvas :is(.custody-train,.custody-parked) .custody-mark{
+.custody-canvas :is(.custody-train,.custody-parked) .custody-mark,.custody-canvas .custody-mark.custody-oversight{
   font-size:max(15px,var(--custody-font-floor,0px));padding:.22em .54em;gap:.3em
 }
 .custody-canvas :is(.custody-edge-label,.custody-edge-vote,.custody-parked-id,.custody-context-badge,.custody-context>strong,.custody-empty){
@@ -1333,7 +1333,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-canvas :is(.custody-edge-label,.custody-edge-vote,.custody-context-badge) .replay-icon-face{
   width:1em;height:1em
 }
-.custody-canvas :is(.custody-train,.custody-parked) .custody-mark .replay-icon-face{width:1.16em;height:1.16em}
+.custody-canvas :is(.custody-train,.custody-parked) .custody-mark .replay-icon-face,.custody-canvas .custody-mark.custody-oversight .replay-icon-face{width:1.16em;height:1.16em}
 .custody-canvas .custody-train .bill,.custody-act-key .bill{padding:.32em .54em;gap:.3em}
 .custody-mark.custody-proposal,.custody-mark[data-custody-stale]{border-style:dotted}
 .custody-mark:is(.decision,.custody-procedure,.custody-consent,.custody-finalization),.custody-edge-vote{border-style:solid;border-radius:0}
@@ -1767,3 +1767,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .actor-infraction-detail{border-inline-start:4px solid #b4322d;padding:.65rem .85rem;background:#fae9e6;border-radius:.45rem;margin:.8rem 0}
 .actor-infraction-detail h3{color:#a12827;margin-top:0}
 .custody-mark.custody-oversight{background:#f8f5e9;border:1px solid #a79e78;color:#324a3e}
+
+.hearing-funding-inline{font-size:.88em;color:var(--muted);font-weight:600}
+.hearing-funding-list summary{cursor:pointer;font-weight:750}
+.hearing-funding-list ul{padding-inline-start:1.2rem}
+.hearing-funding-list li{margin:.45rem 0;overflow-wrap:anywhere}
