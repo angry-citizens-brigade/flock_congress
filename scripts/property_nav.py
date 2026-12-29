@@ -49,7 +49,7 @@ header.acb-field-header.acb-fullbleed{width:100vw;margin-left:calc(50% - 50vw);m
 @media(max-width:420px){.acb-field-title{gap:8px 12px}.acb-field-title a{min-height:44px;padding:8px 12px}.acb-field-title a.all-posts-new{padding-right:26px;min-height:44px}.acb-field-title .all-posts-new-ribbon{width:27px;height:27px}}
 
 @media(max-width:900px){body{--acb-field-header-height:151px;--acb-field-logo-height:96px}#acb-property-nav.acb-field-nav{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:104px 44px;gap:0;padding:0 12px}#acb-property-nav.acb-field-nav .field-brand{grid-area:1/1;padding:4px 0}#acb-property-nav.acb-field-nav .stomping-eagle{max-width:205px}#acb-property-nav.acb-field-nav .field-action{grid-area:1/2}#acb-property-nav.acb-field-nav .acb-nav-list{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%}#acb-property-nav.acb-field-nav .acb-nav-list a{white-space:normal;text-align:center;font-size:clamp(11px,3.25vw,14px);padding:5px 3px;line-height:1.1;overflow-wrap:anywhere}#acb-property-nav.acb-field-nav .field-action a.all-posts-new{font-size:15px;min-height:44px;padding:8px 26px 8px 12px}}
-@media(max-width:350px){#acb-property-nav.acb-field-nav .acb-hunt-label{font-size:10px;letter-spacing:-.15px;overflow-wrap:normal}}
+@media(max-width:420px){#acb-property-nav.acb-field-nav .acb-hunt-label{font-size:10px;letter-spacing:-.15px;overflow-wrap:normal}}
 '''
 def markup(current,local=False,game_url=None,field_parts=None):
     urls=LOCAL if local else {**PROD,'hunt':game_url}
