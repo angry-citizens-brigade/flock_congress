@@ -38,7 +38,7 @@ header.acb-field-header.acb-fullbleed{width:100vw;margin-left:calc(50% - 50vw);m
 #acb-property-nav .acb-hunt-word{position:relative;display:inline-block}
 #acb-property-nav .acb-nav-new{position:absolute;bottom:calc(50% - 6px);right:-31px;display:flex;align-items:flex-start;color:#d82027;font:400 clamp(24px,2.1vw,31px)/1 "ACB Finger Paint",cursive;white-space:nowrap;pointer-events:none}
 #acb-property-nav .acb-nav-new svg{width:54px;height:34px;margin-left:6px;margin-top:12px;overflow:visible}
-@media(max-width:900px){#acb-property-nav .acb-hunt-word{position:static}#acb-property-nav .acb-nav-new{top:-23px;bottom:auto;right:0;font-size:16px;line-height:1}#acb-property-nav .acb-nav-new svg{width:28px;height:20px;margin-left:3px;margin-top:1px}}
+@media(max-width:900px){#acb-property-nav .acb-hunt-word{position:static}#acb-property-nav .acb-nav-new{top:-25px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:52px;height:31px;display:block;text-align:center;font-size:16px;line-height:1}#acb-property-nav .acb-nav-new svg{position:absolute;left:50%;top:12px;width:28px;height:20px;margin:0;transform:translateX(-50%)}}
 #acb-property-nav.acb-field-nav .field-action{display:flex;align-items:center;justify-content:flex-end;min-width:0}
 .acb-field-title{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .acb-field-title a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #9fb3d8;border-radius:9px;padding:10px 16px;color:#004ed5;background:#fff;text-decoration:none;font-weight:750;font-size:clamp(14px,1.4vw,20px);white-space:nowrap;line-height:1.2}
@@ -89,7 +89,7 @@ def install(path,current,local=False,game_url=None):
         assert n==1
     s=re.sub(r'<!-- acb-property-nav:start -->.*?<!-- acb-property-nav:end -->\s*','',s,flags=re.S)
     s=re.sub(r'<link[^>]+data-acb-nav-style[^>]*>\s*','',s)
-    s,n=re.subn(r'</head>',lambda m:'<link data-acb-nav-style rel="stylesheet" href="/acb-property-nav.css?v=18">\n'+m.group(),s,count=1,flags=re.I);assert n==1
+    s,n=re.subn(r'</head>',lambda m:'<link data-acb-nav-style rel="stylesheet" href="/acb-property-nav.css?v=21">\n'+m.group(),s,count=1,flags=re.I);assert n==1
     s,n=re.subn(r'<body\b[^>]*>',lambda m:m.group()+'\n'+markup(current,local,game_url,field_parts),s,count=1,flags=re.I);assert n==1
     path.write_text(s)
 def install_alert(directory):

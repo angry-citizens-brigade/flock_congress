@@ -24,6 +24,11 @@ const settle=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFra
      assert(wordLines.length===1&&wordLines[0].left>=bounds.left-1&&wordLines[0].right<=bounds.right+1,
        width+' Congressional stays unbroken inside its nav cell: '+JSON.stringify(wordLines.map(b=>[b.left,b.top,b.right])));
    }
+   if(width<=1350){
+     const huntLink=q('[data-acb-property="hunt"]'),arrow=q('.acb-nav-new svg');
+     const tip=new w.DOMPoint(28,29).matrixTransform(arrow.getScreenCTM()),bounds=box(huntLink);
+     assert(Math.abs(tip.x-(bounds.left+bounds.right)/2)<1.1,width+' NEW arrow tip centered on Hunt link: '+JSON.stringify([tip.x,(bounds.left+bounds.right)/2]));
+   }
    if(width<=1350)assert(button.bottom<=nav.top+1,width+' share does not overlap nav on compact layout');
    else assert(nav.right<=button.left+1,width+' share does not overlap centered desktop nav '+JSON.stringify([nav.right,button.left,button.right,d.documentElement.clientWidth]));
    trigger.focus();assert(d.activeElement===trigger,width+' button receives keyboard focus');trigger.click();await settle(w);
