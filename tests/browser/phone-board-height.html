@@ -12,6 +12,19 @@ const settled=w=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFr
     await settled(w);
     if(width<=760){
       assert(w.scrollY===0,width+' still loads at the top');
+      const propertyHeader=q('.acb-field-header'), propertyNav=q('#acb-property-nav');
+      assert(propertyHeader&&propertyNav&&q('.process-panel').nextElementSibling===propertyHeader,
+        width+' property navigation follows the first full-screen board');
+      assert(box(propertyHeader).top>=box(nav).bottom,
+        width+' property header does not cover the board controls');
+      assert([...propertyNav.querySelectorAll('a[data-acb-property]')].map(a=>a.href).join('|')===
+        'https://angry-citizens.pages.dev/|https://flock-congress.pages.dev/|https://acb-advent-calendar.pages.dev/|https://congressional-hunt.pages.dev/',
+        width+' shared property links are intact');
+      w.scrollTo(0,box(propertyHeader).top);await settled(w);
+      assert(box(propertyHeader).top<w.innerHeight&&box(propertyHeader).bottom>0,
+        width+' property navigation is reachable by ordinary scroll');
+      w.scrollTo(0,0);await settled(w);
+
       const strip=box(q('.board-key-strip'));
       assert(strip.top===0&&box(board).left===0&&Math.abs(box(board).right-d.documentElement.clientWidth)<1,
         width+' no outer phone gutters: '+[strip.top,box(board).left,box(board).right,d.documentElement.clientWidth]);

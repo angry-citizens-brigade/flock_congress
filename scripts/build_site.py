@@ -231,6 +231,24 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
         for entry in ("index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html"):
             target = dest / entry
             install(target, "flock", game_url=game_url)
+            if entry in ("index.html", "explorer.html"):
+                # The board's phone layout reserves one complete viewport for
+                # its chart and 44px controls. Keep the property navigation
+                # immediately after that board on phones, before other records.
+                # Move the real element (not a duplicate) before deferred board
+                # initialization, and on viewport changes.
+                mobile_nav = """<script>
+(() => {
+  const header = document.querySelector(".acb-field-header");
+  const board = document.querySelector("#timeline > .process-panel");
+  const phone = matchMedia("(max-width:760px)");
+  const place = () => phone.matches ? board.after(header) : document.body.prepend(header);
+  place();
+  phone.addEventListener("change", place);
+})();
+</script>"""
+                html = target.read_text(encoding="utf-8")
+                target.write_text(html.replace("</body>", mobile_nav + "</body>", 1), encoding="utf-8")
 
         # Explicitly enumerate the public HTML entry points, never depend on
         # mutable Cloudflare injection or add analytics to test-only fixtures.
