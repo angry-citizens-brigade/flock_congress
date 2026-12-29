@@ -21,6 +21,7 @@ except ModuleNotFoundError as exc:
     from release_site import MANIFEST, digest, verify
 
 HTML_ROUTES = {"index.html", "explorer.html", "project/index.html", "methodology.html", "luna.html", "404.html"}
+ANALYTICS_HTML_ROUTES = HTML_ROUTES - {"404.html"}
 SNIPPET = WEB_ANALYTICS_SNIPPET.encode("utf-8")
 BEACON = b"https://static.cloudflareinsights.com/beacon.min.js"
 ANCHOR = b"</body>"
@@ -36,8 +37,13 @@ def prepare(source, destination, commit):
     if {name for name in files if name.endswith(".html")} != HTML_ROUTES:
         raise ValueError("Expected the six verified Flock HTML routes")
 
+    # The platform does not add the beacon to HTTP 404 error responses.
+    # Keep the exact, intentionally beacon-free 404 unchanged.
+    error = (source / "404.html").read_bytes()
+    if BEACON in error or SNIPPET in error or error.count(ANCHOR) != 1:
+        raise ValueError("Expected verified 404 HTML without Web Analytics")
     replacements = {}
-    for name in sorted(HTML_ROUTES):
+    for name in sorted(ANALYTICS_HTML_ROUTES):
         canonical = (source / name).read_bytes()
         if (canonical.count(SNIPPET) != 1 or canonical.count(BEACON) != 1
                 or canonical.count(ANCHOR) != 1 or canonical.count(SNIPPET + ANCHOR) != 1):
@@ -54,7 +60,7 @@ def prepare(source, destination, commit):
         raise ValueError("Upload file set or manifest differs from canonical artifact")
     for name, expected_hash in files.items():
         data = (destination / name).read_bytes()
-        if name in HTML_ROUTES:
+        if name in ANALYTICS_HTML_ROUTES:
             if BEACON in data or data.count(ANCHOR) != 1:
                 raise ValueError(f"Unexpected upload HTML: {name}")
             data = data.replace(ANCHOR, SNIPPET + ANCHOR, 1)

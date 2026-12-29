@@ -38,7 +38,7 @@ header.acb-field-header.acb-fullbleed{width:100vw;margin-left:calc(50% - 50vw);m
 #acb-property-nav .acb-hunt-word{position:relative;display:inline-block}
 #acb-property-nav .acb-nav-new{position:absolute;bottom:calc(50% - 6px);right:-31px;display:flex;align-items:flex-start;color:#d82027;font:400 clamp(24px,2.1vw,31px)/1 "ACB Finger Paint",cursive;white-space:nowrap;pointer-events:none}
 #acb-property-nav .acb-nav-new svg{width:54px;height:34px;margin-left:6px;margin-top:12px;overflow:visible}
-@media(max-width:900px){#acb-property-nav .acb-hunt-word{position:static}#acb-property-nav .acb-nav-new{top:-23px;bottom:auto;right:0;font-size:16px;line-height:1}#acb-property-nav .acb-nav-new svg{width:28px;height:20px;margin-left:3px;margin-top:1px}}
+@media(max-width:900px){#acb-property-nav .acb-hunt-word{position:static}#acb-property-nav .acb-nav-new{top:-25px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:52px;height:31px;display:block;text-align:center;font-size:16px;line-height:1}#acb-property-nav .acb-nav-new svg{position:absolute;left:50%;top:12px;width:28px;height:20px;margin:0;transform:translateX(-50%)}}
 #acb-property-nav.acb-field-nav .field-action{display:flex;align-items:center;justify-content:flex-end;min-width:0}
 .acb-field-title{display:flex;align-items:center;gap:clamp(12px,2vw,28px);flex-wrap:wrap}
 .acb-field-title a{position:relative;display:inline-flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #9fb3d8;border-radius:9px;padding:10px 16px;color:#004ed5;background:#fff;text-decoration:none;font-weight:750;font-size:clamp(14px,1.4vw,20px);white-space:nowrap;line-height:1.2}
@@ -49,7 +49,7 @@ header.acb-field-header.acb-fullbleed{width:100vw;margin-left:calc(50% - 50vw);m
 @media(max-width:420px){.acb-field-title{gap:8px 12px}.acb-field-title a{min-height:44px;padding:8px 12px}.acb-field-title a.all-posts-new{padding-right:26px;min-height:44px}.acb-field-title .all-posts-new-ribbon{width:27px;height:27px}}
 
 @media(max-width:900px){body{--acb-field-header-height:151px;--acb-field-logo-height:96px}#acb-property-nav.acb-field-nav{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:104px 44px;gap:0;padding:0 12px}#acb-property-nav.acb-field-nav .field-brand{grid-area:1/1;padding:4px 0}#acb-property-nav.acb-field-nav .stomping-eagle{max-width:205px}#acb-property-nav.acb-field-nav .field-action{grid-area:1/2}#acb-property-nav.acb-field-nav .acb-nav-list{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;width:100%}#acb-property-nav.acb-field-nav .acb-nav-list a{white-space:normal;text-align:center;font-size:clamp(11px,3.25vw,14px);padding:5px 3px;line-height:1.1;overflow-wrap:anywhere}#acb-property-nav.acb-field-nav .field-action a.all-posts-new{font-size:15px;min-height:44px;padding:8px 26px 8px 12px}}
-@media(max-width:350px){#acb-property-nav.acb-field-nav .acb-hunt-label{font-size:10px;letter-spacing:-.15px;overflow-wrap:normal}}
+@media(max-width:420px){#acb-property-nav.acb-field-nav .acb-hunt-label{font-size:10px;letter-spacing:-.15px;overflow-wrap:normal}}
 '''
 def markup(current,local=False,game_url=None,field_parts=None):
     urls=LOCAL if local else {**PROD,'hunt':game_url}
@@ -60,7 +60,10 @@ def markup(current,local=False,game_url=None,field_parts=None):
     if current!='field':
         home=escape(urls[current] if local else '/',quote=True)
         label=escape(dict(LABELS)[current],quote=True)
-        field_parts=(f'<a class="stomping-eagle" href="{home}" aria-label="{label} home"><img src="/media/acb-stomping-eagle.png" loading="lazy" decoding="async" width="1610" height="977" alt="Angry Citizens Brigade stomping eagle"></a>','')
+        share = ''
+        if current == 'flock':
+            share = f'<button id="propertyShare" class="property-share-button" type="button" aria-label="Share {label}" data-share-title="{label}" data-share-url="{escape(PROD[current],quote=True)}"><span class="property-share-icon" aria-hidden="true"></span><span>Share {label}</span></button>'
+        field_parts=(f'<a class="stomping-eagle" href="{home}" aria-label="{label} home"><img src="/media/acb-stomping-eagle.png" loading="lazy" decoding="async" width="1610" height="977" alt="Angry Citizens Brigade stomping eagle"></a>',share)
     if field_parts:
         logo,action=field_parts
         return '<!-- acb-property-nav:start -->\n<header class="acb-field-header'+(' acb-fullbleed' if current=='advent' else '')+'"><nav id="acb-property-nav" class="acb-field-nav" aria-label="Angry Citizens Brigade properties"><div class="field-brand">'+logo+'</div><ul class="acb-nav-list">'+links+'</ul><div class="field-action">'+action+'</div></nav></header>\n<!-- acb-property-nav:end -->'
@@ -86,7 +89,7 @@ def install(path,current,local=False,game_url=None):
         assert n==1
     s=re.sub(r'<!-- acb-property-nav:start -->.*?<!-- acb-property-nav:end -->\s*','',s,flags=re.S)
     s=re.sub(r'<link[^>]+data-acb-nav-style[^>]*>\s*','',s)
-    s,n=re.subn(r'</head>',lambda m:'<link data-acb-nav-style rel="stylesheet" href="/acb-property-nav.css?v=18">\n'+m.group(),s,count=1,flags=re.I);assert n==1
+    s,n=re.subn(r'</head>',lambda m:'<link data-acb-nav-style rel="stylesheet" href="/acb-property-nav.css?v=21">\n'+m.group(),s,count=1,flags=re.I);assert n==1
     s,n=re.subn(r'<body\b[^>]*>',lambda m:m.group()+'\n'+markup(current,local,game_url,field_parts),s,count=1,flags=re.I);assert n==1
     path.write_text(s)
 def install_alert(directory):

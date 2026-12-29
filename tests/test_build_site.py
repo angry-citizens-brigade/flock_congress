@@ -88,6 +88,12 @@ Released: 2026-12-14
                     content = entry.read_text()
                     self.assertEqual(content.count('id="acb-property-nav"'), 1)
                     self.assertEqual(content.count('data-acb-nav-style'), 1)
+                    self.assertEqual(content.count('id="propertyShare"'), 1)
+                    self.assertEqual(content.count('id="propertyShareDialog"'), 1)
+                    self.assertIn('data-share-title="Flock Congress" data-share-url="https://flock-congress.pages.dev/"', content)
+                    self.assertIn('/acb-property-share.js?v=', content)
+                    self.assertIn('/acb-property-share.css?v=', content)
+
                     self.assertIn('data-acb-property="flock" href="https://flock-congress.pages.dev/" aria-current="page"', content)
                     for name in ("field", "flock", "advent", "hunt"):
                         self.assertEqual(content.count(f'data-acb-property="{name}"'), 1)
@@ -108,11 +114,15 @@ Released: 2026-12-14
                     else:
                         self.assertIn('name="robots" content="noindex, follow"', content)
                         self.assertNotIn('rel="canonical"', content)
-                    self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
-                    self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
-                    self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
-                    with self.assertRaises(ValueError):
-                        with_web_analytics(content)
+                    if relative in SEO_PAGES:
+                        self.assertEqual(content.count(WEB_ANALYTICS_SNIPPET), 1)
+                        self.assertEqual(content.count("https://static.cloudflareinsights.com/beacon.min.js"), 1)
+                        self.assertIn(WEB_ANALYTICS_SNIPPET + "</body>", content)
+                        with self.assertRaises(ValueError):
+                            with_web_analytics(content)
+                    else:
+                        self.assertNotIn(WEB_ANALYTICS_SNIPPET, content)
+                        self.assertNotIn("https://static.cloudflareinsights.com/beacon.min.js", content)
             self.assertEqual((root / "dist/index.html").read_bytes(), (root / "dist/explorer.html").read_bytes())
             sitemap = ElementTree.parse(root / "dist/sitemap.xml")
             urls = {x.text for x in sitemap.findall(".//{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}

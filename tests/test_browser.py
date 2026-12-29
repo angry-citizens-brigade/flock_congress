@@ -12,6 +12,7 @@ from threading import Event, Thread
 import unittest
 
 from scripts.build_site import build
+from scripts.qa_browser_flags import analytics_browser_flags
 
 HERE = Path(__file__).resolve().parent
 MAC_CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
@@ -35,6 +36,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_property_share_canonical_url_desktop_and_phone(self):
+        self.check_custody_fixture("property-share.html", real_paint=True)
+
     def test_red_alert_on_actual_board_desktop_and_phone(self):
         self.check_custody_fixture("red-alert.html", real_paint=True, include_changelog=True)
 
@@ -361,7 +365,7 @@ reportFixture();
             thread.start()
             try:
                 command = [CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                            *(["--force-prefers-reduced-motion"] if reduced_motion else []),
                            "--user-data-dir=" + str(root / "chrome"),
                            f"http://127.0.0.1:{server.server_port}/{fixture}"
@@ -419,7 +423,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                         "--force-prefers-reduced-motion", "--virtual-time-budget=15000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/{fixture}",
@@ -445,7 +449,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                         "--virtual-time-budget=15000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/test-custody-motion.html",
@@ -495,7 +499,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                         "--force-prefers-reduced-motion", "--virtual-time-budget=24000",
                         "--user-data-dir=" + str(root / "chrome"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/text-sources-replay-today.html",
@@ -1535,7 +1539,7 @@ reportFixture();
                 try:
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                         "--force-prefers-reduced-motion", "--virtual-time-budget=8000",
                         "--user-data-dir=" + str(root / "chrome-current"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/forecast-current.html",
@@ -1544,7 +1548,7 @@ reportFixture();
                     self.assertIn('data-result="pass"', current_body.group() if current_body else result.stdout)
                     result = subprocess.run([
                         CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                         "--virtual-time-budget=90000",
                         "--user-data-dir=" + str(root / "chrome-latest"), "--dump-dom",
                         f"http://127.0.0.1:{server.server_port}/latest-board.html",
@@ -1555,7 +1559,7 @@ reportFixture();
                         with self.subTest(motion=bool(query)):
                             result = subprocess.run([
                                 CHROME, "--headless", "--disable-gpu", "--no-first-run",
-                           "--host-resolver-rules=MAP static.cloudflareinsights.com ~NOTFOUND",
+                           *analytics_browser_flags(),
                                 *motion_flags, "--virtual-time-budget=8000",
                                 "--user-data-dir=" + str(Path(workspace) / ("chrome-motion" if query else "chrome-reduced")), "--dump-dom",
                                 f"http://127.0.0.1:{server.server_port}/board-badges.html{query}",

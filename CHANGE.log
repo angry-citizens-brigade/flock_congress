@@ -6,6 +6,12 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.7
+
+Released: 2026-12-29
+
+- Add the shared, accessible Share Flock Congress control. Native sharing, copying and optional social links use only the public homepage URL, without sharing board state, replay selection or private data.
+
 ## v.2.0.6
 
 Released: 2026-12-29
