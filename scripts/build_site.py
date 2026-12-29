@@ -309,12 +309,12 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             install(target, "flock", game_url=game_url)
             share_dialog = f"""<dialog id="propertyShareDialog" class="property-share-dialog" aria-labelledby="propertyShareTitle">
 <div class="property-share-modal-top"><h2 id="propertyShareTitle">Share Flock Congress</h2><button type="button" id="closePropertyShare" autofocus>Close</button></div>
-<p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
+<svg class="acb-panel-share-lead" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5m-2 3h5v11H4V10h5"/></svg><p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
 <div class="property-share-actions"><button type="button" id="nativePropertyShare"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button><button type="button" id="copyPropertyLink">Copy link</button></div>
 <div class="property-share-networks" aria-label="Share options"></div>
 <p id="propertyShareStatus" role="status" aria-live="polite"></p>
 <input id="propertyShareUrl" type="url" aria-label="Public Flock Congress link" readonly value="{SITE_ORIGIN}/" hidden>
-</dialog>
+<a class="acb-civic-study" href="https://static1.squarespace.com/static/67ead1d67cfe8944d45170dd/t/68d303702e3b2b315776617b/1771948878481/cmf-citizen-centric-advocacy.pdf#page=13" target="_blank" rel="noopener noreferrer">Letting them know what you think works ↗</a></dialog>
 <script src="/acb-property-share.js?v={share_script}" defer></script>
 """
             html = target.read_text(encoding="utf-8")

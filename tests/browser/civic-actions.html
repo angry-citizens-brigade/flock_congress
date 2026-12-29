@@ -21,8 +21,9 @@ async function until(check,message){for(let i=0;i<150;i++){if(check())return;awa
      assert(modal.open&&q('#acb-civic-title').textContent===labels[action]&&!panel.hidden&&modal.contains(d.activeElement),width+' shared '+action+' dialog opens and takes focus');
      assert([...modal.querySelectorAll('[data-acb-civic-panel]')].filter(p=>!p.hidden).length===1,width+' only requested panel visible');
      if(action==='call')assert(panel.querySelector('a').getAttribute('href')==='tel:+12022243121',width+' explicit dial link, no auto dial');
-     if(action==='write')assert([...panel.querySelectorAll('a')].map(a=>a.href).join('|')==='https://www.senate.gov/senators/senators-contact.htm|https://www.house.gov/representatives/find-your-representative',width+' official constituent contact links');
-     if(action==='assemble')assert([...panel.querySelectorAll('a')].map(a=>a.href).join('|')==='https://www.codepink.org/peacemaker|https://50501.co/connect/chapters/|https://indivisible.org/resource/how-have-successful-district-office-visit/',width+' approved peaceful visit links');
+     if(action==='write')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.senate.gov/senators/senators-contact.htm|https://www.house.gov/representatives/find-your-representative',width+' official constituent contact links');
+     if(action==='assemble')assert([...panel.querySelectorAll('a:not(.acb-civic-study)')].map(a=>a.href).join('|')==='https://www.codepink.org/peacemaker|https://50501.co/connect/chapters/|https://indivisible.org/resource/how-have-successful-district-office-visit/',width+' approved peaceful visit links');
+     assert(panel.lastElementChild.classList.contains('acb-civic-study')&&panel.lastElementChild.href.endsWith('cmf-citizen-centric-advocacy.pdf#page=13'),width+' final evidence link');
      q('.acb-civic-close').click();await paint(w);
      assert(!modal.open&&d.activeElement===button,width+' civic close returns focus');
    };

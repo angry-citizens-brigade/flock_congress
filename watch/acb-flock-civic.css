@@ -7,7 +7,7 @@
  #board-civic-actions button:hover{background:#e2ede2}
  #board-civic-actions button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
  #board-civic-actions button img,#board-civic-actions button .property-share-icon svg{display:block;width:1.85rem;height:1.85rem;object-fit:contain;pointer-events:none}
- #board-civic-actions button .acb-civic-assemble-icon{width:36px;height:32px}
+ #board-civic-actions button .acb-civic-assemble-icon{width:44px;height:40px}
  #board-civic-actions button span:not(.property-share-icon){display:none}
  #board-civic-actions .property-share-icon{color:#17374c}
 }

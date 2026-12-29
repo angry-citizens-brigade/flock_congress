@@ -39,3 +39,25 @@
 #acb-civic-dialog .acb-civic-links{display:grid;gap:10px}
 #acb-civic-dialog a:focus-visible,#acb-civic-dialog button:focus-visible{outline:3px solid #dba937;outline-offset:3px}
 #acb-civic-dialog [hidden]{display:none!important}
+
+/* Enlarge only the original detailed Assemble illustration; other icons and layout stay as-is. */
+#acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"]{gap:0;padding:2px 3px}
+#acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] img.acb-civic-assemble-icon{width:70px;height:51px;max-width:100%}
+@media(max-width:900px){
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] img.acb-civic-assemble-icon{width:58px;height:41px;max-width:100%}
+}
+#acb-civic-dialog .acb-civic-panel-assemble{display:block;width:132px;height:auto;max-width:100%;margin:16px 0 0}
+#acb-civic-dialog .acb-civic-panel-assemble+p{margin-top:8px}
+
+/* Evidence button at the end of every civic/share panel. */
+:is(#acb-civic-dialog,#gameShareDialog,#propertyShareDialog,#board-share-dialog) a.acb-civic-study{box-sizing:border-box;display:flex;align-items:center;justify-content:flex-start;width:100%;min-height:44px;margin:10px 0 0;padding:10px 14px;border:1px solid #9fb3d8;border-radius:8px;background:#fff;color:#004ed5;font:750 16px/1.25 system-ui,-apple-system,sans-serif;text-decoration:none;overflow-wrap:anywhere}
+:is(#acb-civic-dialog,#gameShareDialog,#propertyShareDialog,#board-share-dialog) a.acb-civic-study:hover{background:#eaf1ff;text-decoration:underline}
+:is(#acb-civic-dialog,#gameShareDialog,#propertyShareDialog,#board-share-dialog) a.acb-civic-study:focus-visible{outline:3px solid #dba937;outline-offset:3px}
+
+/* Share follows the same icon-above-label hierarchy on desktop; mobile was already stacked. */
+@media(min-width:901px){
+ #acb-property-nav .acb-civic-actions :is(.game-share-button,.property-share-button){box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:124px;height:68px;min-height:68px;max-width:100%;padding:4px 5px;margin:0;font:800 12px/1.1 system-ui,-apple-system,sans-serif;white-space:normal;text-align:center}
+}
+#acb-civic-dialog .acb-panel-lead{display:block;width:46px;height:46px;object-fit:contain;margin:16px 0 0}
+#acb-civic-dialog .acb-panel-lead+p{margin-top:8px}
+:is(#gameShareDialog,#propertyShareDialog,#board-share-dialog) .acb-panel-share-lead{display:block;width:46px;height:46px;color:#004ed5;margin:12px 0 4px}
