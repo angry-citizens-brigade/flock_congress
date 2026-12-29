@@ -14,7 +14,7 @@ async function until(check,message){for(let i=0;i<150;i++){if(check())return;awa
    const headerButtons=[...header.querySelectorAll('.acb-civic-actions button')];
    assert(headerButtons.map(b=>b.dataset.acbCivicAction||'share').join()===expected.join(),width+' header action order');
    const exercise=async(button,action)=>{
-     const labels={call:'Call your employees',write:'Write your representative',assemble:'Assemble to visit your congressional employee'};
+     const labels={call:'Call your congressional employee',write:'Write your congressional employee',assemble:'Assemble to visit your congressional employee'};
      button.focus();assert(d.activeElement===button,width+' focus '+action);
      button.click();await paint(w);
      const panel=modal.querySelector('[data-acb-civic-panel="'+action+'"]');

@@ -85,3 +85,13 @@
 @media(max-width:520px){
  #acb-civic-dialog:has([data-acb-civic-panel="assemble"]:not([hidden])) .acb-civic-heading h2{font-size:clamp(16px,5vw,22px)}
 }
+
+/* Visit uses the same action-button wording family; preserve the detailed icon. */
+@media(min-width:901px){
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"]{width:124px}
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{white-space:nowrap}
+}
+@media(max-width:900px){
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-full{display:none}
+ #acb-property-nav .acb-civic-button[data-acb-civic-action="assemble"] .acb-civic-label-short{display:block}
+}
