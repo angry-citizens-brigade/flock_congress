@@ -1043,6 +1043,7 @@
         if(combined)option.dataset.actColor='neutral';
         option.value=String(i);
         option.dataset.kind=stop.today?'today':stop.calendarOnly?'calendar':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
+        if(stop.calendarOnly&&date>todayStop.date)option.dataset.replayExcluded='future-calendar';
         if(stop.today){
           option.dataset.todayLabel=label;
           option.textContent=label+' · '+todayClockTime();

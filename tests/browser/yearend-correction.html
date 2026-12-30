@@ -31,7 +31,11 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
    }
    await show('Dec 31','calendar');await paint();
    assert(!rows().length&&deadlines().length===2,'future pro forma schedule, not an actual adjournment or vote');
-   assert(deadlines().every(r=>r.textContent.includes('Scheduled for')),'future is scheduled only');
+   assert(deadlines().every(r=>r.textContent.includes('Scheduled for'))&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','future is scheduled only and direct-access');
+   await show('Jan 3','calendar');await paint();
+   assert(deadlines().length===1&&deadlines()[0].textContent.includes('11:45 AM ET')&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','next Congress boundary retains its pro forma schedule');
+   q('#replay-last').click();await paint();
+   assert(picker.selectedOptions[0].dataset.kind==='today','Last returns from future notices to final replay snapshot');
    await show('Dec 29','calendar');await paint();
    assert(!q('.custody-canvas [data-event="'+recall+'"] .custody-attention'),'expired recall has no live siren');
    q('#replay-next').click();await paint();

@@ -378,9 +378,12 @@ const frames=[
           picker.value=option.value;picker.dispatchEvent(new doc.defaultView.Event('change'));
           return option;
         };
-        // Archived agenda entries remain explicit in the picker, while the
-        // replay arrows advance only through recorded or currently relevant stops.
-        const allOptions=[...picker.options].filter(option=>option.dataset.kind!=='archived-agenda');
+        // Archived agenda and future chamber-calendar-only entries remain explicit in
+        // the picker. Future calendar notices are scheduled information rather than
+        // legislative replay stops; test those direct-access options separately.
+        const directCalendar=[...picker.options].filter(option=>option.dataset.replayExcluded==='future-calendar');
+        assert(directCalendar.every(option=>option.dataset.kind==='calendar'),'only future calendar snapshots are directly accessible without replay');
+        const allOptions=[...picker.options].filter(option=>option.dataset.kind!=='archived-agenda'&&option.dataset.replayExcluded!=='future-calendar');
         const expected=allOptions.filter(o=>o.dataset.kind==='recorded');
         assert(expected.length>=34,'combined replay includes its full historical run');
         // Advancing the Dec. 8 referral adds a train to a crowded node.
@@ -447,7 +450,7 @@ const frames=[
           if(q('#replay-next').disabled)break;
           q('#replay-next').click();
         }
-        assert(allOptions.every(o=>visited.has(o.value)),'forward arrows visit every navigable menu option');
+        assert(allOptions.every(o=>visited.has(o.value))&&directCalendar.every(o=>!visited.has(o.value)),'forward arrows visit every replay option and skip direct-access future calendar notices');
         const firstStop=q('#replay-first'),lastStop=q('#replay-last');
         const navArrows=[...doc.querySelectorAll('.replay-arrows button:not(#replay-today) svg')];
         const pathShapes=navArrows.map(svg=>svg.querySelector('path:not(.timeline-stop-line)').getAttribute('d'));
@@ -471,6 +474,13 @@ const frames=[
           assert(picker.value===value,'Previous exactly reverses the forward replay');
         }
         assert(q('#replay-prev').disabled,'rewind returns to the first event');
+        for(const option of directCalendar){
+          picker.value=option.value;picker.dispatchEvent(new doc.defaultView.Event('change'));
+          assert(picker.value===option.value&&mobile.value===option.value,'future calendar is reachable directly in both menus');
+          assert(q('#replay-day-entity-list [data-activity-deadline]'),'future calendar shows its sourced schedule');
+        }
+        firstStop.click();
+        assert(q('#replay-prev').disabled&&picker.value===earliest,'direct calendar can return to the start of legislative replay');
         jump('4:37 p.m. ET · House passes H.R. 8800');
         assert(!q('.custody-overflow')&&!row('house').querySelector('[hidden]'),
           'the longest House train keeps every badge visible, without an ellipsis');
