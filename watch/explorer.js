@@ -638,13 +638,13 @@
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
         !stop.prediction||byId.get(stop.prediction.id)?.forecast?.active!==false);
+    const stops=replayFrames.slice(1).filter(isPublicReplay);
     const historicalFrames=historical.flatMap(stop=>slicesByStop.get(stop)).filter(isPublicReplay);
     // Calendar-only snapshots are not legislative events, forecasts or custody movements.
     const calendarFrames=realToday()>=(data.yearEndCalendar?.announced??'9999-01-01')?
       (data.yearEndCalendar?.dates??[]).filter(date=>!historicalFrames.some(stop=>byId.get(stop.records[0])?.date===date))
         .map(date=>({date,calendarOnly:true,label:'Congressional schedule',records:[]})):[];
-    const stops=[...historicalFrames,...calendarFrames,
-      ...replayFrames.slice(1).filter(stop=>stop.prediction&&isPublicReplay(stop))];
+    stops.splice(historicalFrames.length,0,...calendarFrames);
     const historyEnd=historicalFrames.length+calendarFrames.length-1;
     const todayIndex=stops.length;
     const todayStop={today:true,label:'Today’s board',records:[]};
@@ -704,8 +704,8 @@
         eventDate(stop)===todayStop.date&&stopInScope(stop));
       return first<0?todayIndex:first;
     };
-    const orderedStops=(scoped=true,includeArchives=false)=>stops.map((_,index)=>index)
-      .filter(i=>!scoped||stopInScope(stops[i])&&(includeArchives||!historicAgenda(stops[i].prediction))&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
+    const orderedStops=(scoped=true,includeArchives=false,includeFutureCalendars=false)=>stops.map((_,index)=>index)
+      .filter(i=>!scoped||stopInScope(stops[i])&&(includeFutureCalendars||!stops[i].calendarOnly||stops[i].date<todayStop.date)&&(includeArchives||!historicAgenda(stops[i].prediction))&&(i!==todayIndex||todayLanding()===todayIndex)).sort((a,b)=>offsets[a]-offsets[b]||
       Number(!!stops[a].prediction)-Number(!!stops[b].prediction)||a-b);
     const sameAsPreviousForecast=new Set(), forecastSignatures=new Map();
     let previousForecast;
@@ -1009,7 +1009,7 @@
       // Playback keeps its separate, forward chronological order.
       const dateLabel=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'UTC'});
       const datedYear=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric',timeZone:'UTC'});
-      const choices=orderedStops(true,true);
+      const choices=orderedStops(true,true,true);
       // The phone opens on the calendar snapshot, even when Today also has
       // a separate listed event. A native select needs an option for its value.
       if(index===todayIndex&&!choices.includes(todayIndex))choices.push(todayIndex);
@@ -3975,7 +3975,8 @@
         slider.setAttribute('aria-valuetext',description);
         const order=orderedStops();
         firstButton.disabled=prev.disabled=index===order[0];
-        lastButton.disabled=next.disabled=index===order.at(-1);
+        lastButton.disabled=index===order.at(-1);
+        next.disabled=lastButton.disabled||!!stop.calendarOnly&&currentDate>todayStop.date&&!order.some(i=>offsets[i]>offsets[index]);
         todayButton.setAttribute('aria-pressed',String(currentDate===todayStop.date));
         updateTodaySelection(stop);
         refreshPlayButton();
@@ -4775,7 +4776,7 @@
       queueTextSources(!staticSources);
     }
     function nearestStop(){
-      const at=Number(slider.value),visible=orderedStops();
+      const at=Number(slider.value),visible=orderedStops(true,false,true);
       let nearest=visible.includes(selected)?selected:todayLanding();
       for(const i of visible)
         if(Math.abs(at-Number(sliderPosition(i)))<Math.abs(at-Number(sliderPosition(nearest))))nearest=i;
@@ -4924,7 +4925,7 @@
       const today=offsets[todayIndex];
       if(data.backbone?.nativeVersion)
         return activitiesOnDay(today).size?inScopeHistory(today):[];
-      const date=[...historyByDay.keys()].reverse().find(day=>day<=today&&inScopeHistory(day).length);
+      const date=[...historyByDay.keys()].reverse().find(day=>day<=today&&inScopeHistory(day).some(i=>stops[i].records.length));
       return date===undefined?[]:inScopeHistory(date);
     }
     function refreshPlayButton(){

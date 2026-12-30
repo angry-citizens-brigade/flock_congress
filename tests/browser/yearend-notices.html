@@ -16,11 +16,14 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
       document.body.append(f); await loaded;
       const d=f.contentDocument,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];
       await new Promise(resolve=>f.contentWindow.requestAnimationFrame(()=>f.contentWindow.requestAnimationFrame(resolve)));
+      for(let i=0;i<100&&!q('.custody-canvas');i++)await new Promise(r=>setTimeout(r,25));
+      assert(q('.custody-canvas'),'board loaded');
       const today=q('#forecast-select option[data-kind="today"]');
       if(today&&!today.selected){
         q('#forecast-select').value=today.value;
         q('#forecast-select').dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}));
       }
+      await new Promise(resolve=>f.contentWindow.requestAnimationFrame(()=>f.contentWindow.requestAnimationFrame(resolve)));
       q('#replay-day-entity').click();
       const list=q('#replay-day-entity-list');
       const rows=[...list.querySelectorAll('[data-chamber-notice]')];
