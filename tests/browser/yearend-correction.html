@@ -1,0 +1,56 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
+(async()=>{try{
+ for(const [width,height] of [[1440,900],[375,667],[320,568]]){
+  const f=document.createElement('iframe');f.width=width;f.height=height;f.src='/';
+  await new Promise(r=>{f.onload=r;document.body.append(f)});
+  const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+  const paint=()=>new Promise(r=>w.requestAnimationFrame(()=>w.requestAnimationFrame(r)));
+  const picker=q(width<761?'#replay-mobile-date':'#forecast-select');
+  for(let i=0;i<160&&(!q('.custody-canvas')||![...picker.options].some(o=>o.dataset.kind==='calendar'));i++)await new Promise(r=>setTimeout(r,25));
+  assert(q('.custody-canvas')&&[...picker.options].some(o=>o.dataset.kind==='calendar'),'calendar initialized '+width);
+  const holder=bill=>q('.custody-train.active[data-bill="'+bill+'"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+  const menu=q('#replay-day-entity'), list=q('#replay-day-entity-list');
+  const show=async(pattern,kind)=>{const option=[...picker.options].find(o=>o.textContent.includes(pattern)&&(!kind||o.dataset.kind===kind));assert(option,'missing '+pattern);picker.value=option.value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));await paint();};
+  const rows=()=>[...list.querySelectorAll('[data-chamber-notice]')];
+  const deadlines=()=>[...list.querySelectorAll('[data-activity-deadline]')];
+  const recall='ndaa-rogers-recall-request-dec22';
+  const states=()=>['ndaa-compromise','senate','organ','s1353'].map(holder).join(',');
+  for(let pass=0;pass<2;pass++){
+   await show('Dec 29','calendar');await paint();
+   assert(rows().length===2,'Dec 29 both chambers adjourned '+width);
+   assert(menu.firstElementChild.textContent==='Congressional schedule'&&list.querySelector('.board-day-panel-hint').textContent==='Official chamber schedule','notice-only UI is not presented as a list of legislative actions');
+   assert(rows().every(r=>r.textContent.includes('Dec 31')),'correct Dec 31 return');
+   const baseline=states();
+   for(const date of [24,25,26,27,28,29]){
+    await show('Dec '+date,'calendar');await paint();
+    assert(rows().length===2,'adjournments '+date+' '+width);
+    assert(deadlines().length===([24,28].includes(date)?2:0),'schedule record count '+date);
+    assert(states()===baseline,'calendar selection must not move trains '+date);
+    if([24,28].includes(date))assert(deadlines().every(r=>r.textContent.includes('Held at')&&r.querySelector('a').hostname==='www.govinfo.gov'),'completed exact sessions');
+   }
+   await show('Dec 31','calendar');await paint();
+   assert(!rows().length&&deadlines().length===2,'future pro forma schedule, not an actual adjournment or vote');
+   assert(deadlines().every(r=>r.textContent.includes('Scheduled for'))&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','future is scheduled only and direct-access');
+   await show('Jan 3','calendar');await paint();
+   assert(deadlines().length===1&&deadlines()[0].textContent.includes('11:45 AM ET')&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','next Congress boundary retains its pro forma schedule');
+   q('#replay-last').click();await paint();
+   assert(picker.selectedOptions[0].dataset.kind==='today','Last returns from future notices to final replay snapshot');
+   await show('Dec 29','calendar');await paint();
+   assert(!q('.custody-canvas [data-event="'+recall+'"] .custody-attention'),'expired recall has no live siren');
+   q('#replay-next').click();await paint();
+   q('#replay-prev').click();await paint();
+   assert(states()===baseline,'arrows do not invent changes');
+   assert(q('.custody-train.active[data-bill="organ"] .custody-enacted'),'Organ signed');
+   assert(holder('s1353')==='pr'&&!q('.custody-train.active[data-bill="s1353"] .custody-enacted'),'FISA at President, not enacted');
+   q('#board-text-sources').click();await paint();
+  }
+  const ndaa=q('[data-carrier-forecast="NDAA"]');
+  assert(ndaa.textContent.includes('No attachment or vote confirmed')&&![...ndaa.querySelectorAll('[data-carrier-estimate]')].some(e=>!e.hidden),'no live percentage');
+  assert(!q('[data-carrier-forecast="Organ"]').textContent.includes('not shown as enacted'),'no stale enactment label');
+  assert(!q('#board-ab-compare'),'A vs B excluded from hotfix');
+  f.remove();
+ }
+ document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message}})();
+</script>

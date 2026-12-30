@@ -938,7 +938,6 @@
         if(active&&!active.badge.contains(e.target)&&!active.control?.contains(e.target)&&!active.face.contains(e.target))closeBadgeExpansion();
       },true);
       document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBadgeExpansion();});
-      board.addEventListener('flock:ab-mode-start',closeBadgeExpansion);
     }
 
     // Reserve ports from the full board history. Filtering Acts or rewinding
@@ -2142,7 +2141,8 @@
             const enactment=policySource?{...train.enactment,custodyCarryPolicyFrom:policySource}:train.enactment;
             appendInOrder(record(enactment,'Became law','custody-enacted','law'),rank(train.enactment));
           }
-          for(const event of speeches){
+          for(const sourceEvent of speeches){
+            const event=sourceEvent.custodyAttentionUntil&&selectedDate>sourceEvent.custodyAttentionUntil?{...sourceEvent,custodyAttention:null}:sourceEvent;
             const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
             const {partial,turns,qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
             const count=event.debateTurns&&turns.length?' · '+turns.length+(partial?' verified so far':''):'';
@@ -2382,9 +2382,7 @@
             });
           }
         }
-        // A/B selection keeps the compact targets visible; explicit phone
-        // expansion is still available, while automatic previews resume on exit.
-        const reveal=()=>{if(!board.closest('.flow-viewport')?.hasAttribute('data-ab-selecting'))showBadgeExpansion(badge,control,text);};
+        const reveal=()=>showBadgeExpansion(badge,control,text);
         const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
         badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse'&&!e.buttons)reveal();});
         badge.addEventListener('pointerleave',e=>{

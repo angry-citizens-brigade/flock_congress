@@ -7,7 +7,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
       ['2026-12-23T18:00:00Z',['Senate','House']],
       ['2026-12-24T11:00:00Z',['Senate','House']],
       ['2026-12-24T12:00:00Z',['House']],
-      ['2026-12-24T16:00:00Z',[]]
+      ['2026-12-24T16:00:00Z',['Senate']]
     ]){
       const f=document.createElement('iframe');
       f.width=width; f.height=920;
@@ -16,26 +16,29 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
       document.body.append(f); await loaded;
       const d=f.contentDocument,q=s=>d.querySelector(s),qa=s=>[...d.querySelectorAll(s)];
       await new Promise(resolve=>f.contentWindow.requestAnimationFrame(()=>f.contentWindow.requestAnimationFrame(resolve)));
+      for(let i=0;i<100&&!q('.custody-canvas');i++)await new Promise(r=>setTimeout(r,25));
+      assert(q('.custody-canvas'),'board loaded');
       const today=q('#forecast-select option[data-kind="today"]');
       if(today&&!today.selected){
         q('#forecast-select').value=today.value;
         q('#forecast-select').dispatchEvent(new f.contentWindow.Event('change',{bubbles:true}));
       }
+      await new Promise(resolve=>f.contentWindow.requestAnimationFrame(()=>f.contentWindow.requestAnimationFrame(resolve)));
       q('#replay-day-entity').click();
       const list=q('#replay-day-entity-list');
       const rows=[...list.querySelectorAll('[data-chamber-notice]')];
       assert(rows.map(r=>r.dataset.chamberNotice).join()===expected.join(),'active notices '+instant+' '+width+': '+rows.map(r=>r.dataset.chamberNotice));
       for(const r of rows){
         const house=r.dataset.chamberNotice==='House';
-        assert(r.querySelector('time').dateTime===(house?'2026-12-24T11:00:00-05:00':'2026-12-24T07:00:00-05:00'),'return time');
+        assert(r.querySelector('time').dateTime===(house?'2026-12-24T11:00:00-05:00':instant==='2026-12-24T16:00:00Z'?'2026-12-28T13:00:00-05:00':'2026-12-24T07:00:00-05:00'),'return time');
         assert(r.textContent.includes(house?'No NDAA vote announced':'no legislative business expected'),'no inferred votes');
-        assert(r.querySelector('a').hostname===(house?'clerk.house.gov':'www.senate.gov'),'individual official record');
+        assert(r.querySelector('a').hostname===(house?'clerk.house.gov':instant==='2026-12-24T16:00:00Z'?'www.govinfo.gov':'www.senate.gov'),'individual official record');
       }
       const scheduled=[...list.querySelectorAll('[data-activity-deadline]')];
       assert(scheduled.length===(instant.startsWith('2026-12-24')?2:0),'calendar notice count');
       if(scheduled.length){
         const [senate,house]=scheduled;
-        assert(senate.querySelector('time').dateTime==='2026-12-24T07:00:00-05:00'&&senate.textContent.includes('not a scheduled vote'),'Senate pro forma meeting');
+        assert(senate.querySelector('time').dateTime==='2026-12-24T07:00:00-05:00'&&senate.textContent.includes(instant==='2026-12-24T16:00:00Z'?'no business was conducted':'not a scheduled vote'),'Senate pro forma meeting');
         assert(house.querySelector('time').dateTime==='2026-12-24T11:00:00-05:00'&&house.querySelector('a').textContent==='House floor schedule'&&house.textContent.includes('No NDAA vote announced'),'House scheduled meeting');
       }
       assert(qa('[data-activity-deadline],[data-chamber-notice]').every(el=>list.contains(el)),'notices only appear in menu');

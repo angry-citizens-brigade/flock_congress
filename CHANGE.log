@@ -6,7 +6,11 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
-- Preview A vs. B text comparisons: select two exact archived editions on the board and open the native GitHub document diff. Comparison-only copies preserve verified source blobs and named legislative actors; original archive paths and line-provenance links stay intact.
+## v.2.0.11
+
+Released: 2026-12-30
+
+- Clarify year-end House district work and Senate pro forma schedules, including completed sessions and adjournment intervals. Keep these notices separate from tracked legislative actions. Retire the unconfirmed NDAA cutoff estimate and expired recall alert; preserve their history. Clarify the signed H.R. 1520 funding outcome. A vs. B remains a separate staging feature.
 
 ## v.2.0.10
 
