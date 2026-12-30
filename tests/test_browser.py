@@ -65,6 +65,10 @@ class BoardBrowserTests(unittest.TestCase):
     def test_yearend_chamber_notices_and_retired_carriers(self):
         self.check_custody_fixture("yearend-notices.html", fixed_now="2026-12-23T18:00:00Z")
 
+    def test_yearend_correction_calendar_replay(self):
+        for reduced in (True, False):
+            self.check_custody_fixture("yearend-correction.html", fixed_now="2026-12-30T18:00:00Z", reduced_motion=reduced)
+
     def test_rogers_public_statement_attention_markers(self):
         self.check_custody_fixture("rogers-recall-statement.html", fixed_now="2026-12-23T18:00:00Z")
 
@@ -613,7 +617,7 @@ reportFixture();
                     }
                     const organCarrier=doc.querySelector('[data-carrier-forecast="Organ"]');
                     if (!organCarrier.textContent.includes('Both chambers agreed') ||
-                        !organCarrier.textContent.includes('not shown as enacted') ||
+                        !organCarrier.textContent.includes('Dec. 12 signing is a separate recorded outcome') ||
                         organCarrier.querySelector('[data-carrier-estimate]'))
                       throw new Error('The accepted Organ text must not retain pre-vote odds');
                     for(const carrier of doc.querySelectorAll('[data-carrier-forecast="Ukraine"]')){

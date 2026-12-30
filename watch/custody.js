@@ -2141,7 +2141,8 @@
             const enactment=policySource?{...train.enactment,custodyCarryPolicyFrom:policySource}:train.enactment;
             appendInOrder(record(enactment,'Became law','custody-enacted','law'),rank(train.enactment));
           }
-          for(const event of speeches){
+          for(const sourceEvent of speeches){
+            const event=sourceEvent.custodyAttentionUntil&&selectedDate>sourceEvent.custodyAttentionUntil?{...sourceEvent,custodyAttention:null}:sourceEvent;
             const mark=event.custodySpeech?'public-speech':event.boardMarker.icon;
             const {partial,turns,qualifying}=actionEvidence(event,data.people,data.campaignSupportSnapshot);
             const count=event.debateTurns&&turns.length?' · '+turns.length+(partial?' verified so far':''):'';

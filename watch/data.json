@@ -19,29 +19,57 @@
       "at": "2026-12-24T07:00:00-05:00",
       "title": "Senate · Pro forma session",
       "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
-      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/",
+      "completedAt": "2026-12-24T07:00:26-05:00",
+      "completedDetail": "Pro forma session held; no business was conducted. Adjourned at 7:00:26 a.m. ET until Dec. 28.",
+      "completedSource": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf#page=20"
     },
     {
       "date": "2026-12-24",
       "at": "2026-12-24T11:00:00-05:00",
-      "title": "House · Scheduled meeting",
+      "title": "House · District work period meeting",
       "detail": "The Speaker designated a district work period through the end of the 119th Congress. No NDAA vote announced.",
       "source": "https://clerk.house.gov/Home/ViewFloorActions?date=12%2F21%2F2026",
-      "sourceLabel": "House floor schedule"
+      "sourceLabel": "House floor schedule",
+      "completedAt": "2026-12-24T11:09:00-05:00",
+      "completedDetail": "House met at 11 a.m. ET and adjourned at 11:09 a.m. ET. Bills and reports were filed, but no recorded or yea-and-nay votes occurred. No NDAA vote.",
+      "completedSource": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf#page=20"
+    },
+    {
+      "date": "2026-12-28",
+      "at": "2026-12-28T10:30:00-05:00",
+      "title": "House · Pro forma session",
+      "detail": "District work period. No NDAA vote announced.",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf#page=22",
+      "sourceLabel": "Congressional Record",
+      "completedAt": "2026-12-28T10:33:00-05:00",
+      "completedDetail": "House met at 10:30 a.m. ET and adjourned at 10:33 a.m. ET. Bills and reports were filed, but no recorded or yea-and-nay votes occurred. No NDAA vote.",
+      "completedSource": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=9"
     },
     {
       "date": "2026-12-28",
       "at": "2026-12-28T13:00:00-05:00",
       "title": "Senate · Pro forma session",
       "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
-      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/",
+      "completedAt": "2026-12-28T13:00:45-05:00",
+      "completedDetail": "Pro forma session held; no business was conducted. Adjourned at 1:00:45 p.m. ET until Dec. 31.",
+      "completedSource": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=8"
     },
     {
       "date": "2026-12-31",
       "at": "2026-12-31T12:00:00-05:00",
       "title": "Senate · Pro forma session",
-      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
-      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+      "detail": "Scheduled pro forma session; no business expected. No vote is scheduled; the schedule can change.",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=10"
+    },
+    {
+      "date": "2026-12-31",
+      "at": "2026-12-31T15:00:00-05:00",
+      "title": "House · Pro forma session",
+      "detail": "Scheduled during the district work period. No NDAA vote announced; the schedule can change.",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=10",
+      "sourceLabel": "Congressional Record"
     },
     {
       "date": "2027-01-03",
@@ -81,9 +109,41 @@
       "scheduledReturn": "2026-12-24T11:00:00-05:00",
       "source": "https://clerk.house.gov/Home/ViewFloorActions?date=12%2F21%2F2026",
       "detail": "District work period through the end of the 119th Congress. No NDAA vote announced."
+    },
+    {
+      "chamber": "Senate",
+      "status": "adjourned",
+      "start": "2026-12-24T07:00:26-05:00",
+      "scheduledReturn": "2026-12-28T13:00:00-05:00",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf#page=20",
+      "detail": "The next meeting is a pro forma session; no legislative business expected."
+    },
+    {
+      "chamber": "House",
+      "status": "adjourned",
+      "start": "2026-12-24T11:09:00-05:00",
+      "scheduledReturn": "2026-12-28T10:30:00-05:00",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-24/pdf/CREC-2026-12-24.pdf#page=20",
+      "detail": "District work period through the end of the 119th Congress. No NDAA vote announced."
+    },
+    {
+      "chamber": "Senate",
+      "status": "adjourned",
+      "start": "2026-12-28T13:00:45-05:00",
+      "scheduledReturn": "2026-12-31T12:00:00-05:00",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=8",
+      "detail": "The next meeting is a pro forma session; no legislative business expected."
+    },
+    {
+      "chamber": "House",
+      "status": "adjourned",
+      "start": "2026-12-28T10:33:00-05:00",
+      "scheduledReturn": "2026-12-31T15:00:00-05:00",
+      "source": "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=9",
+      "detail": "District work period through the end of the 119th Congress. No NDAA vote announced."
     }
   ],
-  "asOf": "2026-12-22",
+  "asOf": "2026-12-30",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -6725,6 +6785,16 @@
         "caption": "Senate receives H.Con.Res. 126 and refers it to Foreign Relations",
         "explanation": "The Senate received the House-passed withdrawal resolution and referred it to the Senate Foreign Relations Committee. The record gives no time and records no Senate vote or approval.",
         "handoff": true
+      },
+      "historicalUpdate": {
+        "date": "2026-12-30",
+        "detail": "The Senate Foreign Relations Committee’s legislation index still lists Dec. 11 as the latest action. Full official bill-status feeds were unavailable in this check; no later handoff or Senate vote has been verified.",
+        "sources": [
+          [
+            "Senate Foreign Relations Committee · legislation index",
+            "https://www.foreign.senate.gov/activities-and-reports/legislation"
+          ]
+        ]
       }
     },
     {
@@ -10757,7 +10827,21 @@
         "label": "S. 1353 · Enrolled bill"
       },
       "custodyWatchReason": "Watch the pending presidential decision; presentment occurred Dec. 21, signature not verified.",
-      "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20"
+      "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20",
+      "historicalUpdate": {
+        "date": "2026-12-30",
+        "detail": "The Dec. 28 House Calendar still records presentment on Dec. 21. No signature, veto or no-action disposition has been verified. Jan. 1 is the nominal tenth day excluding Sundays; no enactment is inferred. The full official bill-status feed was unavailable.",
+        "sources": [
+          [
+            "Dec. 28 House Calendar",
+            "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-28/html/CCAL-119hcal-2026-12-28-pt13.htm#:~:text=Presented%20to%20the%20President%20Dec.%2021%2C%202026"
+          ],
+          [
+            "Enrolled text",
+            "https://www.govinfo.gov/app/details/BILLS-119s1353enr"
+          ]
+        ]
+      }
     },
     {
       "id": "ndaa-rogers-recall-request-dec22",
@@ -10813,7 +10897,22 @@
           "Rep. Ronny Jackson · Dec. 22 statement",
           "https://jackson.house.gov/news/documentsingle.aspx?DocumentID=2649"
         ]
-      ]
+      ],
+      "custodyAttentionUntil": "2026-12-28",
+      "historicalUpdate": {
+        "date": "2026-12-29",
+        "detail": "Dec. 28 has passed. The House and Senate convened in pro forma sessions; no NDAA vote was held. The request to return is historical, not a pending recall or scheduled vote.",
+        "sources": [
+          [
+            "Congressional Record · Dec. 28",
+            "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=10"
+          ],
+          [
+            "House daily digest · Dec. 28",
+            "https://www.govinfo.gov/content/pkg/CREC-2026-12-28/pdf/CREC-2026-12-28.pdf#page=9"
+          ]
+        ]
+      }
     },
     {
       "id": "senate-state-fy27-oversight-jun2",
@@ -24656,7 +24755,7 @@
           "status": "in congressionally approved text"
         }
       ],
-      "lead": "Both chambers agreed to this funding text. It is not shown as enacted.",
+      "lead": "Both chambers agreed to this funding text. The Dec. 12 signing is a separate recorded outcome.",
       "postAgreement": true,
       "resolved": [
         {
@@ -24759,26 +24858,24 @@
     },
     "NDAA": {
       "lead": "No additional text or vote date confirmed for H.R. 11244.",
-      "components": [
-        {
-          "label": "Cutoff for offensive U.S. military funding against Iran",
-          "percent": 5,
-          "why": "The first closed rule was rejected. The submitted amendments have not received a floor vote; no cutoff is in the House-published draft.",
-          "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
-          "showReason": true
-        }
-      ],
+      "components": [],
       "resolved": [
         {
           "label": "Foreign Intelligence Accountability Act (H.R. 11245; FISA Section 702 renewal)",
           "reason": "H.Res. 1691 was rejected. H.R. 11245 is still separate; no replacement attachment route is confirmed.",
           "source": "https://clerk.house.gov/Votes/2026351?Page=1",
           "previousPercent": 65
+        },
+        {
+          "label": "Cutoff for offensive U.S. military funding against Iran",
+          "reason": "No attachment or vote confirmed. The House defense bill failed on Dec. 16 and the Senate’s motion to proceed to its defense bill remained blocked on Dec. 20. The proposed cutoff has not been adopted.",
+          "source": "https://clerk.house.gov/Votes/2026366",
+          "previousPercent": 5
         }
       ],
       "retiredEstimates": {
         "windowEnded": "2026-12-23",
-        "reason": "Government funding and Farm Bill became law separately; no new attachment verified.",
+        "reason": "Government funding and Farm Bill became law separately; the Dec. 28 recall request did not produce an NDAA vote. No new attachment verified.",
         "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-11270-signed-into-law/",
         "components": [
           {
@@ -24793,6 +24890,13 @@
             "percent": 5,
             "why": "The House is putting the Farm Bill on a separate track under H.R. 11270.",
             "source": "https://rules.house.gov/bill/119/hr-11270"
+          },
+          {
+            "label": "Cutoff for offensive U.S. military funding against Iran",
+            "percent": 5,
+            "why": "The first closed rule was rejected. The submitted amendments have not received a floor vote; no cutoff is in the House-published draft.",
+            "source": "https://rules.house.gov/bill/119/NDAA-FY-27",
+            "showReason": true
           }
         ]
       }
@@ -25800,5 +25904,20 @@
         "checkedOn": "2026-12-29"
       }
     }
+  },
+  "yearEndCalendar": {
+    "announced": "2026-12-21",
+    "dates": [
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+      "2026-12-26",
+      "2026-12-27",
+      "2026-12-28",
+      "2026-12-29",
+      "2026-12-30",
+      "2026-12-31",
+      "2027-01-03"
+    ]
   }
 }

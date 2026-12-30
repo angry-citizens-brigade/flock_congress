@@ -638,9 +638,14 @@
       (stop.prediction?.scheduled?!!byId.get(stop.prediction.id)?.scheduled:
         stop.prediction?.votes?stop.prediction.votes.some(vote=>vote.forecast.active!==false):
         !stop.prediction||byId.get(stop.prediction.id)?.forecast?.active!==false);
-    const stops=replayFrames.slice(1).filter(isPublicReplay);
     const historicalFrames=historical.flatMap(stop=>slicesByStop.get(stop)).filter(isPublicReplay);
-    const historyEnd=historicalFrames.length-1;
+    // Calendar-only snapshots are not legislative events, forecasts or custody movements.
+    const calendarFrames=realToday()>=(data.yearEndCalendar?.announced??'9999-01-01')?
+      (data.yearEndCalendar?.dates??[]).filter(date=>!historicalFrames.some(stop=>byId.get(stop.records[0])?.date===date))
+        .map(date=>({date,calendarOnly:true,label:'Congressional schedule',records:[]})):[];
+    const stops=[...historicalFrames,...calendarFrames,
+      ...replayFrames.slice(1).filter(stop=>stop.prediction&&isPublicReplay(stop))];
+    const historyEnd=historicalFrames.length+calendarFrames.length-1;
     const todayIndex=stops.length;
     const todayStop={today:true,label:'Today’s board',records:[]};
     stops.push(todayStop);
@@ -661,7 +666,8 @@
     const historicAgenda=prediction=>prediction?.agenda?.historical&&prediction.date<todayStop.date;
     const forecastExpired=stop=>!!stop?.prediction&&!stop.prediction.agenda?.historical&&(stop.prediction.scheduled?
       !!reachedScheduleResult(stop.prediction.id):stop.prediction.date<todayStop.date);
-    const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
+    const stopInScope=stop=>!forecastExpired(stop)&&(stop.today||(stop.calendarOnly?
+      stop.date!==todayStop.date&&(stop.date<todayStop.date||(data.activityDeadlines??[]).some(n=>n.date===stop.date)):stop.prediction?(stop.prediction.acts?predictionActs(stop.prediction).some(act=>selectedActs.has(act)):
         predictionActs(stop.prediction).every(act=>selectedActs.has(act))):
       stop.records.some(id=>recordInScope(byId.get(id)))));
     const stopRoute=stop=>stop.prediction?.packageRoute??stop.prediction?.replayKey??stop.prediction?.id??stop.records[0];
@@ -832,7 +838,10 @@
     todayNoticeCount.setAttribute('aria-hidden','true');
     const deadlinesOn=date=>(data.activityDeadlines??[]).filter(record=>record.date===date);
     const chambersOn=date=>(data.chamberNotices??[]).filter(notice=>{
-      if(date!==todayStop.date)return date===notice.start.slice(0,10);
+      // On historical days show the adjournment spanning the end of the day;
+      // on Today use the exact clock. Do not infer future adjournment times.
+      if(date<todayStop.date)return notice.start.slice(0,10)<=date&&date<notice.scheduledReturn.slice(0,10);
+      if(date>todayStop.date)return false;
       const now=Date.now();
       return Date.parse(notice.start)<=now&&now<Date.parse(notice.scheduledReturn);
     });
@@ -1029,11 +1038,11 @@
           forecast?'Forecast: '+(prediction.menuLabel??prediction.label)+scenario+repeatedForecastNote(i):
           historyChoiceLabel(stop);
         const time=event?.timeEastern?event.timeEastern+' ET':schedule?.startEastern;
-        const label=[date===todayStop.date?'Today':null,day,stop.today?null:namespace,time,description].filter(Boolean).join(' · ');
+        const label=[date===todayStop.date?'Today':null,day,stop.today||stop.calendarOnly?null:namespace,time,description].filter(Boolean).join(' · ');
         const option=tagActs(el('option',label),scope);
         if(combined)option.dataset.actColor='neutral';
         option.value=String(i);
-        option.dataset.kind=stop.today?'today':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
+        option.dataset.kind=stop.today?'today':stop.calendarOnly?'calendar':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
         if(stop.today){
           option.dataset.todayLabel=label;
           option.textContent=label+' · '+todayClockTime();
@@ -1054,6 +1063,7 @@
       }
     }
     function historyChoiceLabel(stop){
+      if(stop.calendarOnly)return stop.label;
       const key=stop.records[0];
       const member=id=>{
         const person=data.people[id];
@@ -2655,16 +2665,18 @@
       for(const record of deadlines){
         const line=el('div',null,'board-day-headline');
         line.dataset.activityDeadline=record.date;
+        const completed=record.completedAt&&dayPickerDate<=todayStop.date&&Date.parse(record.completedAt)<=Date.now();
         let when;
         if(record.at){
           const scheduled=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'America/New_York'}).format(new Date(record.at));
-          when=el('time','Scheduled for '+scheduled+' ET');
+          when=el('time',(completed?'Held at ':'Scheduled for ')+scheduled+' ET');
           when.dateTime=record.at;
         }else when=el('span',record.when??'Time not announced');
         const source=el('a',record.sourceLabel??'Senate floor schedule','board-day-source');
-        Object.assign(source,{href:record.source,target:'_blank',rel:'noopener noreferrer'});
+        Object.assign(source,{href:completed?record.completedSource:record.source,target:'_blank',rel:'noopener noreferrer'});
+        if(completed)source.textContent='Official proceedings';
         line.append(el('strong',record.title),' · ',when,
-          el('div',record.detail),source);
+          el('div',completed?record.completedDetail:record.detail),source);
         dayEntityList.append(line);
       }
       // Notices contribute to the counters without adding board badges or rail marks.
@@ -4079,7 +4091,7 @@
       const carriedRecords=new Set(), standaloneMarkers=new Map(), trainEvidence=new Map(), publicLaws=new Map();
       // A dated schedule replay must not apply actual actions from later days.
       const datedAgenda=stop.prediction?.agenda||stop.prediction?.scheduled;
-      const through=stop.today||datedAgenda?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
+      const through=stop.today||stop.calendarOnly||datedAgenda?historicalFrames.filter(entry=>eventDate(entry)<=currentDate):stops.slice(0,index+1);
       const ukraineActions=[], gateVotes=[], stages=[], trainStages=[], houseRules=new Map(), signingConnectors=new Map();
       const completedRecords=new Set(through.flatMap(entry=>entry.records));
       flow.classList.toggle('replay-organ-agreement-revealed',
@@ -4088,7 +4100,7 @@
       const retiresOn=(record,meta,key)=>meta?.retireBeforeEdge&&
         (billEdgeSteps.get(key+':'+meta.retireBeforeEdge)??-1)>(recordSteps.get(record.id)??Infinity);
       let liveRule=null;
-      const scopeStop=stop.today?through.at(-1):stop;
+      const scopeStop=stop.today||stop.calendarOnly?through.at(-1):stop;
       for(const [step,earlier] of through.entries()){
         // Confirmed evidence has its own styling, separate from forecast context.
         for(const id of earlier.records){
@@ -6877,6 +6889,12 @@
     if(subject?.custodyConductWatch)marks.push('conduct-watch');
     if(subject?.custodyPolicyCaution)marks.push('policy-caution');
     if(subject?.custodyAttention)marks.push('time-sensitive-statement');
+    if(subject?.historicalUpdate&&realToday()>=subject.historicalUpdate.date){
+      const note=el('section',null,'pane-watch-reason');
+      note.append(el('h3','Historical update'),el('p',subject.historicalUpdate.detail));
+      for(const [label,url] of subject.historicalUpdate.sources)note.append(link(label+' ↗',url),' ');
+      inspector.append(note);
+    }
     if(subject?.custodyIsraelPolicy&&['ndaa-11244-published','ndaa-rogers-recall-request-dec22'].includes(subject.id))marks.push('israel-policy-context');
     if(subject?.custodyEditorialMilestone&&subject.custodyEditorialReason)marks.push('editorial-win');
     if(marks.length){
@@ -6895,7 +6913,8 @@
         }else if(kind==='time-sensitive-statement'){
           const alert=el('span','🚨','custody-attention');
           alert.setAttribute('aria-hidden','true');
-          row.append(alert,document.createTextNode(subject.custodyAttention+' This is an editorial attention marker, not a legislative action.'));
+          const expired=subject.custodyAttentionUntil&&realToday()>subject.custodyAttentionUntil;
+          row.append(alert,document.createTextNode((expired?'Historical attention marker (the request date has passed). ':subject.custodyAttention+' ')+'This is an editorial attention marker, not a legislative action.'));
         }else if(kind==='policy-caution'){
           row.append(replayNavigation.icon('conduct-watch'),document.createTextNode('Flagged for scrutiny: '+subject.custodyPolicyCaution.text+' This is Flock’s editorial caution, not a legislative action. '),link('Official §6612 text ↗',subject.custodyPolicyCaution.source));
         }else row.append(replayNavigation.icon(kind),document.createTextNode(kind==='conduct-watch'
