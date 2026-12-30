@@ -938,6 +938,7 @@
         if(active&&!active.badge.contains(e.target)&&!active.control?.contains(e.target)&&!active.face.contains(e.target))closeBadgeExpansion();
       },true);
       document.addEventListener('keydown',e=>{if(e.key==='Escape')closeBadgeExpansion();});
+      board.addEventListener('flock:ab-mode-start',closeBadgeExpansion);
     }
 
     // Reserve ports from the full board history. Filtering Acts or rewinding
@@ -2381,7 +2382,9 @@
             });
           }
         }
-        const reveal=()=>showBadgeExpansion(badge,control,text);
+        // A/B selection keeps the compact targets visible; explicit phone
+        // expansion is still available, while automatic previews resume on exit.
+        const reveal=()=>{if(!board.closest('.flow-viewport')?.hasAttribute('data-ab-selecting'))showBadgeExpansion(badge,control,text);};
         const dismiss=()=>{if(expandedBadge?.badge===badge)closeBadgeExpansion();};
         badge.addEventListener('pointerenter',e=>{if(!touchExpansion.matches&&e.pointerType==='mouse'&&!e.buttons)reveal();});
         badge.addEventListener('pointerleave',e=>{
