@@ -2699,7 +2699,10 @@
       }
       // Each record is one activity even when the map shows several related badges.
       const count=groups.size;
-      dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':'New activity on this day';
+      const calendarOnly=!forecastOnly&&!count&&(deadlines.length||chambers.length);
+      dayEntityHeader.querySelector('.board-day-panel-hint').textContent=calendarOnly?
+        'Official chamber schedule':'Click a badge to navigate to it on the map.';
+      dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':calendarOnly?'Congressional schedule':'New activity on this day';
       dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
       tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
       const noticeCount=deadlines.length+chambers.length;

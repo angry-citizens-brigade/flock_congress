@@ -19,6 +19,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
   for(let pass=0;pass<2;pass++){
    await show('Dec 29','calendar');await paint();
    assert(rows().length===2,'Dec 29 both chambers adjourned '+width);
+   assert(menu.firstElementChild.textContent==='Congressional schedule'&&list.querySelector('.board-day-panel-hint').textContent==='Official chamber schedule','notice-only UI is not presented as a list of legislative actions');
    assert(rows().every(r=>r.textContent.includes('Dec 31')),'correct Dec 31 return');
    const baseline=states();
    for(const date of [24,25,26,27,28,29]){
