@@ -1772,3 +1772,27 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .hearing-funding-list summary{cursor:pointer;font-weight:750}
 .hearing-funding-list ul{padding-inline-start:1.2rem}
 .hearing-funding-list li{margin:.45rem 0;overflow-wrap:anywhere}
+
+/* A/B compare: local camera-independent controls, matching the board toolbar.
+   Advent deadline-pulse: .93 → 1.14 → .93 in 2.6s ease-in-out.
+   Individual scale preserves the custody train's own transform. */
+#board-ab-compare{position:absolute;z-index:13;inset-inline-end:8px;inset-block-end:8px;
+  min-width:76px;min-height:44px;padding:0 .6rem;border:1px solid #9fb4a3;border-radius:.35rem;
+  background:#edf3e9;color:#173d33;font:750 .875rem/1.1 system-ui;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+#board-ab-compare:hover,#board-ab-compare[aria-pressed=true]{background:#dfece0}
+#board-ab-compare:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
+@media(max-width:760px){#timeline .flow-viewport>#board-ab-compare{inset-block-end:60px}}
+#board-ab-tip{position:absolute;z-index:45;box-sizing:border-box;max-width:min(260px,calc(100% - 16px));
+  padding:.5rem .65rem;border:1px solid #9fb4a3;border-radius:.4rem;background:#fffef9;
+  color:#173d33;font:750 .82rem/1.3 system-ui;box-shadow:0 3px 9px #18203422;pointer-events:none}
+#board-ab-tip[hidden]{display:none}
+@keyframes board-ab-deadline-pulse{0%,100%{scale:.93}50%{scale:1.14}}
+#timeline button[data-ab-candidate]{animation:board-ab-deadline-pulse 2.6s ease-in-out infinite;outline:2px solid #527960;outline-offset:2px}
+#timeline button[data-ab-selected]{outline:3px solid #173d33;outline-offset:2px;z-index:12}
+#timeline .board-ab-letter{position:absolute;inset-block-start:-.75em;inset-inline-start:-.35em;z-index:3;
+  display:grid;place-items:center;min-width:1.35em;height:1.35em;border-radius:.25em;
+  padding:0 .13em;background:#173d33;color:#fffef9;border:1px solid #fffef9;
+  font:800 .9em/1 system-ui;pointer-events:none}
+@media(prefers-reduced-motion:reduce){#timeline button[data-ab-candidate]{animation:none;outline-style:dashed}}
+
+#timeline .custody-canvas button[data-ab-selected]{position:relative}

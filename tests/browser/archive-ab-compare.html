@@ -1,0 +1,61 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(v,m)=>{if(!v)throw Error(m)};
+async function run(width,reduced){
+ const frame=document.createElement('iframe');frame.width=width;frame.height=850;frame.src='index.html?acts=NDAA,IAA,FIA,Organ,Ukraine,Memorial&replay=fia-s1353-enrolled-dec22';
+ const loaded=new Promise(resolve=>frame.onload=resolve);document.body.append(frame);await loaded;
+ const doc=frame.contentDocument,win=frame.contentWindow,q=s=>doc.querySelector(s),qq=s=>[...doc.querySelectorAll(s)];
+ const ready=async test=>{for(let i=0;i<400;i++){if(test())return;await new Promise(r=>setTimeout(r,30))}throw Error(width+' board not ready: '+doc.documentElement.dataset.error)};
+ await ready(()=>q('.custody-canvas button[data-custody-version]'));
+ const button=q('#board-ab-compare'),tip=q('#board-ab-tip'),view=q('.flow-viewport'),board=q('#custody-scroll');
+ const archive=JSON.parse(q('#evidence').textContent).archiveTextRevisions,records=archive.records;
+ const candidate=()=>qq('#custody-scroll button[data-ab-candidate]');
+ const current=()=>qq('#custody-scroll button[data-ab-selected]');
+ const camera=()=>[board.scrollLeft,board.scrollTop,q('.custody-canvas').style.zoom,win.scrollY];
+ const snap=camera();
+ assert(button&&tip&&tip.hidden&&button.getAttribute('aria-pressed')==='false','idle');
+ const native=!!JSON.parse(q('#evidence').textContent).backbone?.nativeVersion;
+ const hover=badge=>badge.dispatchEvent(new win.PointerEvent('pointerenter',{pointerType:'mouse',buttons:0}));
+ if(native&&width>760){ const mark=q('.custody-canvas button[data-custody-version]');hover(mark);assert(q('.v2-expanded-badge'),'normal hover expansion available'); }
+ button.click();await ready(()=>candidate().length>=4);
+ assert(!q('.v2-expanded-badge'),'comparison start closes hover expansion');
+ assert(Number(win.getComputedStyle(tip).zIndex)>40,'prompt above expanded badge');
+ if(native&&width>760){hover(candidate()[0]);assert(!q('.v2-expanded-badge'),'comparison does not obscure targets on hover');}
+ assert(tip.textContent==='Select the first text.','first tooltip');
+ assert(candidate().every(b=>records[b.dataset.custodyVersion??b.dataset.event]?.compareCommit),'every candidate has exact mirror record');
+ assert(candidate().every(b=>!b.matches('.custody-edge-vote,.custody-edge-label,.custody-section,.custody-scheduled')),'no procedures/sections');
+ assert(win.getComputedStyle(candidate()[0]).animationName===(reduced?'none':'board-ab-deadline-pulse'),'reduced motion / Advent pulse');
+ const a=candidate().find(b=>b.dataset.custodyVersion==='fia-s1353-house-text-dec16')??candidate()[0];
+ const ra=records[a.dataset.custodyVersion??a.dataset.event];
+ const pause=()=>new Promise(r=>setTimeout(r,100));
+ const opened=[];win.open=(...args)=>{opened.push(args);return null};
+ a.click();await ready(()=>current().length>0);
+ assert(tip.textContent.startsWith('Select the other text')&&tip.textContent.includes(ra.actor),'second tooltip includes A actor');
+ assert(current().every(b=>records[b.dataset.custodyVersion??b.dataset.event].commit===ra.commit),'A marked');
+ assert(current()[0].querySelector('.board-ab-letter').textContent==='A','A indicator');
+ assert(!candidate().some(b=>records[b.dataset.custodyVersion??b.dataset.event].commit===ra.commit),'A duplicates excluded');
+ assert(!q('#evidence-dialog').open,'A did not open evidence');
+ if(native&&width>760){hover(a);assert(!q('.v2-expanded-badge'),'selected A hover cannot cover prompt');hover(candidate()[0]);assert(!q('.v2-expanded-badge'),'B hover cannot cover prompt');}
+ a.click();assert(opened.length===0,'cannot compare same commit');
+ const b=candidate().find(b=>b.dataset.custodyVersion==='fia-s1353-enrolled-dec22')??candidate()[0];
+ const rb=records[b.dataset.custodyVersion??b.dataset.event];
+ b.click();assert(opened.length===1,'direct GitHub open');
+ assert(opened[0][0]==='https://github.com/'+archive.compareRepository+'/compare/'+ra.compareCommit+'..'+rb.compareCommit,'two-dot exact ordered compare');
+ assert(opened[0][1]==='_blank'&&opened[0][2].includes('noopener'),'new tab');
+ assert(tip.hidden&&candidate().length===0&&current().length===0,'reset on B');
+ if(native&&width>760){hover(b);assert(q('.v2-expanded-badge'),'normal hover restored');doc.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));}
+ assert(JSON.stringify(camera())===JSON.stringify(snap),'camera unchanged');
+ // A may be selected before the user rewinds, then B after a replay.
+ button.click();await ready(()=>candidate().length>=2);candidate()[0].click();
+ doc.dispatchEvent(new win.KeyboardEvent('keydown',{key:'Escape',bubbles:true,cancelable:true}));
+ assert(tip.hidden&&candidate().length===0&&current().length===0,'escape cancels');
+ button.click();await ready(()=>candidate().length>=2);candidate()[0].click();button.click();
+ assert(tip.hidden&&candidate().length===0,'button cancels');
+ const vr=view.getBoundingClientRect(),tr=button.getBoundingClientRect(),c=q('#board-civic-actions');
+ assert(vr.right-tr.right>=5&&vr.right-tr.right<=12,'right corner');
+ if(width<=760&&c&&win.getComputedStyle(c).display!=='none'){
+   const cr=c.getBoundingClientRect();assert(tr.bottom<=cr.top-3,'phone civic controls clear');
+ }
+ frame.remove();
+}
+(async()=>{try{for(const w of [1440,390,320])await run(w,!location.search.includes('motion'));document.body.dataset.result='pass'}catch(e){document.body.dataset.result='FAIL: '+e.message;document.body.textContent=e.stack}})();
+</script>

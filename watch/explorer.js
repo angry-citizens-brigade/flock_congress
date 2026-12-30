@@ -7113,6 +7113,119 @@
     addPersonLinks(records);
   }
   reflectActSelection(null,false);
+
+  // Exact archived releases only. A/B selects texts, never the vote that
+  // carried them. Use two dots (commit-to-commit), not PR merge-base syntax.
+  function mountArchiveComparison(){
+    const view=document.querySelector('#timeline .flow-viewport');
+    const toggle=document.getElementById('board-ab-compare'),tip=document.getElementById('board-ab-tip');
+    if(!view||!toggle||!tip)return;
+    const revisions=data.archiveTextRevisions?.records??{};
+    const compareRepo=data.archiveTextRevisions?.compareRepository;
+    if(!['angry-citizens-brigade/git_congress','angry-citizens-brigade/flock_congress'].includes(compareRepo))return;
+    const candidateSelector='#custody-scroll button[data-event],#flow-scroll button[data-event]';
+    const recordFor=b=>{
+      // Version stamp is authoritative. Other text-led marks are eligible
+      // only if explicitly mapped to one exact archive release.
+      const key=b.dataset.custodyVersion??b.dataset.event;
+      const r=revisions[key];
+      if(!r||!/^([a-f0-9]{40})$/.test(r.commit)||!/^([a-f0-9]{40})$/.test(r.compareCommit)||!r.path||!r.blob||!r.actor)return null;
+      if(b.matches('.custody-section,.custody-edge-label,.custody-scheduled,.custody-agenda-forecast,[data-custody-insertions],[data-custody-section-count]'))return null;
+      if(!b.dataset.custodyVersion){
+        const icon=b.querySelector('[data-icon]')?.dataset.icon;
+        if(!['draft','frankenstein','amendment','debate-rules','letter'].includes(icon)&&
+           !b.matches('.custody-moving-text,.custody-proposal,.replay-published-bill,.replay-coded-document'))return null;
+      }
+      return r;
+    };
+    const visible=b=>b.getClientRects().length&&!b.closest('[hidden],[aria-hidden="true"],.board-badges-hidden,.bill-filtered,.replay-in-flight')&&
+      getComputedStyle(b).visibility==='visible';
+    let active=false,first=null,firstTarget=null,frame=0;
+    function clearMark(b){
+      b.removeAttribute('data-ab-candidate');b.removeAttribute('data-ab-selected');
+      b.querySelector(':scope > .board-ab-letter')?.remove();
+    }
+    function setTip(message,anchor){
+      if(tip.textContent!==message)tip.textContent=message;
+      const origin=view.getBoundingClientRect(),a=(anchor??toggle).getBoundingClientRect();
+      const leftEdge=Math.max(origin.left,0),rightEdge=Math.min(origin.right,innerWidth),
+        topEdge=Math.max(origin.top,0),bottomEdge=Math.min(origin.bottom,innerHeight);
+      // Clamp to the board, including when A is scrolled off-camera.
+      const w=tip.offsetWidth,h=tip.offsetHeight,gap=8;
+      let x=a.right+gap,y=a.top+(a.height-h)/2;
+      if(x+w>rightEdge-gap){x=a.left-w-gap;}
+      if(x<leftEdge+gap){x=Math.min(a.left,rightEdge-w-gap);y=a.top-h-gap;}
+      if(y<topEdge+gap){y=a.bottom+gap;}
+      x=Math.max(leftEdge+gap,Math.min(x,rightEdge-w-gap));
+      y=Math.max(topEdge+gap,Math.min(y,bottomEdge-h-gap));
+      tip.style.left=(x-origin.left)+'px';tip.style.top=(y-origin.top)+'px';
+    }
+    function refresh(){
+      frame=0;
+      if(!active)return;
+      const allBadges=[...view.querySelectorAll(candidateSelector)];
+      let count=0,anchor=null;
+      for(const b of allBadges){
+        const r=visible(b)?recordFor(b):null;
+        const same=!!r&&!!first&&r.commit===first.commit;
+        const eligible=!!r&&!same;
+        b.toggleAttribute('data-ab-candidate',eligible);
+        b.toggleAttribute('data-ab-selected',same);
+        if(same){
+          const old=b.querySelector(':scope > .board-ab-letter');
+          if(!old){const tag=document.createElement('span');tag.className='board-ab-letter';tag.textContent='A';tag.setAttribute('aria-hidden','true');b.append(tag);}
+          const a=b.getBoundingClientRect(),v=view.getBoundingClientRect();
+          if(a.right>Math.max(0,v.left)&&a.left<Math.min(innerWidth,v.right)&&a.bottom>Math.max(0,v.top)&&a.top<Math.min(innerHeight,v.bottom)&&(!anchor||b===firstTarget))anchor=b;
+        }else b.querySelector(':scope > .board-ab-letter')?.remove();
+        if(eligible)count++;
+      }
+      if(!first)setTip(count?'Select the first text.':'No archived texts visible. Change the date or filters.',toggle);
+      else setTip((count?'Select the other text you’d like to compare.':'A selected. Change the date or filters to find another archived text.')+' A: '+first.actor,anchor??toggle);
+    }
+    function queue(){if(active&&!frame)frame=requestAnimationFrame(refresh);}
+    function stop(){
+      active=false;first=null;firstTarget=null;toggle.setAttribute('aria-pressed','false');tip.hidden=true;
+      view.removeAttribute('data-ab-selecting');
+      if(frame){cancelAnimationFrame(frame);frame=0;}
+      for(const b of view.querySelectorAll('[data-ab-candidate],[data-ab-selected]'))clearMark(b);
+    }
+    toggle.addEventListener('click',()=>{
+      if(active){stop();return;}
+      active=true;view.setAttribute('data-ab-selecting','');
+      document.getElementById('custody-scroll')?.dispatchEvent(new Event('flock:ab-mode-start'));
+      toggle.setAttribute('aria-pressed','true');tip.hidden=false;refresh();
+    });
+    // Capture before the normal evidence button handler, but downstream of
+    // the board's pan click suppression. No synthetic navigation.
+    for(const selector of ['#custody-scroll','#flow-scroll']){
+      const scroll=document.querySelector(selector);if(!scroll)continue;
+      scroll.addEventListener('click',event=>{
+        if(!active)return;
+        const b=event.target.closest('button[data-event]');
+        if(!b||!scroll.contains(b))return;
+        event.preventDefault();event.stopImmediatePropagation();
+        const r=visible(b)?recordFor(b):null;
+        if(!r)return;
+        if(!first){first=r;firstTarget=b;refresh();return;}
+        if(first.commit===r.commit)return;
+        const url='https://github.com/'+compareRepo+'/compare/'+first.compareCommit+'..'+r.compareCommit;
+        window.open(url,'_blank','noopener,noreferrer');
+        stop();
+      },true);
+      scroll.addEventListener('scroll',queue,{passive:true});
+    }
+    document.addEventListener('keydown',event=>{if(active&&event.key==='Escape'){event.preventDefault();event.stopImmediatePropagation();stop();toggle.focus({preventScroll:true});}},true);
+    addEventListener('resize',queue,{passive:true});
+    addEventListener('scroll',queue,{passive:true});
+    // Replay and filter changes can replace or hide train badges. Keep A in
+    // memory and re-evaluate only the currently mounted text marks.
+    const observer=new MutationObserver(queue);
+    for(const selector of ['#custody-scroll','#flow-scroll']){
+      const board=document.querySelector(selector);if(board)observer.observe(board,{subtree:true,childList:true,attributes:true,attributeFilter:['class','hidden','aria-hidden','data-custody-version']});
+    }
+  }
+  mountArchiveComparison();
+
   document.addEventListener('click',ev=>{
     const jump=ev.target.closest('[data-replay-record]');
     if(jump){

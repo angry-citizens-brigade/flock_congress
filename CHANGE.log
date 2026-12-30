@@ -6,6 +6,8 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+- Preview A vs. B text comparisons: select two exact archived editions on the board and open the native GitHub document diff. Comparison-only copies preserve verified source blobs and named legislative actors; original archive paths and line-provenance links stay intact.
+
 ## v.2.0.10
 
 Released: 2026-12-29
