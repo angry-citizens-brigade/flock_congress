@@ -62,7 +62,7 @@ def markup(current,local=False,game_url=None,field_parts=None):
         label=escape(dict(LABELS)[current],quote=True)
         share = ''
         if current == 'flock':
-            share = f'<button id="propertyShare" class="property-share-button" type="button" aria-label="Share {label}" data-share-title="{label}" data-share-url="{escape(PROD[current],quote=True)}"><span class="property-share-icon" aria-hidden="true"></span><span>Share {label}</span></button>'
+            share = f'<button id="propertyShare" class="property-share-button" type="button" aria-label="Share {label.lower()}" data-share-title="{label}" data-share-url="{escape(PROD[current],quote=True)}"><span class="property-share-icon" aria-hidden="true"></span><span>Share {label.lower()}</span></button>'
         field_parts=(f'<a class="stomping-eagle" href="{home}" aria-label="{label} home"><img src="/media/acb-stomping-eagle.png" loading="lazy" decoding="async" width="1610" height="977" alt="Angry Citizens Brigade stomping eagle"></a>',share)
     if field_parts:
         logo,action=field_parts

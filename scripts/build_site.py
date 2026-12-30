@@ -308,8 +308,8 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
                 target.write_text(with_seo(target.read_text(encoding="utf-8"), entry), encoding="utf-8")
             install(target, "flock", game_url=game_url)
             share_dialog = f"""<dialog id="propertyShareDialog" class="property-share-dialog" aria-labelledby="propertyShareTitle">
-<div class="property-share-modal-top"><div class="acb-share-heading"><svg class="acb-panel-share-lead" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5m-2 3h5v11H4V10h5"/></svg><h2 id="propertyShareTitle">Share Flock Congress</h2></div><button type="button" id="closePropertyShare" autofocus>Close</button></div>
-<p>Share Flock Congress with friends. Only the public homepage link is shared.</p>
+<div class="property-share-modal-top"><div class="acb-share-heading"><svg class="acb-panel-share-lead" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V2m-5 5 5-5 5 5m-2 3h5v11H4V10h5"/></svg><h2 id="propertyShareTitle">Share flock congress</h2></div><button type="button" id="closePropertyShare" autofocus>Close</button></div>
+<p>Share flock congress with friends. Only the public homepage link is shared.</p>
 <div class="property-share-actions"><button type="button" id="nativePropertyShare"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button><button type="button" id="copyPropertyLink">Copy link</button></div>
 <div class="property-share-networks" aria-label="Share options"></div>
 <p id="propertyShareStatus" role="status" aria-live="polite"></p>
@@ -354,7 +354,7 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
                 # Clone the approved button markup exactly; labels stay in
                 # the DOM for accessibility but are visually hidden on board.
                 controls = (watch / "civic" / "controls.html").read_text(encoding="utf-8").strip()
-                proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share Flock Congress" aria-label="Share Flock Congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
+                proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share flock congress" aria-label="Share flock congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
                 toolbar = '<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>' + controls + proxy + '</div>'
                 html = html.replace("@@BOARD_CIVIC_ACTIONS@@", toolbar, 1)
             target.write_text(html, encoding="utf-8")

@@ -8,9 +8,16 @@ for (const width of [320,1440]) for(const [id,holder,count] of [['senate-state-f
   await until(()=>q('.custody-oversight[data-event="'+id+'"]'),width+' oversight marker visible '+id);
   const badge=q('.custody-oversight[data-event="'+id+'"]');
   assert(badge.closest('[data-custody-holder]').dataset.custodyHolder===holder&&!badge.closest('.custody-train'),'separate committee marker, not a train');
+  const font=parseFloat(f.contentWindow.getComputedStyle(badge).fontSize),icon=parseFloat(f.contentWindow.getComputedStyle(badge.querySelector('.replay-icon-face')).width);
+  const regular=q('.custody-train .custody-mark,.custody-parked .custody-mark');
+  assert(font>=15&&Math.abs(icon-font*1.16)<.15&&(!regular||Math.abs(font-parseFloat(f.contentWindow.getComputedStyle(regular).fontSize))<.1),'standard board font and icon scale: '+[font,icon]);
   badge.click();await until(()=>q('#evidence-dialog').open,'evidence opened');
   const pane=q('#inspector');assert(pane.textContent.includes('What came out of the hearing')&&pane.textContent.includes('H.R. 8595')&&pane.textContent.includes('Mar. 19, 2027')&&pane.textContent.includes('Highlights from the hearing'),'purpose outcomes and watch');
   assert(pane.querySelectorAll('.person-card').length===count,'participant cards '+id+' '+pane.querySelectorAll('.person-card').length);
+  const actorFlags=[...pane.querySelectorAll('.person-card [data-hearing-support-flag]')];assert(actorFlags.length===(holder==='hc'?43:22),'every sourced positive actor flagged: '+actorFlags.length);
+  const finance=[...pane.querySelectorAll('[data-hearing-funding]')];assert(finance.length===count&&finance.every(n=>!n.closest('.person-card')),'one funding record per participant, outside actor cards: '+finance.length);
+  assert(pane.querySelectorAll('.hearing-funding-inline a[href*="trackaipac.com"]').length>=count&&pane.querySelectorAll('.hearing-funding-inline a[href*="briberyislegal.org"]').length===count,'all finance values source linked');
+  assert(pane.textContent.includes('Not verified')&&!pane.querySelector('.person-card [data-hearing-funding]'),'unavailable not zero, uncluttered actor list');
   assert(pane.textContent.includes('Secretary of State Marco Rubio'),'witness with hearing-time office');
   if(holder==='hc'){
     // Official hearing began 10 a.m. ET; Clerk roll call 200 was 5:25 p.m. ET.
@@ -20,6 +27,7 @@ for (const width of [320,1440]) for(const [id,holder,count] of [['senate-state-f
     const discharge=order.findIndex(t=>t.includes('House discharged the Ukraine bill rule'));
     const adoption=order.findIndex(t=>t.includes('House adopted the Ukraine bill rule'));
     assert(adoption>=0&&adoption+1===discharge&&discharge+1===hearing,'June 3 hearing correctly precedes afternoon discharge and June 4 adoption in descending replay menu');
+    assert(pane.querySelector('[data-hearing-funding="bio-m001199"], [data-hearing-funding="mast"]').textContent.includes('$962,147'),'Mast verified aggregate');
     const mast=pane.querySelector('[data-person="bio-m001199"]');assert(mast.hasAttribute('data-actor-infraction'),'global Mast red card');
     mast.click();await until(()=>pane.querySelector('.actor-infraction-detail'),'Mast details');assert(pane.textContent.includes('No formal ethics violation')&&pane.querySelectorAll('.actor-infraction-detail a').length===5,'Mast red card evidence');
   }
