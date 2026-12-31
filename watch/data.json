@@ -224,11 +224,13 @@
     },
     "fia-s1353-enrolled-dec22": {
       "group": "surveillance-s1353",
-      "priority": 1
+      "priority": 1,
+      "until": "fia-s1353-signed-dec30"
     },
     "fia-s1353-presented-dec21": {
       "group": "surveillance-s1353",
-      "priority": 2
+      "priority": 2,
+      "until": "fia-s1353-signed-dec30"
     }
   },
   "s1353SenatePathGuide": {
@@ -10830,15 +10832,15 @@
       "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20",
       "historicalUpdate": {
         "date": "2026-12-30",
-        "detail": "The Dec. 28 House Calendar still records presentment on Dec. 21. No signature, veto or no-action disposition has been verified. Jan. 1 is the nominal tenth day excluding Sundays; no enactment is inferred. The full official bill-status feed was unavailable.",
+        "detail": "The White House confirms S. 1353 was signed into law Dec. 30, superseding the earlier pending-status review. Exact signing time, public-law number and fulfillment of the conditional surveillance-extension requirements are unverified. Dec. 22 remains the enrolled-print date.",
         "sources": [
           [
-            "Dec. 28 House Calendar",
-            "https://www.govinfo.gov/content/pkg/CCAL-119hcal-2026-12-28/html/CCAL-119hcal-2026-12-28-pt13.htm#:~:text=Presented%20to%20the%20President%20Dec.%2021%2C%202026"
+            "White House · Dec. 30 signing notice",
+            "https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/"
           ],
           [
-            "Enrolled text",
-            "https://www.govinfo.gov/app/details/BILLS-119s1353enr"
+            "GovInfo · exact enrolled text",
+            "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
           ]
         ]
       }
@@ -11198,6 +11200,60 @@
         "caption": "House oversight hearing (no custody transfer)",
         "explanation": "The committee heard executive testimony and questions; no text, motion, vote, or authorization transferred."
       }
+    },
+    {
+      "id": "fia-s1353-signed-dec30",
+      "lane": "s1353",
+      "custodyActColor": "FIA",
+      "track": "Presidential signature",
+      "date": "2026-12-30",
+      "title": "President signs S. 1353 into law",
+      "actor": "President Donald Trump",
+      "authorship": "Official White House signing notice. Exact signature time and public-law number are not independently verified.",
+      "status": "Signed into law · date confirmed",
+      "fact": "The White House confirms S. 1353 was signed into law on Dec. 30, 2026. The enrolled text was published Dec. 22 after Dec. 21 presentment.",
+      "why": "The law extends the Second Division Memorial modification authority through Sept. 30, 2033. Its Section 2 conditionally extends FISA Title VII surveillance authority through June 17, 2027; enactment is not proof that the conditions have been fulfilled.",
+      "means": "Section 2 requires a DNI declassification review and public release of the March 17 FISC memorandum opinion and order, Treasury’s full unredacted Judgment Fund accounting to the designated congressional committees, and the DNI’s written certification, public notice and notice to the House Law Revision Counsel. The statute specifies a 45-day deadline for the review/release and accounting. The amendments take effect only upon the stated requirements and apply as if enacted June 11, 2026. Compliance has not been verified. The exact signing time and public-law number remain unverified. The White House notice establishes legal outcome, not a physical transfer.",
+      "terms": [
+        "s1353"
+      ],
+      "sharedActs": [
+        "Memorial"
+      ],
+      "sources": [
+        [
+          "White House · Dec. 30 signing notice",
+          "https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/"
+        ],
+        [
+          "GovInfo · exact enrolled text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "signed"
+        ],
+        "caption": "President signs S. 1353 into law",
+        "explanation": "Confirmed enactment; signature time and physical transfer route are unverified.",
+        "edges": []
+      },
+      "boardMarker": {
+        "icon": "law",
+        "code": "S. 1353",
+        "label": "Became law",
+        "billKey": "s1353",
+        "inlineWithBill": true,
+        "trainPosition": "tail"
+      },
+      "backboneObservation": {
+        "billKey": "s1353",
+        "node": "law",
+        "routeVerified": false,
+        "enactment": true
+      },
+      "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20",
+      "availableAt": "2026-12-30T20:26:00Z"
     }
   ],
   "next": [
@@ -20540,6 +20596,24 @@
       "displayBefore": "ukraine-discharge-vote",
       "appendProvisionIndex": true,
       "note": "Rubio testified and answered questions; Chairman Mast said members had five days to submit additional statements, questions and material for the record. No committee vote or enacted policy is recorded."
+    },
+    {
+      "records": [
+        "fia-s1353-signed-dec30"
+      ],
+      "label": "President signs S. 1353 into law",
+      "auditNew": true,
+      "appendProvisionIndex": true,
+      "chipStatus": {
+        "s1353": {
+          "label": "S. 1353",
+          "version": "Signed into law on Dec. 30",
+          "node": "signed",
+          "record": "fia-s1353-signed-dec30",
+          "textRecord": "fia-s1353-enrolled-dec22",
+          "via": []
+        }
+      }
     }
   ],
   "process": {

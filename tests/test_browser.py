@@ -67,7 +67,7 @@ class BoardBrowserTests(unittest.TestCase):
 
     def test_yearend_correction_calendar_replay(self):
         for reduced in (True, False):
-            self.check_custody_fixture("yearend-correction.html", fixed_now="2026-12-30T18:00:00Z", reduced_motion=reduced)
+            self.check_custody_fixture("yearend-correction.html", fixed_now="2026-12-30T21:00:00Z", reduced_motion=reduced)
 
     def test_rogers_public_statement_attention_markers(self):
         self.check_custody_fixture("rogers-recall-statement.html", fixed_now="2026-12-23T18:00:00Z")
@@ -97,25 +97,8 @@ class BoardBrowserTests(unittest.TestCase):
         self.check_custody_fixture("custody-s1353-concurrence.html", fixed_now="2026-12-20T17:00:00Z")
 
     def test_s1353_policy_flag_follows_verified_presentment_and_law(self):
-        def synthetic_handoffs(data):
-            # Test-only evidence. No fictional action is added to the public board.
-            for key, date, before, after, kind, title in [
-                ("signed", "2026-12-24", "pr", "law", "outcome", "Test signature"),
-            ]:
-                eid = "fia-s1353-fixture-" + key
-                data["events"].append({
-                    "id": eid, "lane": "s1353", "date": date, "title": title,
-                    "track": "S. 1353", "actor": "Test only", "status": "Test only",
-                    "fact": title, "why": title, "means": title, "terms": [],
-                    "sharedActs": ["Memorial"], "custodyActColor": "FIA",
-                    "boardMarker": {"billKey": "s1353", "code": "S. 1353", "icon": "procedure", "label": title},
-                    "processLink": {"nodes": ["enrolled"], "edges": [], "caption": title, "explanation": title},
-                    "custodyRoute": {"billKey": "s1353", "from": before, "to": after, "kind": kind, "label": title},
-                    "sources": []
-                })
-                data["replay"].append({"records": [eid], "label": title})
-        self.check_custody_fixture("custody-s1353-policy-carry.html", mutate_data=synthetic_handoffs,
-                                   fixed_now="2026-12-25T20:00:00Z", real_paint=True)
+        self.check_custody_fixture("custody-s1353-policy-carry.html",
+                                   fixed_now="2026-12-30T21:00:00Z", real_paint=True)
 
     def test_conduct_marks_are_red_and_source_linked(self):
         self.check_custody_fixture("conduct-markers.html", fixed_now="2026-12-21T05:00:00Z")
