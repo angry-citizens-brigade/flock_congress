@@ -1145,7 +1145,7 @@
     },
     "s1353": {
       "name": "S. 1353 · U.S. Army's 2nd Infantry Division Memorial",
-      "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill. The Senate agreed to the House wording Dec. 20 and GovInfo published the enrolled bill dated Dec. 22; a presidential signature has not been verified.",
+      "definition": "The Senate passed this memorial-only bill on November 12. The House later used the same bill number to add a conditional surveillance extension. These are different versions of the same measure; H.R. 11245 is a separate bill. The Senate agreed to the House wording Dec. 20 and GovInfo published the enrolled bill dated Dec. 22; the White House confirms signing Dec. 30. The conditional FISA Title VII extension in Section 2 depends on the specified disclosures and notices; compliance remains unverified.",
       "url": "https://www.govinfo.gov/content/pkg/BILLS-119s1353es/xhtml/BILLS-119s1353es.html"
     },
     "interview": {
@@ -21723,8 +21723,17 @@
       "term": "s1353",
       "actGuide": {
         "role": "Memorial bill later used as a surveillance carrier",
-        "carrier": "The December 16 House print added surveillance to the memorial-only bill. The Senate agreed to that text December 20, and the enrolled print retains both sections; enactment has not been verified.",
-        "source": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+        "carrier": "The December 16 House print added a conditional FISA extension to the memorial-only bill. The Senate agreed Dec. 20; the President signed Dec. 30. Section 2 effective-date requirements remain unverified.",
+        "source": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm",
+        "related": [
+          {
+            "act": "FIA",
+            "kind": "incorporated",
+            "record": "fia-s1353-house-text-dec16",
+            "role": "Conditional FISA extension carried by Memorial; not enactment of H.R. 11245",
+            "source": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+          }
+        ]
       }
     }
   },
