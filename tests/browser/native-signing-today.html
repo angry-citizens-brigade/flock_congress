@@ -1,0 +1,23 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(x,msg)=>{if(!x)throw Error(msg)};
+const wait=async(fn,label)=>{for(let n=0;n<240;n++){if(fn())return;await new Promise(r=>setTimeout(r,25))}throw Error(label)};
+(async()=>{
+  for(const width of [320,390,1440])for(const query of ['', '?acts=FIA,Memorial&replay=fia-s1353-signed-dec30','?acts=Memorial&replay=fia-s1353-enrolled-dec22']){
+    const frame=document.createElement('iframe');frame.width=width;frame.height=900;
+    await new Promise(r=>{frame.onload=r;frame.src='index.html'+query;document.body.append(frame)});
+    const d=frame.contentDocument,q=s=>d.querySelector(s),t=()=>q('.custody-train.active[data-bill=s1353]');
+    await wait(()=>d.documentElement.dataset.scriptError||t(), 'board failed initialization '+width+' '+query);
+    assert(!d.documentElement.dataset.scriptError, 'uncaught startup exception: '+d.documentElement.dataset.scriptError);
+    const records=JSON.parse(q('#evidence').textContent);
+    assert(records.backbone?.nativeVersion,'regression must exercise actual compiled native backbone, not base-only fixture');
+    if(query.includes('enrolled-dec22'))assert(t().closest('[data-custody-holder]').dataset.custodyHolder==='pr'&&!t().querySelector('.custody-enacted'),'historical link remains at President');
+    else {
+      await wait(()=>!!t()?.querySelector('.custody-enacted[data-event=fia-s1353-signed-dec30]'),'current signing is visible '+width+' '+query);
+      assert(t().closest('[data-custody-holder]').dataset.custodyHolder==='law','verified legal endpoint');
+    }
+    assert(!q('#acb-red-alert-tray,#board-ab-compare'),'alert and A/B absent');
+    frame.remove();
+  }
+  document.body.dataset.result='pass';
+})().catch(e=>{document.body.dataset.result=e.message});
+</script>
