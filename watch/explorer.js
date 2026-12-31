@@ -5546,13 +5546,14 @@
       const sponsor=el('p','Introduced by ');
       sponsor.append(btn('U.S. Representative Eric A. “Rick” Crawford (R–AR-01)','person','bio-c001087','term'),
         document.createTextNode('. Referred to House Judiciary and House Intelligence.'));
-      paneBrief(inspector,sponsor,rich(el('p'),'This is a separate surveillance bill, not the [[iaa|Intelligence Authorization Act (IAA)]] in Division F of [[hr11244]]. The proposed House rule would attach H.R. 11245 to the defense bill only if the House adopts the rule and passes both bills under it.'));
+      paneBrief(inspector,sponsor,rich(el('p'),'This is a separate surveillance bill, not the [[iaa|Intelligence Authorization Act (IAA)]] in Division F of [[hr11244]]. The proposed House rule would have attached H.R. 11245 to the defense bill only if both bills passed under it; the House rejected that rule Dec. 10. The verified FISA extension was enacted instead in [[s1353]] (Memorial), not this standalone FIA bill or the H.R. 1520 funding package.'));
       inspector.append(btn('Show the standalone introduction on the board','replayRecord','fia-house-introduced','plain'),
         btn('Open the proposed attachment record','event','fia-conditional-attachment','plain'),
         link('House Rules docket ↗','https://rules.house.gov/bill/119/hr-11245'));
     }else if(id==='s1353'){
       inspector.append(btn('Replay the memorial bill’s introduction','replayRecord','memorial-s1353-introduced','plain'),
-        btn('Open the House surveillance print record','event','fia-s1353-house-text-dec16','plain'));
+        btn('Open the House surveillance print record','event','fia-s1353-house-text-dec16','plain'),
+        btn('Open the verified presidential signing record','event','fia-s1353-signed-dec30','plain'));
     }else if(id==='hr11244'){
       inspector.append(btn('Open the House-published draft record','event','ndaa-11244-published','plain'));
     }else if(id==='hr2913'){
@@ -5603,10 +5604,10 @@
     const entries={
       NDAA:['National Defense Authorization Act for Fiscal Year 2027','Sets defense policy and authorizes programs and spending. The board tracks separate House, Senate, and compromise bills.'],
       IAA:['Intelligence Authorization Act for Fiscal Year 2027','Sets policy and authorizes intelligence programs. The board distinguishes the standalone Senate bill from intelligence text included in the defense package.'],
-      FIA:['Foreign Intelligence Accountability Act','The standalone surveillance bill, H.R. 11245. It addresses authorities under the Foreign Intelligence Surveillance Act; it is not the IAA.'],
-      Organ:['Charlotte Woodward Organ Transplant Discrimination Prevention Act','The original H.R. 1520. Congress later reused its bill number for a government funding measure. The same color follows that bill number across versions.'],
+      FIA:['Foreign Intelligence Accountability Act','FIA (H.R. 11245) is a standalone proposal to amend FISA (the Foreign Intelligence Surveillance Act of 1978). The verified enacted FISA extension instead traveled in S. 1353, the Memorial carrier, signed Dec. 30 subject to Section 2’s effective-date conditions. Neither H.R. 11245 itself nor its proposed attachment to the defense bill is verified as enacted.'],
+      Organ:['Charlotte Woodward Organ Transplant Discrimination Prevention Act','The original H.R. 1520. Congress later reused its bill number for a government funding measure. The same color follows that bill number across versions. The enacted funding package does not contain the FISA extension.'],
       Ukraine:['Ukraine Support Act','The original H.R. 2913 provides for support to Ukraine. A procedural vote on taking up the bill does not change its text.'],
-      Memorial:['Second Division Memorial Act','S. 1353 began as a memorial-only bill. This track follows it through the House’s addition of surveillance language. H.R. 11245 remains a separate bill under FIA.']
+      Memorial:['Second Division Memorial Act','S. 1353 began as a memorial-only bill. This track follows it through the House’s addition of surveillance language. S. 1353 was signed Dec. 30; the conditional Section 2 effective-date requirements remain unverified. H.R. 11245 remains a separate FIA proposal.']
     };
     const list=el('dl',null,'act-key-definitions');
     for(const act of activeActs()){

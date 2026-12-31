@@ -60,6 +60,12 @@ async function until(check,message){
           q('#act-detail-fia').textContent.includes('H.R. 2306')&&
           q('#act-detail-fia').textContent.includes('Dec. 10 rejected'),
           'the proposed vehicle is explained in Details, separate from the rejected earlier route');
+        q('[aria-controls="act-detail-organ"]').click();
+        const organ=q('#act-detail-organ');
+        assert(organ.textContent.includes('Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027.')&&organ.textContent.includes('temporarily extend government funding')&&organ.textContent.includes('Division G')&&organ.querySelector('a[href*="BILLS-119hr1520enr"]')&&organ.querySelector('a[href*="congressional-bill-h-r-1520-signed-into-law"]'),'Organ Details identifies actual statutory title and purpose with verified signing and text');
+        const fia=q('#act-detail-fia');
+        assert(fia.textContent.includes('FIA ≠ FISA')&&fia.textContent.includes('H.R. 11245')&&fia.textContent.includes('S. 1353')&&fia.textContent.includes('H.R. 1520')&&fia.textContent.includes('333–88')&&fia.textContent.includes('73–25')&&fia.textContent.includes('signed into law Dec. 30')&&fia.textContent.includes('fulfillment is not verified'),'FIA details distinguishes proposed standalone bill, actual signed Memorial carrier, and separate Organ funding carrier');
+        assert(fia.querySelector('a[href*="fia-s1353-signed-dec30"]')&&fia.querySelector('a[href*="BILLS-119hr1520enr"]')&&fia.querySelector('a[href*="BILLS-119s1353enr"]'),'carrier evidence linked');
       }
       const phone=width<=760,key=q('.custody-act-key'),strip=q('.custody-note'),dock=q('.custody-note-dock');
       const openGuide=()=>q('.custody-act-key-guide').click();
@@ -91,6 +97,7 @@ async function until(check,message){
         'Color coding lists three separate NDAA bills, not three editions');
       assert(codes('IAA')==='S. 4615:direct,S. 9999:direct,H.R. 11244:incorporated',
         'a second direct bill appears automatically, its alias is deduplicated, and the known carrier is separate');
+      assert(codes('FIA')==='H.R. 11245:direct,S. 1353:incorporated','FIA guide distinguishes standalone bill and incorporated FISA extension');
       assert(!q('[data-bill-identity="H.R. 2306"],[data-bill-identity="H.R. 9999"]'),
         'a conditional vehicle and an unsupported relationship are not listed as tracked bills');
       assert(bills('IAA')[2].textContent.includes('Division F')&&bills('IAA')[2].querySelector('a[href$="#page=38"]')&&

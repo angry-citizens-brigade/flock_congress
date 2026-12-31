@@ -44,7 +44,7 @@ class NativeBackboneTest(unittest.TestCase):
     def test_reviewed_action_badges_keep_exact_scope_and_outcomes(self):
         from scripts.native_backbone import REVIEWED_ACTION_BADGES
         self.assertEqual(len(REVIEWED_ACTION_BADGES), 35)
-        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":107,"nativeRecords":164})
+        self.assertEqual(self.data["backbone"]["methodBadgeCoverage"], {"bound":107,"nativeRecords":165})
         original={x["id"]:x for x in self.base["events"]}
         for native,eid,measure,mid,proof,body,*extra in REVIEWED_ACTION_BADGES:
             event=self.events[native]
@@ -93,6 +93,17 @@ class NativeBackboneTest(unittest.TestCase):
         self.assertTrue(self.events['fia-s1353-enrolled-dec22']['backbonePublicationOnly'])
         self.assertEqual(self.events['fia-s1353-enrolled-dec22']['backboneEvidence'][0]['method_id'],1000)
         self.assertEqual(self.events['fia-s1353-enrolled-dec22']['backboneEvidence'][0]['custody']['effect'],'none')
+    def test_s1353_signing_is_verified_without_invented_route_or_ledger_binding(self):
+        signed=self.events['fia-s1353-signed-dec30']
+        self.assertEqual(signed['date'],'2026-12-30')
+        self.assertEqual(signed['backboneObservation'],{'billKey':'s1353','node':'law','routeVerified':False,'enactment':True})
+        self.assertEqual(signed['boardMarker']['icon'],'law')
+        self.assertNotIn('custodyRoute',signed)
+        self.assertNotIn('backboneEvidence',signed)
+        self.assertTrue(any('whitehouse.gov' in u for _,u in signed['sources']))
+        self.assertTrue(any('BILLS-119s1353enr' in u for _,u in signed['sources']))
+        self.assertIn('Compliance has not been verified.',signed['means'])
+        self.assertEqual(self.data['custodyWatchFocus']['fia-s1353-enrolled-dec22']['until'],signed['id'])
     def test_hr1520_presentment_and_enactment_are_observations(self):
         p=self.events[HR_PRESENT_NATIVE]
         s=self.events['organ-stopgap-signed']
