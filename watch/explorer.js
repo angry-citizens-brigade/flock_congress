@@ -548,6 +548,9 @@
     return {position,width};
   }
   function setupReplay(){
+    // Timeline startup can inspect today’s real records before the bill legend is built.
+    // Initialize filter state before any syncTimelineScope/refreshPlayButton call.
+    const hiddenBillKeys=new Set();
     const replay=document.getElementById('bill-replay');
     const slider=document.getElementById('replay-scrubber');
     const status=document.getElementById('replay-announcement');
@@ -1393,7 +1396,7 @@
     billLegend.setAttribute('role','group');billLegend.setAttribute('aria-label','Bill filters');
     eventLegend.setAttribute('role','group');eventLegend.setAttribute('aria-label','Event icons');
     legend.append(eventLegend,billLegend);
-    const billKeyLabels=new Map(), hiddenBillKeys=new Set();
+    const billKeyLabels=new Map();
     const billActGroups=new Map([...supportedActs,'Combined','Other'].map((act,i)=>{
       const section=el('div',null,'board-key-act-group');
       section.dataset.billActGroup=act;

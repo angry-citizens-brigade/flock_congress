@@ -69,6 +69,11 @@ class BoardBrowserTests(unittest.TestCase):
         for reduced in (True, False):
             self.check_custody_fixture("yearend-correction.html", fixed_now="2026-12-30T21:00:00Z", reduced_motion=reduced)
 
+    def test_native_signing_actual_day_initializes_root_and_deep_links(self):
+        self.check_custody_fixture("native-signing-today.html", fixed_now="2026-12-31T04:35:00Z",
+                                   include_native_backbone=True, real_paint=True,
+                                   before_scripts="window.addEventListener('error', e=>document.documentElement.dataset.scriptError=e.message);")
+
     def test_rogers_public_statement_attention_markers(self):
         self.check_custody_fixture("rogers-recall-statement.html", fixed_now="2026-12-23T18:00:00Z")
 
@@ -381,7 +386,7 @@ reportFixture();
                 server.shutdown()
                 thread.join()
 
-    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts="", real_paint=False, include_changelog=False):
+    def check_custody_fixture(self, fixture, mutate_data=None, *, fixed_now=None, reduced_motion=True, before_scripts="", real_paint=False, include_changelog=False, include_native_backbone=False):
         with TemporaryDirectory() as workspace:
             root = Path(workspace)
             for name in ("README.md", "AGENTS.md"):
@@ -389,6 +394,8 @@ reportFixture();
             if include_changelog:
                 copyfile(HERE.parent / "CHANGE.log", root / "CHANGE.log")
             copytree(HERE.parent / "watch", root / "watch")
+            if include_native_backbone:
+                copytree(HERE.parent / "backbone-review", root / "backbone-review")
             if mutate_data:
                 p = root / "watch" / "data.json"
                 data = json.loads(p.read_text())
