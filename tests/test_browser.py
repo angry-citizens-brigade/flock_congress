@@ -45,7 +45,7 @@ class BoardBrowserTests(unittest.TestCase):
     def test_property_share_canonical_url_desktop_and_phone(self):
         self.check_custody_fixture("property-share.html", real_paint=True)
 
-    def test_red_alert_on_actual_board_desktop_and_phone(self):
+    def test_no_red_alert_on_actual_board_desktop_and_phone(self):
         self.check_custody_fixture("red-alert.html", real_paint=True, include_changelog=True)
 
     def test_footer_cue_tracks_hidden_text_at_phone_and_desktop_widths(self):
