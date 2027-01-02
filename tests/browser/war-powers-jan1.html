@@ -70,7 +70,7 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
           const route=JSON.parse(wire.querySelector('[data-uncertain-route-points]').dataset.uncertainRoutePoints);
           const ratio=(base.left+route[1].x*zoom-left)/(right-left);
           const preferred=wire.dataset.uncertainSource.includes('cuba')?1/3:2/3;
-          assert(Math.abs(ratio-preferred)<.12||(Math.abs(ratio-preferred)<1/3&&blockedThird(wire,route,'origin',left+(right-left)*preferred)),'vertical route follows gap thirds: '+JSON.stringify({source:wire.dataset.uncertainSource,ratio,preferred,left,right,zoom,route}));
+          assert(Math.abs(ratio-preferred)<.12||(Math.abs(ratio-preferred)<1/3&&blockedThird(wire,route,'origin',left+(right-left)*preferred)),'vertical route follows gap thirds: '+JSON.stringify({source:wire.dataset.uncertainSource,ratio,preferred,left,right,zoom,route,otherRoutes:wires().filter(e=>e!==wire).map(e=>JSON.parse(e.querySelector('[data-uncertain-route-points]').dataset.uncertainRoutePoints)),obstacles:boxes.filter(({r})=>r.left<right&&r.right>left&&r.top<base.top+route[2].y*zoom&&r.bottom>base.top+route[0].y*zoom).map(({e,r})=>({label:e.textContent.trim().slice(0,80),l:(r.left-base.left)/zoom,r:(r.right-base.left)/zoom,t:(r.top-base.top)/zoom,b:(r.bottom-base.top)/zoom}))}));
           const report=q('[data-custody-labels="sc:sf"]')??[...d.querySelectorAll('.custody-labels')].find(e=>e.textContent.trim()==='Report to the Senate');
           const portL=report.getBoundingClientRect().right,portR=q('[data-custody-node="sf"]').getBoundingClientRect().left;
           if(portR-portL>=24*zoom){
