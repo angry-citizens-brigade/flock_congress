@@ -25,19 +25,22 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
     }
     assert(questions().length===2,'two standalone red question marks');
     if(width>=761&&zoom>=.14){
-      const origin=d.querySelector('[data-uncertain-text-draft]');
-      const left=origin.getBoundingClientRect().right,right=q('[data-custody-node="hc"]').getBoundingClientRect().left;
-      if(right-left>=18*zoom){
-        for(const wire of wires()){
+      const right=q('[data-custody-node="hc"]').getBoundingClientRect().left;
+      for(const wire of wires()){
+        const origin=drafts().find(e=>e.dataset.uncertainTextDraft===wire.dataset.uncertainSource);
+        assert(origin,'wire has its own matching originating draft');
+        const expand=origin.nextElementSibling;
+        const left=Math.max(origin.getBoundingClientRect().right,expand?.matches('.v2-expand-control')&&expand.getBoundingClientRect().width?expand.getBoundingClientRect().right:-Infinity);
+        if(right-left>=18*zoom){
           const route=JSON.parse(wire.querySelector('[data-uncertain-route-points]').dataset.uncertainRoutePoints);
           const ratio=(base.left+route[1].x*zoom-left)/(right-left);
           const preferred=wire.dataset.uncertainSource.includes('cuba')?1/3:2/3;
-          assert(Math.abs(ratio-preferred)<.12,'vertical route follows gap thirds');
+          assert(Math.abs(ratio-preferred)<.12,'vertical route follows gap thirds: '+JSON.stringify({source:wire.dataset.uncertainSource,ratio,preferred,left,right,zoom,route}));
           const report=q('[data-custody-labels="sc:sf"]')??[...d.querySelectorAll('.custody-labels')].find(e=>e.textContent.trim()==='Report to the Senate');
           const portL=report.getBoundingClientRect().right,portR=q('[data-custody-node="sf"]').getBoundingClientRect().left;
           if(portR-portL>=24*zoom){
             const targetRatio=(base.left+route.at(-1).x*zoom-portL)/(portR-portL);
-            assert(Math.abs(targetRatio-preferred)<.12,'arrival route follows Senate gap thirds');
+            assert(Math.abs(targetRatio-preferred)<.12,'arrival route follows Senate gap thirds: '+JSON.stringify({source:wire.dataset.uncertainSource,targetRatio,preferred,portL,portR,zoom,route}));
           }
         }
       }
