@@ -1344,14 +1344,85 @@
         l:(r.left-base.left)/zoom,r:(r.right-base.left)/zoom,
         t:(r.top-base.top)/zoom,b:(r.bottom-base.top)/zoom
       };};
-      const t=box(target);
+      const t=box(target),pad=6,port=12;
+      const expanded=r=>({l:r.l-pad,r:r.r+pad,t:r.t-pad,b:r.b+pad});
+      const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-parked-id,.custody-context-badge,.custody-chamber-title,.v2-expand-control')]
+        .filter(e=>e.getBoundingClientRect().width>0).map(e=>expanded(box(e)));
+      const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),d)-Math.max(Math.min(a,b),c)>.01;
+      const clear=(a,b,rects)=>!rects.some(o=>a.x===b.x?
+        a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
+        a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
+      const intersects=(a,b,c,d)=>a.x===b.x&&c.x===d.x?
+        Math.abs(a.x-c.x)<5&&overlap(a.y,b.y,Math.min(c.y,d.y),Math.max(c.y,d.y)):
+        a.y===b.y&&c.y===d.y?
+          Math.abs(a.y-c.y)<12&&overlap(a.x,b.x,Math.min(c.x,d.x),Math.max(c.x,d.x)):
+          a.x===b.x?Math.min(c.x,d.x)<=a.x&&a.x<=Math.max(c.x,d.x)&&Math.min(a.y,b.y)<=c.y&&c.y<=Math.max(a.y,b.y):
+            Math.min(a.x,b.x)<=c.x&&c.x<=Math.max(a.x,b.x)&&Math.min(c.y,d.y)<=a.y&&a.y<=Math.max(c.y,d.y);
+      const segments=r=>r.slice(1).map((p,i)=>[r[i],p]).filter(([a,b])=>a.x!==b.x||a.y!==b.y);
+      const used=[];
+      const node=(id)=>root.querySelector('[data-custody-node="'+id+'"]');
+      const house=box(node('hc')),senate=box(node('sc'));
+      const band={t:house.b+24,b:senate.t-24};
+      const within=(r,rects)=>!rects.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t);
+      // Plan the upper origin first, with its outer route and right-hand
+      // destination port. The second route can then nest safely inside.
       drafts.forEach((draft,i)=>{
-        const a=box(draft),direction=t.l>=a.r?1:-1,sx=(direction>0?a.r:a.l)+direction*4,sy=(a.t+a.b)/2;
-        const ty=t.t+(t.b-t.t)*(i+1)/(drafts.length+1),tx=(direction>0?t.l:t.r)-direction*4;
-        const elbow=(sx+tx)/2+direction*12*i;
-        const group=svg('g',{'data-uncertain-source':draft.dataset.uncertainTextDraft,'data-uncertain-target':'iran-withdrawal-house-passed'});
-        group.append(svg('path',{d:'M '+sx+' '+sy+' H '+elbow+' V '+ty+' H '+(tx-direction*8)}));
-        group.append(svg('path',{d:'M '+tx+' '+ty+' l '+(-direction*8)+' -4 v 8 Z',class:'custody-source-arrow'}));
+        const a=box(draft),sy=(a.t+a.b)/2;
+        // A phone's adjacent expansion control belongs to this row; begin
+        // at its outer edge rather than painting across its touch target.
+        const expand=draft.nextElementSibling;
+        if(expand?.matches('.v2-expand-control')&&expand.getBoundingClientRect().width)
+          a.r=Math.max(a.r,box(expand).r);
+        const id=draft.dataset.uncertainTextDraft;
+        const question=btn('?','event',id,'custody-uncertain-pin');
+        question.dataset.uncertainQuestion=id;
+        question.style.setProperty('--uncertain-pin-min',Math.max(32,20/zoom)+'px');
+        question.style.setProperty('--uncertain-pin-font',Math.max(24,14/zoom)+'px');
+        question.setAttribute('aria-label','Possible text relationship: '+draft.textContent.replace(/^\?\s*/,'')+' and H.Con.Res. 126. Open explanation.');
+        question.title='Possible relationship only — no verified text copying or legislative handoff';
+        layer.append(question);
+        const w=question.offsetWidth,h=question.offsetHeight;
+        const routeCandidates=[];
+        const ratio=(drafts.length-i)/(drafts.length+1);
+        const side=t.r>=a.r?1:-1;
+        const targetPorts=[t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
+          .filter(x=>x>t.l+5&&x<t.r-5);
+        const preferredY=band.t+(band.b-band.t)*(1-ratio*.5);
+        const ys=[preferredY,...Array.from({length:13},(_,j)=>band.t+(band.b-band.t)*j/12)];
+        for(const dir of [side,-side]){
+          const sx=dir>0?a.r:a.l,origin={x:sx+dir*3,y:sy};
+          const start={x:sx+dir*(pad+1),y:sy};
+          const rails=[start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])]
+            .filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth)
+            .sort((x,y)=>Math.abs(x-start.x)-Math.abs(y-start.x));
+          for(const x of rails)for(const y of ys)for(const tx of targetPorts){
+            const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
+            const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip];
+            const segs=segments(r);
+            if(!segs.length||!clear(start,r[1],obstacles)||!clear(approach,{x:tx,y},obstacles))continue;
+            // Exclude only the endpoint portions outside the respective
+            // padded boxes. Interior segments must clear *all* labels.
+            if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,obstacles)))continue;
+            if(segs.some(([p,q])=>used.some(([u,v])=>intersects(p,q,u,v))))continue;
+            const low=Math.min(x,tx),high=Math.max(x,tx);
+            if(high-low<w+16)continue;
+            const qx=(low+high-w)/2,qy=y-h/2;
+            if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
+            const length=segs.reduce((n,[p,q])=>n+Math.hypot(q.x-p.x,q.y-p.y),0);
+            routeCandidates.push({r,segs,qx,qy,cost:length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-(i===0?t.r-8:t.l+8))*2+Math.abs(x-(i===0?house.l-pad-1:house.l-pad-7))*3});
+          }
+        }
+        routeCandidates.sort((a,b)=>a.cost-b.cost);
+        const chosen=routeCandidates[0];
+        if(!chosen){question.remove();layer.dataset.uncertainRoutingIssue=id;return;}
+        locate(question,chosen.qx,chosen.qy);
+        obstacles.push(expanded({l:chosen.qx,r:chosen.qx+w,t:chosen.qy,b:chosen.qy+h}));
+        used.push(...chosen.segs);
+        const group=svg('g',{'data-uncertain-source':id,'data-uncertain-target':'iran-withdrawal-house-passed'});
+        const tip=chosen.r.at(-1),base=tip.y-8;
+        group.append(svg('path',{d:chosen.r.slice(0,-1).concat({x:tip.x,y:base}).map((p,j)=>(j?'L ':'M ')+p.x+' '+p.y).join(' '),
+          'data-uncertain-route-points':JSON.stringify(chosen.r)}));
+        group.append(svg('path',{d:'M '+tip.x+' '+tip.y+' L '+(tip.x-4)+' '+base+' L '+(tip.x+4)+' '+base+' Z',class:'custody-source-arrow'}));
         wires.append(group);
       });
     }

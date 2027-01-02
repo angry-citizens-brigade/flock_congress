@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending"><script>
 const assert=(ok,m)=>{if(!ok)throw Error(m)};
 (async()=>{try{
- for(const width of [1440,390]){
+ for(const width of [1440,390,320]){
   const f=document.createElement('iframe');f.width=width;f.height=880;f.src='/';
   await new Promise(r=>{f.onload=r;document.body.append(f)});
   const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
@@ -12,6 +12,23 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   const choose=async(pattern,kind)=>{const o=[...picker.options].find(o=>o.textContent.includes(pattern)&&(!kind||o.dataset.kind===kind));assert(o,'missing '+pattern);picker.value=o.value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));};
   const drafts=()=>[...d.querySelectorAll('[data-uncertain-text-draft]')];
   const wires=()=>[...d.querySelectorAll('[data-uncertain-source]')];
+  const questions=()=>[...d.querySelectorAll('[data-uncertain-question]')];
+  const clearRoutes=()=>{
+    const canvas=q('.custody-canvas'),base=canvas.getBoundingClientRect(),zoom=Number(w.getComputedStyle(canvas).zoom);
+    const boxes=[...d.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-parked-id,.custody-context-badge,.custody-chamber-title,.v2-expand-control')].filter(e=>e.getBoundingClientRect().width>0).map(e=>({e,r:e.getBoundingClientRect()}));
+    for(const link of wires()){
+      const r=JSON.parse(link.querySelector('[data-uncertain-route-points]').dataset.uncertainRoutePoints);
+      for(let i=1;i<r.length;i++){
+        const a=r[i-1],b=r[i],x=base.left+a.x*zoom,y=base.top+a.y*zoom,X=base.left+b.x*zoom,Y=base.top+b.y*zoom;
+        assert(!boxes.some(({r})=>Math.abs(x-X)<.05?x>r.left+.5&&x<r.right-.5&&Math.min(Math.max(y,Y),r.bottom)-Math.max(Math.min(y,Y),r.top)>.5:y>r.top+.5&&y<r.bottom-.5&&Math.min(Math.max(x,X),r.right)-Math.max(Math.min(x,X),r.left)>.5),'uncertain route crosses existing badge or node');
+      }
+    }
+    assert(questions().length===2,'two standalone red question marks');
+    for(const button of questions()){
+      const r=button.getBoundingClientRect();
+      assert(r.width>=19&&r.height>=19&&!boxes.some(({r:b})=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top),'question badge occupies clear area');
+    }
+  };
   // With all acts selected, the independent arms-sale context must not
   // consume an existing source pin on the older defense publication.
   await choose('House publishes FY2027 NDAA draft','recorded');
@@ -27,6 +44,14 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   assert(holder('arms-sale32')==='sc'&&holder('arms-sale138')==='sc','rejected discharge stays in Senate committee');
   assert(drafts().every(b=>b.closest('[data-custody-holder]').dataset.custodyHolder==='hd'&&b.querySelector('.uncertain-text-question')),'drafts at House introduction with question marks');
   assert(wires().every(e=>e.dataset.uncertainTarget==='iran-withdrawal-house-passed'),'exact related version');
+  clearRoutes();
+  for(let j=0;j<3;j++){q('#board-plus').click();await wait(()=>wires().length===2,'routes survive zoom');clearRoutes();}
+  q('#board-fit').click();await wait(()=>wires().length===2,'routes survive Fit');clearRoutes();
+  for(const b of questions()){
+    b.click();await wait(()=>q('#evidence-dialog').open,'question opens original source');
+    assert(q('#inspector').textContent.includes('Possible relationship only')&&q('#inspector').textContent.includes('handoff'),'same evidence pane');
+    q('[data-close-evidence]').click();
+  }
   assert(!q('#board-ab-compare'),'A/B excluded');
   const law=q('.custody-train.active[data-bill="s1353"] .custody-enacted');
   const compliance=q('[data-custody-implementation]');
@@ -41,8 +66,8 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   assert(q('#inspector').textContent.includes('Feb. 13')&&q('#inspector').textContent.includes('certification')&&q('#inspector').textContent.includes('not an automatic effective date'),'panel clarifies conditional implementation');
   q('[data-close-evidence]').click();
 
-  q('#board-text-sources').click();await wait(()=>wires().length===2,'independent of optional text sources');
-  q('#board-text-sources').click();await wait(()=>wires().length===2,'forced links remain with toggle off');
+  q('#board-text-sources').click();await wait(()=>wires().length===2,'independent of optional text sources');clearRoutes();
+  q('#board-text-sources').click();await wait(()=>wires().length===2,'forced links remain with toggle off');clearRoutes();
   for(const b of drafts()){
    b.click();await wait(()=>q('#evidence-dialog').open,'open draft panel');
    assert(q('#inspector').textContent.includes('Possible relationship only')&&q('#inspector').textContent.includes('handoff')&&q('#inspector a[href*="BILLS-119hconres126eh"]'),'question explanation and official source');
