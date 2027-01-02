@@ -1376,24 +1376,32 @@
         const id=draft.dataset.uncertainTextDraft;
         const question=btn('?','event',id,'custody-uncertain-pin');
         question.dataset.uncertainQuestion=id;
-        question.style.setProperty('--uncertain-pin-min',Math.max(32,20/zoom)+'px');
-        question.style.setProperty('--uncertain-pin-font',Math.max(24,14/zoom)+'px');
+        // At full-board Fit on a phone the entire diagram may be only a
+        // few hundred screen pixels wide. Keep both markers readable while
+        // reserving enough of the inter-chamber corridor for separate routes.
+        const compact=zoom<.14,smallFit=zoom<.05;
+        question.style.setProperty('--uncertain-pin-min',Math.max(32,(smallFit?10:compact?12:20)/zoom)+'px');
+        question.style.setProperty('--uncertain-pin-font',Math.max(24,(smallFit?8.5:compact?10:14)/zoom)+'px');
         question.setAttribute('aria-label','Possible text relationship: '+draft.textContent.replace(/^\?\s*/,'')+' and H.Con.Res. 126. Open explanation.');
         question.title='Possible relationship only — no verified text copying or legislative handoff';
         layer.append(question);
         const w=question.offsetWidth,h=question.offsetHeight;
-        const routeCandidates=[];
+        let chosen=null;
         const ratio=(drafts.length-i)/(drafts.length+1);
         const side=t.r>=a.r?1:-1;
         const targetPorts=[t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
           .filter(x=>x>t.l+5&&x<t.r-5);
-        const preferredY=band.t+(band.b-band.t)*(1-ratio*.5);
+        const preferredY=band.t+(band.b-band.t)*(compact?(i===0?.26:.74):(1-ratio*.5));
+        // Distribute the two vertical runs at the thirds of the gap between
+        // the originating row and the next flagpole. Fall back to the nearest
+        // clear rail if a real label or mobile expand control blocks a third.
+        const railAim=a.r+(house.l-a.r)*(i===0?2/3:1/3);
         const ys=[preferredY,...Array.from({length:13},(_,j)=>band.t+(band.b-band.t)*j/12)];
         for(const dir of [side,-side]){
           const sx=dir>0?a.r:a.l,origin={x:sx+dir*3,y:sy};
-          const start={x:sx+dir*(pad+1),y:sy};
-          const rails=[start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])]
-            .filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth)
+          const start={x:sx+dir*(pad+.15),y:sy};
+          const rails=[...new Set([railAim,start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])])]
+            .filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:sy},obstacles))
             .sort((x,y)=>Math.abs(x-start.x)-Math.abs(y-start.x));
           for(const x of rails)for(const y of ys)for(const tx of targetPorts){
             const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
@@ -1406,14 +1414,16 @@
             if(segs.some(([p,q])=>used.some(([u,v])=>intersects(p,q,u,v))))continue;
             const low=Math.min(x,tx),high=Math.max(x,tx);
             if(high-low<w+16)continue;
-            const qx=(low+high-w)/2,qy=y-h/2;
-            if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
+            const qy=y-h/2,preferred=compact?(i===0?.9:.1):.5;
             const length=segs.reduce((n,[p,q])=>n+Math.hypot(q.x-p.x,q.y-p.y),0);
-            routeCandidates.push({r,segs,qx,qy,cost:length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-(i===0?t.r-8:t.l+8))*2+Math.abs(x-(i===0?house.l-pad-1:house.l-pad-7))*3});
+            for(const fraction of [preferred,.75,.25,.5,0,1]){
+              const qx=low+8+(high-low-w-16)*fraction;
+              if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
+              const cost=length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-(i===0?t.r-8:t.l+8))*2+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*100;
+              if(!chosen||cost<chosen.cost)chosen={r,segs,qx,qy,cost};
+            }
           }
         }
-        routeCandidates.sort((a,b)=>a.cost-b.cost);
-        const chosen=routeCandidates[0];
         if(!chosen){question.remove();layer.dataset.uncertainRoutingIssue=id;return;}
         locate(question,chosen.qx,chosen.qy);
         obstacles.push(expanded({l:chosen.qx,r:chosen.qx+w,t:chosen.qy,b:chosen.qy+h}));

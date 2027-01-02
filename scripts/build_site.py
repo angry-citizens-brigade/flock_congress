@@ -355,7 +355,10 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
                 # the DOM for accessibility but are visually hidden on board.
                 controls = (watch / "civic" / "controls.html").read_text(encoding="utf-8").strip()
                 proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share flock congress" aria-label="Share flock congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
-                toolbar = '<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>' + controls + proxy + '</div>'
+                toolbar = ('<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>'
+                           '<div id="board-civic-tray" inert><div class="board-civic-tray-inner">' + proxy
+                           + ''.join(reversed(re.findall(r'<button\b.*?</button>', controls, re.DOTALL)))
+                           + '</div></div><button id="board-act-now" type="button" aria-expanded="false" aria-controls="board-civic-tray" aria-label="Act now: show civic actions"><span class="act-now-face">Act<br>Now</span></button></div>')
                 html = html.replace("@@BOARD_CIVIC_ACTIONS@@", toolbar, 1)
             target.write_text(html, encoding="utf-8")
 

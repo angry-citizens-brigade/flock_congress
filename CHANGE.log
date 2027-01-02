@@ -8,9 +8,10 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## v.2.0.12
 
-Released: 2027-01-01
+Released: 2027-01-02
 
-- Reroute possible war-powers text relationships around board badges and add prominent clickable question-mark explanations. No new legislative action or text transfer is implied.
+- Reroute possible war-powers text relationships around board badges, prefer evenly spaced thirds, and add distinct clickable question-mark explanations at normal and Fit scales. No new legislative action or text transfer is implied.
+- Replace the mobile floating controls with a tactile, bottom-right Act Now toggle and sliding tray of four labeled actions; remove the duplicate desktop phone badge.
 
 ## v.2.0.11
 

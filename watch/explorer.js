@@ -3203,6 +3203,19 @@
     });
     const switchboard=document.getElementById('capitol-switchboard');
     const civicToolbar=document.getElementById('board-civic-actions');
+    const actNow=document.getElementById('board-act-now'),civicTray=document.getElementById('board-civic-tray');
+    const setCivicTray=open=>{
+      actNow.setAttribute('aria-expanded',String(open));
+      actNow.setAttribute('aria-label',open?'Act now: hide civic actions':'Act now: show civic actions');
+      civicTray.inert=!open;
+      civicToolbar.toggleAttribute('data-open',open);
+    };
+    actNow.addEventListener('click',()=>setCivicTray(actNow.getAttribute('aria-expanded')!=='true'));
+    civicToolbar.addEventListener('keydown',event=>{
+      if(event.key==='Escape'&&actNow.getAttribute('aria-expanded')==='true'){
+        event.preventDefault();setCivicTray(false);actNow.focus();
+      }
+    });
     const switchboardHome=document.createComment('desktop Capitol switchboard');
     switchboard.before(switchboardHome);
     let arrangedNarrow;
@@ -3228,7 +3241,8 @@
         civicToolbar.hidden=false;
       }else{
         switchboardHome.after(switchboard);
-        switchboard.hidden=false;
+        switchboard.hidden=true;
+        setCivicTray(false);
         civicToolbar.hidden=true;
         actHome.append(releaseLogButton,hierarchyGuide,actControl);
         calendarHome.after(mobilePicker,calendar);

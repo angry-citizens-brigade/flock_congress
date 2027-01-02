@@ -2,14 +2,24 @@
 #timeline .capitol-switchboard[hidden],#board-civic-actions[hidden]{display:none!important}
 #board-civic-actions{display:none}
 @media(max-width:760px){
- #timeline .flow-viewport>#board-civic-actions:not([hidden]){position:absolute;inset-block-end:8px;inset-inline-end:8px;z-index:12;display:flex;align-items:center;gap:4px;pointer-events:none}
- #board-civic-actions button{display:grid;place-items:center;width:48px;height:44px;min-width:48px;min-height:44px;padding:0;border:1px solid #9fb4a3;border-radius:.35rem;background:#edf3e9;color:#b4322d;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-sizing:border-box}
- #board-civic-actions button:hover{background:#e2ede2}
- #board-civic-actions button:focus-visible{outline:2px solid var(--deep);outline-offset:3px}
- #board-civic-actions button img,#board-civic-actions button .property-share-icon svg{display:block;width:1.85rem;height:1.85rem;object-fit:contain;pointer-events:none}
- #board-civic-actions button .acb-civic-assemble-icon{width:44px;height:40px}
- #board-civic-actions button span:not(.property-share-icon){display:none}
- #board-civic-actions .property-share-icon{color:#17374c}
+ #timeline .flow-viewport>#board-civic-actions:not([hidden]){position:absolute;inset-block-end:8px;inset-inline-end:8px;z-index:12;display:flex;align-items:center;gap:5px;pointer-events:none;max-width:calc(100% - 16px)}
+ #board-act-now{pointer-events:auto;flex:0 0 62px;width:62px;height:62px;border-radius:50%;border:1px solid #9e9f9b;padding:5px;background:conic-gradient(from 35deg,#d5d9d6,#f9faf8,#afb2af,#f0f1ed,#91958f,#f9faf8,#d5d9d6);box-shadow:0 3px 6px #26322945,inset 0 1px 1px #fff;cursor:pointer;touch-action:manipulation;display:grid;place-items:center;-webkit-tap-highlight-color:transparent}
+ #board-act-now .act-now-face{display:grid;place-content:center;box-sizing:border-box;width:100%;height:100%;border-radius:50%;border:1px solid #9e1918;color:#ddd5d3;background:radial-gradient(ellipse at 33% 19%,#ff8d79 0,#ff3f38 18%,#e91621 45%,#b80715 82%);box-shadow:inset 0 2px 2px #ffb8a8,inset 0 -3px 5px #9a0610,0 3px 0 #7c0b0b,0 4px 3px #261b1a80;text-shadow:0 1px 2px #650707;font:850 12px/1.05 system-ui,sans-serif;transition:transform .14s cubic-bezier(.2,.8,.2,1),box-shadow .14s,background .14s,color .14s,text-shadow .14s;transform:scale(1)}
+ #board-act-now:active .act-now-face,#board-act-now[aria-expanded="true"] .act-now-face{transform:scale(.94);background:radial-gradient(ellipse at 35% 22%,#f25443,#de121c 40%,#8d0711 100%);box-shadow:inset 0 4px 6px #570407,inset 0 -2px 2px #ff554a,0 0 0 2px #351818}
+ #board-act-now[aria-expanded="true"] .act-now-face{color:#fff;text-shadow:0 0 4px #fff9,0 1px 2px #560405;box-shadow:inset 0 4px 6px #570407,inset 0 -2px 3px #ff6a56,0 0 0 2px #351818,0 0 7px #ff3d2870}
+ #board-act-now[aria-expanded="true"]{box-shadow:0 1px 4px #26322945,inset 0 2px 2px #686c68,0 0 0 1px #bd242324,0 0 7px #e920232a}
+ #board-civic-tray{width:0;overflow:hidden;opacity:0;visibility:hidden;transition:width .24s ease,opacity .18s ease,visibility 0s linear .24s;pointer-events:none}
+ #board-civic-actions[data-open] #board-civic-tray{width:min(310px,calc(100vw - 100px));opacity:1;visibility:visible;transition:width .24s ease,opacity .18s ease;pointer-events:auto}
+ .board-civic-tray-inner{width:min(310px,calc(100vw - 100px));display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:3px;box-sizing:border-box;background:#fffefa;border:1px solid #c9d3c4;border-radius:9px;box-shadow:0 2px 6px #20312d20}
+ #board-civic-tray button{display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%;min-height:60px;padding:2px 0;border:1px solid #9fb4a3;border-radius:6px;background:#edf3e9;color:#17374c;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-sizing:border-box;font:750 10px/1.1 system-ui,sans-serif;gap:3px}
+ #board-civic-tray button:hover{background:#e2ede2}
+ #board-civic-tray button:focus-visible,#board-act-now:focus-visible{outline:2px solid #dba937;outline-offset:2px}
+ #board-civic-tray button img,#board-civic-tray button .property-share-icon svg{display:block;width:26px;height:26px;object-fit:contain;pointer-events:none}
+ #board-civic-tray button .acb-civic-assemble-icon{width:34px;height:26px}
+ #board-civic-tray .acb-civic-label-full{display:none}
+ #board-civic-tray .acb-civic-label-short{display:block}
+ #board-civic-tray #boardPropertyShare{background:#004ed5;border-color:#004ed5;color:#fff}
+ @media(prefers-reduced-motion:reduce){#board-civic-tray,#board-civic-actions[data-open] #board-civic-tray,#board-act-now .act-now-face{transition:none}}
 }
 /* Flock's compact centered nav break is 1350px: put the action group entirely
    above that nav row, instead of straddling it. Desktop logo/nav stay intact. */
