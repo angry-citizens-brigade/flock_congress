@@ -1361,7 +1361,10 @@
       const segments=r=>r.slice(1).map((p,i)=>[r[i],p]).filter(([a,b])=>a.x!==b.x||a.y!==b.y);
       const used=[];
       const node=(id)=>root.querySelector('[data-custody-node="'+id+'"]');
-      const house=box(node('hc')),senate=box(node('sc'));
+      const house=box(node('hc')),senate=box(node('sc')),senateFloor=box(node('sf'));
+      const report=root.querySelector('[data-custody-labels="sc:sf"]')??
+        [...root.querySelectorAll('.custody-labels')].find(e=>e.textContent.trim()==='Report to the Senate');
+      const reportRight=report?box(report).r:senate.r;
       const band={t:house.b+24,b:senate.t-24};
       const within=(r,rects)=>!rects.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t);
       // Plan the upper origin first, with its outer route and right-hand
@@ -1389,7 +1392,8 @@
         let chosen=null;
         const ratio=(drafts.length-i)/(drafts.length+1);
         const side=t.r>=a.r?1:-1;
-        const targetPorts=[t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
+        const targetAim=reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
+        const targetPorts=[targetAim,t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
           .filter(x=>x>t.l+5&&x<t.r-5);
         const preferredY=band.t+(band.b-band.t)*(compact?(i===0?.26:.74):(1-ratio*.5));
         // Distribute the two vertical runs at the thirds of the gap between
@@ -1419,7 +1423,7 @@
             for(const fraction of [preferred,.75,.25,.5,0,1]){
               const qx=low+8+(high-low-w-16)*fraction;
               if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
-              const cost=length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-(i===0?t.r-8:t.l+8))*2+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*100;
+              const cost=length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-targetAim)*9+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*100;
               if(!chosen||cost<chosen.cost)chosen={r,segs,qx,qy,cost};
             }
           }

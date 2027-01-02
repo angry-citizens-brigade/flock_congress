@@ -33,6 +33,12 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
           const ratio=(base.left+route[1].x*zoom-left)/(right-left);
           const preferred=wire.dataset.uncertainSource.includes('cuba')?1/3:2/3;
           assert(Math.abs(ratio-preferred)<.12,'vertical route follows gap thirds');
+          const report=q('[data-custody-labels="sc:sf"]')??[...d.querySelectorAll('.custody-labels')].find(e=>e.textContent.trim()==='Report to the Senate');
+          const portL=report.getBoundingClientRect().right,portR=q('[data-custody-node="sf"]').getBoundingClientRect().left;
+          if(portR-portL>=24*zoom){
+            const targetRatio=(base.left+route.at(-1).x*zoom-portL)/(portR-portL);
+            assert(Math.abs(targetRatio-preferred)<.12,'arrival route follows Senate gap thirds');
+          }
         }
       }
     }

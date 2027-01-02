@@ -40,7 +40,7 @@ async function run(width,acts){
     const buttons=[...tray.querySelectorAll('button')],barBox=toolbar.getBoundingClientRect(),boardBox=board.getBoundingClientRect(),legendBox=legend.getBoundingClientRect();
     assert(toolbar.parentElement===board.parentElement&&Math.abs(boardBox.right-barBox.right-8)<1&&
       Math.abs(boardBox.bottom-barBox.bottom-8)<1,'four-icon toolbar occupies bottom right of the board');
-    assert(buttons.map(b=>b.dataset.acbCivicAction||'share').join(',')==='share,assemble,write,call'&&
+    assert(buttons.map(b=>b.dataset.acbCivicAction||'share').join(',')==='call,write,assemble,share'&&
       buttons.every(b=>b.offsetWidth>=44&&b.offsetHeight>=44),'same ordered civic actions have accessible touch targets');
     assert(Math.abs(boardBox.right-legendBox.right-8)<1&&legendBox.bottom<barBox.top,
       'legend occupies top right clear of board actions');
