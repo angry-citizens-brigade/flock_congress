@@ -1674,6 +1674,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-stack>[data-custody-source-room]{margin-block-start:76px}
 @media(max-width:760px){
   .custody-stack>[data-custody-source-room][data-bill="intel"]{margin-block-start:116px}
+  /* At phone Fit the legible font floor can increase Senate pin height. */
+  .custody-stack>[data-custody-source-room][data-bill="senate"]{margin-block-start:92px}
 }
 
 /* Only the outgoing provision is dotted: its receiving counterpart stays solid. */

@@ -12,6 +12,13 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   const choose=async(pattern,kind)=>{const o=[...picker.options].find(o=>o.textContent.includes(pattern)&&(!kind||o.dataset.kind===kind));assert(o,'missing '+pattern);picker.value=o.value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));};
   const drafts=()=>[...d.querySelectorAll('[data-uncertain-text-draft]')];
   const wires=()=>[...d.querySelectorAll('[data-uncertain-source]')];
+  // With all acts selected, the independent arms-sale context must not
+  // consume an existing source pin on the older defense publication.
+  await choose('House publishes FY2027 NDAA draft','recorded');
+  assert(holder('arms-sale32')==='sc'&&holder('arms-sale138')==='sc','independent arms-sale trains appear in the full context');
+  q('#board-text-sources').click();
+  await wait(()=>d.querySelectorAll('.custody-source-layer [data-text-source]').length===2,'both established text-source links with all acts and arms context');
+  q('#board-text-sources').click();
   await choose('Dec 30','recorded');
   await wait(()=>holder('s1353')==='law'&&!drafts().length,'before publication does not show drafts');
   q('#replay-last').click();

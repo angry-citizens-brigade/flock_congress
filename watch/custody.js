@@ -1987,7 +1987,10 @@
         const badge=record(e,e.boardMarker.label,'custody-oversight','hearing');
         badge.dataset.custodyCurrent='';badge.dataset.oversight='';stack(e.custodyOversight.holder).append(badge);
       }
-      if(!badgeHidden)for(const train of trains.values()){
+      // Neutral, unrelated resolutions remain grouped beneath the tracked
+      // amendment trains. Keep the earlier defense source-pin clearances.
+      const standaloneArms=key=>/^arms-sale(?:32|138)$/.test(key);
+      if(!badgeHidden)for(const train of [...trains.values()].sort((a,b)=>Number(standaloneArms(a.key))-Number(standaloneArms(b.key)))){
         for(const id of new Set([...train.parked.keys(),...(train.evidence?.keys()??[]),...(train.speeches?.keys()??[]),train.at])){
           const here=id===train.at;
           const evidence=train.evidence?.get(id);
