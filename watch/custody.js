@@ -1368,15 +1368,54 @@
       const reportRight=report?box(report).r:senate.r;
       const band={t:house.b+24,b:senate.t-24};
       const within=(r,rects)=>!rects.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t);
+      const sourceBox=draft=>{
+        const a=box(draft),expand=draft.nextElementSibling;
+        if(expand?.matches('.v2-expand-control')&&expand.getBoundingClientRect().width)
+          a.r=Math.max(a.r,box(expand).r);
+        return a;
+      };
+      const railCandidates=(aim,start,dir,rects)=>[...new Set([
+        aim,...[-8,-4,-2,-1,1,2,4,8].map(delta=>aim+delta),
+        start.x,start.x+dir*5,start.x+dir*10,...rects.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])
+      ])].filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:start.y},rects));
+      // In the roomy layout, choose both nested paths together rather than
+      // letting the cheapest first path consume the second path's corridor.
+      // The lower route uses its own measured source and the exact badge gap.
+      let pairedLower=null;
+      const planLower=(first,w,h)=>{
+        if(drafts.length!==2)return null;
+        const a=sourceBox(drafts[1]),sy=(a.t+a.b)/2,
+          start={x:a.r+pad+.15,y:sy},origin={x:a.r+3,y:sy},
+          aim=a.r+(house.l-a.r)/3,targetAim=reportRight+(senateFloor.l-reportRight)/3,
+          y=first.qy+h/2+2*h,qy=y-h/2;
+        if(y>band.b)return null;
+        const rects=obstacles.concat(expanded({l:first.qx,r:first.qx+w,t:first.qy,b:first.qy+h}));
+        const rails=railCandidates(aim,start,1,rects)
+          .filter(x=>x<house.l&&x<first.r[1].x-5)
+          .sort((x,z)=>Math.abs(x-aim)-Math.abs(z-aim));
+        const ports=[targetAim,t.l+(t.r-t.l)/3,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
+          .filter(x=>x>t.l+5&&x<t.r-5&&x<first.r.at(-1).x-5)
+          .sort((x,z)=>Math.abs(x-targetAim)-Math.abs(z-targetAim));
+        for(const x of rails)for(const tx of ports){
+          const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
+          const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip],segs=segments(r);
+          if(!segs.length||!clear(start,r[1],rects)||!clear(approach,{x:tx,y},rects))continue;
+          if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,rects)))continue;
+          if(segs.some(([p,q])=>first.segs.some(([u,v])=>intersects(p,q,u,v))))continue;
+          const low=Math.min(x,tx),high=Math.max(x,tx);
+          if(high-low<w+16)continue;
+          for(const fraction of [2/3,.75,.5,1,.25,0]){
+            const qx=low+8+(high-low-w-16)*fraction;
+            if(qx<=first.qx||!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},rects))continue;
+            return {r,segs,qx,qy};
+          }
+        }
+        return null;
+      };
       // Plan the upper origin first, with its outer route and right-hand
       // destination port. The second route can then nest safely inside.
       drafts.forEach((draft,i)=>{
-        const a=box(draft),sy=(a.t+a.b)/2;
-        // A phone's adjacent expansion control belongs to this row; begin
-        // at its outer edge rather than painting across its touch target.
-        const expand=draft.nextElementSibling;
-        if(expand?.matches('.v2-expand-control')&&expand.getBoundingClientRect().width)
-          a.r=Math.max(a.r,box(expand).r);
+        const a=sourceBox(draft),sy=(a.t+a.b)/2;
         const id=draft.dataset.uncertainTextDraft;
         const question=btn('?','event',id,'custody-uncertain-pin');
         question.dataset.uncertainQuestion=id;
@@ -1390,7 +1429,8 @@
         question.title='Possible relationship only — no verified text copying or legislative handoff';
         layer.append(question);
         const w=question.offsetWidth,h=question.offsetHeight;
-        let chosen=null;
+        let chosen=i===1?pairedLower:null;
+        const pairedCandidates=[];
         const ratio=(drafts.length-i)/(drafts.length+1);
         const side=t.r>=a.r?1:-1;
         const targetAim=reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
@@ -1408,11 +1448,10 @@
         // clear rail if a real label or mobile expand control blocks a third.
         const railAim=a.r+(house.l-a.r)*(i===0?2/3:1/3);
         const ys=[preferredY,...Array.from({length:13},(_,j)=>band.t+(band.b-band.t)*j/12)];
-        for(const dir of [side,-side]){
+        if(!chosen)for(const dir of [side,-side]){
           const sx=dir>0?a.r:a.l,origin={x:sx+dir*3,y:sy};
           const start={x:sx+dir*(pad+.15),y:sy};
-          const rails=[...new Set([railAim,...[-8,-4,-2,-1,1,2,4,8].map(delta=>railAim+delta),start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])])]
-            .filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:sy},obstacles))
+          const rails=railCandidates(railAim,start,dir,obstacles)
             .sort((x,y)=>Math.abs(x-start.x)-Math.abs(y-start.x));
           for(const x of rails)for(const y of ys)for(const tx of targetPorts){
             const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
@@ -1436,8 +1475,18 @@
               // a reason to abandon the thirds in the readable layout.
               const alignmentWeight=spacious?60:9;
               const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
-              if(!chosen||cost<chosen.cost)chosen={r,segs,qx,qy,cost};
+              const candidate={r,segs,qx,qy,cost};
+              if(i===0&&spacious&&dir===1&&x<house.l&&y+2*h<=band.b)
+                pairedCandidates.push(candidate);
+              if(!chosen||cost<chosen.cost)chosen=candidate;
             }
+          }
+        }
+        if(i===0&&spacious&&drafts.length===2){
+          pairedCandidates.sort((a,b)=>a.cost-b.cost);
+          for(const candidate of pairedCandidates){
+            const lower=planLower(candidate,w,h);
+            if(lower){chosen=candidate;pairedLower=lower;break;}
           }
         }
         if(!chosen){question.remove();layer.dataset.uncertainRoutingIssue=id;return;}
