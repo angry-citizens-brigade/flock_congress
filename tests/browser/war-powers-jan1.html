@@ -52,6 +52,12 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   await wait(()=>q('#replay-day-entity-list')?.textContent.includes('9 AM PT'),'transition schedule');
   const text=q('#replay-day-entity-list').textContent;
   assert(text.includes('8:45 AM PT')&&text.includes('120th Congress')&&text.includes('expire'),'both times and expiration');
+  const opening=[...d.querySelectorAll('[data-activity-deadline="2027-01-03"]')].find(row=>row.textContent.includes('120th Congress convenes'));
+  assert(opening?.querySelector('time')?.dateTime==='2027-01-03T12:00:00-05:00'&&opening.querySelector('a[href*="radiotv.house.gov"]')&&opening.textContent.includes('swearing-in'),'distinct noon opening, both chamber sources');
+  assert(picker.selectedOptions[0].dataset.calendarScheduled==='true'&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar'&&picker.selectedOptions[0].textContent.includes('Scheduled: 120th Congress convenes'),'future menu marked scheduled, not a replay move');
+  if(width>=761){
+   assert(q('.replay-scheduled-tick[data-calendar-scheduled="true"]')?.getAttribute('aria-label').includes('120th Congress convenes')&&q('#replay-scheduled-bars .replay-schedule-bar[data-date="2027-01-03"]'),'existing certain green rail treatment at opening date');
+  }
   await choose('Feb 13','calendar');await wait(()=>q('#replay-day-entity-list')?.textContent.includes('Court-record and Treasury accounting deadline'),'statutory deadline in Activities');
   assert(q('#replay-day-entity-list').textContent.includes('not an automatic effective date'),'deadline no automatic extension');
   await choose('Dec 30','recorded');await wait(()=>!drafts().length&&!wires().length,'rewind removes future drafts');

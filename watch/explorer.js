@@ -846,6 +846,9 @@
     todayNoticeCount.hidden=true;
     todayNoticeCount.setAttribute('aria-hidden','true');
     const deadlinesOn=date=>(data.activityDeadlines??[]).filter(record=>record.date===date);
+    // An explicitly scheduled calendar event gets the same solid-green rail
+    // treatment as a scheduled vote, without turning it into a replay move.
+    const markedScheduleOn=date=>date>todayStop.date?deadlinesOn(date).find(record=>record.timelineScheduled):null;
     const chambersOn=date=>(data.chamberNotices??[]).filter(notice=>{
       // On historical days show the adjournment spanning the end of the day;
       // on Today use the exact clock. Do not infer future adjournment times.
@@ -947,7 +950,8 @@
         return [segment];
       });
       const bars=[];
-      for(const [date,tick] of scheduledMarks){
+      const certainMarks=new Map([...scheduledMarks,...[...tickButtons].filter(([,tick])=>tick.dataset.calendarScheduled==='true')]);
+      for(const [date,tick] of certainMarks){
         if(tick.hidden)continue;
         const at=pixels(date),i=anchors.indexOf(at);
         const reach=neighbor=>{
@@ -959,6 +963,7 @@
         const radius=Math.min(left||right,right||left)||12;
         const bar=el('i',null,'replay-schedule-bar');
         bar.style.left=at+'px';
+        bar.dataset.date=eventDate(stops[(inScopeScheduled(date)[0]??inScopeHistory(date)[0])]);
         bar.style.setProperty('--schedule-bar-width',(2*radius)+'px');
         bars.push(bar);
       }
@@ -1052,7 +1057,10 @@
         if(combined)option.dataset.actColor='neutral';
         option.value=String(i);
         option.dataset.kind=stop.today?'today':stop.calendarOnly?'calendar':historicAgenda(prediction)?'archived-agenda':prediction?.scheduled?'scheduled':forecast?'forecast':'recorded';
-        if(stop.calendarOnly&&date>todayStop.date)option.dataset.replayExcluded='future-calendar';
+        if(stop.calendarOnly&&date>todayStop.date){
+          option.dataset.replayExcluded='future-calendar';
+          if(markedScheduleOn(date))option.dataset.calendarScheduled='true';
+        }
         if(stop.today){
           option.dataset.todayLabel=label;
           option.textContent=label+' · '+todayClockTime();
@@ -1073,7 +1081,10 @@
       }
     }
     function historyChoiceLabel(stop){
-      if(stop.calendarOnly)return stop.label;
+      if(stop.calendarOnly){
+        const scheduled=markedScheduleOn(stop.date);
+        return scheduled?'Scheduled: '+scheduled.title:stop.label;
+      }
       const key=stop.records[0];
       const member=id=>{
         const person=data.people[id];
@@ -1245,7 +1256,12 @@
           forecastMarks.set(day,dot);tickRow.append(dot);
         }
       }else if(!tickButtons.has(day)){
-        const tick=el('button',null,'replay-tick');
+        const scheduled=markedScheduleOn(date);
+        const tick=el('button',null,scheduled?'replay-tick replay-scheduled-tick':'replay-tick');
+        if(scheduled){
+          tick.dataset.calendarScheduled='true';
+          tick.title='Scheduled: '+scheduled.title+'; no result yet';
+        }
         tick.append(el('span',pretty(date),'replay-tick-label'));
         tick.type='button';
         const badge=el('span',null,'replay-event-count');
@@ -2531,7 +2547,8 @@
         const count=activitiesOnDay(day).size;
         const date=eventDate(stops[historyByDay.get(day)[0]]),notices=noticesOn(date);
         badge.textContent=count+notices;badge.hidden=!(count+notices);
-        tickButtons.get(day).setAttribute('aria-label','Jump to '+dates.format(new Date(date+'T00:00:00Z'))+
+        const scheduled=markedScheduleOn(date);
+        tickButtons.get(day).setAttribute('aria-label',(scheduled?'Scheduled: '+scheduled.title+' · ':'Jump to ')+dates.format(new Date(date+'T00:00:00Z'))+
           (count?', '+count+' new '+(count===1?'activity':'activities'):'')+(notices?', '+noticeTally(notices):''));
       }
       for(const {day,tick,badge,index,label} of projectedCountBadges.values()){
@@ -2687,9 +2704,14 @@
         if(completed)source.textContent='Official proceedings';
         line.append(el('strong',record.title),' · ',when,
           el('div',completed?record.completedDetail:record.detail),source);
+        for(const [label,href] of record.additionalSources??[]){
+          const link=el('a',label,'board-day-source');
+          Object.assign(link,{href,target:'_blank',rel:'noopener noreferrer'});
+          line.append(' · ',link);
+        }
         dayEntityList.append(line);
       }
-      // Notices contribute to the counters without adding board badges or rail marks.
+      // Notices contribute to the counters; only explicitly marked scheduled calendar dates add a solid rail segment.
       if(chambers.length){
         const returnFormat=new Intl.DateTimeFormat('en-US',{
           weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZone:'America/New_York'
@@ -2713,7 +2735,7 @@
       dayEntityHeader.querySelector('.board-day-panel-hint').textContent=calendarOnly?
         'Official chamber schedule':'Click a badge to navigate to it on the map.';
       dayEntitySummary.firstElementChild.textContent=forecastOnly?'Forecast':calendarOnly?'Congressional schedule':'New activity on this day';
-      dayActivityCount.dataset.kind=forecastOnly?'forecast':'recorded';
+      dayActivityCount.dataset.kind=forecastOnly?'forecast':markedScheduleOn(dayPickerDate)?'scheduled':'recorded';
       tagActs(dayActivityCount,forecastOnly?activeScope(predictionActs(stops[boardIndex].prediction)):[]);
       const noticeCount=deadlines.length+chambers.length;
       dayActivityCount.textContent=count+noticeCount;
