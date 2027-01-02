@@ -1378,6 +1378,23 @@
         aim,...[-8,-4,-2,-1,1,2,4,8].map(delta=>aim+delta),
         start.x,start.x+dir*5,start.x+dir*10,...rects.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])
       ])].filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:start.y},rects));
+      // At the smallest Fit, a marker can sit on either clear vertical
+      // leg as well as on the horizontal leg. This keeps the same evidence
+      // control accessible even when a platform font narrows the horizontal
+      // corridor below one screen-sized marker.
+      const pinCandidates=(r,w,h,fractions,compact)=>{
+        const x=r[2].x,tx=r[3].x,y=r[2].y,low=Math.min(x,tx),high=Math.max(x,tx);
+        const positions=[];
+        if(high-low>=w+16)for(const fraction of fractions)
+          positions.push({qx:low+8+(high-low-w-16)*fraction,qy:y-h/2,fraction,extra:0});
+        if(compact)for(const [a,b] of [[r[1],r[2]],[r[3],r[4]]]){
+          const top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
+          if(bottom-top<h+16)continue;
+          for(const fraction of [.5,.25,.75,0,1])
+            positions.push({qx:a.x-w/2,qy:top+8+(bottom-top-h-16)*fraction,fraction,extra:600});
+        }
+        return positions;
+      };
       // In the roomy layout, choose both nested paths together rather than
       // letting the cheapest first path consume the second path's corridor.
       // The lower route uses its own measured source and the exact badge gap.
@@ -1404,11 +1421,9 @@
             if(!segs.length||!clear(start,r[1],rects)||!clear(approach,{x:tx,y},rects))continue;
             if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,rects)))continue;
             if(segs.some(([p,q])=>first.segs.some(([u,v])=>intersects(p,q,u,v))))continue;
-            const low=Math.min(x,tx),high=Math.max(x,tx);
-            if(high-low<w+16)continue;
-            for(const fraction of spacious?[2/3,.75,.5,1,.25,0]:[.1,.25,.5,.75,.9,0,1]){
-              const qx=low+8+(high-low-w-16)*fraction;
-              if((spacious&&qx<=first.qx)||!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},rects))continue;
+            for(const {qx,qy} of pinCandidates(r,w,h,spacious?[2/3,.75,.5,1,.25,0]:[.1,.25,.5,.75,.9,0,1],!spacious)){
+              const bounds={l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3};
+              if((spacious&&qx<=first.qx)||!within(bounds,rects)||first.segs.some(([p,q])=>!clear(p,q,[bounds])))continue;
               return {r,segs,qx,qy};
             }
           }
@@ -1465,19 +1480,16 @@
             // padded boxes. Interior segments must clear *all* labels.
             if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,obstacles)))continue;
             if(segs.some(([p,q])=>used.some(([u,v])=>intersects(p,q,u,v))))continue;
-            const low=Math.min(x,tx),high=Math.max(x,tx);
-            if(high-low<w+16)continue;
-            const qy=y-h/2,preferred=spacious?(i===0?1/3:2/3):compact?(i===0?.9:.1):.5;
+            const preferred=spacious?(i===0?1/3:2/3):compact?(i===0?.9:.1):.5;
             const length=segs.reduce((n,[p,q])=>n+Math.hypot(q.x-p.x,q.y-p.y),0);
-            for(const fraction of [preferred,.75,.25,.5,0,1]){
-              const qx=low+8+(high-low-w-16)*fraction;
+            for(const {qx,qy,fraction,extra} of pinCandidates(r,w,h,[preferred,.75,.25,.5,0,1],smallFit)){
               if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
               const readingOrderCost=spacious&&upperQuestion&&qx+w/2<=upperQuestion.x?1000+upperQuestion.x-(qx+w/2):0;
               // Keep exact thirds whenever a collision-free route at the preferred
               // horizontal level permits them. A shorter path is not in itself
               // a reason to abandon the thirds in the readable layout.
               const alignmentWeight=spacious?60:9;
-              const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
+              const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost+extra;
               const candidate={r,segs,qx,qy,cost};
               if(i===0&&(compact||spacious&&dir===1&&x<house.l&&y+2*h<=band.b))
                 pairedCandidates.push(candidate);
@@ -1487,7 +1499,16 @@
         }
         if(i===0&&(spacious||compact)&&drafts.length===2){
           pairedCandidates.sort((a,b)=>a.cost-b.cost);
-          for(const candidate of compact?pairedCandidates.slice(0,160):pairedCandidates){
+          // First try the best from each distinct rail/level/arrival
+          // combination, rather than spending the compact budget on
+          // several positions along exactly the same obstructing route.
+          const unique=new Map();
+          if(compact)for(const candidate of pairedCandidates){
+            const key=[candidate.r[1].x,candidate.r[2].y,candidate.r[3].x,Math.round(candidate.qy/h),Math.round(candidate.qx/w)].join(':');
+            if(!unique.has(key))unique.set(key,candidate);
+          }
+          const ranked=compact?[...unique.values()]:pairedCandidates;
+          for(const candidate of compact?ranked.slice(0,240):ranked){
             const lower=planLower(candidate,w,h,spacious);
             if(lower){chosen=candidate;pairedLower=lower;break;}
           }
