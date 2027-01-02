@@ -1,7 +1,7 @@
 <!doctype html><meta charset="utf-8"><body data-result="pending"><script>
 const assert=(ok,m)=>{if(!ok)throw Error(m)};
 (async()=>{try{
- for(const width of [1440,390,320]){
+ for(const width of [1440,390,320,300]){
   const f=document.createElement('iframe');f.width=width;f.height=880;f.src='/';
   await new Promise(r=>{f.onload=r;document.body.append(f)});
   const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
@@ -88,6 +88,7 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
     }
     for(const button of questions()){
       const r=button.getBoundingClientRect(),minSize=zoom<.05?9.5:zoom<.14?11.5:19;
+      assert(r.left>=base.left-.05,'question marker stays inside canvas left edge');
       assert(r.width>=minSize&&r.height>=minSize&&!boxes.some(({r:b})=>r.left<b.right&&r.right>b.left&&r.top<b.bottom&&r.bottom>b.top),'question badge occupies clear area');
     }
   };

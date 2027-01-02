@@ -378,7 +378,7 @@ reportFixture();
                         report = results[0]
                         if report["fitMeasurements"]:
                             print(f"\n{fixture} Fit geometry: {json.dumps(report['fitMeasurements'])}", flush=True)
-                        self.assertEqual(report["result"], "pass", fixture)
+                        self.assertTrue(report["result"] == "pass", f"{fixture}: {report['result']}")
                     finally:
                         chrome.terminate()
                         try:

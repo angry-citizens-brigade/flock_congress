@@ -1391,18 +1391,20 @@
           const top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
           if(bottom-top<h+16)continue;
           for(const fraction of [.5,.25,.75,0,1])
-            positions.push({qx:a.x-w/2,qy:top+8+(bottom-top-h-16)*fraction,fraction,extra:600});
+            positions.push({qx:Math.max(0,Math.min(cameraWidth-w,a.x-w/2)),qy:top+8+(bottom-top-h-16)*fraction,fraction,extra:600});
         }
         return positions;
       };
       // In the roomy layout, choose both nested paths together rather than
       // letting the cheapest first path consume the second path's corridor.
       // The lower route uses its own measured source and the exact badge gap.
+      // Extreme Fit needs separated destination ports: the nominal thirds
+      // can collapse near one edge of a moved Senate badge as fonts reflow.
       let pairedLower=null;
       const planLower=(first,w,h,spacious)=>{
         if(drafts.length!==2)return null;
         const a=sourceBox(drafts[1]),sy=(a.t+a.b)/2,
-          aim=a.r+(house.l-a.r)/3,targetAim=reportRight+(senateFloor.l-reportRight)/3;
+          aim=a.r+(house.l-a.r)/3,targetAim=zoom<.05?t.l+(t.r-t.l)*.22:reportRight+(senateFloor.l-reportRight)/3;
         const preferredY=spacious?first.qy+h/2+2*h:band.t+(band.b-band.t)*.74;
         if(spacious&&preferredY>band.b)return null;
         const ys=spacious?[preferredY]:[preferredY,...Array.from({length:19},(_,j)=>band.t+(band.b-band.t)*j/18)];
@@ -1451,7 +1453,7 @@
         const pairedCandidates=[];
         const ratio=(drafts.length-i)/(drafts.length+1);
         const side=t.r>=a.r?1:-1;
-        const targetAim=reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
+        const targetAim=smallFit?t.l+(t.r-t.l)*(i===0?.72:.28):reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
         const targetPorts=[targetAim,t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
           .filter(x=>x>t.l+5&&x<t.r-5);
         // In the readable layout, leave exactly a badge-height of air
