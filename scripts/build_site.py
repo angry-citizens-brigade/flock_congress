@@ -351,11 +351,14 @@ li{{margin:.6rem 0}} code,pre{{background:#e9edf5}}pre{{padding:1rem;overflow:au
             html = target.read_text(encoding="utf-8")
             html = html.replace("</head>", f'<link rel="stylesheet" href="/acb-flock-civic.css?v={civic_style_hash}">\n</head>', 1)
             if entry in ("index.html", "explorer.html"):
-                # Clone the approved button markup exactly; labels stay in
-                # the DOM for accessibility but are visually hidden on board.
+                # Clone the approved button markup exactly; the trigger precedes
+                # the disclosed actions in logical focus order.
                 controls = (watch / "civic" / "controls.html").read_text(encoding="utf-8").strip()
                 proxy = '<button id="boardPropertyShare" class="acb-civic-button board-property-share" type="button" title="Share flock congress" aria-label="Share flock congress" aria-haspopup="dialog" aria-controls="propertyShareDialog"><span class="property-share-icon" aria-hidden="true"></span><span>Share</span></button>'
-                toolbar = '<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>' + controls + proxy + '</div>'
+                toolbar = ('<div id="board-civic-actions" role="group" aria-label="Civic actions and sharing" hidden>'
+                           '<button id="board-act-now" type="button" aria-expanded="false" aria-controls="board-civic-tray" aria-label="Act now: show civic actions"><span class="act-now-face">Act<br>Now</span></button>'
+                           '<div id="board-civic-tray" inert><div class="board-civic-tray-inner">' + controls + proxy
+                           + '</div></div></div>')
                 html = html.replace("@@BOARD_CIVIC_ACTIONS@@", toolbar, 1)
             target.write_text(html, encoding="utf-8")
 

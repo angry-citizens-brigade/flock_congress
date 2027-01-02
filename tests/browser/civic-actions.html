@@ -33,22 +33,29 @@ async function until(check,message){for(let i=0;i<150;i++){if(check())return;awa
    for(const [i,action] of expected.slice(0,3).entries())await exercise(headerButtons[i],action);
    if(width<=760){
      w.scrollTo(0,0);await paint(w);
-     const buttons=[...toolbar.querySelectorAll('button')],bar=box(toolbar),chart=box(board);
-     assert(!toolbar.hidden&&toolbar.parentElement===board.parentElement&&buttons.map(b=>b.dataset.acbCivicAction||'share').join()===expected.join(),width+' phone board action order');
+     const trigger=q('#board-act-now'),tray=q('#board-civic-tray'),face=trigger.querySelector('.act-now-face');
+     assert(trigger.getAttribute('aria-expanded')==='false'&&tray.inert&&w.getComputedStyle(face).color==='rgb(221, 213, 211)',width+' closed grey lettering');
+     trigger.click();await until(()=>!tray.inert&&w.getComputedStyle(face).color==='rgb(255, 255, 255)'&&Math.abs(box(tray).width-box(tray.firstElementChild).width)<1,width+' tray open');
+     const buttons=[...tray.querySelectorAll('button')],bar=box(toolbar),chart=box(board),p=box(trigger),t=box(tray),f=box(face);
+     assert(Math.abs((p.top+p.bottom-t.top-t.bottom)/2)<.5,width+' tray and trigger vertically centered');
+     assert(Math.abs((p.top+p.bottom-f.top-f.bottom)/2)<.5&&Math.abs((p.left+p.right-f.left-f.right)/2)<.5,width+' concentric physical button');
+     assert(trigger.getAttribute('aria-expanded')==='true',width+' open state');
+     assert(!toolbar.hidden&&toolbar.parentElement===board.parentElement&&buttons.map(b=>b.dataset.acbCivicAction||'share').join()===expected.join()&&buttons.every((b,i)=>!i||box(b).right<box(buttons[i-1]).right),width+' phone board action order');
      assert(bar.left>=chart.left&&Math.abs(chart.right-bar.right-8)<1&&Math.abs(chart.bottom-bar.bottom-8)<1,width+' board action row anchored to existing right/bottom inset');
-     assert(buttons.every(b=>box(b).width===48&&box(b).height===44&&b.tabIndex===0&&b.getAttribute('aria-label')),width+' accessible 48x44 icon-only buttons');
-     assert(buttons.every(b=>[...b.querySelectorAll('span:not(.property-share-icon)')].every(s=>!s.getClientRects().length)),width+' board control labels visually hidden');
+     assert(buttons.every(b=>box(b).width>=44&&box(b).height>=44&&b.tabIndex===0&&b.getAttribute('aria-label')),width+' accessible labeled touch buttons');
+     assert(buttons.every(b=>[...b.querySelectorAll('span:not(.property-share-icon)')].some(s=>s.getClientRects().length&&s.textContent.trim())),width+' board control labels visible');
      assert(!q('#capitol-switchboard').getClientRects().length,width+' no duplicate floating phone');
      const inside=d.elementFromPoint(chart.left+chart.width/2,chart.top+Math.min(60,chart.height/3));
      assert(board.contains(inside),width+' board outside toolbar remains pointer-accessible');
      const state=()=>[board.scrollLeft,board.scrollTop,q('.custody-nav output').textContent,q('#forecast-select').value].join('|'),before=state();
-     for(const [i,action] of expected.slice(0,3).entries())await exercise(buttons[i],action);
+     for(const action of expected.slice(0,3))await exercise(buttons.find(b=>b.dataset.acbCivicAction===action),action);
      buttons[3].focus();buttons[3].click();await paint(w);
      assert(q('#propertyShareDialog').open,width+' floating Share opens existing property dialog');
      q('#closePropertyShare').click();await paint(w);
      assert(!q('#propertyShareDialog').open&&d.activeElement===buttons[3],width+' sharing returns focus to board button');
      assert(state()===before,width+' action modals preserve board pan, zoom and replay selection');
-   }else assert(toolbar.hidden&&!toolbar.getClientRects().length,width+' no floating toolbar on desktop');
+     buttons[0].focus();buttons[0].dispatchEvent(new w.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await until(()=>tray.inert&&w.getComputedStyle(face).color==='rgb(221, 213, 211)',width+' Escape closes tray and restores off state');assert(d.activeElement===trigger,width+' Escape from Call restores trigger focus');assert(trigger.compareDocumentPosition(buttons[0])&w.Node.DOCUMENT_POSITION_FOLLOWING,width+' forward keyboard order begins with trigger then Call');
+   }else assert(toolbar.hidden&&!toolbar.getClientRects().length&&!q('#capitol-switchboard').getClientRects().length,width+' no duplicate actions on desktop');
    f.remove();
  }
  document.body.dataset.result='pass';

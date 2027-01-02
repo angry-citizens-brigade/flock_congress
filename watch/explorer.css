@@ -1340,6 +1340,12 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .custody-parked[data-act-color] .custody-mark{background:var(--bill-paper,#f8f4e8);border-color:var(--bill-ink,#c1ae87);color:var(--bill-ink,#392c16)}
 
 .custody-draft-origin[data-act-color="neutral"],.custody-draft-origin .custody-mark[data-act-color="neutral"]{--bill-paper:#fff;--bill-ink:#435048}
+/* The two prospective drafts share a column width on readable desktops.
+   Reserve the same narrow, unobstructed rail corridor at the committee
+   flagpole even when the platform's system font has shorter glyphs. */
+@media(min-width:761px){
+  .custody-draft-origin [data-uncertain-text-draft]{min-inline-size:490px}
+}
 .custody-stack.custody-in-flight::after{visibility:hidden}
 .custody-wire.custody-motion-guide{stroke:#53786a;stroke-dasharray:5 5}
 
@@ -1779,3 +1785,7 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .uncertain-text-question{color:#c71920;font-weight:900;font-size:1.55em;line-height:1;display:inline-block;padding-inline:.12em}
 .custody-uncertain-source-layer>svg path{stroke:#c71920;stroke-dasharray:5px 4px}
 .custody-uncertain-source-layer>svg .custody-source-arrow{fill:#c71920;stroke:none}
+
+.custody-uncertain-pin{position:absolute;pointer-events:auto;display:grid;place-items:center;min-width:var(--uncertain-pin-min,32px);min-height:var(--uncertain-pin-min,32px);padding:0 7px;border:2px solid #c71920;border-radius:7px;color:#c71920;background:#fffaf5;font:900 var(--uncertain-pin-font,24px)/1 system-ui;cursor:pointer;z-index:2;box-shadow:0 1px 4px #74202125}
+.custody-uncertain-pin:hover,.custody-uncertain-pin:focus-visible{outline:3px solid #c71920;outline-offset:2px;background:#fff1ec}
+.custody-uncertain-source-layer>svg path:not(.custody-source-arrow){stroke-width:calc(var(--custody-source-stroke,2px) * 1.4)}

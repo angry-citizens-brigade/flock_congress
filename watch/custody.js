@@ -1344,14 +1344,187 @@
         l:(r.left-base.left)/zoom,r:(r.right-base.left)/zoom,
         t:(r.top-base.top)/zoom,b:(r.bottom-base.top)/zoom
       };};
-      const t=box(target);
+      const t=box(target),pad=6,port=12;
+      const expanded=r=>({l:r.l-pad,r:r.r+pad,t:r.t-pad,b:r.b+pad});
+      const obstacles=[...root.querySelectorAll('.custody-card,.custody-labels,.custody-mark,.custody-parked-id,.custody-context-badge,.custody-chamber-title,.v2-expand-control')]
+        .filter(e=>e.getBoundingClientRect().width>0).map(e=>expanded(box(e)));
+      const overlap=(a,b,c,d)=>Math.min(Math.max(a,b),d)-Math.max(Math.min(a,b),c)>.01;
+      const clear=(a,b,rects)=>!rects.some(o=>a.x===b.x?
+        a.x>o.l&&a.x<o.r&&overlap(a.y,b.y,o.t,o.b):
+        a.y>o.t&&a.y<o.b&&overlap(a.x,b.x,o.l,o.r));
+      const intersects=(a,b,c,d)=>a.x===b.x&&c.x===d.x?
+        Math.abs(a.x-c.x)<5&&overlap(a.y,b.y,Math.min(c.y,d.y),Math.max(c.y,d.y)):
+        a.y===b.y&&c.y===d.y?
+          Math.abs(a.y-c.y)<12&&overlap(a.x,b.x,Math.min(c.x,d.x),Math.max(c.x,d.x)):
+          a.x===b.x?Math.min(c.x,d.x)<=a.x&&a.x<=Math.max(c.x,d.x)&&Math.min(a.y,b.y)<=c.y&&c.y<=Math.max(a.y,b.y):
+            Math.min(a.x,b.x)<=c.x&&c.x<=Math.max(a.x,b.x)&&Math.min(c.y,d.y)<=a.y&&a.y<=Math.max(c.y,d.y);
+      const segments=r=>r.slice(1).map((p,i)=>[r[i],p]).filter(([a,b])=>a.x!==b.x||a.y!==b.y);
+      const used=[];
+      let upperQuestion=null;
+      const node=(id)=>root.querySelector('[data-custody-node="'+id+'"]');
+      const house=box(node('hc')),senate=box(node('sc')),senateFloor=box(node('sf'));
+      const report=root.querySelector('[data-custody-labels="sc:sf"]')??
+        [...root.querySelectorAll('.custody-labels')].find(e=>e.textContent.trim()==='Report to the Senate');
+      const reportRight=report?box(report).r:senate.r;
+      const band={t:house.b+24,b:senate.t-24};
+      const within=(r,rects)=>!rects.some(o=>r.l<o.r&&r.r>o.l&&r.t<o.b&&r.b>o.t);
+      const sourceBox=draft=>{
+        const a=box(draft),expand=draft.nextElementSibling;
+        if(expand?.matches('.v2-expand-control')&&expand.getBoundingClientRect().width)
+          a.r=Math.max(a.r,box(expand).r);
+        return a;
+      };
+      const railCandidates=(aim,start,dir,rects)=>[...new Set([
+        aim,...[-8,-4,-2,-1,1,2,4,8].map(delta=>aim+delta),
+        start.x,start.x+dir*5,start.x+dir*10,...rects.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])
+      ])].filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:start.y},rects));
+      // At the smallest Fit, a marker can sit on either clear vertical
+      // leg as well as on the horizontal leg. This keeps the same evidence
+      // control accessible even when a platform font narrows the horizontal
+      // corridor below one screen-sized marker.
+      const pinCandidates=(r,w,h,fractions,compact)=>{
+        const x=r[2].x,tx=r[3].x,y=r[2].y,low=Math.min(x,tx),high=Math.max(x,tx);
+        const positions=[];
+        if(high-low>=w+16)for(const fraction of fractions)
+          positions.push({qx:low+8+(high-low-w-16)*fraction,qy:y-h/2,fraction,extra:0});
+        if(compact)for(const [a,b] of [[r[1],r[2]],[r[3],r[4]]]){
+          const top=Math.min(a.y,b.y),bottom=Math.max(a.y,b.y);
+          if(bottom-top<h+16)continue;
+          for(const fraction of [.5,.25,.75,0,1])
+            positions.push({qx:Math.max(0,Math.min(cameraWidth-w,a.x-w/2)),qy:top+8+(bottom-top-h-16)*fraction,fraction,extra:600});
+        }
+        return positions;
+      };
+      // In the roomy layout, choose both nested paths together rather than
+      // letting the cheapest first path consume the second path's corridor.
+      // The lower route uses its own measured source and the exact badge gap.
+      // Extreme Fit needs separated destination ports: the nominal thirds
+      // can collapse near one edge of a moved Senate badge as fonts reflow.
+      let pairedLower=null;
+      const planLower=(first,w,h,spacious)=>{
+        if(drafts.length!==2)return null;
+        const a=sourceBox(drafts[1]),sy=(a.t+a.b)/2,
+          aim=a.r+(house.l-a.r)/3,targetAim=zoom<.05?t.l+(t.r-t.l)*.22:reportRight+(senateFloor.l-reportRight)/3;
+        const preferredY=spacious?first.qy+h/2+2*h:band.t+(band.b-band.t)*.74;
+        if(spacious&&preferredY>band.b)return null;
+        const ys=spacious?[preferredY]:[preferredY,...Array.from({length:19},(_,j)=>band.t+(band.b-band.t)*j/18)];
+        const rects=obstacles.concat(expanded({l:first.qx,r:first.qx+w,t:first.qy,b:first.qy+h}));
+        const ports=[targetAim,t.l+(t.r-t.l)/3,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
+          .filter(x=>x>t.l+5&&x<t.r-5&&(!spacious||x<first.r.at(-1).x-5))
+          .sort((x,z)=>Math.abs(x-targetAim)-Math.abs(z-targetAim));
+        for(const dir of spacious?[1]:[1,-1]){
+          const edge=dir>0?a.r:a.l,start={x:edge+dir*(pad+.15),y:sy},origin={x:edge+dir*3,y:sy};
+          const rails=railCandidates(aim,start,dir,rects)
+            .filter(x=>!spacious||x<house.l&&x<first.r[1].x-5)
+            .sort((x,z)=>Math.abs(x-aim)-Math.abs(z-aim));
+          for(const y of ys)for(const x of rails)for(const tx of ports){
+            const qy=y-h/2,tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
+            const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip],segs=segments(r);
+            if(!segs.length||!clear(start,r[1],rects)||!clear(approach,{x:tx,y},rects))continue;
+            if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,rects)))continue;
+            if(segs.some(([p,q])=>first.segs.some(([u,v])=>intersects(p,q,u,v))))continue;
+            for(const {qx,qy} of pinCandidates(r,w,h,spacious?[2/3,.75,.5,1,.25,0]:[.1,.25,.5,.75,.9,0,1],!spacious)){
+              const bounds={l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3};
+              if((spacious&&qx<=first.qx)||!within(bounds,rects)||first.segs.some(([p,q])=>!clear(p,q,[bounds])))continue;
+              return {r,segs,qx,qy};
+            }
+          }
+        }
+        return null;
+      };
+      // Plan the upper origin first, with its outer route and right-hand
+      // destination port. The second route can then nest safely inside.
       drafts.forEach((draft,i)=>{
-        const a=box(draft),direction=t.l>=a.r?1:-1,sx=(direction>0?a.r:a.l)+direction*4,sy=(a.t+a.b)/2;
-        const ty=t.t+(t.b-t.t)*(i+1)/(drafts.length+1),tx=(direction>0?t.l:t.r)-direction*4;
-        const elbow=(sx+tx)/2+direction*12*i;
-        const group=svg('g',{'data-uncertain-source':draft.dataset.uncertainTextDraft,'data-uncertain-target':'iran-withdrawal-house-passed'});
-        group.append(svg('path',{d:'M '+sx+' '+sy+' H '+elbow+' V '+ty+' H '+(tx-direction*8)}));
-        group.append(svg('path',{d:'M '+tx+' '+ty+' l '+(-direction*8)+' -4 v 8 Z',class:'custody-source-arrow'}));
+        const a=sourceBox(draft),sy=(a.t+a.b)/2;
+        const id=draft.dataset.uncertainTextDraft;
+        const question=btn('?','event',id,'custody-uncertain-pin');
+        question.dataset.uncertainQuestion=id;
+        // At full-board Fit on a phone the entire diagram may be only a
+        // few hundred screen pixels wide. Keep both markers readable while
+        // reserving enough of the inter-chamber corridor for separate routes.
+        const compact=zoom<.14,smallFit=zoom<.05;
+        question.style.setProperty('--uncertain-pin-min',Math.max(32,(smallFit?10:compact?12:20)/zoom)+'px');
+        question.style.setProperty('--uncertain-pin-font',Math.max(24,(smallFit?8.5:compact?10:14)/zoom)+'px');
+        question.setAttribute('aria-label','Possible text relationship: '+draft.textContent.replace(/^\?\s*/,'')+' and H.Con.Res. 126. Open explanation.');
+        question.title='Possible relationship only — no verified text copying or legislative handoff';
+        layer.append(question);
+        const w=question.offsetWidth,h=question.offsetHeight;
+        let chosen=i===1?pairedLower:null;
+        const pairedCandidates=[];
+        const ratio=(drafts.length-i)/(drafts.length+1);
+        const side=t.r>=a.r?1:-1;
+        const targetAim=smallFit?t.l+(t.r-t.l)*(i===0?.72:.28):reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
+        const targetPorts=[targetAim,t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
+          .filter(x=>x>t.l+5&&x<t.r-5);
+        // In the readable layout, leave exactly a badge-height of air
+        // between the question boxes: two badge heights center-to-center.
+        // On tiny Fit, use the safer existing clearance-first fallback.
+        const spacious=!compact&&band.b-band.t>=3*h+24;
+        const centerY=Math.min(band.b-1.5*h-8,Math.max(band.t+1.5*h+8,band.t+(band.b-band.t)*.75));
+        const preferredY=spacious?(i===0?centerY-h:upperQuestion?upperQuestion.y+upperQuestion.h/2+1.5*h:centerY+h):
+          band.t+(band.b-band.t)*(compact?(i===0?.26:.74):(1-ratio*.5));
+        // Distribute the two vertical runs at the thirds of the gap between
+        // the originating row and the next flagpole. Fall back to the nearest
+        // clear rail if a real label or mobile expand control blocks a third.
+        const railAim=a.r+(house.l-a.r)*(i===0?2/3:1/3);
+        const ys=[preferredY,...Array.from({length:13},(_,j)=>band.t+(band.b-band.t)*j/12)];
+        if(!chosen)for(const dir of [side,-side]){
+          const sx=dir>0?a.r:a.l,origin={x:sx+dir*3,y:sy};
+          const start={x:sx+dir*(pad+.15),y:sy};
+          const rails=railCandidates(railAim,start,dir,obstacles)
+            .sort((x,y)=>Math.abs(x-start.x)-Math.abs(y-start.x));
+          for(const x of rails)for(const y of ys)for(const tx of targetPorts){
+            const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
+            const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip];
+            const segs=segments(r);
+            if(!segs.length||!clear(start,r[1],obstacles)||!clear(approach,{x:tx,y},obstacles))continue;
+            // Exclude only the endpoint portions outside the respective
+            // padded boxes. Interior segments must clear *all* labels.
+            if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,obstacles)))continue;
+            if(segs.some(([p,q])=>used.some(([u,v])=>intersects(p,q,u,v))))continue;
+            const preferred=spacious?(i===0?1/3:2/3):compact?(i===0?.9:.1):.5;
+            const length=segs.reduce((n,[p,q])=>n+Math.hypot(q.x-p.x,q.y-p.y),0);
+            for(const {qx,qy,fraction,extra} of pinCandidates(r,w,h,[preferred,.75,.25,.5,0,1],smallFit)){
+              if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
+              const readingOrderCost=spacious&&upperQuestion&&qx+w/2<=upperQuestion.x?1000+upperQuestion.x-(qx+w/2):0;
+              // Keep exact thirds whenever a collision-free route at the preferred
+              // horizontal level permits them. A shorter path is not in itself
+              // a reason to abandon the thirds in the readable layout.
+              const alignmentWeight=spacious?60:9;
+              const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost+extra;
+              const candidate={r,segs,qx,qy,cost};
+              if(i===0&&(compact||spacious&&dir===1&&x<house.l&&y+2*h<=band.b))
+                pairedCandidates.push(candidate);
+              if(!chosen||cost<chosen.cost)chosen=candidate;
+            }
+          }
+        }
+        if(i===0&&(spacious||compact)&&drafts.length===2){
+          pairedCandidates.sort((a,b)=>a.cost-b.cost);
+          // First try the best from each distinct rail/level/arrival
+          // combination, rather than spending the compact budget on
+          // several positions along exactly the same obstructing route.
+          const unique=new Map();
+          if(compact)for(const candidate of pairedCandidates){
+            const key=[candidate.r[1].x,candidate.r[2].y,candidate.r[3].x,Math.round(candidate.qy/h),Math.round(candidate.qx/w)].join(':');
+            if(!unique.has(key))unique.set(key,candidate);
+          }
+          const ranked=compact?[...unique.values()]:pairedCandidates;
+          for(const candidate of compact?ranked.slice(0,240):ranked){
+            const lower=planLower(candidate,w,h,spacious);
+            if(lower){chosen=candidate;pairedLower=lower;break;}
+          }
+        }
+        if(!chosen){question.remove();layer.dataset.uncertainRoutingIssue=id;return;}
+        locate(question,chosen.qx,chosen.qy);
+        if(i===0)upperQuestion={x:chosen.qx+w/2,y:chosen.qy+h/2,h};
+        obstacles.push(expanded({l:chosen.qx,r:chosen.qx+w,t:chosen.qy,b:chosen.qy+h}));
+        used.push(...chosen.segs);
+        const group=svg('g',{'data-uncertain-source':id,'data-uncertain-target':'iran-withdrawal-house-passed'});
+        const tip=chosen.r.at(-1),base=tip.y-8;
+        group.append(svg('path',{d:chosen.r.slice(0,-1).concat({x:tip.x,y:base}).map((p,j)=>(j?'L ':'M ')+p.x+' '+p.y).join(' '),
+          'data-uncertain-route-points':JSON.stringify(chosen.r)}));
+        group.append(svg('path',{d:'M '+tip.x+' '+tip.y+' L '+(tip.x-4)+' '+base+' L '+(tip.x+4)+' '+base+' Z',class:'custody-source-arrow'}));
         wires.append(group);
       });
     }
