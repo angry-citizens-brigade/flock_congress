@@ -36,6 +36,9 @@ class QuietHandler(SimpleHTTPRequestHandler):
 
 @unittest.skipUnless(CHROME, "Chromium is not installed")
 class BoardBrowserTests(unittest.TestCase):
+    def test_war_powers_uncertain_text_relationship_and_transition(self):
+        self.check_custody_fixture("war-powers-jan1.html", fixed_now="2027-01-02T02:20:00Z", real_paint=True, include_native_backbone=True)
+
     def test_state_budget_oversight_and_actor_red_cards(self):
         self.check_custody_fixture("state-budget-hearings.html", real_paint=True)
 

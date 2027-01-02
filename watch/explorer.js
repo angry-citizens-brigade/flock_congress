@@ -75,7 +75,12 @@
   if(savedFilter!==''&&!selectedActs.size)for(const act of supportedActs)selectedActs.add(act);
   const activeActs=()=>supportedActs.filter(act=>selectedActs.has(act));
   const actForBillColor=key=>data.billColors[key]?.act??(key==='proposal'?'IAA':'NDAA');
-  const billInScope=key=>key==='iran-withdrawal'?recordInScope(byId.get('iran-withdrawal-house-introduced')):
+  // These separate Senate resolutions are neutral context, not part of
+  // either the NDAA or the IAA. The modern all-acts board includes them.
+  // The archived legacy visualization has no independent resolution lane.
+  const neutralArmsInScope=()=>selectedActs.size===supportedActs.length&&new URLSearchParams(location.search).get('board')!=='legacy';
+  const billInScope=key=>key==='arms-sale32'||key==='arms-sale138'?neutralArmsInScope():
+    key==='iran-withdrawal'?recordInScope(byId.get('iran-withdrawal-house-introduced')):
     key==='proposal'?selectedActs.has('IAA')||selectedActs.has('NDAA'):
     key===packageForecast.color?selectedActs.has('Ukraine'):selectedActs.has(actForBillColor(key));
   const pieceInScope=id=>id==='sec618'?selectedActs.has('IAA')||selectedActs.has('NDAA'):billInScope(data.replayPieces[id].billColor);
@@ -83,8 +88,9 @@
     if(!selectedActs.size||e.availableAt&&Date.now()<Date.parse(e.availableAt))return false;
     // Oversight is a neutral standalone committee record, not a bill/Act.
     if(e.custodyOversight)return selectedActs.size===supportedActs.length;
+    if(e.lane==='arms-sale32'||e.lane==='arms-sale138')return neutralArmsInScope();
     // Unassigned public drafts are visible context, not attributed to any Act.
-    if(e.custodyNeutralDraft)return true;
+    if(e.custodyNeutralDraft)return e.uncertainTextRelationship?iranFundingContextActs.some(act=>selectedActs.has(act)):true;
     // The Organ-only trail excludes unrelated standalone resolutions.
     if(selectedActs.size===1&&selectedActs.has('Organ'))return actsForRecord(e).includes('Organ');
     if(selectedActs.size===1&&selectedActs.has('Memorial'))return actsForRecord(e).includes('Memorial');
@@ -6428,6 +6434,14 @@
         card.append(btn(personLabel(id),'person',id,'term'));addContact(card,p);list.append(card);
       }
       inspector.append(el('h3',group.label),list);
+    }
+    if(e.uncertainTextRelationship){
+      const relationship=e.uncertainTextRelationship;
+      const heading=el('h3');
+      heading.append(el('span','?','uncertain-text-question'),document.createTextNode(' Possible text relationship'));
+      const comparison=el('p');
+      comparison.append(link('Prospective joint-resolution draft',relationship.sourceUrl),document.createTextNode(' → '),link(relationship.targetLabel,relationship.targetUrl));
+      inspector.append(heading,el('p',relationship.note),comparison,btn('Open the related H.Con.Res. 126 record','event',relationship.target,'plain'));
     }
     if(e.textSources?.length){
       const list=el('ul');

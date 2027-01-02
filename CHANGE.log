@@ -6,16 +6,19 @@ Retrospective versions for 75 verified production builds, grouped by Eastern dat
 
 ## Unreleased
 
+## v.2.0.11
+
+Released: 2027-01-01
+
+- Clarify year-end House district work and Senate pro forma schedules, including completed sessions and adjournment intervals. Keep these notices separate from tracked legislative actions. Retire the unconfirmed NDAA cutoff estimate and expired recall alert; preserve their history. Clarify the signed H.R. 1520 funding outcome. A vs. B remains a separate staging feature.
+- Add separately dated prospective 120th Congress war-powers drafts with red question-mark comparison links to H.Con.Res. 126, without implying copying or formal custody.
+- Add the two separate arms-sale disapproval resolutions with their introduction, referral, request to leave committee and rejected Senate votes; no final sales vote or delivery implied.
+- Explain January 3 Congressional transition and the earlier intelligence-sharing notice proposals; clarify the FISA implementation and funding deadlines.
 - Record the Dec. 30 White House-confirmed S. 1353 signature and Memorial/FIA enactment outcome. Retire the pending presidential watch while retaining the historical replay and conditional surveillance-extension caveat.
 - Distinguish FIA from FISA in the Act guide, explain the rejected proposed routes and actual Memorial vehicle, and distinguish the enacted Organ funding carrier.
 - Remove the promotional red alert overlay; retain board records, source-linked conduct cards, and standard status symbols.
 - Initialize bill-filter state before the live timeline reads same-day records; cover the actual native signing-day root and deep links.
-
-## v.2.0.11
-
-Released: 2026-12-30
-
-- Clarify year-end House district work and Senate pro forma schedules, including completed sessions and adjournment intervals. Keep these notices separate from tracked legislative actions. Retire the unconfirmed NDAA cutoff estimate and expired recall alert; preserve their history. Clarify the signed H.R. 1520 funding outcome. A vs. B remains a separate staging feature.
+- Clarify the final sealed S. 1353 law badge with the exact conditional effective-date requirements and the agency handoff. Preserve existing source-link pin clearance at phone widths.
 
 ## v.2.0.10
 

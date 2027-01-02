@@ -72,11 +72,32 @@
       "sourceLabel": "Congressional Record"
     },
     {
+      "date": "2027-01-01",
+      "title": "Senate · No session scheduled",
+      "when": "Holiday / end-of-Congress schedule",
+      "detail": "The Senate’s next scheduled meeting is the Jan. 3 final pro forma, followed by the new Congress at noon ET. No floor vote scheduled. House district work period continues; publication of draft texts may still occur. This is schedule context, not a record of absence or actual floor action.",
+      "source": "https://www.dailypress.senate.gov/thursday-december-31-2026/"
+    },
+    {
+      "date": "2027-01-02",
+      "title": "Senate · No session scheduled",
+      "when": "Holiday / end-of-Congress schedule",
+      "detail": "The Senate’s next scheduled meeting is the Jan. 3 final pro forma, followed by the new Congress at noon ET. No floor vote scheduled. House district work period continues; publication of draft texts may still occur. This is schedule context, not a record of absence or actual floor action.",
+      "source": "https://www.dailypress.senate.gov/thursday-december-31-2026/"
+    },
+    {
       "date": "2027-01-03",
       "at": "2027-01-03T11:45:00-05:00",
-      "title": "Senate · Pro forma session",
-      "detail": "No legislative business expected. This is not a scheduled vote; the schedule can change.",
-      "source": "https://www.dailypress.senate.gov/monday-december-21-2026/"
+      "title": "Senate · Final 119th Congress pro forma and opening of the 120th Congress",
+      "detail": "Jan. 3: 8:45 AM PT (11:45 AM ET), final Senate pro forma; 9 AM PT (noon ET), the 120th Congress convenes. Unfinished 119th Congress measures expire at the end of that Congress and must be introduced again in the new Congress. No vote is scheduled by this notice.",
+      "source": "https://www.dailypress.senate.gov/thursday-december-31-2026/"
+    },
+    {
+      "date": "2027-02-13",
+      "title": "S. 1353 §2(c) · Court-record and Treasury accounting deadline",
+      "when": "45 days after Dec. 30 signing",
+      "detail": "Statutory deadline for required court-record review/release and Treasury accounting. Separate DNI written certification, public notice and notice to the House Law Revision Counsel also required; fulfillment unverified. This is not an automatic effective date for the FISA extension or a vote.",
+      "source": "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
     }
   ],
   "chamberNotices": [
@@ -143,7 +164,7 @@
       "detail": "District work period through the end of the 119th Congress. No NDAA vote announced."
     }
   ],
-  "asOf": "2026-12-30",
+  "asOf": "2027-01-01",
   "custodyWatchFocus": {
     "house-passed": {
       "until": "ndaa-11244-published"
@@ -220,7 +241,8 @@
       "until": "fia-s1353-senate-thune-withdrawals-dec20"
     },
     "fia-s1353-senate-concurred-dec20": {
-      "group": "surveillance-risk-s1353"
+      "group": "surveillance-risk-s1353",
+      "until": "fia-s1353-signed-dec30"
     },
     "fia-s1353-enrolled-dec22": {
       "group": "surveillance-s1353",
@@ -231,6 +253,9 @@
       "group": "surveillance-s1353",
       "priority": 2,
       "until": "fia-s1353-signed-dec30"
+    },
+    "fia-s1353-sec2-implementation": {
+      "group": "s1353-implementation"
     }
   },
   "s1353SenatePathGuide": {
@@ -669,6 +694,24 @@
       "State Department oversight",
       "FY 2027 budget hearings · no bill custody",
       1224
+    ],
+    [
+      "arms-sale32",
+      "Arms-sale disapproval · S.J.Res. 32",
+      "Separate Senate resolution · bulldozers and support",
+      1284
+    ],
+    [
+      "arms-sale138",
+      "Arms-sale disapproval · S.J.Res. 138",
+      "Separate Senate resolution · munitions and support",
+      1344
+    ],
+    [
+      "war-powers-draft",
+      "Prospective War Powers drafts",
+      "120th Congress · no formal introduction or referral",
+      1404
     ]
   ],
   "terms": {
@@ -1151,6 +1194,18 @@
     "interview": {
       "name": "Interview / press remarks",
       "definition": "An attributed public account given to reporters. It can explain negotiations, but does not itself file or adopt text, record a vote, or move a measure."
+    },
+    "sjres32": {
+      "name": "S.J.Res. 32",
+      "date": "2025-03-10",
+      "definition": "S.J.Res. 32 is a joint resolution proposing to block a particular foreign military sale to Israel (bulldozers and support). It is a separate measure from NDAA and IAA. The Senate rejected bringing it out of committee on Apr. 15, 2026; no final vote or delivery is established.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119sjres32is/html/BILLS-119sjres32is.htm"
+    },
+    "sjres138": {
+      "name": "S.J.Res. 138",
+      "date": "2026-03-19",
+      "definition": "S.J.Res. 138 is a joint resolution proposing to block a particular foreign military sale to Israel (munitions and support). It is a separate measure from NDAA and IAA. The Senate rejected bringing it out of committee on Apr. 15, 2026; no final vote or delivery is established.",
+      "url": "https://www.govinfo.gov/content/pkg/BILLS-119sjres138is/xhtml/BILLS-119sjres138is.html"
     }
   },
   "events": [
@@ -1381,7 +1436,7 @@
         "sec618"
       ],
       "why": "This is a public copy of [[sec618-amdt6574|§618]] that readers can check. It shows how intelligence-sharing language could be added to the [[s4784|Senate defense bill]], not that the Senate added it.",
-      "means": "On July 13, [[bio-c001095]] submitted [[sec618-amdt6574|S.Amdt. 6574]] for himself and [[bio-w000805]]. It proposed adding an intelligence authorization division to the [[s4784|Senate defense bill (S. 4784)]]. Its [[sec618-amdt6574|§618]] would require expanded intelligence sharing with Israel and make it harder to cut back. A president who curtailed sharing would have to identify and document a specific national security concern.",
+      "means": "On July 13, [[bio-c001095]] submitted [[sec618-amdt6574|S.Amdt. 6574]] for himself and [[bio-w000805]]. It proposed adding an intelligence authorization division to the [[s4784|Senate defense bill (S. 4784)]]. Its [[sec618-amdt6574|§618]] would require expanded intelligence sharing with Israel and make it harder to cut back. A president who curtailed sharing would have to identify and document a specific national security concern. The proposal also includes a 15-day congressional notification requirement for material increases as well as material reductions in intelligence sharing with Israel. The December House compromise §6612 instead proposed 48-hour notice of certain significant reductions only; it did not impose corresponding notice for expanding intelligence sharing with Israel.",
       "fact": "The Senate record says the amendment was ordered to lie on the table. That records the submission, not adoption. The November [[sec618|letter]] cites [[sec618|§618]] without identifying this amendment as its source. The separate published intelligence bill ([[s4615|S. 4615]]) has related wording in [[sec622|§622]].",
       "people": [
         {
@@ -1523,7 +1578,7 @@
       "authorEntity": "wicker",
       "authorship": "Named submitter; drafting not independently verified.",
       "why": "This separate filing shows another way the same intelligence-sharing policy was proposed for [[s4784|S. 4784]]. The filing did not change the bill.",
-      "means": "On July 14, [[wicker]] submitted [[sec618-amdt6691|S.Amdt. 6691]] to the [[s4784|Senate defense bill (S. 4784)]]. Its [[sec618-amdt6691|§618]] would require expanded U.S.–Israel intelligence sharing. A president who cut back sharing would have to identify and document a specific national security concern.",
+      "means": "On July 14, [[wicker]] submitted [[sec618-amdt6691|S.Amdt. 6691]] to the [[s4784|Senate defense bill (S. 4784)]]. Its [[sec618-amdt6691|§618]] would require expanded U.S.–Israel intelligence sharing. A president who cut back sharing would have to identify and document a specific national security concern. The proposal also includes a 15-day congressional notification requirement for material increases as well as material reductions in intelligence sharing with Israel. The December House compromise §6612 instead proposed 48-hour notice of certain significant reductions only; it did not impose corresponding notice for expanding intelligence sharing with Israel.",
       "fact": "The Congressional Record says the amendment was ordered to lie on the table. That documents submission, not adoption. The [[sec618-amdt6574|July 13 amendment]] is a separate filing that also proposed matching §618 wording.",
       "terms": [
         "s4784",
@@ -5160,7 +5215,7 @@
       "fact": "The House draft omits the earlier broad U.S.–Israel military-technology initiative in House §219 and Senate §1217; that initiative remains a separate proposal in H.R. 10796. New §1217 covers underground facilities and raises the annual cap from $80M to $100M; §1218 raises the counter-drone cap from $70M to $100M. Both extend through FY2029. §1219 proposes a separate Middle East defense initiative involving Abraham Accords partners. The Senate Armed Services Committee posted its own December text separately. Neither chamber had passed this House text at this step.",
       "why": "H.R. 11244 gets the Frankenstein badge because it combines defense authorization (NDAA) and intelligence authorization (IAA) in one bill. The intelligence text is in Division F. That does not mean the standalone Senate intelligence bill, [[s4615|S. 4615]], was copied word for word.",
       "activityWhy": "Section 6612 would require notice to Congress within 48 hours of certain directed cuts to intelligence sharing. No notice is required under this provision if the U.S. shares more or starts sharing a new kind of intelligence report.",
-      "means": "Section 6612 would require notice for cuts to intelligence sharing, not increases. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce sharing with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both chambers. Sharing more reports or a new kind of report would not require notice. The section would not require more sharing or make officials get Congress’s permission to cut back.",
+      "means": "Section 6612 would require notice for cuts to intelligence sharing, not increases. If U.S. intelligence leaders direct agencies to pause, stop, restrict, or significantly reduce sharing with Israel, Taiwan, Ukraine, or another partner designated by the president, the Director of National Intelligence would have 48 hours to explain why in writing to committees in both chambers. Sharing more reports or a new kind of report would not require notice. The section would not require more sharing or make officials get Congress’s permission to cut back. Earlier June and July Senate proposals included a 15-day notice for material increases and reductions in sharing with Israel. The December draft did not include a corresponding notification requirement for expansions. Neither proposal is enacted.",
       "terms": [],
       "processLink": {
         "nodes": [
@@ -5197,6 +5252,10 @@
         [
           "H.R. 10796: separate technology initiative",
           "https://www.govinfo.gov/content/pkg/BILLS-119hr10796ih/html/BILLS-119hr10796ih.htm"
+        ],
+        [
+          "June 24 · Cotton–Warner amendment proposal",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-24/html/CREC-2026-06-24-pt1-PgS3486-2.htm"
         ]
       ],
       "textSources": [
@@ -6789,12 +6848,16 @@
         "handoff": true
       },
       "historicalUpdate": {
-        "date": "2026-12-30",
-        "detail": "The Senate Foreign Relations Committee’s legislation index still lists Dec. 11 as the latest action. Full official bill-status feeds were unavailable in this check; no later handoff or Senate vote has been verified.",
+        "date": "2027-01-01",
+        "detail": "The official GovInfo bill-status history still records Dec. 11 receipt and referral to Senate Foreign Relations as the latest action. No later Senate vote or handoff is verified. The House has posted separate, unnumbered prospective 120th Congress joint resolutions concerning Iran and Cuba; they have not been introduced or referred. They are not extensions of this concurrent resolution.",
         "sources": [
           [
-            "Senate Foreign Relations Committee · legislation index",
-            "https://www.foreign.senate.gov/activities-and-reports/legislation"
+            "GovInfo bill-status history",
+            "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/hconres/BILLSTATUS-119hconres126.xml"
+          ],
+          [
+            "House floor repository",
+            "https://docs.house.gov/floor/"
           ]
         ]
       }
@@ -11213,7 +11276,7 @@
       "status": "Signed into law · date confirmed",
       "fact": "The White House confirms S. 1353 was signed into law on Dec. 30, 2026. The enrolled text was published Dec. 22 after Dec. 21 presentment.",
       "why": "The law extends the Second Division Memorial modification authority through Sept. 30, 2033. Its Section 2 conditionally extends FISA Title VII surveillance authority through June 17, 2027; enactment is not proof that the conditions have been fulfilled.",
-      "means": "Section 2 requires a DNI declassification review and public release of the March 17 FISC memorandum opinion and order, Treasury’s full unredacted Judgment Fund accounting to the designated congressional committees, and the DNI’s written certification, public notice and notice to the House Law Revision Counsel. The statute specifies a 45-day deadline for the review/release and accounting. The amendments take effect only upon the stated requirements and apply as if enacted June 11, 2026. Compliance has not been verified. The exact signing time and public-law number remain unverified. The White House notice establishes legal outcome, not a physical transfer.",
+      "means": "Section 2 requires a DNI declassification review and public release of the March 17 FISC memorandum opinion and order, Treasury’s full unredacted Judgment Fund accounting to the designated congressional committees, and the DNI’s written certification, public notice and notice to the House Law Revision Counsel. The statute specifies a 45-day deadline (Feb. 13, 2027) for the court-record review/release and Treasury accounting, not an automatic effective date. The DNI’s separate written certification and public notice have no verified completion date. The amendments take effect only upon the stated requirements and apply as if enacted June 11, 2026. Compliance has not been verified. The exact signing time and public-law number remain unverified. The White House notice establishes legal outcome, not a physical transfer.",
       "terms": [
         "s1353"
       ],
@@ -11228,6 +11291,18 @@
         [
           "GovInfo · exact enrolled text",
           "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+        ],
+        [
+          "ODNI · Dec. 21 pre-enactment release of court records",
+          "https://www.intel.gov/ic-on-the-record-database/declassified/odni-releases-declassified-december-2026-foreign-intelligence-surveillance-court-of-review-opinion-foreign-intelligence-surveillance-court-march-2026-fisa-section-702-certification-opinion-and-related-procedures"
+        ],
+        [
+          "Treasury · Judgment Fund public information",
+          "https://fiscal.treasury.gov/payments-from-government/judgment-fund"
+        ],
+        [
+          "House Office of the Law Revision Counsel · how laws are classified",
+          "https://uscode.house.gov/about_classification.html"
         ]
       ],
       "processLink": {
@@ -11253,7 +11328,616 @@
         "enactment": true
       },
       "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20",
-      "availableAt": "2026-12-30T20:26:00Z"
+      "availableAt": "2026-12-30T20:26:00Z",
+      "agendaBrief": [
+        [
+          "What became law on Dec. 30",
+          "President Trump signed S. 1353. Section 1 extends the authorization to modify the Second Division Memorial in Washington, D.C., through Sept. 30, 2033. Section 2 would extend Title VII of the Foreign Intelligence Surveillance Act (FISA), including Section 702, through June 17, 2027. Congress made this second change conditional. The law itself is enacted; the extension’s conditions are separate."
+        ],
+        [
+          "By Feb. 13, 2027 · two requirements",
+          "Forty-five days after enactment, the Director of National Intelligence must complete a declassification review and release the Foreign Intelligence Surveillance Court’s March 17, 2026 opinion and order. The Secretary of the Treasury must also transmit a full, unredacted accounting of the Judgment Fund to the Judiciary and Appropriations committees of both chambers. The Judgment Fund pays certain judgments and settlements against the U.S. government. The Treasury transmission is to Congress; the law does not require the full accounting to be posted publicly."
+        ],
+        [
+          "Why the March court records matter",
+          "The March ruling found statutory deficiencies in procedures used to search or narrow results from Section 702 intelligence data. The government appealed. In December, the appellate court reversed part of the lower court’s ruling and agreed that some narrowing of results can count as a new query subject to statutory privacy safeguards. ODNI released redacted versions of the March opinion and orders on Dec. 21, before enactment. Those documents are relevant evidence, but satisfaction of all the statutory requirements has not been verified."
+        ],
+        [
+          "Two further steps · certification and notification",
+          "The intelligence director must certify in writing to the House and Senate Judiciary and Intelligence committees that the two requirements have been met, and publish notice on the Office of the Director of National Intelligence website. The director must then notify the House Office of the Law Revision Counsel that the requirements and certification are complete, allowing the office to execute the changes in the U.S. Code. These additional steps have no separate 45-day deadline stated in §2(c)."
+        ],
+        [
+          "When would the surveillance extension take effect?",
+          "Only when every requirement is satisfied do the Section 2 amendments take effect, applying as if enacted on June 11, 2026. Section 2(a) fixes the new repeal date at June 17, 2027, and Section 2(b) ends existing certifications and new Section 702 collection at that cutoff. Feb. 13 is the deadline for the two reporting obligations, not an automatic effective date. No public certification verifying the conditions has been located."
+        ],
+        [
+          "What this condition does — and does not do",
+          "Congress required disclosure and certification, not a favorable court opinion. Even if the documents reveal troubling practices, the extension can take effect once the legal requirements are met. The disclosure gives Congress and the public evidence for oversight, reform or new legislation. The condition is not a separate congressional veto based on the contents of the records."
+        ],
+        [
+          "Handoff · where this legislative trail ends",
+          "The signed law is the output of the congressional process. The Director of National Intelligence and Treasury are responsible for the two requirements; Congress receives the accounting and certification; the public receives ODNI notice; and the House Law Revision Counsel executes the amendments. Use the official agency and Code links below to follow implementation. Flock’s 👀 marks only verification of these final statutory conditions, not an ongoing surveillance-policy tracker or another legislative vote. The board does not imply that these responsibilities have already been performed."
+        ]
+      ]
+    },
+    {
+      "id": "war-powers-iran-120th-draft",
+      "lane": "war-powers-draft",
+      "date": "2027-01-01",
+      "timeEastern": "5:00 p.m.",
+      "title": "Iran War Powers · House posts prospective 120th Congress draft",
+      "actor": "Ms. LaCore (named on the draft)",
+      "status": "Published preprint · unnumbered · not introduced",
+      "authorship": "The member is named on a blank-numbered draft; who authored individual wording is unknown. The House Clerk posted it Jan. 1 at 5 PM ET. The draft footer is dated Dec. 30; it does not establish an earlier public filing.",
+      "fact": "The House floor repository lists this unnumbered joint resolution for possible consideration under proposed H.Res. 5. The draft would direct the President to remove U.S. Armed Forces from unauthorized hostilities against Iran.",
+      "why": "It offers a prospective route in the 120th Congress to address unauthorized hostilities. The existing 119th Congress Iran withdrawal resolution is a different legislative measure; it remains in the Senate committee.",
+      "means": "❓ Possible relationship only. Both texts seek withdrawal from hostilities with Iran. The January draft is a joint resolution relying on different statutory procedures; its imminent-attack exception refers to personnel or facilities. It is not the House-passed concurrent resolution. No copying, amendment, handoff, authorship, formal introduction, referral or vote is established by the connection. A joint resolution, unlike a concurrent resolution, normally needs presidential signature or a veto override to become law.",
+      "track": "Prospective War Powers resolutions",
+      "terms": [
+        "hconres126"
+      ],
+      "sources": [
+        [
+          "House floor repository · first published Jan. 1 at 5 PM ET",
+          "https://docs.house.gov/floor/"
+        ],
+        [
+          "Iran · exact unnumbered House draft",
+          "https://docs.house.gov/billsthisweek/20261228/BILLS-119hjres-iran.pdf"
+        ],
+        [
+          "H.Con.Res. 126 · House-approved text, Dec. 10",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "House draft publication · no introduction or referral",
+        "explanation": "The draft was made public; no number, formal introduction, committee referral, debate or vote is verified."
+      },
+      "custodyNeutralDraft": true,
+      "custodyActColor": "neutral",
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Iran War Powers · 120th Congress draft (unnumbered)"
+      },
+      "uncertainTextRelationship": {
+        "target": "iran-withdrawal-house-passed",
+        "targetLabel": "H.Con.Res. 126 · House-approved text",
+        "sourceUrl": "https://docs.house.gov/billsthisweek/20261228/BILLS-119hjres-iran.pdf",
+        "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm",
+        "note": "❓ Possible relationship only. Both texts seek withdrawal from hostilities with Iran. The January draft is a joint resolution relying on different statutory procedures; its imminent-attack exception refers to personnel or facilities. It is not the House-passed concurrent resolution. No copying, amendment, handoff, authorship, formal introduction, referral or vote is established by the connection. A joint resolution, unlike a concurrent resolution, normally needs presidential signature or a veto override to become law."
+      },
+      "availableAt": "2027-01-01T22:00:00Z",
+      "sourceSnapshot": {
+        "observed": "2027-01-01",
+        "sha256": "89d08c9ab4c96cfac155e369b75cca363ffb25aa41d157c9c63c757b298405e5"
+      }
+    },
+    {
+      "id": "war-powers-cuba-120th-draft",
+      "lane": "war-powers-draft",
+      "date": "2027-01-01",
+      "timeEastern": "5:00 p.m.",
+      "title": "Cuba War Powers · House posts prospective 120th Congress draft",
+      "actor": "Rep. Jason Crow (D–CO-06; named on the draft)",
+      "status": "Published preprint · unnumbered · not introduced",
+      "authorship": "The member is named on a blank-numbered draft; who authored individual wording is unknown. The House Clerk posted it Jan. 1 at 5 PM ET. The draft footer is dated Dec. 30; it does not establish an earlier public filing.",
+      "fact": "The House floor repository lists this unnumbered joint resolution for possible consideration under proposed H.Res. 5. The draft would direct the President to remove U.S. Armed Forces from unauthorized hostilities within or against Cuba.",
+      "why": "It offers a prospective route in the 120th Congress to address unauthorized hostilities. The existing 119th Congress Iran withdrawal resolution is a different legislative measure; it remains in the Senate committee.",
+      "means": "❓ Possible relationship only. Both texts concern removal of U.S. forces from unauthorized hostilities, but the January draft concerns Cuba rather than Iran and uses a joint resolution under different statutory procedures. This is a thematic comparison only. No copying, amendment, handoff, authorship, formal introduction, referral or vote is established by the connection. A joint resolution, unlike a concurrent resolution, normally needs presidential signature or a veto override to become law.",
+      "track": "Prospective War Powers resolutions",
+      "terms": [
+        "hconres126"
+      ],
+      "sources": [
+        [
+          "House floor repository · first published Jan. 1 at 5 PM ET",
+          "https://docs.house.gov/floor/"
+        ],
+        [
+          "Cuba · exact unnumbered House draft",
+          "https://docs.house.gov/billsthisweek/20261228/BILLS-119hjres-cuba.pdf"
+        ],
+        [
+          "H.Con.Res. 126 · House-approved text, Dec. 10",
+          "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "House draft publication · no introduction or referral",
+        "explanation": "The draft was made public; no number, formal introduction, committee referral, debate or vote is verified."
+      },
+      "custodyNeutralDraft": true,
+      "custodyActColor": "neutral",
+      "boardMarker": {
+        "icon": "draft",
+        "label": "Cuba War Powers · 120th Congress draft (unnumbered)"
+      },
+      "uncertainTextRelationship": {
+        "target": "iran-withdrawal-house-passed",
+        "targetLabel": "H.Con.Res. 126 · House-approved text",
+        "sourceUrl": "https://docs.house.gov/billsthisweek/20261228/BILLS-119hjres-cuba.pdf",
+        "targetUrl": "https://www.govinfo.gov/content/pkg/BILLS-119hconres126eh/html/BILLS-119hconres126eh.htm",
+        "note": "❓ Possible relationship only. Both texts concern removal of U.S. forces from unauthorized hostilities, but the January draft concerns Cuba rather than Iran and uses a joint resolution under different statutory procedures. This is a thematic comparison only. No copying, amendment, handoff, authorship, formal introduction, referral or vote is established by the connection. A joint resolution, unlike a concurrent resolution, normally needs presidential signature or a veto override to become law."
+      },
+      "availableAt": "2027-01-01T22:00:00Z",
+      "sourceSnapshot": {
+        "observed": "2027-01-01",
+        "sha256": "d02048578dc237f75e9576f7832ff2148200d451039c28b5eee09f8cf4bb23b3"
+      }
+    },
+    {
+      "id": "senate-amdt-6373",
+      "lane": "senate",
+      "date": "2026-06-24",
+      "title": "S.Amdt. 6373 · Intelligence-sharing notification proposal",
+      "actor": "Senators Tom Cotton (R–AR) and Mark Warner (D–VA)",
+      "status": "Submitted; ordered to lie on the table · not adopted",
+      "authorship": "Named submitter in the Congressional Record; individual drafting authorship unverified.",
+      "fact": "The written amendment to S. 4784 was submitted and ordered to lie on the table. It proposes 15-day notification for material increases and material reductions in U.S.–Israel intelligence sharing. It was not adopted. The Dec. 8 House compromise §6612 instead proposes notice within 48 hours for significant reductions only.",
+      "why": "A prior proposal contained oversight for both directions of intelligence sharing with Israel.",
+      "means": "The written amendment to S. 4784 was submitted and ordered to lie on the table. It proposes 15-day notification for material increases and material reductions in U.S.–Israel intelligence sharing. It was not adopted. The Dec. 8 House compromise §6612 instead proposes notice within 48 hours for significant reductions only.",
+      "track": "Senate defense bill · written amendment",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Congressional Record · exact amendment text and filing",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-24/html/CREC-2026-06-24-pt1-PgS3486-2.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Written amendment submitted; no floor adoption",
+        "explanation": "Submission does not transfer custody or alter the bill."
+      },
+      "amendmentCode": "S.Amdt. 6373",
+      "custodyKind": "procedure",
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 6373",
+        "label": "S.Amdt. 6373 · Intelligence-sharing notification proposal",
+        "billKey": "senate"
+      }
+    },
+    {
+      "id": "senate-amdt-6139",
+      "lane": "senate",
+      "date": "2026-06-24",
+      "title": "S.Amdt. 6139 · Van Hollen proposes feasibility and risk review",
+      "actor": "Sen. Chris Van Hollen (D–MD)",
+      "status": "Submitted; ordered to lie on the table · not adopted",
+      "authorship": "Named submitter in the Congressional Record; individual drafting authorship unverified.",
+      "fact": "The written proposal would strike §845 and replace §1217 with a feasibility, cost-benefit and risk review, comparison with other allies and an unclassified report within one year. It was submitted and ordered to lie on the table, not adopted.",
+      "why": "The text shows an alternative approach to the earlier broad defense-technology language.",
+      "means": "The written proposal would strike §845 and replace §1217 with a feasibility, cost-benefit and risk review, comparison with other allies and an unclassified report within one year. It was submitted and ordered to lie on the table, not adopted.",
+      "track": "Senate defense bill · written amendment",
+      "terms": [
+        "s4784"
+      ],
+      "sources": [
+        [
+          "Congressional Record · exact amendment text and filing",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-06-24/html/CREC-2026-06-24-pt1-PgS3335-6.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-floor-access"
+        ],
+        "caption": "Written amendment submitted; no floor adoption",
+        "explanation": "Submission does not transfer custody or alter the bill."
+      },
+      "amendmentCode": "S.Amdt. 6139",
+      "custodyKind": "procedure",
+      "boardMarker": {
+        "icon": "amendment",
+        "code": "S.Amdt. 6139",
+        "label": "S.Amdt. 6139 · Van Hollen proposes feasibility and risk review",
+        "billKey": "senate"
+      }
+    },
+    {
+      "id": "arms-sale32-introduced",
+      "lane": "arms-sale32",
+      "date": "2025-03-10",
+      "title": "S.J.Res. 32 introduced in the Senate",
+      "actor": "Sen. Bernie Sanders (I–VT)",
+      "status": "Introduced",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred.",
+      "why": "This joint resolution would prohibit the proposed foreign military sale to Israel.",
+      "means": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred.",
+      "terms": [
+        "sjres32"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres32is/html/BILLS-119sjres32is.htm"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres32.xml"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "S.J.Res. 32 introduced in the Senate",
+        "explanation": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred."
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S.J.Res. 32",
+        "label": "S.J.Res. 32 introduced in the Senate",
+        "billKey": "arms-sale32"
+      }
+    },
+    {
+      "id": "arms-sale32-referred",
+      "lane": "arms-sale32",
+      "date": "2025-03-10",
+      "title": "S.J.Res. 32 referred to Senate Foreign Relations",
+      "actor": "U.S. Senate",
+      "status": "Read twice and referred",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded.",
+      "why": "The committee now holds the text.",
+      "means": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded.",
+      "terms": [
+        "sjres32"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres32is/html/BILLS-119sjres32is.htm"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres32.xml"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 32 referred to Senate Foreign Relations",
+        "explanation": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded."
+      },
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.J.Res. 32",
+        "label": "S.J.Res. 32 referred to Senate Foreign Relations",
+        "billKey": "arms-sale32"
+      }
+    },
+    {
+      "id": "arms-sale32-motion",
+      "lane": "arms-sale32",
+      "date": "2026-04-15",
+      "title": "S.J.Res. 32 · Motion to bring resolution out of committee",
+      "actor": "U.S. Senate",
+      "status": "Motion made",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale.",
+      "why": "This was a procedural effort to bring the sales-blocking resolution before the full Senate.",
+      "means": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale.",
+      "terms": [
+        "sjres32"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres32is/html/BILLS-119sjres32is.htm"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres32.xml"
+        ],
+        [
+          "Congressional Record · Apr. 15 proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-04-15/html/CREC-2026-04-15-pt1-PgS1775.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 32 · Motion to bring resolution out of committee",
+        "explanation": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale."
+      },
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.J.Res. 32",
+        "label": "S.J.Res. 32 · Motion to bring resolution out of committee",
+        "billKey": "arms-sale32"
+      }
+    },
+    {
+      "id": "arms-sale32-rejected",
+      "lane": "arms-sale32",
+      "date": "2026-04-15",
+      "title": "S.J.Res. 32 · Senate rejects bringing resolution out of committee, 40–59",
+      "actor": "U.S. Senate",
+      "status": "Recorded Senate vote · rejected",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The Senate rejected the motion to discharge, 40–59 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure.",
+      "why": "The resolution stayed with Senate Foreign Relations. This was not a final vote on the proposed sale.",
+      "means": "The Senate rejected the motion to discharge, 40–59 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure.",
+      "terms": [
+        "sjres32"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres32is/html/BILLS-119sjres32is.htm"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres32.xml"
+        ],
+        [
+          "Congressional Record · Apr. 15 proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-04-15/html/CREC-2026-04-15-pt1-PgS1775.htm"
+        ],
+        [
+          "Official Senate roll call",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00080.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 32 · Senate rejects bringing resolution out of committee, 40–59",
+        "explanation": "The Senate rejected the motion to discharge, 40–59 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure."
+      },
+      "boardMarker": {
+        "icon": "vote",
+        "code": "S.J.Res. 32",
+        "label": "S.J.Res. 32 · Senate rejects bringing resolution out of committee, 40–59",
+        "billKey": "arms-sale32"
+      },
+      "timeEastern": "6:17 p.m.",
+      "recordedVote": {
+        "tally": "40–59; motion rejected; 1 not voting",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00080.htm"
+      }
+    },
+    {
+      "id": "arms-sale138-introduced",
+      "lane": "arms-sale138",
+      "date": "2026-03-19",
+      "title": "S.J.Res. 138 introduced in the Senate",
+      "actor": "Sen. Bernie Sanders (I–VT), joined by Sens. Chris Van Hollen (D–MD), Jeff Merkley (D–OR) and Peter Welch (D–VT)",
+      "status": "Introduced",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred.",
+      "why": "This joint resolution would prohibit the proposed foreign military sale to Israel.",
+      "means": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred.",
+      "terms": [
+        "sjres138"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres138is/xhtml/BILLS-119sjres138is.html"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres138.xml"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "draft"
+        ],
+        "caption": "S.J.Res. 138 introduced in the Senate",
+        "explanation": "The text was introduced in the Senate; introduction was not passage or a decision on whether a sale occurred."
+      },
+      "boardMarker": {
+        "icon": "draft",
+        "code": "S.J.Res. 138",
+        "label": "S.J.Res. 138 introduced in the Senate",
+        "billKey": "arms-sale138"
+      }
+    },
+    {
+      "id": "arms-sale138-referred",
+      "lane": "arms-sale138",
+      "date": "2026-03-19",
+      "title": "S.J.Res. 138 referred to Senate Foreign Relations",
+      "actor": "U.S. Senate",
+      "status": "Read twice and referred",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded.",
+      "why": "The committee now holds the text.",
+      "means": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded.",
+      "terms": [
+        "sjres138"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres138is/xhtml/BILLS-119sjres138is.html"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres138.xml"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 138 referred to Senate Foreign Relations",
+        "explanation": "The official action history documents two readings and referral on the same date. No committee approval or report is recorded."
+      },
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.J.Res. 138",
+        "label": "S.J.Res. 138 referred to Senate Foreign Relations",
+        "billKey": "arms-sale138"
+      }
+    },
+    {
+      "id": "arms-sale138-motion",
+      "lane": "arms-sale138",
+      "date": "2026-04-15",
+      "title": "S.J.Res. 138 · Motion to bring resolution out of committee",
+      "actor": "U.S. Senate",
+      "status": "Motion made",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale.",
+      "why": "This was a procedural effort to bring the sales-blocking resolution before the full Senate.",
+      "means": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale.",
+      "terms": [
+        "sjres138"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres138is/xhtml/BILLS-119sjres138is.html"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres138.xml"
+        ],
+        [
+          "Congressional Record · Apr. 15 proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-04-15/html/CREC-2026-04-15-pt1-PgS1775.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 138 · Motion to bring resolution out of committee",
+        "explanation": "The motion to discharge the Senate Foreign Relations Committee was made under the Arms Export Control Act. Making a motion does not move custody or block the sale."
+      },
+      "boardMarker": {
+        "icon": "procedure",
+        "code": "S.J.Res. 138",
+        "label": "S.J.Res. 138 · Motion to bring resolution out of committee",
+        "billKey": "arms-sale138"
+      }
+    },
+    {
+      "id": "arms-sale138-rejected",
+      "lane": "arms-sale138",
+      "date": "2026-04-15",
+      "title": "S.J.Res. 138 · Senate rejects bringing resolution out of committee, 36–63",
+      "actor": "U.S. Senate",
+      "status": "Recorded Senate vote · rejected",
+      "authorship": "Official record; no individual drafting authorship inferred.",
+      "fact": "The Senate rejected the motion to discharge, 36–63 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure.",
+      "why": "The resolution stayed with Senate Foreign Relations. This was not a final vote on the proposed sale.",
+      "means": "The Senate rejected the motion to discharge, 36–63 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure.",
+      "terms": [
+        "sjres138"
+      ],
+      "track": "Separate arms-sale disapproval resolution",
+      "custodyActColor": "neutral",
+      "sources": [
+        [
+          "Introduced text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119sjres138is/xhtml/BILLS-119sjres138is.html"
+        ],
+        [
+          "GovInfo official action history",
+          "https://www.govinfo.gov/bulkdata/BILLSTATUS/119/sjres/BILLSTATUS-119sjres138.xml"
+        ],
+        [
+          "Congressional Record · Apr. 15 proceedings",
+          "https://www.govinfo.gov/content/pkg/CREC-2026-04-15/html/CREC-2026-04-15-pt1-PgS1775.htm"
+        ],
+        [
+          "Official Senate roll call",
+          "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00081.htm"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "senate-committee"
+        ],
+        "caption": "S.J.Res. 138 · Senate rejects bringing resolution out of committee, 36–63",
+        "explanation": "The Senate rejected the motion to discharge, 36–63 (one not voting). The resolution did not advance to floor consideration. This means Congress did not block the proposed sale by this route; it does not establish a contract, delivery, or expenditure."
+      },
+      "boardMarker": {
+        "icon": "vote",
+        "code": "S.J.Res. 138",
+        "label": "S.J.Res. 138 · Senate rejects bringing resolution out of committee, 36–63",
+        "billKey": "arms-sale138"
+      },
+      "timeEastern": "7:08 p.m.",
+      "recordedVote": {
+        "tally": "36–63; motion rejected; 1 not voting",
+        "source": "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00081.htm"
+      }
+    },
+    {
+      "id": "fia-s1353-sec2-implementation",
+      "lane": "s1353",
+      "date": "2026-12-30",
+      "title": "S. 1353 §2(c) · FISA extension implementation conditions",
+      "actor": "Director of National Intelligence and Secretary of the Treasury",
+      "status": "Law signed · fulfillment of conditions not verified",
+      "authorship": "Exact statutory text; no individual authorship inferred.",
+      "fact": "The President signed S. 1353 on Dec. 30. Section 2 makes its FISA amendments conditional on specified actions; fulfillment is not yet verified.",
+      "why": "The law is enacted but the conditional surveillance extension should not be presented as automatically effective.",
+      "means": "Section 2 requires a DNI declassification review and public release of the March 17 FISC memorandum opinion and order, Treasury’s full unredacted Judgment Fund accounting to the designated congressional committees, and the DNI’s written certification, public notice and notice to the House Law Revision Counsel. The statute specifies a 45-day deadline (Feb. 13, 2027) for the court-record review/release and Treasury accounting, not an automatic effective date. The DNI’s separate written certification and public notice have no verified completion date. The amendments take effect only upon the stated requirements and apply as if enacted June 11, 2026. Compliance has not been verified. The exact signing time and public-law number remain unverified. The White House notice establishes legal outcome, not a physical transfer. ODNI made redacted March court records public on Dec. 21, before enactment; that release is relevant but does not establish compliance with all the statutory requirements. The Treasury accounting, DNI certification/public notice and notification to the House Law Revision Counsel remain unverified.",
+      "track": "Implementation of enacted law",
+      "terms": [
+        "s1353"
+      ],
+      "sources": [
+        [
+          "White House · Dec. 30 signing notice",
+          "https://www.whitehouse.gov/briefings-statements/2026/12/president-trump-signed-103-congressional-bills-into-law-and-issued-3-vetoes/"
+        ],
+        [
+          "GovInfo · exact enrolled text",
+          "https://www.govinfo.gov/content/pkg/BILLS-119s1353enr/html/BILLS-119s1353enr.htm"
+        ],
+        [
+          "ODNI · Dec. 21 pre-enactment release of court records",
+          "https://www.intel.gov/ic-on-the-record-database/declassified/odni-releases-declassified-december-2026-foreign-intelligence-surveillance-court-of-review-opinion-foreign-intelligence-surveillance-court-march-2026-fisa-section-702-certification-opinion-and-related-procedures"
+        ]
+      ],
+      "processLink": {
+        "nodes": [
+          "signed"
+        ],
+        "caption": "Enacted law · separate implementation conditions",
+        "explanation": "The eye marks outstanding verification of the statutory conditions, not a pending signature or a new custody step."
+      },
+      "custodyActColor": "FIA",
+      "custodyWatchReason": "Verify the required §2(c) court-record and Treasury actions due Feb. 13, 2027, and the separate DNI certification/public notice. No automatic effective date."
     }
   ],
   "next": [
@@ -20614,6 +21298,102 @@
           "via": []
         }
       }
+    },
+    {
+      "records": [
+        "war-powers-iran-120th-draft"
+      ],
+      "label": "Iran War Powers · House posts prospective 120th Congress draft",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "war-powers-cuba-120th-draft"
+      ],
+      "label": "Cuba War Powers · House posts prospective 120th Congress draft",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-amdt-6373"
+      ],
+      "label": "S.Amdt. 6373 · Intelligence-sharing notification proposal",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "senate-amdt-6139"
+      ],
+      "label": "S.Amdt. 6139 · Van Hollen proposes feasibility and risk review",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale32-introduced"
+      ],
+      "label": "S.J.Res. 32 introduced in the Senate",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale32-referred"
+      ],
+      "label": "S.J.Res. 32 referred to Senate Foreign Relations",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale32-motion"
+      ],
+      "label": "S.J.Res. 32 · Motion to bring resolution out of committee",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale32-rejected"
+      ],
+      "label": "S.J.Res. 32 · Senate rejects bringing resolution out of committee, 40–59",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale138-introduced"
+      ],
+      "label": "S.J.Res. 138 introduced in the Senate",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale138-referred"
+      ],
+      "label": "S.J.Res. 138 referred to Senate Foreign Relations",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale138-motion"
+      ],
+      "label": "S.J.Res. 138 · Motion to bring resolution out of committee",
+      "auditNew": true,
+      "appendProvisionIndex": true
+    },
+    {
+      "records": [
+        "arms-sale138-rejected"
+      ],
+      "label": "S.J.Res. 138 · Senate rejects bringing resolution out of committee, 36–63",
+      "auditNew": true,
+      "appendProvisionIndex": true
     }
   ],
   "process": {
@@ -21735,6 +22515,20 @@
           }
         ]
       }
+    },
+    "arms-sale32": {
+      "label": "S.J.Res. 32",
+      "act": "neutral",
+      "shortName": "Arms-sale disapproval",
+      "caption": "Separate joint resolution to block a proposed foreign military sale to Israel",
+      "term": "sjres32"
+    },
+    "arms-sale138": {
+      "label": "S.J.Res. 138",
+      "act": "neutral",
+      "shortName": "Arms-sale disapproval",
+      "caption": "Separate joint resolution to block a proposed foreign military sale to Israel",
+      "term": "sjres138"
     }
   },
   "packageForecast": {
@@ -24935,12 +25729,12 @@
     "expiresAfter": "2026-12-11",
     "fundingOutcome": {
       "date": "2026-12-12",
-      "Organ": "The President signed H.R. 1520 on Dec. 12 (Public Law 119-163, as listed in the Dec. 21 House Calendar) as the Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027. The original organ transplant protections remain in Division G. Temporary funding runs through March 19, 2027; the defense bill, intelligence authorization, and Iran war funding cutoff were not included.",
+      "Organ": "The President signed H.R. 1520 on Dec. 12 (Public Law 119-163, as listed in the Dec. 21 House Calendar) as the Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027. The original organ transplant protections remain in Division G. Temporary funding runs through March 19, 2027; the defense bill, intelligence authorization, and Iran war funding cutoff were not included. March 19 is the temporary funding deadline for the accounts still covered by the continuing resolution, not a deadline for passing the NDAA.",
       "Ukraine": "The Dec. 11 funding-vehicle forecast ended. H.R. 1520 became law instead. This does not resolve the separate Ukraine bill, H.R. 2913.",
       "source": "https://www.whitehouse.gov/briefings-statements/2026/12/congressional-bill-h-r-1520-signed-into-law/"
     },
     "NDAA": {
-      "lead": "No additional text or vote date confirmed for H.R. 11244.",
+      "lead": "No attachment or vote confirmed for H.R. 11244. The 5% Iran funding-cutoff estimate is retired.",
       "components": [],
       "resolved": [
         {
@@ -26000,7 +26794,10 @@
       "2026-12-29",
       "2026-12-30",
       "2026-12-31",
-      "2027-01-03"
+      "2027-01-01",
+      "2027-01-02",
+      "2027-01-03",
+      "2027-02-13"
     ]
   }
 }
