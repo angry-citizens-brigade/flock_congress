@@ -1411,7 +1411,7 @@
         for(const dir of [side,-side]){
           const sx=dir>0?a.r:a.l,origin={x:sx+dir*3,y:sy};
           const start={x:sx+dir*(pad+.15),y:sy};
-          const rails=[...new Set([railAim,start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])])]
+          const rails=[...new Set([railAim,...[-8,-4,-2,-1,1,2,4,8].map(delta=>railAim+delta),start.x,start.x+dir*5,start.x+dir*10,...obstacles.flatMap(o=>[o.l-1,o.l-6,o.r+1,o.r+6])])]
             .filter(x=>dir*(x-start.x)>=-.01&&x>=0&&x<=cameraWidth&&clear(start,{x,y:sy},obstacles))
             .sort((x,y)=>Math.abs(x-start.x)-Math.abs(y-start.x));
           for(const x of rails)for(const y of ys)for(const tx of targetPorts){
@@ -1431,7 +1431,11 @@
               const qx=low+8+(high-low-w-16)*fraction;
               if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
               const readingOrderCost=spacious&&upperQuestion&&qx+w/2<=upperQuestion.x?1000+upperQuestion.x-(qx+w/2):0;
-              const cost=length+Math.abs(y-preferredY)*(spacious?9:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*9+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
+              // Keep exact thirds whenever a collision-free route at the preferred
+              // horizontal level permits them. A shorter path is not in itself
+              // a reason to abandon the thirds in the readable layout.
+              const alignmentWeight=spacious?60:9;
+              const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
               if(!chosen||cost<chosen.cost)chosen={r,segs,qx,qy,cost};
             }
           }
