@@ -1360,6 +1360,7 @@
             Math.min(a.x,b.x)<=c.x&&c.x<=Math.max(a.x,b.x)&&Math.min(c.y,d.y)<=a.y&&a.y<=Math.max(c.y,d.y);
       const segments=r=>r.slice(1).map((p,i)=>[r[i],p]).filter(([a,b])=>a.x!==b.x||a.y!==b.y);
       const used=[];
+      let upperQuestion=null;
       const node=(id)=>root.querySelector('[data-custody-node="'+id+'"]');
       const house=box(node('hc')),senate=box(node('sc')),senateFloor=box(node('sf'));
       const report=root.querySelector('[data-custody-labels="sc:sf"]')??
@@ -1395,7 +1396,13 @@
         const targetAim=reportRight+(senateFloor.l-reportRight)*(i===0?2/3:1/3);
         const targetPorts=[targetAim,t.l+(t.r-t.l)*ratio,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
           .filter(x=>x>t.l+5&&x<t.r-5);
-        const preferredY=band.t+(band.b-band.t)*(compact?(i===0?.26:.74):(1-ratio*.5));
+        // In the readable layout, leave exactly a badge-height of air
+        // between the question boxes: two badge heights center-to-center.
+        // On tiny Fit, use the safer existing clearance-first fallback.
+        const spacious=!compact&&band.b-band.t>=3*h+24;
+        const centerY=Math.min(band.b-1.5*h-8,Math.max(band.t+1.5*h+8,band.t+(band.b-band.t)*.75));
+        const preferredY=spacious?(i===0?centerY-h:upperQuestion?upperQuestion.y+upperQuestion.h/2+1.5*h:centerY+h):
+          band.t+(band.b-band.t)*(compact?(i===0?.26:.74):(1-ratio*.5));
         // Distribute the two vertical runs at the thirds of the gap between
         // the originating row and the next flagpole. Fall back to the nearest
         // clear rail if a real label or mobile expand control blocks a third.
@@ -1418,18 +1425,20 @@
             if(segs.some(([p,q])=>used.some(([u,v])=>intersects(p,q,u,v))))continue;
             const low=Math.min(x,tx),high=Math.max(x,tx);
             if(high-low<w+16)continue;
-            const qy=y-h/2,preferred=compact?(i===0?.9:.1):.5;
+            const qy=y-h/2,preferred=spacious?(i===0?1/3:2/3):compact?(i===0?.9:.1):.5;
             const length=segs.reduce((n,[p,q])=>n+Math.hypot(q.x-p.x,q.y-p.y),0);
             for(const fraction of [preferred,.75,.25,.5,0,1]){
               const qx=low+8+(high-low-w-16)*fraction;
               if(!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},obstacles))continue;
-              const cost=length+Math.abs(y-preferredY)*2+(dir===side?0:500)+Math.abs(tx-targetAim)*9+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*100;
+              const readingOrderCost=spacious&&upperQuestion&&qx+w/2<=upperQuestion.x?1000+upperQuestion.x-(qx+w/2):0;
+              const cost=length+Math.abs(y-preferredY)*(spacious?9:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*9+Math.abs(x-railAim)*9+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
               if(!chosen||cost<chosen.cost)chosen={r,segs,qx,qy,cost};
             }
           }
         }
         if(!chosen){question.remove();layer.dataset.uncertainRoutingIssue=id;return;}
         locate(question,chosen.qx,chosen.qy);
+        if(i===0)upperQuestion={x:chosen.qx+w/2,y:chosen.qy+h/2,h};
         obstacles.push(expanded({l:chosen.qx,r:chosen.qx+w,t:chosen.qy,b:chosen.qy+h}));
         used.push(...chosen.segs);
         const group=svg('g',{'data-uncertain-source':id,'data-uncertain-target':'iran-withdrawal-house-passed'});
