@@ -1382,32 +1382,35 @@
       // letting the cheapest first path consume the second path's corridor.
       // The lower route uses its own measured source and the exact badge gap.
       let pairedLower=null;
-      const planLower=(first,w,h)=>{
+      const planLower=(first,w,h,spacious)=>{
         if(drafts.length!==2)return null;
         const a=sourceBox(drafts[1]),sy=(a.t+a.b)/2,
-          start={x:a.r+pad+.15,y:sy},origin={x:a.r+3,y:sy},
-          aim=a.r+(house.l-a.r)/3,targetAim=reportRight+(senateFloor.l-reportRight)/3,
-          y=first.qy+h/2+2*h,qy=y-h/2;
-        if(y>band.b)return null;
+          aim=a.r+(house.l-a.r)/3,targetAim=reportRight+(senateFloor.l-reportRight)/3;
+        const preferredY=spacious?first.qy+h/2+2*h:band.t+(band.b-band.t)*.74;
+        if(spacious&&preferredY>band.b)return null;
+        const ys=spacious?[preferredY]:[preferredY,...Array.from({length:19},(_,j)=>band.t+(band.b-band.t)*j/18)];
         const rects=obstacles.concat(expanded({l:first.qx,r:first.qx+w,t:first.qy,b:first.qy+h}));
-        const rails=railCandidates(aim,start,1,rects)
-          .filter(x=>x<house.l&&x<first.r[1].x-5)
-          .sort((x,z)=>Math.abs(x-aim)-Math.abs(z-aim));
         const ports=[targetAim,t.l+(t.r-t.l)/3,...Array.from({length:33},(_,j)=>t.l+8+(t.r-t.l-16)*j/32)]
-          .filter(x=>x>t.l+5&&x<t.r-5&&x<first.r.at(-1).x-5)
+          .filter(x=>x>t.l+5&&x<t.r-5&&(!spacious||x<first.r.at(-1).x-5))
           .sort((x,z)=>Math.abs(x-targetAim)-Math.abs(z-targetAim));
-        for(const x of rails)for(const tx of ports){
-          const tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
-          const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip],segs=segments(r);
-          if(!segs.length||!clear(start,r[1],rects)||!clear(approach,{x:tx,y},rects))continue;
-          if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,rects)))continue;
-          if(segs.some(([p,q])=>first.segs.some(([u,v])=>intersects(p,q,u,v))))continue;
-          const low=Math.min(x,tx),high=Math.max(x,tx);
-          if(high-low<w+16)continue;
-          for(const fraction of [2/3,.75,.5,1,.25,0]){
-            const qx=low+8+(high-low-w-16)*fraction;
-            if(qx<=first.qx||!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},rects))continue;
-            return {r,segs,qx,qy};
+        for(const dir of spacious?[1]:[1,-1]){
+          const edge=dir>0?a.r:a.l,start={x:edge+dir*(pad+.15),y:sy},origin={x:edge+dir*3,y:sy};
+          const rails=railCandidates(aim,start,dir,rects)
+            .filter(x=>!spacious||x<house.l&&x<first.r[1].x-5)
+            .sort((x,z)=>Math.abs(x-aim)-Math.abs(z-aim));
+          for(const y of ys)for(const x of rails)for(const tx of ports){
+            const qy=y-h/2,tip={x:tx,y:t.t-3},approach={x:tx,y:t.t-port};
+            const r=[origin,{x,y:sy},{x,y},{x:tx,y},approach,tip],segs=segments(r);
+            if(!segs.length||!clear(start,r[1],rects)||!clear(approach,{x:tx,y},rects))continue;
+            if(segs.slice(1,-1).some(([p,q])=>!clear(p,q,rects)))continue;
+            if(segs.some(([p,q])=>first.segs.some(([u,v])=>intersects(p,q,u,v))))continue;
+            const low=Math.min(x,tx),high=Math.max(x,tx);
+            if(high-low<w+16)continue;
+            for(const fraction of spacious?[2/3,.75,.5,1,.25,0]:[.1,.25,.5,.75,.9,0,1]){
+              const qx=low+8+(high-low-w-16)*fraction;
+              if((spacious&&qx<=first.qx)||!within({l:qx-3,r:qx+w+3,t:qy-3,b:qy+h+3},rects))continue;
+              return {r,segs,qx,qy};
+            }
           }
         }
         return null;
@@ -1476,16 +1479,16 @@
               const alignmentWeight=spacious?60:9;
               const cost=length+Math.abs(y-preferredY)*(spacious?60:2)+(dir===side?0:500)+Math.abs(tx-targetAim)*alignmentWeight+Math.abs(x-railAim)*alignmentWeight+Math.abs(fraction-preferred)*(spacious?450:100)+readingOrderCost;
               const candidate={r,segs,qx,qy,cost};
-              if(i===0&&spacious&&dir===1&&x<house.l&&y+2*h<=band.b)
+              if(i===0&&(compact||spacious&&dir===1&&x<house.l&&y+2*h<=band.b))
                 pairedCandidates.push(candidate);
               if(!chosen||cost<chosen.cost)chosen=candidate;
             }
           }
         }
-        if(i===0&&spacious&&drafts.length===2){
+        if(i===0&&(spacious||compact)&&drafts.length===2){
           pairedCandidates.sort((a,b)=>a.cost-b.cost);
-          for(const candidate of pairedCandidates){
-            const lower=planLower(candidate,w,h);
+          for(const candidate of compact?pairedCandidates.slice(0,160):pairedCandidates){
+            const lower=planLower(candidate,w,h,spacious);
             if(lower){chosen=candidate;pairedLower=lower;break;}
           }
         }
