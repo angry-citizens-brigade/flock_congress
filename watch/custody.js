@@ -2190,7 +2190,7 @@
             if(train.key==='s1353'&&implementation&&recordInScope(implementation)){
               const pending=record(implementation,'§2(c) · FISA implementation conditions','custody-section','');
               pending.dataset.custodyImplementation='';
-              appendInOrder(pending,rank(train.enactment)+.5);
+              appendInOrder(pending,rank(train.enactment)-.1);
             }
           }
           for(const sourceEvent of speeches){

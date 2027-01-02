@@ -11295,6 +11295,14 @@
         [
           "ODNI · Dec. 21 pre-enactment release of court records",
           "https://www.intel.gov/ic-on-the-record-database/declassified/odni-releases-declassified-december-2026-foreign-intelligence-surveillance-court-of-review-opinion-foreign-intelligence-surveillance-court-march-2026-fisa-section-702-certification-opinion-and-related-procedures"
+        ],
+        [
+          "Treasury · Judgment Fund public information",
+          "https://fiscal.treasury.gov/payments-from-government/judgment-fund"
+        ],
+        [
+          "House Office of the Law Revision Counsel · how laws are classified",
+          "https://uscode.house.gov/about_classification.html"
         ]
       ],
       "processLink": {
@@ -11320,7 +11328,37 @@
         "enactment": true
       },
       "custodyCarryPolicyFrom": "fia-s1353-senate-concurred-dec20",
-      "availableAt": "2026-12-30T20:26:00Z"
+      "availableAt": "2026-12-30T20:26:00Z",
+      "agendaBrief": [
+        [
+          "What became law on Dec. 30",
+          "President Trump signed S. 1353. Section 1 extends the authorization to modify the Second Division Memorial in Washington, D.C., through Sept. 30, 2033. Section 2 would extend Title VII of the Foreign Intelligence Surveillance Act (FISA), including Section 702, through June 17, 2027. Congress made this second change conditional. The law itself is enacted; the extension’s conditions are separate."
+        ],
+        [
+          "By Feb. 13, 2027 · two requirements",
+          "Forty-five days after enactment, the Director of National Intelligence must complete a declassification review and release the Foreign Intelligence Surveillance Court’s March 17, 2026 opinion and order. The Secretary of the Treasury must also transmit a full, unredacted accounting of the Judgment Fund to the Judiciary and Appropriations committees of both chambers. The Judgment Fund pays certain judgments and settlements against the U.S. government. The Treasury transmission is to Congress; the law does not require the full accounting to be posted publicly."
+        ],
+        [
+          "Why the March court records matter",
+          "The March ruling found statutory deficiencies in procedures used to search or narrow results from Section 702 intelligence data. The government appealed. In December, the appellate court reversed part of the lower court’s ruling and agreed that some narrowing of results can count as a new query subject to statutory privacy safeguards. ODNI released redacted versions of the March opinion and orders on Dec. 21, before enactment. Those documents are relevant evidence, but satisfaction of all the statutory requirements has not been verified."
+        ],
+        [
+          "Two further steps · certification and notification",
+          "The intelligence director must certify in writing to the House and Senate Judiciary and Intelligence committees that the two requirements have been met, and publish notice on the Office of the Director of National Intelligence website. The director must then notify the House Office of the Law Revision Counsel that the requirements and certification are complete, allowing the office to execute the changes in the U.S. Code. These additional steps have no separate 45-day deadline stated in §2(c)."
+        ],
+        [
+          "When would the surveillance extension take effect?",
+          "Only when every requirement is satisfied do the Section 2 amendments take effect, applying as if enacted on June 11, 2026. Section 2(a) fixes the new repeal date at June 17, 2027, and Section 2(b) ends existing certifications and new Section 702 collection at that cutoff. Feb. 13 is the deadline for the two reporting obligations, not an automatic effective date. No public certification verifying the conditions has been located."
+        ],
+        [
+          "What this condition does — and does not do",
+          "Congress required disclosure and certification, not a favorable court opinion. Even if the documents reveal troubling practices, the extension can take effect once the legal requirements are met. The disclosure gives Congress and the public evidence for oversight, reform or new legislation. The condition is not a separate congressional veto based on the contents of the records."
+        ],
+        [
+          "Handoff · where this legislative trail ends",
+          "The signed law is the output of the congressional process. The Director of National Intelligence and Treasury are responsible for the two requirements; Congress receives the accounting and certification; the public receives ODNI notice; and the House Law Revision Counsel executes the amendments. Use the official agency and Code links below to follow implementation. Flock’s 👀 marks only verification of these final statutory conditions, not an ongoing surveillance-policy tracker or another legislative vote. The board does not imply that these responsibilities have already been performed."
+        ]
+      ]
     },
     {
       "id": "war-powers-iran-120th-draft",

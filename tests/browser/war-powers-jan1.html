@@ -25,6 +25,11 @@ const assert=(ok,m)=>{if(!ok)throw Error(m)};
   const compliance=q('[data-custody-implementation]');
   assert(law&&law.querySelector('[data-icon="law"]')&&!law.hasAttribute('data-custody-watch'),'signed law badge sealed, not still waiting for signature');
   assert(compliance&&compliance.hasAttribute('data-custody-watch')&&compliance.closest('[data-custody-holder]').dataset.custodyHolder==='law','separate implementation eye on enacted law section');
+  law.click();await wait(()=>q('#evidence-dialog').open,'final law detail');
+  const lawPanel=q('#inspector');
+  assert(lawPanel.textContent.includes('Why the March court records matter')&&lawPanel.textContent.includes('not a separate congressional veto')&&lawPanel.textContent.includes('Handoff')&&lawPanel.querySelector('a[href*="judgment-fund"]')&&lawPanel.querySelector('a[href*="about_classification"]'),'parachuter-friendly law detail with agency handoff');
+  q('[data-close-evidence]').click();
+
   compliance.click();await wait(()=>q('#evidence-dialog').open,'implementation details');
   assert(q('#inspector').textContent.includes('Feb. 13')&&q('#inspector').textContent.includes('certification')&&q('#inspector').textContent.includes('not an automatic effective date'),'panel clarifies conditional implementation');
   q('[data-close-evidence]').click();
