@@ -33,7 +33,7 @@ const assert=(ok,msg)=>{if(!ok)throw Error(msg)};
    assert(!rows().length&&deadlines().length===2,'future pro forma schedule, not an actual adjournment or vote');
    assert(deadlines().every(r=>r.textContent.includes('Scheduled for'))&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','future is scheduled only and direct-access');
    await show('Jan 3','calendar');await paint();
-   assert(deadlines().length===1&&deadlines()[0].textContent.includes('11:45 AM ET')&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','next Congress boundary retains its pro forma schedule');
+   assert(deadlines().length===3&&deadlines().some(r=>r.textContent.includes('11:45 AM ET'))&&deadlines().some(r=>r.textContent.includes('12:00 PM ET')&&r.textContent.includes('120th Congress convenes'))&&picker.selectedOptions[0].dataset.replayExcluded==='future-calendar','next Congress boundary retains separate final sessions and opening schedule');
    q('#replay-last').click();await paint();
    assert(['today','recorded'].includes(picker.selectedOptions[0].dataset.kind)&&holder('s1353')==='law','Last returns from future notices to final verified signing snapshot');
    await show('Dec 29','calendar');await paint();

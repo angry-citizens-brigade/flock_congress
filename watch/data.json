@@ -87,10 +87,30 @@
     },
     {
       "date": "2027-01-03",
+      "at": "2027-01-03T11:00:00-05:00",
+      "title": "House · Final 119th Congress meeting",
+      "detail": "8 AM PT (11 AM ET): final House meeting, with a recess until 11:55 AM ET before the House adjourns the 119th Congress. The new Congress convenes at noon ET.",
+      "source": "https://radiotv.house.gov/",
+      "sourceLabel": "House Radio-TV Gallery schedule"
+    },
+    {
+      "date": "2027-01-03",
       "at": "2027-01-03T11:45:00-05:00",
-      "title": "Senate · Final 119th Congress pro forma and opening of the 120th Congress",
-      "detail": "Jan. 3: 8:45 AM PT (11:45 AM ET), final Senate pro forma; 9 AM PT (noon ET), the 120th Congress convenes. Unfinished 119th Congress measures expire at the end of that Congress and must be introduced again in the new Congress. No vote is scheduled by this notice.",
+      "title": "Senate · Final 119th Congress pro forma",
+      "detail": "8:45 AM PT (11:45 AM ET): final Senate pro forma, followed by adjournment of the 119th Congress. No vote is scheduled by this notice.",
       "source": "https://www.dailypress.senate.gov/thursday-december-31-2026/"
+    },
+    {
+      "date": "2027-01-03",
+      "at": "2027-01-03T12:00:00-05:00",
+      "title": "120th Congress convenes · Opening session and swearing-in",
+      "timelineScheduled": true,
+      "detail": "9 AM PT (noon ET): both chambers convene for the 120th Congress. The Senate expects to present election certificates and swear in its newly elected and reelected Senators. The legislative session opens; unfinished 119th Congress measures expire and must be reintroduced to proceed. This is a scheduled institutional event, not a forecast or a vote on a tracked measure.",
+      "source": "https://www.dailypress.senate.gov/thursday-december-31-2026/",
+      "sourceLabel": "Senate opening schedule",
+      "additionalSources": [
+        ["House opening schedule", "https://radiotv.house.gov/"]
+      ]
     },
     {
       "date": "2027-02-13",
