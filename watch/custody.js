@@ -105,6 +105,14 @@
     return bill?.shortName?code+' · '+bill.shortName:code;
   }
   const defenseStops={
+    'arms-sale32-introduced':{bill:'arms-sale32',seed:true,to:'sd',edition:['Introduced disapproval resolution','draft']},
+    'arms-sale32-referred':{bill:'arms-sale32',seed:true,from:'sd',to:'sc',label:'Senate reads twice and refers to Foreign Relations'},
+    'arms-sale32-motion':{bill:'arms-sale32',stay:true,local:'sc',focus:'sc'},
+    'arms-sale32-rejected':{bill:'arms-sale32',stay:true,local:'sc',focus:'sc'},
+    'arms-sale138-introduced':{bill:'arms-sale138',seed:true,to:'sd',edition:['Introduced disapproval resolution','draft']},
+    'arms-sale138-referred':{bill:'arms-sale138',seed:true,from:'sd',to:'sc',label:'Senate reads twice and refers to Foreign Relations'},
+    'arms-sale138-motion':{bill:'arms-sale138',stay:true,local:'sc',focus:'sc'},
+    'arms-sale138-rejected':{bill:'arms-sale138',stay:true,local:'sc',focus:'sc'},
     'iran-withdrawal-house-introduced':{bill:'iran-withdrawal',seed:true,to:'hd',edition:['Introduced withdrawal resolution','draft']},
     'iran-withdrawal-house-referred':{bill:'iran-withdrawal',seed:true,to:'hc',label:'Referred to House Foreign Affairs',
       context:'H.Con.Res. 126 goes to House Foreign Affairs for review. This is not committee approval or an amendment to the defense bill.'},
@@ -209,7 +217,9 @@
   // filing, a bill to carry it, or a transfer to another holder.
   const draftOrigins={
     'iran-funding-draft':'sd',
-    'iran-house-cutoff-draft':'hd'
+    'iran-house-cutoff-draft':'hd',
+    'war-powers-iran-120th-draft':'hd',
+    'war-powers-cuba-120th-draft':'hd'
   };
   const custodyBill=e=>e?.custodySpeech?.alongside?.[0]??defenseStops[e?.id]?.bill??e?.boardMarker?.billKey??e?.stageBadge?.billKey??e?.lane;
   // A debate rule is a distinct record, not the default face for a process step.
@@ -1320,6 +1330,31 @@
       paint(section(morningSection),section(insertedSection),morningSection,insertedSection,true);
       if(!wires.childElementCount)layer.remove();
     }
+    function drawUncertainWarPowers(){
+      root.querySelector('.custody-uncertain-source-layer')?.remove();
+      const target=root.querySelector('[data-custody-version="iran-withdrawal-house-passed"]');
+      const drafts=[...root.querySelectorAll('[data-uncertain-text-draft]')];
+      if(!target||!drafts.length)return;
+      const layer=el('div',null,'custody-source-layer custody-uncertain-source-layer');
+      layer.setAttribute('aria-label','Possible war-powers text relationships; no verified copying or handoff');
+      const wires=svg('svg',{'aria-hidden':'true'});
+      layer.append(wires);root.append(layer);
+      const base=root.getBoundingClientRect();
+      const box=e=>{const r=e.getBoundingClientRect();return {
+        l:(r.left-base.left)/zoom,r:(r.right-base.left)/zoom,
+        t:(r.top-base.top)/zoom,b:(r.bottom-base.top)/zoom
+      };};
+      const t=box(target);
+      drafts.forEach((draft,i)=>{
+        const a=box(draft),direction=t.l>=a.r?1:-1,sx=(direction>0?a.r:a.l)+direction*4,sy=(a.t+a.b)/2;
+        const ty=t.t+(t.b-t.t)*(i+1)/(drafts.length+1),tx=(direction>0?t.l:t.r)-direction*4;
+        const elbow=(sx+tx)/2+direction*12*i;
+        const group=svg('g',{'data-uncertain-source':draft.dataset.uncertainTextDraft,'data-uncertain-target':'iran-withdrawal-house-passed'});
+        group.append(svg('path',{d:'M '+sx+' '+sy+' H '+elbow+' V '+ty+' H '+(tx-direction*8)}));
+        group.append(svg('path',{d:'M '+tx+' '+ty+' l '+(-direction*8)+' -4 v 8 Z',class:'custody-source-arrow'}));
+        wires.append(group);
+      });
+    }
     const sourceApproach=sourcePad*2,sourceArrowGap=2,sourceArrowLength=7,sourceArrowHalfWidth=3.8;
     let sourceEpoch=0;
     const sourceStatus=el('div','Drawing text sources…','text-source-status custody-source-status');
@@ -1332,6 +1367,17 @@
       sourceStatus.hidden=true;
       for(const layer of root.querySelectorAll('.custody-source-layer'))layer.remove();
       for(const badge of root.querySelectorAll('[data-source-exit]'))delete badge.dataset.sourceExit;
+      // Make the expressly requested possible relationship visible even
+      // when verified text correspondence is toggled off. It has separate
+      // styling, semantics and metadata; never masquerade as provenance.
+      if(open&&!badgeHidden){
+        const uncertainty=()=>{
+          if(sourceEpoch!==epoch)return;
+          if(motionUntil>performance.now()){setTimeout(uncertainty,32);return;}
+          drawUncertainWarPowers();
+        };
+        setTimeout(uncertainty,0);
+      }
       const on=open&&!badgeHidden&&navAnchor.getAttribute('aria-pressed')==='true';
       const sources=on&&root.querySelector('[data-custody-version="'+sourceTarget+'"]')
         ?textSourceStates(frame?.frames??[],byId,sourceTarget,recordInScope)
@@ -1771,7 +1817,7 @@
       root.classList.toggle('custody-fog-off',fogButton.dataset.fogState==='hidden');
       const [headline,legacyContext]=organHeadline[event?.id]??[
         review?.headline??(event?.lane==='organ'?legalLabel(event):event?.title),
-        draftOrigin?'Published for consideration in a government funding bill. No formal filing or bill number is verified.':review?.context??null
+        draftOrigin?(event.uncertainTextRelationship?'Published as a prospective 120th Congress draft. No formal filing, bill number, referral or vote is verified.':'Published for consideration in a government funding bill. No formal filing or bill number is verified.'):review?.context??null
       ];
       const context=event?.backboneCustodyContext??legacyContext;
       if(stop.prediction?.agenda)announcement.replaceChildren(el('strong','Possible House floor consideration'));
@@ -2140,6 +2186,12 @@
             const policySource=train.editions.at(-1)?.record.custodyCarryPolicyFrom;
             const enactment=policySource?{...train.enactment,custodyCarryPolicyFrom:policySource}:train.enactment;
             appendInOrder(record(enactment,'Became law','custody-enacted','law'),rank(train.enactment));
+            const implementation=byId.get('fia-s1353-sec2-implementation');
+            if(train.key==='s1353'&&implementation&&recordInScope(implementation)){
+              const pending=record(implementation,'§2(c) · FISA implementation conditions','custody-section','');
+              pending.dataset.custodyImplementation='';
+              appendInOrder(pending,rank(train.enactment)+.5);
+            }
           }
           for(const sourceEvent of speeches){
             const event=sourceEvent.custodyAttentionUntil&&selectedDate>sourceEvent.custodyAttentionUntil?{...sourceEvent,custodyAttention:null}:sourceEvent;
@@ -2255,7 +2307,14 @@
         const row=el('div',null,'custody-parked custody-draft-origin');
         const draft=byId.get(id);
         const label=draft.boardMarker.label;
-        const badge=record(draft,label,'custody-proposal','amendment');
+        const badge=record(draft,label,'custody-proposal',draft.uncertainTextRelationship?'draft':'amendment');
+        if(draft.uncertainTextRelationship){
+          const question=el('span','?','uncertain-text-question');
+          question.setAttribute('aria-hidden','true');
+          badge.prepend(question);
+          badge.dataset.uncertainTextDraft=draft.id;
+          badge.setAttribute('aria-label',label+' · Possible relationship to H.Con.Res. 126, not verified text transfer');
+        }
         badge.dataset.actColor='neutral';
         row.dataset.actColor='neutral';
         badge.dataset.custodySearchText=label;

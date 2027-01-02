@@ -1772,3 +1772,8 @@ body:has(#board-show-flags:not(:checked)) span.custody-debate-support{visibility
 .hearing-funding-list summary{cursor:pointer;font-weight:750}
 .hearing-funding-list ul{padding-inline-start:1.2rem}
 .hearing-funding-list li{margin:.45rem 0;overflow-wrap:anywhere}
+
+/* A possible relationship is deliberately not a verified Text Sources line. */
+.uncertain-text-question{color:#c71920;font-weight:900;font-size:1.55em;line-height:1;display:inline-block;padding-inline:.12em}
+.custody-uncertain-source-layer>svg path{stroke:#c71920;stroke-dasharray:5px 4px}
+.custody-uncertain-source-layer>svg .custody-source-arrow{fill:#c71920;stroke:none}

@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><body data-result="pending"><script>
+const assert=(ok,m)=>{if(!ok)throw Error(m)};
+(async()=>{try{
+ for(const width of [1440,390]){
+  const f=document.createElement('iframe');f.width=width;f.height=880;f.src='/';
+  await new Promise(r=>{f.onload=r;document.body.append(f)});
+  const w=f.contentWindow,d=f.contentDocument,q=s=>d.querySelector(s);
+  const wait=async(fn,message)=>{for(let i=0;i<240;i++){if(fn())return;await new Promise(r=>setTimeout(r,25));}throw Error(message+' @ '+width);};
+  const holder=bill=>q('.custody-train.active[data-bill="'+bill+'"]')?.closest('[data-custody-holder]')?.dataset.custodyHolder;
+  const picker=q(width<761?'#replay-mobile-date':'#forecast-select');
+  await wait(()=>q('.custody-canvas')&&picker?.options.length,'native ready');
+  const choose=async(pattern,kind)=>{const o=[...picker.options].find(o=>o.textContent.includes(pattern)&&(!kind||o.dataset.kind===kind));assert(o,'missing '+pattern);picker.value=o.value;picker.dispatchEvent(new w.Event('change',{bubbles:true}));await new Promise(r=>setTimeout(r,100));};
+  const drafts=()=>[...d.querySelectorAll('[data-uncertain-text-draft]')];
+  const wires=()=>[...d.querySelectorAll('[data-uncertain-source]')];
+  await choose('Dec 30','recorded');
+  await wait(()=>holder('s1353')==='law'&&!drafts().length,'before publication does not show drafts');
+  q('#replay-last').click();
+  await wait(()=>drafts().length===2&&wires().length===2,'both drafts and forced wires visible');
+  assert(holder('iran-withdrawal')==='sc','126 stays in Senate committee');
+  assert(holder('arms-sale32')==='sc'&&holder('arms-sale138')==='sc','rejected discharge stays in Senate committee');
+  assert(drafts().every(b=>b.closest('[data-custody-holder]').dataset.custodyHolder==='hd'&&b.querySelector('.uncertain-text-question')),'drafts at House introduction with question marks');
+  assert(wires().every(e=>e.dataset.uncertainTarget==='iran-withdrawal-house-passed'),'exact related version');
+  assert(!q('#board-ab-compare'),'A/B excluded');
+  const law=q('.custody-train.active[data-bill="s1353"] .custody-enacted');
+  const compliance=q('[data-custody-implementation]');
+  assert(law&&law.querySelector('[data-icon="law"]')&&!law.hasAttribute('data-custody-watch'),'signed law badge sealed, not still waiting for signature');
+  assert(compliance&&compliance.hasAttribute('data-custody-watch')&&compliance.closest('[data-custody-holder]').dataset.custodyHolder==='law','separate implementation eye on enacted law section');
+  compliance.click();await wait(()=>q('#evidence-dialog').open,'implementation details');
+  assert(q('#inspector').textContent.includes('Feb. 13')&&q('#inspector').textContent.includes('certification')&&q('#inspector').textContent.includes('not an automatic effective date'),'panel clarifies conditional implementation');
+  q('[data-close-evidence]').click();
+
+  q('#board-text-sources').click();await wait(()=>wires().length===2,'independent of optional text sources');
+  q('#board-text-sources').click();await wait(()=>wires().length===2,'forced links remain with toggle off');
+  for(const b of drafts()){
+   b.click();await wait(()=>q('#evidence-dialog').open,'open draft panel');
+   assert(q('#inspector').textContent.includes('Possible relationship only')&&q('#inspector').textContent.includes('handoff')&&q('#inspector a[href*="BILLS-119hconres126eh"]'),'question explanation and official source');
+   q('[data-close-evidence]').click();
+  }
+  await choose('Jan 3','calendar');
+  await wait(()=>q('#replay-day-entity-list')?.textContent.includes('9 AM PT'),'transition schedule');
+  const text=q('#replay-day-entity-list').textContent;
+  assert(text.includes('8:45 AM PT')&&text.includes('120th Congress')&&text.includes('expire'),'both times and expiration');
+  await choose('Feb 13','calendar');await wait(()=>q('#replay-day-entity-list')?.textContent.includes('Court-record and Treasury accounting deadline'),'statutory deadline in Activities');
+  assert(q('#replay-day-entity-list').textContent.includes('not an automatic effective date'),'deadline no automatic extension');
+  await choose('Dec 30','recorded');await wait(()=>!drafts().length&&!wires().length,'rewind removes future drafts');
+  q('#replay-last').click();await wait(()=>drafts().length===2&&wires().length===2,'restore drafts after rewind');
+  f.remove();
+ }
+ document.body.dataset.result='pass';
+}catch(e){document.body.dataset.result=e.message;}})();
+</script>
